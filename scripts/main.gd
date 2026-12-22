@@ -119,11 +119,12 @@ func _build_nav_region() -> void:
 	_nav_region.name = "NavRegion"
 
 	var nav_mesh := NavigationMesh.new()
-	# Cell size: 1 unit = 1 grid cell. Agent radius < 0.5 so single-cell gaps are walkable.
+	# Agent sizes must be multiples of the navmesh cell size, because the bake
+	# rounds them up. A radius of 0.3 became 0.5 and closed single-cell gaps.
 	nav_mesh.cell_size = 0.25
 	nav_mesh.cell_height = 0.25
-	nav_mesh.agent_radius = 0.3
-	nav_mesh.agent_height = 1.8
+	nav_mesh.agent_radius = 0.25
+	nav_mesh.agent_height = 2.0
 	nav_mesh.agent_max_climb = 0.5
 	nav_mesh.agent_max_slope = 45.0
 	# Parse mode: include static body colliders so buildings carve the navmesh.

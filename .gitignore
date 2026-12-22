@@ -1,0 +1,5 @@
+# Godot 4 editor cache
+.godot/
+
+# Exported builds
+/build/

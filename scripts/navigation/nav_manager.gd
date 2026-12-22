@@ -16,6 +16,10 @@ var nav_region: NavigationRegion3D = null
 ## Debounce: avoid queuing multiple bakes in the same frame.
 var _bake_pending: bool = false
 
+## Set when a bake is requested while another is still running. Godot rejects
+## overlapping bakes, so we bake again as soon as the current one finishes.
+var _rebake_needed: bool = false
+
 
 func _ready() -> void:
 	# Wait for BuildGrid to be ready (all autoloads initialize in order).
@@ -42,6 +46,9 @@ func _do_bake() -> void:
 	_bake_pending = false
 	if nav_region == null:
 		return
+	if nav_region.is_baking():
+		_rebake_needed = true
+		return
 	# bake_navigation_mesh(true) bakes on a background thread (Godot 4.x).
 	nav_region.bake_navigation_mesh(true)
 
@@ -51,7 +58,16 @@ func _on_buildings_changed() -> void:
 
 
 func _on_bake_finished() -> void:
-	navmesh_updated.emit()
+	if _rebake_needed:
+		_rebake_needed = false
+		request_bake()
+	# The navigation map only picks up the new mesh on a later physics frame.
+	# Announcing it sooner lets units path through walls that were just built.
+	var baked_region := nav_region
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	if nav_region == baked_region:
+		navmesh_updated.emit()
 
 
 ## Reset for scene reload. Called by GameOverScreen before
@@ -66,3 +82,4 @@ func reset() -> void:
 			nav_region.bake_finished.disconnect(_on_bake_finished)
 		nav_region = null
 	_bake_pending = false
+	_rebake_needed = false

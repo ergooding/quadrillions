@@ -27,7 +27,6 @@ func _ready() -> void:
 	_apply_zoom()
 	# Tilt camera down ~55 degrees.
 	_camera.rotation_degrees = Vector3(-55.0, 0.0, 0.0)
-	_camera.position = Vector3(0.0, 0.0, 0.0)
 
 
 ## Returns the Camera3D node for raycasting in BuildingPlacer.

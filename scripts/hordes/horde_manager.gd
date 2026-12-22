@@ -93,7 +93,7 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	if units.is_empty():
-		_mmi.visible_instance_count = 0
+		_mmi.multimesh.visible_instance_count = 0
 		return
 
 	_process_repath_queue()
@@ -352,7 +352,7 @@ func _compact_dead_units() -> void:
 
 func _update_multimesh() -> void:
 	var live_count: int = units.size()
-	_mmi.visible_instance_count = live_count
+	_mmi.multimesh.visible_instance_count = live_count
 
 	# CapsuleMesh default orientation is Y-up, which is correct already.
 	# We rotate each instance so the capsule faces its movement direction.

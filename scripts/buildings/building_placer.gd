@@ -125,7 +125,7 @@ func _update_ghost() -> void:
 	var ray_origin := camera.project_ray_origin(mouse_pos)
 	var ray_dir := camera.project_ray_normal(mouse_pos)
 
-	var t := ground_plane.intersects_ray(ray_origin, ray_dir)
+	var t: Variant = ground_plane.intersects_ray(ray_origin, ray_dir)
 	if t == null:
 		_ghost.visible = false
 		return
@@ -149,7 +149,7 @@ func _update_hover() -> void:
 	var mouse_pos := get_viewport().get_mouse_position()
 	var ray_origin := camera.project_ray_origin(mouse_pos)
 	var ray_dir := camera.project_ray_normal(mouse_pos)
-	var t := ground_plane.intersects_ray(ray_origin, ray_dir)
+	var t: Variant = ground_plane.intersects_ray(ray_origin, ray_dir)
 	if t == null:
 		_hovered_building = null
 		return
