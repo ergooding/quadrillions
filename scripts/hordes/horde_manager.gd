@@ -22,27 +22,15 @@ signal unit_killed
 # Constants
 # ---------------------------------------------------------------------------
 
-## Hard cap on concurrent rendered instances.
+## Hard cap on units alive at once, across all types.
 const MAX_UNITS: int = 300
 
 ## How many path queries to process per frame (keeps frame time bounded).
 const MAX_REPATH_PER_FRAME: int = 20
 
-## Unit base HP.
-const UNIT_MAX_HP: float = 10.0
-
-## Attack damage per tick.
-const ATTACK_DAMAGE: float = 5.0
-
-## Seconds between attack ticks.
-const ATTACK_COOLDOWN: float = 1.0
-
 ## Distance (squared) at which a unit considers itself "close enough" to its
 ## current waypoint to advance to the next one.
 const WAYPOINT_REACH_DIST_SQ: float = 0.5 * 0.5
-
-## Distance (squared) at which a unit starts attacking its target building.
-const ATTACK_RANGE_SQ: float = 1.2 * 1.2
 
 ## Radius (in grid cells) to search for nearest building when path is blocked.
 const BLOCKED_SEARCH_RADIUS: int = 4
@@ -65,8 +53,11 @@ var _repath_queue: Array[HordeUnit] = []
 var _town_hall_pos: Vector3 = Vector3.ZERO
 var _town_hall_valid: bool = false
 
-## The MultiMeshInstance3D used for all rendering.
-var _mmi: MultiMeshInstance3D = null
+## One MultiMeshInstance3D per enemy type, created when the type first spawns.
+var _meshes: Dictionary = {}   # EnemyData -> MultiMeshInstance3D
+
+## The waves for this run. Set by main.gd before add_child.
+var wave_schedule: WaveSchedule = null
 
 ## WaveSpawner child node.
 var _spawner: WaveSpawner = null
@@ -80,7 +71,6 @@ var _core_dead: bool = false
 # ---------------------------------------------------------------------------
 
 func _ready() -> void:
-	_build_multimesh()
 	_build_spawner()
 	_cache_town_hall()
 
@@ -93,7 +83,7 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	if units.is_empty():
-		_mmi.multimesh.visible_instance_count = 0
+		_update_multimesh()
 		return
 
 	_process_repath_queue()
@@ -106,33 +96,34 @@ func _physics_process(delta: float) -> void:
 # MultiMesh construction
 # ---------------------------------------------------------------------------
 
-func _build_multimesh() -> void:
+func _build_multimesh(data: EnemyData) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.instance_count = MAX_UNITS
 	mm.visible_instance_count = 0
 
 	var mesh := CapsuleMesh.new()
-	mesh.radius = 0.3
-	mesh.height = 1.2
+	mesh.radius = data.radius
+	mesh.height = data.height
 	mm.mesh = mesh
 
-	_mmi = MultiMeshInstance3D.new()
-	_mmi.name = "HordeMesh"
-	_mmi.multimesh = mm
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = "HordeMesh_" + data.id
+	mmi.multimesh = mm
 
 	# Material applied via material_override on the MMI node.
 	# This overrides the surface material for all instances.
 	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.55, 0.05, 0.05, 1.0)   # dark red
+	mat.albedo_color = data.color
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_mmi.material_override = mat
+	mmi.material_override = mat
 
 	# Parent to HordeManager itself: main.gd adds HordeManager outside the
 	# NavigationRegion3D subtree, so capsule meshes never enter the navmesh
 	# bake parse. (In Godot 4, root.get_child(0) would be the first AUTOLOAD,
 	# not the main scene — never parent scene content that way.)
-	add_child(_mmi)
+	add_child(mmi)
+	return mmi
 
 
 # ---------------------------------------------------------------------------
@@ -142,6 +133,7 @@ func _build_multimesh() -> void:
 func _build_spawner() -> void:
 	_spawner = WaveSpawner.new()
 	_spawner.name = "WaveSpawner"
+	_spawner.schedule = wave_schedule
 	add_child(_spawner)
 	_spawner.spawn_unit.connect(_on_spawn_unit)
 	_spawner.wave_started.connect(_on_wave_started)
@@ -165,14 +157,18 @@ func _cache_town_hall() -> void:
 # Unit spawn
 # ---------------------------------------------------------------------------
 
-func _on_spawn_unit(spawn_pos: Vector3) -> void:
+func _on_spawn_unit(data: EnemyData, spawn_pos: Vector3) -> void:
 	if units.size() >= MAX_UNITS:
 		return
 
+	if not _meshes.has(data):
+		_meshes[data] = _build_multimesh(data)
+
 	var u := HordeUnit.new()
+	u.data = data
 	u.position = spawn_pos
-	u.speed = randf_range(2.5, 3.5)
-	u.hp = UNIT_MAX_HP
+	u.speed = randf_range(data.min_speed, data.max_speed)
+	u.hp = data.max_health
 	u.state = HordeUnit.State.MOVING
 
 	# Per-unit lateral offset: small random XZ jitter so units spread out.
@@ -249,7 +245,7 @@ func _update_moving(u: HordeUnit, delta: float) -> void:
 		# Path is exhausted — check if we arrived near the Town Hall.
 		if _town_hall_valid:
 			var dist_sq: float = u.position.distance_squared_to(_town_hall_pos)
-			if dist_sq <= ATTACK_RANGE_SQ:
+			if dist_sq <= u.data.attack_range * u.data.attack_range:
 				_enter_attack(u, BuildGrid.get_unique("town_hall"))
 				return
 		# Partial path (goal walled off): find nearest attackable building.
@@ -279,7 +275,7 @@ func _update_moving(u: HordeUnit, delta: float) -> void:
 	# Check if we are now within attack range of the Town Hall.
 	if _town_hall_valid:
 		var th_dist_sq: float = u.position.distance_squared_to(_town_hall_pos)
-		if th_dist_sq <= ATTACK_RANGE_SQ:
+		if th_dist_sq <= u.data.attack_range * u.data.attack_range:
 			_enter_attack(u, BuildGrid.get_unique("town_hall"))
 
 
@@ -294,8 +290,8 @@ func _update_attacking(u: HordeUnit, delta: float) -> void:
 
 	u.attack_cooldown -= delta
 	if u.attack_cooldown <= 0.0:
-		u.attack_cooldown = ATTACK_COOLDOWN
-		BuildGrid.damage_building(u.attack_target, ATTACK_DAMAGE)
+		u.attack_cooldown = u.data.attack_interval
+		BuildGrid.damage_building(u.attack_target, u.data.attack_damage)
 		# damage_building may have freed the node; guard below catches it next tick.
 
 
@@ -351,15 +347,16 @@ func _compact_dead_units() -> void:
 # ---------------------------------------------------------------------------
 
 func _update_multimesh() -> void:
-	var live_count: int = units.size()
-	_mmi.multimesh.visible_instance_count = live_count
+	# How many units of each type have been written so far this frame.
+	var counts: Dictionary = {}
+	for data: EnemyData in _meshes:
+		counts[data] = 0
 
 	# CapsuleMesh default orientation is Y-up, which is correct already.
 	# We rotate each instance so the capsule faces its movement direction.
-	for i: int in range(live_count):
-		var u: HordeUnit = units[i]
+	for u: HordeUnit in units:
 		var pos: Vector3 = u.position + u.lateral_offset
-		pos.y = GROUND_Y + 0.6   # capsule center offset (height/2)
+		pos.y = GROUND_Y + u.data.height * 0.5   # capsule center
 
 		# Build a basis where +Z faces the unit's movement direction.
 		var forward: Vector3 = u.facing
@@ -373,7 +370,12 @@ func _update_multimesh() -> void:
 
 		var basis := Basis(right, adjusted_up, forward)
 		var xform := Transform3D(basis, pos)
-		_mmi.multimesh.set_instance_transform(i, xform)
+		var index: int = counts[u.data]
+		_meshes[u.data].multimesh.set_instance_transform(index, xform)
+		counts[u.data] = index + 1
+
+	for data: EnemyData in _meshes:
+		_meshes[data].multimesh.visible_instance_count = counts[data]
 
 
 # ---------------------------------------------------------------------------

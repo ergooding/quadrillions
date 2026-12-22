@@ -7,10 +7,13 @@ extends RefCounted
 ## Unit FSM states.
 enum State { MOVING, ATTACKING, DEAD }
 
+## Stats shared by every unit of this type.
+var data: EnemyData = null
+
 ## World-space position (XZ movement; Y stays at ground level).
 var position: Vector3 = Vector3.ZERO
 
-## Movement speed in world-units per second (randomised 2.5–3.5).
+## Movement speed in world-units per second (randomised within the type's range).
 var speed: float = 3.0
 
 ## Current hit-points.

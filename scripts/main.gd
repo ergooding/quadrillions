@@ -210,6 +210,7 @@ func _build_horde_manager() -> void:
 	_horde_manager = HordeManager.new()
 	_horde_manager.name = "HordeManager"
 	_horde_manager.process_mode = Node.PROCESS_MODE_PAUSABLE
+	_horde_manager.wave_schedule = load("res://resources/wave_data/standard.tres") as WaveSchedule
 	add_child(_horde_manager)
 
 

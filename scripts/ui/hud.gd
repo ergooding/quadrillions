@@ -289,7 +289,7 @@ func _on_poll_timer() -> void:
 		var secs: int = int(ceil(ttw))
 		var mm: int = secs / 60
 		var ss: int = secs % 60
-		var is_final_incoming: bool = (wave_num > _wave_spawner.WAVE_SIZES.size() - 1)
+		var is_final_incoming: bool = (wave_num > _wave_spawner.wave_count() - 1)
 		if is_final_incoming:
 			_wave_label.text = "FINAL WAVE in %02d:%02d" % [mm, ss]
 		else:
@@ -299,7 +299,7 @@ func _on_poll_timer() -> void:
 		var size: int = _wave_spawner.current_wave_size()
 		# current_wave_index() during state 2 is the wave being spawned (0-based).
 		var spawning_wave_num: int = _wave_spawner.current_wave_index() + 1
-		var is_final_spawning: bool = (spawning_wave_num >= _wave_spawner.WAVE_SIZES.size())
+		var is_final_spawning: bool = (spawning_wave_num >= _wave_spawner.wave_count())
 		if is_final_spawning:
 			_wave_label.text = "FINAL WAVE — %d zombies incoming" % size
 		else:
