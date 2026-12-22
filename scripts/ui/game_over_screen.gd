@@ -12,7 +12,7 @@ extends CanvasLayer
 var _dim_rect: ColorRect = null
 var _title_label: Label = null
 var _subtitle_label: Label = null
-var _restart_button: Button = null
+var _restart_button: ConsoleButton = null
 
 # ---------------------------------------------------------------------------
 # State
@@ -41,45 +41,37 @@ func _ready() -> void:
 	_dim_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_dim_rect)
 
-	# --- Centered VBox container (anchored to viewport center, then offset by half its size).
-	# Using anchor 0.5/0.5 with manual offsets so the fixed-size box is truly centered.
-	var vbox := VBoxContainer.new()
-	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
-	# Anchor at viewport center.
-	vbox.anchor_left   = 0.5
-	vbox.anchor_right  = 0.5
-	vbox.anchor_top    = 0.5
-	vbox.anchor_bottom = 0.5
-	# Offset by half the intended size so the box is centered (size: 420 wide, ~220 tall).
-	vbox.offset_left   = -210.0
-	vbox.offset_right  =  210.0
-	vbox.offset_top    = -110.0
-	vbox.offset_bottom =  110.0
-	add_child(vbox)
+	# --- Centered plate ---
+	var plate := FramedPanel.new()
+	plate.set_anchors_preset(Control.PRESET_CENTER)
+	plate.offset_left = -260.0
+	plate.offset_right = 260.0
+	plate.offset_top = -120.0
+	plate.offset_bottom = 120.0
+	plate.screens = [Rect2(16.0, 16.0, -16.0, -80.0)]
+	add_child(plate)
 
 	# Title label ("VICTORY" / "DEFEAT").
-	_title_label = Label.new()
+	_title_label = UiArt.label("", UiArt.TEXT, 6)
 	_title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_title_label.add_theme_font_size_override("font_size", 52)
-	vbox.add_child(_title_label)
+	_title_label.anchor_right = 1.0
+	_title_label.offset_top = 30.0
+	plate.add_child(_title_label)
 
 	# Subtitle line (waves + kills).
-	_subtitle_label = Label.new()
+	_subtitle_label = UiArt.label()
 	_subtitle_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_subtitle_label.add_theme_font_size_override("font_size", 18)
-	vbox.add_child(_subtitle_label)
-
-	# Spacer.
-	var spacer := Control.new()
-	spacer.custom_minimum_size = Vector2(0.0, 24.0)
-	vbox.add_child(spacer)
+	_subtitle_label.anchor_right = 1.0
+	_subtitle_label.offset_top = 116.0
+	plate.add_child(_subtitle_label)
 
 	# Restart button.
-	_restart_button = Button.new()
+	_restart_button = ConsoleButton.new()
 	_restart_button.text = "Restart"
-	_restart_button.custom_minimum_size = Vector2(160.0, 48.0)
+	_restart_button.position = Vector2(180.0, 174.0)
+	_restart_button.size = Vector2(160.0, 46.0)
 	_restart_button.pressed.connect(_on_restart_pressed)
-	vbox.add_child(_restart_button)
+	plate.add_child(_restart_button)
 
 
 # ---------------------------------------------------------------------------
@@ -95,8 +87,8 @@ func record_kill() -> void:
 func show_victory(wave_index: int) -> void:
 	_final_wave_index = wave_index
 	_title_label.text = "VICTORY"
-	_title_label.add_theme_color_override("font_color", Color(0.2, 1.0, 0.3, 1.0))
-	_subtitle_label.text = "Survived %d waves  •  %d zombies killed" % [wave_index + 1, _kills]
+	_title_label.add_theme_color_override("font_color", UiArt.GREEN)
+	_subtitle_label.text = "Survived %d waves. %d zombies killed." % [wave_index + 1, _kills]
 	_show_overlay()
 
 
@@ -104,8 +96,8 @@ func show_victory(wave_index: int) -> void:
 func show_defeat(wave_index: int) -> void:
 	_final_wave_index = wave_index
 	_title_label.text = "DEFEAT"
-	_title_label.add_theme_color_override("font_color", Color(1.0, 0.2, 0.2, 1.0))
-	_subtitle_label.text = "Fell on wave %d  •  %d zombies killed" % [wave_index + 1, _kills]
+	_title_label.add_theme_color_override("font_color", UiArt.RED)
+	_subtitle_label.text = "Fell on wave %d. %d zombies killed." % [wave_index + 1, _kills]
 	_show_overlay()
 
 

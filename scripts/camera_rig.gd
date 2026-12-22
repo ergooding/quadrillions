@@ -41,6 +41,9 @@ const MIN_PAN_SCALE: float = 0.25
 
 ## Area the pivot may move in, on X and Z. Set by main.gd before add_child.
 var bounds: Rect2 = Rect2()
+## How far above the window's middle the pivot appears, as a share of half the
+## window height. Centers the view in the part the interface leaves open.
+var view_shift: float = 0.0
 
 # The Camera3D child. Set in _ready().
 var _camera: Camera3D = null
@@ -155,6 +158,11 @@ func _zoom_in(mouse_pos: Vector2) -> void:
 	_move_target(offset * (1.0 - _target_distance / previous))
 
 
+## Center the view on a spot on the ground.
+func go_to(point: Vector3) -> void:
+	_move_target(point - _target_position)
+
+
 func _move_target(offset: Vector3) -> void:
 	_target_position += offset
 	if bounds.has_area():
@@ -195,6 +203,9 @@ func _place_camera(weight: float) -> void:
 
 	_camera.position = camera_pos
 	_camera.basis = Basis.looking_at(focus - camera_pos)
+	_camera.rotate_object_local(
+		Vector3.RIGHT, -atan(view_shift * tan(deg_to_rad(_camera.fov * 0.5)))
+	)
 
 
 ## Height of the tallest building at or right next to a point, or 0.

@@ -1,0 +1,121 @@
+## Minimap — the whole map from above, north (-Z) up. Shows buildings, zombies,
+## the area on screen and alerts. Click or drag to move the camera.
+class_name Minimap
+extends Control
+
+## Emitted while the player points at a spot, as a position on the ground.
+signal location_picked(world_pos: Vector3)
+
+const GROUND := Color(0.13, 0.18, 0.10)
+const REFRESH_INTERVAL: float = 0.1
+const PING_DURATION: float = 2.5
+## How far ahead the view outline reaches when the horizon is on screen.
+const MAX_VIEW_DISTANCE: float = 90.0
+
+## Set by the HUD.
+var camera: Camera3D = null
+var buildings_parent: Node3D = null
+var horde_manager: HordeManager = null
+## The part of the window not covered by the interface, as fractions.
+var view_top: float = 0.0
+var view_bottom: float = 1.0
+
+var _image: Image = null
+var _texture: ImageTexture = null
+var _refresh_left: float = 0.0
+var _pings: Array[Dictionary] = []   # {pos: Vector2 in cells, age: float}
+
+
+func _init() -> void:
+	clip_contents = true
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	_image = Image.create(BuildGrid.GRID_SIZE, BuildGrid.GRID_SIZE, false, Image.FORMAT_RGB8)
+	_texture = ImageTexture.create_from_image(_image)
+
+
+## Flash a spot, such as where an attack is happening.
+func ping(world_pos: Vector3) -> void:
+	_pings.append({"pos": Vector2(world_pos.x, world_pos.z), "age": 0.0})
+
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		var button := event as InputEventMouseButton
+		if button.button_index == MOUSE_BUTTON_LEFT and button.pressed:
+			_pick(button.position)
+	elif event is InputEventMouseMotion:
+		var motion := event as InputEventMouseMotion
+		if motion.button_mask & MOUSE_BUTTON_MASK_LEFT:
+			_pick(motion.position)
+
+
+func _pick(at: Vector2) -> void:
+	var cell := (at / size).clamp(Vector2.ZERO, Vector2.ONE) * BuildGrid.GRID_SIZE
+	location_picked.emit(Vector3(cell.x, 0.0, cell.y))
+
+
+func _process(delta: float) -> void:
+	_refresh_left -= delta
+	if _refresh_left <= 0.0:
+		_refresh_left = REFRESH_INTERVAL
+		_refresh_image()
+	for ping_data: Dictionary in _pings:
+		ping_data.age += delta
+	_pings = _pings.filter(func(p: Dictionary) -> bool: return p.age < PING_DURATION)
+	queue_redraw()
+
+
+func _refresh_image() -> void:
+	_image.fill(GROUND)
+	if buildings_parent != null:
+		for node: Node in buildings_parent.get_children():
+			if not node.has_meta("building_data"):
+				continue   # the placement ghost
+			var data: BuildingData = node.get_meta("building_data")
+			var center: Vector3 = (node as Node3D).position
+			var corner := Vector2i(
+				roundi(center.x - data.footprint.x * 0.5), roundi(center.z - data.footprint.y * 0.5)
+			)
+			_image.fill_rect(Rect2i(corner, data.footprint), UiArt.GREEN)
+	if horde_manager != null:
+		var bounds := Rect2i(Vector2i.ZERO, _image.get_size())
+		for unit: HordeUnit in horde_manager.units:
+			var cell := BuildGrid.world_to_cell(unit.position)
+			if bounds.has_point(cell):
+				_image.set_pixelv(cell, UiArt.RED)
+	_texture.update(_image)
+
+
+func _draw() -> void:
+	draw_texture_rect(_texture, Rect2(Vector2.ZERO, size), false)
+	var cell_size := size.x / BuildGrid.GRID_SIZE
+
+	for ping_data: Dictionary in _pings:
+		var beat := fmod(ping_data.age, 0.8) / 0.8
+		var half := lerpf(12.0, 2.0, beat) * cell_size
+		var at: Vector2 = ping_data.pos * cell_size
+		draw_rect(Rect2(at - Vector2(half, half), Vector2(half, half) * 2.0), UiArt.RED, false, 2.0)
+
+	if camera == null:
+		return
+	var outline := PackedVector2Array()
+	for corner: Vector2 in [
+		Vector2(0.0, view_top), Vector2(1.0, view_top),
+		Vector2(1.0, view_bottom), Vector2(0.0, view_bottom),
+	]:
+		outline.append(_ground_under(corner) * cell_size)
+	outline.append(outline[0])
+	draw_polyline(outline, Color.WHITE, 2.0)
+
+
+## Where a point on screen, given as fractions of the window, meets the ground.
+func _ground_under(fraction: Vector2) -> Vector2:
+	var screen_pos := fraction * camera.get_viewport().get_visible_rect().size
+	var origin := camera.project_ray_origin(screen_pos)
+	var direction := camera.project_ray_normal(screen_pos)
+	var flat := Vector2(direction.x, direction.z)
+	var distance := MAX_VIEW_DISTANCE
+	if direction.y < 0.0:
+		distance = minf(distance, flat.length() * origin.y / -direction.y)
+	return Vector2(origin.x, origin.z) + flat.normalized() * distance

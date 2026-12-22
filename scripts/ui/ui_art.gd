@@ -1,0 +1,246 @@
+## UiArt — colors, fonts, icons and frames for the interface.
+## Everything is drawn in code as chunky pixel art: one drawn pixel covers
+## PIXEL x PIXEL interface units.
+class_name UiArt
+extends RefCounted
+
+const PIXEL: int = 2
+
+const TEXT := Color(0.86, 0.88, 0.80)
+const TEXT_DIM := Color(0.56, 0.60, 0.54)
+const GOLD := Color(1.0, 0.82, 0.30)
+const GREEN := Color(0.36, 0.90, 0.32)
+const YELLOW := Color(0.95, 0.85, 0.25)
+const RED := Color(0.95, 0.27, 0.20)
+const SCREEN := Color(0.035, 0.05, 0.045)
+
+const METAL := Color(0.27, 0.265, 0.255)
+const METAL_LIGHT := Color(0.52, 0.50, 0.46)
+const METAL_DARK := Color(0.115, 0.11, 0.105)
+const BRASS := Color(0.62, 0.45, 0.18)
+const BRASS_LIGHT := Color(0.90, 0.72, 0.36)
+const BRASS_DARK := Color(0.30, 0.20, 0.08)
+const OUTLINE := Color(0.02, 0.02, 0.02)
+
+const ICON_SIZE := Vector2i(26, 22)
+
+static var _fonts: Dictionary = {}     # scale -> FontFile
+static var _icons: Dictionary = {}     # name -> ImageTexture
+static var _metal: ImageTexture = null
+
+
+static func font(scale: int = 2) -> FontFile:
+	if not _fonts.has(scale):
+		_fonts[scale] = PixelFont.build(scale)
+	return _fonts[scale]
+
+
+## A label in the interface font with a hard one-pixel shadow.
+static func label(text: String = "", color: Color = TEXT, scale: int = 2) -> Label:
+	var result := Label.new()
+	result.text = text
+	result.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	result.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	result.add_theme_font_override("font", font(scale))
+	result.add_theme_font_size_override("font_size", font(scale).fixed_size)
+	result.add_theme_color_override("font_color", color)
+	result.add_theme_color_override("font_shadow_color", OUTLINE)
+	result.add_theme_constant_override("shadow_offset_x", scale)
+	result.add_theme_constant_override("shadow_offset_y", scale)
+	result.add_theme_constant_override("line_spacing", 2)
+	return result
+
+
+static func health_color(fraction: float) -> Color:
+	if fraction > 0.6:
+		return GREEN
+	return YELLOW if fraction > 0.3 else RED
+
+
+# ---------------------------------------------------------------------------
+# Frames. Call these from a Control's _draw().
+# ---------------------------------------------------------------------------
+
+## Outline a rectangle with separate top-left and bottom-right colors.
+static func draw_bevel(item: CanvasItem, rect: Rect2, light: Color, dark: Color) -> void:
+	var p := float(PIXEL)
+	item.draw_rect(Rect2(rect.position, Vector2(rect.size.x, p)), light)
+	item.draw_rect(Rect2(rect.position, Vector2(p, rect.size.y)), light)
+	item.draw_rect(Rect2(rect.position.x, rect.end.y - p, rect.size.x, p), dark)
+	item.draw_rect(Rect2(rect.end.x - p, rect.position.y, p, rect.size.y), dark)
+
+
+## A riveted metal plate with brass trim.
+static func draw_plate(item: CanvasItem, rect: Rect2, rivets: bool = true) -> void:
+	var p := float(PIXEL)
+	item.draw_texture_rect(metal(), rect, true)
+	draw_bevel(item, rect, OUTLINE, OUTLINE)
+	draw_bevel(item, rect.grow(-p), METAL_LIGHT, METAL_DARK)
+	draw_bevel(item, rect.grow(-p * 2.0), BRASS_LIGHT, BRASS_DARK)
+	draw_bevel(item, rect.grow(-p * 3.0), BRASS, BRASS)
+	draw_bevel(item, rect.grow(-p * 4.0), METAL_DARK, METAL_LIGHT)
+	if not rivets:
+		return
+	for corner: Vector2 in [
+		rect.position,
+		Vector2(rect.end.x - p * 5.0, rect.position.y),
+		Vector2(rect.position.x, rect.end.y - p * 5.0),
+		rect.end - Vector2.ONE * p * 5.0,
+	]:
+		var stud := Rect2(corner, Vector2.ONE * p * 5.0)
+		item.draw_rect(stud, OUTLINE)
+		item.draw_rect(stud.grow(-p), BRASS)
+		draw_bevel(item, stud.grow(-p), BRASS_LIGHT, BRASS_DARK)
+
+
+## A dark screen sunk into a plate. rect is the visible screen itself; the rim
+## is drawn around it.
+static func draw_screen(item: CanvasItem, rect: Rect2) -> void:
+	var p := float(PIXEL)
+	draw_bevel(item, rect.grow(p * 2.0), METAL_DARK, METAL_LIGHT)
+	draw_bevel(item, rect.grow(p), OUTLINE, OUTLINE)
+	item.draw_rect(rect, SCREEN)
+
+
+## A segmented health bar.
+static func draw_health(item: CanvasItem, rect: Rect2, fraction: float) -> void:
+	var p := float(PIXEL)
+	item.draw_rect(rect, OUTLINE)
+	var inner := rect.grow(-p)
+	item.draw_rect(inner, Color(0.12, 0.13, 0.12))
+	var color := health_color(fraction)
+	var step := p * 4.0
+	var filled := inner.size.x * clampf(fraction, 0.0, 1.0)
+	var x := 0.0
+	while x < filled:
+		var width := minf(step - p, inner.size.x - x)
+		item.draw_rect(Rect2(inner.position + Vector2(x, 0.0), Vector2(width, inner.size.y)), color)
+		item.draw_rect(Rect2(inner.position + Vector2(x, 0.0), Vector2(width, p)), color.lightened(0.4))
+		x += step
+
+
+## Brushed, scuffed metal that tiles.
+static func metal() -> ImageTexture:
+	if _metal != null:
+		return _metal
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var image := Image.create(64, 64, false, Image.FORMAT_RGBA8)
+	for y: int in range(64):
+		var row := rng.randf_range(-0.02, 0.02)
+		for x: int in range(64):
+			var shade := row + rng.randf_range(-0.018, 0.018)
+			image.set_pixel(x, y, METAL.lightened(shade) if shade > 0.0 else METAL.darkened(-shade * 2.0))
+	for i: int in range(14):   # scratches
+		var start := Vector2i(rng.randi_range(0, 63), rng.randi_range(0, 63))
+		for step: int in range(rng.randi_range(3, 9)):
+			var at := Vector2i((start.x + step) % 64, (start.y + step / 3) % 64)
+			image.set_pixelv(at, image.get_pixelv(at).lightened(0.09))
+	image.resize(64 * PIXEL, 64 * PIXEL, Image.INTERPOLATE_NEAREST)
+	_metal = ImageTexture.create_from_image(image)
+	return _metal
+
+
+# ---------------------------------------------------------------------------
+# Icons
+# ---------------------------------------------------------------------------
+
+## The picture for a command or building id. A building without its own picture
+## gets a block in its color.
+static func icon(id: String, color: Color = Color.GRAY) -> ImageTexture:
+	if not _icons.has(id):
+		var image := Image.create(ICON_SIZE.x, ICON_SIZE.y, false, Image.FORMAT_RGBA8)
+		_paint_icon(image, id, color)
+		image.resize(ICON_SIZE.x * PIXEL, ICON_SIZE.y * PIXEL, Image.INTERPOLATE_NEAREST)
+		_icons[id] = ImageTexture.create_from_image(image)
+	return _icons[id]
+
+
+static func _paint_icon(image: Image, id: String, color: Color) -> void:
+	match id:
+		"gatherer", "wall", "tower", "town_hall":
+			_paint_scenery(image)
+	match id:
+		"gatherer":
+			_block(image, Rect2i(5, 10, 13, 9), Color(0.50, 0.36, 0.22))
+			for i: int in range(5):   # pitched roof
+				_block(image, Rect2i(7 + i * 2 - 4, 9 - i, 17 - i * 2, 1), Color(0.24, 0.42, 0.85).lightened(i * 0.06))
+			_fill(image, Rect2i(9, 13, 4, 6), Color(0.10, 0.07, 0.05))
+			_block(image, Rect2i(18, 14, 5, 5), Color(0.72, 0.52, 0.26))
+			_fill(image, Rect2i(18, 16, 5, 1), Color(0.40, 0.27, 0.12))
+			_block(image, Rect2i(19, 10, 4, 4), Color(0.80, 0.60, 0.30))
+		"wall":
+			var stone := Color(0.55, 0.55, 0.56)
+			for x: int in [1, 7, 13, 19]:
+				_block(image, Rect2i(x, 5, 4, 4), stone)
+			_fill(image, Rect2i(1, 9, 24, 10), Color(0.24, 0.24, 0.25))
+			for row: int in range(3):
+				for column: int in range(-1, 4):
+					var brick := Rect2i(1 + column * 7 + (row % 2) * 3, 9 + row * 3, 6, 2)
+					_block(image, brick.intersection(Rect2i(1, 9, 24, 10)), stone.darkened(row * 0.08))
+		"tower":
+			var stone := Color(0.60, 0.57, 0.54)
+			_block(image, Rect2i(9, 9, 9, 10), stone)
+			_block(image, Rect2i(7, 5, 13, 4), stone.lightened(0.06))
+			for x: int in [7, 12, 17]:
+				_block(image, Rect2i(x, 3, 3, 2), stone.lightened(0.12))
+			_fill(image, Rect2i(13, 11, 1, 5), Color(0.05, 0.05, 0.05))
+			_fill(image, Rect2i(13, 0, 1, 4), Color(0.25, 0.18, 0.10))
+			_block(image, Rect2i(14, 0, 6, 3), Color(0.90, 0.17, 0.13))
+		"town_hall":
+			var stone := Color(0.80, 0.63, 0.25)
+			_block(image, Rect2i(4, 9, 18, 10), stone)
+			_block(image, Rect2i(2, 5, 5, 14), stone.lightened(0.08))
+			_block(image, Rect2i(19, 5, 5, 14), stone.lightened(0.08))
+			_block(image, Rect2i(9, 4, 8, 6), stone.lightened(0.15))
+			_fill(image, Rect2i(10, 13, 6, 6), Color(0.10, 0.07, 0.04))
+			_fill(image, Rect2i(12, 6, 2, 2), Color(0.12, 0.08, 0.04))
+		"demolish":
+			# Hammer over rubble.
+			for i: int in range(11):
+				_fill(image, Rect2i(8 + i, 17 - i, 2, 2), Color(0.55, 0.36, 0.17))
+			for i: int in range(8):
+				_fill(image, Rect2i(13 + i, 1 + i, 4, 4), Color(0.62, 0.64, 0.68).darkened(i * 0.04))
+			for x: int in [2, 7, 13, 18]:
+				_block(image, Rect2i(x, 18, 4, 3), Color(0.50, 0.50, 0.51))
+		"cancel":
+			for i: int in range(14):
+				_fill(image, Rect2i(5 + i, 4 + i, 3, 2), Color(0.92, 0.20, 0.14))
+				_fill(image, Rect2i(18 - i, 4 + i, 3, 2), Color(0.92, 0.20, 0.14))
+		"pause":
+			_block(image, Rect2i(7, 4, 5, 14), GOLD)
+			_block(image, Rect2i(15, 4, 5, 14), GOLD)
+		"resume":
+			for i: int in range(8):
+				_fill(image, Rect2i(8, 4 + i, 1 + i * 2, 1), GREEN)
+				_fill(image, Rect2i(8, 18 - i, 1 + i * 2, 1), GREEN.darkened(0.2))
+		"supply":
+			_block(image, Rect2i(7, 7, 13, 12), Color(0.70, 0.50, 0.25))
+			_fill(image, Rect2i(7, 12, 13, 2), Color(0.38, 0.25, 0.11))
+			_fill(image, Rect2i(12, 7, 3, 12), Color(0.38, 0.25, 0.11))
+			_block(image, Rect2i(5, 4, 17, 4), Color(0.82, 0.62, 0.33))
+		_:
+			_block(image, Rect2i(5, 4, 16, 14), color)
+
+
+## Dusk sky and ground behind building pictures.
+static func _paint_scenery(image: Image) -> void:
+	for y: int in range(ICON_SIZE.y):
+		var sky := Color(0.10, 0.13, 0.20).lerp(Color(0.42, 0.30, 0.24), y / 16.0)
+		_fill(image, Rect2i(0, y, ICON_SIZE.x, 1), sky if y < 16 else Color(0.18, 0.24, 0.13))
+	_fill(image, Rect2i(0, 16, ICON_SIZE.x, 1), Color(0.26, 0.33, 0.18))
+
+
+static func _fill(image: Image, rect: Rect2i, color: Color) -> void:
+	image.fill_rect(rect.intersection(Rect2i(Vector2i.ZERO, image.get_size())), color)
+
+
+## A rectangle lit from the top left.
+static func _block(image: Image, rect: Rect2i, color: Color) -> void:
+	if not rect.has_area():
+		return
+	_fill(image, rect, color)
+	if rect.size.y > 1:
+		_fill(image, Rect2i(rect.position.x, rect.end.y - 1, rect.size.x, 1), color.darkened(0.35))
+	_fill(image, Rect2i(rect.end.x - 1, rect.position.y, 1, rect.size.y), color.darkened(0.35))
+	_fill(image, Rect2i(rect.position.x, rect.position.y, rect.size.x - 1, 1), color.lightened(0.3))

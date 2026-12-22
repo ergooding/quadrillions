@@ -6,6 +6,8 @@
 script = ExtResource("1")
 id = "gatherer"
 display_name = "Gatherer"
+description = "Brings in supply. Keep it behind your walls."
+hotkey = "G"
 footprint = Vector2i(2, 2)
 cost = 4
 color = Color(0.2, 0.4, 1.0, 1.0)

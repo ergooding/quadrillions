@@ -6,6 +6,8 @@
 script = ExtResource("1")
 id = "tower"
 display_name = "Tower"
+description = "Shoots the nearest zombie in range."
+hotkey = "T"
 footprint = Vector2i(1, 1)
 cost = 3
 color = Color(0.9, 0.15, 0.15, 1.0)

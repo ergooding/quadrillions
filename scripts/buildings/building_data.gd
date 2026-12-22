@@ -9,6 +9,12 @@ extends Resource
 ## Human-readable name shown in the HUD.
 @export var display_name: String = ""
 
+## One or two short sentences for the HUD.
+@export_multiline var description: String = ""
+
+## Letter that starts placing it. Must not be a camera key (WASD, Q/E, R/F).
+@export var hotkey: String = ""
+
 ## Footprint in grid cells (x = width, y = depth).
 @export var footprint: Vector2i = Vector2i(1, 1)
 

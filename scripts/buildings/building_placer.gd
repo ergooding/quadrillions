@@ -11,6 +11,8 @@ signal building_placed(building_node: Node3D, data: BuildingData, cell: Vector2i
 signal building_removed(building_node: Node3D, data: BuildingData)
 ## Emitted when active placement is cancelled (Esc or right-click).
 signal placement_cancelled
+## Emitted when the player clicks a spot where the building can't go.
+signal placement_refused(data: BuildingData, affordable: bool)
 
 # Injected by main.gd.
 var camera: Camera3D = null
@@ -33,6 +35,8 @@ var _is_dragging: bool = false
 
 # Hovered building node for Delete key.
 var _hovered_building: Node3D = null
+## Set by main.gd. Delete removes this when no building is hovered.
+var selected_building: Node3D = null
 
 # Map: building_node -> BuildingData, used for removal.
 var _placed_data: Dictionary = {}
@@ -64,6 +68,15 @@ func start_placement(data: BuildingData) -> void:
 		buildings_parent.add_child(_ghost)
 	else:
 		get_tree().root.add_child(_ghost)
+
+
+func is_placing() -> bool:
+	return _active_data != null
+
+
+## The building type being placed, or null.
+func get_active_data() -> BuildingData:
+	return _active_data
 
 
 ## Cancel active placement without placing anything.
@@ -103,6 +116,8 @@ func _unhandled_input(event: InputEvent) -> void:
 					else:
 						_do_place(_active_data, _ghost_cell)
 						# Keep placement mode active for non-wall buildings.
+				else:
+					placement_refused.emit(_active_data, Economy.supply >= _active_data.cost)
 			elif mb.button_index == MOUSE_BUTTON_LEFT and not mb.pressed:
 				if _is_dragging and _active_data.id == "wall":
 					_finish_wall_drag()
@@ -110,16 +125,18 @@ func _unhandled_input(event: InputEvent) -> void:
 					_drag_start_cell = Vector2i(-1, -1)
 			elif mb.button_index == MOUSE_BUTTON_RIGHT and mb.pressed:
 				cancel_placement()
-	else:
-		# Delete hovered building.
-		if Input.is_action_just_pressed("remove_building"):
-			if _hovered_building != null and _placed_data.has(_hovered_building):
-				_remove_building(_hovered_building)
+	elif event.is_action_pressed("remove_building"):
+		# The building pointed at, or else the selected one.
+		remove(_hovered_building if _hovered_building != null else selected_building)
 
 
 ## Update ghost mesh position to follow mouse.
 func _update_ghost() -> void:
 	if camera == null or _ghost == null:
+		return
+	if _is_over_interface():
+		_ghost.visible = false
+		_ghost_valid = false
 		return
 	var mouse_pos := get_viewport().get_mouse_position()
 	var ray_origin := camera.project_ray_origin(mouse_pos)
@@ -146,7 +163,15 @@ func _update_ghost() -> void:
 func _update_hover() -> void:
 	if camera == null:
 		return
+	if _is_over_interface():
+		_hovered_building = null
+		return
 	_hovered_building = building_at_screen(get_viewport().get_mouse_position())
+
+
+## True while the cursor is on a panel or button rather than the map.
+func _is_over_interface() -> bool:
+	return get_viewport().gui_get_hovered_control() != null
 
 
 ## The building drawn at a screen position, or null. This tests the buildings
@@ -161,10 +186,7 @@ func building_at_screen(screen_pos: Vector2) -> Node3D:
 		if not node.has_meta("building_data"):
 			continue   # the ghost
 		var building := node as Node3D
-		var data: BuildingData = building.get_meta("building_data")
-		var size := Vector3(data.footprint.x, data.height, data.footprint.y)
-		var corner := building.global_position - Vector3(size.x * 0.5, 0.0, size.z * 0.5)
-		var hit: Variant = AABB(corner, size).intersects_ray(ray_origin, ray_dir)
+		var hit: Variant = _building_box(building).intersects_ray(ray_origin, ray_dir)
 		if hit == null:
 			continue
 		var distance := ray_origin.distance_squared_to(hit)
@@ -172,6 +194,22 @@ func building_at_screen(screen_pos: Vector2) -> Node3D:
 			nearest = distance
 			found = building
 	return found
+
+
+## Distance from the camera to a building along the ray through a screen
+## position, or INF if the ray misses it.
+func distance_to_building(building: Node3D, screen_pos: Vector2) -> float:
+	var ray_origin := camera.project_ray_origin(screen_pos)
+	var hit: Variant = _building_box(building).intersects_ray(
+		ray_origin, camera.project_ray_normal(screen_pos)
+	)
+	return INF if hit == null else ray_origin.distance_to(hit)
+
+
+func _building_box(building: Node3D) -> AABB:
+	var data: BuildingData = building.get_meta("building_data")
+	var size := Vector3(data.footprint.x, data.height, data.footprint.y)
+	return AABB(building.global_position - Vector3(size.x * 0.5, 0.0, size.z * 0.5), size)
 
 
 ## Place a single building at the given cell.
@@ -224,8 +262,11 @@ func _finish_wall_drag() -> void:
 			_do_place(_active_data, cell)
 
 
-## Remove a placed building — refund full cost, unregister.
-func _remove_building(node: Node3D) -> void:
+## Remove a placed building — refund full cost, unregister. Does nothing for
+## null or for the Town Hall.
+func remove(node: Node3D) -> void:
+	if node == null or not _placed_data.has(node):
+		return
 	var data: BuildingData = _placed_data[node]
 	if data.unique:
 		# Town Hall cannot be removed.
@@ -261,6 +302,10 @@ func _make_ghost_mesh(data: BuildingData) -> MeshInstance3D:
 	mi.mesh = mesh
 	mi.material_override = _mat_valid
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if data.attack_damage > 0.0:
+		var ring := Selection.make_ring(data.attack_range, 0.05, Selection.RANGE_COLOR)
+		ring.position.y -= data.height * 0.5   # the ghost's origin is its middle
+		mi.add_child(ring)
 	return mi
 
 

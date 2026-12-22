@@ -14,6 +14,7 @@ var _camera_rig: CameraRig = null
 var _buildings_parent: Node3D = null
 var _placer: BuildingPlacer = null
 var _hud: HUD = null
+var _selection: Selection = null
 var _nav_region: NavigationRegion3D = null
 var _horde_manager: HordeManager = null
 var _tower_system: TowerSystem = null
@@ -45,9 +46,12 @@ func _ready() -> void:
 	_place_town_hall_at_start()
 	_build_horde_manager()
 	_build_tower_system()
+	_build_selection()
 	_build_game_over_screen()
 	_wire_signals()
-	_setup_hud_horde_refs()
+	_hud.setup(_camera_rig, _placer, _selection, _horde_manager, BuildGrid.get_unique("town_hall"))
+	_update_view_shift()
+	get_viewport().size_changed.connect(_update_view_shift)
 
 	# Initial navmesh bake after town hall is placed.
 	NavManager.request_bake()
@@ -152,8 +156,6 @@ func _build_buildings_parent() -> void:
 
 
 func _load_building_data() -> void:
-	# Town Hall last: it's auto-placed and unique, so hotkeys 1-3 map to the
-	# buildings the player actually places (Gatherer, Wall, Tower).
 	var paths: Array[String] = [
 		"res://resources/building_data/gatherer.tres",
 		"res://resources/building_data/wall.tres",
@@ -172,7 +174,12 @@ func _build_hud() -> void:
 	_hud = HUD.new()
 	_hud.name = "HUD"
 	add_child(_hud)
-	_hud.setup_buttons(_building_types)
+	_hud.setup_buttons(_placeable_types())
+
+
+## The buildings the player can place, in command button and number key order.
+func _placeable_types() -> Array[BuildingData]:
+	return _building_types.filter(func(data: BuildingData) -> bool: return not data.unique)
 
 
 func _build_placer() -> void:
@@ -236,32 +243,25 @@ func _build_game_over_screen() -> void:
 	_horde_manager.unit_killed.connect(_game_over_screen.record_kill)
 
 
-## Wire the HUD's horde refs after HordeManager and WaveSpawner are ready.
-## WaveSpawner is a child of HordeManager built in its _ready().
-func _setup_hud_horde_refs() -> void:
-	var town_hall_node: Node3D = BuildGrid.get_unique("town_hall")
-	var town_hall_data: BuildingData = null
-	for d: BuildingData in _building_types:
-		if d.id == "town_hall":
-			town_hall_data = d
-			break
-	if town_hall_node == null or town_hall_data == null:
-		push_warning("main.gd: _setup_hud_horde_refs — town hall not found; skipping HUD setup")
-		return
-	# _spawner is a private field on HordeManager; we expose it via a typed accessor.
-	_hud.setup_horde_refs(
-		_horde_manager,
-		_horde_manager.get_wave_spawner(),
-		town_hall_node,
-		town_hall_data
-	)
+func _build_selection() -> void:
+	_selection = Selection.new()
+	_selection.name = "Selection"
+	_selection.camera = _camera_rig.get_camera()
+	_selection.placer = _placer
+	_selection.horde_manager = _horde_manager
+	add_child(_selection)
 
 
 func _wire_signals() -> void:
 	_hud.build_requested.connect(_on_build_requested)
-	_placer.building_placed.connect(_on_building_placed)
+	_hud.demolish_requested.connect(_on_demolish_requested)
+	_hud.cancel_requested.connect(_on_cancel_requested)
+	_hud.pause_requested.connect(_toggle_pause)
+	_hud.location_picked.connect(_camera_rig.go_to)
+	_selection.changed.connect(func() -> void: _placer.selected_building = _selection.building)
 	_placer.building_removed.connect(_on_building_removed)
-	_placer.placement_cancelled.connect(_on_placement_cancelled)
+	_placer.placement_cancelled.connect(_hud.clear_message)
+	_placer.placement_refused.connect(_on_placement_refused)
 	_horde_manager.wave_started.connect(_on_wave_started)
 	_horde_manager.all_waves_completed.connect(_on_all_waves_completed)
 	_horde_manager.core_destroyed.connect(_on_core_destroyed)
@@ -272,31 +272,45 @@ func _wire_signals() -> void:
 # ---------------------------------------------------------------------------
 
 func _on_build_requested(data: BuildingData) -> void:
-	# Skip Town Hall — it's auto-placed and unique.
-	if data.unique and BuildGrid.is_unique_placed(data.id):
-		_hud.set_hint("Town Hall already placed.")
-		return
 	_placer.start_placement(data)
-	var idx: int = _building_types.find(data)
-	_hud.set_active_button(idx)
-	_hud.set_hint("Placing %s (cost %d). Left-click to place, Right-click/Esc to cancel. Hover + [Del] to remove." % [data.display_name, data.cost])
+	var hint := "Drag to place a line of walls." if data.id == "wall" else "Click to place the %s." % data.display_name
+	if Economy.supply < data.cost:
+		hint = "Not enough supply for a %s yet (costs %d)." % [data.display_name, data.cost]
+	_hud.show_message(hint + " Right-click to stop.", UiArt.GOLD, true)
 
 
-func _on_building_placed(_node: Node3D, data: BuildingData, _cell: Vector2i) -> void:
-	_hud.set_hint("Placed %s. Select next building or press Esc." % data.display_name)
+func _on_demolish_requested() -> void:
+	_placer.remove(_selection.building)
+
+
+func _on_cancel_requested() -> void:
+	if _placer.is_placing():
+		_placer.cancel_placement()
+	else:
+		_selection.clear()
 
 
 func _on_building_removed(_node: Node3D, data: BuildingData) -> void:
-	_hud.set_hint("Removed %s (refunded %d Supply)." % [data.display_name, data.cost])
+	_hud.show_message("%s demolished. %d supply returned." % [data.display_name, data.cost])
 
 
-func _on_placement_cancelled() -> void:
-	_hud.clear_active_button()
-	_hud.set_hint("Select a building to place. [N] toggle navmesh debug.")
+func _on_placement_refused(data: BuildingData, affordable: bool) -> void:
+	if affordable:
+		_hud.show_message("Can't build there.", UiArt.RED, true)
+	else:
+		_hud.show_message("Not enough supply. A %s costs %d." % [data.display_name, data.cost], UiArt.RED, true)
 
 
 func _on_wave_started(index: int, size: int) -> void:
-	_hud.set_hint("Wave %d incoming — %d zombies!" % [index + 1, size])
+	if not _placer.is_placing():
+		_hud.show_message("Wave %d: %d zombies approaching!" % [index + 1, size], UiArt.RED)
+
+
+## Keep the camera's subject in the middle of the part of the window that the
+## interface leaves open.
+func _update_view_shift() -> void:
+	var height := get_viewport().get_visible_rect().size.y
+	_camera_rig.view_shift = (HUD.covered_bottom() - HUD.covered_top()) / height
 
 
 func _on_all_waves_completed() -> void:
@@ -333,6 +347,8 @@ func _check_win_condition() -> void:
 func _freeze_for_game_over() -> void:
 	_placer.cancel_placement()
 	process_mode = Node.PROCESS_MODE_PAUSABLE
+	# The interface stops here too, so let it show the final state first.
+	_hud.refresh.call_deferred()
 
 
 ## Stop or resume time. Building and camera controls work either way.
@@ -353,16 +369,27 @@ func _unhandled_input(event: InputEvent) -> void:
 		_toggle_pause()
 		return
 
-	# Hotkeys 1-4 for buildings.
-	for i: int in range(min(_building_types.size(), 4)):
-		if Input.is_action_just_pressed("build_%d" % (i + 1)):
-			_on_build_requested(_building_types[i])
+	# A letter or a number key for each building.
+	var types := _placeable_types()
+	for i: int in range(types.size()):
+		if _is_build_key(event, types[i], i + 1):
+			_on_build_requested(types[i])
 			return
 
 	# N: toggle navmesh debug overlay.
-	if Input.is_action_just_pressed("debug_nav"):
+	if event.is_action_pressed("debug_nav"):
 		_nav_debug_visible = not _nav_debug_visible
 		_toggle_nav_debug(_nav_debug_visible)
+
+
+func _is_build_key(event: InputEvent, data: BuildingData, number: int) -> bool:
+	var action := "build_%d" % number
+	if InputMap.has_action(action) and event.is_action_pressed(action):
+		return true
+	if data.hotkey == "" or not event is InputEventKey:
+		return false
+	var key := event as InputEventKey
+	return key.pressed and not key.echo and key.keycode == OS.find_keycode_from_string(data.hotkey)
 
 
 ## Toggle NavigationServer navigation debug rendering.
@@ -371,4 +398,4 @@ func _toggle_nav_debug(enabled: bool) -> void:
 	# This requires the project to have navigation debug enabled in ProjectSettings
 	# (debug/navigation/enable_edge_lines etc.) OR we can set it via server directly.
 	NavigationServer3D.set_debug_enabled(enabled)
-	_hud.set_hint("Navmesh debug: %s  [N] to toggle." % ("ON" if enabled else "OFF"))
+	_hud.show_message("Navmesh debug: %s. [N] to toggle." % ("ON" if enabled else "OFF"))
