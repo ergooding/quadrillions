@@ -18,6 +18,8 @@ var _selection: Selection = null
 var _nav_region: NavigationRegion3D = null
 var _horde_manager: HordeManager = null
 var _tower_system: TowerSystem = null
+var _unit_manager: UnitManager = null
+var _training: Training = null
 var _game_over_screen: GameOverScreen = null
 var _route_preview: RoutePreview = null
 var _ground_material: ShaderMaterial = null
@@ -53,11 +55,15 @@ func _ready() -> void:
 	_place_town_hall_at_start()
 	_build_horde_manager()
 	_build_tower_system()
+	_build_units()
 	_build_selection()
 	_build_previews()
 	_build_game_over_screen()
 	_wire_signals()
-	_hud.setup(_camera_rig, _placer, _selection, _horde_manager, BuildGrid.get_unique("town_hall"))
+	_hud.setup(
+		_camera_rig, _placer, _selection, _horde_manager, _unit_manager, _training,
+		BuildGrid.get_unique("town_hall")
+	)
 	_update_view_shift()
 	get_viewport().size_changed.connect(_update_view_shift)
 
@@ -178,6 +184,7 @@ func _load_building_data() -> void:
 	var paths: Array[String] = [
 		"res://resources/building_data/stone_cutter.tres",
 		"res://resources/building_data/timber_harvester.tres",
+		"res://resources/building_data/barracks.tres",
 		"res://resources/building_data/wall.tres",
 		"res://resources/building_data/tower.tres",
 		"res://resources/building_data/town_hall.tres",
@@ -261,6 +268,22 @@ func _build_tower_system() -> void:
 	add_child(_tower_system)
 
 
+## The player's units, and the buildings that train them.
+func _build_units() -> void:
+	_unit_manager = UnitManager.new()
+	_unit_manager.name = "UnitManager"
+	_unit_manager.process_mode = Node.PROCESS_MODE_PAUSABLE
+	_unit_manager.horde_manager = _horde_manager
+	_unit_manager.effects_parent = self
+	add_child(_unit_manager)
+
+	_training = Training.new()
+	_training.name = "Training"
+	_training.process_mode = Node.PROCESS_MODE_PAUSABLE
+	_training.unit_manager = _unit_manager
+	add_child(_training)
+
+
 func _build_game_over_screen() -> void:
 	_game_over_screen = GameOverScreen.new()
 	_game_over_screen.name = "GameOverScreen"
@@ -275,6 +298,8 @@ func _build_selection() -> void:
 	_selection.camera = _camera_rig.get_camera()
 	_selection.placer = _placer
 	_selection.horde_manager = _horde_manager
+	_selection.unit_manager = _unit_manager
+	_selection.training = _training
 	add_child(_selection)
 
 
@@ -300,12 +325,14 @@ func _build_previews() -> void:
 
 func _wire_signals() -> void:
 	_hud.build_requested.connect(_on_build_requested)
+	_hud.train_requested.connect(_on_train_requested)
+	_hud.cancel_training_requested.connect(_on_cancel_training_requested)
 	_hud.demolish_requested.connect(_on_demolish_requested)
 	_hud.cancel_requested.connect(_on_cancel_requested)
 	_hud.pause_requested.connect(_toggle_pause)
 	_hud.location_picked.connect(_camera_rig.go_to)
 	_camera_rig.right_clicked.connect(_on_right_clicked)
-	_selection.changed.connect(func() -> void: _placer.selected_building = _selection.building)
+	_selection.changed.connect(_on_selection_changed)
 	_placer.building_removed.connect(_on_building_removed)
 	_placer.placement_cancelled.connect(_hud.clear_message)
 	_placer.placement_refused.connect(_on_placement_refused)
@@ -332,6 +359,23 @@ func _on_build_requested(data: BuildingData) -> void:
 	_hud.show_message(hint + " Right-click to stop.", UiArt.GOLD, true)
 
 
+func _on_selection_changed() -> void:
+	_placer.selected_building = _selection.building
+	# Its units take the place of the build menu's page.
+	if _hud.selected_trainer() != null:
+		_hud.close_category()
+
+
+func _on_train_requested(data: UnitData) -> void:
+	var refusal := _training.order(_selection.building, data)
+	if refusal != "":
+		_hud.show_message(refusal, UiArt.RED)
+
+
+func _on_cancel_training_requested(index: int) -> void:
+	_training.cancel(_selection.building, index)
+
+
 func _on_demolish_requested() -> void:
 	_placer.remove(_selection.building)
 
@@ -347,15 +391,23 @@ func _on_cancel_requested() -> void:
 		_selection.clear()
 
 
-## A right click on the map, without dragging. Orders for selected units belong
-## here too, once there are any.
-func _on_right_clicked(_screen_pos: Vector2) -> void:
+## A right click on the map, without dragging. Move orders for selected units
+## belong here too.
+func _on_right_clicked(screen_pos: Vector2) -> void:
 	if _placer.is_placing():
 		_placer.cancel_step()
+	elif _hud.selected_trainer() != null:
+		var camera := _camera_rig.get_camera()
+		var at: Variant = Plane(Vector3.UP, GROUND_Y).intersects_ray(
+			camera.project_ray_origin(screen_pos), camera.project_ray_normal(screen_pos)
+		)
+		if at != null:
+			_training.set_rally(_selection.building, at)
 
 
-func _on_building_removed(_node: Node3D, data: BuildingData) -> void:
-	_hud.show_message("%s demolished. Returned %s." % [data.display_name, Economy.describe(data.cost)])
+func _on_building_removed(node: Node3D, data: BuildingData) -> void:
+	var returned := Economy.sum(data.cost, _training.close(node))
+	_hud.show_message("%s demolished. Returned %s." % [data.display_name, Economy.describe(returned)])
 
 
 func _on_placement_refused(reason: String) -> void:
@@ -442,6 +494,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.is_action_pressed("build_%d" % (i + 1)):
 			_hud.press_build_slot(i)
 			return
+
+	# So do the letters of the units the selected building trains.
+	if _hud.is_training_open():
+		for data: UnitData in _hud.selected_trainer().trains:
+			if _is_hotkey(event, data.hotkey):
+				_on_train_requested(data)
+				return
 
 	# A building's letter works on every page.
 	for data: BuildingData in _placeable_types():

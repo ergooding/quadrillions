@@ -19,7 +19,7 @@ Rim worlds at the edge of an expanding sci-fi society. The settlers take organic
 
 - **The player should not easily run dry.** Any resource can drop from enemies, scaled by enemy type. Base enemies always yield organic material plus a small amount of one other resource. Deposits never run out, and extraction buildings cost only money, which always comes in.
 - Extraction buildings collect from the deposit cells in reach. Building over a deposit covers it, and two buildings never share a cell. Deposits don't block zombies.
-- Training, research and population don't exist yet, so organic material and supplies only add up for now.
+- Research and population don't exist yet, so supplies only add up for now and trained units don't use any.
 - Numbers live in data files: costs and income in `resources/building_data/`, drops in `resources/enemy_data/`, starting amounts and deposits in `resources/map_data/`.
 
 ## Planning and building
@@ -29,8 +29,16 @@ Building relative to other buildings only works if the player can see the rules,
 - **What you see is what you build**: `BuildingPlacer.plan` lists the buildings the next click or drag will place. The preview draws it and placing builds it.
 - **Route preview**: while placing or paused, arrows show the next wave's way to the Town Hall as if the planned buildings stood. It bakes a second navmesh with the real settings, so it can't disagree with the zombies. If there is no way in, it marks the building they will attack.
 - Sealing the map is allowed. Zombies then break through.
-- **Build menu**: buildings are grouped as Civic (Town Hall, extraction, later economy), Military (Barracks and factories, none yet) and Defensive (walls and towers). `category` in a building's data file decides its page, with up to six buildings each. Number keys press the button in that place, and a building's own letter works on every page.
-- **Right mouse button**: dragging moves the camera. A click without dragging stops placing, and will order selected units to move once there are units.
+- **Build menu**: buildings are grouped as Civic (Town Hall, extraction, later economy), Military (Barracks, later factories) and Defensive (walls and towers). `category` in a building's data file decides its page, with up to six buildings each. Number keys press the button in that place, and a building's own letter works on every page.
+- **Right mouse button**: dragging moves the camera. A click without dragging stops placing, or moves the flag of a selected Barracks. It will also order selected units to move.
+
+## Training and units
+- A building trains the units listed in `trains` in its data file; the units themselves are in `resources/unit_data/`. While it is selected, its units take the place of the build menu.
+- Up to five units wait in a building's queue. They are paid for when ordered, also while paused, and taking one out or demolishing the building gives the full cost back. If zombies destroy the building, its queue is lost.
+- **Flag**: a building's units gather around its flag and guard that spot. Moving the flag moves all of them, which is the only way to direct units until they take orders themselves.
+- **Guarding**: units go after zombies that come near their post, but not by a long way around walls, and then walk back. Units obey the same walls and gaps as zombies.
+- **Zombies don't leave their route for units.** They stop to fight those within arm's reach and then carry on, so the route preview stays true. Units have to stand in the way to hold them up.
+- First units, as placeholders: the Mauler fights hand to hand and is tough; the Spitter shoots over walls and is frail.
 
 ## Core pillars
 1. **Every building matters twice** — functionally useful (economy/production) AND physically reshapes horde pathing.

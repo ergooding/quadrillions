@@ -1,4 +1,4 @@
-## Selection — click a building or a zombie to select it.
+## Selection — click a building, a zombie or one of your units to select it.
 ## Keeps the current selection, marks it on the ground, and lets go of it when
 ## the thing is removed or killed.
 class_name Selection
@@ -18,12 +18,17 @@ const UNIT_CLICK_MARGIN: float = 0.25
 var camera: Camera3D = null
 var placer: BuildingPlacer = null
 var horde_manager: HordeManager = null
+var unit_manager: UnitManager = null
+var training: Training = null
 
 ## At most one of these is set.
 var building: Node3D = null
 var unit: HordeUnit = null
+var own_unit: PlayerUnit = null
 
 var _marker: Node3D = null
+## Stands where the selected building's units gather.
+var _flag: Node3D = null
 
 
 func _ready() -> void:
@@ -32,24 +37,34 @@ func _ready() -> void:
 
 
 func select_building(node: Node3D) -> void:
-	_set_selection(node, null)
+	_set_selection(node, null, null)
 
 
 func select_unit(target: HordeUnit) -> void:
-	_set_selection(null, target)
+	_set_selection(null, target, null)
+
+
+func select_own_unit(target: PlayerUnit) -> void:
+	_set_selection(null, null, target)
 
 
 func clear() -> void:
-	_set_selection(null, null)
+	_set_selection(null, null, null)
 
 
 func _process(_delta: float) -> void:
-	if unit == null:
-		return
-	if unit.state == HordeUnit.State.DEAD:
-		clear()
-	elif _marker != null:
-		_marker.position = _unit_ground_position(unit)
+	if _flag != null:
+		_flag.position = training.rally_of(building)
+	if unit != null:
+		if unit.state == HordeUnit.State.DEAD:
+			clear()
+		else:
+			_marker.position = unit.drawn_position()
+	elif own_unit != null:
+		if not own_unit.is_alive():
+			clear()
+		else:
+			_marker.position = own_unit.position
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -63,55 +78,61 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _select_at(screen_pos: Vector2) -> void:
+	# Whichever is nearest covers the others.
 	var clicked_building := placer.building_at_screen(screen_pos)
-	var clicked_unit := unit_at_screen(screen_pos)
-	if clicked_building != null and clicked_unit != null:
-		# Whichever is nearer covers the other.
-		var origin := camera.global_position
-		var building_distance := placer.distance_to_building(clicked_building, screen_pos)
-		if building_distance < origin.distance_to(_unit_ground_position(clicked_unit)):
-			clicked_unit = null
-	if clicked_unit != null:
+	var nearest := INF
+	if clicked_building != null:
+		nearest = placer.distance_to_building(clicked_building, screen_pos)
+	var clicked_unit: HordeUnit = null
+	for candidate: HordeUnit in horde_manager.units:
+		if candidate.state == HordeUnit.State.DEAD:
+			continue
+		var distance := _distance_to_unit(
+			screen_pos, candidate.drawn_position(), candidate.data.radius, candidate.data.height
+		)
+		if distance < nearest:
+			nearest = distance
+			clicked_unit = candidate
+	var clicked_own_unit: PlayerUnit = null
+	for candidate: PlayerUnit in unit_manager.units:
+		var distance := _distance_to_unit(
+			screen_pos, candidate.position, candidate.data.radius, candidate.data.height
+		)
+		if distance < nearest:
+			nearest = distance
+			clicked_own_unit = candidate
+
+	if clicked_own_unit != null:
+		select_own_unit(clicked_own_unit)
+	elif clicked_unit != null:
 		select_unit(clicked_unit)
 	else:
 		select_building(clicked_building)
 
 
-## The nearest zombie drawn at a screen position, or null.
-func unit_at_screen(screen_pos: Vector2) -> HordeUnit:
+## Distance from the camera to a unit drawn at a screen position, or INF if it
+## is somewhere else.
+func _distance_to_unit(screen_pos: Vector2, feet: Vector3, radius: float, height: float) -> float:
 	var from := camera.project_ray_origin(screen_pos)
 	var to := from + camera.project_ray_normal(screen_pos) * 200.0
-	var found: HordeUnit = null
-	var nearest := INF
-	for candidate: HordeUnit in horde_manager.units:
-		if candidate.state == HordeUnit.State.DEAD:
-			continue
-		var feet := _unit_ground_position(candidate)
-		var head := feet + Vector3(0.0, candidate.data.height, 0.0)
-		var points := Geometry3D.get_closest_points_between_segments(from, to, feet, head)
-		if points[0].distance_to(points[1]) > candidate.data.radius + UNIT_CLICK_MARGIN:
-			continue
-		var distance := from.distance_squared_to(points[1])
-		if distance < nearest:
-			nearest = distance
-			found = candidate
-	return found
+	var head := feet + Vector3(0.0, height, 0.0)
+	var points := Geometry3D.get_closest_points_between_segments(from, to, feet, head)
+	if points[0].distance_to(points[1]) > radius + UNIT_CLICK_MARGIN:
+		return INF
+	return from.distance_to(points[1])
 
 
-func _unit_ground_position(target: HordeUnit) -> Vector3:
-	var pos := target.position + target.lateral_offset
-	pos.y = 0.0
-	return pos
-
-
-func _set_selection(new_building: Node3D, new_unit: HordeUnit) -> void:
-	if new_building == building and new_unit == unit:
+func _set_selection(new_building: Node3D, new_unit: HordeUnit, new_own_unit: PlayerUnit) -> void:
+	if new_building == building and new_unit == unit and new_own_unit == own_unit:
 		return
 	building = new_building
 	unit = new_unit
-	if _marker != null:
-		_marker.queue_free()
-		_marker = null
+	own_unit = new_own_unit
+	for old: Node3D in [_marker, _flag]:
+		if old != null:
+			old.queue_free()
+	_marker = null
+	_flag = null
 	if building != null:
 		var data: BuildingData = building.get_meta("building_data")
 		_marker = make_outline(Vector2(data.footprint), OWN_COLOR)
@@ -119,10 +140,19 @@ func _set_selection(new_building: Node3D, new_unit: HordeUnit) -> void:
 			_marker.add_child(make_ring(data.attack_range, 0.05, RANGE_COLOR))
 		if data.extracts != "":
 			_marker.add_child(make_reach_outline(data))
+		if not data.trains.is_empty():
+			_flag = _make_flag()
+			_flag.position = training.rally_of(building)
+			add_child(_flag)
 		_marker.position = Vector3(building.position.x, 0.0, building.position.z)
 	elif unit != null:
 		_marker = make_ring(unit.data.radius + 0.15, 0.06, ENEMY_COLOR)
-		_marker.position = _unit_ground_position(unit)
+		_marker.position = unit.drawn_position()
+	elif own_unit != null:
+		_marker = make_ring(own_unit.data.radius + 0.15, 0.06, OWN_COLOR)
+		if own_unit.data.attack_range >= UnitData.SHOT_RANGE:
+			_marker.add_child(make_ring(own_unit.data.attack_range, 0.05, RANGE_COLOR))
+		_marker.position = own_unit.position
 	if _marker != null:
 		add_child(_marker)
 	changed.emit()
@@ -131,6 +161,18 @@ func _set_selection(new_building: Node3D, new_unit: HordeUnit) -> void:
 func _on_building_gone(node: Node3D, _data: BuildingData) -> void:
 	if node == building:
 		clear()
+
+
+## A flag on a pole, with a ring at its foot.
+func _make_flag() -> Node3D:
+	var root := make_ring(0.35, 0.05, OWN_COLOR)
+	var pole := BoxMesh.new()
+	pole.size = Vector3(0.07, 1.8, 0.07)
+	root.add_child(_make_marker(pole, Vector3(0.0, 0.9, 0.0), Color(0.8, 0.8, 0.75)))
+	var cloth := BoxMesh.new()
+	cloth.size = Vector3(0.75, 0.42, 0.04)
+	root.add_child(_make_marker(cloth, Vector3(0.4, 1.55, 0.0), OWN_COLOR))
+	return root
 
 
 ## A flat ring lying on the ground.

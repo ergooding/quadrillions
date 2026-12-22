@@ -33,6 +33,7 @@ max_speed = 3.5
 attack_damage = 5.0
 attack_interval = 1.0
 attack_range = 1.2
+unit_reach = 1.2
 loot = {"organic": 5}
 loot_choices = Array[ExtResource("2")]([SubResource("money"), SubResource("stone"), SubResource("timber"), SubResource("supplies")])
 color = Color(0.55, 0.05, 0.05, 1)

@@ -1,0 +1,187 @@
+## Training — the queue and the rally flag of every building that trains units.
+## Created by main.gd and added as a scene child (NOT an autoload). Orders can be
+## given while the game is paused; only the training itself waits.
+class_name Training
+extends Node
+
+## Units that can be waiting in one building, including the one in training.
+const MAX_QUEUE: int = 5
+
+## How far in front of a building its flag starts out.
+const RALLY_DISTANCE: float = 2.5
+
+
+## A building that trains units.
+class Trainer:
+	var building: Node3D
+	var footprint: Rect2i
+	var rally: Vector3
+	var queue: Array[UnitData] = []
+	## Seconds left for the first in the queue.
+	var time_left: float = 0.0
+
+
+# Injected by main.gd before add_child.
+var unit_manager: UnitManager = null
+
+var _trainers: Dictionary = {}   # building node -> Trainer
+
+
+func _ready() -> void:
+	BuildGrid.building_registered.connect(_on_building_registered)
+	BuildGrid.building_destroyed.connect(_on_building_destroyed)
+
+
+func _process(delta: float) -> void:
+	for trainer: Trainer in _trainers.values():
+		if trainer.queue.is_empty():
+			continue
+		trainer.time_left = maxf(trainer.time_left - delta, 0.0)
+		if trainer.time_left <= 0.0:
+			_finish(trainer)
+
+
+# ---------------------------------------------------------------------------
+# Orders
+# ---------------------------------------------------------------------------
+
+## Pay for a unit and put it in a building's queue. Returns why that is not
+## possible, or "".
+func order(building: Node3D, data: UnitData) -> String:
+	var trainer: Trainer = _trainers.get(building)
+	if trainer == null:
+		return "That building can't train units."
+	if trainer.queue.size() >= MAX_QUEUE:
+		return "The queue is full."
+	if _total_units() >= UnitManager.MAX_UNITS:
+		return "You can't have more than %d units." % UnitManager.MAX_UNITS
+	var missing := Economy.missing(data.cost)
+	if not Economy.try_spend(data.cost):
+		return "Not enough %s. A %s costs %s." % [
+			" or ".join(missing), data.display_name, Economy.describe(data.cost)
+		]
+	trainer.queue.append(data)
+	if trainer.queue.size() == 1:
+		trainer.time_left = data.train_time
+	return ""
+
+
+## Take a unit out of a building's queue and give back what it cost.
+func cancel(building: Node3D, index: int) -> void:
+	var trainer: Trainer = _trainers.get(building)
+	if trainer == null or index >= trainer.queue.size():
+		return
+	Economy.add(trainer.queue[index].cost)
+	trainer.queue.remove_at(index)
+	if index == 0:
+		_start_next(trainer)
+
+
+## Stop using a building the player demolished. Gives back what its queue cost,
+## and returns those amounts.
+func close(building: Node3D) -> Dictionary:
+	var refund: Dictionary = {}
+	for data: UnitData in queue_of(building):
+		refund = Economy.sum(refund, data.cost)
+	Economy.add(refund)
+	_trainers.erase(building)
+	return refund
+
+
+## Units waiting in a building, the one in training first.
+func queue_of(building: Node3D) -> Array[UnitData]:
+	var trainer: Trainer = _trainers.get(building)
+	var none: Array[UnitData] = []
+	return none if trainer == null else trainer.queue
+
+
+## Seconds until the building's next unit is done.
+func time_left(building: Node3D) -> float:
+	var trainer: Trainer = _trainers.get(building)
+	return 0.0 if trainer == null else trainer.time_left
+
+
+## Where the building's units gather.
+func rally_of(building: Node3D) -> Vector3:
+	var trainer: Trainer = _trainers.get(building)
+	return building.position if trainer == null else trainer.rally
+
+
+## Move a building's flag. The units it has trained move along.
+func set_rally(building: Node3D, at: Vector3) -> void:
+	var trainer: Trainer = _trainers.get(building)
+	if trainer == null:
+		return
+	trainer.rally = _on_map(at)
+	unit_manager.move_posts(building, trainer.rally)
+
+
+# ---------------------------------------------------------------------------
+# Training
+# ---------------------------------------------------------------------------
+
+func _finish(trainer: Trainer) -> void:
+	var exit := _exit_cell(trainer)
+	if not BuildGrid.contains(exit):
+		return   # built in on all sides, so the unit waits inside
+	var data: UnitData = trainer.queue.pop_front()
+	unit_manager.spawn(
+		data, BuildGrid.cell_to_world_center(exit, Vector2i.ONE), trainer.building, trainer.rally
+	)
+	_start_next(trainer)
+
+
+func _start_next(trainer: Trainer) -> void:
+	trainer.time_left = 0.0 if trainer.queue.is_empty() else trainer.queue[0].train_time
+
+
+## The free cell beside a building that is nearest to its flag, or one off the
+## map if there is none.
+func _exit_cell(trainer: Trainer) -> Vector2i:
+	var best := Vector2i(-1, -1)
+	var best_distance := INF
+	var around := trainer.footprint.grow(1)
+	for x: int in range(around.position.x, around.end.x):
+		for y: int in range(around.position.y, around.end.y):
+			var cell := Vector2i(x, y)
+			# Corners only touch the building, and may be closed off from it.
+			var beside := (
+				(x >= trainer.footprint.position.x and x < trainer.footprint.end.x)
+				or (y >= trainer.footprint.position.y and y < trainer.footprint.end.y)
+			)
+			if not beside or not BuildGrid.is_free(cell):
+				continue
+			var center := BuildGrid.cell_to_world_center(cell, Vector2i.ONE)
+			var distance := center.distance_squared_to(trainer.rally)
+			if distance < best_distance:
+				best_distance = distance
+				best = cell
+	return best
+
+
+func _total_units() -> int:
+	var total := unit_manager.units.size()
+	for trainer: Trainer in _trainers.values():
+		total += trainer.queue.size()
+	return total
+
+
+func _on_map(at: Vector3) -> Vector3:
+	var edge := BuildGrid.GRID_SIZE - 0.5
+	return Vector3(clampf(at.x, 0.5, edge), 0.0, clampf(at.z, 0.5, edge))
+
+
+func _on_building_registered(building: Node3D, data: BuildingData, cell: Vector2i) -> void:
+	if data.trains.is_empty():
+		return
+	var trainer := Trainer.new()
+	trainer.building = building
+	trainer.footprint = Rect2i(cell, data.footprint)
+	trainer.rally = _on_map(
+		building.position + Vector3(0.0, 0.0, data.footprint.y * 0.5 + RALLY_DISTANCE)
+	)
+	_trainers[building] = trainer
+
+
+func _on_building_destroyed(building: Node3D, _data: BuildingData) -> void:
+	_trainers.erase(building)

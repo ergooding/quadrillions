@@ -1,5 +1,5 @@
 ## Portrait — a small screen showing a slowly turning model of one building or
-## enemy type, rendered at low resolution to match the interface.
+## unit type, rendered at low resolution to match the interface.
 class_name Portrait
 extends Control
 
@@ -40,7 +40,7 @@ func _ready() -> void:
 	_viewport.add_child(_pivot)
 
 
-## Show a BuildingData or EnemyData, or null for an empty screen.
+## Show a BuildingData, EnemyData or UnitData, or null for an empty screen.
 func show_type(data: Resource) -> void:
 	if data == _shown:
 		return
@@ -62,14 +62,13 @@ func show_type(data: Resource) -> void:
 		box.size = extent
 		model.mesh = box
 		material.albedo_color = building.color
-	elif data is EnemyData:
-		var enemy := data as EnemyData
-		extent = Vector3(enemy.radius * 2.0, enemy.height, enemy.radius * 2.0)
+	elif data is EnemyData or data is UnitData:
 		var capsule := CapsuleMesh.new()
-		capsule.radius = enemy.radius
-		capsule.height = enemy.height
+		capsule.radius = data.get("radius")
+		capsule.height = data.get("height")
+		extent = Vector3(capsule.radius * 2.0, capsule.height, capsule.radius * 2.0)
 		model.mesh = capsule
-		material.albedo_color = enemy.color.lightened(0.15)
+		material.albedo_color = (data.get("color") as Color).lightened(0.15)
 	model.material_override = material
 	_pivot.add_child(model)
 

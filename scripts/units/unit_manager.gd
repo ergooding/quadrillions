@@ -1,0 +1,327 @@
+## UnitManager — moves, fights with and draws the player's units.
+## Created by main.gd and added as a scene child (NOT an autoload).
+##
+## Each unit guards a post: it goes after enemies that come near the post and
+## then walks back. Units find their way on the same navmesh as the zombies, so
+## walls stop them just the same.
+class_name UnitManager
+extends Node
+
+## Emitted when one of the player's units has died.
+signal unit_lost(unit: PlayerUnit)
+
+## Hard cap on units alive at once, across all types.
+const MAX_UNITS: int = 100
+
+## Seconds between two looks around. Finding targets and paths happens only then.
+const THINK_INTERVAL: float = 0.25
+
+## How many of the nearest enemies a unit checks for a way to reach them.
+const TARGETS_TRIED: int = 3
+
+## Distance between neighbors around a rally flag.
+const POST_SPACING: float = 1.0
+
+## How fast units that overlap move apart, in units/second.
+const SEPARATION_SPEED: float = 1.5
+
+const SHOT_COLOR := Color(0.65, 1.0, 0.25)
+
+# Injected by main.gd before add_child.
+var horde_manager: HordeManager = null
+## Parent for the shots.
+var effects_parent: Node3D = null
+
+var units: Array[PlayerUnit] = []
+
+## One MultiMeshInstance3D per unit type, created when the type first appears.
+var _meshes: Dictionary = {}   # UnitData -> MultiMeshInstance3D
+
+
+func _ready() -> void:
+	NavManager.navmesh_updated.connect(_on_navmesh_updated)
+
+
+func _exit_tree() -> void:
+	# A unit and the enemy it fights refer to each other, which would keep both
+	# in memory after a restart.
+	for unit: PlayerUnit in units:
+		unit.target = null
+
+
+## Add a unit at a spot on the ground, guarding a place around a rally point.
+func spawn(data: UnitData, at: Vector3, trainer: Node3D, rally: Vector3) -> PlayerUnit:
+	if not _meshes.has(data):
+		_meshes[data] = _build_mesh(data)
+	var unit := PlayerUnit.new()
+	unit.data = data
+	unit.hp = data.max_health
+	unit.position = at
+	unit.trainer_id = trainer.get_instance_id()
+	unit.place = _free_place(unit.trainer_id)
+	unit.think_left = randf() * THINK_INTERVAL
+	units.append(unit)
+	_set_post(unit, rally)
+	return unit
+
+
+## Move the post of every unit a building has trained.
+func move_posts(trainer: Node3D, rally: Vector3) -> void:
+	var id := trainer.get_instance_id()
+	for unit: PlayerUnit in units:
+		if unit.trainer_id == id:
+			_set_post(unit, rally)
+
+
+func _physics_process(delta: float) -> void:
+	for unit: PlayerUnit in units:
+		if unit.is_alive():
+			_update_unit(unit, delta)
+	_separate(delta)
+	_remove_dead()
+	_update_meshes()
+
+
+# ---------------------------------------------------------------------------
+# Posts
+# ---------------------------------------------------------------------------
+
+## The first place around the flag that no other unit from the building has.
+func _free_place(trainer_id: int) -> int:
+	var taken: Dictionary = {}
+	for unit: PlayerUnit in units:
+		if unit.trainer_id == trainer_id:
+			taken[unit.place] = true
+	var place := 0
+	while taken.has(place):
+		place += 1
+	return place
+
+
+func _set_post(unit: PlayerUnit, rally: Vector3) -> void:
+	# Places fill outward in a spiral, like the seeds of a sunflower.
+	var out := POST_SPACING * sqrt(unit.place)
+	var turn := unit.place * 2.4
+	var edge := BuildGrid.GRID_SIZE - 0.5
+	unit.post = Vector3(
+		clampf(rally.x + cos(turn) * out, 0.5, edge), 0.0,
+		clampf(rally.z + sin(turn) * out, 0.5, edge)
+	)
+	unit.needs_path = true
+
+
+# ---------------------------------------------------------------------------
+# Behavior
+# ---------------------------------------------------------------------------
+
+func _update_unit(unit: PlayerUnit, delta: float) -> void:
+	unit.attack_cooldown = maxf(unit.attack_cooldown - delta, 0.0)
+	unit.think_left -= delta
+	if unit.think_left <= 0.0:
+		unit.think_left += THINK_INTERVAL
+		_think(unit)
+	if unit.target != null and _is_fightable(unit.target) and _can_hit(unit, unit.target):
+		_attack(unit)
+	else:
+		_walk(unit, delta)
+
+
+func _think(unit: PlayerUnit) -> void:
+	var was_busy := unit.target != null
+	unit.target = _choose_target(unit)
+	if unit.target == null and (was_busy or unit.needs_path):
+		_set_path(unit, _find_path(unit.position, _standable(unit.post)))
+	unit.needs_path = false
+
+
+## The nearest enemy worth fighting: one it can hit from here, or one near its
+## post that it can get to. Sets the path to it. Enemies it is touching fight back.
+func _choose_target(unit: PlayerUnit) -> HordeUnit:
+	var guard_sq := unit.data.guard_range * unit.data.guard_range
+	var near_post: Array[HordeUnit] = []
+	var in_reach: HordeUnit = null
+	var in_reach_distance := unit.data.attack_range
+	for enemy: HordeUnit in horde_manager.units:
+		if not _is_fightable(enemy):
+			continue
+		var distance := unit.position.distance_to(enemy.drawn_position())
+		if distance <= enemy.data.unit_reach:
+			horde_manager.engage(enemy, unit)
+		if distance <= in_reach_distance:
+			in_reach = enemy
+			in_reach_distance = distance
+		elif unit.post.distance_squared_to(enemy.position) <= guard_sq:
+			near_post.append(enemy)
+	if in_reach != null:
+		return in_reach
+
+	var from := unit.position
+	near_post.sort_custom(func(a: HordeUnit, b: HordeUnit) -> bool:
+		return from.distance_squared_to(a.position) < from.distance_squared_to(b.position))
+	for enemy: HordeUnit in near_post.slice(0, TARGETS_TRIED):
+		var path := _find_path(from, enemy.drawn_position())
+		if _leads_to(path, from, enemy.drawn_position(), unit):
+			_set_path(unit, path)
+			return enemy
+	return null
+
+
+## True if a path ends close enough to hit something at a spot, without a long
+## way around walls.
+func _leads_to(path: PackedVector3Array, from: Vector3, goal: Vector3, unit: PlayerUnit) -> bool:
+	if path.is_empty() or path[-1].distance_to(goal) > unit.data.attack_range:
+		return false
+	var length := 0.0
+	var last := from
+	for point: Vector3 in path:
+		length += last.distance_to(point)
+		last = point
+	return length <= unit.data.guard_range * 2.0
+
+
+func _is_fightable(enemy: HordeUnit) -> bool:
+	return enemy.state != HordeUnit.State.DEAD
+
+
+func _can_hit(unit: PlayerUnit, enemy: HordeUnit) -> bool:
+	return unit.position.distance_to(enemy.drawn_position()) <= unit.data.attack_range
+
+
+func _attack(unit: PlayerUnit) -> void:
+	var at := unit.target.drawn_position()
+	_face(unit, at - unit.position)
+	if unit.attack_cooldown > 0.0:
+		return
+	unit.attack_cooldown = unit.data.attack_interval
+	horde_manager.damage_unit(unit.target, unit.data.attack_damage)
+	if unit.data.attack_range >= UnitData.SHOT_RANGE:
+		ShotBeam.fire(effects_parent, unit.position, at, SHOT_COLOR)
+
+
+# ---------------------------------------------------------------------------
+# Movement
+# ---------------------------------------------------------------------------
+
+func _find_path(from: Vector3, to: Vector3) -> PackedVector3Array:
+	if NavManager.nav_region == null:
+		return PackedVector3Array()
+	# A building may have been placed on top of the unit. Step out of it first.
+	var start := _standable(from)
+	var path := NavigationServer3D.map_get_path(
+		NavManager.nav_region.get_navigation_map(), start, to, true
+	)
+	for i: int in range(path.size()):
+		path[i].y = 0.0
+	if start != from:
+		path.insert(0, start)
+	return path
+
+
+func _set_path(unit: PlayerUnit, path: PackedVector3Array) -> void:
+	unit.path = path
+	unit.path_index = 0
+
+
+## A spot, or the middle of the nearest free cell if a building is there.
+func _standable(at: Vector3) -> Vector3:
+	var cell := BuildGrid.world_to_cell(at)
+	if not BuildGrid.is_occupied(cell):
+		return at
+	return BuildGrid.cell_to_world_center(BuildGrid.nearest_free_cell(cell), Vector2i.ONE)
+
+
+func _walk(unit: PlayerUnit, delta: float) -> void:
+	var step := unit.data.speed * delta
+	while step > 0.0 and unit.is_walking():
+		var offset := unit.path[unit.path_index] - unit.position
+		var distance := offset.length()
+		_face(unit, offset)
+		if distance > step:
+			unit.position += offset / distance * step
+			return
+		unit.position = unit.path[unit.path_index]
+		unit.path_index += 1
+		step -= distance
+
+
+func _face(unit: PlayerUnit, direction: Vector3) -> void:
+	direction.y = 0.0
+	if direction.length_squared() > 0.0001:
+		unit.facing = direction.normalized()
+
+
+## Push apart units that overlap, so that a squad doesn't look like one unit.
+## Units standing at their post stay where they are.
+func _separate(delta: float) -> void:
+	for i: int in range(units.size()):
+		var unit := units[i]
+		if unit.target == null and not unit.is_walking():
+			continue
+		var push := Vector3.ZERO
+		for j: int in range(units.size()):
+			if i == j:
+				continue
+			var offset := unit.position - units[j].position
+			var room := unit.data.radius + units[j].data.radius
+			if offset.length_squared() >= room * room:
+				continue
+			if offset.length_squared() < 0.0001:
+				offset = Vector3.RIGHT.rotated(Vector3.UP, i * 2.4)
+			push += offset.normalized()
+		if push == Vector3.ZERO:
+			continue
+		var moved := unit.position + push.normalized() * SEPARATION_SPEED * delta
+		# Leave the same room to buildings as the navmesh does.
+		var margin := push.normalized() * 0.25
+		if BuildGrid.is_free(BuildGrid.world_to_cell(moved + margin)):
+			unit.position = moved
+
+
+func _on_navmesh_updated() -> void:
+	for unit: PlayerUnit in units:
+		unit.needs_path = true
+
+
+func _remove_dead() -> void:
+	for i: int in range(units.size() - 1, -1, -1):
+		var unit := units[i]
+		if not unit.is_alive():
+			units.remove_at(i)
+			unit.target = null
+			unit_lost.emit(unit)
+
+
+# ---------------------------------------------------------------------------
+# Drawing
+# ---------------------------------------------------------------------------
+
+func _build_mesh(data: UnitData) -> MultiMeshInstance3D:
+	var capsule := CapsuleMesh.new()
+	capsule.radius = data.radius
+	capsule.height = data.height
+	var multimesh := MultiMesh.new()
+	multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	multimesh.mesh = capsule
+	multimesh.instance_count = MAX_UNITS
+	multimesh.visible_instance_count = 0
+	var material := StandardMaterial3D.new()
+	material.albedo_color = data.color
+	var result := MultiMeshInstance3D.new()
+	result.name = "UnitMesh_" + data.id
+	result.multimesh = multimesh
+	result.material_override = material
+	add_child(result)
+	return result
+
+
+func _update_meshes() -> void:
+	var counts: Dictionary = {}
+	for unit: PlayerUnit in units:
+		var index: int = counts.get(unit.data, 0)
+		var center := unit.position + Vector3(0.0, unit.data.height * 0.5, 0.0)
+		_meshes[unit.data].multimesh.set_instance_transform(
+			index, Transform3D(Basis.looking_at(unit.facing), center)
+		)
+		counts[unit.data] = index + 1
+	for data: UnitData in _meshes:
+		_meshes[data].multimesh.visible_instance_count = counts.get(data, 0)

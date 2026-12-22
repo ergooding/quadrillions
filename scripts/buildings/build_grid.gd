@@ -70,6 +70,26 @@ func is_free(cell: Vector2i) -> bool:
 	return contains(cell) and not _occupied.has(cell)
 
 
+## The free cell closest to a cell, which may be that cell itself.
+func nearest_free_cell(cell: Vector2i) -> Vector2i:
+	if is_free(cell):
+		return cell
+	for reach: int in range(1, GRID_SIZE):
+		var best := cell
+		var best_distance := INF
+		var ring := Rect2i(cell, Vector2i.ONE).grow(reach)
+		for x: int in range(ring.position.x, ring.end.x):
+			for y: int in range(ring.position.y, ring.end.y):
+				var at := Vector2i(x, y)
+				var distance := (at - cell).length_squared()
+				if distance < best_distance and is_free(at):
+					best = at
+					best_distance = distance
+		if best_distance < INF:
+			return best
+	return cell
+
+
 ## True if the footprint rooted at cell is entirely within bounds and unoccupied.
 func can_place(cell: Vector2i, footprint: Vector2i, data: BuildingData) -> bool:
 	# Bounds check.

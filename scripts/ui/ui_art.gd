@@ -109,11 +109,15 @@ static func draw_screen(item: CanvasItem, rect: Rect2) -> void:
 
 ## A segmented health bar.
 static func draw_health(item: CanvasItem, rect: Rect2, fraction: float) -> void:
+	draw_bar(item, rect, fraction, health_color(fraction))
+
+
+## A segmented bar.
+static func draw_bar(item: CanvasItem, rect: Rect2, fraction: float, color: Color) -> void:
 	var p := float(PIXEL)
 	item.draw_rect(rect, OUTLINE)
 	var inner := rect.grow(-p)
 	item.draw_rect(inner, Color(0.12, 0.13, 0.12))
-	var color := health_color(fraction)
 	var step := p * 4.0
 	var filled := inner.size.x * clampf(fraction, 0.0, 1.0)
 	var x := 0.0
@@ -150,7 +154,7 @@ static func metal() -> ImageTexture:
 # Icons
 # ---------------------------------------------------------------------------
 
-## The picture for a command or building id. A building without its own picture
+## The picture for a command, building or unit id. A type without its own picture
 ## gets a block in its color.
 static func icon(id: String, color: Color = Color.GRAY) -> ImageTexture:
 	if not _icons.has(id):
@@ -163,7 +167,7 @@ static func icon(id: String, color: Color = Color.GRAY) -> ImageTexture:
 
 static func _paint_icon(image: Image, id: String, color: Color) -> void:
 	match id:
-		"stone_cutter", "timber_harvester", "wall", "tower", "town_hall":
+		"stone_cutter", "timber_harvester", "wall", "tower", "town_hall", "barracks", "mauler", "spitter":
 			_paint_scenery(image)
 	match id:
 		"stone_cutter":
@@ -211,6 +215,44 @@ static func _paint_icon(image: Image, id: String, color: Color) -> void:
 			_block(image, Rect2i(9, 4, 8, 6), stone.lightened(0.15))
 			_fill(image, Rect2i(10, 13, 6, 6), Color(0.10, 0.07, 0.04))
 			_fill(image, Rect2i(12, 6, 2, 2), Color(0.12, 0.08, 0.04))
+		"barracks":
+			# A squat vat house with a glowing door.
+			var hide := Color(0.46, 0.33, 0.60)
+			_block(image, Rect2i(2, 9, 22, 10), hide)
+			_block(image, Rect2i(4, 6, 18, 3), hide.lightened(0.12))
+			for x: int in [4, 18]:   # vats on the roof
+				_block(image, Rect2i(x, 2, 4, 5), Color(0.55, 0.85, 0.25).darkened(0.2))
+			_fill(image, Rect2i(10, 12, 6, 7), Color(0.05, 0.08, 0.03))
+			_fill(image, Rect2i(11, 13, 4, 6), Color(0.55, 0.85, 0.25))
+			_fill(image, Rect2i(12, 14, 2, 5), Color(0.80, 1.0, 0.50))
+			for x: int in [5, 20]:
+				_fill(image, Rect2i(x, 12, 1, 4), Color(0.12, 0.08, 0.16))
+		"mauler":
+			# Hunched shoulders and heavy fists.
+			var flesh := Color(0.62, 0.36, 0.78)
+			_block(image, Rect2i(7, 5, 12, 9), flesh)
+			_block(image, Rect2i(10, 2, 6, 5), flesh.lightened(0.15))
+			_fill(image, Rect2i(11, 4, 1, 1), GOLD)
+			_fill(image, Rect2i(14, 4, 1, 1), GOLD)
+			_block(image, Rect2i(3, 6, 4, 8), flesh.darkened(0.12))
+			_block(image, Rect2i(19, 6, 4, 8), flesh.darkened(0.12))
+			_block(image, Rect2i(2, 13, 6, 5), flesh.lightened(0.08))
+			_block(image, Rect2i(18, 13, 6, 5), flesh.lightened(0.08))
+			_block(image, Rect2i(8, 14, 4, 5), flesh.darkened(0.25))
+			_block(image, Rect2i(14, 14, 4, 5), flesh.darkened(0.25))
+			for i: int in range(4):   # stitches
+				_fill(image, Rect2i(11 + i, 8 + i, 1, 1), Color(0.12, 0.05, 0.12))
+		"spitter":
+			# A long throat, spitting to the right.
+			var skin := Color(0.70, 0.80, 0.25)
+			_block(image, Rect2i(8, 6, 5, 9), skin.darkened(0.1))
+			_block(image, Rect2i(7, 2, 9, 5), skin)
+			_fill(image, Rect2i(14, 4, 2, 2), Color(0.15, 0.10, 0.05))
+			_fill(image, Rect2i(10, 3, 1, 1), Color(0.75, 0.10, 0.10))
+			_fill(image, Rect2i(8, 15, 1, 4), skin.darkened(0.35))
+			_fill(image, Rect2i(12, 15, 1, 4), skin.darkened(0.35))
+			for at: Vector2i in [Vector2i(17, 4), Vector2i(20, 5), Vector2i(23, 7)]:
+				_fill(image, Rect2i(at, Vector2i(2, 2)), Color(0.65, 1.0, 0.25))
 		"demolish":
 			# Hammer over rubble.
 			for i: int in range(11):

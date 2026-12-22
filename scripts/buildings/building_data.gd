@@ -55,6 +55,9 @@ enum Category { CIVIC, MILITARY, DEFENSIVE }
 ## Amount collected per deposit cell every income_interval.
 @export var extract_per_cell: int = 1
 
+## Units that can be trained here, in button order. Empty = none.
+@export var trains: Array[UnitData] = []
+
 ## Maximum hit-points for this building type.
 @export var max_health: float = 60.0
 

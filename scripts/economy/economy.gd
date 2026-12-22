@@ -3,7 +3,7 @@
 ## Amounts are passed around as dictionaries of resource id -> amount.
 ##
 ## Supplies work differently from the rest: they are not spent but set a limit
-## on the population. Nothing uses them until units can be trained.
+## on the population. Nothing uses them until there is a population.
 extends Node
 
 ## Emitted whenever anything shown about the resources may have changed.
@@ -105,6 +105,14 @@ func multiply(cost: Dictionary, count: int) -> Dictionary:
 	var result: Dictionary = {}
 	for type: String in cost:
 		result[type] = cost[type] * count
+	return result
+
+
+## Two sets of amounts added together.
+func sum(first: Dictionary, second: Dictionary) -> Dictionary:
+	var result := first.duplicate()
+	for type: String in second:
+		result[type] = result.get(type, 0) + second[type]
 	return result
 
 

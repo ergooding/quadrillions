@@ -24,6 +24,10 @@ extends Resource
 ## Distance from the Town Hall's center at which the unit stops and attacks it.
 @export var attack_range: float = 1.2
 
+## It stops to fight the player's units that come this close, but doesn't leave
+## its way for them.
+@export var unit_reach: float = 1.2
+
 ## What every kill yields, as resource id -> amount.
 @export var loot: Dictionary = {}
 

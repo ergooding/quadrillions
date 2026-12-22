@@ -6,6 +6,9 @@ class_name HUD
 extends CanvasLayer
 
 signal build_requested(data: BuildingData)
+signal train_requested(data: UnitData)
+## The player took a unit out of the selected building's queue.
+signal cancel_training_requested(index: int)
 signal demolish_requested
 signal cancel_requested
 signal pause_requested
@@ -26,6 +29,8 @@ const BUILD_SLOTS: int = COLUMNS * (ROWS - 1)
 const CARD_WIDTH: float = BUTTON_SIZE.x * COLUMNS + BUTTON_GAP * (COLUMNS - 1) + MARGIN * 2.0
 const PORTRAIT_SIZE := Vector2(120.0, 132.0)
 const RESOURCE_WIDTH: float = 90.0
+## Buttons for the units a building is training.
+const QUEUE_BUTTON_SIZE := Vector2(60.0, 48.0)
 const TOOLTIP_SIZE := Vector2(326.0, 134.0)
 
 ## Pages of the build menu, in button order: [category, icon, name, what is on it].
@@ -39,11 +44,11 @@ const NO_CATEGORY: int = -1
 
 ## Where each resource comes from and what it is for.
 const RESOURCE_HELP: Dictionary = {
-	Economy.MONEY: "Comes in from the Town Hall. Pays for buildings.",
+	Economy.MONEY: "Comes in from the Town Hall. Pays for buildings and units.",
 	Economy.STONE: "Cut from rocks by a Stone Cutter. Builds walls and towers.",
-	Economy.TIMBER: "Cut from trees by a Timber Harvester. Builds towers.",
+	Economy.TIMBER: "Cut from trees by a Timber Harvester. Builds towers and trains units.",
 	Economy.SUPPLIES: "Used / available. Supplies feed your population. The Town Hall provides them.",
-	Economy.ORGANIC: "Taken from dead natives. The raw material for abominations.",
+	Economy.ORGANIC: "Taken from dead natives. A Barracks turns it into abominations.",
 }
 
 ## Seconds a message stays before fading out.
@@ -56,6 +61,8 @@ var _camera_rig: CameraRig = null
 var _placer: BuildingPlacer = null
 var _selection: Selection = null
 var _horde_manager: HordeManager = null
+var _unit_manager: UnitManager = null
+var _training: Training = null
 var _wave_spawner: WaveSpawner = null
 var _town_hall: Node3D = null
 var _town_hall_max_hp: float = 1.0
@@ -77,10 +84,14 @@ var _health_label: Label = null
 var _stats_label: Label = null
 var _description_label: Label = null
 var _help: Control = null
+var _queue_row: Control = null
+var _queue_buttons: Array[ConsoleButton] = []
+var _training_bar: Control = null
 
 var _category_buttons: Dictionary = {}   # category -> ConsoleButton
 var _category_types: Dictionary = {}     # category -> Array of BuildingData, in button order
 var _build_buttons: Dictionary = {}      # BuildingData -> ConsoleButton
+var _train_buttons: Dictionary = {}      # BuildingData -> Array of ConsoleButton, as in its trains
 var _open_category: int = NO_CATEGORY
 var _back_button: ConsoleButton = null
 var _demolish_button: ConsoleButton = null
@@ -97,6 +108,7 @@ var _message_left: float = 0.0
 var _attack_warning_left: float = 0.0
 var _shown_health: float = 1.0        # fraction, for the selected thing
 var _town_hall_health: float = 1.0    # fraction
+var _training_done: float = 0.0       # fraction
 
 
 func _ready() -> void:
@@ -146,6 +158,8 @@ func setup_buttons(types: Array[BuildingData]) -> void:
 			push_warning("hud.gd: too many %s buildings for one page" % CATEGORIES[i][2])
 		for slot: int in range(on_page.size()):
 			_add_build_button(slot, on_page[slot])
+	for data: BuildingData in types:
+		_add_train_buttons(data)
 	_refresh_affordability()
 	_refresh_commands()
 
@@ -159,9 +173,41 @@ func _add_build_button(slot: int, data: BuildingData) -> void:
 	_build_buttons[data] = button
 
 
-## Do what the build menu's button in a slot does, if there is one.
+## Buttons for the units a building trains, shown while it is selected.
+func _add_train_buttons(building_type: BuildingData) -> void:
+	var buttons: Array[ConsoleButton] = []
+	for slot: int in range(building_type.trains.size()):
+		var data := building_type.trains[slot]
+		var button := _add_command(slot, UiArt.icon(data.id, data.color), data.hotkey)
+		button.pressed.connect(func() -> void: train_requested.emit(data))
+		_attach_tooltip(button, "Train %s" % data.display_name, "[%s] or [%d]" % [data.hotkey, slot + 1], func() -> String:
+			return "Costs %s. Takes %ss. %s" % [
+				Economy.describe(data.cost), _number(data.train_time), data.description
+			])
+		buttons.append(button)
+	_train_buttons[building_type] = buttons
+
+
+## The type of the selected building if it trains units, or null.
+func selected_trainer() -> BuildingData:
+	if _selection == null or _selection.building == null:
+		return null
+	var data: BuildingData = _selection.building.get_meta("building_data")
+	return null if data.trains.is_empty() else data
+
+
+## True while the command buttons are the units the selected building trains.
+func is_training_open() -> bool:
+	return selected_trainer() != null and not is_category_open() and not _placer.is_placing()
+
+
+## Do what the command button in a slot does, if there is one.
 func press_build_slot(slot: int) -> void:
-	if is_category_open():
+	if is_training_open():
+		var trains := selected_trainer().trains
+		if slot < trains.size():
+			train_requested.emit(trains[slot])
+	elif is_category_open():
 		var on_page: Array = _category_types[_open_category]
 		if slot < on_page.size():
 			build_requested.emit(on_page[slot])
@@ -193,19 +239,25 @@ func setup(
 		placer: BuildingPlacer,
 		selection: Selection,
 		horde_manager: HordeManager,
+		unit_manager: UnitManager,
+		training: Training,
 		town_hall: Node3D) -> void:
 	_camera_rig = camera_rig
 	_placer = placer
 	_selection = selection
 	_horde_manager = horde_manager
+	_unit_manager = unit_manager
+	_training = training
 	_wave_spawner = horde_manager.get_wave_spawner()
 	_town_hall = town_hall
 	if town_hall != null:
 		_town_hall_max_hp = (town_hall.get_meta("building_data") as BuildingData).max_health
 	_horde_manager.unit_killed.connect(func() -> void: _kill_count += 1)
+	_unit_manager.unit_lost.connect(_on_unit_lost)
 	_minimap.camera = camera_rig.get_camera()
 	_minimap.buildings_parent = placer.buildings_parent
 	_minimap.horde_manager = horde_manager
+	_minimap.unit_manager = unit_manager
 
 
 ## Show a message above the console. Sticky messages stay until replaced.
@@ -351,6 +403,8 @@ func _build_info_panel() -> void:
 	_description_label.offset_right = -10.0
 	screen.add_child(_description_label)
 
+	_build_queue_row(screen)
+
 	_help = Control.new()
 	_help.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	screen.add_child(_help)
@@ -377,6 +431,30 @@ func _build_info_panel() -> void:
 	_portrait.offset_top = MARGIN
 	_portrait.offset_bottom = MARGIN + PORTRAIT_SIZE.y
 	panel.add_child(_portrait)
+
+
+## The units a building is training, and how far along the first one is.
+func _build_queue_row(screen: Control) -> void:
+	_queue_row = Control.new()
+	_queue_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_queue_row.position = Vector2(14.0, 80.0)
+	screen.add_child(_queue_row)
+	for i: int in range(Training.MAX_QUEUE):
+		var button := ConsoleButton.new()
+		button.size = QUEUE_BUTTON_SIZE
+		button.position.x = i * (QUEUE_BUTTON_SIZE.x + BUTTON_GAP)
+		button.pressed.connect(func() -> void: cancel_training_requested.emit(i))
+		_attach_tooltip(button, "Stop training", "", func() -> String:
+			return "Take this unit out of the queue and get its full cost back.")
+		_queue_row.add_child(button)
+		_queue_buttons.append(button)
+	_training_bar = Control.new()
+	_training_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_training_bar.draw.connect(func() -> void:
+		UiArt.draw_bar(_training_bar, Rect2(Vector2.ZERO, _training_bar.size), _training_done, UiArt.GOLD))
+	_training_bar.position = Vector2(Training.MAX_QUEUE * (QUEUE_BUTTON_SIZE.x + BUTTON_GAP) + 10.0, 18.0)
+	_training_bar.size = Vector2(170.0, 14.0)
+	_queue_row.add_child(_training_bar)
 
 
 func _build_command_panel() -> void:
@@ -515,7 +593,9 @@ func refresh() -> void:
 	_minimap.view_top = TOP_HEIGHT / window_height
 	_minimap.view_bottom = 1.0 - CENTER_HEIGHT / window_height
 
-	_enemies_label.text = "Zombies %d    Killed %d" % [_horde_manager.alive_count(), _kill_count]
+	_enemies_label.text = "Units %d    Zombies %d    Killed %d" % [
+		_unit_manager.units.size(), _horde_manager.alive_count(), _kill_count
+	]
 	_wave_label.text = _wave_text()
 	var town_hall_hp := 0.0
 	if is_instance_valid(_town_hall):
@@ -543,6 +623,7 @@ func _wave_text() -> String:
 func _refresh_info() -> void:
 	var placing := _placer.get_active_data()
 	var has_subject := true
+	var training := false
 	if placing != null:
 		_show_building_type(placing, _placer.get_ghost_income())
 		_health_label.text = "Costs %s    Health %s" % [
@@ -554,6 +635,8 @@ func _refresh_info() -> void:
 		var data: BuildingData = _selection.building.get_meta("building_data")
 		_show_building_type(data, Economy.income_of(_selection.building))
 		_show_health(BuildGrid.get_health(_selection.building), data.max_health)
+		if not data.trains.is_empty():
+			training = _show_queue(_training.queue_of(_selection.building))
 	elif _selection.unit != null:
 		var unit := _selection.unit
 		_portrait.show_type(unit.data)
@@ -565,6 +648,21 @@ func _refresh_info() -> void:
 			"Attacking." if attacking else "Heading for the Town Hall.", _loot_text(unit.data)
 		]
 		_show_health(unit.hp, unit.data.max_health)
+	elif _selection.own_unit != null:
+		var unit := _selection.own_unit
+		_portrait.show_type(unit.data)
+		_name_label.text = unit.data.display_name
+		_name_label.add_theme_color_override("font_color", UiArt.TEXT)
+		_show_stats("Damage %s    Range %s    Speed %s" % [
+			_number(unit.data.attack_damage), _number(unit.data.attack_range), _number(unit.data.speed)
+		])
+		var doing := "On guard."
+		if unit.target != null:
+			doing = "Fighting."
+		elif unit.is_walking():
+			doing = "Walking to its post."
+		_description_label.text = "%s %s" % [doing, unit.data.description]
+		_show_health(unit.hp, unit.data.max_health)
 	else:
 		has_subject = false
 		_portrait.show_type(null)
@@ -572,8 +670,33 @@ func _refresh_info() -> void:
 	_help.visible = not has_subject
 	for part: Control in [_name_label, _health_label, _stats_label, _description_label]:
 		part.visible = has_subject
+	_queue_row.visible = training
+	if training:
+		_description_label.visible = false
 	if not has_subject:
 		_health_bar.visible = false
+
+
+## Fill in what the selected building is training. Returns false if it is idle.
+func _show_queue(queue: Array[UnitData]) -> bool:
+	if queue.is_empty():
+		_show_stats("Right-click the map to move the flag where its units gather.")
+		return false
+	var left := _training.time_left(_selection.building)
+	_training_done = 1.0 - left / queue[0].train_time
+	_training_bar.queue_redraw()
+	if left > 0.0:
+		_show_stats("Training %s: %ds left" % [queue[0].display_name, ceili(left)])
+	else:
+		_show_stats("%s can't get out: every side is built up" % queue[0].display_name)
+	for i: int in range(_queue_buttons.size()):
+		var button := _queue_buttons[i]
+		button.visible = i < queue.size()
+		if button.visible:
+			var icon := UiArt.icon(queue[i].id, queue[i].color)
+			if button.icon != icon:
+				button.icon = icon
+	return true
 
 
 ## What killing an enemy yields, in words.
@@ -627,8 +750,12 @@ func _number(value: float) -> String:
 
 
 func _refresh_commands() -> void:
+	var trainer := selected_trainer() if is_training_open() else null
 	for category: int in _category_buttons:
-		_category_buttons[category].visible = not is_category_open()
+		_category_buttons[category].visible = not is_category_open() and trainer == null
+	for building_type: BuildingData in _train_buttons:
+		for button: ConsoleButton in _train_buttons[building_type]:
+			button.visible = building_type == trainer
 	for data: BuildingData in _build_buttons:
 		_build_buttons[data].visible = data.category == _open_category
 	if _placer == null:
@@ -646,7 +773,8 @@ func _refresh_commands() -> void:
 	# Both sit in the last slot and go back one step; see main.gd.
 	_back_button.visible = placing == null and is_category_open()
 	_cancel_button.visible = not _back_button.visible and (
-		placing != null or selected != null or _selection.unit != null
+		placing != null or selected != null
+		or _selection.unit != null or _selection.own_unit != null
 	)
 	# A button that disappears under the cursor does not report the mouse leaving.
 	if _tooltip.visible:
@@ -668,6 +796,12 @@ func _refresh_affordability() -> void:
 		var dimmed := not Economy.can_afford(data.cost)
 		if _build_buttons[data].dimmed != dimmed:
 			_build_buttons[data].dimmed = dimmed
+	for building_type: BuildingData in _train_buttons:
+		for i: int in range(building_type.trains.size()):
+			var button: ConsoleButton = _train_buttons[building_type][i]
+			var dimmed := not Economy.can_afford(building_type.trains[i].cost)
+			if button.dimmed != dimmed:
+				button.dimmed = dimmed
 
 
 func _on_building_damaged(node: Node3D, _hp: float) -> void:
@@ -679,6 +813,12 @@ func _on_building_damaged(node: Node3D, _hp: float) -> void:
 	# Don't cover the instructions while something is being placed.
 	if _placer == null or not _placer.is_placing():
 		show_message("%s under attack!" % data.display_name, UiArt.RED)
+
+
+func _on_unit_lost(unit: PlayerUnit) -> void:
+	_minimap.ping(unit.position)
+	if not _placer.is_placing():
+		show_message("%s lost!" % unit.data.display_name, UiArt.RED)
 
 
 func _on_building_destroyed(node: Node3D, data: BuildingData) -> void:

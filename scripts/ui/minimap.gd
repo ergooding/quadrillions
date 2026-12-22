@@ -1,5 +1,5 @@
 ## Minimap — the whole map from above, north (-Z) up. Shows buildings, deposits,
-## zombies, the area on screen and alerts. Click or drag to move the camera.
+## units, zombies, the area on screen and alerts. Click or drag to move the camera.
 class_name Minimap
 extends Control
 
@@ -9,6 +9,7 @@ signal location_picked(world_pos: Vector3)
 const GROUND := Color(0.13, 0.18, 0.10)
 const STONE := Color(0.50, 0.54, 0.62)
 const TIMBER := Color(0.12, 0.42, 0.34)
+const OWN_UNIT := Color(0.75, 1.0, 0.95)
 const REFRESH_INTERVAL: float = 0.1
 const PING_DURATION: float = 2.5
 ## How far ahead the view outline reaches when the horizon is on screen.
@@ -18,6 +19,7 @@ const MAX_VIEW_DISTANCE: float = 90.0
 var camera: Camera3D = null
 var buildings_parent: Node3D = null
 var horde_manager: HordeManager = null
+var unit_manager: UnitManager = null
 ## The part of the window not covered by the interface, as fractions.
 var view_top: float = 0.0
 var view_bottom: float = 1.0
@@ -82,8 +84,13 @@ func _refresh_image() -> void:
 				roundi(center.x - data.footprint.x * 0.5), roundi(center.z - data.footprint.y * 0.5)
 			)
 			_image.fill_rect(Rect2i(corner, data.footprint), UiArt.GREEN)
+	var bounds := Rect2i(Vector2i.ZERO, _image.get_size())
+	if unit_manager != null:
+		for unit: PlayerUnit in unit_manager.units:
+			var cell := BuildGrid.world_to_cell(unit.position)
+			if bounds.has_point(cell):
+				_image.set_pixelv(cell, OWN_UNIT)
 	if horde_manager != null:
-		var bounds := Rect2i(Vector2i.ZERO, _image.get_size())
 		for unit: HordeUnit in horde_manager.units:
 			var cell := BuildGrid.world_to_cell(unit.position)
 			if bounds.has_point(cell):

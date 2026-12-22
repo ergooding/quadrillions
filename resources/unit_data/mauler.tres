@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="UnitData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "mauler"
+display_name = "Mauler"
+description = "A slab of stitched muscle. Holds zombies up and tears them apart."
+hotkey = "M"
+cost = {"money": 25, "timber": 10, "organic": 20}
+train_time = 10.0
+max_health = 70.0
+speed = 3.5
+attack_damage = 5.0
+attack_interval = 0.7
+attack_range = 1.1
+guard_range = 8.0
+color = Color(0.62, 0.36, 0.78, 1)
+radius = 0.42
+height = 1.3

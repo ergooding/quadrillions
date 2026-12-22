@@ -2,7 +2,6 @@
 ## Created by main.gd and added as a scene child (NOT an autoload).
 ## Listens to BuildingPlacer/BuildGrid signals to track live tower nodes.
 ## Each physics frame: ticks cooldowns, finds nearest unit in range, fires.
-## Visual feedback: a thin stretched box beam spawned per shot and freed via Tween.
 class_name TowerSystem
 extends Node
 
@@ -15,18 +14,7 @@ class TowerEntry:
 	var data: BuildingData          ## BuildingData resource (range/damage/interval).
 	var cooldown: float = 0.0       ## Seconds remaining until next shot.
 
-# ---------------------------------------------------------------------------
-# Constants
-# ---------------------------------------------------------------------------
-
-## Half-thickness of the beam box on X and Y axes (in world units).
-const BEAM_HALF_THICKNESS: float = 0.04
-
-## Seconds the beam remains visible before being freed.
-const BEAM_LIFETIME: float = 0.08
-
-## Material colour for shot beams.
-const BEAM_COLOR: Color = Color(1.0, 0.9, 0.2, 1.0)   # bright yellow
+const BEAM_COLOR := Color(1.0, 0.9, 0.2)
 
 # ---------------------------------------------------------------------------
 # Runtime state
@@ -93,55 +81,7 @@ func _physics_process(delta: float) -> void:
 		# Fire: reset cooldown, apply damage, spawn beam.
 		entry.cooldown = entry.data.attack_interval
 		horde_manager.damage_unit(best_unit, entry.data.attack_damage)
-		_spawn_beam(tower_pos, best_unit.position)
-
-
-# ---------------------------------------------------------------------------
-# Beam feedback
-# ---------------------------------------------------------------------------
-
-## Spawn a thin box-beam from tower_pos to target_pos, then free it after
-## BEAM_LIFETIME seconds via a Tween (no Timer objects needed per shot).
-func _spawn_beam(from: Vector3, to: Vector3) -> void:
-	if beam_parent == null:
-		return
-
-	var diff: Vector3 = to - from
-	var length: float = diff.length()
-	if length < 0.001:
-		return
-
-	var mid: Vector3 = (from + to) * 0.5
-	# Offset beam origin upward slightly so it appears to come from the tower top.
-	mid.y += 0.5
-
-	# Build basis: beam Z-axis points from tower toward target.
-	var forward: Vector3 = diff.normalized()
-	var up: Vector3 = Vector3.UP
-	var right: Vector3 = up.cross(forward)
-	if right.length_squared() < 0.001:
-		right = Vector3(1.0, 0.0, 0.0)
-	right = right.normalized()
-	var adjusted_up: Vector3 = forward.cross(right).normalized()
-	var basis := Basis(right, adjusted_up, forward)
-
-	var mesh := BoxMesh.new()
-	mesh.size = Vector3(BEAM_HALF_THICKNESS * 2.0, BEAM_HALF_THICKNESS * 2.0, length)
-
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = BEAM_COLOR
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-
-	var mi := MeshInstance3D.new()
-	mi.mesh = mesh
-	mi.material_override = mat
-	mi.transform = Transform3D(basis, mid)
-	beam_parent.add_child(mi)
-
-	# Free via tween after BEAM_LIFETIME seconds.
-	var tween: Tween = mi.create_tween()
-	tween.tween_interval(BEAM_LIFETIME)
-	tween.tween_callback(mi.queue_free)
+		ShotBeam.fire(beam_parent, tower_pos, best_unit.position, BEAM_COLOR)
 
 
 # ---------------------------------------------------------------------------

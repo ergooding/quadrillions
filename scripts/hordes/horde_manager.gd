@@ -41,6 +41,10 @@ const BLOCKED_SEARCH_RADIUS: int = 4
 ## How quickly units close up or spread out around buildings, in units/second.
 const SPREAD_SPEED: float = 2.0
 
+## A unit being fought gets away once it is this much further off than it had to
+## be to start the fight.
+const LET_GO_FACTOR: float = 1.25
+
 ## Ground Y level.
 const GROUND_Y: float = 0.0
 
@@ -303,6 +307,10 @@ func _has_room(u: HordeUnit) -> bool:
 
 
 func _update_attacking(u: HordeUnit, delta: float) -> void:
+	if u.unit_target != null:
+		_update_fighting(u, delta)
+		return
+
 	if u.attack_target == null or not is_instance_valid(u.attack_target):
 		# Target is gone (destroyed) — switch back to moving and repath.
 		u.state = HordeUnit.State.MOVING
@@ -316,6 +324,24 @@ func _update_attacking(u: HordeUnit, delta: float) -> void:
 		u.attack_cooldown = u.data.attack_interval
 		BuildGrid.damage_building(u.attack_target, u.data.attack_damage)
 		# damage_building may have freed the node; guard below catches it next tick.
+
+
+## Fight one of the player's units until it is dead or out of reach, and then
+## carry on with whatever it was doing before.
+func _update_fighting(u: HordeUnit, delta: float) -> void:
+	var offset := u.unit_target.position - u.drawn_position()
+	if not u.unit_target.is_alive() or offset.length() > u.data.unit_reach * LET_GO_FACTOR:
+		u.unit_target = null
+		if u.attack_target == null:
+			u.state = HordeUnit.State.MOVING
+		return
+
+	if offset.length_squared() > 0.0001:
+		u.facing = offset.normalized()
+	u.attack_cooldown -= delta
+	if u.attack_cooldown <= 0.0:
+		u.attack_cooldown = u.data.attack_interval
+		u.unit_target.hp -= u.data.attack_damage
 
 
 func _enter_attack(u: HordeUnit, target: Node3D) -> void:
@@ -443,15 +469,27 @@ func get_wave_spawner() -> WaveSpawner:
 	return _spawner
 
 
+## Make an enemy turn on one of the player's units, unless it is already
+## fighting one.
+func engage(enemy: HordeUnit, unit: PlayerUnit) -> void:
+	if enemy.state == HordeUnit.State.DEAD or enemy.unit_target != null:
+		return
+	enemy.unit_target = unit
+	if enemy.state == HordeUnit.State.MOVING:
+		enemy.state = HordeUnit.State.ATTACKING
+		enemy.attack_cooldown = enemy.data.attack_interval * 0.5
+
+
 ## Apply damage to a unit. When HP reaches zero, sets state to DEAD, emits
 ## unit_killed and gives the player its loot.
-## TowerSystem calls this instead of mutating unit fields directly.
+## TowerSystem and UnitManager call this instead of mutating unit fields directly.
 func damage_unit(unit: HordeUnit, amount: float) -> void:
 	if unit.state == HordeUnit.State.DEAD:
 		return
 	unit.hp -= amount
 	if unit.hp <= 0.0:
 		unit.state = HordeUnit.State.DEAD
+		unit.unit_target = null
 		unit_killed.emit()
 		var loot := unit.data.roll_loot()
 		Economy.add(loot)

@@ -31,6 +31,9 @@ var state: State = State.MOVING
 ## Building node this unit is currently attacking (null if none).
 var attack_target: Node3D = null
 
+## The player's unit it is fighting, or null. Takes precedence over attack_target.
+var unit_target: PlayerUnit = null
+
 ## Cooldown remaining before next attack tick (seconds).
 var attack_cooldown: float = 0.0
 
@@ -47,3 +50,10 @@ var facing: Vector3 = Vector3(0.0, 0.0, 1.0)
 
 ## Whether a path query has been enqueued but not yet fulfilled.
 var repath_queued: bool = false
+
+
+## Where it is drawn on the ground.
+func drawn_position() -> Vector3:
+	var result := position + lateral_offset
+	result.y = 0.0
+	return result
