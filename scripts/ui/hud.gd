@@ -30,6 +30,9 @@ var _townhall_hp_label: Label = null
 ## Top-right alive/killed counter label.
 var _unit_counter_label: Label = null
 
+## Shown under the Town Hall HP while time is stopped.
+var _paused_label: Label = null
+
 ## Reference to HordeManager, set by main.gd via setup_horde_refs().
 var _horde_manager: HordeManager = null
 
@@ -98,6 +101,21 @@ func _ready() -> void:
 	_townhall_hp_label.text = ""
 	add_child(_townhall_hp_label)
 
+	# Paused label — top-center, below the Town Hall HP label.
+	_paused_label = Label.new()
+	_paused_label.anchor_left = 0.5
+	_paused_label.anchor_right = 0.5
+	_paused_label.offset_left = -200.0
+	_paused_label.offset_right = 200.0
+	_paused_label.offset_top = 70.0
+	_paused_label.offset_bottom = 104.0
+	_paused_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_paused_label.add_theme_font_size_override("font_size", 24)
+	_paused_label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.3, 1.0))
+	_paused_label.text = "PAUSED  [Space] to resume"
+	_paused_label.visible = false
+	add_child(_paused_label)
+
 	# Unit counter label — top-right.
 	_unit_counter_label = Label.new()
 	_unit_counter_label.anchor_left = 1.0
@@ -141,6 +159,9 @@ func setup_buttons(types: Array[BuildingData]) -> void:
 		btn.text = "[%d] %s\n(Cost: %d)" % [i + 1, data.display_name, data.cost]
 		btn.position = Vector2(start_x + i * (btn_w + gap), y)
 		btn.custom_minimum_size = Vector2(btn_w, btn_h)
+		# Without this a clicked button keeps focus and Space presses it again
+		# instead of toggling pause.
+		btn.focus_mode = Control.FOCUS_NONE
 		btn.pressed.connect(_on_build_button_pressed.bind(i))
 		_build_buttons.append(btn)
 		add_child(btn)
@@ -165,6 +186,11 @@ func clear_active_button() -> void:
 ## Update hint text (e.g. "Placing Wall", "Hover + [Del] to remove").
 func set_hint(text: String) -> void:
 	_hint_label.text = text
+
+
+## Show or hide the paused label.
+func set_paused(paused: bool) -> void:
+	_paused_label.visible = paused
 
 
 func _on_supply_changed(new_amount: int) -> void:

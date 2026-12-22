@@ -28,6 +28,9 @@ var _win_shown: bool = false
 
 
 func _ready() -> void:
+	# Camera, building and HUD keep working while time is stopped. They inherit
+	# this mode; the simulation nodes opt out with PROCESS_MODE_PAUSABLE.
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build_environment()
 	_build_lighting()
 	_build_camera()
@@ -206,12 +209,14 @@ func _place_town_hall_at_start() -> void:
 func _build_horde_manager() -> void:
 	_horde_manager = HordeManager.new()
 	_horde_manager.name = "HordeManager"
+	_horde_manager.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(_horde_manager)
 
 
 func _build_tower_system() -> void:
 	_tower_system = TowerSystem.new()
 	_tower_system.name = "TowerSystem"
+	_tower_system.process_mode = Node.PROCESS_MODE_PAUSABLE
 	_tower_system.horde_manager = _horde_manager
 	# BuildingPlacer is NOT an autoload — pass the instance before add_child
 	# so TowerSystem._ready() can connect its signals.
@@ -300,6 +305,7 @@ func _on_all_waves_completed() -> void:
 func _on_core_destroyed() -> void:
 	if _game_over_screen == null:
 		return
+	_freeze_for_game_over()
 	var wave_index: int = 0
 	if _horde_manager != null and _horde_manager.get_wave_spawner() != null:
 		wave_index = _horde_manager.get_wave_spawner().current_wave_index()
@@ -313,10 +319,25 @@ func _check_win_condition() -> void:
 	if _horde_manager != null and _horde_manager.all_units_dead():
 		_win_shown = true
 		if _game_over_screen != null:
+			_freeze_for_game_over()
 			var wave_index: int = 0
 			if _horde_manager.get_wave_spawner() != null:
 				wave_index = _horde_manager.get_wave_spawner().current_wave_index()
 			_game_over_screen.show_victory(wave_index)
+
+
+## Stop camera, building and pause input too once the run has ended.
+## The game-over screen has its own process mode and stays clickable.
+func _freeze_for_game_over() -> void:
+	_placer.cancel_placement()
+	process_mode = Node.PROCESS_MODE_PAUSABLE
+
+
+## Stop or resume time. Building and camera controls work either way.
+func _toggle_pause() -> void:
+	var paused := not get_tree().paused
+	get_tree().paused = paused
+	_hud.set_paused(paused)
 
 
 func _process(_delta: float) -> void:
@@ -326,6 +347,10 @@ func _process(_delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("toggle_pause"):
+		_toggle_pause()
+		return
+
 	# Hotkeys 1-4 for buildings.
 	for i: int in range(min(_building_types.size(), 4)):
 		if Input.is_action_just_pressed("build_%d" % (i + 1)):
