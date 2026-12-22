@@ -38,5 +38,13 @@ if ($LASTEXITCODE -ne 0 -or -not (Test-Path (Join-Path $project '.godot\global_s
     Stop-WithMessage "Godot couldn't prepare the project. Its messages above say why."
 }
 
-Write-Host 'Starting the game. The first start can take around 40 seconds.'
+# Avoid a wait of about 40 seconds on PCs with a keyboard or other device that is slow to
+# answer. The game still starts without this, just more slowly.
+try {
+    & (Join-Path $project 'skip_joystick_search.ps1') -GodotFolder (Split-Path $godot)
+} catch {
+    Write-Host "Couldn't skip the joystick search, so starting may take longer: $_" -ForegroundColor Yellow
+}
+
+Write-Host 'Starting the game.'
 Start-Process -FilePath $godot -ArgumentList '--path', "`"$project`""
