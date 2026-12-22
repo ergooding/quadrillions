@@ -55,7 +55,9 @@ func clear() -> void:
 func _process(_delta: float) -> void:
 	if _flag != null:
 		_flag.position = training.rally_of(building)
-	if unit != null:
+	if building != null:
+		_marker.position = Vector3(building.position.x, 0.0, building.position.z)
+	elif unit != null:
 		if unit.state == HordeUnit.State.DEAD:
 			clear()
 		else:

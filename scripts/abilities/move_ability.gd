@@ -1,5 +1,6 @@
-## MoveAbility — walks. UnitManager does this for units, with a Mover. Nothing
-## moves buildings yet: they are part of the grid and the navmesh.
+## MoveAbility — walks. UnitManager does this for units and WalkingBuildings for
+## buildings, both with a Mover. Not for the Town Hall: zombies head for where it
+## was when the navmesh was last baked.
 class_name MoveAbility
 extends Ability
 

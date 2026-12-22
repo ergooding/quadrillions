@@ -30,6 +30,7 @@ var _trainers: Dictionary = {}   # building node -> Trainer
 func _ready() -> void:
 	BuildGrid.building_registered.connect(_on_building_registered)
 	BuildGrid.building_destroyed.connect(_on_building_destroyed)
+	BuildGrid.building_settled.connect(_on_building_settled)
 
 
 func _process(delta: float) -> void:
@@ -121,6 +122,8 @@ func set_rally(building: Node3D, at: Vector3) -> void:
 # ---------------------------------------------------------------------------
 
 func _finish(trainer: Trainer) -> void:
+	if BuildGrid.is_walking(trainer.building):
+		return   # the unit gets out once the building stands
 	var exit := _exit_cell(trainer)
 	if not BuildGrid.contains(exit):
 		return   # built in on all sides, so the unit waits inside
@@ -181,6 +184,11 @@ func _on_building_registered(building: Node3D, data: BuildingData, cell: Vector2
 		building.position + Vector3(0.0, 0.0, data.footprint.y * 0.5 + RALLY_DISTANCE)
 	)
 	_trainers[building] = trainer
+
+
+func _on_building_settled(building: Node3D, data: BuildingData, cell: Vector2i) -> void:
+	if _trainers.has(building):
+		_trainers[building].footprint = Rect2i(cell, data.footprint)
 
 
 func _on_building_destroyed(building: Node3D, _data: BuildingData) -> void:

@@ -20,6 +20,7 @@ var _horde_manager: HordeManager = null
 var _tower_system: TowerSystem = null
 var _unit_manager: UnitManager = null
 var _training: Training = null
+var _walking_buildings: WalkingBuildings = null
 var _game_over_screen: GameOverScreen = null
 var _route_preview: RoutePreview = null
 var _ground_material: ShaderMaterial = null
@@ -186,6 +187,7 @@ func _load_building_data() -> void:
 		"res://resources/building_data/stone_cutter.tres",
 		"res://resources/building_data/timber_harvester.tres",
 		"res://resources/building_data/barracks.tres",
+		"res://resources/building_data/juggernaut.tres",
 		"res://resources/building_data/wall.tres",
 		"res://resources/building_data/tower.tres",
 		"res://resources/building_data/town_hall.tres",
@@ -266,7 +268,7 @@ func _build_tower_system() -> void:
 	add_child(_tower_system)
 
 
-## The player's units, and the buildings that train them.
+## The player's units, the buildings that train them and the ones that walk.
 func _build_units() -> void:
 	_unit_manager = UnitManager.new()
 	_unit_manager.name = "UnitManager"
@@ -280,6 +282,12 @@ func _build_units() -> void:
 	_training.process_mode = Node.PROCESS_MODE_PAUSABLE
 	_training.unit_manager = _unit_manager
 	add_child(_training)
+
+	_walking_buildings = WalkingBuildings.new()
+	_walking_buildings.name = "WalkingBuildings"
+	_walking_buildings.process_mode = Node.PROCESS_MODE_PAUSABLE
+	_walking_buildings.horde_manager = _horde_manager
+	add_child(_walking_buildings)
 
 
 func _build_game_over_screen() -> void:
@@ -318,6 +326,7 @@ func _build_previews() -> void:
 	_route_preview.camera = _camera_rig.get_camera()
 	_route_preview.placer = _placer
 	_route_preview.horde_manager = _horde_manager
+	_route_preview.walking_buildings = _walking_buildings
 	add_child(_route_preview)
 
 
@@ -390,17 +399,24 @@ func _on_cancel_requested() -> void:
 		_selection.clear()
 
 
-## A right click on the map, without dragging. Move orders for selected units
-## belong here too.
+## A right click on the map, without dragging. It sends off a selected building
+## that can walk, or else moves the flag of one that trains units. Move orders for
+## selected units belong here too.
 func _on_right_clicked(screen_pos: Vector2) -> void:
 	if _placer.is_placing():
 		_placer.cancel_step()
-	elif _hud.selected_trainer() != null:
+	elif _selection.building != null:
 		var camera := _camera_rig.get_camera()
 		var at: Variant = Plane(Vector3.UP, GROUND_Y).intersects_ray(
 			camera.project_ray_origin(screen_pos), camera.project_ray_normal(screen_pos)
 		)
-		if at != null:
+		if at == null:
+			return
+		if MoveAbility.of(_selection.building.get_meta("building_data")) != null:
+			var refusal := _walking_buildings.order(_selection.building, at)
+			if refusal != "":
+				_hud.show_message(refusal, UiArt.RED)
+		elif _hud.selected_trainer() != null:
 			_training.set_rally(_selection.building, at)
 
 

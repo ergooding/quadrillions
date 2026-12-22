@@ -89,6 +89,7 @@ func _ready() -> void:
 
 	# Track Town Hall destruction.
 	BuildGrid.building_destroyed.connect(_on_building_destroyed)
+	BuildGrid.building_settled.connect(_on_building_settled)
 
 
 func _physics_process(delta: float) -> void:
@@ -313,10 +314,14 @@ func _update_attacking(u: HordeUnit, delta: float) -> void:
 
 	if u.attack_target == null or not is_instance_valid(u.attack_target):
 		# Target is gone (destroyed) — switch back to moving and repath.
-		u.state = HordeUnit.State.MOVING
-		u.attack_target = null
-		u.path = PackedVector3Array()
-		_enqueue_repath(u)
+		_stop_attacking(u)
+		return
+
+	if BuildGrid.is_walking(u.attack_target) and (
+		BuildGrid.distance_to_building(u.attack_target, u.drawn_position())
+		> u.data.unit_reach * LET_GO_FACTOR
+	):
+		_stop_attacking(u)   # it walked away
 		return
 
 	u.attack_cooldown -= delta
@@ -324,6 +329,15 @@ func _update_attacking(u: HordeUnit, delta: float) -> void:
 		u.attack_cooldown = u.data.attack_interval
 		BuildGrid.damage_building(u.attack_target, u.data.attack_damage)
 		# damage_building may have freed the node; guard below catches it next tick.
+
+
+## Leave the building it was attacking and head for the Town Hall again.
+func _stop_attacking(u: HordeUnit) -> void:
+	u.attack_target = null
+	if u.unit_target == null:
+		u.state = HordeUnit.State.MOVING
+	u.path = PackedVector3Array()
+	_enqueue_repath(u)
 
 
 ## Fight one of the player's units until it is dead or out of reach, and then
@@ -447,6 +461,14 @@ func _on_building_destroyed(_node: Node3D, data: BuildingData) -> void:
 		core_destroyed.emit()
 
 
+## A walking building stands again. Zombies treat it like any other from now on,
+## so they only attack it if it closes their way.
+func _on_building_settled(node: Node3D, _data: BuildingData, _cell: Vector2i) -> void:
+	for u: HordeUnit in units:
+		if u.attack_target == node and u.state != HordeUnit.State.DEAD:
+			_stop_attacking(u)
+
+
 func _on_wave_started(index: int, size: int) -> void:
 	wave_started.emit(index, size)
 
@@ -478,6 +500,18 @@ func engage(enemy: HordeUnit, unit: PlayerUnit) -> void:
 	if enemy.state == HordeUnit.State.MOVING:
 		enemy.state = HordeUnit.State.ATTACKING
 		enemy.attack_cooldown = enemy.data.attack_interval * 0.5
+
+
+## Make the enemies that a walking building touches stop and attack it, unless
+## they are already fighting.
+func engage_building(building: Node3D) -> void:
+	for enemy: HordeUnit in units:
+		if (
+			enemy.state == HordeUnit.State.MOVING
+			and BuildGrid.distance_to_building(building, enemy.drawn_position()) <= enemy.data.unit_reach
+		):
+			_enter_attack(enemy, building)
+			enemy.attack_cooldown = enemy.data.attack_interval * 0.5
 
 
 ## Apply damage to a unit. When HP reaches zero, sets state to DEAD, emits

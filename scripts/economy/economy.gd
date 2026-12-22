@@ -29,6 +29,8 @@ const NAMES: Dictionary = {
 class Producer:
 	var data: BuildingData
 	var cell: Vector2i
+	## False while it walks. It collects nothing then.
+	var is_standing: bool = true
 	## Null if it has no such ability, and seconds until the next delivery.
 	var income: IncomeAbility
 	var income_left: float = 0.0
@@ -53,6 +55,8 @@ var _claimed: Dictionary = {}     # deposit cell -> true, if a building works it
 func _ready() -> void:
 	BuildGrid.building_registered.connect(_on_building_registered)
 	BuildGrid.building_unregistered.connect(_on_building_unregistered)
+	BuildGrid.building_lifted.connect(_on_building_lifted)
+	BuildGrid.building_settled.connect(_on_building_settled)
 
 
 ## Start a run on a map. Call before anything is placed.
@@ -205,7 +209,9 @@ func _workable_cells(data: BuildingData, cell: Vector2i) -> Array[Vector2i]:
 func _assign_deposits() -> void:
 	_claimed.clear()
 	for producer: Producer in _producers.values():
-		var cells := _workable_cells(producer.data, producer.cell)
+		var cells: Array[Vector2i] = []
+		if producer.is_standing:
+			cells = _workable_cells(producer.data, producer.cell)
 		producer.worked_cells = cells.size()
 		for cell: Vector2i in cells:
 			_claimed[cell] = true
@@ -229,6 +235,21 @@ func _on_building_registered(building: Node3D, data: BuildingData, cell: Vector2
 			producer.extract_left = extract.interval
 		_producers[building] = producer
 	# Any building can cover a deposit.
+	_assign_deposits()
+	changed.emit()
+
+
+func _on_building_lifted(building: Node3D, _data: BuildingData) -> void:
+	if _producers.has(building):
+		_producers[building].is_standing = false
+	_assign_deposits()
+	changed.emit()
+
+
+func _on_building_settled(building: Node3D, _data: BuildingData, cell: Vector2i) -> void:
+	if _producers.has(building):
+		_producers[building].is_standing = true
+		_producers[building].cell = cell
 	_assign_deposits()
 	changed.emit()
 

@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="BuildingData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+[ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack"]
+[ext_resource type="Script" path="res://scripts/abilities/move_ability.gd" id="move"]
+
+[sub_resource type="Resource" id="AttackAbility"]
+script = ExtResource("attack")
+damage = 8.0
+interval = 1.2
+reach = 7.0
+shot_color = Color(1, 0.45, 0.3, 1)
+
+[sub_resource type="Resource" id="MoveAbility"]
+script = ExtResource("move")
+speed = 1.6
+
+[resource]
+script = ExtResource("1")
+id = "juggernaut"
+display_name = "Juggernaut"
+description = "A gun platform on stitched legs. Right-click the map to make it walk. Blocks the way only while it stands."
+category = 1
+hotkey = "J"
+footprint = Vector2i(2, 2)
+cost = {"money": 100, "stone": 20, "timber": 30, "organic": 40}
+color = Color(0.66, 0.30, 0.36, 1.0)
+height = 1.9
+max_health = 120.0
+abilities = Array[ExtResource("ability")]([SubResource("AttackAbility"), SubResource("MoveAbility")])

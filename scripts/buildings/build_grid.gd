@@ -19,6 +19,11 @@ signal building_destroyed(building_node: Node3D, data: BuildingData)
 ## Carries the node and its current HP after the hit (used by HUD HP bar).
 signal building_damaged(building_node: Node3D, current_hp: float)
 
+## Emitted when a building starts walking and so leaves its cells, and when it has
+## taken cells again. In between it still exists and keeps its health.
+signal building_lifted(building_node: Node3D, data: BuildingData)
+signal building_settled(building_node: Node3D, data: BuildingData, cell: Vector2i)
+
 ## Total grid dimensions in cells. Must match the ground plane size.
 const GRID_SIZE: int = 64
 ## One cell = one world unit.
@@ -33,6 +38,9 @@ var _unique_placed: Dictionary = {}
 
 # Health tracking: building_node -> current_hp (float)
 var _health: Dictionary = {}
+
+# Buildings that are walking, so on no cell: building_node -> true
+var _walking: Dictionary = {}
 
 
 ## Convert a world-space XZ position to grid cell (Vector2i).
@@ -92,18 +100,25 @@ func nearest_free_cell(cell: Vector2i) -> Vector2i:
 
 ## True if the footprint rooted at cell is entirely within bounds and unoccupied.
 func can_place(cell: Vector2i, footprint: Vector2i, data: BuildingData) -> bool:
-	# Bounds check.
-	if cell.x < 0 or cell.y < 0:
-		return false
-	if cell.x + footprint.x > GRID_SIZE or cell.y + footprint.y > GRID_SIZE:
-		return false
-	# Unique check.
 	if data.unique and _unique_placed.has(data.id):
 		return false
-	# Occupancy check.
+	# Not on top of a building that is walking by.
+	var area := Rect2(cell, footprint)
+	for walking: Node3D in _walking:
+		if area.intersects(_area_of(walking)):
+			return false
+	return fits(cell, footprint)
+
+
+## True if a footprint is on the map and all its cells are free, or taken by the
+## building to ignore.
+func fits(cell: Vector2i, footprint: Vector2i, ignored: Node3D = null) -> bool:
+	if not Rect2i(0, 0, GRID_SIZE, GRID_SIZE).encloses(Rect2i(cell, footprint)):
+		return false
 	for dx: int in range(footprint.x):
 		for dy: int in range(footprint.y):
-			if _occupied.has(Vector2i(cell.x + dx, cell.y + dy)):
+			var standing: Node3D = _occupied.get(cell + Vector2i(dx, dy))
+			if standing != null and standing != ignored:
 				return false
 	return true
 
@@ -121,15 +136,59 @@ func place_building(cell: Vector2i, footprint: Vector2i, building_node: Node, da
 	buildings_changed.emit()
 
 
-## Remove a building from the occupancy map by its node reference.
-func remove_building(building_node: Node, footprint: Vector2i, data: BuildingData) -> void:
-	# Find and clear all cells this node occupies.
+## Take a building off its cells because it starts walking.
+func lift_building(building: Node3D) -> void:
+	_clear_cells(building)
+	_walking[building] = true
+	# The navmesh is baked around everything on a collision layer.
+	(building as StaticBody3D).collision_layer = 0
+	building_lifted.emit(building, building.get_meta("building_data"))
+	buildings_changed.emit()
+
+
+## Put a walking building back on the grid. The cells must be free.
+func settle_building(building: Node3D, cell: Vector2i) -> void:
+	var data: BuildingData = building.get_meta("building_data")
+	_walking.erase(building)
+	for dx: int in range(data.footprint.x):
+		for dy: int in range(data.footprint.y):
+			_occupied[cell + Vector2i(dx, dy)] = building
+	building.position = cell_to_world_center(cell, data.footprint)
+	(building as StaticBody3D).collision_layer = 1
+	building_settled.emit(building, data, cell)
+	buildings_changed.emit()
+
+
+func is_walking(building: Node3D) -> bool:
+	return _walking.has(building)
+
+
+## How far a spot on the ground is from the edge of a building.
+func distance_to_building(building: Node3D, at: Vector3) -> float:
+	var area := _area_of(building)
+	var spot := Vector2(at.x, at.z)
+	return spot.distance_to(spot.clamp(area.position, area.end))
+
+
+## The ground a building covers, also while it is between cells.
+func _area_of(building: Node3D) -> Rect2:
+	var size := Vector2((building.get_meta("building_data") as BuildingData).footprint)
+	return Rect2(Vector2(building.position.x, building.position.z) - size * 0.5, size)
+
+
+func _clear_cells(building_node: Node) -> void:
 	var to_remove: Array = []
 	for cell: Vector2i in _occupied:
 		if _occupied[cell] == building_node:
 			to_remove.append(cell)
 	for cell: Vector2i in to_remove:
 		_occupied.erase(cell)
+
+
+## Remove a building from the occupancy map by its node reference.
+func remove_building(building_node: Node, footprint: Vector2i, data: BuildingData) -> void:
+	_clear_cells(building_node)
+	_walking.erase(building_node)
 	if data.unique:
 		_unique_placed.erase(data.id)
 	_health.erase(building_node)
@@ -212,3 +271,4 @@ func reset() -> void:
 	_occupied.clear()
 	_unique_placed.clear()
 	_health.clear()
+	_walking.clear()

@@ -1,5 +1,6 @@
 ## RoutePreview — while the player plans, shows the way the next wave will take to
-## the Town Hall, as if the planned buildings already stood. If there is no way
+## the Town Hall, as if the planned buildings already stood and the walking ones had
+## arrived. If there is no way
 ## in, it marks the building that zombies will break through.
 ##
 ## It bakes a second navmesh with the engine's own settings and asks that for the
@@ -16,6 +17,7 @@ const MAX_ARROWS: int = 1024
 var camera: Camera3D = null
 var placer: BuildingPlacer = null
 var horde_manager: HordeManager = null
+var walking_buildings: WalkingBuildings = null
 
 ## One route for each place the next wave comes from.
 var routes: Array[PackedVector3Array] = []
@@ -30,7 +32,7 @@ var _baking: bool = false
 var _outdated: bool = false
 var _was_planning: bool = false
 var _wave: int = -1
-## The planned buildings the current bake includes.
+## The planned and walking buildings the current bake includes.
 var _baked_plan: Array[PlannedBuilding] = []
 
 var _arrows: MultiMesh = null
@@ -65,6 +67,7 @@ func _ready() -> void:
 
 	placer.plan_changed.connect(_request_refresh)
 	BuildGrid.buildings_changed.connect(_request_refresh)
+	walking_buildings.destinations_changed.connect(_request_refresh)
 
 
 func _exit_tree() -> void:
@@ -123,9 +126,17 @@ func _bake() -> void:
 		_baking = false
 		return
 	var source := NavigationMeshSourceGeometryData3D.new()
+	# Leave out the buildings that are about to walk away.
+	var leaving := walking_buildings.ordered_buildings()
+	var layers := leaving.map(func(building: StaticBody3D) -> int: return building.collision_layer)
+	for building: StaticBody3D in leaving:
+		building.collision_layer = 0
 	NavigationServer3D.parse_source_geometry_data(region.navigation_mesh, source, region)
+	for i: int in range(leaving.size()):
+		(leaving[i] as StaticBody3D).collision_layer = layers[i]
 	_baked_plan = placer.plan.filter(func(planned: PlannedBuilding) -> bool:
 		return planned.status == PlannedBuilding.Status.OK)
+	_baked_plan.append_array(walking_buildings.planned())
 	for planned: PlannedBuilding in _baked_plan:
 		var box := BoxMesh.new()
 		box.size = Vector3(planned.data.footprint.x, planned.data.height, planned.data.footprint.y)

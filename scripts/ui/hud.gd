@@ -747,6 +747,9 @@ func _show_building_type(data: BuildingData, extracted: Dictionary) -> void:
 		stats.append("No free %s in reach" % Economy.display_name(extract.resource).to_lower())
 	elif extract != null:
 		stats.append("+%s every %ss" % [Economy.describe(extracted), _number(extract.interval)])
+	var move := MoveAbility.of(data)
+	if move != null:
+		stats.append("Speed %s" % _number(move.speed))
 	var supplies := SuppliesAbility.of(data)
 	if supplies != null:
 		stats.append("Provides %d supplies" % supplies.amount)

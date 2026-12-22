@@ -22,6 +22,10 @@ signal plan_changed
 const SLAB_HEIGHT: float = 0.12
 const SEAM: float = 0.1
 
+## Width of the legs of a building that can walk, and the room under its body.
+const LEG_WIDTH: float = 0.4
+const LEG_ROOM: float = 0.45
+
 # Injected by main.gd.
 var camera: Camera3D = null
 var ground_plane: Plane = Plane(Vector3.UP, 0.0)
@@ -383,9 +387,25 @@ func build_node(data: BuildingData, cell: Vector2i) -> StaticBody3D:
 	# little smaller, so that the slab shows as a seam between neighbors.
 	var size := Vector3(data.footprint.x, data.height, data.footprint.y)
 	body.add_child(_make_box(Vector3(size.x, SLAB_HEIGHT, size.z), data.color.darkened(0.65)))
-	body.add_child(_make_box(size - Vector3(SEAM, 0.0, SEAM), data.color))
+	if MoveAbility.of(data) == null:
+		body.add_child(_make_box(size - Vector3(SEAM, 0.0, SEAM), data.color))
+	else:
+		_add_legs(body, size, data.color)
 
 	return body
+
+
+## A building that can walk: a body held up by a leg at each corner.
+func _add_legs(body: Node3D, size: Vector3, color: Color) -> void:
+	var trunk := _make_box(Vector3(size.x - 0.4, size.y - LEG_ROOM, size.z - 0.4), color)
+	trunk.position.y += LEG_ROOM
+	body.add_child(trunk)
+	var out := Vector2(size.x - SEAM - LEG_WIDTH, size.z - SEAM - LEG_WIDTH) * 0.5
+	for side: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
+		var leg := _make_box(Vector3(LEG_WIDTH, size.y * 0.6, LEG_WIDTH), color.darkened(0.35))
+		leg.position.x = side.x * out.x
+		leg.position.z = side.y * out.y
+		body.add_child(leg)
 
 
 ## A box standing on the ground.

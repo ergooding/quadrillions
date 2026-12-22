@@ -1,4 +1,4 @@
-## Mover — the movement of one unit during play: the path it follows and which
+## Mover — the movement of one unit or building during play: the path it follows and which
 ## way it faces. Whoever owns it finds the paths and keeps the position.
 class_name Mover
 extends RefCounted

@@ -167,7 +167,7 @@ static func icon(id: String, color: Color = Color.GRAY) -> ImageTexture:
 
 static func _paint_icon(image: Image, id: String, color: Color) -> void:
 	match id:
-		"stone_cutter", "timber_harvester", "wall", "tower", "town_hall", "barracks", "mauler", "spitter":
+		"stone_cutter", "timber_harvester", "wall", "tower", "town_hall", "barracks", "juggernaut", "mauler", "spitter":
 			_paint_scenery(image)
 	match id:
 		"stone_cutter":
@@ -215,6 +215,17 @@ static func _paint_icon(image: Image, id: String, color: Color) -> void:
 			_block(image, Rect2i(9, 4, 8, 6), stone.lightened(0.15))
 			_fill(image, Rect2i(10, 13, 6, 6), Color(0.10, 0.07, 0.04))
 			_fill(image, Rect2i(12, 6, 2, 2), Color(0.12, 0.08, 0.04))
+		"juggernaut":
+			# A gun platform on four legs.
+			var flesh := Color(0.66, 0.30, 0.36)
+			for x: int in [4, 9, 15, 20]:
+				_block(image, Rect2i(x, 11, 2, 8), flesh.darkened(0.35))
+			_block(image, Rect2i(3, 6, 20, 7), flesh)
+			_block(image, Rect2i(8, 2, 9, 4), flesh.lightened(0.12))
+			_block(image, Rect2i(17, 3, 8, 2), Color(0.45, 0.47, 0.52))   # barrel
+			_fill(image, Rect2i(10, 3, 2, 2), Color(1.0, 0.45, 0.3))
+			_fill(image, Rect2i(12, 8, 1, 4), Color(0.2, 0.06, 0.08))   # stitches
+			_fill(image, Rect2i(10, 9, 5, 1), Color(0.2, 0.06, 0.08))
 		"barracks":
 			# A squat vat house with a glowing door.
 			var hide := Color(0.46, 0.33, 0.60)

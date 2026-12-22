@@ -30,7 +30,7 @@ Building relative to other buildings only works if the player can see the rules,
 - **Route preview**: while placing or paused, arrows show the next wave's way to the Town Hall as if the planned buildings stood. It bakes a second navmesh with the real settings, so it can't disagree with the zombies. If there is no way in, it marks the building they will attack.
 - Sealing the map is allowed. Zombies then break through.
 - **Build menu**: buildings are grouped as Civic (Town Hall, extraction, later economy), Military (Barracks, later factories) and Defensive (walls and towers). `category` in a building's data file decides its page, with up to six buildings each. Number keys press the button in that place, and a building's own letter works on every page.
-- **Right mouse button**: dragging moves the camera. A click without dragging stops placing, or moves the flag of a selected Barracks. It will also order selected units to move.
+- **Right mouse button**: dragging moves the camera. A click without dragging stops placing, sends off a selected building that can walk, or moves the flag of a selected Barracks. It will also order selected units to move.
 
 ## Training and units
 - A building trains the units listed in the `TrainAbility` in its data file; the units themselves are in `resources/unit_data/`. While it is selected, its units take the place of the build menu.
@@ -42,7 +42,16 @@ Building relative to other buildings only works if the player can see the rules,
 
 ## Abilities
 - What a building or unit can do is a list of parts in its data file: attack, move, income, extract, supplies and train. A wall has none. Any building can have any mix of them, and buildings and units use the same attack.
-- Buildings can't move yet, because they are part of the grid that zombies find their way around. A building that walks would have to leave the grid while it moves.
+- The move part makes a building walk. It is not meant for the Town Hall.
+
+## Walking buildings
+- With a walking building selected, a right click sends it there, also while paused. Its destination is outlined, and the route preview shows the zombies' way as if it had arrived.
+- **On its way it is off the grid.** The gap it leaves opens at once, and it blocks nobody. It keeps shooting. Nothing can be built on top of it.
+- **It needs room for its whole footprint.** A building of two by two can't get through a gap of one. If it can't reach the spot, it goes as close as it can, and it finds a new way when buildings change.
+- **On arrival it is an obstacle again**, lined up with the grid. If something was built there meanwhile, it takes the nearest spot it can reach.
+- Zombies fight a walking building that comes within arm's reach, like a unit. Once it stands they only attack it if it closes their way, like any building.
+- While walking it still earns income, but it collects nothing from deposits and no trained units come out.
+- First one, as a placeholder: the Juggernaut, a slow gun platform of two by two that can serve as a gate.
 
 ## Core pillars
 1. **Every building matters twice** — functionally useful (economy/production) AND physically reshapes horde pathing.
