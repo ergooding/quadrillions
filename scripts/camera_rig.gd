@@ -1,32 +1,72 @@
-## CameraRig — RTS-style camera.
-## Parented to a pivot Node3D in the scene.
-## WASD / arrow key pan, Q/E rotate, mouse wheel zoom.
+## CameraRig — RTS camera that goes from an overhead view down to eye level.
+## The rig is a pivot on the ground; the Camera3D child orbits around it.
+## WASD / arrow keys pan, Q/E rotate, R/F tilt, mouse wheel zooms towards the
+## cursor, and dragging with the middle mouse button rotates and tilts.
+##
+## Zooming in also lowers the camera, so scrolling alone ends among the units.
+## R/F and dragging add to that automatic angle.
 class_name CameraRig
 extends Node3D
 
-## Pan speed in world units/second.
+## Pan speed in world units/second. Slows down as the camera gets closer.
 @export var pan_speed: float = 20.0
-## Rotation speed in degrees/second.
+## Q/E rotation speed in degrees/second.
 @export var rotate_speed: float = 90.0
-## Mouse-wheel zoom amount per step.
-@export var zoom_step: float = 2.0
-## Minimum distance from ground.
-@export var zoom_min: float = 4.0
-## Maximum distance from ground.
+## R/F tilt speed in degrees/second.
+@export var tilt_speed: float = 60.0
+## Degrees turned per pixel of middle-mouse drag.
+@export var drag_sensitivity: float = 0.3
+## Each wheel step multiplies the distance by this (or divides, going out).
+@export var zoom_factor: float = 0.85
+## Closest and farthest distance from the pivot.
+@export var zoom_min: float = 3.0
 @export var zoom_max: float = 60.0
+## From this distance outwards the view uses overhead_pitch.
+@export var overhead_distance: float = 22.0
+## Angle below the horizon, in degrees, when far away and when fully zoomed in.
+@export var overhead_pitch: float = 55.0
+@export var ground_pitch: float = 8.0
+## Limits for the final angle, including manual tilt.
+@export var pitch_min: float = 4.0
+@export var pitch_max: float = 85.0
+## How quickly the camera catches up with input. Higher is snappier.
+@export var smoothing: float = 14.0
+
+## Height above the ground the camera aims at when fully zoomed in.
+const EYE_HEIGHT: float = 1.0
+## Space kept between the camera and the ground or a roof below it.
+const CLEARANCE: float = 0.4
+## Pan speed never drops below this share of pan_speed.
+const MIN_PAN_SCALE: float = 0.25
+
+## Area the pivot may move in, on X and Z. Set by main.gd before add_child.
+var bounds: Rect2 = Rect2()
 
 # The Camera3D child. Set in _ready().
 var _camera: Camera3D = null
-# Current zoom distance along the camera arm.
-var _zoom_distance: float = 22.0
+
+# Where input wants the camera to be.
+var _target_position: Vector3 = Vector3.ZERO
+var _target_yaw: float = 0.0
+var _target_distance: float = 22.0
+var _target_tilt: float = 0.0   # degrees added to the automatic pitch
+
+# Smoothed values actually shown.
+var _distance: float = 22.0
+var _tilt: float = 0.0
+var _pivot_roof: float = 0.0    # height of the building under the pivot
+var _camera_roof: float = 0.0   # height of the building under the camera
+
+var _dragging: bool = false
 
 
 func _ready() -> void:
+	_target_position = position
+	_target_yaw = rotation.y
 	_camera = Camera3D.new()
 	add_child(_camera)
-	_apply_zoom()
-	# Tilt camera down ~55 degrees.
-	_camera.rotation_degrees = Vector3(-55.0, 0.0, 0.0)
+	_pivot_roof = _roof_height(global_position)
+	_place_camera(1.0)
 
 
 ## Returns the Camera3D node for raycasting in BuildingPlacer.
@@ -38,51 +78,132 @@ func _process(delta: float) -> void:
 	_handle_pan(delta)
 	_handle_rotate(delta)
 
+	var weight := 1.0 - exp(-smoothing * delta)
+	position = position.lerp(_target_position, weight)
+	rotation.y = lerpf(rotation.y, _target_yaw, weight)
+	_distance = lerpf(_distance, _target_distance, weight)
+	_tilt = lerpf(_tilt, _target_tilt, weight)
+	_place_camera(weight)
+
+
+# Drag movement is read here rather than in _unhandled_input so that a drag
+# keeps going, and can end, while the cursor is over a HUD button.
+func _input(event: InputEvent) -> void:
+	if not _dragging:
+		return
+	if event is InputEventMouseMotion:
+		var motion := event as InputEventMouseMotion
+		if motion.button_mask & MOUSE_BUTTON_MASK_MIDDLE == 0:
+			# Released outside the window.
+			_dragging = false
+			return
+		_target_yaw -= deg_to_rad(motion.relative.x * drag_sensitivity)
+		_add_tilt(motion.relative.y * drag_sensitivity)
+	elif event is InputEventMouseButton:
+		var mb := event as InputEventMouseButton
+		if mb.button_index == MOUSE_BUTTON_MIDDLE and not mb.pressed:
+			_dragging = false
+
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton:
+	if event is InputEventMouseButton and event.pressed:
 		var mb := event as InputEventMouseButton
-		if mb.button_index == MOUSE_BUTTON_WHEEL_UP and mb.pressed:
-			_zoom_distance = clamp(_zoom_distance - zoom_step, zoom_min, zoom_max)
-			_apply_zoom()
-		elif mb.button_index == MOUSE_BUTTON_WHEEL_DOWN and mb.pressed:
-			_zoom_distance = clamp(_zoom_distance + zoom_step, zoom_min, zoom_max)
-			_apply_zoom()
+		match mb.button_index:
+			MOUSE_BUTTON_WHEEL_UP:
+				_zoom_in(mb.position)
+			MOUSE_BUTTON_WHEEL_DOWN:
+				_target_distance = minf(_target_distance / zoom_factor, zoom_max)
+			MOUSE_BUTTON_MIDDLE:
+				_dragging = true
 
 
 func _handle_pan(delta: float) -> void:
-	var dir := Vector2.ZERO
-	if Input.is_action_pressed("camera_pan_up"):
-		dir.y -= 1.0
-	if Input.is_action_pressed("camera_pan_down"):
-		dir.y += 1.0
-	if Input.is_action_pressed("camera_pan_left"):
-		dir.x -= 1.0
-	if Input.is_action_pressed("camera_pan_right"):
-		dir.x += 1.0
-
+	var dir := Input.get_vector(
+		"camera_pan_left", "camera_pan_right", "camera_pan_up", "camera_pan_down"
+	)
 	if dir == Vector2.ZERO:
 		return
-
-	dir = dir.normalized()
-	# Pan in the rig's local XZ plane (so it respects yaw rotation).
-	var right := global_transform.basis.x
-	var forward := Vector3(-global_transform.basis.z.x, 0.0, -global_transform.basis.z.z).normalized()
-	var move := (right * dir.x + forward * -dir.y) * pan_speed * delta
-	global_position += move
+	# Pan relative to where the camera faces.
+	var speed := pan_speed * clampf(_distance / overhead_distance, MIN_PAN_SCALE, 1.0)
+	var move := Vector3(dir.x, 0.0, dir.y).rotated(Vector3.UP, rotation.y)
+	_move_target(move * speed * delta)
 
 
 func _handle_rotate(delta: float) -> void:
-	if Input.is_action_pressed("camera_rotate_left"):
-		rotate_y(deg_to_rad(rotate_speed * delta))
-	if Input.is_action_pressed("camera_rotate_right"):
-		rotate_y(deg_to_rad(-rotate_speed * delta))
+	var turn := Input.get_axis("camera_rotate_right", "camera_rotate_left")
+	_target_yaw += deg_to_rad(turn * rotate_speed * delta)
+	var tilt := Input.get_axis("camera_tilt_down", "camera_tilt_up")
+	if tilt != 0.0:
+		_add_tilt(tilt * tilt_speed * delta)
 
 
-func _apply_zoom() -> void:
-	if _camera == null:
+## Zoom in and move towards the ground under the cursor, so the player can
+## scroll straight to a spot.
+func _zoom_in(mouse_pos: Vector2) -> void:
+	var previous := _target_distance
+	_target_distance = maxf(_target_distance * zoom_factor, zoom_min)
+
+	var hit: Variant = Plane(Vector3.UP, 0.0).intersects_ray(
+		_camera.project_ray_origin(mouse_pos), _camera.project_ray_normal(mouse_pos)
+	)
+	if hit == null:
 		return
-	# Position up and back along the 55° pitch so the camera orbits the pivot
-	# at _zoom_distance and its -55° tilt keeps it aimed at the pivot.
-	var pitch := deg_to_rad(55.0)
-	_camera.position = Vector3(0.0, sin(pitch) * _zoom_distance, cos(pitch) * _zoom_distance)
+	var offset: Vector3 = hit - global_position
+	offset.y = 0.0
+	# Near the horizon the cursor can point very far away; don't leap there.
+	offset = offset.limit_length(previous)
+	_move_target(offset * (1.0 - _target_distance / previous))
+
+
+func _move_target(offset: Vector3) -> void:
+	_target_position += offset
+	if bounds.has_area():
+		_target_position.x = clampf(_target_position.x, bounds.position.x, bounds.end.x)
+		_target_position.z = clampf(_target_position.z, bounds.position.y, bounds.end.y)
+
+
+## Change the manual tilt, stopping where the final angle reaches its limits.
+func _add_tilt(degrees: float) -> void:
+	var automatic := _automatic_pitch(_target_distance)
+	_target_tilt = clampf(
+		automatic + _target_tilt + degrees, pitch_min, pitch_max
+	) - automatic
+
+
+## 0 when fully zoomed in, 1 at overhead_distance and beyond.
+func _overhead_amount(distance: float) -> float:
+	return smoothstep(0.0, 1.0, inverse_lerp(log(zoom_min), log(overhead_distance), log(distance)))
+
+
+func _automatic_pitch(distance: float) -> float:
+	return lerpf(ground_pitch, overhead_pitch, _overhead_amount(distance))
+
+
+## Put the camera on its orbit around the pivot. Low down, both the camera and
+## the point it aims at are lifted over buildings so the view never ends up
+## inside one.
+func _place_camera(weight: float) -> void:
+	var closeness := 1.0 - _overhead_amount(_distance)
+	_pivot_roof = lerpf(_pivot_roof, _roof_height(global_position), weight)
+	var focus := Vector3(0.0, (_pivot_roof + EYE_HEIGHT) * closeness, 0.0)
+
+	var pitch := deg_to_rad(clampf(_automatic_pitch(_distance) + _tilt, pitch_min, pitch_max))
+	var camera_pos := focus + Vector3(0.0, sin(pitch), cos(pitch)) * _distance
+
+	_camera_roof = lerpf(_camera_roof, _roof_height(to_global(camera_pos)), weight)
+	camera_pos.y = maxf(camera_pos.y, _camera_roof + CLEARANCE)
+
+	_camera.position = camera_pos
+	_camera.basis = Basis.looking_at(focus - camera_pos)
+
+
+## Height of the tallest building at or right next to a point, or 0.
+func _roof_height(point: Vector3) -> float:
+	var height := 0.0
+	for x: float in [-CLEARANCE, CLEARANCE]:
+		for z: float in [-CLEARANCE, CLEARANCE]:
+			var building: Node3D = BuildGrid.get_building_at_world(point + Vector3(x, 0.0, z))
+			if building != null:
+				var data: BuildingData = building.get_meta("building_data")
+				height = maxf(height, data.height)
+	return height

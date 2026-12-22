@@ -73,6 +73,18 @@ func _ready() -> void:
 	_hint_label.text = "Select a building to place. [N] toggle navmesh debug."
 	add_child(_hint_label)
 
+	# Camera controls — bottom-left, above the hint.
+	var camera_label := Label.new()
+	camera_label.anchor_top = 1.0
+	camera_label.anchor_bottom = 1.0
+	camera_label.offset_left = 12.0
+	camera_label.offset_top = -108.0
+	camera_label.offset_bottom = -82.0
+	camera_label.add_theme_font_size_override("font_size", 14)
+	camera_label.modulate.a = 0.7
+	camera_label.text = "Camera: [WASD] move  [Q/E] rotate  [R/F] tilt  [Scroll] zoom  [Middle-drag] look around"
+	add_child(camera_label)
+
 	# Wave label — top-center.
 	_wave_label = Label.new()
 	_wave_label.anchor_left = 0.5

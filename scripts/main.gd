@@ -114,6 +114,7 @@ func _build_camera() -> void:
 	_camera_rig.name = "CameraRig"
 	# Start the camera looking at map center, elevated.
 	_camera_rig.position = Vector3(MAP_SIZE * 0.5, 0.0, MAP_SIZE * 0.5)
+	_camera_rig.bounds = Rect2(0.0, 0.0, MAP_SIZE, MAP_SIZE)
 	add_child(_camera_rig)
 
 

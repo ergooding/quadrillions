@@ -146,15 +146,32 @@ func _update_ghost() -> void:
 func _update_hover() -> void:
 	if camera == null:
 		return
-	var mouse_pos := get_viewport().get_mouse_position()
-	var ray_origin := camera.project_ray_origin(mouse_pos)
-	var ray_dir := camera.project_ray_normal(mouse_pos)
-	var t: Variant = ground_plane.intersects_ray(ray_origin, ray_dir)
-	if t == null:
-		_hovered_building = null
-		return
-	var hit: Vector3 = t
-	_hovered_building = BuildGrid.get_building_at_world(hit)
+	_hovered_building = building_at_screen(get_viewport().get_mouse_position())
+
+
+## The building drawn at a screen position, or null. This tests the buildings
+## themselves, not the ground behind them: seen from low down, the ground under
+## the cursor can belong to a different building than the one pointed at.
+func building_at_screen(screen_pos: Vector2) -> Node3D:
+	var ray_origin := camera.project_ray_origin(screen_pos)
+	var ray_dir := camera.project_ray_normal(screen_pos)
+	var found: Node3D = null
+	var nearest := INF
+	for node: Node in buildings_parent.get_children():
+		if not node.has_meta("building_data"):
+			continue   # the ghost
+		var building := node as Node3D
+		var data: BuildingData = building.get_meta("building_data")
+		var size := Vector3(data.footprint.x, data.height, data.footprint.y)
+		var corner := building.global_position - Vector3(size.x * 0.5, 0.0, size.z * 0.5)
+		var hit: Variant = AABB(corner, size).intersects_ray(ray_origin, ray_dir)
+		if hit == null:
+			continue
+		var distance := ray_origin.distance_squared_to(hit)
+		if distance < nearest:
+			nearest = distance
+			found = building
+	return found
 
 
 ## Place a single building at the given cell.

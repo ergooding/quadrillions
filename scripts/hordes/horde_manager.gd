@@ -115,7 +115,6 @@ func _build_multimesh(data: EnemyData) -> MultiMeshInstance3D:
 	# This overrides the surface material for all instances.
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = data.color
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mmi.material_override = mat
 
 	# Parent to HordeManager itself: main.gd adds HordeManager outside the
