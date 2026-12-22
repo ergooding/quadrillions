@@ -116,7 +116,7 @@ func _set_selection(new_building: Node3D, new_unit: HordeUnit) -> void:
 		_marker = null
 	if building != null:
 		var data: BuildingData = building.get_meta("building_data")
-		_marker = _make_outline(Vector2(data.footprint), OWN_COLOR)
+		_marker = make_outline(Vector2(data.footprint), OWN_COLOR)
 		if data.attack_damage > 0.0:
 			_marker.add_child(make_ring(data.attack_range, 0.05, RANGE_COLOR))
 		if data.extracts != "":
@@ -147,11 +147,11 @@ static func make_ring(radius: float, thickness: float, color: Color) -> Node3D:
 
 ## The edge of the area a building collects from.
 static func make_reach_outline(data: BuildingData) -> Node3D:
-	return _make_outline(Vector2(data.footprint) + Vector2.ONE * data.extract_reach * 2.0, RANGE_COLOR)
+	return make_outline(Vector2(data.footprint) + Vector2.ONE * data.extract_reach * 2.0, RANGE_COLOR)
 
 
 ## Four bars around an area.
-static func _make_outline(footprint: Vector2, color: Color) -> Node3D:
+static func make_outline(footprint: Vector2, color: Color) -> Node3D:
 	var root := Node3D.new()
 	var thickness := 0.12
 	var half := footprint * 0.5 + Vector2.ONE * 0.12

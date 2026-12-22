@@ -51,6 +51,25 @@ func cell_to_world_center(cell: Vector2i, footprint: Vector2i) -> Vector3:
 	return Vector3(wx, 0.0, wz)
 
 
+## The cells of a building whose middle is at a world position.
+func footprint_at(center: Vector3, footprint: Vector2i) -> Rect2i:
+	return Rect2i(
+		roundi(center.x / CELL_SIZE - footprint.x * 0.5),
+		roundi(center.z / CELL_SIZE - footprint.y * 0.5),
+		footprint.x, footprint.y
+	)
+
+
+## True if a cell is on the map.
+func contains(cell: Vector2i) -> bool:
+	return Rect2i(0, 0, GRID_SIZE, GRID_SIZE).has_point(cell)
+
+
+## True if a cell is on the map and has no building on it.
+func is_free(cell: Vector2i) -> bool:
+	return contains(cell) and not _occupied.has(cell)
+
+
 ## True if the footprint rooted at cell is entirely within bounds and unoccupied.
 func can_place(cell: Vector2i, footprint: Vector2i, data: BuildingData) -> bool:
 	# Bounds check.
@@ -140,6 +159,16 @@ func get_unique(id: String) -> Node3D:
 func get_building_at_world(world_pos: Vector3) -> Node:
 	var cell: Vector2i = world_to_cell(world_pos)
 	return _occupied.get(cell, null)
+
+
+## Every cell with a building on it.
+func occupied_cells() -> Array:
+	return _occupied.keys()
+
+
+## The building on a cell, or null.
+func get_building(cell: Vector2i) -> Node3D:
+	return _occupied.get(cell, null) as Node3D
 
 
 func is_occupied(cell: Vector2i) -> bool:

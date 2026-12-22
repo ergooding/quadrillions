@@ -22,6 +22,14 @@ Rim worlds at the edge of an expanding sci-fi society. The settlers take organic
 - Training, research and population don't exist yet, so organic material and supplies only add up for now.
 - Numbers live in data files: costs and income in `resources/building_data/`, drops in `resources/enemy_data/`, starting amounts and deposits in `resources/map_data/`.
 
+## Planning and building
+Building relative to other buildings only works if the player can see the rules, so what is shown must come from the same code that decides what happens.
+
+- **What closes a gap**: zombies fit through any gap of one cell. Buildings that touch only at a corner are closed, and a post is drawn there to show it.
+- **What you see is what you build**: `BuildingPlacer.plan` lists the buildings the next click or drag will place. The preview draws it and placing builds it.
+- **Route preview**: while placing or paused, arrows show the next wave's way to the Town Hall as if the planned buildings stood. It bakes a second navmesh with the real settings, so it can't disagree with the zombies. If there is no way in, it marks the building they will attack.
+- Sealing the map is allowed. Zombies then break through.
+
 ## Core pillars
 1. **Every building matters twice** — functionally useful (economy/production) AND physically reshapes horde pathing.
 2. **Escalating hordes force periodic "wall audits"** — you must keep re-evaluating your maze as the map and wave size grow.

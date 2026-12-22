@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = "wall"
 display_name = "Wall"
-description = "Holds zombies back. Hold the mouse button and drag to build a line."
+description = "Holds zombies back, also where two only touch at a corner. Drag for a line, and hold Shift to turn a corner."
 hotkey = "L"
 footprint = Vector2i(1, 1)
 cost = {"stone": 5}

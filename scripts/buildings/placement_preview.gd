@@ -1,0 +1,226 @@
+## PlacementPreview — shows what the next click or drag will build: every cell it
+## takes up, which parts won't work, what it costs, and how far it is from the
+## buildings around it.
+class_name PlacementPreview
+extends Node3D
+
+const OK_COLOR := Color(0.35, 1.0, 0.40)
+const EXISTING_COLOR := Color(0.75, 0.80, 0.85)
+const BLOCKED_COLOR := Color(1.0, 0.22, 0.18)
+const EXPENSIVE_COLOR := Color(1.0, 0.70, 0.15)
+const GUIDE_COLOR := Color(0.45, 0.85, 1.0)
+const GHOST_ALPHA: float = 0.40
+
+## Farthest building that gets a distance shown, in cells.
+const GUIDE_REACH: int = 10
+const DIRECTIONS: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
+
+# Injected by main.gd before add_child.
+var camera: Camera3D = null
+var placer: BuildingPlacer = null
+
+var _ghosts: MultiMesh = null
+var _ghost_mesh: BoxMesh = null
+var _tiles: MultiMesh = null
+var _extras: Node3D = null   # range ring and reach outline
+var _extras_data: BuildingData = null
+var _summary: MapLabel = null
+var _guide_labels: Array[MapLabel] = []
+
+
+func _ready() -> void:
+	_ghost_mesh = BoxMesh.new()
+	var ghost_material := StandardMaterial3D.new()
+	ghost_material.vertex_color_use_as_albedo = true
+	ghost_material.vertex_color_is_srgb = true
+	ghost_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	ghost_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_ghosts = _add_multimesh(_ghost_mesh, ghost_material)
+
+	var tile := PlaneMesh.new()
+	tile.size = Vector2.ONE * 0.96
+	var tile_material := ShaderMaterial.new()
+	tile_material.shader = preload("res://scripts/buildings/plan_tile.gdshader")
+	tile_material.render_priority = 1
+	_tiles = _add_multimesh(tile, tile_material)
+
+	_summary = MapLabel.create(camera, UiArt.TEXT)
+	_summary.keep_on_screen = true
+	add_child(_summary)
+	for direction: Vector2i in DIRECTIONS:
+		var label := MapLabel.create(camera, GUIDE_COLOR)
+		add_child(label)
+		_guide_labels.append(label)
+
+	placer.plan_changed.connect(_refresh)
+	_refresh()
+
+
+func _add_multimesh(mesh: Mesh, material: Material) -> MultiMesh:
+	var multimesh := MultiMesh.new()
+	multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	multimesh.use_colors = true
+	multimesh.mesh = mesh
+	var node := MultiMeshInstance3D.new()
+	node.multimesh = multimesh
+	node.material_override = material
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(node)
+	return multimesh
+
+
+static func status_color(status: PlannedBuilding.Status) -> Color:
+	match status:
+		PlannedBuilding.Status.OK:
+			return OK_COLOR
+		PlannedBuilding.Status.ALREADY_BUILT:
+			return EXISTING_COLOR
+		PlannedBuilding.Status.TOO_EXPENSIVE:
+			return EXPENSIVE_COLOR
+	return BLOCKED_COLOR
+
+
+func _refresh() -> void:
+	var plan := placer.plan
+	_refresh_extras(plan)
+	_refresh_ghosts(plan)
+	var marks: Array = []   # [cell, color]
+	for planned: PlannedBuilding in plan:
+		_mark_footprint(planned, marks)
+	_refresh_guides(plan, marks)
+	_tiles.instance_count = marks.size()
+	for i: int in range(marks.size()):
+		var at := BuildGrid.cell_to_world_center(marks[i][0], Vector2i.ONE)
+		_tiles.set_instance_transform(i, Transform3D(Basis.IDENTITY, at + Vector3(0.0, 0.03, 0.0)))
+		_tiles.set_instance_color(i, marks[i][1])
+	_refresh_summary(plan)
+
+
+func _refresh_ghosts(plan: Array[PlannedBuilding]) -> void:
+	# A building that already stands there needs no ghost.
+	var ghosts := plan.filter(func(planned: PlannedBuilding) -> bool:
+		return planned.status != PlannedBuilding.Status.ALREADY_BUILT)
+	_ghosts.instance_count = ghosts.size()
+	for i: int in range(ghosts.size()):
+		var planned: PlannedBuilding = ghosts[i]
+		# Slightly bigger than the real thing, so the two don't flicker where
+		# they overlap.
+		_ghost_mesh.size = Vector3(
+			planned.data.footprint.x, planned.data.height + 0.02, planned.data.footprint.y
+		)
+		_ghosts.set_instance_transform(i, Transform3D(
+			Basis.IDENTITY, planned.center() + Vector3(0.0, planned.data.height * 0.5, 0.0)
+		))
+		_ghosts.set_instance_color(i, Color(status_color(planned.status), GHOST_ALPHA))
+
+
+## Mark each cell of a footprint. If only some cells are in the way, only those
+## turn red.
+func _mark_footprint(planned: PlannedBuilding, marks: Array) -> void:
+	var cells: Array[Vector2i] = []
+	var any_in_the_way := false
+	for x: int in range(planned.data.footprint.x):
+		for y: int in range(planned.data.footprint.y):
+			var cell := planned.cell + Vector2i(x, y)
+			cells.append(cell)
+			any_in_the_way = any_in_the_way or not BuildGrid.is_free(cell)
+	for cell: Vector2i in cells:
+		var color := status_color(planned.status)
+		if (
+			planned.status == PlannedBuilding.Status.BLOCKED
+			and any_in_the_way and BuildGrid.is_free(cell)
+		):
+			color = OK_COLOR
+		marks.append([cell, color])
+
+
+## Count the free cells between the building under the cursor and its neighbors
+## in each direction.
+func _refresh_guides(plan: Array[PlannedBuilding], marks: Array) -> void:
+	for label: MapLabel in _guide_labels:
+		label.shown_text = ""
+	if plan.is_empty():
+		return
+	var last: PlannedBuilding = plan.back()
+	var footprint := Rect2i(last.cell, last.data.footprint)
+	for i: int in range(DIRECTIONS.size()):
+		var gap := _gap_cells(footprint, DIRECTIONS[i], plan)
+		if gap.is_empty():
+			continue
+		for cell: Vector2i in gap:
+			marks.append([cell, Color(GUIDE_COLOR, 0.45)])
+		var middle := (Vector2(gap.front()) + Vector2(gap.back())) * 0.5 + Vector2.ONE * 0.5
+		_guide_labels[i].show_at(Vector3(middle.x, 0.0, middle.y), str(gap.size()))
+
+
+## The free cells from a footprint to the nearest building straight ahead, or
+## none if there is no building in reach or the two already touch.
+func _gap_cells(
+		footprint: Rect2i, direction: Vector2i, plan: Array[PlannedBuilding]) -> Array[Vector2i]:
+	var nearest: Array[Vector2i] = []
+	# Start from each cell along the side that faces this way.
+	for x: int in range(footprint.position.x, footprint.end.x):
+		for y: int in range(footprint.position.y, footprint.end.y):
+			var cell := Vector2i(x, y) + direction
+			if footprint.has_point(cell):
+				continue
+			var free: Array[Vector2i] = []
+			while free.size() <= GUIDE_REACH and BuildGrid.is_free(cell) and not _is_planned(cell, plan):
+				free.append(cell)
+				cell += direction
+			if free.size() > GUIDE_REACH or not BuildGrid.contains(cell):
+				continue
+			if free.is_empty():
+				return []
+			if nearest.is_empty() or free.size() < nearest.size():
+				nearest = free
+	return nearest
+
+
+func _is_planned(cell: Vector2i, plan: Array[PlannedBuilding]) -> bool:
+	for planned: PlannedBuilding in plan:
+		if Rect2i(planned.cell, planned.data.footprint).has_point(cell):
+			return true
+	return false
+
+
+## Length and price of a line, over the cell under the cursor.
+func _refresh_summary(plan: Array[PlannedBuilding]) -> void:
+	_summary.shown_text = ""
+	if not placer.is_drawing_line() or plan.is_empty():
+		return
+	var last: PlannedBuilding = plan.back()
+	var wanted := 0
+	var affordable := 0
+	for planned: PlannedBuilding in plan:
+		if planned.status == PlannedBuilding.Status.OK:
+			affordable += 1
+		elif planned.status == PlannedBuilding.Status.TOO_EXPENSIVE:
+			wanted += 1
+	wanted += affordable
+	var text := "%d new: %s" % [
+		wanted, Economy.describe(Economy.multiply(last.data.cost, wanted))
+	]
+	if wanted == 0:
+		text = "Nothing to build"
+	elif affordable < wanted:
+		text += " (enough for %d)" % affordable
+	_summary.show_at(last.center() + Vector3(0.0, last.data.height + 0.9, 0.0), text)
+
+
+func _refresh_extras(plan: Array[PlannedBuilding]) -> void:
+	var data: BuildingData = null if plan.is_empty() else plan.back().data
+	if data != _extras_data:
+		_extras_data = data
+		if _extras != null:
+			_extras.queue_free()
+			_extras = null
+		if data != null:
+			_extras = Node3D.new()
+			if data.attack_damage > 0.0:
+				_extras.add_child(Selection.make_ring(data.attack_range, 0.05, Selection.RANGE_COLOR))
+			if data.extracts != "":
+				_extras.add_child(Selection.make_reach_outline(data))
+			add_child(_extras)
+	if _extras != null:
+		_extras.position = plan.back().center()

@@ -39,6 +39,12 @@ static func font(scale: int = 2) -> FontFile:
 static func label(text: String = "", color: Color = TEXT, scale: int = 2) -> Label:
 	var result := Label.new()
 	result.text = text
+	style_label(result, color, scale)
+	return result
+
+
+## Give a label the interface font and shadow.
+static func style_label(result: Label, color: Color, scale: int = 2) -> void:
 	result.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	result.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	result.add_theme_font_override("font", font(scale))
@@ -48,7 +54,6 @@ static func label(text: String = "", color: Color = TEXT, scale: int = 2) -> Lab
 	result.add_theme_constant_override("shadow_offset_x", scale)
 	result.add_theme_constant_override("shadow_offset_y", scale)
 	result.add_theme_constant_override("line_spacing", 2)
-	return result
 
 
 static func health_color(fraction: float) -> Color:

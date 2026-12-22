@@ -110,6 +110,11 @@ func current_wave_index() -> int:
 	return _wave_index
 
 
+## Where the current or next wave comes from.
+func current_spawn_cells() -> Array[Vector2i]:
+	return schedule.waves[_wave_index].spawn_cells if wave_count() > 0 else []
+
+
 ## True after all waves have been dispatched (state == 3).
 func is_done() -> bool:
 	return _state == 3

@@ -1,7 +1,7 @@
 ## BuildingPlacer — attached to the main scene.
-## Manages the ghost preview mesh, raycasting to the ground plane,
-## left-click placement, right-click / Esc cancel, and Delete removal.
-## Also handles wall drag-to-place (single-axis line of walls on mouse drag).
+## Works out what the player is about to build, places it on left-click, and
+## handles right-click / Esc to cancel and Delete to remove. Walls are placed in
+## lines by dragging. PlacementPreview draws the plan.
 class_name BuildingPlacer
 extends Node
 
@@ -14,6 +14,13 @@ signal placement_cancelled
 ## Emitted when the player clicks a spot where the building can't go, with a
 ## sentence saying why.
 signal placement_refused(reason: String)
+## Emitted when what the next click or release would build has changed.
+signal plan_changed
+
+## Height of the slab under a building, and width of the seam between two, in
+## world units.
+const SLAB_HEIGHT: float = 0.12
+const SEAM: float = 0.1
 
 # Injected by main.gd.
 var camera: Camera3D = null
@@ -22,17 +29,17 @@ var buildings_parent: Node3D = null
 
 # Active placement state.
 var _active_data: BuildingData = null
-var _ghost: MeshInstance3D = null
-var _ghost_cell: Vector2i = Vector2i(-1, -1)
-var _ghost_valid: bool = false
+# Root cell of the building under the cursor, and whether the cursor is on the map.
+var _cell: Vector2i = Vector2i.ZERO
+var _is_pointing: bool = false
 
-# Materials reused across all ghosts.
-var _mat_valid: StandardMaterial3D = null
-var _mat_invalid: StandardMaterial3D = null
+# Line of walls being dragged.
+var _line_start: Vector2i = Vector2i.ZERO
+var _drawing_line: bool = false
 
-# Wall drag state.
-var _drag_start_cell: Vector2i = Vector2i(-1, -1)
-var _is_dragging: bool = false
+## What the next click or release will build, in building order. The previews
+## show exactly this, and placing builds exactly this. Empty when not placing.
+var plan: Array[PlannedBuilding] = []
 
 # Hovered building node for Delete key.
 var _hovered_building: Node3D = null
@@ -46,16 +53,6 @@ var _placed_cell: Dictionary = {}
 
 
 func _ready() -> void:
-	_mat_valid = StandardMaterial3D.new()
-	_mat_valid.albedo_color = Color(0.0, 1.0, 0.0, 0.45)
-	_mat_valid.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_mat_valid.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-
-	_mat_invalid = StandardMaterial3D.new()
-	_mat_invalid.albedo_color = Color(1.0, 0.0, 0.0, 0.45)
-	_mat_invalid.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_mat_invalid.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-
 	# Clean up placer state when a building is destroyed by the horde.
 	BuildGrid.building_destroyed.connect(_on_building_destroyed)
 
@@ -64,11 +61,6 @@ func _ready() -> void:
 func start_placement(data: BuildingData) -> void:
 	cancel_placement()
 	_active_data = data
-	_ghost = _make_ghost_mesh(data)
-	if buildings_parent:
-		buildings_parent.add_child(_ghost)
-	else:
-		get_tree().root.add_child(_ghost)
 
 
 func is_placing() -> bool:
@@ -83,80 +75,167 @@ func get_active_data() -> BuildingData:
 ## Cancel active placement without placing anything.
 func cancel_placement() -> void:
 	var was_active := _active_data != null
-	if _ghost != null:
-		_ghost.queue_free()
-		_ghost = null
 	_active_data = null
-	_ghost_valid = false
-	_drag_start_cell = Vector2i(-1, -1)
-	_is_dragging = false
+	_is_pointing = false
+	_drawing_line = false
+	_update_plan()
 	if was_active:
 		placement_cancelled.emit()
+
+
+## True while a line of walls is being dragged out.
+func is_drawing_line() -> bool:
+	return _drawing_line
 
 
 func _process(_delta: float) -> void:
 	_update_hover()
 	if _active_data != null:
-		_update_ghost()
+		if not _is_over_interface():
+			point_at(get_viewport().get_mouse_position())
+		elif not _drawing_line:
+			_is_pointing = false
+		_update_plan()
+
+
+# The end of a drag is read here, because _unhandled_input never hears of it when
+# the button is let go over a panel.
+func _input(event: InputEvent) -> void:
+	if not _drawing_line or not event is InputEventMouseButton:
+		return
+	var button := event as InputEventMouseButton
+	if button.button_index == MOUSE_BUTTON_LEFT and not button.pressed:
+		finish_line()
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	# Cancel placement.
-	if Input.is_action_just_pressed("build_cancel"):
-		cancel_placement()
+	if event.is_action_pressed("build_cancel"):
+		_cancel_step()
 		return
 
 	if _active_data != null:
-		if event is InputEventMouseButton:
-			var mb := event as InputEventMouseButton
-			if mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed:
-				if _ghost_valid:
-					if _active_data.id == "wall":
-						_drag_start_cell = _ghost_cell
-						_is_dragging = true
-					else:
-						_do_place(_active_data, _ghost_cell)
-						# Keep placement mode active for non-wall buildings.
-				else:
-					placement_refused.emit(_refusal(_active_data, _ghost_cell))
-			elif mb.button_index == MOUSE_BUTTON_LEFT and not mb.pressed:
-				if _is_dragging and _active_data.id == "wall":
-					_finish_wall_drag()
-					_is_dragging = false
-					_drag_start_cell = Vector2i(-1, -1)
-			elif mb.button_index == MOUSE_BUTTON_RIGHT and mb.pressed:
-				cancel_placement()
+		if not event is InputEventMouseButton or not event.pressed:
+			return
+		var button := event as InputEventMouseButton
+		if button.button_index == MOUSE_BUTTON_LEFT:
+			press()
+		elif button.button_index == MOUSE_BUTTON_RIGHT:
+			_cancel_step()
 	elif event.is_action_pressed("remove_building"):
 		# The building pointed at, or else the selected one.
 		remove(_hovered_building if _hovered_building != null else selected_building)
 
 
-## Update ghost mesh position to follow mouse.
-func _update_ghost() -> void:
-	if camera == null or _ghost == null:
-		return
-	if _is_over_interface():
-		_ghost.visible = false
-		_ghost_valid = false
-		return
-	var mouse_pos := get_viewport().get_mouse_position()
-	var ray_origin := camera.project_ray_origin(mouse_pos)
-	var ray_dir := camera.project_ray_normal(mouse_pos)
+## Give up the line being dragged, or else stop placing.
+func _cancel_step() -> void:
+	if _drawing_line:
+		_drawing_line = false
+		_update_plan()
+	else:
+		cancel_placement()
 
-	var t: Variant = ground_plane.intersects_ray(ray_origin, ray_dir)
-	if t == null:
-		_ghost.visible = false
+
+## Aim at the ground under a screen position.
+func point_at(screen_pos: Vector2) -> void:
+	var hit: Variant = ground_plane.intersects_ray(
+		camera.project_ray_origin(screen_pos), camera.project_ray_normal(screen_pos)
+	)
+	if hit == null:
+		# Above the horizon. A line keeps the end it had.
+		_is_pointing = _drawing_line
 		return
+	_is_pointing = true
+	# Center the footprint on the cursor.
+	_cell = BuildGrid.footprint_at(hit, _active_data.footprint).position
 
-	_ghost.visible = true
-	var hit: Vector3 = t
-	_ghost_cell = BuildGrid.world_to_cell(hit)
-	var center := BuildGrid.cell_to_world_center(_ghost_cell, _active_data.footprint)
-	_ghost.position = center + Vector3(0.0, _active_data.height * 0.5, 0.0)
 
-	# Check validity.
-	_ghost_valid = _refusal(_active_data, _ghost_cell) == ""
-	_ghost.material_override = _mat_valid if _ghost_valid else _mat_invalid
+## The mouse button went down: place a building, or start a line of walls.
+func press() -> void:
+	_update_plan()
+	if plan.is_empty():
+		return
+	if _active_data.id == "wall":
+		_line_start = _cell
+		_drawing_line = true
+		_update_plan()
+	else:
+		_build_plan()
+
+
+## The mouse button was let go: build the line that was shown.
+func finish_line() -> void:
+	_build_plan()
+	_drawing_line = false
+	_update_plan()
+
+
+func _build_plan() -> void:
+	var placed := 0
+	# Placing changes the plan, so go through a copy.
+	for planned: PlannedBuilding in plan.duplicate():
+		if planned.status == PlannedBuilding.Status.OK and _do_place(planned.data, planned.cell):
+			placed += 1
+	if placed == 0 and not plan.is_empty():
+		# Say why. For a line, the first cell with a real problem explains it.
+		for planned: PlannedBuilding in plan:
+			var reason := _refusal(planned.data, planned.cell)
+			if planned.status != PlannedBuilding.Status.ALREADY_BUILT and reason != "":
+				placement_refused.emit(reason)
+				break
+	_update_plan()
+
+
+# ---------------------------------------------------------------------------
+# The plan
+# ---------------------------------------------------------------------------
+
+func _update_plan() -> void:
+	var new_plan := _make_plan()
+	var changed := new_plan.size() != plan.size()
+	for i: int in range(new_plan.size()):
+		changed = changed or not new_plan[i].same_as(plan[i])
+	if changed:
+		plan = new_plan
+		plan_changed.emit()
+
+
+func _make_plan() -> Array[PlannedBuilding]:
+	var result: Array[PlannedBuilding] = []
+	if _active_data == null or not _is_pointing:
+		return result
+	var cells: Array[Vector2i] = [_cell]
+	if _drawing_line:
+		cells = line_cells(_line_start, _cell, Input.is_key_pressed(KEY_SHIFT))
+	var count := 0
+	for cell: Vector2i in cells:
+		var status := PlannedBuilding.Status.OK
+		var standing := BuildGrid.get_building(cell)
+		if _active_data.id == "wall" and standing != null and standing.get_meta("building_id") == "wall":
+			status = PlannedBuilding.Status.ALREADY_BUILT
+		elif _site_problem(_active_data, cell) != "":
+			status = PlannedBuilding.Status.BLOCKED
+		elif not Economy.can_afford(Economy.multiply(_active_data.cost, count + 1)):
+			status = PlannedBuilding.Status.TOO_EXPENSIVE
+		else:
+			count += 1
+		result.append(PlannedBuilding.new(_active_data, cell, status))
+	return result
+
+
+## Cells of a line of walls. It runs straight along the longer side, or with
+## turn_corner goes on around a corner to the end cell.
+static func line_cells(from: Vector2i, to: Vector2i, turn_corner: bool) -> Array[Vector2i]:
+	var offset := to - from
+	var corner := to
+	if absi(offset.x) >= absi(offset.y):
+		corner.y = from.y
+	else:
+		corner.x = from.x
+	var result: Array[Vector2i] = [from]
+	for target: Vector2i in ([corner, to] if turn_corner else [corner]):
+		while result.back() != target:
+			result.append(result.back() + (target - result.back()).sign())
+	return result
 
 
 ## Why a building can't be placed at a cell, or "" if it can.
@@ -166,6 +245,11 @@ func _refusal(data: BuildingData, cell: Vector2i) -> String:
 		return "Not enough %s. A %s costs %s." % [
 			" or ".join(missing), data.display_name, Economy.describe(data.cost)
 		]
+	return _site_problem(data, cell)
+
+
+## What is wrong with a spot, leaving the cost aside, or "".
+func _site_problem(data: BuildingData, cell: Vector2i) -> String:
 	if not BuildGrid.can_place(cell, data.footprint, data):
 		return "Can't build there."
 	if data.extracts != "" and Economy.income_at(data, cell).is_empty():
@@ -175,9 +259,9 @@ func _refusal(data: BuildingData, cell: Vector2i) -> String:
 
 ## What the building being placed would bring in where the cursor is.
 func get_ghost_income() -> Dictionary:
-	if _ghost == null or not _ghost.visible:
+	if plan.is_empty():
 		return {}
-	return Economy.income_at(_active_data, _ghost_cell)
+	return Economy.income_at(plan.back().data, plan.back().cell)
 
 
 ## Update _hovered_building for the Delete affordance.
@@ -205,7 +289,7 @@ func building_at_screen(screen_pos: Vector2) -> Node3D:
 	var nearest := INF
 	for node: Node in buildings_parent.get_children():
 		if not node.has_meta("building_data"):
-			continue   # the ghost
+			continue
 		var building := node as Node3D
 		var hit: Variant = _building_box(building).intersects_ray(ray_origin, ray_dir)
 		if hit == null:
@@ -233,10 +317,10 @@ func _building_box(building: Node3D) -> AABB:
 	return AABB(building.global_position - Vector3(size.x * 0.5, 0.0, size.z * 0.5), size)
 
 
-## Place a single building at the given cell.
-func _do_place(data: BuildingData, cell: Vector2i) -> void:
+## Place a single building at the given cell. Returns whether it worked.
+func _do_place(data: BuildingData, cell: Vector2i) -> bool:
 	if _refusal(data, cell) != "" or not Economy.try_spend(data.cost):
-		return
+		return false
 
 	var node := build_node(data, cell)
 	buildings_parent.add_child(node)
@@ -247,34 +331,7 @@ func _do_place(data: BuildingData, cell: Vector2i) -> void:
 	BuildGrid.place_building(cell, data.footprint, node, data)
 
 	building_placed.emit(node, data, cell)
-
-
-## Finish dragging a line of walls (single-axis snap).
-func _finish_wall_drag() -> void:
-	if _drag_start_cell == Vector2i(-1, -1):
-		return
-	var end_cell := _ghost_cell
-	var dx := end_cell.x - _drag_start_cell.x
-	var dy := end_cell.y - _drag_start_cell.y
-
-	var cells: Array[Vector2i] = []
-	if abs(dx) >= abs(dy):
-		# Horizontal line.
-		var step: int = 1 if dx >= 0 else -1
-		var x := _drag_start_cell.x
-		while x != end_cell.x + step:
-			cells.append(Vector2i(x, _drag_start_cell.y))
-			x += step
-	else:
-		# Vertical line.
-		var step: int = 1 if dy >= 0 else -1
-		var y := _drag_start_cell.y
-		while y != end_cell.y + step:
-			cells.append(Vector2i(_drag_start_cell.x, y))
-			y += step
-
-	for cell: Vector2i in cells:
-		_do_place(_active_data, cell)
+	return true
 
 
 ## Remove a placed building — refund full cost, unregister. Does nothing for
@@ -307,25 +364,6 @@ func _on_building_destroyed(building_node: Node3D, _data: BuildingData) -> void:
 		_hovered_building = null
 
 
-## Construct a ghost MeshInstance3D (no collision, semi-transparent).
-func _make_ghost_mesh(data: BuildingData) -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	var mesh := BoxMesh.new()
-	mesh.size = Vector3(data.footprint.x, data.height, data.footprint.y)
-	mi.mesh = mesh
-	mi.material_override = _mat_valid
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	if data.attack_damage > 0.0:
-		var ring := Selection.make_ring(data.attack_range, 0.05, Selection.RANGE_COLOR)
-		ring.position.y -= data.height * 0.5   # the ghost's origin is its middle
-		mi.add_child(ring)
-	if data.extracts != "":
-		var reach := Selection.make_reach_outline(data)
-		reach.position.y -= data.height * 0.5
-		mi.add_child(reach)
-	return mi
-
-
 ## Construct a fully-placed building node: StaticBody3D with collision + mesh.
 ## Public so main.gd can call it for the auto-placed Town Hall.
 func build_node(data: BuildingData, cell: Vector2i) -> StaticBody3D:
@@ -347,15 +385,23 @@ func build_node(data: BuildingData, cell: Vector2i) -> StaticBody3D:
 	col.position = Vector3(0.0, data.height * 0.5, 0.0)
 	body.add_child(col)
 
-	# Visual mesh.
-	var mi := MeshInstance3D.new()
-	var mesh := BoxMesh.new()
-	mesh.size = Vector3(data.footprint.x, data.height, data.footprint.y)
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = data.color
-	mi.mesh = mesh
-	mi.material_override = mat
-	mi.position = Vector3(0.0, data.height * 0.5, 0.0)
-	body.add_child(mi)
+	# Visuals: a dark slab over the whole footprint, and the building itself a
+	# little smaller, so that the slab shows as a seam between neighbors.
+	var size := Vector3(data.footprint.x, data.height, data.footprint.y)
+	body.add_child(_make_box(Vector3(size.x, SLAB_HEIGHT, size.z), data.color.darkened(0.65)))
+	body.add_child(_make_box(size - Vector3(SEAM, 0.0, SEAM), data.color))
 
 	return body
+
+
+## A box standing on the ground.
+func _make_box(size: Vector3, color: Color) -> MeshInstance3D:
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	var result := MeshInstance3D.new()
+	result.mesh = mesh
+	result.material_override = material
+	result.position.y = size.y * 0.5
+	return result

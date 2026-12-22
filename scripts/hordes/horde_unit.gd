@@ -35,9 +35,12 @@ var attack_target: Node3D = null
 var attack_cooldown: float = 0.0
 
 ## Per-unit lateral offset so units don't march single-file.
-## Set once on spawn; applied as a constant XZ offset perpendicular to the
-## initial spawn direction (a random spread in [-0.6, 0.6] on X and Z).
+## This is where the unit is drawn relative to position. It moves between
+## preferred_offset and nothing, so units close up to fit between buildings.
 var lateral_offset: Vector3 = Vector3.ZERO
+
+## The offset used where there is room. Set once on spawn.
+var preferred_offset: Vector3 = Vector3.ZERO
 
 ## Facing direction used for multimesh transform basis.
 var facing: Vector3 = Vector3(0.0, 0.0, 1.0)

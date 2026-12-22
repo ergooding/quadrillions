@@ -100,6 +100,14 @@ func can_afford(cost: Dictionary) -> bool:
 	return missing(cost).is_empty()
 
 
+## A cost, several times over.
+func multiply(cost: Dictionary, count: int) -> Dictionary:
+	var result: Dictionary = {}
+	for type: String in cost:
+		result[type] = cost[type] * count
+	return result
+
+
 ## Names of the resources there is not enough of to pay a cost.
 func missing(cost: Dictionary) -> PackedStringArray:
 	var result := PackedStringArray()

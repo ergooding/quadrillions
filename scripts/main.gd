@@ -19,6 +19,11 @@ var _nav_region: NavigationRegion3D = null
 var _horde_manager: HordeManager = null
 var _tower_system: TowerSystem = null
 var _game_over_screen: GameOverScreen = null
+var _route_preview: RoutePreview = null
+var _ground_material: ShaderMaterial = null
+
+# How far the build grid has faded in, from 0 to 1.
+var _grid_shown: float = 0.0
 
 # Debug nav visibility toggle.
 var _nav_debug_visible: bool = false
@@ -49,6 +54,7 @@ func _ready() -> void:
 	_build_horde_manager()
 	_build_tower_system()
 	_build_selection()
+	_build_previews()
 	_build_game_over_screen()
 	_wire_signals()
 	_hud.setup(_camera_rig, _placer, _selection, _horde_manager, BuildGrid.get_unique("town_hall"))
@@ -96,10 +102,10 @@ func _build_ground() -> void:
 	var mi := MeshInstance3D.new()
 	var mesh := BoxMesh.new()
 	mesh.size = Vector3(MAP_SIZE, 0.2, MAP_SIZE)
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.22, 0.30, 0.18, 1.0)
+	_ground_material = ShaderMaterial.new()
+	_ground_material.shader = preload("res://scripts/map/ground.gdshader")
 	mi.mesh = mesh
-	mi.material_override = mat
+	mi.material_override = _ground_material
 	ground_body.add_child(mi)
 
 	# Parent under nav region so it's included in navmesh bake source geometry.
@@ -272,6 +278,26 @@ func _build_selection() -> void:
 	add_child(_selection)
 
 
+## What the player sees while working out what to build.
+func _build_previews() -> void:
+	var joints := CornerJoints.new()
+	joints.name = "CornerJoints"
+	add_child(joints)
+
+	var placement := PlacementPreview.new()
+	placement.name = "PlacementPreview"
+	placement.camera = _camera_rig.get_camera()
+	placement.placer = _placer
+	add_child(placement)
+
+	_route_preview = RoutePreview.new()
+	_route_preview.name = "RoutePreview"
+	_route_preview.camera = _camera_rig.get_camera()
+	_route_preview.placer = _placer
+	_route_preview.horde_manager = _horde_manager
+	add_child(_route_preview)
+
+
 func _wire_signals() -> void:
 	_hud.build_requested.connect(_on_build_requested)
 	_hud.demolish_requested.connect(_on_demolish_requested)
@@ -293,7 +319,7 @@ func _wire_signals() -> void:
 
 func _on_build_requested(data: BuildingData) -> void:
 	_placer.start_placement(data)
-	var hint := "Drag to place a line of walls." if data.id == "wall" else "Click to place the %s." % data.display_name
+	var hint := "Drag to place a line of walls. Hold Shift to turn a corner." if data.id == "wall" else "Click to place the %s." % data.display_name
 	if data.extracts != "":
 		hint = "Place the %s next to %s." % [
 			data.display_name, "rocks" if data.extracts == Economy.STONE else "trees"
@@ -380,7 +406,10 @@ func _toggle_pause() -> void:
 	_hud.set_paused(paused)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_grid_shown = move_toward(_grid_shown, 1.0 if _route_preview.is_planning() else 0.0, delta * 6.0)
+	_ground_material.set_shader_parameter("planning", _grid_shown)
+
 	# Poll win condition: only after final wave, not yet won, core still alive.
 	if _final_wave_done and not _win_shown and _horde_manager != null and not _horde_manager._core_dead:
 		_check_win_condition()

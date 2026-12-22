@@ -38,6 +38,9 @@ const WAYPOINT_REACH_DIST_SQ: float = 0.5 * 0.5
 ## Radius (in grid cells) to search for nearest building when path is blocked.
 const BLOCKED_SEARCH_RADIUS: int = 4
 
+## How quickly units close up or spread out around buildings, in units/second.
+const SPREAD_SPEED: float = 2.0
+
 ## Ground Y level.
 const GROUND_Y: float = 0.0
 
@@ -174,11 +177,12 @@ func _on_spawn_unit(data: EnemyData, spawn_pos: Vector3) -> void:
 	u.state = HordeUnit.State.MOVING
 
 	# Per-unit lateral offset: small random XZ jitter so units spread out.
-	u.lateral_offset = Vector3(
+	u.preferred_offset = Vector3(
 		randf_range(-0.5, 0.5),
 		0.0,
 		randf_range(-0.5, 0.5)
 	)
+	u.lateral_offset = u.preferred_offset
 
 	units.append(u)
 	_enqueue_repath(u)
@@ -251,7 +255,7 @@ func _update_moving(u: HordeUnit, delta: float) -> void:
 				_enter_attack(u, BuildGrid.get_unique("town_hall"))
 				return
 		# Partial path (goal walled off): find nearest attackable building.
-		var target: Node3D = _find_nearest_building(u.position)
+		var target: Node3D = find_nearest_building(u.position)
 		if target != null:
 			_enter_attack(u, target)
 		else:
@@ -271,6 +275,8 @@ func _update_moving(u: HordeUnit, delta: float) -> void:
 
 	var dir: Vector3 = diff.normalized()
 	u.position += dir * u.speed * delta
+	var wanted_offset := u.preferred_offset if _has_room(u) else Vector3.ZERO
+	u.lateral_offset = u.lateral_offset.move_toward(wanted_offset, SPREAD_SPEED * delta)
 	u.position.y = GROUND_Y
 	u.facing = dir
 
@@ -279,6 +285,21 @@ func _update_moving(u: HordeUnit, delta: float) -> void:
 		var th_dist_sq: float = u.position.distance_squared_to(_town_hall_pos)
 		if th_dist_sq <= u.data.attack_range * u.data.attack_range:
 			_enter_attack(u, BuildGrid.get_unique("town_hall"))
+
+
+## True if a unit can be drawn at its preferred offset without cutting into a
+## building, here and a little further on.
+func _has_room(u: HordeUnit) -> bool:
+	var spot := u.position + u.preferred_offset
+	for ahead: float in [0.0, 1.0]:
+		var at := spot + u.facing * ahead
+		for corner: Vector3 in [
+			Vector3(-1.0, 0.0, -1.0), Vector3(1.0, 0.0, -1.0),
+			Vector3(-1.0, 0.0, 1.0), Vector3(1.0, 0.0, 1.0),
+		]:
+			if BuildGrid.is_occupied(BuildGrid.world_to_cell(at + corner * u.data.radius)):
+				return false
+	return true
 
 
 func _update_attacking(u: HordeUnit, delta: float) -> void:
@@ -311,7 +332,7 @@ func _enter_attack(u: HordeUnit, target: Node3D) -> void:
 
 ## Find the closest placed building within BLOCKED_SEARCH_RADIUS cells.
 ## Iterates occupied cells in a square around the unit's grid position.
-func _find_nearest_building(world_pos: Vector3) -> Node3D:
+func find_nearest_building(world_pos: Vector3) -> Node3D:
 	var center_cell: Vector2i = BuildGrid.world_to_cell(world_pos)
 	var best_node: Node3D = null
 	var best_dist_sq: float = INF
