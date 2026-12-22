@@ -53,12 +53,10 @@ func _process(_delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	# While placing, clicks and Esc belong to the placer.
+	# While placing, clicks belong to the placer.
 	if placer.is_placing():
 		return
-	if event.is_action_pressed("build_cancel"):
-		clear()
-	elif event is InputEventMouseButton:
+	if event is InputEventMouseButton:
 		var button := event as InputEventMouseButton
 		if button.button_index == MOUSE_BUTTON_LEFT and button.pressed:
 			_select_at(button.position)

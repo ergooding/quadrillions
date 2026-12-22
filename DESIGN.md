@@ -29,6 +29,8 @@ Building relative to other buildings only works if the player can see the rules,
 - **What you see is what you build**: `BuildingPlacer.plan` lists the buildings the next click or drag will place. The preview draws it and placing builds it.
 - **Route preview**: while placing or paused, arrows show the next wave's way to the Town Hall as if the planned buildings stood. It bakes a second navmesh with the real settings, so it can't disagree with the zombies. If there is no way in, it marks the building they will attack.
 - Sealing the map is allowed. Zombies then break through.
+- **Build menu**: buildings are grouped as Civic (Town Hall, extraction, later economy), Military (Barracks and factories, none yet) and Defensive (walls and towers). `category` in a building's data file decides its page, with up to six buildings each. Number keys press the button in that place, and a building's own letter works on every page.
+- **Right mouse button**: dragging moves the camera. A click without dragging stops placing, and will order selected units to move once there are units.
 
 ## Core pillars
 1. **Every building matters twice** — functionally useful (economy/production) AND physically reshapes horde pathing.

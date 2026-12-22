@@ -1,7 +1,7 @@
 ## BuildingPlacer — attached to the main scene.
 ## Works out what the player is about to build, places it on left-click, and
-## handles right-click / Esc to cancel and Delete to remove. Walls are placed in
-## lines by dragging. PlacementPreview draws the plan.
+## removes one on Delete. Walls are placed in lines by dragging. main.gd calls
+## cancel_step on right-click and Esc. PlacementPreview draws the plan.
 class_name BuildingPlacer
 extends Node
 
@@ -9,7 +9,7 @@ extends Node
 signal building_placed(building_node: Node3D, data: BuildingData, cell: Vector2i)
 ## Emitted when a building is removed.
 signal building_removed(building_node: Node3D, data: BuildingData)
-## Emitted when active placement is cancelled (Esc or right-click).
+## Emitted when active placement is cancelled.
 signal placement_cancelled
 ## Emitted when the player clicks a spot where the building can't go, with a
 ## sentence saying why.
@@ -109,25 +109,18 @@ func _input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("build_cancel"):
-		_cancel_step()
-		return
-
 	if _active_data != null:
 		if not event is InputEventMouseButton or not event.pressed:
 			return
-		var button := event as InputEventMouseButton
-		if button.button_index == MOUSE_BUTTON_LEFT:
+		if (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
 			press()
-		elif button.button_index == MOUSE_BUTTON_RIGHT:
-			_cancel_step()
 	elif event.is_action_pressed("remove_building"):
 		# The building pointed at, or else the selected one.
 		remove(_hovered_building if _hovered_building != null else selected_building)
 
 
 ## Give up the line being dragged, or else stop placing.
-func _cancel_step() -> void:
+func cancel_step() -> void:
 	if _drawing_line:
 		_drawing_line = false
 		_update_plan()

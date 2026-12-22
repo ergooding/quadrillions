@@ -197,7 +197,7 @@ func _build_hud() -> void:
 	_hud.setup_buttons(_placeable_types())
 
 
-## The buildings the player can place, in command button and number key order.
+## The buildings the player can place, in build menu order.
 func _placeable_types() -> Array[BuildingData]:
 	return _building_types.filter(func(data: BuildingData) -> bool: return not data.unique)
 
@@ -304,6 +304,7 @@ func _wire_signals() -> void:
 	_hud.cancel_requested.connect(_on_cancel_requested)
 	_hud.pause_requested.connect(_toggle_pause)
 	_hud.location_picked.connect(_camera_rig.go_to)
+	_camera_rig.right_clicked.connect(_on_right_clicked)
 	_selection.changed.connect(func() -> void: _placer.selected_building = _selection.building)
 	_placer.building_removed.connect(_on_building_removed)
 	_placer.placement_cancelled.connect(_hud.clear_message)
@@ -318,6 +319,7 @@ func _wire_signals() -> void:
 # ---------------------------------------------------------------------------
 
 func _on_build_requested(data: BuildingData) -> void:
+	_hud.open_category(data.category)
 	_placer.start_placement(data)
 	var hint := "Drag to place a line of walls. Hold Shift to turn a corner." if data.id == "wall" else "Click to place the %s." % data.display_name
 	if data.extracts != "":
@@ -334,11 +336,22 @@ func _on_demolish_requested() -> void:
 	_placer.remove(_selection.building)
 
 
+## Go back one step: the wall line being dragged, placing, the build menu's
+## page, and finally the selection.
 func _on_cancel_requested() -> void:
 	if _placer.is_placing():
-		_placer.cancel_placement()
+		_placer.cancel_step()
+	elif _hud.is_category_open():
+		_hud.close_category()
 	else:
 		_selection.clear()
+
+
+## A right click on the map, without dragging. Orders for selected units belong
+## here too, once there are any.
+func _on_right_clicked(_screen_pos: Vector2) -> void:
+	if _placer.is_placing():
+		_placer.cancel_step()
 
 
 func _on_building_removed(_node: Node3D, data: BuildingData) -> void:
@@ -420,11 +433,20 @@ func _unhandled_input(event: InputEvent) -> void:
 		_toggle_pause()
 		return
 
-	# A letter or a number key for each building.
-	var types := _placeable_types()
-	for i: int in range(types.size()):
-		if _is_build_key(event, types[i], i + 1):
-			_on_build_requested(types[i])
+	if event.is_action_pressed("build_cancel"):
+		_on_cancel_requested()
+		return
+
+	# The number keys press the build menu's buttons.
+	for i: int in range(HUD.BUILD_SLOTS):
+		if event.is_action_pressed("build_%d" % (i + 1)):
+			_hud.press_build_slot(i)
+			return
+
+	# A building's letter works on every page.
+	for data: BuildingData in _placeable_types():
+		if _is_hotkey(event, data.hotkey):
+			_on_build_requested(data)
 			return
 
 	# N: toggle navmesh debug overlay.
@@ -433,14 +455,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		_toggle_nav_debug(_nav_debug_visible)
 
 
-func _is_build_key(event: InputEvent, data: BuildingData, number: int) -> bool:
-	var action := "build_%d" % number
-	if InputMap.has_action(action) and event.is_action_pressed(action):
-		return true
-	if data.hotkey == "" or not event is InputEventKey:
+func _is_hotkey(event: InputEvent, letter: String) -> bool:
+	if letter == "" or not event is InputEventKey:
 		return false
 	var key := event as InputEventKey
-	return key.pressed and not key.echo and key.keycode == OS.find_keycode_from_string(data.hotkey)
+	return key.pressed and not key.echo and key.keycode == OS.find_keycode_from_string(letter)
 
 
 ## Toggle NavigationServer navigation debug rendering.

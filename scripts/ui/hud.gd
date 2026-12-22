@@ -21,10 +21,21 @@ const BUTTON_SIZE := Vector2(68.0, 60.0)
 const BUTTON_GAP: float = 4.0
 const COLUMNS: int = 3
 const ROWS: int = 3
+## Command slots the build menu fills. The last row is for other commands.
+const BUILD_SLOTS: int = COLUMNS * (ROWS - 1)
 const CARD_WIDTH: float = BUTTON_SIZE.x * COLUMNS + BUTTON_GAP * (COLUMNS - 1) + MARGIN * 2.0
 const PORTRAIT_SIZE := Vector2(120.0, 132.0)
 const RESOURCE_WIDTH: float = 90.0
 const TOOLTIP_SIZE := Vector2(326.0, 134.0)
+
+## Pages of the build menu, in button order: [category, icon, name, what is on it].
+const CATEGORIES: Array[Array] = [
+	[BuildingData.Category.CIVIC, "civic", "Civic", "Buildings that run and supply the settlement."],
+	[BuildingData.Category.MILITARY, "military", "Military", "Buildings that raise your forces."],
+	[BuildingData.Category.DEFENSIVE, "defensive", "Defensive", "Walls and towers that hold the zombies back."],
+]
+## Open page when the menu shows the categories themselves.
+const NO_CATEGORY: int = -1
 
 ## Where each resource comes from and what it is for.
 const RESOURCE_HELP: Dictionary = {
@@ -67,7 +78,11 @@ var _stats_label: Label = null
 var _description_label: Label = null
 var _help: Control = null
 
-var _build_buttons: Dictionary = {}   # BuildingData -> ConsoleButton
+var _category_buttons: Dictionary = {}   # category -> ConsoleButton
+var _category_types: Dictionary = {}     # category -> Array of BuildingData, in button order
+var _build_buttons: Dictionary = {}      # BuildingData -> ConsoleButton
+var _open_category: int = NO_CATEGORY
+var _back_button: ConsoleButton = null
 var _demolish_button: ConsoleButton = null
 var _cancel_button: ConsoleButton = null
 var _pause_button: ConsoleButton = null
@@ -113,17 +128,63 @@ static func covered_bottom() -> float:
 	return CENTER_HEIGHT
 
 
-## Add a command button for each building the player can place.
+## Fill the build menu: a button for each category, and behind it a page with
+## the buildings of that category the player can place.
 func setup_buttons(types: Array[BuildingData]) -> void:
-	for i: int in range(types.size()):
-		var data := types[i]
-		var button := _add_command(i, UiArt.icon(data.id, data.color), data.hotkey)
-		button.pressed.connect(func() -> void: build_requested.emit(data))
-		var keys := "[%s] or [%d]" % [data.hotkey, i + 1] if data.hotkey != "" else "[%d]" % (i + 1)
-		_attach_tooltip(button, "Build %s" % data.display_name, keys, func() -> String:
-			return "Costs %s. %s" % [Economy.describe(data.cost), data.description])
-		_build_buttons[data] = button
+	for i: int in range(CATEGORIES.size()):
+		var category: int = CATEGORIES[i][0]
+		var on_page := types.filter(func(data: BuildingData) -> bool: return data.category == category)
+		_category_types[category] = on_page
+		var button := _add_command(i, UiArt.icon(CATEGORIES[i][1]), str(i + 1))
+		button.dimmed = on_page.is_empty()
+		button.pressed.connect(press_build_slot.bind(i))
+		var help: String = CATEGORIES[i][3] + (" None available yet." if on_page.is_empty() else "")
+		_attach_tooltip(button, "%s buildings" % CATEGORIES[i][2], "[%d]" % (i + 1), func() -> String:
+			return help)
+		_category_buttons[category] = button
+		if on_page.size() > BUILD_SLOTS:
+			push_warning("hud.gd: too many %s buildings for one page" % CATEGORIES[i][2])
+		for slot: int in range(on_page.size()):
+			_add_build_button(slot, on_page[slot])
 	_refresh_affordability()
+	_refresh_commands()
+
+
+func _add_build_button(slot: int, data: BuildingData) -> void:
+	var button := _add_command(slot, UiArt.icon(data.id, data.color), data.hotkey)
+	button.pressed.connect(func() -> void: build_requested.emit(data))
+	var keys := "[%s] or [%d]" % [data.hotkey, slot + 1] if data.hotkey != "" else "[%d]" % (slot + 1)
+	_attach_tooltip(button, "Build %s" % data.display_name, keys, func() -> String:
+		return "Costs %s. %s" % [Economy.describe(data.cost), data.description])
+	_build_buttons[data] = button
+
+
+## Do what the build menu's button in a slot does, if there is one.
+func press_build_slot(slot: int) -> void:
+	if is_category_open():
+		var on_page: Array = _category_types[_open_category]
+		if slot < on_page.size():
+			build_requested.emit(on_page[slot])
+	elif slot < CATEGORIES.size():
+		var category: int = CATEGORIES[slot][0]
+		if _category_types[category].is_empty():
+			show_message("There are no %s buildings yet." % CATEGORIES[slot][2])
+		else:
+			open_category(category)
+
+
+func open_category(category: int) -> void:
+	_open_category = category
+	_refresh_commands()
+
+
+## Go back to the list of categories.
+func close_category() -> void:
+	open_category(NO_CATEGORY)
+
+
+func is_category_open() -> bool:
+	return _open_category != NO_CATEGORY
 
 
 ## Connect the interface to the running game. Call once everything exists.
@@ -294,8 +355,8 @@ func _build_info_panel() -> void:
 	_help.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	screen.add_child(_help)
 	var controls: Array[PackedStringArray] = [
-		["Click", "select"], ["WASD", "move"], ["Q E", "rotate"],
-		["R F", "tilt"], ["Scroll", "zoom"], ["Middle-drag", "look around"],
+		["Click", "select"], ["WASD", "move"], ["QE RF", "turn, tilt"],
+		["Scroll", "zoom"], ["Right-drag", "move"], ["Middle-drag", "look around"],
 		["Space", "pause and plan"], ["Delete", "demolish"],
 	]
 	for i: int in range(controls.size()):
@@ -338,6 +399,10 @@ func _build_command_panel() -> void:
 	_cancel_button.pressed.connect(func() -> void: cancel_requested.emit())
 	_attach_tooltip(_cancel_button, "Cancel", "[Esc]", func() -> String:
 		return "Stop building, or clear the selection.")
+	_back_button = _add_command(8, UiArt.icon("back"), "")
+	_back_button.pressed.connect(func() -> void: cancel_requested.emit())
+	_attach_tooltip(_back_button, "Back", "[Esc]", func() -> String:
+		return "Return to the building categories.")
 
 
 func _build_messages() -> void:
@@ -562,6 +627,12 @@ func _number(value: float) -> String:
 
 
 func _refresh_commands() -> void:
+	for category: int in _category_buttons:
+		_category_buttons[category].visible = not is_category_open()
+	for data: BuildingData in _build_buttons:
+		_build_buttons[data].visible = data.category == _open_category
+	if _placer == null:
+		return   # still being set up
 	var placing := _placer.get_active_data()
 	for data: BuildingData in _build_buttons:
 		var button: ConsoleButton = _build_buttons[data]
@@ -572,7 +643,9 @@ func _refresh_commands() -> void:
 		placing == null and selected != null
 		and not (selected.get_meta("building_data") as BuildingData).unique
 	)
-	_cancel_button.visible = (
+	# Both sit in the last slot and go back one step; see main.gd.
+	_back_button.visible = placing == null and is_category_open()
+	_cancel_button.visible = not _back_button.visible and (
 		placing != null or selected != null or _selection.unit != null
 	)
 	# A button that disappears under the cursor does not report the mouse leaving.

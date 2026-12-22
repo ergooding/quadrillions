@@ -219,6 +219,42 @@ static func _paint_icon(image: Image, id: String, color: Color) -> void:
 				_fill(image, Rect2i(13 + i, 1 + i, 4, 4), Color(0.62, 0.64, 0.68).darkened(i * 0.04))
 			for x: int in [2, 7, 13, 18]:
 				_block(image, Rect2i(x, 18, 4, 3), Color(0.50, 0.50, 0.51))
+		"civic":
+			# A house with a lit door.
+			var wall := Color(0.80, 0.63, 0.25)
+			for i: int in range(7):
+				_fill(image, Rect2i(12 - i * 2, 2 + i, 2 + i * 4, 1), Color(0.70, 0.28, 0.18).darkened(i * 0.04))
+			_block(image, Rect2i(4, 9, 18, 10), wall)
+			_fill(image, Rect2i(11, 12, 4, 7), Color(1.0, 0.92, 0.55))
+			_fill(image, Rect2i(6, 12, 3, 3), Color(0.25, 0.18, 0.10))
+			_fill(image, Rect2i(17, 12, 3, 3), Color(0.25, 0.18, 0.10))
+		"military":
+			# Crossed swords.
+			var steel := Color(0.78, 0.81, 0.86)
+			for i: int in range(13):
+				_fill(image, Rect2i(5 + i, 1 + i, 3, 2), steel.darkened(0.2))
+				_fill(image, Rect2i(18 - i, 1 + i, 3, 2), steel)
+			for i: int in range(5):
+				_fill(image, Rect2i(15 + i, 17 - i, 2, 2), GOLD)
+				_fill(image, Rect2i(9 - i, 17 - i, 2, 2), GOLD)
+			for i: int in range(4):
+				_fill(image, Rect2i(18 + i, 15 + i, 2, 2), Color(0.55, 0.36, 0.17))
+				_fill(image, Rect2i(6 - i, 15 + i, 2, 2), Color(0.55, 0.36, 0.17))
+		"defensive":
+			# A shield.
+			var face := Color(0.25, 0.42, 0.68)
+			for y: int in range(19):
+				var half := 9 if y < 9 else 9 - (y - 8) * (y - 8) / 12
+				_fill(image, Rect2i(13 - half, 1 + y, half * 2, 1), GOLD.darkened(y * 0.02))
+				if y > 1 and half > 2 and y < 17:
+					_fill(image, Rect2i(15 - half, 1 + y, half - 2, 1), face.lightened(0.15))
+					_fill(image, Rect2i(13, 1 + y, half - 2, 1), face.darkened(0.15))
+			_fill(image, Rect2i(12, 3, 2, 14), GOLD)
+			_fill(image, Rect2i(6, 7, 14, 2), GOLD)
+		"back":
+			for i: int in range(8):
+				_fill(image, Rect2i(4 + i, 10 - i, 1, 1 + i * 2), GOLD)
+			_block(image, Rect2i(12, 8, 10, 5), GOLD)
 		"cancel":
 			for i: int in range(14):
 				_fill(image, Rect2i(5 + i, 4 + i, 3, 2), Color(0.92, 0.20, 0.14))

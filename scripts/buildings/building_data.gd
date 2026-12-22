@@ -3,6 +3,9 @@
 class_name BuildingData
 extends Resource
 
+## Pages of the build menu.
+enum Category { CIVIC, MILITARY, DEFENSIVE }
+
 ## Unique string identifier, e.g. "town_hall", "wall", "tower".
 @export var id: String = ""
 
@@ -11,6 +14,9 @@ extends Resource
 
 ## One or two short sentences for the HUD.
 @export_multiline var description: String = ""
+
+## Page of the build menu it is on.
+@export var category: Category = Category.CIVIC
 
 ## Letter that starts placing it. Must not be a camera key (WASD, Q/E, R/F).
 @export var hotkey: String = ""

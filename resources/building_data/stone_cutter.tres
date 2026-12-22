@@ -7,6 +7,7 @@ script = ExtResource("1")
 id = "stone_cutter"
 display_name = "Stone Cutter"
 description = "Cuts stone from the rocks around it. More rocks in reach means more stone."
+category = 0
 hotkey = "C"
 footprint = Vector2i(2, 2)
 cost = {"money": 50}

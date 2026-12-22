@@ -7,6 +7,7 @@ script = ExtResource("1")
 id = "timber_harvester"
 display_name = "Timber Harvester"
 description = "Harvests the trees around it. More trees in reach means more timber."
+category = 0
 hotkey = "H"
 footprint = Vector2i(2, 2)
 cost = {"money": 50}

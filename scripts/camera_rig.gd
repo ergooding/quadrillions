@@ -1,12 +1,17 @@
 ## CameraRig — RTS camera that goes from an overhead view down to eye level.
 ## The rig is a pivot on the ground; the Camera3D child orbits around it.
 ## WASD / arrow keys pan, Q/E rotate, R/F tilt, mouse wheel zooms towards the
-## cursor, and dragging with the middle mouse button rotates and tilts.
+## cursor. Dragging with the right mouse button pulls the ground along, and
+## dragging with the middle one rotates and tilts.
 ##
 ## Zooming in also lowers the camera, so scrolling alone ends among the units.
 ## R/F and dragging add to that automatic angle.
 class_name CameraRig
 extends Node3D
+
+## The right button was pressed and let go without dragging. Dragging pans, so
+## anything a right click should do must listen to this, not to the button.
+signal right_clicked(screen_pos: Vector2)
 
 ## Pan speed in world units/second. Slows down as the camera gets closer.
 @export var pan_speed: float = 20.0
@@ -38,6 +43,11 @@ const EYE_HEIGHT: float = 1.0
 const CLEARANCE: float = 0.4
 ## Pan speed never drops below this share of pan_speed.
 const MIN_PAN_SCALE: float = 0.25
+## How far the cursor may slip during a right click, in interface units.
+const CLICK_SLOP: float = 6.0
+## Below this angle under the horizon, in radians, the ground is too far away to
+## follow the cursor exactly. See _drag_point().
+const SHALLOW_ANGLE: float = 0.26
 
 ## Area the pivot may move in, on X and Z. Set by main.gd before add_child.
 var bounds: Rect2 = Rect2()
@@ -60,7 +70,10 @@ var _tilt: float = 0.0
 var _pivot_roof: float = 0.0    # height of the building under the pivot
 var _camera_roof: float = 0.0   # height of the building under the camera
 
-var _dragging: bool = false
+var _dragging: bool = false       # middle button: looking around
+var _right_held: bool = false     # right button went down on the map
+var _panning: bool = false        # and has moved far enough to be a drag
+var _pan_from: Vector2 = Vector2.ZERO   # cursor position panned up to so far
 
 
 func _ready() -> void:
@@ -92,20 +105,27 @@ func _process(delta: float) -> void:
 # Drag movement is read here rather than in _unhandled_input so that a drag
 # keeps going, and can end, while the cursor is over a HUD button.
 func _input(event: InputEvent) -> void:
-	if not _dragging:
-		return
 	if event is InputEventMouseMotion:
 		var motion := event as InputEventMouseMotion
-		if motion.button_mask & MOUSE_BUTTON_MASK_MIDDLE == 0:
-			# Released outside the window.
-			_dragging = false
-			return
-		_target_yaw -= deg_to_rad(motion.relative.x * drag_sensitivity)
-		_add_tilt(motion.relative.y * drag_sensitivity)
-	elif event is InputEventMouseButton:
+		# A button missing from the mask was released outside the window.
+		_dragging = _dragging and motion.button_mask & MOUSE_BUTTON_MASK_MIDDLE != 0
+		_right_held = _right_held and motion.button_mask & MOUSE_BUTTON_MASK_RIGHT != 0
+		if _dragging:
+			_target_yaw -= deg_to_rad(motion.relative.x * drag_sensitivity)
+			_add_tilt(motion.relative.y * drag_sensitivity)
+		if _right_held:
+			_panning = _panning or motion.position.distance_to(_pan_from) > CLICK_SLOP
+			if _panning:
+				_drag_ground(_pan_from, motion.position)
+				_pan_from = motion.position
+	elif event is InputEventMouseButton and not event.pressed:
 		var mb := event as InputEventMouseButton
-		if mb.button_index == MOUSE_BUTTON_MIDDLE and not mb.pressed:
+		if mb.button_index == MOUSE_BUTTON_MIDDLE:
 			_dragging = false
+		elif mb.button_index == MOUSE_BUTTON_RIGHT and _right_held:
+			_right_held = false
+			if not _panning:
+				right_clicked.emit(mb.position)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -118,6 +138,10 @@ func _unhandled_input(event: InputEvent) -> void:
 				_target_distance = minf(_target_distance / zoom_factor, zoom_max)
 			MOUSE_BUTTON_MIDDLE:
 				_dragging = true
+			MOUSE_BUTTON_RIGHT:
+				_right_held = true
+				_panning = false
+				_pan_from = mb.position
 
 
 func _handle_pan(delta: float) -> void:
@@ -156,6 +180,28 @@ func _zoom_in(mouse_pos: Vector2) -> void:
 	# Near the horizon the cursor can point very far away; don't leap there.
 	offset = offset.limit_length(previous)
 	_move_target(offset * (1.0 - _target_distance / previous))
+
+
+## Move so that the ground at one screen position ends up at another.
+func _drag_ground(from: Vector2, to: Vector2) -> void:
+	var before := _target_position
+	_move_target(_drag_point(from) - _drag_point(to))
+	# Skip the smoothing, which would let the ground slip under the cursor.
+	position += _target_position - before
+
+
+## The ground under a screen position, for dragging. Towards the horizon the
+## real spot runs off to infinity, so from SHALLOW_ANGLE on the distance grows
+## evenly with the angle instead. That also works above the horizon.
+func _drag_point(screen_pos: Vector2) -> Vector3:
+	var origin := _camera.project_ray_origin(screen_pos)
+	var direction := _camera.project_ray_normal(screen_pos)
+	var flat := Vector3(direction.x, 0.0, direction.z)
+	var angle := atan2(-direction.y, flat.length())
+	var distance := origin.y / tan(maxf(angle, SHALLOW_ANGLE))
+	if angle < SHALLOW_ANGLE:
+		distance += origin.y * (SHALLOW_ANGLE - angle) / pow(sin(SHALLOW_ANGLE), 2.0)
+	return Vector3(origin.x, 0.0, origin.z) + flat.normalized() * distance
 
 
 ## Center the view on a spot on the ground.
