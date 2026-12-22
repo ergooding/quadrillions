@@ -1,0 +1,33 @@
+# Design Brief (working title TBD)
+
+## Reference points (not a clone)
+- **We Are Billions**: horde-based tower defense economy, escalating "Big Wave" tension, permadeath-per-map stakes.
+- **Warcraft 2 (elevated)**: tiered base building, resource gathering, build queues, unit production — pushed further architecturally/visually than WC2's era, but same DNA.
+- **The original hook**: your city's building placement *is* the maze. There are no dedicated TD lanes — chokepoints emerge from where you build (or don't). WAB already does a version of this with walls; this game leans harder into it as the central mechanic, not a side effect.
+
+## Core pillars
+1. **Every building matters twice** — functionally useful (economy/production) AND physically reshapes horde pathing.
+2. **Escalating hordes force periodic "wall audits"** — you must keep re-evaluating your maze as the map and wave size grow.
+3. **One map, one life (for now)** — losing your core structure ends the run, echoing WAB's stakes. *(Open question: keep permadeath for the full game, or scope it down — see below.)*
+4. **Readability over realism** — even with placeholder art, the player must read "wall," "turret," "economy building," "horde" at a glance from a top-down/iso-ish 3D camera.
+
+## Vertical slice scope (Milestone 0)
+Goal: prove the emergent-pathing mechanic is fun before building anything else around it.
+
+- One small bounded map, single horde spawn point ("nest"), single core objective (Town Hall).
+- Building roster (4 max): **Town Hall** (core, must survive), **Resource Gatherer**, **Wall/Barricade**, one basic **Defense Tower**.
+- One resource type (placeholder "Supply") gates building placement — just enough friction to make wall placement a real decision, not free.
+- One escalating wave sequence: waves spawn on a timer and grow, ending in one "big wave" — WAB's tension arc in miniature.
+- Success: survive the big wave. Failure: horde reaches Town Hall.
+- **Explicitly out of scope for M0**: tech tree, multiple resource types, multiple maps, unit micro/abilities, campaign structure, real art.
+
+## Placeholder art strategy
+- Buildings: color-coded primitive shapes (box/cylinder), scaled by footprint, not fidelity.
+- Horde units: capsules or low-poly stand-ins, rendered via `MultiMeshInstance3D` for cheap instancing at scale.
+- Distinguish by silhouette/color, not detail — this forces the mechanic to be readable and fun on shape language alone, which is the actual test of "cheap art works."
+- Every placeholder gets a 1-line note on what it'd become if replaced with licensed/in-house art later — keeps the door open without doing the work now.
+
+## Deferred / open design questions
+- Permadeath scope: per-map only, or full meta-progression loss?
+- Enemy variety in hordes: multiple archetypes (fast/armored/ranged) or single archetype for M0?
+- Player agency in economy: manual worker assignment (WC2-style) vs. more automated (WAB-style)?

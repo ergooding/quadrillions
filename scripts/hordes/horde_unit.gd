@@ -1,0 +1,43 @@
+## HordeUnit — lightweight data object, NOT a scene node.
+## HordeManager owns an Array[HordeUnit] and drives all logic.
+## Rendering is handled by a single MultiMeshInstance3D in HordeManager.
+class_name HordeUnit
+extends RefCounted
+
+## Unit FSM states.
+enum State { MOVING, ATTACKING, DEAD }
+
+## World-space position (XZ movement; Y stays at ground level).
+var position: Vector3 = Vector3.ZERO
+
+## Movement speed in world-units per second (randomised 2.5–3.5).
+var speed: float = 3.0
+
+## Current hit-points.
+var hp: float = 10.0
+
+## Navmesh path returned by NavigationServer3D.map_get_path().
+var path: PackedVector3Array = PackedVector3Array()
+
+## Index into path[] for the next waypoint to move toward.
+var path_index: int = 0
+
+## Current FSM state.
+var state: State = State.MOVING
+
+## Building node this unit is currently attacking (null if none).
+var attack_target: Node3D = null
+
+## Cooldown remaining before next attack tick (seconds).
+var attack_cooldown: float = 0.0
+
+## Per-unit lateral offset so units don't march single-file.
+## Set once on spawn; applied as a constant XZ offset perpendicular to the
+## initial spawn direction (a random spread in [-0.6, 0.6] on X and Z).
+var lateral_offset: Vector3 = Vector3.ZERO
+
+## Facing direction used for multimesh transform basis.
+var facing: Vector3 = Vector3(0.0, 0.0, 1.0)
+
+## Whether a path query has been enqueued but not yet fulfilled.
+var repath_queued: bool = false

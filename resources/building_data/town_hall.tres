@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BuildingData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "town_hall"
+display_name = "Town Hall"
+footprint = Vector2i(3, 3)
+cost = 0
+color = Color(1.0, 0.8, 0.0, 1.0)
+height = 2.5
+unique = true
+generates_supply = false
+supply_per_tick = 0
+supply_tick_interval = 2.0
+max_health = 250.0

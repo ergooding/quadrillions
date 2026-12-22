@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BuildingData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "gatherer"
+display_name = "Gatherer"
+footprint = Vector2i(2, 2)
+cost = 4
+color = Color(0.2, 0.4, 1.0, 1.0)
+height = 1.2
+unique = false
+generates_supply = true
+supply_per_tick = 1
+supply_tick_interval = 2.0
+max_health = 30.0
