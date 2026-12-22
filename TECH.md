@@ -29,6 +29,12 @@ Rationale:
 - Grid-snapped placement — simplest to reason about, fastest "is this navmesh-legal" checks.
 - Placement validation: decide once the slice is playable whether to reject placements that fully seal the map, or allow "sealing yourself in" as a valid (bad) player choice.
 
+### Abilities
+- `BuildingData` and `UnitData` both extend `EntityData`, which has a list of `Ability` resources (`scripts/abilities/`). An ability holds only settings, shared by everything of the type.
+- Systems do the work for whatever has the ability: `TowerSystem` (buildings that attack), `UnitManager` (units), `Economy` (income, extraction, supplies) and `Training`. State during play is kept there, in `Weapon` and `Mover` objects for attacking and moving.
+- To ask a type for an ability, use `AttackAbility.of(data)`, which gives null if it has none. Don't check a type's id.
+- Enemies still have their own `EnemyData` with fixed stats.
+
 ### Project structure (starting point)
 ```
 billions-clone/
@@ -42,13 +48,14 @@ billions-clone/
     units/
       horde_unit.tscn       # logical unit, multimesh-driven visual
   scripts/
+    abilities/              # what buildings and units can do
     economy/
     navigation/
     hordes/
     buildings/
     ui/
   resources/
-    building_data/          # .tres resource files: cost, footprint, stats
+    building_data/          # .tres resource files: cost, footprint, abilities
     enemy_data/             # stats and loot
     map_data/               # starting resources and deposits
     wave_data/

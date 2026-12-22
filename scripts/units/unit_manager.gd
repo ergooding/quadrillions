@@ -25,8 +25,6 @@ const POST_SPACING: float = 1.0
 ## How fast units that overlap move apart, in units/second.
 const SEPARATION_SPEED: float = 1.5
 
-const SHOT_COLOR := Color(0.65, 1.0, 0.25)
-
 # Injected by main.gd before add_child.
 var horde_manager: HordeManager = null
 ## Parent for the shots.
@@ -53,9 +51,7 @@ func _exit_tree() -> void:
 func spawn(data: UnitData, at: Vector3, trainer: Node3D, rally: Vector3) -> PlayerUnit:
 	if not _meshes.has(data):
 		_meshes[data] = _build_mesh(data)
-	var unit := PlayerUnit.new()
-	unit.data = data
-	unit.hp = data.max_health
+	var unit := PlayerUnit.new(data)
 	unit.position = at
 	unit.trainer_id = trainer.get_instance_id()
 	unit.place = _free_place(unit.trainer_id)
@@ -115,7 +111,8 @@ func _set_post(unit: PlayerUnit, rally: Vector3) -> void:
 # ---------------------------------------------------------------------------
 
 func _update_unit(unit: PlayerUnit, delta: float) -> void:
-	unit.attack_cooldown = maxf(unit.attack_cooldown - delta, 0.0)
+	if unit.weapon != null:
+		unit.weapon.tick(delta)
 	unit.think_left -= delta
 	if unit.think_left <= 0.0:
 		unit.think_left += THINK_INTERVAL
@@ -123,36 +120,39 @@ func _update_unit(unit: PlayerUnit, delta: float) -> void:
 	if unit.target != null and _is_fightable(unit.target) and _can_hit(unit, unit.target):
 		_attack(unit)
 	else:
-		_walk(unit, delta)
+		unit.position = unit.mover.walk(unit.position, delta)
 
 
 func _think(unit: PlayerUnit) -> void:
 	var was_busy := unit.target != null
 	unit.target = _choose_target(unit)
 	if unit.target == null and (was_busy or unit.needs_path):
-		_set_path(unit, _find_path(unit.position, _standable(unit.post)))
+		unit.mover.follow(_find_path(unit.position, _standable(unit.post)))
 	unit.needs_path = false
 
 
 ## The nearest enemy worth fighting: one it can hit from here, or one near its
-## post that it can get to. Sets the path to it. Enemies it is touching fight back.
+## post that it can get to. Sets the path to it. Enemies it is touching fight
+## back, also if it can't fight itself.
 func _choose_target(unit: PlayerUnit) -> HordeUnit:
 	var guard_sq := unit.data.guard_range * unit.data.guard_range
 	var near_post: Array[HordeUnit] = []
 	var in_reach: HordeUnit = null
-	var in_reach_distance := unit.data.attack_range
+	var in_reach_distance := unit.weapon.ability.reach if unit.weapon != null else 0.0
 	for enemy: HordeUnit in horde_manager.units:
 		if not _is_fightable(enemy):
 			continue
 		var distance := unit.position.distance_to(enemy.drawn_position())
 		if distance <= enemy.data.unit_reach:
 			horde_manager.engage(enemy, unit)
+		if unit.weapon == null:
+			continue
 		if distance <= in_reach_distance:
 			in_reach = enemy
 			in_reach_distance = distance
 		elif unit.post.distance_squared_to(enemy.position) <= guard_sq:
 			near_post.append(enemy)
-	if in_reach != null:
+	if in_reach != null or not unit.mover.can_move():
 		return in_reach
 
 	var from := unit.position
@@ -161,7 +161,7 @@ func _choose_target(unit: PlayerUnit) -> HordeUnit:
 	for enemy: HordeUnit in near_post.slice(0, TARGETS_TRIED):
 		var path := _find_path(from, enemy.drawn_position())
 		if _leads_to(path, from, enemy.drawn_position(), unit):
-			_set_path(unit, path)
+			unit.mover.follow(path)
 			return enemy
 	return null
 
@@ -169,7 +169,7 @@ func _choose_target(unit: PlayerUnit) -> HordeUnit:
 ## True if a path ends close enough to hit something at a spot, without a long
 ## way around walls.
 func _leads_to(path: PackedVector3Array, from: Vector3, goal: Vector3, unit: PlayerUnit) -> bool:
-	if path.is_empty() or path[-1].distance_to(goal) > unit.data.attack_range:
+	if path.is_empty() or path[-1].distance_to(goal) > unit.weapon.ability.reach:
 		return false
 	var length := 0.0
 	var last := from
@@ -184,18 +184,14 @@ func _is_fightable(enemy: HordeUnit) -> bool:
 
 
 func _can_hit(unit: PlayerUnit, enemy: HordeUnit) -> bool:
-	return unit.position.distance_to(enemy.drawn_position()) <= unit.data.attack_range
+	return unit.position.distance_to(enemy.drawn_position()) <= unit.weapon.ability.reach
 
 
 func _attack(unit: PlayerUnit) -> void:
 	var at := unit.target.drawn_position()
-	_face(unit, at - unit.position)
-	if unit.attack_cooldown > 0.0:
-		return
-	unit.attack_cooldown = unit.data.attack_interval
-	horde_manager.damage_unit(unit.target, unit.data.attack_damage)
-	if unit.data.attack_range >= UnitData.SHOT_RANGE:
-		ShotBeam.fire(effects_parent, unit.position, at, SHOT_COLOR)
+	unit.mover.face(at - unit.position)
+	if unit.weapon.is_ready():
+		unit.weapon.attack(unit.target, unit.position, at, horde_manager, effects_parent)
 
 
 # ---------------------------------------------------------------------------
@@ -217,11 +213,6 @@ func _find_path(from: Vector3, to: Vector3) -> PackedVector3Array:
 	return path
 
 
-func _set_path(unit: PlayerUnit, path: PackedVector3Array) -> void:
-	unit.path = path
-	unit.path_index = 0
-
-
 ## A spot, or the middle of the nearest free cell if a building is there.
 func _standable(at: Vector3) -> Vector3:
 	var cell := BuildGrid.world_to_cell(at)
@@ -230,32 +221,12 @@ func _standable(at: Vector3) -> Vector3:
 	return BuildGrid.cell_to_world_center(BuildGrid.nearest_free_cell(cell), Vector2i.ONE)
 
 
-func _walk(unit: PlayerUnit, delta: float) -> void:
-	var step := unit.data.speed * delta
-	while step > 0.0 and unit.is_walking():
-		var offset := unit.path[unit.path_index] - unit.position
-		var distance := offset.length()
-		_face(unit, offset)
-		if distance > step:
-			unit.position += offset / distance * step
-			return
-		unit.position = unit.path[unit.path_index]
-		unit.path_index += 1
-		step -= distance
-
-
-func _face(unit: PlayerUnit, direction: Vector3) -> void:
-	direction.y = 0.0
-	if direction.length_squared() > 0.0001:
-		unit.facing = direction.normalized()
-
-
 ## Push apart units that overlap, so that a squad doesn't look like one unit.
 ## Units standing at their post stay where they are.
 func _separate(delta: float) -> void:
 	for i: int in range(units.size()):
 		var unit := units[i]
-		if unit.target == null and not unit.is_walking():
+		if unit.target == null and not unit.mover.is_walking():
 			continue
 		var push := Vector3.ZERO
 		for j: int in range(units.size()):
@@ -320,7 +291,7 @@ func _update_meshes() -> void:
 		var index: int = counts.get(unit.data, 0)
 		var center := unit.position + Vector3(0.0, unit.data.height * 0.5, 0.0)
 		_meshes[unit.data].multimesh.set_instance_transform(
-			index, Transform3D(Basis.looking_at(unit.facing), center)
+			index, Transform3D(Basis.looking_at(unit.mover.facing), center)
 		)
 		counts[unit.data] = index + 1
 	for data: UnitData in _meshes:

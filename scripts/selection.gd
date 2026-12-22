@@ -136,11 +136,8 @@ func _set_selection(new_building: Node3D, new_unit: HordeUnit, new_own_unit: Pla
 	if building != null:
 		var data: BuildingData = building.get_meta("building_data")
 		_marker = make_outline(Vector2(data.footprint), OWN_COLOR)
-		if data.attack_damage > 0.0:
-			_marker.add_child(make_ring(data.attack_range, 0.05, RANGE_COLOR))
-		if data.extracts != "":
-			_marker.add_child(make_reach_outline(data))
-		if not data.trains.is_empty():
+		add_ability_marks(_marker, data)
+		if TrainAbility.of(data) != null:
 			_flag = _make_flag()
 			_flag.position = training.rally_of(building)
 			add_child(_flag)
@@ -150,8 +147,7 @@ func _set_selection(new_building: Node3D, new_unit: HordeUnit, new_own_unit: Pla
 		_marker.position = unit.drawn_position()
 	elif own_unit != null:
 		_marker = make_ring(own_unit.data.radius + 0.15, 0.06, OWN_COLOR)
-		if own_unit.data.attack_range >= UnitData.SHOT_RANGE:
-			_marker.add_child(make_ring(own_unit.data.attack_range, 0.05, RANGE_COLOR))
+		add_ability_marks(_marker, own_unit.data)
 		_marker.position = own_unit.position
 	if _marker != null:
 		add_child(_marker)
@@ -185,9 +181,15 @@ static func make_ring(radius: float, thickness: float, color: Color) -> Node3D:
 	return _make_marker(mesh, Vector3(0.0, MARKER_HEIGHT, 0.0), color)
 
 
-## The edge of the area a building collects from.
-static func make_reach_outline(data: BuildingData) -> Node3D:
-	return make_outline(Vector2(data.footprint) + Vector2.ONE * data.extract_reach * 2.0, RANGE_COLOR)
+## Show how far a building or unit can shoot, and the area it collects from.
+static func add_ability_marks(marker: Node3D, data: EntityData) -> void:
+	var attack := AttackAbility.of(data)
+	if attack != null and attack.is_ranged():
+		marker.add_child(make_ring(attack.reach, 0.05, RANGE_COLOR))
+	var extract := ExtractAbility.of(data)
+	if extract != null and data is BuildingData:
+		var footprint := Vector2((data as BuildingData).footprint)
+		marker.add_child(make_outline(footprint + Vector2.ONE * extract.reach * 2.0, RANGE_COLOR))
 
 
 ## Four bars around an area.

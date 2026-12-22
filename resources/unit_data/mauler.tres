@@ -1,6 +1,19 @@
-[gd_resource type="Resource" script_class="UnitData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="UnitData" load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+[ext_resource type="Script" path="res://scripts/abilities/move_ability.gd" id="move"]
+[ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack"]
+
+[sub_resource type="Resource" id="MoveAbility"]
+script = ExtResource("move")
+speed = 3.5
+
+[sub_resource type="Resource" id="AttackAbility"]
+script = ExtResource("attack")
+damage = 5.0
+interval = 0.7
+reach = 1.1
 
 [resource]
 script = ExtResource("1")
@@ -11,11 +24,8 @@ hotkey = "M"
 cost = {"money": 25, "timber": 10, "organic": 20}
 train_time = 10.0
 max_health = 70.0
-speed = 3.5
-attack_damage = 5.0
-attack_interval = 0.7
-attack_range = 1.1
 guard_range = 8.0
 color = Color(0.62, 0.36, 0.78, 1)
 radius = 0.42
 height = 1.3
+abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("AttackAbility")])

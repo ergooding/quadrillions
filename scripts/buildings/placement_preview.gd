@@ -217,10 +217,7 @@ func _refresh_extras(plan: Array[PlannedBuilding]) -> void:
 			_extras = null
 		if data != null:
 			_extras = Node3D.new()
-			if data.attack_damage > 0.0:
-				_extras.add_child(Selection.make_ring(data.attack_range, 0.05, Selection.RANGE_COLOR))
-			if data.extracts != "":
-				_extras.add_child(Selection.make_reach_outline(data))
+			Selection.add_ability_marks(_extras, data)
 			add_child(_extras)
 	if _extras != null:
 		_extras.position = plan.back().center()

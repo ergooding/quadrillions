@@ -7,7 +7,6 @@ extends RefCounted
 var data: UnitData = null
 
 var position: Vector3 = Vector3.ZERO
-var facing: Vector3 = Vector3(0.0, 0.0, 1.0)
 var hp: float = 0.0
 
 ## Where it stands guard, and returns to after a fight.
@@ -21,21 +20,25 @@ var place: int = 0
 ## The enemy it is fighting or going after, or null.
 var target: HordeUnit = null
 
-## Way to the target or the post, and the next point on it.
-var path: PackedVector3Array = PackedVector3Array()
-var path_index: int = 0
+## How it moves, and what it fights with. The weapon is null if it can't fight.
+var mover: Mover = null
+var weapon: Weapon = null
 
 ## Set when the way to the post must be worked out again.
 var needs_path: bool = false
 
-## Seconds until it looks around again, and until it can attack again.
+## Seconds until it looks around again.
 var think_left: float = 0.0
-var attack_cooldown: float = 0.0
+
+
+func _init(p_data: UnitData) -> void:
+	data = p_data
+	hp = data.max_health
+	mover = Mover.new(MoveAbility.of(data))
+	var attack := AttackAbility.of(data)
+	if attack != null:
+		weapon = Weapon.new(attack)
 
 
 func is_alive() -> bool:
 	return hp > 0.0
-
-
-func is_walking() -> bool:
-	return path_index < path.size()

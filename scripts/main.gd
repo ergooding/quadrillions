@@ -52,10 +52,11 @@ func _ready() -> void:
 	_load_building_data()
 	_build_hud()
 	_build_placer()
-	_place_town_hall_at_start()
 	_build_horde_manager()
 	_build_tower_system()
 	_build_units()
+	# After everything that acts on the abilities of placed buildings.
+	_place_town_hall_at_start()
 	_build_selection()
 	_build_previews()
 	_build_game_over_screen()
@@ -201,7 +202,7 @@ func _build_hud() -> void:
 	_hud = HUD.new()
 	_hud.name = "HUD"
 	add_child(_hud)
-	_hud.setup_buttons(_placeable_types())
+	_hud.setup_buttons(_placeable_types(), _building_types)
 
 
 ## The buildings the player can place, in build menu order.
@@ -260,11 +261,8 @@ func _build_tower_system() -> void:
 	_tower_system.name = "TowerSystem"
 	_tower_system.process_mode = Node.PROCESS_MODE_PAUSABLE
 	_tower_system.horde_manager = _horde_manager
-	# BuildingPlacer is NOT an autoload — pass the instance before add_child
-	# so TowerSystem._ready() can connect its signals.
-	_tower_system.building_placer = _placer
 	# Beam meshes are parented outside the NavRegion subtree (same logic as HordeManager MMI).
-	_tower_system.beam_parent = self
+	_tower_system.effects_parent = self
 	add_child(_tower_system)
 
 
@@ -349,9 +347,10 @@ func _on_build_requested(data: BuildingData) -> void:
 	_hud.open_category(data.category)
 	_placer.start_placement(data)
 	var hint := "Drag to place a line of walls. Hold Shift to turn a corner." if data.id == "wall" else "Click to place the %s." % data.display_name
-	if data.extracts != "":
+	var extract := ExtractAbility.of(data)
+	if extract != null:
 		hint = "Place the %s next to %s." % [
-			data.display_name, "rocks" if data.extracts == Economy.STONE else "trees"
+			data.display_name, "rocks" if extract.resource == Economy.STONE else "trees"
 		]
 	var missing := Economy.missing(data.cost)
 	if not missing.is_empty():
@@ -497,7 +496,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	# So do the letters of the units the selected building trains.
 	if _hud.is_training_open():
-		for data: UnitData in _hud.selected_trainer().trains:
+		for data: UnitData in _hud.selected_units():
 			if _is_hotkey(event, data.hotkey):
 				_on_train_requested(data)
 				return

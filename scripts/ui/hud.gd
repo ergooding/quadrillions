@@ -91,7 +91,7 @@ var _training_bar: Control = null
 var _category_buttons: Dictionary = {}   # category -> ConsoleButton
 var _category_types: Dictionary = {}     # category -> Array of BuildingData, in button order
 var _build_buttons: Dictionary = {}      # BuildingData -> ConsoleButton
-var _train_buttons: Dictionary = {}      # BuildingData -> Array of ConsoleButton, as in its trains
+var _train_buttons: Dictionary = {}      # BuildingData -> Array of ConsoleButton, in button order
 var _open_category: int = NO_CATEGORY
 var _back_button: ConsoleButton = null
 var _demolish_button: ConsoleButton = null
@@ -141,8 +141,9 @@ static func covered_bottom() -> float:
 
 
 ## Fill the build menu: a button for each category, and behind it a page with
-## the buildings of that category the player can place.
-func setup_buttons(types: Array[BuildingData]) -> void:
+## the buildings of that category the player can place. all_types also has the
+## others, which may train units too.
+func setup_buttons(types: Array[BuildingData], all_types: Array[BuildingData]) -> void:
 	for i: int in range(CATEGORIES.size()):
 		var category: int = CATEGORIES[i][0]
 		var on_page := types.filter(func(data: BuildingData) -> bool: return data.category == category)
@@ -158,8 +159,9 @@ func setup_buttons(types: Array[BuildingData]) -> void:
 			push_warning("hud.gd: too many %s buildings for one page" % CATEGORIES[i][2])
 		for slot: int in range(on_page.size()):
 			_add_build_button(slot, on_page[slot])
-	for data: BuildingData in types:
-		_add_train_buttons(data)
+	for data: BuildingData in all_types:
+		if TrainAbility.of(data) != null:
+			_add_train_buttons(data)
 	_refresh_affordability()
 	_refresh_commands()
 
@@ -176,8 +178,9 @@ func _add_build_button(slot: int, data: BuildingData) -> void:
 ## Buttons for the units a building trains, shown while it is selected.
 func _add_train_buttons(building_type: BuildingData) -> void:
 	var buttons: Array[ConsoleButton] = []
-	for slot: int in range(building_type.trains.size()):
-		var data := building_type.trains[slot]
+	var units := TrainAbility.of(building_type).units
+	for slot: int in range(units.size()):
+		var data := units[slot]
 		var button := _add_command(slot, UiArt.icon(data.id, data.color), data.hotkey)
 		button.pressed.connect(func() -> void: train_requested.emit(data))
 		_attach_tooltip(button, "Train %s" % data.display_name, "[%s] or [%d]" % [data.hotkey, slot + 1], func() -> String:
@@ -193,7 +196,14 @@ func selected_trainer() -> BuildingData:
 	if _selection == null or _selection.building == null:
 		return null
 	var data: BuildingData = _selection.building.get_meta("building_data")
-	return null if data.trains.is_empty() else data
+	return null if TrainAbility.of(data) == null else data
+
+
+## The units the selected building trains, in button order.
+func selected_units() -> Array[UnitData]:
+	var trainer := selected_trainer()
+	var none: Array[UnitData] = []
+	return none if trainer == null else TrainAbility.of(trainer).units
 
 
 ## True while the command buttons are the units the selected building trains.
@@ -204,9 +214,9 @@ func is_training_open() -> bool:
 ## Do what the command button in a slot does, if there is one.
 func press_build_slot(slot: int) -> void:
 	if is_training_open():
-		var trains := selected_trainer().trains
-		if slot < trains.size():
-			train_requested.emit(trains[slot])
+		var units := selected_units()
+		if slot < units.size():
+			train_requested.emit(units[slot])
 	elif is_category_open():
 		var on_page: Array = _category_types[_open_category]
 		if slot < on_page.size():
@@ -625,7 +635,7 @@ func _refresh_info() -> void:
 	var has_subject := true
 	var training := false
 	if placing != null:
-		_show_building_type(placing, _placer.get_ghost_income())
+		_show_building_type(placing, _placer.get_ghost_extraction())
 		_health_label.text = "Costs %s    Health %s" % [
 			Economy.describe(placing.cost), _number(placing.max_health)
 		]
@@ -633,9 +643,9 @@ func _refresh_info() -> void:
 		_health_bar.visible = false
 	elif _selection.building != null:
 		var data: BuildingData = _selection.building.get_meta("building_data")
-		_show_building_type(data, Economy.income_of(_selection.building))
+		_show_building_type(data, Economy.extracted_by(_selection.building))
 		_show_health(BuildGrid.get_health(_selection.building), data.max_health)
-		if not data.trains.is_empty():
+		if TrainAbility.of(data) != null:
 			training = _show_queue(_training.queue_of(_selection.building))
 	elif _selection.unit != null:
 		var unit := _selection.unit
@@ -653,13 +663,19 @@ func _refresh_info() -> void:
 		_portrait.show_type(unit.data)
 		_name_label.text = unit.data.display_name
 		_name_label.add_theme_color_override("font_color", UiArt.TEXT)
-		_show_stats("Damage %s    Range %s    Speed %s" % [
-			_number(unit.data.attack_damage), _number(unit.data.attack_range), _number(unit.data.speed)
-		])
+		var stats := PackedStringArray()
+		var attack := AttackAbility.of(unit.data)
+		if attack != null:
+			stats.append("Damage %s" % _number(attack.damage))
+			stats.append("Range %s" % _number(attack.reach))
+		var move := MoveAbility.of(unit.data)
+		if move != null:
+			stats.append("Speed %s" % _number(move.speed))
+		_show_stats("    ".join(stats))
 		var doing := "On guard."
 		if unit.target != null:
 			doing = "Fighting."
-		elif unit.is_walking():
+		elif unit.mover.is_walking():
 			doing = "Walking to its post."
 		_description_label.text = "%s %s" % [doing, unit.data.description]
 		_show_health(unit.hp, unit.data.max_health)
@@ -710,23 +726,30 @@ func _loot_text(data: EnemyData) -> String:
 	return text + "."
 
 
-## income is what this building brings in, or would where it is being placed.
-func _show_building_type(data: BuildingData, income: Dictionary) -> void:
+## extracted is what this building collects from deposits, or would where it is
+## being placed.
+func _show_building_type(data: BuildingData, extracted: Dictionary) -> void:
 	_portrait.show_type(data)
 	_name_label.text = data.display_name
 	_name_label.add_theme_color_override("font_color", UiArt.TEXT)
 	_description_label.text = data.description
 	var stats := PackedStringArray()
-	if data.attack_damage > 0.0:
-		stats.append("Damage %s" % _number(data.attack_damage))
-		stats.append("Range %s" % _number(data.attack_range))
-		stats.append("Fires every %ss" % _number(data.attack_interval))
-	if not income.is_empty():
-		stats.append("+%s every %ss" % [Economy.describe(income), _number(data.income_interval)])
-	elif data.extracts != "":
-		stats.append("No free %s in reach" % Economy.display_name(data.extracts).to_lower())
-	if data.supplies_provided > 0:
-		stats.append("Provides %d supplies" % data.supplies_provided)
+	var attack := AttackAbility.of(data)
+	if attack != null:
+		stats.append("Damage %s" % _number(attack.damage))
+		stats.append("Range %s" % _number(attack.reach))
+		stats.append("Fires every %ss" % _number(attack.interval))
+	var income := IncomeAbility.of(data)
+	if income != null:
+		stats.append("+%s every %ss" % [Economy.describe(income.amounts), _number(income.interval)])
+	var extract := ExtractAbility.of(data)
+	if extract != null and extracted.is_empty():
+		stats.append("No free %s in reach" % Economy.display_name(extract.resource).to_lower())
+	elif extract != null:
+		stats.append("+%s every %ss" % [Economy.describe(extracted), _number(extract.interval)])
+	var supplies := SuppliesAbility.of(data)
+	if supplies != null:
+		stats.append("Provides %d supplies" % supplies.amount)
 	_show_stats("    ".join(stats))
 
 
@@ -797,9 +820,10 @@ func _refresh_affordability() -> void:
 		if _build_buttons[data].dimmed != dimmed:
 			_build_buttons[data].dimmed = dimmed
 	for building_type: BuildingData in _train_buttons:
-		for i: int in range(building_type.trains.size()):
+		var units := TrainAbility.of(building_type).units
+		for i: int in range(units.size()):
 			var button: ConsoleButton = _train_buttons[building_type][i]
-			var dimmed := not Economy.can_afford(building_type.trains[i].cost)
+			var dimmed := not Economy.can_afford(units[i].cost)
 			if button.dimmed != dimmed:
 				button.dimmed = dimmed
 

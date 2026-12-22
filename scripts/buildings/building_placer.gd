@@ -245,16 +245,17 @@ func _refusal(data: BuildingData, cell: Vector2i) -> String:
 func _site_problem(data: BuildingData, cell: Vector2i) -> String:
 	if not BuildGrid.can_place(cell, data.footprint, data):
 		return "Can't build there."
-	if data.extracts != "" and Economy.income_at(data, cell).is_empty():
-		return "There is no free %s in reach." % Economy.display_name(data.extracts).to_lower()
+	var extract := ExtractAbility.of(data)
+	if extract != null and Economy.extracted_at(data, cell).is_empty():
+		return "There is no free %s in reach." % Economy.display_name(extract.resource).to_lower()
 	return ""
 
 
-## What the building being placed would bring in where the cursor is.
-func get_ghost_income() -> Dictionary:
+## What the building being placed would collect from deposits where the cursor is.
+func get_ghost_extraction() -> Dictionary:
 	if plan.is_empty():
 		return {}
-	return Economy.income_at(plan.back().data, plan.back().cell)
+	return Economy.extracted_at(plan.back().data, plan.back().cell)
 
 
 ## Update _hovered_building for the Delete affordance.

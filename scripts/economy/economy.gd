@@ -29,7 +29,12 @@ const NAMES: Dictionary = {
 class Producer:
 	var data: BuildingData
 	var cell: Vector2i
-	var time_left: float
+	## Null if it has no such ability, and seconds until the next delivery.
+	var income: IncomeAbility
+	var income_left: float = 0.0
+	var extract: ExtractAbility
+	var extract_left: float = 0.0
+	## Deposit cells it collects from.
 	var worked_cells: int = 0
 
 
@@ -70,10 +75,16 @@ func reset() -> void:
 
 func _process(delta: float) -> void:
 	for producer: Producer in _producers.values():
-		producer.time_left -= delta
-		if producer.time_left <= 0.0:
-			producer.time_left += producer.data.income_interval
-			add(_income(producer.data, producer.worked_cells))
+		if producer.income != null:
+			producer.income_left -= delta
+			if producer.income_left <= 0.0:
+				producer.income_left += producer.income.interval
+				add(producer.income.amounts)
+		if producer.extract != null:
+			producer.extract_left -= delta
+			if producer.extract_left <= 0.0:
+				producer.extract_left += producer.extract.interval
+				add(_yield(producer.extract, producer.worked_cells))
 
 
 # ---------------------------------------------------------------------------
@@ -152,37 +163,37 @@ func describe(amounts: Dictionary) -> String:
 # Income
 # ---------------------------------------------------------------------------
 
-## What a placed building brings in every income_interval.
-func income_of(building: Node3D) -> Dictionary:
+## What a placed building collects from deposits at each delivery.
+func extracted_by(building: Node3D) -> Dictionary:
 	var producer: Producer = _producers.get(building)
-	return {} if producer == null else _income(producer.data, producer.worked_cells)
+	return {} if producer == null else _yield(producer.extract, producer.worked_cells)
 
 
-## What a building would bring in if it were placed at a cell.
-func income_at(data: BuildingData, cell: Vector2i) -> Dictionary:
-	return _income(data, _workable_cells(data, cell).size())
+## What a building would collect from deposits if it were placed at a cell.
+func extracted_at(data: BuildingData, cell: Vector2i) -> Dictionary:
+	return _yield(ExtractAbility.of(data), _workable_cells(data, cell).size())
 
 
-func _income(data: BuildingData, worked_cells: int) -> Dictionary:
-	var result := data.income.duplicate()
-	if worked_cells > 0:
-		result[data.extracts] = result.get(data.extracts, 0) + worked_cells * data.extract_per_cell
-	return result
+func _yield(extract: ExtractAbility, worked_cells: int) -> Dictionary:
+	if extract == null or worked_cells == 0:
+		return {}
+	return {extract.resource: worked_cells * extract.per_cell}
 
 
 ## Deposit cells a building at a cell could collect from: in reach, not built
 ## over, and not already worked by another building.
 func _workable_cells(data: BuildingData, cell: Vector2i) -> Array[Vector2i]:
 	var result: Array[Vector2i] = []
-	if data.extracts == "":
+	var extract := ExtractAbility.of(data)
+	if extract == null:
 		return result
 	var footprint := Rect2i(cell, data.footprint)
-	var area := footprint.grow(data.extract_reach)
+	var area := footprint.grow(extract.reach)
 	for x: int in range(area.position.x, area.end.x):
 		for y: int in range(area.position.y, area.end.y):
 			var at := Vector2i(x, y)
 			if (
-				deposits.get(at, "") == data.extracts and not footprint.has_point(at)
+				deposits.get(at, "") == extract.resource and not footprint.has_point(at)
 				and not _claimed.has(at) and not BuildGrid.is_occupied(at)
 			):
 				result.append(at)
@@ -201,12 +212,21 @@ func _assign_deposits() -> void:
 
 
 func _on_building_registered(building: Node3D, data: BuildingData, cell: Vector2i) -> void:
-	_supplies_total += data.supplies_provided
-	if not data.income.is_empty() or data.extracts != "":
+	var supplies := SuppliesAbility.of(data)
+	if supplies != null:
+		_supplies_total += supplies.amount
+	var income := IncomeAbility.of(data)
+	var extract := ExtractAbility.of(data)
+	if income != null or extract != null:
 		var producer := Producer.new()
 		producer.data = data
 		producer.cell = cell
-		producer.time_left = data.income_interval
+		if income != null:
+			producer.income = income
+			producer.income_left = income.interval
+		if extract != null:
+			producer.extract = extract
+			producer.extract_left = extract.interval
 		_producers[building] = producer
 	# Any building can cover a deposit.
 	_assign_deposits()
@@ -214,7 +234,9 @@ func _on_building_registered(building: Node3D, data: BuildingData, cell: Vector2
 
 
 func _on_building_unregistered(building: Node3D, data: BuildingData) -> void:
-	_supplies_total -= data.supplies_provided
+	var supplies := SuppliesAbility.of(data)
+	if supplies != null:
+		_supplies_total -= supplies.amount
 	_producers.erase(building)
 	_assign_deposits()
 	changed.emit()

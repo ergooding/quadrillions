@@ -1,6 +1,15 @@
-[gd_resource type="Resource" script_class="BuildingData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="BuildingData" load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+[ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack"]
+
+[sub_resource type="Resource" id="AttackAbility"]
+script = ExtResource("attack")
+damage = 4.0
+interval = 0.8
+reach = 8.0
+shot_color = Color(1, 0.9, 0.2, 1)
 
 [resource]
 script = ExtResource("1")
@@ -14,6 +23,4 @@ cost = {"money": 30, "stone": 10, "timber": 20}
 color = Color(0.9, 0.15, 0.15, 1.0)
 height = 2.0
 max_health = 40.0
-attack_range = 8.0
-attack_damage = 4.0
-attack_interval = 0.8
+abilities = Array[ExtResource("ability")]([SubResource("AttackAbility")])

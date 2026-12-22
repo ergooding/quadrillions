@@ -33,12 +33,16 @@ Building relative to other buildings only works if the player can see the rules,
 - **Right mouse button**: dragging moves the camera. A click without dragging stops placing, or moves the flag of a selected Barracks. It will also order selected units to move.
 
 ## Training and units
-- A building trains the units listed in `trains` in its data file; the units themselves are in `resources/unit_data/`. While it is selected, its units take the place of the build menu.
+- A building trains the units listed in the `TrainAbility` in its data file; the units themselves are in `resources/unit_data/`. While it is selected, its units take the place of the build menu.
 - Up to five units wait in a building's queue. They are paid for when ordered, also while paused, and taking one out or demolishing the building gives the full cost back. If zombies destroy the building, its queue is lost.
 - **Flag**: a building's units gather around its flag and guard that spot. Moving the flag moves all of them, which is the only way to direct units until they take orders themselves.
 - **Guarding**: units go after zombies that come near their post, but not by a long way around walls, and then walk back. Units obey the same walls and gaps as zombies.
 - **Zombies don't leave their route for units.** They stop to fight those within arm's reach and then carry on, so the route preview stays true. Units have to stand in the way to hold them up.
 - First units, as placeholders: the Mauler fights hand to hand and is tough; the Spitter shoots over walls and is frail.
+
+## Abilities
+- What a building or unit can do is a list of parts in its data file: attack, move, income, extract, supplies and train. A wall has none. Any building can have any mix of them, and buildings and units use the same attack.
+- Buildings can't move yet, because they are part of the grid that zombies find their way around. A building that walks would have to leave the grid while it moves.
 
 ## Core pillars
 1. **Every building matters twice** — functionally useful (economy/production) AND physically reshapes horde pathing.

@@ -172,7 +172,7 @@ func _on_map(at: Vector3) -> Vector3:
 
 
 func _on_building_registered(building: Node3D, data: BuildingData, cell: Vector2i) -> void:
-	if data.trains.is_empty():
+	if TrainAbility.of(data) == null:
 		return
 	var trainer := Trainer.new()
 	trainer.building = building

@@ -1,6 +1,15 @@
-[gd_resource type="Resource" script_class="BuildingData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="BuildingData" load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+[ext_resource type="Script" path="res://scripts/abilities/extract_ability.gd" id="extract"]
+
+[sub_resource type="Resource" id="ExtractAbility"]
+script = ExtResource("extract")
+resource = "stone"
+reach = 2
+per_cell = 1
+interval = 10.0
 
 [resource]
 script = ExtResource("1")
@@ -14,7 +23,4 @@ cost = {"money": 50}
 color = Color(0.45, 0.5, 0.6, 1.0)
 height = 1.2
 max_health = 30.0
-extracts = "stone"
-extract_reach = 2
-extract_per_cell = 1
-income_interval = 10.0
+abilities = Array[ExtResource("ability")]([SubResource("ExtractAbility")])

@@ -1,0 +1,39 @@
+## EntityData — what the data files of buildings and units have in common.
+## What a type can do is the sum of its abilities.
+class_name EntityData
+extends Resource
+
+## Unique string identifier, e.g. "town_hall" or "mauler".
+@export var id: String = ""
+
+## Human-readable name shown in the HUD.
+@export var display_name: String = ""
+
+## One or two short sentences for the HUD.
+@export_multiline var description: String = ""
+
+## Letter that starts placing or training it. Must not be a camera key (WASD,
+## Q/E, R/F).
+@export var hotkey: String = ""
+
+## What one costs, as resource id -> amount, e.g. {"money": 30}. Any mix of the
+## ids in Economy works, except supplies. Empty = free.
+@export var cost: Dictionary = {}
+
+@export var max_health: float = 50.0
+
+## Placeholder look. The height is in world units.
+@export var color: Color = Color.WHITE
+@export var height: float = 1.0
+
+## What it can do, at most one of each kind. Empty = nothing, like a wall.
+@export var abilities: Array[Ability] = []
+
+
+## The ability of a kind, or null. Each kind has an `of` that returns its own
+## type, so use that: AttackAbility.of(data).
+func find_ability(kind: Script) -> Ability:
+	for ability: Ability in abilities:
+		if is_instance_of(ability, kind):
+			return ability
+	return null
