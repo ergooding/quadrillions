@@ -24,7 +24,35 @@ extends Resource
 ## Distance from the Town Hall's center at which the unit stops and attacks it.
 @export var attack_range: float = 1.2
 
+## What every kill yields, as resource id -> amount.
+@export var loot: Dictionary = {}
+
+## One of these is picked at random for each kill and added to the loot.
+@export var loot_choices: Array[LootChoice] = []
+
 ## Placeholder capsule look.
 @export var color: Color = Color(0.55, 0.05, 0.05, 1.0)
 @export var radius: float = 0.3
 @export var height: float = 1.2
+
+
+## What one kill yields, as resource id -> amount.
+func roll_loot() -> Dictionary:
+	var result := loot.duplicate()
+	var choice := _pick_choice()
+	if choice != null:
+		for type: String in choice.amounts:
+			result[type] = result.get(type, 0) + choice.amounts[type]
+	return result
+
+
+func _pick_choice() -> LootChoice:
+	var total := 0.0
+	for choice: LootChoice in loot_choices:
+		total += choice.weight
+	var roll := randf() * total
+	for choice: LootChoice in loot_choices:
+		roll -= choice.weight
+		if roll < 0.0:
+			return choice
+	return null if loot_choices.is_empty() else loot_choices.back()

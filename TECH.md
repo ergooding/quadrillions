@@ -37,7 +37,6 @@ billions-clone/
     main.tscn              # map + camera + UI root
     buildings/
       town_hall.tscn
-      gatherer.tscn
       wall.tscn
       tower.tscn
     units/
@@ -50,6 +49,8 @@ billions-clone/
     ui/
   resources/
     building_data/          # .tres resource files: cost, footprint, stats
+    enemy_data/             # stats and loot
+    map_data/               # starting resources and deposits
     wave_data/
 ```
 

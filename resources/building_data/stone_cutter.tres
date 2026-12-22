@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BuildingData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "stone_cutter"
+display_name = "Stone Cutter"
+description = "Cuts stone from the rocks around it. More rocks in reach means more stone."
+hotkey = "C"
+footprint = Vector2i(2, 2)
+cost = {"money": 50}
+color = Color(0.45, 0.5, 0.6, 1.0)
+height = 1.2
+max_health = 30.0
+extracts = "stone"
+extract_reach = 2
+extract_per_cell = 1
+income_interval = 10.0

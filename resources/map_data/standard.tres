@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="MapData" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/map/map_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/map/deposit.gd" id="2"]
+
+[sub_resource type="Resource" id="stone1"]
+script = ExtResource("2")
+resource = "stone"
+center = Vector2i(24, 36)
+cell_count = 14
+
+[sub_resource type="Resource" id="timber2"]
+script = ExtResource("2")
+resource = "timber"
+center = Vector2i(41, 35)
+cell_count = 14
+
+[sub_resource type="Resource" id="timber3"]
+script = ExtResource("2")
+resource = "timber"
+center = Vector2i(21, 22)
+cell_count = 20
+
+[sub_resource type="Resource" id="stone4"]
+script = ExtResource("2")
+resource = "stone"
+center = Vector2i(44, 22)
+cell_count = 20
+
+[sub_resource type="Resource" id="stone5"]
+script = ExtResource("2")
+resource = "stone"
+center = Vector2i(10, 50)
+cell_count = 28
+
+[sub_resource type="Resource" id="timber6"]
+script = ExtResource("2")
+resource = "timber"
+center = Vector2i(54, 50)
+cell_count = 28
+
+[sub_resource type="Resource" id="timber7"]
+script = ExtResource("2")
+resource = "timber"
+center = Vector2i(9, 12)
+cell_count = 28
+
+[sub_resource type="Resource" id="stone8"]
+script = ExtResource("2")
+resource = "stone"
+center = Vector2i(55, 12)
+cell_count = 28
+
+[resource]
+script = ExtResource("1")
+starting_amounts = {"money": 250, "stone": 80, "timber": 80}
+deposits = Array[ExtResource("2")]([SubResource("stone1"), SubResource("timber2"), SubResource("timber3"), SubResource("stone4"), SubResource("stone5"), SubResource("timber6"), SubResource("timber7"), SubResource("stone8")])

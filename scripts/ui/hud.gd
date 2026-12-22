@@ -23,6 +23,17 @@ const COLUMNS: int = 3
 const ROWS: int = 3
 const CARD_WIDTH: float = BUTTON_SIZE.x * COLUMNS + BUTTON_GAP * (COLUMNS - 1) + MARGIN * 2.0
 const PORTRAIT_SIZE := Vector2(120.0, 132.0)
+const RESOURCE_WIDTH: float = 90.0
+const TOOLTIP_SIZE := Vector2(326.0, 134.0)
+
+## Where each resource comes from and what it is for.
+const RESOURCE_HELP: Dictionary = {
+	Economy.MONEY: "Comes in from the Town Hall. Pays for buildings.",
+	Economy.STONE: "Cut from rocks by a Stone Cutter. Builds walls and towers.",
+	Economy.TIMBER: "Cut from trees by a Timber Harvester. Builds towers.",
+	Economy.SUPPLIES: "Used / available. Supplies feed your population. The Town Hall provides them.",
+	Economy.ORGANIC: "Taken from dead natives. The raw material for abominations.",
+}
 
 ## Seconds a message stays before fading out.
 const MESSAGE_TIME: float = 5.0
@@ -42,7 +53,7 @@ var _root: Control = null
 var _minimap: Minimap = null
 var _portrait: Portrait = null
 
-var _supply_label: Label = null
+var _resource_labels: Dictionary = {}   # resource id -> Label
 var _wave_label: Label = null
 var _enemies_label: Label = null
 var _town_hall_bar: Control = null
@@ -64,6 +75,7 @@ var _tooltip: FramedPanel = null
 var _tooltip_title: Label = null
 var _tooltip_key: Label = null
 var _tooltip_body: Label = null
+var _tooltip_owner: Control = null
 
 var _kill_count: int = 0
 var _message_left: float = 0.0
@@ -85,10 +97,10 @@ func _ready() -> void:
 	_build_messages()
 	_build_tooltip()
 
-	Economy.supply_changed.connect(_on_supply_changed)
+	Economy.changed.connect(_refresh_resources)
 	BuildGrid.building_damaged.connect(_on_building_damaged)
 	BuildGrid.building_destroyed.connect(_on_building_destroyed)
-	_on_supply_changed(Economy.supply)
+	_refresh_resources()
 
 
 ## Height of the strip along the top and of the console along the bottom that
@@ -109,7 +121,7 @@ func setup_buttons(types: Array[BuildingData]) -> void:
 		button.pressed.connect(func() -> void: build_requested.emit(data))
 		var keys := "[%s] or [%d]" % [data.hotkey, i + 1] if data.hotkey != "" else "[%d]" % (i + 1)
 		_attach_tooltip(button, "Build %s" % data.display_name, keys, func() -> String:
-			return "Costs %d supply. %s" % [data.cost, data.description])
+			return "Costs %s. %s" % [Economy.describe(data.cost), data.description])
 		_build_buttons[data] = button
 	_refresh_affordability()
 
@@ -164,17 +176,8 @@ func _build_top_bar() -> void:
 	bar.offset_bottom = TOP_HEIGHT
 	_root.add_child(bar)
 
-	var supply_icon := TextureRect.new()
-	supply_icon.texture = UiArt.icon("supply")
-	supply_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	supply_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	supply_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	supply_icon.size = UiArt.ICON_SIZE
-	supply_icon.position = Vector2(14.0, 5.0)
-	bar.add_child(supply_icon)
-	_supply_label = UiArt.label("", UiArt.TEXT)
-	_supply_label.position = Vector2(44.0, 7.0)
-	bar.add_child(_supply_label)
+	for type: String in Economy.NAMES:
+		_add_resource(bar, type)
 
 	_enemies_label = UiArt.label("", UiArt.TEXT)
 	_enemies_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -215,6 +218,27 @@ func _build_top_bar() -> void:
 	_root.add_child(_paused_label)
 
 
+## An icon and an amount in the top bar, explained when pointed at.
+func _add_resource(bar: Control, type: String) -> void:
+	var cell := Control.new()
+	cell.position = Vector2(12.0 + _resource_labels.size() * RESOURCE_WIDTH, 5.0)
+	cell.size = Vector2(RESOURCE_WIDTH, 24.0)
+	bar.add_child(cell)
+	var icon := TextureRect.new()
+	icon.texture = UiArt.icon(type)
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.size = UiArt.ICON_SIZE
+	cell.add_child(icon)
+	var label := UiArt.label("", UiArt.TEXT)
+	label.position = Vector2(30.0, 2.0)
+	cell.add_child(label)
+	_resource_labels[type] = label
+	_attach_tooltip(cell, Economy.display_name(type), "", func() -> String:
+		return RESOURCE_HELP[type])
+
+
 func _build_minimap_panel() -> void:
 	var panel := _add_console_panel(SIDE_HEIGHT)
 	panel.offset_right = SIDE_HEIGHT
@@ -247,17 +271,17 @@ func _build_info_panel() -> void:
 	panel.add_child(screen)
 
 	_name_label = UiArt.label("", UiArt.TEXT, 3)
-	_name_label.position = Vector2(14.0, 8.0)
+	_name_label.position = Vector2(14.0, 2.0)
 	screen.add_child(_name_label)
 	_health_bar = _make_health_bar(func() -> float: return _shown_health)
-	_health_bar.position = Vector2(14.0, 46.0)
+	_health_bar.position = Vector2(14.0, 36.0)
 	_health_bar.size = Vector2(170.0, 14.0)
 	screen.add_child(_health_bar)
 	_health_label = UiArt.label()
-	_health_label.position = Vector2(194.0, 42.0)
+	_health_label.position = Vector2(194.0, 32.0)
 	screen.add_child(_health_label)
 	_stats_label = UiArt.label("", UiArt.GOLD)
-	_stats_label.position = Vector2(14.0, 68.0)
+	_stats_label.position = Vector2(14.0, 56.0)
 	screen.add_child(_stats_label)
 	_description_label = UiArt.label("", UiArt.TEXT_DIM)
 	_description_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -333,14 +357,7 @@ func _build_tooltip() -> void:
 	_tooltip = FramedPanel.new()
 	_tooltip.rivets = false
 	_tooltip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_tooltip.anchor_left = 1.0
-	_tooltip.anchor_right = 1.0
-	_tooltip.anchor_top = 1.0
-	_tooltip.anchor_bottom = 1.0
-	_tooltip.offset_left = -330.0
-	_tooltip.offset_right = -4.0
-	_tooltip.offset_bottom = -SIDE_HEIGHT - 4.0
-	_tooltip.offset_top = _tooltip.offset_bottom - 114.0
+	_tooltip.size = TOOLTIP_SIZE
 	_tooltip.screens = [Rect2(MARGIN, MARGIN, -MARGIN, -MARGIN)]
 	_tooltip.visible = false
 	_root.add_child(_tooltip)
@@ -386,13 +403,22 @@ func _add_command(slot: int, icon: Texture2D, hotkey: String) -> ConsoleButton:
 	return button
 
 
-func _attach_tooltip(button: ConsoleButton, title: String, key: String, body: Callable) -> void:
-	button.mouse_entered.connect(func() -> void:
+## Explain a control while the cursor is on it: below the top bar for anything
+## in it, and above the command buttons for the rest.
+func _attach_tooltip(control: Control, title: String, key: String, body: Callable) -> void:
+	control.mouse_entered.connect(func() -> void:
+		_tooltip_owner = control
 		_tooltip_title.text = title
 		_tooltip_key.text = key
 		_tooltip_body.text = body.call()
+		if control.global_position.y < TOP_HEIGHT:
+			_tooltip.position = Vector2(control.global_position.x, TOP_HEIGHT + 4.0)
+		else:
+			_tooltip.position = _root.size - TOOLTIP_SIZE - Vector2(4.0, SIDE_HEIGHT + 4.0)
 		_tooltip.visible = true)
-	button.mouse_exited.connect(func() -> void: _tooltip.visible = false)
+	control.mouse_exited.connect(func() -> void:
+		if _tooltip_owner == control:
+			_tooltip.visible = false)
 
 
 func _make_health_bar(fraction: Callable) -> Control:
@@ -453,13 +479,15 @@ func _refresh_info() -> void:
 	var placing := _placer.get_active_data()
 	var has_subject := true
 	if placing != null:
-		_show_building_type(placing)
-		_health_label.text = "Costs %d supply    Health %s" % [placing.cost, _number(placing.max_health)]
+		_show_building_type(placing, _placer.get_ghost_income())
+		_health_label.text = "Costs %s    Health %s" % [
+			Economy.describe(placing.cost), _number(placing.max_health)
+		]
 		_health_label.position.x = 14.0
 		_health_bar.visible = false
 	elif _selection.building != null:
 		var data: BuildingData = _selection.building.get_meta("building_data")
-		_show_building_type(data)
+		_show_building_type(data, Economy.income_of(_selection.building))
 		_show_health(BuildGrid.get_health(_selection.building), data.max_health)
 	elif _selection.unit != null:
 		var unit := _selection.unit
@@ -468,7 +496,9 @@ func _refresh_info() -> void:
 		_name_label.add_theme_color_override("font_color", UiArt.RED)
 		_show_stats("Damage %s    Speed %.1f" % [_number(unit.data.attack_damage), unit.speed])
 		var attacking := unit.state == HordeUnit.State.ATTACKING
-		_description_label.text = "Attacking." if attacking else "Heading for the Town Hall."
+		_description_label.text = "%s %s" % [
+			"Attacking." if attacking else "Heading for the Town Hall.", _loot_text(unit.data)
+		]
 		_show_health(unit.hp, unit.data.max_health)
 	else:
 		has_subject = false
@@ -481,7 +511,19 @@ func _refresh_info() -> void:
 		_health_bar.visible = false
 
 
-func _show_building_type(data: BuildingData) -> void:
+## What killing an enemy yields, in words.
+func _loot_text(data: EnemyData) -> String:
+	var text := "Yields %s" % Economy.describe(data.loot)
+	var choices := PackedStringArray()
+	for choice: LootChoice in data.loot_choices:
+		choices.append(Economy.describe(choice.amounts))
+	if not choices.is_empty():
+		text += ", plus one of: %s" % ", ".join(choices)
+	return text + "."
+
+
+## income is what this building brings in, or would where it is being placed.
+func _show_building_type(data: BuildingData, income: Dictionary) -> void:
 	_portrait.show_type(data)
 	_name_label.text = data.display_name
 	_name_label.add_theme_color_override("font_color", UiArt.TEXT)
@@ -491,15 +533,19 @@ func _show_building_type(data: BuildingData) -> void:
 		stats.append("Damage %s" % _number(data.attack_damage))
 		stats.append("Range %s" % _number(data.attack_range))
 		stats.append("Fires every %ss" % _number(data.attack_interval))
-	if data.generates_supply:
-		stats.append("+%d supply every %ss" % [data.supply_per_tick, _number(data.supply_tick_interval)])
+	if not income.is_empty():
+		stats.append("+%s every %ss" % [Economy.describe(income), _number(data.income_interval)])
+	elif data.extracts != "":
+		stats.append("No free %s in reach" % Economy.display_name(data.extracts).to_lower())
+	if data.supplies_provided > 0:
+		stats.append("Provides %d supplies" % data.supplies_provided)
 	_show_stats("    ".join(stats))
 
 
 ## The description moves up when there are no stats.
 func _show_stats(text: String) -> void:
 	_stats_label.text = text
-	_description_label.offset_top = 68.0 if text == "" else 94.0
+	_description_label.offset_top = 56.0 if text == "" else 80.0
 
 
 func _show_health(hp: float, max_hp: float) -> void:
@@ -532,17 +578,21 @@ func _refresh_commands() -> void:
 	# A button that disappears under the cursor does not report the mouse leaving.
 	if _tooltip.visible:
 		var hovered := _root.get_viewport().gui_get_hovered_control()
-		_tooltip.visible = hovered is ConsoleButton and hovered.is_visible_in_tree()
+		_tooltip.visible = hovered == _tooltip_owner and hovered.is_visible_in_tree()
 
 
-func _on_supply_changed(amount: int) -> void:
-	_supply_label.text = "Supply %d" % amount
+func _refresh_resources() -> void:
+	for type: String in _resource_labels:
+		var text := str(Economy.amount(type))
+		if type == Economy.SUPPLIES:
+			text = "%d/%s" % [Economy.supplies_used, text]
+		_resource_labels[type].text = text
 	_refresh_affordability()
 
 
 func _refresh_affordability() -> void:
 	for data: BuildingData in _build_buttons:
-		var dimmed := Economy.supply < data.cost
+		var dimmed := not Economy.can_afford(data.cost)
 		if _build_buttons[data].dimmed != dimmed:
 			_build_buttons[data].dimmed = dimmed
 

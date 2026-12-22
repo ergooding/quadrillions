@@ -6,6 +6,11 @@ extends Node
 ## Emitted after any building is placed or removed.
 signal buildings_changed
 
+## Emitted once a building stands on the map, and once it no longer does, for
+## whatever reason. The map is already up to date when these fire.
+signal building_registered(building_node: Node3D, data: BuildingData, cell: Vector2i)
+signal building_unregistered(building_node: Node3D, data: BuildingData)
+
 ## Emitted when a building's HP reaches zero.
 ## The node is already detached from the scene tree when this fires.
 signal building_destroyed(building_node: Node3D, data: BuildingData)
@@ -73,11 +78,11 @@ func place_building(cell: Vector2i, footprint: Vector2i, building_node: Node, da
 	if data.unique:
 		_unique_placed[data.id] = building_node
 	_health[building_node] = data.max_health
+	building_registered.emit(building_node, data, cell)
 	buildings_changed.emit()
 
 
 ## Remove a building from the occupancy map by its node reference.
-## Returns the cell origin of the building (for economy refund logging).
 func remove_building(building_node: Node, footprint: Vector2i, data: BuildingData) -> void:
 	# Find and clear all cells this node occupies.
 	var to_remove: Array = []
@@ -89,6 +94,7 @@ func remove_building(building_node: Node, footprint: Vector2i, data: BuildingDat
 	if data.unique:
 		_unique_placed.erase(data.id)
 	_health.erase(building_node)
+	building_unregistered.emit(building_node, data)
 	buildings_changed.emit()
 
 
@@ -114,25 +120,10 @@ func damage_building(building_node: Node3D, amount: float) -> void:
 	if building_node.get_parent() != null:
 		building_node.get_parent().remove_child(building_node)
 
-	# Clear occupancy.
-	var to_remove: Array = []
-	for cell: Vector2i in _occupied:
-		if _occupied[cell] == building_node:
-			to_remove.append(cell)
-	for cell: Vector2i in to_remove:
-		_occupied.erase(cell)
+	# Emits buildings_changed so NavManager rebakes (and navmesh_updated fires).
+	remove_building(building_node, data.footprint, data)
 
-	# Clear unique registry if applicable.
-	if data.unique:
-		_unique_placed.erase(data.id)
-
-	# Remove health entry.
-	_health.erase(building_node)
-
-	# Emit buildings_changed so NavManager rebakes (and navmesh_updated fires).
-	buildings_changed.emit()
-
-	# Notify interested systems (BuildingPlacer, Economy, HordeManager).
+	# Notify interested systems (BuildingPlacer, TowerSystem, HordeManager).
 	building_destroyed.emit(building_node, data)
 
 	# Deferred free after all signal handlers have run.
@@ -149,6 +140,10 @@ func get_unique(id: String) -> Node3D:
 func get_building_at_world(world_pos: Vector3) -> Node:
 	var cell: Vector2i = world_to_cell(world_pos)
 	return _occupied.get(cell, null)
+
+
+func is_occupied(cell: Vector2i) -> bool:
+	return _occupied.has(cell)
 
 
 ## True if a unique building of this id has been placed.

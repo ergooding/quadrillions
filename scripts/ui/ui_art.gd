@@ -158,17 +158,28 @@ static func icon(id: String, color: Color = Color.GRAY) -> ImageTexture:
 
 static func _paint_icon(image: Image, id: String, color: Color) -> void:
 	match id:
-		"gatherer", "wall", "tower", "town_hall":
+		"stone_cutter", "timber_harvester", "wall", "tower", "town_hall":
 			_paint_scenery(image)
 	match id:
-		"gatherer":
-			_block(image, Rect2i(5, 10, 13, 9), Color(0.50, 0.36, 0.22))
-			for i: int in range(5):   # pitched roof
-				_block(image, Rect2i(7 + i * 2 - 4, 9 - i, 17 - i * 2, 1), Color(0.24, 0.42, 0.85).lightened(i * 0.06))
-			_fill(image, Rect2i(9, 13, 4, 6), Color(0.10, 0.07, 0.05))
-			_block(image, Rect2i(18, 14, 5, 5), Color(0.72, 0.52, 0.26))
-			_fill(image, Rect2i(18, 16, 5, 1), Color(0.40, 0.27, 0.12))
-			_block(image, Rect2i(19, 10, 4, 4), Color(0.80, 0.60, 0.30))
+		"stone_cutter":
+			var steel := Color(0.45, 0.50, 0.60)
+			_block(image, Rect2i(2, 9, 11, 10), steel)
+			_fill(image, Rect2i(5, 13, 4, 6), Color(0.06, 0.07, 0.09))
+			_block(image, Rect2i(3, 5, 3, 4), steel.darkened(0.2))
+			_block(image, Rect2i(12, 5, 8, 2), GOLD.darkened(0.15))   # drill arm
+			_block(image, Rect2i(17, 7, 3, 6), steel.lightened(0.25))
+			_fill(image, Rect2i(18, 13, 1, 2), Color(0.95, 0.95, 0.95))
+			_block(image, Rect2i(14, 15, 5, 4), Color(0.58, 0.60, 0.64))
+			_block(image, Rect2i(19, 13, 6, 6), Color(0.50, 0.52, 0.57))
+		"timber_harvester":
+			var hull := Color(0.62, 0.42, 0.22)
+			_block(image, Rect2i(2, 10, 11, 9), hull)
+			_block(image, Rect2i(1, 8, 13, 2), hull.lightened(0.15))
+			_fill(image, Rect2i(5, 13, 4, 6), Color(0.08, 0.05, 0.03))
+			for i: int in range(6):   # conifer
+				_fill(image, Rect2i(19 - i / 2, 2 + i * 2, 2 + (i / 2) * 2, 2), Color(0.16, 0.48, 0.38).darkened(i * 0.05))
+			_fill(image, Rect2i(19, 14, 2, 5), Color(0.33, 0.22, 0.14))
+			_block(image, Rect2i(13, 16, 5, 3), Color(0.72, 0.50, 0.28))
 		"wall":
 			var stone := Color(0.55, 0.55, 0.56)
 			for x: int in [1, 7, 13, 19]:
@@ -214,7 +225,33 @@ static func _paint_icon(image: Image, id: String, color: Color) -> void:
 			for i: int in range(8):
 				_fill(image, Rect2i(8, 4 + i, 1 + i * 2, 1), GREEN)
 				_fill(image, Rect2i(8, 18 - i, 1 + i * 2, 1), GREEN.darkened(0.2))
-		"supply":
+		"money":
+			for coin: int in range(3):
+				var y := 15 - coin * 4
+				_block(image, Rect2i(5 + coin % 2 * 2, y, 14, 4), GOLD.darkened(0.08))
+				_fill(image, Rect2i(8 + coin % 2 * 2, y + 1, 8, 1), GOLD.lightened(0.45))
+			_block(image, Rect2i(8, 3, 11, 4), GOLD)
+		"stone":
+			var rock := Color(0.58, 0.61, 0.67)
+			_block(image, Rect2i(3, 10, 11, 9), rock.darkened(0.12))
+			_block(image, Rect2i(13, 12, 10, 7), rock.darkened(0.25))
+			_block(image, Rect2i(8, 4, 10, 9), rock.lightened(0.1))
+		"timber":
+			var wood := Color(0.55, 0.36, 0.19)
+			for at: Vector2i in [Vector2i(2, 13), Vector2i(4, 8), Vector2i(6, 3)]:
+				_block(image, Rect2i(at, Vector2i(18, 5)), wood)
+				_fill(image, Rect2i(at, Vector2i(4, 5)), Color(0.85, 0.66, 0.40))
+				_fill(image, Rect2i(at + Vector2i(1, 1), Vector2i(2, 3)), Color(0.62, 0.42, 0.22))
+		"organic":
+			var flesh := Color(0.80, 0.22, 0.30)
+			_block(image, Rect2i(5, 7, 16, 9), flesh)
+			_block(image, Rect2i(8, 4, 8, 14), flesh.lightened(0.08))
+			_fill(image, Rect2i(10, 6, 3, 2), Color(1.0, 0.72, 0.72))
+			_fill(image, Rect2i(14, 10, 2, 6), flesh.darkened(0.45))   # veins
+			_fill(image, Rect2i(8, 12, 6, 1), flesh.darkened(0.45))
+			_fill(image, Rect2i(11, 18, 2, 3), Color(0.55, 0.85, 0.25))
+			_fill(image, Rect2i(18, 16, 2, 2), Color(0.55, 0.85, 0.25))
+		"supplies":
 			_block(image, Rect2i(7, 7, 13, 12), Color(0.70, 0.50, 0.25))
 			_fill(image, Rect2i(7, 12, 13, 2), Color(0.38, 0.25, 0.11))
 			_fill(image, Rect2i(12, 7, 3, 12), Color(0.38, 0.25, 0.11))

@@ -112,7 +112,7 @@ func _show_overlay() -> void:
 
 func _on_restart_pressed() -> void:
 	# Reset all three autoloads that survive scene reload.
-	# This clears stale occupancy, health dicts, gatherer timers, supply,
+	# This clears stale occupancy, health dicts, resources, income,
 	# and nav_region references before the fresh scene initialises them.
 	Economy.reset()
 	BuildGrid.reset()

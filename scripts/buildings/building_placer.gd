@@ -11,8 +11,9 @@ signal building_placed(building_node: Node3D, data: BuildingData, cell: Vector2i
 signal building_removed(building_node: Node3D, data: BuildingData)
 ## Emitted when active placement is cancelled (Esc or right-click).
 signal placement_cancelled
-## Emitted when the player clicks a spot where the building can't go.
-signal placement_refused(data: BuildingData, affordable: bool)
+## Emitted when the player clicks a spot where the building can't go, with a
+## sentence saying why.
+signal placement_refused(reason: String)
 
 # Injected by main.gd.
 var camera: Camera3D = null
@@ -117,7 +118,7 @@ func _unhandled_input(event: InputEvent) -> void:
 						_do_place(_active_data, _ghost_cell)
 						# Keep placement mode active for non-wall buildings.
 				else:
-					placement_refused.emit(_active_data, Economy.supply >= _active_data.cost)
+					placement_refused.emit(_refusal(_active_data, _ghost_cell))
 			elif mb.button_index == MOUSE_BUTTON_LEFT and not mb.pressed:
 				if _is_dragging and _active_data.id == "wall":
 					_finish_wall_drag()
@@ -154,9 +155,29 @@ func _update_ghost() -> void:
 	_ghost.position = center + Vector3(0.0, _active_data.height * 0.5, 0.0)
 
 	# Check validity.
-	var affordable: bool = Economy.supply >= _active_data.cost
-	_ghost_valid = BuildGrid.can_place(_ghost_cell, _active_data.footprint, _active_data) and affordable
+	_ghost_valid = _refusal(_active_data, _ghost_cell) == ""
 	_ghost.material_override = _mat_valid if _ghost_valid else _mat_invalid
+
+
+## Why a building can't be placed at a cell, or "" if it can.
+func _refusal(data: BuildingData, cell: Vector2i) -> String:
+	var missing := Economy.missing(data.cost)
+	if not missing.is_empty():
+		return "Not enough %s. A %s costs %s." % [
+			" or ".join(missing), data.display_name, Economy.describe(data.cost)
+		]
+	if not BuildGrid.can_place(cell, data.footprint, data):
+		return "Can't build there."
+	if data.extracts != "" and Economy.income_at(data, cell).is_empty():
+		return "There is no free %s in reach." % Economy.display_name(data.extracts).to_lower()
+	return ""
+
+
+## What the building being placed would bring in where the cursor is.
+func get_ghost_income() -> Dictionary:
+	if _ghost == null or not _ghost.visible:
+		return {}
+	return Economy.income_at(_active_data, _ghost_cell)
 
 
 ## Update _hovered_building for the Delete affordance.
@@ -214,9 +235,7 @@ func _building_box(building: Node3D) -> AABB:
 
 ## Place a single building at the given cell.
 func _do_place(data: BuildingData, cell: Vector2i) -> void:
-	if not BuildGrid.can_place(cell, data.footprint, data):
-		return
-	if not Economy.try_spend(data.cost):
+	if _refusal(data, cell) != "" or not Economy.try_spend(data.cost):
 		return
 
 	var node := build_node(data, cell)
@@ -226,9 +245,6 @@ func _do_place(data: BuildingData, cell: Vector2i) -> void:
 	_placed_cell[node] = cell
 
 	BuildGrid.place_building(cell, data.footprint, node, data)
-
-	if data.generates_supply:
-		Economy.register_gatherer(node, data)
 
 	building_placed.emit(node, data, cell)
 
@@ -258,8 +274,7 @@ func _finish_wall_drag() -> void:
 			y += step
 
 	for cell: Vector2i in cells:
-		if Economy.supply >= _active_data.cost:
-			_do_place(_active_data, cell)
+		_do_place(_active_data, cell)
 
 
 ## Remove a placed building — refund full cost, unregister. Does nothing for
@@ -276,9 +291,7 @@ func remove(node: Node3D) -> void:
 	if node.get_parent() != null:
 		node.get_parent().remove_child(node)
 	BuildGrid.remove_building(node, data.footprint, data)
-	if data.generates_supply:
-		Economy.unregister_gatherer(node)
-	Economy.add_supply(data.cost)
+	Economy.add(data.cost)
 	_placed_data.erase(node)
 	_placed_cell.erase(node)
 	building_removed.emit(node, data)
@@ -306,6 +319,10 @@ func _make_ghost_mesh(data: BuildingData) -> MeshInstance3D:
 		var ring := Selection.make_ring(data.attack_range, 0.05, Selection.RANGE_COLOR)
 		ring.position.y -= data.height * 0.5   # the ghost's origin is its middle
 		mi.add_child(ring)
+	if data.extracts != "":
+		var reach := Selection.make_reach_outline(data)
+		reach.position.y -= data.height * 0.5
+		mi.add_child(reach)
 	return mi
 
 

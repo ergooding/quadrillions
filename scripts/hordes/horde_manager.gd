@@ -18,6 +18,9 @@ signal core_destroyed
 ## Emitted each time a unit's HP reaches zero. Used by HUD kill counter.
 signal unit_killed
 
+## Emitted with what a kill yielded, as resource id -> amount.
+signal unit_looted(position: Vector3, loot: Dictionary)
+
 # ---------------------------------------------------------------------------
 # Constants
 # ---------------------------------------------------------------------------
@@ -419,7 +422,8 @@ func get_wave_spawner() -> WaveSpawner:
 	return _spawner
 
 
-## Apply damage to a unit. Sets state to DEAD when HP reaches zero and emits unit_killed.
+## Apply damage to a unit. When HP reaches zero, sets state to DEAD, emits
+## unit_killed and gives the player its loot.
 ## TowerSystem calls this instead of mutating unit fields directly.
 func damage_unit(unit: HordeUnit, amount: float) -> void:
 	if unit.state == HordeUnit.State.DEAD:
@@ -428,6 +432,9 @@ func damage_unit(unit: HordeUnit, amount: float) -> void:
 	if unit.hp <= 0.0:
 		unit.state = HordeUnit.State.DEAD
 		unit_killed.emit()
+		var loot := unit.data.roll_loot()
+		Economy.add(loot)
+		unit_looted.emit(unit.position + unit.lateral_offset, loot)
 
 
 ## Returns the number of live (non-DEAD) units currently tracked.

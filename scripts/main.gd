@@ -39,6 +39,8 @@ func _ready() -> void:
 	# because both are parented under it for navmesh parsing.
 	_build_nav_region()
 	_build_ground()       # added as child of _nav_region
+	_start_economy()
+	_build_deposits()
 	_build_buildings_parent()
 	_load_building_data()
 	_build_hud()
@@ -104,6 +106,17 @@ func _build_ground() -> void:
 	_nav_region.add_child(ground_body)
 
 
+func _start_economy() -> void:
+	Economy.begin(load("res://resources/map_data/standard.tres") as MapData)
+
+
+func _build_deposits() -> void:
+	var field := DepositField.new()
+	field.name = "Deposits"
+	field.deposits = Economy.deposits
+	add_child(field)
+
+
 func _build_lighting() -> void:
 	var light := DirectionalLight3D.new()
 	light.name = "Sun"
@@ -157,7 +170,8 @@ func _build_buildings_parent() -> void:
 
 func _load_building_data() -> void:
 	var paths: Array[String] = [
-		"res://resources/building_data/gatherer.tres",
+		"res://resources/building_data/stone_cutter.tres",
+		"res://resources/building_data/timber_harvester.tres",
 		"res://resources/building_data/wall.tres",
 		"res://resources/building_data/tower.tres",
 		"res://resources/building_data/town_hall.tres",
@@ -208,7 +222,7 @@ func _place_town_hall_at_start() -> void:
 		MAP_SIZE / 2 - town_hall_data.footprint.x / 2,
 		MAP_SIZE / 2 - town_hall_data.footprint.y / 2
 	)
-	# Force-place: no supply cost, just register directly.
+	# Force-place: no cost, just register directly.
 	var node := _placer.build_node(town_hall_data, center_cell)
 	_buildings_parent.add_child(node)
 	BuildGrid.place_building(center_cell, town_hall_data.footprint, node, town_hall_data)
@@ -220,6 +234,12 @@ func _build_horde_manager() -> void:
 	_horde_manager.process_mode = Node.PROCESS_MODE_PAUSABLE
 	_horde_manager.wave_schedule = load("res://resources/wave_data/standard.tres") as WaveSchedule
 	add_child(_horde_manager)
+
+	var popups := LootPopups.new()
+	popups.name = "LootPopups"
+	popups.process_mode = Node.PROCESS_MODE_PAUSABLE
+	add_child(popups)
+	_horde_manager.unit_looted.connect(popups.show_loot)
 
 
 func _build_tower_system() -> void:
@@ -274,8 +294,13 @@ func _wire_signals() -> void:
 func _on_build_requested(data: BuildingData) -> void:
 	_placer.start_placement(data)
 	var hint := "Drag to place a line of walls." if data.id == "wall" else "Click to place the %s." % data.display_name
-	if Economy.supply < data.cost:
-		hint = "Not enough supply for a %s yet (costs %d)." % [data.display_name, data.cost]
+	if data.extracts != "":
+		hint = "Place the %s next to %s." % [
+			data.display_name, "rocks" if data.extracts == Economy.STONE else "trees"
+		]
+	var missing := Economy.missing(data.cost)
+	if not missing.is_empty():
+		hint = "Not enough %s for a %s yet." % [" or ".join(missing), data.display_name]
 	_hud.show_message(hint + " Right-click to stop.", UiArt.GOLD, true)
 
 
@@ -291,14 +316,11 @@ func _on_cancel_requested() -> void:
 
 
 func _on_building_removed(_node: Node3D, data: BuildingData) -> void:
-	_hud.show_message("%s demolished. %d supply returned." % [data.display_name, data.cost])
+	_hud.show_message("%s demolished. Returned %s." % [data.display_name, Economy.describe(data.cost)])
 
 
-func _on_placement_refused(data: BuildingData, affordable: bool) -> void:
-	if affordable:
-		_hud.show_message("Can't build there.", UiArt.RED, true)
-	else:
-		_hud.show_message("Not enough supply. A %s costs %d." % [data.display_name, data.cost], UiArt.RED, true)
+func _on_placement_refused(reason: String) -> void:
+	_hud.show_message(reason, UiArt.RED, true)
 
 
 func _on_wave_started(index: int, size: int) -> void:

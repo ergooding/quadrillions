@@ -1,5 +1,5 @@
-## Minimap — the whole map from above, north (-Z) up. Shows buildings, zombies,
-## the area on screen and alerts. Click or drag to move the camera.
+## Minimap — the whole map from above, north (-Z) up. Shows buildings, deposits,
+## zombies, the area on screen and alerts. Click or drag to move the camera.
 class_name Minimap
 extends Control
 
@@ -7,6 +7,8 @@ extends Control
 signal location_picked(world_pos: Vector3)
 
 const GROUND := Color(0.13, 0.18, 0.10)
+const STONE := Color(0.50, 0.54, 0.62)
+const TIMBER := Color(0.12, 0.42, 0.34)
 const REFRESH_INTERVAL: float = 0.1
 const PING_DURATION: float = 2.5
 ## How far ahead the view outline reaches when the horizon is on screen.
@@ -68,6 +70,8 @@ func _process(delta: float) -> void:
 
 func _refresh_image() -> void:
 	_image.fill(GROUND)
+	for cell: Vector2i in Economy.deposits:
+		_image.set_pixelv(cell, TIMBER if Economy.deposits[cell] == Economy.TIMBER else STONE)
 	if buildings_parent != null:
 		for node: Node in buildings_parent.get_children():
 			if not node.has_meta("building_data"):

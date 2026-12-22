@@ -3,7 +3,7 @@
 class_name BuildingData
 extends Resource
 
-## Unique string identifier, e.g. "town_hall", "gatherer", "wall", "tower".
+## Unique string identifier, e.g. "town_hall", "wall", "tower".
 @export var id: String = ""
 
 ## Human-readable name shown in the HUD.
@@ -18,8 +18,9 @@ extends Resource
 ## Footprint in grid cells (x = width, y = depth).
 @export var footprint: Vector2i = Vector2i(1, 1)
 
-## Supply cost to place. 0 = free.
-@export var cost: int = 0
+## What it costs to place, as resource id -> amount, e.g. {"money": 30}. Any mix
+## of the ids in Economy works, except supplies. Empty = free.
+@export var cost: Dictionary = {}
 
 ## Flat StandardMaterial3D color for the placeholder mesh.
 @export var color: Color = Color.WHITE
@@ -30,17 +31,25 @@ extends Resource
 ## True if only one may exist at a time (Town Hall).
 @export var unique: bool = false
 
-## True if this building generates Supply passively.
-@export var generates_supply: bool = false
+## What it brings in every income_interval, as resource id -> amount.
+@export var income: Dictionary = {}
 
-## Supply generated per interval (if generates_supply is true).
-@export var supply_per_tick: int = 1
+## Seconds between deliveries of income and extracted material.
+@export var income_interval: float = 5.0
 
-## Seconds between each supply tick (if generates_supply is true).
-@export var supply_tick_interval: float = 2.0
+## How much population it can support.
+@export var supplies_provided: int = 0
+
+## Resource it collects from deposits on the map: "stone", "timber" or "" for none.
+@export var extracts: String = ""
+
+## How many cells beyond its footprint it can collect from.
+@export var extract_reach: int = 2
+
+## Amount collected per deposit cell every income_interval.
+@export var extract_per_cell: int = 1
 
 ## Maximum hit-points for this building type.
-## wall=60, tower=40, gatherer=30, town_hall=250.
 @export var max_health: float = 60.0
 
 ## Attack range in world units. 0.0 = does not attack (non-tower buildings).

@@ -6,13 +6,12 @@
 script = ExtResource("1")
 id = "town_hall"
 display_name = "Town Hall"
-description = "The heart of your town. If it falls, the run is over."
+description = "The heart of your settlement. If it falls, the run is over."
 footprint = Vector2i(3, 3)
-cost = 0
 color = Color(1.0, 0.8, 0.0, 1.0)
 height = 2.5
 unique = true
-generates_supply = false
-supply_per_tick = 0
-supply_tick_interval = 2.0
 max_health = 250.0
+income = {"money": 15}
+income_interval = 5.0
+supplies_provided = 10

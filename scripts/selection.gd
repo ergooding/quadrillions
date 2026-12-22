@@ -116,9 +116,11 @@ func _set_selection(new_building: Node3D, new_unit: HordeUnit) -> void:
 		_marker = null
 	if building != null:
 		var data: BuildingData = building.get_meta("building_data")
-		_marker = _make_outline(Vector2(data.footprint))
+		_marker = _make_outline(Vector2(data.footprint), OWN_COLOR)
 		if data.attack_damage > 0.0:
 			_marker.add_child(make_ring(data.attack_range, 0.05, RANGE_COLOR))
+		if data.extracts != "":
+			_marker.add_child(make_reach_outline(data))
 		_marker.position = Vector3(building.position.x, 0.0, building.position.z)
 	elif unit != null:
 		_marker = make_ring(unit.data.radius + 0.15, 0.06, ENEMY_COLOR)
@@ -143,18 +145,23 @@ static func make_ring(radius: float, thickness: float, color: Color) -> Node3D:
 	return _make_marker(mesh, Vector3(0.0, MARKER_HEIGHT, 0.0), color)
 
 
-## Four bars around a building's footprint.
-func _make_outline(footprint: Vector2) -> Node3D:
+## The edge of the area a building collects from.
+static func make_reach_outline(data: BuildingData) -> Node3D:
+	return _make_outline(Vector2(data.footprint) + Vector2.ONE * data.extract_reach * 2.0, RANGE_COLOR)
+
+
+## Four bars around an area.
+static func _make_outline(footprint: Vector2, color: Color) -> Node3D:
 	var root := Node3D.new()
 	var thickness := 0.12
 	var half := footprint * 0.5 + Vector2.ONE * 0.12
 	for side: float in [-1.0, 1.0]:
 		var along_x := BoxMesh.new()
 		along_x.size = Vector3(half.x * 2.0 + thickness, 0.06, thickness)
-		root.add_child(_make_marker(along_x, Vector3(0.0, MARKER_HEIGHT, half.y * side), OWN_COLOR))
+		root.add_child(_make_marker(along_x, Vector3(0.0, MARKER_HEIGHT, half.y * side), color))
 		var along_z := BoxMesh.new()
 		along_z.size = Vector3(thickness, 0.06, half.y * 2.0 + thickness)
-		root.add_child(_make_marker(along_z, Vector3(half.x * side, MARKER_HEIGHT, 0.0), OWN_COLOR))
+		root.add_child(_make_marker(along_z, Vector3(half.x * side, MARKER_HEIGHT, 0.0), color))
 	return root
 
 

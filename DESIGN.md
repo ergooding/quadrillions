@@ -5,6 +5,23 @@
 - **Warcraft 2 (elevated)**: tiered base building, resource gathering, build queues, unit production — pushed further architecturally/visually than WC2's era, but same DNA.
 - **The original hook**: your city's building placement *is* the maze. There are no dedicated TD lanes — chokepoints emerge from where you build (or don't). WAB already does a version of this with walls; this game leans harder into it as the central mechanic, not a side effect.
 
+## Setting
+Rim worlds at the edge of an expanding sci-fi society. The settlers take organic parts from the native populations and build grotesque abominations out of them to protect the new settlements.
+
+## Resources
+| Resource | Used for | Comes from |
+|---|---|---|
+| Money | Building, training, research | Town Hall, passively; more buildings later |
+| Stone | Building, research | Extraction (Stone Cutter, next to rocks) |
+| Timber | Building, training, research | Extraction (Timber Harvester, next to trees) |
+| Supplies | Supporting population (a limit, not spent) | Town Hall; more buildings later |
+| Organic material | Training, research | Killed enemies |
+
+- **The player should not easily run dry.** Any resource can drop from enemies, scaled by enemy type. Base enemies always yield organic material plus a small amount of one other resource. Deposits never run out, and extraction buildings cost only money, which always comes in.
+- Extraction buildings collect from the deposit cells in reach. Building over a deposit covers it, and two buildings never share a cell. Deposits don't block zombies.
+- Training, research and population don't exist yet, so organic material and supplies only add up for now.
+- Numbers live in data files: costs and income in `resources/building_data/`, drops in `resources/enemy_data/`, starting amounts and deposits in `resources/map_data/`.
+
 ## Core pillars
 1. **Every building matters twice** — functionally useful (economy/production) AND physically reshapes horde pathing.
 2. **Escalating hordes force periodic "wall audits"** — you must keep re-evaluating your maze as the map and wave size grow.
@@ -15,11 +32,11 @@
 Goal: prove the emergent-pathing mechanic is fun before building anything else around it.
 
 - One small bounded map, single horde spawn point ("nest"), single core objective (Town Hall).
-- Building roster (4 max): **Town Hall** (core, must survive), **Resource Gatherer**, **Wall/Barricade**, one basic **Defense Tower**.
-- One resource type (placeholder "Supply") gates building placement — just enough friction to make wall placement a real decision, not free.
+- Building roster: **Town Hall** (core, must survive), **Stone Cutter** and **Timber Harvester**, **Wall/Barricade**, one basic **Defense Tower**.
+- Resource costs gate building placement — just enough friction to make wall placement a real decision, not free.
 - One escalating wave sequence: waves spawn on a timer and grow, ending in one "big wave" — WAB's tension arc in miniature.
 - Success: survive the big wave. Failure: horde reaches Town Hall.
-- **Explicitly out of scope for M0**: tech tree, multiple resource types, multiple maps, unit micro/abilities, campaign structure, real art.
+- **Explicitly out of scope for M0**: tech tree, multiple maps, unit micro/abilities, campaign structure, real art.
 
 ## Placeholder art strategy
 - Buildings: color-coded primitive shapes (box/cylinder), scaled by footprint, not fidelity.
