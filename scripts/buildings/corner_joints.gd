@@ -1,6 +1,6 @@
 ## CornerJoints — a post wherever two buildings touch only at a corner.
 ## Zombies can't squeeze through there, and without the post it looks as if they
-## could. Looks only: the navmesh is closed at such corners by itself.
+## could. Looks only: such corners are closed by themselves.
 class_name CornerJoints
 extends MultiMeshInstance3D
 
@@ -33,8 +33,12 @@ func _refresh() -> void:
 				or BuildGrid.is_occupied(cell + Vector2i(0, 1))
 			):
 				continue
-			var height := minf(_height_at(cell), _height_at(other))
-			var corner := Vector3(cell.x + maxi(side, 0), height * 0.5, cell.y + 1)
+			# From the lower floor to the lower roof.
+			var bottom := minf(_floor_at(cell), _floor_at(other))
+			var height := minf(
+				_floor_at(cell) + _height_at(cell), _floor_at(other) + _height_at(other)
+			) - bottom
+			var corner := Vector3(cell.x + maxi(side, 0), bottom + height * 0.5, cell.y + 1)
 			posts.append(Transform3D(
 				Basis(Vector3.UP, PI * 0.25) * Basis.from_scale(Vector3(1.0, height, 1.0)), corner
 			))
@@ -46,3 +50,7 @@ func _refresh() -> void:
 func _height_at(cell: Vector2i) -> float:
 	var building: Node3D = BuildGrid.get_building(cell)
 	return (building.get_meta("building_data") as BuildingData).height
+
+
+func _floor_at(cell: Vector2i) -> float:
+	return BuildingPlacer.floor_of(BuildGrid.get_building(cell))

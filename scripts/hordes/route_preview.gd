@@ -11,11 +11,11 @@ extends Node3D
 const SPACING: float = 1.7
 const SPEED: float = 1.6
 const MAX_ARROWS: int = 4096
-## Lines per spawn point and enemy type.
-const LINES: int = 5
+## Lines per spawn point and enemy type, each in another lane.
+const LINES: int = 7
 ## Bodies are moved in steps of this many seconds, for at most so many steps.
 const TIME_STEP: float = 1.0 / 30.0
-const MAX_STEPS: int = 3000
+const MAX_STEPS: int = 6000
 ## Distance between the points kept of a line.
 const POINT_SPACING: float = 0.4
 
@@ -52,13 +52,10 @@ func _ready() -> void:
 	_arrows.mesh = _make_arrow()
 	_arrows.instance_count = MAX_ARROWS
 	_arrows.visible_instance_count = 0
-	var material := StandardMaterial3D.new()
-	material.vertex_color_use_as_albedo = true
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var node := MultiMeshInstance3D.new()
 	node.multimesh = _arrows
-	node.material_override = material
+	node.material_override = Terrain.marker_material(Color.WHITE)
+	node.extra_cull_margin = 20.0
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(node)
 
@@ -132,7 +129,6 @@ func _start() -> void:
 	_outdated = false
 	if BuildGrid.get_unique("town_hall") == null:
 		return
-	var layout := FlowLayout.standing(walking_buildings.ordered_buildings())
 	# Whole footprints by cell, to mark the building that is attacked.
 	var footprints: Dictionary = {}
 	for cell: Vector2i in BuildGrid.occupied_cells():
@@ -143,9 +139,9 @@ func _start() -> void:
 		return planned.status == PlannedBuilding.Status.OK)
 	plan.append_array(construction.planned())
 	plan.append_array(walking_buildings.planned())
+	var layout := FlowLayout.create(walking_buildings.ordered_buildings(), plan)
 	for planned: PlannedBuilding in plan:
-		layout.add_planned(planned)
-		var area := Rect2i(planned.cell, planned.data.footprint)
+		var area := planned.footprint()
 		for x: int in range(area.size.x):
 			for y: int in range(area.size.y):
 				footprints[planned.cell + Vector2i(x, y)] = area
@@ -169,9 +165,11 @@ func _start() -> void:
 static func _follow_streams(layout: FlowLayout, streams: Array[Dictionary]) -> void:
 	for stream: Dictionary in streams:
 		var field := FlowField.new(stream.ground, layout)
-		for start: Vector3 in stream.starts:
+		for lane: int in range(stream.starts.size()):
+			var start: Vector3 = stream.starts[lane]
 			var body := FlowBody.new()
 			body.position = start
+			body.lane = float(lane % LINES) / LINES
 			body.speed = stream.speed
 			var line := PackedVector3Array([start])
 			for i: int in range(MAX_STEPS):
@@ -255,7 +253,7 @@ func _set_breach(area: Rect2i) -> void:
 	_breach_marker.position = BuildGrid.cell_to_world_center(area.position, area.size)
 	add_child(_breach_marker)
 	_breach_label.show_at(
-		_breach_marker.position + Vector3(0.0, 0.0, -1.6), "No way in: they break through here"
+		Terrain.lift(_breach_marker.position + Vector3(0.0, 0.0, -1.6)), "No way in: they break through here"
 	)
 
 

@@ -16,15 +16,20 @@ Rationale:
 ## Vertical-slice architecture
 
 ### Navigation / pathing (the core mechanic)
-- Single `NavigationRegion3D` covering the map.
-- Buildings, once placed, register as navmesh-carving obstacles (bake source geometry from building collision shapes) so the navmesh updates as the player builds/removes things.
-- The navmesh is for the player's units only. Enemies use flow fields (`scripts/navigation/flow_*.gd`):
+- The navmesh is for the player's units only. `NavManager` makes it straight from the grid: the map's open ground, with the buildings cut out. It is flat and doesn't read the scene, so buildings have no collision shapes. Baking takes about 0.1 to 0.2 seconds in the background.
+- Enemies use flow fields (`scripts/navigation/flow_*.gd`):
   - `FlowGround`: terrain plus the run's seed, for one enemy type. Made once per run.
-  - `FlowLayout`: which cells buildings stand on, or would stand on, and how hard they are to break through.
-  - `FlowField`: the heights for a ground and a layout, and `step`, which moves a `FlowBody`. `HordeManager` keeps one per enemy type and makes it again when buildings change (about 5 ms on Evan's PC). `RoutePreview` makes its own in the background.
+  - `FlowLayout`: which cells buildings stand on, or would stand on, how hard they are to break through, and the height of the ground.
+  - `FlowField`: the heights for a ground and a layout, and `step`, which moves a `FlowBody`. `HordeManager` keeps one per enemy type and makes it again in the background when buildings change (about 60 ms on Evan's PC, and as much again for the ways through buildings). Until it is ready, enemies follow the old field but don't walk through new walls. `RoutePreview` makes its own.
 - Heights spread from the Town Hall like a wave front (eikonal equation), so directions are smooth rather than limited to the grid's eight.
 - Anything that changes how enemies move belongs in `FlowField.step`, or the preview stops being true.
-- To repeat a run's streams, set `HordeManager.run_seed`.
+- To repeat a run's map and streams, set `Terrain.next_seed` before the scene loads. For scripted runs that must go exactly the same, also turn off `HordeManager.flows_in_background`.
+
+### Map and height
+- `MapGenerator` makes a `MapData` from a `MapRecipe` and a seed (about 0.1 s). A map that fails its checks is made again. A new layer goes after the ones it reads.
+- `Terrain` (autoload) holds the map of the run, and how buildings shape the ground. Heights belong to the corners of cells.
+- **Positions are flat**: everything is worked out with `y = 0`, and height is added when drawing, with `Terrain.lift` or `height_at`. Buildings stay at `y = 0` too, and only their `Look` child is raised. Markers use `Terrain.marker_material`, whose shader lifts them onto the ground. To find the ground under the cursor, use `Terrain.pick`.
+- The current shape always follows from the natural heights and the buildings that stand (`Terrain.heights_with` for a planned layout), so the preview can be exact.
 
 ### Horde rendering/perf
 - Horde units are data (position, health, state) driving `MultiMeshInstance3D` transforms — not one scene-tree node per unit — to keep hundreds/thousands of units cheap.
@@ -65,7 +70,7 @@ billions-clone/
   resources/
     building_data/          # .tres resource files: cost, footprint, abilities
     enemy_data/             # stats and loot
-    map_data/               # starting resources, deposits, terrain and spawns
+    map_data/               # starting resources, and how maps are made
     terrain/                # kinds of ground
     wave_data/
 ```

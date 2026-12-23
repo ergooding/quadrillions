@@ -1,5 +1,5 @@
-## FlowLayout — which cells buildings stand on, as a FlowField needs it. It can also
-## describe buildings that are only planned.
+## FlowLayout — which cells buildings stand on and the height of the ground, as a
+## FlowField needs them. It can also describe buildings that are only planned.
 class_name FlowLayout
 extends RefCounted
 
@@ -11,27 +11,31 @@ const COST_PER_HEALTH: float = 0.25
 var walls: PackedFloat32Array = PackedFloat32Array()
 ## The cells everything flows to.
 var goal: PackedInt32Array = PackedInt32Array()
+## The height of the ground at every corner of a cell; see Terrain.
+var corners: PackedFloat32Array = PackedFloat32Array()
 
 
-func _init() -> void:
-	walls.resize(BuildGrid.GRID_SIZE * BuildGrid.GRID_SIZE)
-
-
-## The buildings that stand now, without some of them.
-static func standing(left_out: Array[Node3D] = []) -> FlowLayout:
+## The buildings that stand now, without some of them, and with planned ones.
+static func create(left_out: Array[Node3D] = [], planned: Array[PlannedBuilding] = []) -> FlowLayout:
 	var result := FlowLayout.new()
+	result.walls.resize(BuildGrid.GRID_SIZE * BuildGrid.GRID_SIZE)
 	var town_hall := BuildGrid.get_unique("town_hall")
 	for cell: Vector2i in BuildGrid.occupied_cells():
 		var building := BuildGrid.get_building(cell)
 		if building not in left_out:
 			result._add_cell(cell, building.get_meta("building_data"), building == town_hall)
+	var added: Array[Rect2i] = []
+	for plan: PlannedBuilding in planned:
+		added.append(plan.footprint())
+		for x: int in range(plan.data.footprint.x):
+			for y: int in range(plan.data.footprint.y):
+				result._add_cell(plan.cell + Vector2i(x, y), plan.data, false)
+	var removed: Array[Rect2i] = []
+	for building: Node3D in left_out:
+		if not BuildGrid.is_walking(building):
+			removed.append(BuildGrid.footprint_of(building))
+	result.corners = Terrain.heights_with(added, removed)
 	return result
-
-
-func add_planned(planned: PlannedBuilding) -> void:
-	for x: int in range(planned.data.footprint.x):
-		for y: int in range(planned.data.footprint.y):
-			_add_cell(planned.cell + Vector2i(x, y), planned.data, false)
 
 
 ## Uses full health, not what is left of it, so that the way through a closed base

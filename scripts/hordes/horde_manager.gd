@@ -35,9 +35,6 @@ const SPREAD_SPEED: float = 2.0
 ## be to start the fight.
 const LET_GO_FACTOR: float = 1.25
 
-## Ground Y level.
-const GROUND_Y: float = 0.0
-
 # ---------------------------------------------------------------------------
 # Runtime state
 # ---------------------------------------------------------------------------
@@ -45,10 +42,19 @@ const GROUND_Y: float = 0.0
 ## Live unit data array. Dead units are compacted out each frame.
 var units: Array[HordeUnit] = []
 
-## Where each enemy type flows. Made when first needed, and again once buildings
-## have changed.
+## Where each enemy type flows. Made again in the background once buildings have
+## changed; until that is done, enemies follow the old field around the new walls.
 var _fields: Dictionary = {}   # EnemyData -> FlowField
 var _grounds: Dictionary = {}   # EnemyData -> FlowGround
+var _fields_outdated: bool = true
+## The fields being made, and the background task that makes them, or -1.
+var _new_fields: Dictionary = {}
+var _task: int = -1
+## True if buildings have changed since that task started.
+var _walls_differ: bool = false
+
+## Turn this off to have new fields at once, so that a scripted run always goes the same.
+var flows_in_background: bool = true
 
 ## One MultiMeshInstance3D per enemy type, created when the type first spawns.
 var _meshes: Dictionary = {}   # EnemyData -> MultiMeshInstance3D
@@ -58,10 +64,6 @@ var wave_schedule: WaveSchedule = null
 
 ## The map being played. Set by main.gd before add_child.
 var map: MapData = null
-
-## Decides which ways enemies favor in this run. Set it before add_child to repeat
-## a run's ways; 0 picks a new one.
-var run_seed: int = 0
 
 ## WaveSpawner child node.
 var _spawner: WaveSpawner = null
@@ -75,19 +77,28 @@ var _core_dead: bool = false
 # ---------------------------------------------------------------------------
 
 func _ready() -> void:
-	while run_seed == 0:
-		run_seed = randi()
 	_build_spawner()
-	BuildGrid.buildings_changed.connect(func() -> void: _fields.clear())
+	for wave: WaveData in wave_schedule.waves:
+		for data: EnemyData in wave.enemy_types():
+			if not _grounds.has(data):
+				_grounds[data] = FlowGround.create(map, data, map.run_seed)
+	BuildGrid.buildings_changed.connect(_on_layout_changed)
 	BuildGrid.building_upgraded.connect(
-		func(_building: Node3D, _old: BuildingData, _data: BuildingData) -> void: _fields.clear())
+		func(_building: Node3D, _old: BuildingData, _data: BuildingData) -> void: _on_layout_changed())
+	Terrain.reshaped.connect(func(_area: Rect2i) -> void: _on_layout_changed())
 
 	# Track Town Hall destruction.
 	BuildGrid.building_destroyed.connect(_on_building_destroyed)
 	BuildGrid.building_settled.connect(_on_building_settled)
 
 
+func _exit_tree() -> void:
+	if _task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_task)
+
+
 func _physics_process(delta: float) -> void:
+	_refresh_fields()
 	if units.is_empty():
 		_update_multimesh()
 		return
@@ -122,10 +133,8 @@ func _build_multimesh(data: EnemyData) -> MultiMeshInstance3D:
 	mat.albedo_color = data.color
 	mmi.material_override = mat
 
-	# Parent to HordeManager itself: main.gd adds HordeManager outside the
-	# NavigationRegion3D subtree, so capsule meshes never enter the navmesh
-	# bake parse. (In Godot 4, root.get_child(0) would be the first AUTOLOAD,
-	# not the main scene — never parent scene content that way.)
+	# In Godot 4, root.get_child(0) would be the first AUTOLOAD, not the main
+	# scene — never parent scene content that way.
 	add_child(mmi)
 	return mmi
 
@@ -159,6 +168,7 @@ func _on_spawn_unit(data: EnemyData, spawn_pos: Vector3) -> void:
 	var u := HordeUnit.new()
 	u.data = data
 	u.position = spawn_pos
+	u.lane = randf()
 	u.speed = randf_range(data.min_speed, data.max_speed)
 	u.hp = data.max_health
 	u.state = HordeUnit.State.MOVING
@@ -180,15 +190,48 @@ func _on_spawn_unit(data: EnemyData, spawn_pos: Vector3) -> void:
 
 ## The ground as an enemy type experiences it in this run.
 func ground_for(data: EnemyData) -> FlowGround:
-	if not _grounds.has(data):
-		_grounds[data] = FlowGround.create(map, data, run_seed)
 	return _grounds[data]
 
 
-func _field_for(data: EnemyData) -> FlowField:
-	if not _fields.has(data):
-		_fields[data] = FlowField.new(ground_for(data), FlowLayout.standing())
-	return _fields[data]
+func _on_layout_changed() -> void:
+	_fields_outdated = true
+
+
+## Take over the fields that are done, and start on new ones if buildings have changed.
+func _refresh_fields() -> void:
+	if _task >= 0 and (WorkerThreadPool.is_task_completed(_task) or (
+		_fields.is_empty() and not units.is_empty()
+	)):
+		WorkerThreadPool.wait_for_task_completion(_task)
+		_task = -1
+		_fields = _new_fields
+		# More may have changed meanwhile.
+		_fields_outdated = _fields_outdated or _walls_differ
+	if not _fields_outdated:
+		return
+	var layout := FlowLayout.create()
+	for field: FlowField in _fields.values():
+		field.walls = layout.walls
+	if _task >= 0:
+		_walls_differ = true
+		_fields_outdated = false
+		return
+	_fields_outdated = false
+	_walls_differ = false
+	_new_fields = {}
+	if flows_in_background:
+		_task = WorkerThreadPool.add_task(_make_fields.bind(_grounds, layout, _new_fields))
+	else:
+		_make_fields(_grounds, layout, _new_fields)
+		_fields = _new_fields
+
+
+## Runs in the background, so it only touches what it is given.
+static func _make_fields(grounds: Dictionary, layout: FlowLayout, result: Dictionary) -> void:
+	for data: EnemyData in grounds:
+		var field := FlowField.new(grounds[data], layout)
+		field.prepare_breach()
+		result[data] = field
 
 
 # ---------------------------------------------------------------------------
@@ -207,10 +250,12 @@ func _update_units(delta: float) -> void:
 
 
 func _update_moving(u: HordeUnit, delta: float) -> void:
-	var field := _field_for(u.data)
+	var field: FlowField = _fields[u.data]
 	var ahead := field.building_ahead(u.position)
 	if ahead.x >= 0:
 		var building := BuildGrid.get_building(ahead)
+		if building == null:
+			return   # it fell a moment ago, and the fields don't know yet
 		if BuildGrid.distance_to_building(building, u.position) <= u.data.attack_range:
 			_enter_attack(u, building)
 			return
@@ -232,7 +277,7 @@ func _has_room(u: HordeUnit) -> bool:
 			Vector3(-1.0, 0.0, -1.0), Vector3(1.0, 0.0, -1.0),
 			Vector3(-1.0, 0.0, 1.0), Vector3(1.0, 0.0, 1.0),
 		]:
-			if BuildGrid.is_occupied(BuildGrid.world_to_cell(at + corner * u.data.radius)):
+			if not BuildGrid.is_free(BuildGrid.world_to_cell(at + corner * u.data.radius)):
 				return false
 	return true
 
@@ -321,7 +366,8 @@ func _update_multimesh() -> void:
 	# We rotate each instance so the capsule faces its movement direction.
 	for u: HordeUnit in units:
 		var pos: Vector3 = u.position + u.lateral_offset
-		pos.y = GROUND_Y + u.data.height * 0.5   # capsule center
+		pos.y = 0.0
+		pos.y = Terrain.height_at(pos) + u.data.height * 0.5   # capsule center
 
 		# Build a basis where +Z faces the unit's movement direction.
 		var forward: Vector3 = u.facing
@@ -372,6 +418,15 @@ func _on_all_waves_completed() -> void:
 # ---------------------------------------------------------------------------
 # Public query
 # ---------------------------------------------------------------------------
+
+## False if walls or cliffs certainly separate two spots, because only one of them has
+## an open way to the Town Hall. Much quicker than looking for a path that isn't there.
+func may_connect(a: Vector3, b: Vector3) -> bool:
+	if _fields.is_empty():
+		return true
+	var field: FlowField = _fields.values()[0]
+	return field.is_open(a) == field.is_open(b)
+
 
 ## Returns true if all spawned units are dead (used by post-final-wave win check).
 func all_units_dead() -> bool:

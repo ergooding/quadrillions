@@ -33,7 +33,11 @@ extends Resource
 ## Seconds it takes to turn. Heavy, slow-turning types swing wide around corners.
 @export var momentum: float = 0.35
 
-## How much of the terrain's drag and slide it feels. 0 ignores the ground, 1 is
+## How far its streams spread out, in cells to each side. Every enemy keeps to a lane
+## of its own within that.
+@export var spread: float = 4.0
+
+## How much of the terrain's drag, climbs and slides it feels. 0 ignores the ground, 1 is
 ## normal, more than 1 is bothered more.
 @export var terrain_sensitivity: float = 1.0
 

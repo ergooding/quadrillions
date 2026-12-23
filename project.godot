@@ -124,4 +124,5 @@ remove_building={
 
 Economy="*res://scripts/economy/economy.gd"
 BuildGrid="*res://scripts/buildings/build_grid.gd"
+Terrain="*res://scripts/map/terrain.gd"
 NavManager="*res://scripts/navigation/nav_manager.gd"

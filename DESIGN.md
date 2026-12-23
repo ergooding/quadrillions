@@ -20,7 +20,21 @@ Rim worlds at the edge of an expanding sci-fi society. The settlers take organic
 - **The player should not easily run dry.** Any resource can drop from enemies, scaled by enemy type. Base enemies always yield organic material plus a small amount of one other resource. Deposits never run out, and extraction buildings cost only money, which always comes in.
 - Extraction buildings collect from the deposit cells in reach. Building over a deposit covers it, and two buildings never share a cell. Deposits don't block zombies.
 - Every unit takes up supplies from the moment it is ordered until it dies. Without room, no more can be trained. Research doesn't exist yet.
-- Numbers live in data files: costs and income in `resources/building_data/`, drops in `resources/enemy_data/`, starting amounts and deposits in `resources/map_data/`.
+- Numbers live in data files: costs and income in `resources/building_data/`, drops in `resources/enemy_data/`, starting amounts in `resources/map_data/`.
+
+## The map
+Every run gets a new map of 192 by 192 cells, made from a number. The number is shown while paused, where the player can also type one in to play that map, or start over on a new one. The same number gives the same map and the same streams.
+
+- **Layers**: the map is made in layers, and each reads the ones before it, so that they fit together. `resources/map_data/standard.tres` has the settings.
+  1. **Height**: plateaus on five levels, with a cliff or a ramp from one to the next, and level ground around the Town Hall.
+  2. **Ground**: cliffs and scree where it is steep, lakes and mire where it is low and wet.
+  3. **Deposits**: stone beside cliffs, trees on damp ground. There are always some of both near the Town Hall.
+  4. **Spawns**: one on each side, only where there is a way to the Town Hall.
+- **Cliffs and lakes are closed** to everybody, and nothing can be built on them.
+- **Buildings flatten the ground.** A building stands on a level plane, at the median height of the cells under it before anything was built. Over three cells around it, the ground slopes back to its natural height. A line of walls steps down a hill, because each wall has its own plane.
+- The shape only depends on which buildings stand, not on their order. Removing a building brings the ground back. The ground is prepared as soon as a site is marked, and a planned building already shows it.
+- Flattening never changes cliffs and lakes, so it can't open a way through.
+- Height doesn't affect range or damage.
 
 ## Planning and building
 Building relative to other buildings only works if the player can see the rules, so what is shown must come from the same code that decides what happens.
@@ -51,9 +65,10 @@ Enemies flow to the Town Hall like water down a drain. Every cell has a height, 
 - **There are no dead ends.** The flow goes around buildings and through gaps, and always leads on. Buildings are only attacked where every way is closed.
 - **Weakest point**: in a closed base, the way in is the one that costs the least time, counting the full health of what stands in it. Damage doesn't change it, so the preview stays true during an attack.
 - **Momentum**: enemies take time to turn, so they swing wide around corners. Each type has its own.
-- **Terrain**: ground can be slow to cross (mire), so streams bend around it if that is quicker, or slope and push enemies sideways (scree). It doesn't affect the player's units or building. Each enemy type can feel terrain more or less.
+- **Terrain**: climbing takes longer, and mire is slow to cross, so streams bend around both if that is quicker. Slopes push enemies downhill, scree the most. Because buildings flatten the ground, they change this too. The player's units don't feel any of it. Each enemy type can feel terrain more or less.
+- **Lanes**: every enemy keeps to a lane of its own and swings from side to side, so that a stream is several cells wide instead of a line. `spread` in an enemy's data file decides how wide. After running into something, it goes straight on for a second. The route preview shows seven of the lanes.
 - **Seeds**: every run has a new seed, which bends the ways of each enemy type differently. The same seed and layout always give the same streams.
-- **Spawns** are named areas on the map, and every wave lists the ones it comes from. Those in use are outlined in red and shown on the minimap. The first map has North, West and East; its waves only use North so far.
+- **Spawns** are named areas on the map, and every wave lists the ones it comes from. Those in use are outlined in red and shown on the minimap. Every map has North, South, West and East; the waves only use North so far.
 - Crowds don't spill over to another gap (#22).
 
 ## Training and units

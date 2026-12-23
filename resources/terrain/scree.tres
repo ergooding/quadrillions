@@ -7,5 +7,6 @@ script = ExtResource("1")
 id = "scree"
 display_name = "Scree slope"
 drag = 1.15
-slide = 1.4
+slide = 2.5
+is_closed = false
 color = Color(0.36, 0.29, 0.20, 0.6)

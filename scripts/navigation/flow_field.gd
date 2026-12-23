@@ -5,12 +5,16 @@
 ## Heights spread from the Town Hall like a wave front (the eikonal equation), which
 ## gives smooth directions instead of the eight of a grid. The front only passes
 ## between cells that share a side, so buildings that touch at a corner are closed
-## and gaps of one cell are open.
+## and gaps of one cell are open. Climbing takes longer, and nothing crosses cliffs
+## and lakes.
 ##
 ## Where there is no open way, a second set of heights leads through buildings, and
 ## the way through is the one that is weakest.
 ##
 ## Movement is here too (step), so that the route preview moves exactly like enemies.
+##
+## Making a field takes a while, so it is done in the background. Until a new one is
+## ready the old one is used with the walls of now: see walls.
 class_name FlowField
 extends RefCounted
 
@@ -20,6 +24,14 @@ const MARGIN: float = 0.25
 ## The most a slope can push, as a part of the speed towards the Town Hall. Below 1,
 ## so that every body gets there in the end.
 const MAX_SLIDE: float = 0.7
+## Bodies swing to the side by at most this angle, in radians, and get back on course
+## over this much height. Close to the goal they swing less.
+const MAX_BEND: float = 0.6
+const LANE_LENGTH: float = 10.0
+const LANE_FADE: float = 12.0
+## After running into a wall or cliff, a body follows the flow without swinging or
+## sliding for so many seconds. Otherwise the push could hold it there forever.
+const STEADY_TIME: float = 1.0
 ## Cells are handled in order of height, in steps of this much.
 const STEP: float = 0.5
 
@@ -32,6 +44,8 @@ class Surface:
 
 var ground: FlowGround = null
 var layout: FlowLayout = null
+## The walls that stand now. The same as the layout's, unless buildings have changed.
+var walls: PackedFloat32Array = PackedFloat32Array()
 
 var _open: Surface = null
 ## Leads through buildings. Made when it is first needed.
@@ -41,7 +55,14 @@ var _breach: Surface = null
 func _init(p_ground: FlowGround, p_layout: FlowLayout) -> void:
 	ground = p_ground
 	layout = p_layout
+	walls = layout.walls
 	_open = _make_surface(false)
+
+
+## Work out the ways through buildings now, rather than when the first body needs it.
+func prepare_breach() -> void:
+	if _breach == null:
+		_breach = _make_surface(true)
 
 
 ## True if there is a way to the Town Hall that no building closes.
@@ -53,10 +74,11 @@ func is_open(at: Vector3) -> bool:
 ## the Town Hall, or (-1, -1) if its way goes on.
 func building_ahead(at: Vector3) -> Vector2i:
 	var i := _index(at)
-	if layout.walls[i] > 0.0:
+	if walls[i] > 0.0:
 		return Vector2i(-1, -1)
 	var best := _lowest_neighbor(i)
-	if best < 0 or layout.walls[best] == 0.0:
+	# A wall that is newer than this field may have a way around it.
+	if best < 0 or walls[best] == 0.0 or layout.walls[best] == 0.0:
 		return Vector2i(-1, -1)
 	return Vector2i(best % SIZE, best / SIZE)
 
@@ -64,13 +86,22 @@ func building_ahead(at: Vector3) -> Vector2i:
 ## Move a body along for a moment.
 func step(body: FlowBody, delta: float) -> void:
 	var i := _index(body.position)
-	if layout.walls[i] > 0.0:
+	if walls[i] > 0.0:
 		_step_out(body, delta)
 		return
 	var at := Vector2(body.position.x, body.position.z)
 	var down := _down_at(at, i)
-	var pace := body.speed / ground.drag[i]
-	var wanted := down * pace + ground.slide[i].limit_length(pace * MAX_SLIDE)
+	body.steady = maxf(body.steady - delta, 0.0)
+	var strays := body.steady == 0.0
+	if strays:
+		var height := _surface_at(i).height[i]
+		var bend := minf(ground.spread / LANE_LENGTH, MAX_BEND) * minf(height / LANE_FADE, 1.0)
+		down = down.rotated(bend * sin(body.lane * TAU + height / LANE_LENGTH))
+	var slope := _slope_at(i)
+	var pace := body.speed / (ground.drag[i] * (1.0 + ground.climb * maxf(slope.dot(down), 0.0)))
+	var wanted := down * pace
+	if strays:
+		wanted -= (slope * ground.slide[i]).limit_length(pace * MAX_SLIDE)
 	var velocity := Vector2(body.velocity.x, body.velocity.z)
 	velocity = velocity.lerp(wanted, 1.0 - exp(-delta / maxf(ground.momentum, 0.001)))
 
@@ -81,11 +112,13 @@ func step(body: FlowBody, delta: float) -> void:
 	else:
 		caught = not _is_wall(at + Vector2(signf(velocity.x), 0.0))
 		velocity.x = 0.0
+		body.steady = STEADY_TIME
 	if _fits(Vector2(at.x, at.y + velocity.y * delta)):
 		at.y += velocity.y * delta
 	else:
 		caught = caught or not _is_wall(at + Vector2(0.0, signf(velocity.y)))
 		velocity.y = 0.0
+		body.steady = STEADY_TIME
 	if caught:
 		# On the corner of a building beside an open cell, which sliding alone
 		# doesn't always get around.
@@ -129,7 +162,7 @@ func _down_at(at: Vector2, own: int) -> Vector2:
 ## always room.
 func _round_corner(body: FlowBody, own: int, distance: float) -> void:
 	var next := _lowest_neighbor(own)
-	if next < 0:
+	if next < 0 or walls[next] > 0.0:
 		return
 	var middle := Vector3(own % SIZE + 0.5, 0.0, own / SIZE + 0.5)
 	var next_middle := Vector3(next % SIZE + 0.5, 0.0, next / SIZE + 0.5)
@@ -182,13 +215,26 @@ func _fits(at: Vector2) -> bool:
 	return true
 
 
-## True for buildings and for everything off the map.
+## How much the ground rises in a cell, and which way.
+func _slope_at(i: int) -> Vector2:
+	var corner := i + i / SIZE
+	var a := layout.corners[corner]
+	var b := layout.corners[corner + 1]
+	var c := layout.corners[corner + SIZE + 1]
+	var d := layout.corners[corner + SIZE + 2]
+	return Vector2(b - a + d - c, c - a + d - b) * 0.5
+
+
+## True for buildings, cliffs, lakes and everything off the map.
 func _is_wall(at: Vector2) -> bool:
 	return not _is_free(floori(at.x), floori(at.y))
 
 
 func _is_free(x: int, y: int) -> bool:
-	return x >= 0 and y >= 0 and x < SIZE and y < SIZE and layout.walls[y * SIZE + x] == 0.0
+	if x < 0 or y < 0 or x >= SIZE or y >= SIZE:
+		return false
+	var i := y * SIZE + x
+	return walls[i] == 0.0 and ground.cost[i] > 0.0
 
 
 func _index(at: Vector3) -> int:
@@ -229,9 +275,19 @@ func _make_surface(through_buildings: bool) -> Surface:
 	height.fill(INF)
 	var cost := PackedFloat32Array()
 	cost.resize(width * width)   # 0 = closed
+	# How long the climb to each cell's middle takes.
+	var climb := PackedFloat32Array()
+	climb.resize(width * width)
+	var corners := layout.corners
+	var per_corner := ground.climb * 0.25
 	for y: int in range(SIZE):
 		for x: int in range(SIZE):
 			var i := y * SIZE + x
+			var corner := i + y
+			climb[(y + 1) * width + x + 1] = per_corner * (
+				corners[corner] + corners[corner + 1]
+				+ corners[corner + SIZE + 1] + corners[corner + SIZE + 2]
+			)
 			var wall := layout.walls[i]
 			if wall == 0.0:
 				cost[(y + 1) * width + x + 1] = ground.cost[i]
@@ -260,8 +316,16 @@ func _make_surface(through_buildings: bool) -> Surface:
 				var here := cost[j]
 				if here == 0.0:
 					continue
-				var a := minf(height[j - 1], height[j + 1])
-				var b := minf(height[j - width], height[j + width])
+				# Going on to a neighbor that lies higher takes longer.
+				var level := climb[j]
+				var a := minf(
+					height[j - 1] + maxf(climb[j - 1] - level, 0.0),
+					height[j + 1] + maxf(climb[j + 1] - level, 0.0)
+				)
+				var b := minf(
+					height[j - width] + maxf(climb[j - width] - level, 0.0),
+					height[j + width] + maxf(climb[j + width] - level, 0.0)
+				)
 				var reached := minf(a, b) + here
 				if absf(a - b) < here:
 					reached = (a + b + sqrt(2.0 * here * here - (a - b) * (a - b))) * 0.5
@@ -283,10 +347,11 @@ func _make_surface(through_buildings: bool) -> Surface:
 			result.height[y * SIZE + x] = h
 			if h == INF:
 				continue
-			var left := height[j - 1]
-			var right := height[j + 1]
-			var up := height[j - width]
-			var below := height[j + width]
+			var level := climb[j]
+			var left := height[j - 1] + maxf(climb[j - 1] - level, 0.0)
+			var right := height[j + 1] + maxf(climb[j + 1] - level, 0.0)
+			var up := height[j - width] + maxf(climb[j - width] - level, 0.0)
+			var below := height[j + width] + maxf(climb[j + width] - level, 0.0)
 			result.down[y * SIZE + x] = Vector2(
 				maxf(0.0, h - right) if right < left else -maxf(0.0, h - left),
 				maxf(0.0, h - below) if below < up else -maxf(0.0, h - up)

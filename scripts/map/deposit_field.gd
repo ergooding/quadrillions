@@ -13,6 +13,8 @@ var deposits: Dictionary = {}
 var _rocks: MultiMesh = null
 var _trunks: MultiMesh = null
 var _leaves: MultiMesh = null
+## Cell -> its place in the multimeshes.
+var _places: Dictionary = {}
 
 
 func _ready() -> void:
@@ -37,15 +39,23 @@ func _ready() -> void:
 	leaves.radial_segments = 7
 	_leaves = _add_multimesh(leaves, LEAF_COLOR)
 
-	BuildGrid.buildings_changed.connect(_refresh)
-	_refresh()
+	var counts := {Economy.STONE: 0, Economy.TIMBER: 0}
+	for cell: Vector2i in deposits:
+		_places[cell] = counts[deposits[cell]]
+		counts[deposits[cell]] += 1
+	_rocks.instance_count = counts[Economy.STONE]
+	_trunks.instance_count = counts[Economy.TIMBER]
+	_leaves.instance_count = counts[Economy.TIMBER]
+	for cell: Vector2i in deposits:
+		_place(cell)
+	# Every building that comes or goes shapes the ground around it.
+	Terrain.reshaped.connect(_on_reshaped)
 
 
 func _add_multimesh(mesh: Mesh, color: Color) -> MultiMesh:
 	var multimesh := MultiMesh.new()
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	multimesh.mesh = mesh
-	multimesh.instance_count = deposits.size()
 	var material := StandardMaterial3D.new()
 	material.albedo_color = color
 	var node := MultiMeshInstance3D.new()
@@ -55,29 +65,29 @@ func _add_multimesh(mesh: Mesh, color: Color) -> MultiMesh:
 	return multimesh
 
 
-## Show the deposits that have not been built over.
-func _refresh() -> void:
-	var rocks := 0
-	var trees := 0
-	for cell: Vector2i in deposits:
-		if BuildGrid.is_occupied(cell):
-			continue
-		# Vary each one, but the same way every time.
-		var variation := RandomNumberGenerator.new()
-		variation.seed = hash(cell)
-		var at := BuildGrid.cell_to_world_center(cell, Vector2i.ONE) + Vector3(
-			variation.randf_range(-0.2, 0.2), 0.0, variation.randf_range(-0.2, 0.2)
-		)
-		var turn := Basis(Vector3.UP, variation.randf_range(0.0, TAU))
-		var size := variation.randf_range(0.75, 1.15)
-		if deposits[cell] == Economy.TIMBER:
-			var basis := turn.scaled(Vector3.ONE * size)
-			_trunks.set_instance_transform(trees, Transform3D(basis, at + Vector3(0.0, 0.3 * size, 0.0)))
-			_leaves.set_instance_transform(trees, Transform3D(basis, at + Vector3(0.0, 1.1 * size, 0.0)))
-			trees += 1
-		else:
-			_rocks.set_instance_transform(rocks, Transform3D(turn.scaled(Vector3(size, size * 0.7, size)), at))
-			rocks += 1
-	_rocks.visible_instance_count = rocks
-	_trunks.visible_instance_count = trees
-	_leaves.visible_instance_count = trees
+func _on_reshaped(area: Rect2i) -> void:
+	for x: int in range(area.position.x, area.end.x):
+		for y: int in range(area.position.y, area.end.y):
+			if _places.has(Vector2i(x, y)):
+				_place(Vector2i(x, y))
+
+
+## Draw the deposit of a cell on the ground, or nothing if it has been built over.
+func _place(cell: Vector2i) -> void:
+	# Vary each one, but the same way every time.
+	var variation := RandomNumberGenerator.new()
+	variation.seed = hash(cell)
+	var at := Terrain.lift(BuildGrid.cell_to_world_center(cell, Vector2i.ONE) + Vector3(
+		variation.randf_range(-0.2, 0.2), 0.0, variation.randf_range(-0.2, 0.2)
+	))
+	var turn := Basis(Vector3.UP, variation.randf_range(0.0, TAU))
+	var size := variation.randf_range(0.75, 1.15)
+	if BuildGrid.is_occupied(cell):
+		size = 0.0
+	var i: int = _places[cell]
+	if deposits[cell] == Economy.TIMBER:
+		var basis := turn.scaled(Vector3.ONE * size)
+		_trunks.set_instance_transform(i, Transform3D(basis, at + Vector3(0.0, 0.3 * size, 0.0)))
+		_leaves.set_instance_transform(i, Transform3D(basis, at + Vector3(0.0, 1.1 * size, 0.0)))
+	else:
+		_rocks.set_instance_transform(i, Transform3D(turn.scaled(Vector3(size, size * 0.7, size)), at))

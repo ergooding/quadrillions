@@ -14,7 +14,7 @@ func show_loot(ground_pos: Vector3, loot: Dictionary) -> void:
 	if get_child_count() + loot.size() > MAX_SHOWN:
 		return
 	var popup := Node3D.new()
-	popup.position = ground_pos + Vector3(0.0, 1.2, 0.0)
+	popup.position = Terrain.lift(ground_pos) + Vector3(0.0, 1.2, 0.0)
 	add_child(popup)
 	var tween := popup.create_tween().set_parallel()
 	tween.tween_property(popup, "position:y", popup.position.y + RISE, LIFETIME)

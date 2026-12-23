@@ -1,5 +1,5 @@
 ## CameraRig — RTS camera that goes from an overhead view down to eye level.
-## The rig is a pivot on the ground; the Camera3D child orbits around it.
+## The rig is a pivot that follows the height of the ground; the Camera3D child orbits around it.
 ## WASD / arrow keys pan, Q/E rotate, R/F tilt, mouse wheel zooms towards the
 ## cursor. Dragging with the right mouse button pulls the ground along, and
 ## dragging with the middle one rotates and tilts.
@@ -13,7 +13,7 @@ extends Node3D
 ## anything a right click should do must listen to this, not to the button.
 signal right_clicked(screen_pos: Vector2)
 
-## Pan speed in world units/second. Slows down as the camera gets closer.
+## Pan speed in world units/second. Slower close to the ground and faster from high up.
 @export var pan_speed: float = 20.0
 ## Q/E rotation speed in degrees/second.
 @export var rotate_speed: float = 90.0
@@ -25,7 +25,7 @@ signal right_clicked(screen_pos: Vector2)
 @export var zoom_factor: float = 0.85
 ## Closest and farthest distance from the pivot.
 @export var zoom_min: float = 3.0
-@export var zoom_max: float = 60.0
+@export var zoom_max: float = 95.0
 ## From this distance outwards the view uses overhead_pitch.
 @export var overhead_distance: float = 22.0
 ## Angle below the horizon, in degrees, when far away and when fully zoomed in.
@@ -41,8 +41,11 @@ signal right_clicked(screen_pos: Vector2)
 const EYE_HEIGHT: float = 1.0
 ## Space kept between the camera and the ground or a roof below it.
 const CLEARANCE: float = 0.4
-## Pan speed never drops below this share of pan_speed.
+## Pan speed stays between these shares of pan_speed.
 const MIN_PAN_SCALE: float = 0.25
+const MAX_PAN_SCALE: float = 2.5
+## How quickly the view follows the height of the ground below it.
+const HEIGHT_SMOOTHING: float = 5.0
 ## How far the cursor may slip during a right click, in interface units.
 const CLICK_SLOP: float = 6.0
 ## Below this angle under the horizon, in radians, the ground is too far away to
@@ -67,8 +70,9 @@ var _target_tilt: float = 0.0   # degrees added to the automatic pitch
 # Smoothed values actually shown.
 var _distance: float = 22.0
 var _tilt: float = 0.0
-var _pivot_roof: float = 0.0    # height of the building under the pivot
-var _camera_roof: float = 0.0   # height of the building under the camera
+var _pivot_roof: float = 0.0    # height of the ground or building under the pivot
+var _camera_roof: float = 0.0   # the same under the camera
+var _ground: float = 0.0        # height of the ground under the pivot
 
 var _dragging: bool = false       # middle button: looking around
 var _right_held: bool = false     # right button went down on the map
@@ -81,7 +85,10 @@ func _ready() -> void:
 	_target_yaw = rotation.y
 	_camera = Camera3D.new()
 	add_child(_camera)
+	_ground = Terrain.height_at(position)
+	position.y = _ground
 	_pivot_roof = _roof_height(global_position)
+	_camera_roof = _ground
 	_place_camera(1.0)
 
 
@@ -95,7 +102,9 @@ func _process(delta: float) -> void:
 	_handle_rotate(delta)
 
 	var weight := 1.0 - exp(-smoothing * delta)
+	_ground = lerpf(_ground, Terrain.height_at(position), 1.0 - exp(-HEIGHT_SMOOTHING * delta))
 	position = position.lerp(_target_position, weight)
+	position.y = _ground
 	rotation.y = lerpf(rotation.y, _target_yaw, weight)
 	_distance = lerpf(_distance, _target_distance, weight)
 	_tilt = lerpf(_tilt, _target_tilt, weight)
@@ -151,7 +160,7 @@ func _handle_pan(delta: float) -> void:
 	if dir == Vector2.ZERO:
 		return
 	# Pan relative to where the camera faces.
-	var speed := pan_speed * clampf(_distance / overhead_distance, MIN_PAN_SCALE, 1.0)
+	var speed := pan_speed * clampf(_distance / overhead_distance, MIN_PAN_SCALE, MAX_PAN_SCALE)
 	var move := Vector3(dir.x, 0.0, dir.y).rotated(Vector3.UP, rotation.y)
 	_move_target(move * speed * delta)
 
@@ -170,7 +179,7 @@ func _zoom_in(mouse_pos: Vector2) -> void:
 	var previous := _target_distance
 	_target_distance = maxf(_target_distance * zoom_factor, zoom_min)
 
-	var hit: Variant = Plane(Vector3.UP, 0.0).intersects_ray(
+	var hit: Variant = Terrain.pick(
 		_camera.project_ray_origin(mouse_pos), _camera.project_ray_normal(mouse_pos)
 	)
 	if hit == null:
@@ -198,9 +207,11 @@ func _drag_point(screen_pos: Vector2) -> Vector3:
 	var direction := _camera.project_ray_normal(screen_pos)
 	var flat := Vector3(direction.x, 0.0, direction.z)
 	var angle := atan2(-direction.y, flat.length())
-	var distance := origin.y / tan(maxf(angle, SHALLOW_ANGLE))
+	# Level ground at the height of the pivot is close enough.
+	var above := origin.y - _ground
+	var distance := above / tan(maxf(angle, SHALLOW_ANGLE))
 	if angle < SHALLOW_ANGLE:
-		distance += origin.y * (SHALLOW_ANGLE - angle) / pow(sin(SHALLOW_ANGLE), 2.0)
+		distance += above * (SHALLOW_ANGLE - angle) / pow(sin(SHALLOW_ANGLE), 2.0)
 	return Vector3(origin.x, 0.0, origin.z) + flat.normalized() * distance
 
 
@@ -239,13 +250,13 @@ func _automatic_pitch(distance: float) -> float:
 func _place_camera(weight: float) -> void:
 	var closeness := 1.0 - _overhead_amount(_distance)
 	_pivot_roof = lerpf(_pivot_roof, _roof_height(global_position), weight)
-	var focus := Vector3(0.0, (_pivot_roof + EYE_HEIGHT) * closeness, 0.0)
+	var focus := Vector3(0.0, (_pivot_roof - position.y + EYE_HEIGHT) * closeness, 0.0)
 
 	var pitch := deg_to_rad(clampf(_automatic_pitch(_distance) + _tilt, pitch_min, pitch_max))
 	var camera_pos := focus + Vector3(0.0, sin(pitch), cos(pitch)) * _distance
 
 	_camera_roof = lerpf(_camera_roof, _roof_height(to_global(camera_pos)), weight)
-	camera_pos.y = maxf(camera_pos.y, _camera_roof + CLEARANCE)
+	camera_pos.y = maxf(camera_pos.y, _camera_roof - position.y + CLEARANCE)
 
 	_camera.position = camera_pos
 	_camera.basis = Basis.looking_at(focus - camera_pos)
@@ -254,13 +265,14 @@ func _place_camera(weight: float) -> void:
 	)
 
 
-## Height of the tallest building at or right next to a point, or 0.
+## Height of the ground, or of the roof of the tallest building, at or right next to
+## a point.
 func _roof_height(point: Vector3) -> float:
-	var height := 0.0
+	var height := Terrain.height_at(point)
 	for x: float in [-CLEARANCE, CLEARANCE]:
 		for z: float in [-CLEARANCE, CLEARANCE]:
 			var building: Node3D = BuildGrid.get_building_at_world(point + Vector3(x, 0.0, z))
 			if building != null:
 				var data: BuildingData = building.get_meta("building_data")
-				height = maxf(height, data.height)
+				height = maxf(height, BuildingPlacer.floor_of(building) + data.height)
 	return height

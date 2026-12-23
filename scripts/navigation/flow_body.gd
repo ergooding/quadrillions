@@ -2,12 +2,19 @@
 class_name FlowBody
 extends RefCounted
 
-## World-space position (XZ movement; Y stays at ground level).
+## World-space position (XZ movement; Y stays 0, see Terrain).
 var position: Vector3 = Vector3.ZERO
 
 ## What it is moving at now, in units/second. It takes time to turn, which makes
 ## bodies swing wide around corners.
 var velocity: Vector3 = Vector3.ZERO
+
+## Which part of the stream it keeps to, from 0 to 1. Bodies in different lanes swing
+## from side to side at different times, which spreads them out.
+var lane: float = 0.0
+
+## Seconds for which it goes straight on because it ran into something.
+var steady: float = 0.0
 
 ## How fast it moves on plain ground, in units/second.
 var speed: float = 3.0

@@ -1,21 +1,33 @@
-## MapData — what a run starts with, where the deposits are, what the ground is like
-## and where enemies come from.
+## MapData — the map of one run: its layers, where the deposits are and where enemies
+## come from. MapGenerator makes it from a MapRecipe and a seed. It never changes
+## during the run; Terrain keeps track of what buildings do to the ground.
 class_name MapData
-extends Resource
+extends RefCounted
 
-## Resource id -> amount.
-@export var starting_amounts: Dictionary = {}
+var recipe: MapRecipe = null
+var run_seed: int = 0
 
-## Units that stand beside the Town Hall at the start.
-@export var starting_units: Array[UnitData] = []
+## Height of every corner of a cell, before anything is built. There is one more
+## corner than cells along each side.
+var heights: PackedFloat32Array = PackedFloat32Array()
 
-@export var deposits: Array[Deposit] = []
+## The kind of ground of every cell, as a place in types.
+var kinds: PackedByteArray = PackedByteArray()
+var types: Array[TerrainType] = []
+
+## 1 for every cell that can be reached from the Town Hall while nothing is built.
+var reachable: PackedByteArray = PackedByteArray()
+
+## Every deposit cell, as cell -> resource id.
+var deposits: Dictionary = {}
 
 ## Where waves can come from.
-@export var spawns: Array[SpawnPoint] = []
+var spawns: Array[SpawnPoint] = []
 
-## Ground that isn't plain. Where patches overlap, the later one counts.
-@export var terrain: Array[TerrainPatch] = []
+
+## The kind of ground of a cell on the map.
+func type_at(cell: Vector2i) -> TerrainType:
+	return types[kinds[cell.y * BuildGrid.GRID_SIZE + cell.x]]
 
 
 ## The spawn point with an id, or null.
@@ -25,41 +37,3 @@ func spawn(id: String) -> SpawnPoint:
 			return point
 	push_warning("MapData: there is no spawn point called '%s'" % id)
 	return null
-
-
-## Every deposit cell on the map, as cell -> resource id.
-func deposit_cells() -> Dictionary:
-	var result: Dictionary = {}
-	for deposit: Deposit in deposits:
-		for cell: Vector2i in _patch_cells(deposit.center, deposit.cell_count):
-			result[cell] = deposit.resource
-	return result
-
-
-## Every cell that isn't plain ground, as cell -> TerrainPatch.
-func terrain_cells() -> Dictionary:
-	var result: Dictionary = {}
-	for patch: TerrainPatch in terrain:
-		for cell: Vector2i in _patch_cells(patch.center, patch.cell_count):
-			if BuildGrid.contains(cell):
-				result[cell] = patch
-	return result
-
-
-## The cells of a patch. The ragged outline is random but the same every time.
-func _patch_cells(center: Vector2i, cell_count: int) -> Array[Vector2i]:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = hash(center)
-	var candidates: Array[Dictionary] = []
-	var reach := ceili(sqrt(cell_count)) + 1
-	for x: int in range(-reach, reach + 1):
-		for y: int in range(-reach, reach + 1):
-			var offset := Vector2i(x, y)
-			var distance := Vector2(offset).length() + rng.randf_range(0.0, 1.2)
-			candidates.append({"cell": center + offset, "distance": distance})
-	candidates.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		return a.distance < b.distance)
-	var result: Array[Vector2i] = []
-	for candidate: Dictionary in candidates.slice(0, cell_count):
-		result.append(candidate.cell)
-	return result

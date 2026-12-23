@@ -67,8 +67,8 @@ func _ready() -> void:
 ## Start a run on a map. Call before anything is placed.
 func begin(map: MapData) -> void:
 	reset()
-	deposits = map.deposit_cells()
-	add(map.starting_amounts)
+	deposits = map.deposits
+	add(map.recipe.starting_amounts)
 
 
 ## Forget the current run. Called before the scene is reloaded.

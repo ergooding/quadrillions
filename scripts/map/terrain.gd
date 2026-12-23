@@ -1,0 +1,317 @@
+## Terrain — autoload singleton.
+## The ground of the current run: the map, and how buildings have flattened it.
+##
+## Everything in the game is worked out on flat ground: positions have y = 0, and
+## height only matters to how enemies flow (see FlowField). It is added when
+## something is drawn, with lift() or a material from drape().
+##
+## A building stands on a level plane, at the median height its footprint had by
+## nature. Around it the ground slopes back to its natural height. The shape always
+## follows from the natural heights and the buildings that stand, so the order they
+## were built in doesn't matter, and removing one brings the ground back.
+extends Node
+
+## Emitted when buildings have changed the shape of an area, in cells.
+signal reshaped(area: Rect2i)
+
+const SIZE: int = BuildGrid.GRID_SIZE
+## Corners along each side.
+const CORNERS: int = SIZE + 1
+## How many cells around a building the ground takes to get back to its own height.
+const RING: int = 3
+
+## The map being played. Set with begin().
+var map: MapData = null
+
+## The next run's seed, or 0 to pick a new one. Set it before the scene is reloaded.
+var next_seed: int = 0
+
+## Heights of the corners now, and as they are drawn: the latter also has the
+## buildings that are only planned.
+var _heights: PackedFloat32Array = PackedFloat32Array()
+var _shown: PackedFloat32Array = PackedFloat32Array()
+var _highest: float = 0.0
+## Footprint -> height of its plane, for the buildings that shape the ground.
+var _planes: Dictionary = {}
+var _planned: Dictionary = {}
+var _outdated: bool = false
+var _texture: ImageTexture = null
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	BuildGrid.buildings_changed.connect(_on_buildings_changed)
+	BuildGrid.site_added.connect(
+		func(_building: Node3D, _data: BuildingData, _cell: Vector2i) -> void: _on_buildings_changed())
+	BuildGrid.site_removed.connect(func(_building: Node3D) -> void: _on_buildings_changed())
+	_texture = ImageTexture.create_from_image(
+		Image.create(CORNERS, CORNERS, false, Image.FORMAT_RF)
+	)
+
+
+## Start a run on a new map.
+func begin(recipe: MapRecipe) -> void:
+	while next_seed == 0:
+		next_seed = randi_range(1, 999999)
+	map = MapGenerator.generate(recipe, next_seed)
+	next_seed = 0
+	var closed := PackedByteArray()
+	closed.resize(SIZE * SIZE)
+	for i: int in range(SIZE * SIZE):
+		closed[i] = 1 if map.types[map.kinds[i]].is_closed else 0
+	BuildGrid.closed_ground = closed
+	_planes = {}
+	_planned = {}
+	_heights = map.heights.duplicate()
+	_shown = _heights.duplicate()
+	_highest = 0.0
+	for height: float in _heights:
+		_highest = maxf(_highest, height)
+	_outdated = true
+	_draw()
+
+
+func _process(_delta: float) -> void:
+	refresh()
+
+
+# ---------------------------------------------------------------------------
+# Questions about the ground
+# ---------------------------------------------------------------------------
+
+## True if nobody can cross a cell because of the ground, or it is off the map.
+func is_closed(cell: Vector2i) -> bool:
+	return not BuildGrid.is_open_ground(cell)
+
+
+## Why the ground of a footprint can't be built on, or "".
+func problem(footprint: Rect2i) -> String:
+	var out_of_reach := false
+	for x: int in range(footprint.position.x, footprint.end.x):
+		for y: int in range(footprint.position.y, footprint.end.y):
+			var cell := Vector2i(x, y)
+			if not BuildGrid.contains(cell):
+				return "That is off the map."
+			if is_closed(cell):
+				return "Can't build on a %s." % map.type_at(cell).display_name.to_lower()
+			out_of_reach = out_of_reach or map.reachable[y * SIZE + x] == 0
+	return "Nobody can get up there." if out_of_reach else ""
+
+
+## The height of the plane a building stands on: the median of its cells by nature.
+func plane_height(footprint: Rect2i) -> float:
+	var cells := PackedFloat32Array()
+	for x: int in range(footprint.position.x, footprint.end.x):
+		for y: int in range(footprint.position.y, footprint.end.y):
+			var i := y * CORNERS + x
+			cells.append((
+				map.heights[i] + map.heights[i + 1]
+				+ map.heights[i + CORNERS] + map.heights[i + CORNERS + 1]
+			) * 0.25)
+	cells.sort()
+	var middle := cells.size() / 2
+	if cells.size() % 2 == 1:
+		return cells[middle]
+	return (cells[middle - 1] + cells[middle]) * 0.5
+
+
+## The heights of all corners as they are now.
+func heights() -> PackedFloat32Array:
+	refresh()
+	return _heights
+
+
+## The heights of all corners if some buildings stood as well, and others didn't.
+func heights_with(added: Array[Rect2i], removed: Array[Rect2i]) -> PackedFloat32Array:
+	refresh()
+	var planes := _planes.duplicate()
+	for footprint: Rect2i in removed:
+		planes.erase(footprint)
+	for footprint: Rect2i in added:
+		planes[footprint] = plane_height(footprint)
+	var result := _heights.duplicate()
+	for footprint: Rect2i in _difference(_planes, planes):
+		_shape(result, _area_around(footprint), planes)
+	return result
+
+
+# ---------------------------------------------------------------------------
+# Drawing
+# ---------------------------------------------------------------------------
+
+## The height the ground is drawn at.
+func height_at(at: Vector3) -> float:
+	return _height_in(_shown, at)
+
+
+## A spot on flat ground, moved to where it is drawn.
+func lift(at: Vector3) -> Vector3:
+	return Vector3(at.x, at.y + height_at(at), at.z)
+
+
+## Where a ray from the camera meets the ground, on flat ground, or null. It ignores
+## planned buildings, or else the ground would move under the cursor.
+func pick(from: Vector3, direction: Vector3) -> Variant:
+	if direction.y >= -0.001:
+		return null
+	# Nothing is above the highest point, and everything outside the map is as high
+	# as its edge.
+	var distance := maxf(0.0, (from.y - _highest) / -direction.y)
+	var last := from.y / -direction.y
+	var step := 0.4 / maxf(Vector2(direction.x, direction.z).length(), 0.2)
+	var before := distance
+	while distance < last:
+		var at := from + direction * distance
+		if at.y <= _height_in(_heights, at):
+			break
+		before = distance
+		distance += step
+	distance = minf(distance, last)
+	for i: int in range(8):
+		var middle := (before + distance) * 0.5
+		var at := from + direction * middle
+		if at.y <= _height_in(_heights, at):
+			distance = middle
+		else:
+			before = middle
+	var hit := from + direction * distance
+	return Vector3(hit.x, 0.0, hit.z)
+
+
+## A material for markers that lie on the ground. It moves every point of the mesh by
+## the height of the ground there, so the node itself stays at y = 0.
+func drape(material: ShaderMaterial) -> ShaderMaterial:
+	material.set_shader_parameter("ground_heights", _texture)
+	return material
+
+
+## A draped material in one color.
+func marker_material(color: Color) -> ShaderMaterial:
+	var material := ShaderMaterial.new()
+	material.shader = preload("res://scripts/map/draped.gdshader")
+	material.set_shader_parameter("color", color)
+	return drape(material)
+
+
+## Show the ground as if buildings with these footprints stood too.
+func show_planned(footprints: Array[Rect2i]) -> void:
+	var planned: Dictionary = {}
+	for footprint: Rect2i in footprints:
+		planned[footprint] = true
+	if planned != _planned:
+		_planned = planned
+		_draw()
+
+
+# ---------------------------------------------------------------------------
+# Shaping
+# ---------------------------------------------------------------------------
+
+func _on_buildings_changed() -> void:
+	_outdated = true
+
+
+## Take in all buildings that came or went.
+func refresh() -> void:
+	if not _outdated or map == null:
+		return
+	_outdated = false
+	var planes: Dictionary = {}
+	for footprint: Rect2i in BuildGrid.footprints():
+		planes[footprint] = _planes[footprint] if _planes.has(footprint) else plane_height(footprint)
+	var changed := _difference(_planes, planes)
+	_planes = planes
+	if changed.is_empty():
+		return
+	for footprint: Rect2i in changed:
+		_shape(_heights, _area_around(footprint), _planes)
+	_draw()
+	for footprint: Rect2i in changed:
+		reshaped.emit(_area_around(footprint))
+
+
+func _draw() -> void:
+	var added: Array[Rect2i] = []
+	added.assign(_planned.keys())
+	_shown = heights_with(added, [])
+	_texture.update(Image.create_from_data(
+		CORNERS, CORNERS, false, Image.FORMAT_RF, _shown.to_byte_array()
+	))
+
+
+## The footprints that are in only one of two sets.
+static func _difference(before: Dictionary, after: Dictionary) -> Array[Rect2i]:
+	var result: Array[Rect2i] = []
+	for footprint: Rect2i in before:
+		if not after.has(footprint):
+			result.append(footprint)
+	for footprint: Rect2i in after:
+		if not before.has(footprint):
+			result.append(footprint)
+	return result
+
+
+static func _area_around(footprint: Rect2i) -> Rect2i:
+	return footprint.grow(RING).intersection(Rect2i(0, 0, SIZE, SIZE))
+
+
+## Work out the heights of an area's corners again.
+func _shape(result: PackedFloat32Array, area: Rect2i, planes: Dictionary) -> void:
+	var near: Array[Rect2i] = []
+	for footprint: Rect2i in planes:
+		if footprint.grow(RING + 1).intersects(area):
+			near.append(footprint)
+	# Always add them up in the same order, so that rounding is the same too.
+	near.sort_custom(func(a: Rect2i, b: Rect2i) -> bool: return a.position < b.position)
+	for y: int in range(area.position.y, area.end.y + 1):
+		for x: int in range(area.position.x, area.end.x + 1):
+			var corner := Vector2(x, y)
+			var natural := map.heights[y * CORNERS + x]
+			var lowest_plane := INF
+			var total := 0.0
+			var weights := 0.0
+			var strongest := 0.0
+			for footprint: Rect2i in near:
+				var distance := corner.distance_to(
+					corner.clamp(Vector2(footprint.position), Vector2(footprint.end))
+				)
+				if distance == 0.0:
+					# Where buildings of different heights touch, the ground takes the
+					# lower one and the higher building's base covers the step.
+					lowest_plane = minf(lowest_plane, planes[footprint])
+				elif distance < RING:
+					var weight := 1.0 - distance / RING
+					total += planes[footprint] * weight
+					weights += weight
+					strongest = maxf(strongest, weight)
+			var height := natural
+			if lowest_plane < INF:
+				height = lowest_plane
+			elif weights > 0.0 and not _is_at_closed_ground(x, y):
+				height = lerpf(natural, total / weights, strongest)
+			result[y * CORNERS + x] = height
+
+
+## Cliffs and lakes keep their shape.
+func _is_at_closed_ground(x: int, y: int) -> bool:
+	for cell: Vector2i in [
+		Vector2i(x - 1, y - 1), Vector2i(x, y - 1), Vector2i(x - 1, y), Vector2i(x, y),
+	]:
+		if BuildGrid.contains(cell) and is_closed(cell):
+			return true
+	return false
+
+
+## The height at a spot. Each cell is drawn as two triangles, so this follows them.
+static func _height_in(from: PackedFloat32Array, at: Vector3) -> float:
+	if from.is_empty():
+		return 0.0
+	var x := clampf(at.x, 0.0, SIZE - 0.001)
+	var y := clampf(at.z, 0.0, SIZE - 0.001)
+	var i := int(y) * CORNERS + int(x)
+	x -= int(x)
+	y -= int(y)
+	if x + y < 1.0:
+		return from[i] + (from[i + 1] - from[i]) * x + (from[i + CORNERS] - from[i]) * y
+	var last := from[i + CORNERS + 1]
+	return last + (from[i + CORNERS] - last) * (1.0 - x) + (from[i + 1] - last) * (1.0 - y)

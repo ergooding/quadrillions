@@ -10,6 +10,27 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-22
 
+### Every run is played on a new, bigger map made from layers
+The map is 192 cells per side instead of 64. Height, ground, deposits and spawns are layers that read each other, made by algorithms from a number that can be played again.
+- **Why:** the streams of enemies need room and terrain to show, and algorithms can make interesting playing fields.
+- **Result:** in the game (#23).
+- **Unconfirmed:** all the settings in `resources/map_data/standard.tres`, such as five levels of 2.5 and how common cliffs are. All waves still come from the north.
+
+### Buildings flatten the ground at its median height
+A building's plane is the median height of its area before the flattening, and the ground around it slopes back.
+- **Why:** Evan's rule for how buildings sit on uneven ground.
+- **Unconfirmed:** the slope is three cells wide, the ground comes back when a building is removed, and it is flattened when the site is marked rather than when the building is finished.
+
+### Flattening can't cut through cliffs
+- **Why:** cliffs stay walls the player can rely on.
+
+### Every enemy has its own lane
+This makes streams wider, and the preview can still show them.
+- **Why:** on big maps every stream narrowed to a line. Crowds that push each other would look more like water, but the preview couldn't predict them exactly (#22).
+
+### Height doesn't affect combat yet
+- **Status:** open (#24).
+
 ### Workers build walls and towers, and those go up fastest
 The Town Hall trains workers, who build walls and towers. Walls and towers build significantly faster than Civic and Military buildings.
 - **Why:** no reason recorded.

@@ -14,7 +14,7 @@ const SPAWN := Color(0.42, 0.13, 0.10)
 const REFRESH_INTERVAL: float = 0.1
 const PING_DURATION: float = 2.5
 ## How far ahead the view outline reaches when the horizon is on screen.
-const MAX_VIEW_DISTANCE: float = 90.0
+const MAX_VIEW_DISTANCE: float = 160.0
 
 ## Set by the HUD.
 var camera: Camera3D = null
@@ -76,8 +76,6 @@ func _refresh_image() -> void:
 	if _ground == null:
 		_paint_ground()
 	_image.copy_from(_ground)
-	for cell: Vector2i in Economy.deposits:
-		_image.set_pixelv(cell, TIMBER if Economy.deposits[cell] == Economy.TIMBER else STONE)
 	if buildings_parent != null:
 		for node: Node in buildings_parent.get_children():
 			if not node.has_meta("building_data"):
@@ -102,16 +100,23 @@ func _refresh_image() -> void:
 	_texture.update(_image)
 
 
-## The parts that never change: terrain and where enemies come from.
+## The parts that never change: terrain, deposits and where enemies come from.
 func _paint_ground() -> void:
 	_ground = Image.create(BuildGrid.GRID_SIZE, BuildGrid.GRID_SIZE, false, Image.FORMAT_RGB8)
 	_ground.fill(GROUND)
 	if horde_manager == null:
 		return
-	var terrain := horde_manager.map.terrain_cells()
-	for cell: Vector2i in terrain:
-		var tint: Color = terrain[cell].type.color
-		_ground.set_pixelv(cell, GROUND.lerp(Color(tint, 1.0), tint.a))
+	var map := horde_manager.map
+	var top := (map.recipe.levels - 1) * map.recipe.level_height
+	for y: int in range(BuildGrid.GRID_SIZE):
+		for x: int in range(BuildGrid.GRID_SIZE):
+			var tint := map.type_at(Vector2i(x, y)).color
+			# Higher ground is lighter.
+			var height := map.heights[y * (BuildGrid.GRID_SIZE + 1) + x] / top
+			var color := (GROUND * lerpf(0.75, 1.7, height)).lerp(Color(tint, 1.0), tint.a)
+			_ground.set_pixel(x, y, Color(color, 1.0))
+	for cell: Vector2i in map.deposits:
+		_ground.set_pixelv(cell, TIMBER if map.deposits[cell] == Economy.TIMBER else STONE)
 	for spawn: SpawnPoint in horde_manager.get_wave_spawner().all_spawns():
 		_ground.fill_rect(Rect2i(spawn.area()), SPAWN)
 
@@ -142,6 +147,7 @@ func _draw() -> void:
 func _ground_under(fraction: Vector2) -> Vector2:
 	var screen_pos := fraction * camera.get_viewport().get_visible_rect().size
 	var origin := camera.project_ray_origin(screen_pos)
+	origin.y -= (camera.get_parent() as Node3D).position.y   # the ground there
 	var direction := camera.project_ray_normal(screen_pos)
 	var flat := Vector2(direction.x, direction.z)
 	var distance := MAX_VIEW_DISTANCE

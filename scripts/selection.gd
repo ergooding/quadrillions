@@ -91,7 +91,7 @@ func _select_at(screen_pos: Vector2) -> void:
 		if candidate.state == HordeUnit.State.DEAD:
 			continue
 		var distance := _distance_to_unit(
-			screen_pos, candidate.drawn_position(), candidate.data.radius, candidate.data.height
+			screen_pos, Terrain.lift(candidate.drawn_position()), candidate.data.radius, candidate.data.height
 		)
 		if distance < nearest:
 			nearest = distance
@@ -99,7 +99,7 @@ func _select_at(screen_pos: Vector2) -> void:
 	var clicked_own_unit: PlayerUnit = null
 	for candidate: PlayerUnit in unit_manager.units:
 		var distance := _distance_to_unit(
-			screen_pos, candidate.position, candidate.data.radius, candidate.data.height
+			screen_pos, Terrain.lift(candidate.position), candidate.data.radius, candidate.data.height
 		)
 		if distance < nearest:
 			nearest = distance
@@ -117,7 +117,7 @@ func _select_at(screen_pos: Vector2) -> void:
 ## is somewhere else.
 func _distance_to_unit(screen_pos: Vector2, feet: Vector3, radius: float, height: float) -> float:
 	var from := camera.project_ray_origin(screen_pos)
-	var to := from + camera.project_ray_normal(screen_pos) * 200.0
+	var to := from + camera.project_ray_normal(screen_pos) * 400.0
 	var head := feet + Vector3(0.0, height, 0.0)
 	var points := Geometry3D.get_closest_points_between_segments(from, to, feet, head)
 	if points[0].distance_to(points[1]) > radius + UNIT_CLICK_MARGIN:
@@ -184,7 +184,7 @@ func _make_flag() -> Node3D:
 	return root
 
 
-## A flat ring lying on the ground.
+## A ring lying on the ground. Markers stay at y = 0 and are drawn at the ground's height.
 static func make_ring(radius: float, thickness: float, color: Color) -> Node3D:
 	var mesh := TorusMesh.new()
 	mesh.inner_radius = radius - thickness
@@ -213,20 +213,20 @@ static func make_outline(footprint: Vector2, color: Color) -> Node3D:
 	for side: float in [-1.0, 1.0]:
 		var along_x := BoxMesh.new()
 		along_x.size = Vector3(half.x * 2.0 + thickness, 0.06, thickness)
+		along_x.subdivide_width = ceili(half.x * 2.0) * 2
 		root.add_child(_make_marker(along_x, Vector3(0.0, MARKER_HEIGHT, half.y * side), color))
 		var along_z := BoxMesh.new()
 		along_z.size = Vector3(thickness, 0.06, half.y * 2.0 + thickness)
+		along_z.subdivide_depth = ceili(half.y * 2.0) * 2
 		root.add_child(_make_marker(along_z, Vector3(half.x * side, MARKER_HEIGHT, 0.0), color))
 	return root
 
 
 static func _make_marker(mesh: Mesh, at: Vector3, color: Color) -> MeshInstance3D:
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	var marker := MeshInstance3D.new()
 	marker.mesh = mesh
-	marker.material_override = material
+	marker.material_override = Terrain.marker_material(color)
+	marker.extra_cull_margin = 20.0
 	marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	marker.position = at
 	return marker

@@ -1,10 +1,9 @@
 ## main.gd — root script, assembles the scene programmatically.
-## Constructs: ground, lighting, environment, camera rig,
+## Constructs: map, ground, lighting, environment, camera rig,
 ## NavigationRegion3D, buildings parent, HUD, and BuildingPlacer.
 extends Node3D
 
-const MAP_SIZE: int = 64
-const GROUND_Y: float = 0.0
+const MAP_SIZE: int = BuildGrid.GRID_SIZE
 
 # Building data resources loaded from .tres files.
 var _building_types: Array[BuildingData] = []
@@ -15,7 +14,6 @@ var _buildings_parent: Node3D = null
 var _placer: BuildingPlacer = null
 var _hud: HUD = null
 var _selection: Selection = null
-var _nav_region: NavigationRegion3D = null
 var _horde_manager: HordeManager = null
 var _tower_system: TowerSystem = null
 var _unit_manager: UnitManager = null
@@ -43,14 +41,13 @@ func _ready() -> void:
 	# Camera, building and HUD keep working while time is stopped. They inherit
 	# this mode; the simulation nodes opt out with PROCESS_MODE_PAUSABLE.
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	_map = load("res://resources/map_data/standard.tres") as MapData
+	Terrain.begin(load("res://resources/map_data/standard.tres") as MapRecipe)
+	_map = Terrain.map
 	_build_environment()
 	_build_lighting()
 	_build_camera()
-	# Nav region must exist before ground and buildings are added,
-	# because both are parented under it for navmesh parsing.
 	_build_nav_region()
-	_build_ground()       # added as child of _nav_region
+	_build_ground()
 	_start_economy()
 	_build_deposits()
 	_build_buildings_parent()
@@ -96,49 +93,37 @@ func _build_environment() -> void:
 
 
 func _build_ground() -> void:
-	# StaticBody3D parented under the NavigationRegion3D so the navmesh
-	# bake parser (SOURCE_GEOMETRY_ROOT_NODE_CHILDREN) includes it as
-	# the walkable surface. Buildings are also under nav_region.
-	var ground_body := StaticBody3D.new()
-	ground_body.name = "Ground"
-
-	var col := CollisionShape3D.new()
-	var shape := BoxShape3D.new()
-	shape.size = Vector3(MAP_SIZE, 0.2, MAP_SIZE)
-	col.shape = shape
-	# Ground top surface at Y=0; box center at Y=-0.1.
-	ground_body.position = Vector3(MAP_SIZE * 0.5, -0.1, MAP_SIZE * 0.5)
-	col.position = Vector3.ZERO
-	ground_body.add_child(col)
-
-	# Visual mesh.
-	var mi := MeshInstance3D.new()
-	var mesh := BoxMesh.new()
-	mesh.size = Vector3(MAP_SIZE, 0.2, MAP_SIZE)
+	# A flat sheet that the shader lifts to the height of the ground. It reaches one
+	# cell over the edges, which the shader folds down into the sides of the map.
+	var mesh := PlaneMesh.new()
+	mesh.size = Vector2.ONE * (MAP_SIZE + 2)
+	mesh.subdivide_width = MAP_SIZE + 1
+	mesh.subdivide_depth = MAP_SIZE + 1
 	_ground_material = ShaderMaterial.new()
 	_ground_material.shader = preload("res://scripts/map/ground.gdshader")
+	Terrain.drape(_ground_material)
 	_paint_terrain()
-	mi.mesh = mesh
-	mi.material_override = _ground_material
-	ground_body.add_child(mi)
-
-	# Parent under nav region so it's included in navmesh bake source geometry.
-	_nav_region.add_child(ground_body)
+	var ground := MeshInstance3D.new()
+	ground.name = "Ground"
+	ground.mesh = mesh
+	ground.material_override = _ground_material
+	ground.position = Vector3(MAP_SIZE * 0.5, 0.0, MAP_SIZE * 0.5)
+	ground.extra_cull_margin = 20.0
+	add_child(ground)
 
 
 ## Hand the terrain to the ground's shader, one pixel per cell.
 func _paint_terrain() -> void:
 	var tint := Image.create(MAP_SIZE, MAP_SIZE, false, Image.FORMAT_RGBA8)
-	var downhill := Image.create(MAP_SIZE, MAP_SIZE, false, Image.FORMAT_RGF)
-	var cells := _map.terrain_cells()
-	for cell: Vector2i in cells:
-		var patch: TerrainPatch = cells[cell]
-		tint.set_pixelv(cell, patch.type.color)
-		if patch.type.slide > 0.0:
-			var way := patch.downhill.normalized()
-			downhill.set_pixelv(cell, Color(way.x, way.y, 0.0))
+	var traits := Image.create(MAP_SIZE, MAP_SIZE, false, Image.FORMAT_RGF)
+	for y: int in range(MAP_SIZE):
+		for x: int in range(MAP_SIZE):
+			var type := _map.type_at(Vector2i(x, y))
+			tint.set_pixel(x, y, type.color)
+			traits.set_pixel(x, y, Color(type.slide, 1.0 if type.id == "lake" else 0.0, 0.0))
 	_ground_material.set_shader_parameter("terrain_tint", ImageTexture.create_from_image(tint))
-	_ground_material.set_shader_parameter("terrain_downhill", ImageTexture.create_from_image(downhill))
+	_ground_material.set_shader_parameter("terrain_traits", ImageTexture.create_from_image(traits))
+	_ground_material.set_shader_parameter("map_size", float(MAP_SIZE))
 
 
 func _start_economy() -> void:
@@ -158,6 +143,7 @@ func _build_lighting() -> void:
 	light.rotation_degrees = Vector3(-50.0, 30.0, 0.0)
 	light.light_energy = 1.2
 	light.shadow_enabled = true
+	light.directional_shadow_max_distance = 160.0
 	add_child(light)
 
 
@@ -171,8 +157,8 @@ func _build_camera() -> void:
 
 
 func _build_nav_region() -> void:
-	_nav_region = NavigationRegion3D.new()
-	_nav_region.name = "NavRegion"
+	var region := NavigationRegion3D.new()
+	region.name = "NavRegion"
 
 	var nav_mesh := NavigationMesh.new()
 	# Agent sizes must be multiples of the navmesh cell size, because the bake
@@ -181,26 +167,18 @@ func _build_nav_region() -> void:
 	nav_mesh.cell_height = 0.25
 	nav_mesh.agent_radius = 0.25
 	nav_mesh.agent_height = 2.0
-	nav_mesh.agent_max_climb = 0.5
-	nav_mesh.agent_max_slope = 45.0
-	# Parse mode: include static body colliders so buildings carve the navmesh.
-	nav_mesh.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
-	# Use the NavigationRegion3D's own subtree as the source.
-	nav_mesh.geometry_source_geometry_mode = NavigationMesh.SOURCE_GEOMETRY_ROOT_NODE_CHILDREN
 
-	_nav_region.navigation_mesh = nav_mesh
-	add_child(_nav_region)
+	region.navigation_mesh = nav_mesh
+	add_child(region)
 
-	# Tell NavManager about the region.
-	NavManager.register_nav_region(_nav_region)
+	# NavManager fills it.
+	NavManager.register_nav_region(region)
 
 
 func _build_buildings_parent() -> void:
 	_buildings_parent = Node3D.new()
 	_buildings_parent.name = "Buildings"
-	# Buildings must be children of the NavigationRegion3D for the navmesh parser
-	# to find them as static colliders.
-	_nav_region.add_child(_buildings_parent)
+	add_child(_buildings_parent)
 
 
 func _load_building_data() -> void:
@@ -239,7 +217,6 @@ func _build_placer() -> void:
 	_placer = BuildingPlacer.new()
 	_placer.name = "BuildingPlacer"
 	_placer.camera = _camera_rig.get_camera()
-	_placer.ground_plane = Plane(Vector3.UP, 0.0)
 	_placer.buildings_parent = _buildings_parent
 	add_child(_placer)
 
@@ -272,7 +249,7 @@ func _spawn_starting_units() -> void:
 	if town_hall == null:
 		return
 	var rally := _training.rally_of(town_hall)
-	for data: UnitData in _map.starting_units:
+	for data: UnitData in _map.recipe.starting_units:
 		var unit := _unit_manager.spawn(data, rally, town_hall, rally)
 		unit.position = unit.post
 	_training.count_population()
@@ -304,7 +281,6 @@ func _build_tower_system() -> void:
 	_tower_system.name = "TowerSystem"
 	_tower_system.process_mode = Node.PROCESS_MODE_PAUSABLE
 	_tower_system.horde_manager = _horde_manager
-	# Beam meshes are parented outside the NavRegion subtree (same logic as HordeManager MMI).
 	_tower_system.effects_parent = self
 	add_child(_tower_system)
 
@@ -396,6 +372,7 @@ func _wire_signals() -> void:
 	_hud.cancel_requested.connect(_on_cancel_requested)
 	_hud.pause_requested.connect(_toggle_pause)
 	_hud.location_picked.connect(_camera_rig.go_to)
+	_hud.restart_requested.connect(_game_over_screen.restart)
 	_camera_rig.right_clicked.connect(_on_right_clicked)
 	_selection.changed.connect(_on_selection_changed)
 	_placer.building_placed.connect(_on_building_placed)
@@ -481,7 +458,7 @@ func _on_right_clicked(screen_pos: Vector2) -> void:
 		_placer.cancel_step()
 	elif _selection.building != null and not BuildGrid.is_site(_selection.building):
 		var camera := _camera_rig.get_camera()
-		var at: Variant = Plane(Vector3.UP, GROUND_Y).intersects_ray(
+		var at: Variant = Terrain.pick(
 			camera.project_ray_origin(screen_pos), camera.project_ray_normal(screen_pos)
 		)
 		if at == null:

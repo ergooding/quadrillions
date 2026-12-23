@@ -21,6 +21,8 @@ signal plan_changed
 ## world units.
 const SLAB_HEIGHT: float = 0.12
 const SEAM: float = 0.1
+## How far a building's base reaches into the ground.
+const BASE_DEPTH: float = 2.0
 
 ## Width of the legs of a building that can walk, and the room under its body.
 const LEG_WIDTH: float = 0.4
@@ -31,7 +33,6 @@ const SITE_COLOR := Color(0.95, 0.62, 0.20)
 
 # Injected by main.gd.
 var camera: Camera3D = null
-var ground_plane: Plane = Plane(Vector3.UP, 0.0)
 var buildings_parent: Node3D = null
 
 # Active placement state.
@@ -138,7 +139,7 @@ func cancel_step() -> void:
 
 ## Aim at the ground under a screen position.
 func point_at(screen_pos: Vector2) -> void:
-	var hit: Variant = ground_plane.intersects_ray(
+	var hit: Variant = Terrain.pick(
 		camera.project_ray_origin(screen_pos), camera.project_ray_normal(screen_pos)
 	)
 	if hit == null:
@@ -253,6 +254,9 @@ func _refusal(data: BuildingData, cell: Vector2i) -> String:
 
 ## What is wrong with a spot, leaving the cost aside, or "".
 func _site_problem(data: BuildingData, cell: Vector2i) -> String:
+	var problem := Terrain.problem(Rect2i(cell, data.footprint))
+	if problem != "":
+		return problem
 	if not BuildGrid.can_place(cell, data.footprint, data):
 		return "Can't build there."
 	var extract := ExtractAbility.of(data)
@@ -318,7 +322,13 @@ func distance_to_building(building: Node3D, screen_pos: Vector2) -> float:
 func _building_box(building: Node3D) -> AABB:
 	var data: BuildingData = building.get_meta("building_data")
 	var size := Vector3(data.footprint.x, data.height, data.footprint.y)
-	return AABB(building.global_position - Vector3(size.x * 0.5, 0.0, size.z * 0.5), size)
+	var corner := building.global_position - Vector3(size.x * 0.5, 0.0, size.z * 0.5)
+	return AABB(corner + Vector3(0.0, floor_of(building), 0.0), size)
+
+
+## The height a building is drawn at. The building itself stays at y = 0.
+static func floor_of(building: Node3D) -> float:
+	return (building.get_node("Look") as Node3D).position.y
 
 
 ## Put down a single building at the given cell, for workers to construct. Returns whether it worked.
@@ -350,8 +360,6 @@ func remove(node: Node3D) -> void:
 	if data.unique:
 		# Town Hall cannot be removed.
 		return
-	# Detach from the tree BEFORE the grid change triggers a navmesh rebake,
-	# so the bake's geometry parse no longer sees this building's collider.
 	if node.get_parent() != null:
 		node.get_parent().remove_child(node)
 	if BuildGrid.is_site(node):
@@ -385,10 +393,10 @@ func show_progress(node: Node3D, fraction: float) -> void:
 	(node.get_node("Look") as Node3D).scale.y = lerpf(0.1, 1.0, fraction)
 
 
-## Construct a fully-placed building node: StaticBody3D with collision + mesh.
+## Construct a fully-placed building node.
 ## Public so main.gd can call it for the auto-placed Town Hall.
-func build_node(data: BuildingData, cell: Vector2i) -> StaticBody3D:
-	var body := StaticBody3D.new()
+func build_node(data: BuildingData, cell: Vector2i) -> Node3D:
+	var body := Node3D.new()
 	body.name = data.id + "_" + str(cell.x) + "_" + str(cell.y)
 
 	# Set metadata so Phase 2 can identify buildings.
@@ -397,14 +405,6 @@ func build_node(data: BuildingData, cell: Vector2i) -> StaticBody3D:
 
 	var center := BuildGrid.cell_to_world_center(cell, data.footprint)
 	body.position = center
-
-	# Collision shape.
-	var col := CollisionShape3D.new()
-	var shape := BoxShape3D.new()
-	shape.size = Vector3(data.footprint.x, data.height, data.footprint.y)
-	col.shape = shape
-	col.position = Vector3(0.0, data.height * 0.5, 0.0)
-	body.add_child(col)
 
 	dress(body, data)
 	return body
@@ -418,12 +418,20 @@ func dress(body: Node3D, data: BuildingData) -> void:
 		old.queue_free()
 	var look := Node3D.new()
 	look.name = "Look"
+	look.position.y = Terrain.plane_height(
+		BuildGrid.footprint_at(body.position, data.footprint)
+	)
 	body.add_child(look)
 
 	# Visuals: a dark slab over the whole footprint, and the building itself a
 	# little smaller, so that the slab shows as a seam between neighbors.
 	var size := Vector3(data.footprint.x, data.height, data.footprint.y)
-	look.add_child(_make_box(Vector3(size.x, SLAB_HEIGHT, size.z), data.color.darkened(0.65)))
+	# The slab reaches into the ground, for where the ground beside it is lower.
+	var slab := _make_box(
+		Vector3(size.x, SLAB_HEIGHT + BASE_DEPTH, size.z), data.color.darkened(0.65)
+	)
+	slab.position.y -= BASE_DEPTH
+	look.add_child(slab)
 	if MoveAbility.of(data) == null:
 		look.add_child(_make_box(size - Vector3(SEAM, 0.0, SEAM), data.color))
 	else:

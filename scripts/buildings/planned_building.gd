@@ -29,5 +29,10 @@ func center() -> Vector3:
 	return BuildGrid.cell_to_world_center(cell, data.footprint)
 
 
+## The cells it takes up.
+func footprint() -> Rect2i:
+	return Rect2i(cell, data.footprint)
+
+
 func same_as(other: PlannedBuilding) -> bool:
 	return data == other.data and cell == other.cell and status == other.status

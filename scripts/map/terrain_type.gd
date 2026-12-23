@@ -9,9 +9,12 @@ extends Resource
 ## ground with a high drag if the way around is quicker.
 @export var drag: float = 1.0
 
-## How fast it pushes enemies downhill, in units/second. The direction is set by the
-## patch. FlowField limits the push so that nobody gets stuck.
-@export var slide: float = 0.0
+## How fast it pushes enemies downhill, in units/second for each unit the ground
+## drops per cell. FlowField limits the push so that nobody gets stuck.
+@export var slide: float = 1.0
+
+## Nobody can cross closed ground, and nothing can be built on it.
+@export var is_closed: bool = false
 
 ## Tint on the ground; alpha is how strong it is.
 @export var color: Color = Color(1.0, 1.0, 1.0, 0.0)

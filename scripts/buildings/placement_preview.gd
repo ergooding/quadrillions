@@ -42,6 +42,7 @@ func _ready() -> void:
 	var tile_material := ShaderMaterial.new()
 	tile_material.shader = preload("res://scripts/buildings/plan_tile.gdshader")
 	tile_material.render_priority = 1
+	Terrain.drape(tile_material)
 	_tiles = _add_multimesh(tile, tile_material)
 
 	_summary = MapLabel.create(camera, UiArt.TEXT)
@@ -64,6 +65,7 @@ func _add_multimesh(mesh: Mesh, material: Material) -> MultiMesh:
 	var node := MultiMeshInstance3D.new()
 	node.multimesh = multimesh
 	node.material_override = material
+	node.extra_cull_margin = 20.0
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(node)
 	return multimesh
@@ -82,6 +84,11 @@ static func status_color(status: PlannedBuilding.Status) -> Color:
 
 func _refresh() -> void:
 	var plan := placer.plan
+	var footprints: Array[Rect2i] = []
+	for planned: PlannedBuilding in plan:
+		if planned.status == PlannedBuilding.Status.OK:
+			footprints.append(planned.footprint())
+	Terrain.show_planned(footprints)
 	_refresh_extras(plan)
 	_refresh_ghosts(plan)
 	var marks: Array = []   # [cell, color]
@@ -109,9 +116,16 @@ func _refresh_ghosts(plan: Array[PlannedBuilding]) -> void:
 			planned.data.footprint.x, planned.data.height + 0.02, planned.data.footprint.y
 		)
 		_ghosts.set_instance_transform(i, Transform3D(
-			Basis.IDENTITY, planned.center() + Vector3(0.0, planned.data.height * 0.5, 0.0)
+			Basis.IDENTITY, _floor_center(planned) + Vector3(0.0, planned.data.height * 0.5, 0.0)
 		))
 		_ghosts.set_instance_color(i, Color(status_color(planned.status), GHOST_ALPHA))
+
+
+## The middle of a planned building's plane. Where it can't stand, the ground's height.
+func _floor_center(planned: PlannedBuilding) -> Vector3:
+	if Terrain.problem(planned.footprint()) != "":
+		return Terrain.lift(planned.center())
+	return planned.center() + Vector3(0.0, Terrain.plane_height(planned.footprint()), 0.0)
 
 
 ## Mark each cell of a footprint. If only some cells are in the way, only those
@@ -150,7 +164,7 @@ func _refresh_guides(plan: Array[PlannedBuilding], marks: Array) -> void:
 		for cell: Vector2i in gap:
 			marks.append([cell, Color(GUIDE_COLOR, 0.45)])
 		var middle := (Vector2(gap.front()) + Vector2(gap.back())) * 0.5 + Vector2.ONE * 0.5
-		_guide_labels[i].show_at(Vector3(middle.x, 0.0, middle.y), str(gap.size()))
+		_guide_labels[i].show_at(Terrain.lift(Vector3(middle.x, 0.0, middle.y)), str(gap.size()))
 
 
 ## The free cells from a footprint to the nearest building straight ahead, or
@@ -205,7 +219,7 @@ func _refresh_summary(plan: Array[PlannedBuilding]) -> void:
 		text = "Nothing to build"
 	elif affordable < wanted:
 		text += " (enough for %d)" % affordable
-	_summary.show_at(last.center() + Vector3(0.0, last.data.height + 0.9, 0.0), text)
+	_summary.show_at(_floor_center(last) + Vector3(0.0, last.data.height + 0.9, 0.0), text)
 
 
 func _refresh_extras(plan: Array[PlannedBuilding]) -> void:

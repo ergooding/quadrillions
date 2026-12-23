@@ -1,4 +1,5 @@
-## ShotBeam — a thin beam from a shooter to what it hit, shown for a moment.
+## ShotBeam — a thin beam from a shooter to what it hit, shown for a moment. Both are
+## given on flat ground; see Terrain.
 class_name ShotBeam
 extends MeshInstance3D
 
@@ -7,6 +8,8 @@ const LIFETIME: float = 0.08
 
 
 static func fire(parent: Node3D, from: Vector3, to: Vector3, color: Color) -> void:
+	from = Terrain.lift(from)
+	to = Terrain.lift(to)
 	var offset := to - from
 	if offset.length() < 0.001:
 		return

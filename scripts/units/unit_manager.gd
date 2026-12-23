@@ -176,7 +176,10 @@ func _choose_target(unit: PlayerUnit) -> HordeUnit:
 		if distance <= in_reach_distance:
 			in_reach = enemy
 			in_reach_distance = distance
-		elif unit.post.distance_squared_to(enemy.position) <= guard_sq:
+		elif (
+			unit.post.distance_squared_to(enemy.position) <= guard_sq
+			and horde_manager.may_connect(unit.position, enemy.position)
+		):
 			near_post.append(enemy)
 	if in_reach != null or not unit.mover.can_move():
 		return in_reach
@@ -243,7 +246,7 @@ func _find_path(from: Vector3, to: Vector3) -> PackedVector3Array:
 ## A spot, or the middle of the nearest free cell if a building is there.
 func _standable(at: Vector3) -> Vector3:
 	var cell := BuildGrid.world_to_cell(at)
-	if not BuildGrid.is_occupied(cell):
+	if BuildGrid.is_free(cell):
 		return at
 	return BuildGrid.cell_to_world_center(BuildGrid.nearest_free_cell(cell), Vector2i.ONE)
 
@@ -316,7 +319,7 @@ func _update_meshes() -> void:
 	var counts: Dictionary = {}
 	for unit: PlayerUnit in units:
 		var index: int = counts.get(unit.data, 0)
-		var center := unit.position + Vector3(0.0, unit.data.height * 0.5, 0.0)
+		var center := Terrain.lift(unit.position) + Vector3(0.0, unit.data.height * 0.5, 0.0)
 		_meshes[unit.data].multimesh.set_instance_transform(
 			index, Transform3D(Basis.looking_at(unit.mover.facing), center)
 		)

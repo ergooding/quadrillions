@@ -1,5 +1,5 @@
 ## BuildGrid — autoload singleton.
-## Owns the 64x64 cell occupancy map. Tracks placed buildings and their health.
+## Owns the map of which cells are taken. Tracks placed buildings and their health.
 ## Emits buildings_changed so NavManager can rebake.
 extends Node
 
@@ -32,14 +32,20 @@ signal site_removed(building_node: Node3D)
 ## Emitted when a building has become its next level. It never left the map.
 signal building_upgraded(building_node: Node3D, old_data: BuildingData, data: BuildingData)
 
-## Total grid dimensions in cells. Must match the ground plane size.
-const GRID_SIZE: int = 64
+## Cells along each side of the map.
+const GRID_SIZE: int = 192
 ## One cell = one world unit.
 const CELL_SIZE: float = 1.0
 
 # Occupancy: cell -> building_node (Node3D) or null.
 # Key is Vector2i grid coordinate.
 var _occupied: Dictionary = {}
+
+# The first cell of every building that stands on the grid: building_node -> Vector2i
+var _first_cells: Dictionary = {}
+
+# 1 for every cell where the ground lets nobody pass, such as cliffs. Set by Terrain.
+var closed_ground: PackedByteArray = PackedByteArray()
 
 # Unique-building registry: id -> node
 var _unique_placed: Dictionary = {}
@@ -84,9 +90,38 @@ func contains(cell: Vector2i) -> bool:
 	return Rect2i(0, 0, GRID_SIZE, GRID_SIZE).has_point(cell)
 
 
-## True if a cell is on the map and has no building on it.
+## True if a cell is on the map, on open ground, and has no building on it.
 func is_free(cell: Vector2i) -> bool:
-	return contains(cell) and not _occupied.has(cell)
+	return is_open_ground(cell) and not _occupied.has(cell)
+
+
+## True if a cell is on the map and not on a cliff or lake.
+func is_open_ground(cell: Vector2i) -> bool:
+	return contains(cell) and (
+		closed_ground.is_empty() or closed_ground[cell.y * GRID_SIZE + cell.x] == 0
+	)
+
+
+## The cells of every building that stands on the grid.
+func standing_footprints() -> Array[Rect2i]:
+	var result: Array[Rect2i] = []
+	for building: Node3D in _first_cells:
+		result.append(footprint_of(building))
+	return result
+
+
+## The same, and those of the sites.
+func footprints() -> Array[Rect2i]:
+	var result := standing_footprints()
+	for building: Node3D in _sites:
+		result.append(footprint_of(building))
+	return result
+
+
+## The cells of a building that stands, or the ones a site has reserved.
+func footprint_of(building: Node3D) -> Rect2i:
+	var data: BuildingData = building.get_meta("building_data")
+	return Rect2i(_first_cells.get(building, _sites.get(building, Vector2i.ZERO)), data.footprint)
 
 
 ## The free cell closest to a cell, which may be that cell itself.
@@ -136,8 +171,6 @@ func _is_walked_on(area: Rect2) -> bool:
 ## the scene tree.
 func add_site(building: Node3D, cell: Vector2i) -> void:
 	_sites[building] = cell
-	# The navmesh is baked around everything on a collision layer.
-	(building as StaticBody3D).collision_layer = 0
 	site_added.emit(building, building.get_meta("building_data"), cell)
 
 
@@ -146,7 +179,6 @@ func finish_site(building: Node3D) -> void:
 	var data: BuildingData = building.get_meta("building_data")
 	var cell: Vector2i = _sites[building]
 	_sites.erase(building)
-	(building as StaticBody3D).collision_layer = 1
 	site_removed.emit(building)
 	place_building(cell, data.footprint, building, data)
 
@@ -198,6 +230,8 @@ func fits(cell: Vector2i, footprint: Vector2i, ignored: Node3D = null) -> bool:
 		return false
 	for dx: int in range(footprint.x):
 		for dy: int in range(footprint.y):
+			if not is_open_ground(cell + Vector2i(dx, dy)):
+				return false
 			var standing: Node3D = _occupied.get(cell + Vector2i(dx, dy))
 			if standing != null and standing != ignored:
 				return false
@@ -210,6 +244,7 @@ func place_building(cell: Vector2i, footprint: Vector2i, building_node: Node, da
 	for dx: int in range(footprint.x):
 		for dy: int in range(footprint.y):
 			_occupied[Vector2i(cell.x + dx, cell.y + dy)] = building_node
+	_first_cells[building_node] = cell
 	if data.unique:
 		_unique_placed[data.id] = building_node
 	_health[building_node] = data.max_health
@@ -230,8 +265,6 @@ func upgrade_building(building: Node3D, data: BuildingData) -> void:
 func lift_building(building: Node3D) -> void:
 	_clear_cells(building)
 	_walking[building] = true
-	# The navmesh is baked around everything on a collision layer.
-	(building as StaticBody3D).collision_layer = 0
 	building_lifted.emit(building, building.get_meta("building_data"))
 	buildings_changed.emit()
 
@@ -243,8 +276,8 @@ func settle_building(building: Node3D, cell: Vector2i) -> void:
 	for dx: int in range(data.footprint.x):
 		for dy: int in range(data.footprint.y):
 			_occupied[cell + Vector2i(dx, dy)] = building
+	_first_cells[building] = cell
 	building.position = cell_to_world_center(cell, data.footprint)
-	(building as StaticBody3D).collision_layer = 1
 	building_settled.emit(building, data, cell)
 	buildings_changed.emit()
 
@@ -273,6 +306,7 @@ func _clear_cells(building_node: Node) -> void:
 			to_remove.append(cell)
 	for cell: Vector2i in to_remove:
 		_occupied.erase(cell)
+	_first_cells.erase(building_node)
 
 
 ## Remove a building from the occupancy map by its node reference.
@@ -363,3 +397,5 @@ func reset() -> void:
 	_health.clear()
 	_walking.clear()
 	_sites.clear()
+	_first_cells.clear()
+	closed_ground = PackedByteArray()

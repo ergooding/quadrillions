@@ -15,6 +15,8 @@ signal cancel_training_requested(index: int)
 signal demolish_requested
 signal cancel_requested
 signal pause_requested
+## The player wants to start over; see MapPanel.
+signal restart_requested(run_seed: int)
 ## The player pointed at a spot on the minimap.
 signal location_picked(world_pos: Vector3)
 
@@ -80,6 +82,7 @@ var _portrait: Portrait = null
 
 var _resource_labels: Dictionary = {}   # resource id -> Label
 var _wave_label: Label = null
+var _map_panel: MapPanel = null
 var _enemies_label: Label = null
 var _town_hall_bar: Control = null
 var _paused_label: Label = null
@@ -342,6 +345,7 @@ func clear_message() -> void:
 
 func set_paused(paused: bool) -> void:
 	_paused_label.visible = paused
+	_map_panel.visible = paused
 	_pause_button.icon = UiArt.icon("resume" if paused else "pause")
 	_pause_button.active = paused
 
@@ -397,6 +401,13 @@ func _build_top_bar() -> void:
 	_paused_label.offset_top = 82.0
 	_paused_label.visible = false
 	_root.add_child(_paused_label)
+
+	_map_panel = MapPanel.new()
+	_map_panel.position = Vector2(MARGIN, TOP_HEIGHT + MARGIN)
+	_map_panel.visible = false
+	_map_panel.restart_requested.connect(
+		func(run_seed: int) -> void: restart_requested.emit(run_seed))
+	_root.add_child(_map_panel)
 
 
 ## An icon and an amount in the top bar, explained when pointed at.

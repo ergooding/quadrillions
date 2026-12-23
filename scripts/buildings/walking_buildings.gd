@@ -15,6 +15,9 @@ signal destinations_changed
 ## Seconds between two looks for zombies that touch a walking building.
 const THINK_INTERVAL: float = 0.25
 
+## How quickly a walking building follows the height of the ground.
+const FLOOR_SPEED: float = 8.0
+
 
 ## A building that can walk.
 class Walker:
@@ -106,10 +109,17 @@ func _advance(walker: Walker, delta: float) -> void:
 			return
 		BuildGrid.lift_building(building)
 	building.position = walker.mover.walk(building.position, delta)
+	var look := building.get_node("Look") as Node3D
+	look.position.y = lerpf(
+		look.position.y, Terrain.height_at(building.position), 1.0 - exp(-FLOOR_SPEED * delta)
+	)
 	if walker.mover.is_walking():
 		return
 	if BuildGrid.fits(walker.destination, walker.data.footprint, building):
 		_finish(walker)
+		look.position.y = Terrain.plane_height(
+			Rect2i(walker.destination, walker.data.footprint)
+		)
 		BuildGrid.settle_building(building, walker.destination)
 	else:
 		_outdated = true   # someone else took the spot
@@ -141,10 +151,18 @@ func _find_way(walker: Walker) -> void:
 	# Buildings that touch at a corner are closed, for walking buildings as well.
 	grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 	grid.update()
+	var size := BuildGrid.GRID_SIZE
+	var closed: Array[Vector2i] = []
+	var at_closed := BuildGrid.closed_ground.find(1)
+	while at_closed >= 0:
+		closed.append(Vector2i(at_closed % size, at_closed / size))
+		at_closed = BuildGrid.closed_ground.find(1, at_closed + 1)
 	for cell: Vector2i in BuildGrid.occupied_cells():
 		if BuildGrid.get_building(cell) != walker.building:
-			var covers_it := Rect2i(cell - footprint + Vector2i.ONE, footprint)
-			grid.fill_solid_region(covers_it.intersection(grid.region))
+			closed.append(cell)
+	for cell: Vector2i in closed:
+		var covers_it := Rect2i(cell - footprint + Vector2i.ONE, footprint)
+		grid.fill_solid_region(covers_it.intersection(grid.region))
 
 	# Something may have been built where it is walking. Step out of that first.
 	var start := _nearest_open(grid, _cell_of(walker))
@@ -175,16 +193,20 @@ func _find_way(walker: Walker) -> void:
 func _nearest_open(grid: AStarGrid2D, cell: Vector2i) -> Vector2i:
 	if not grid.is_point_solid(cell):
 		return cell
-	var best := cell
-	var best_distance := INF
-	for x: int in range(grid.region.position.x, grid.region.end.x):
-		for y: int in range(grid.region.position.y, grid.region.end.y):
-			var at := Vector2i(x, y)
-			var distance := (at - cell).length_squared()
-			if distance < best_distance and not grid.is_point_solid(at):
-				best = at
-				best_distance = distance
-	return best
+	for reach: int in range(1, BuildGrid.GRID_SIZE):
+		var best := cell
+		var best_distance := INF
+		var ring := Rect2i(cell, Vector2i.ONE).grow(reach).intersection(grid.region)
+		for x: int in range(ring.position.x, ring.end.x):
+			for y: int in range(ring.position.y, ring.end.y):
+				var at := Vector2i(x, y)
+				var distance := (at - cell).length_squared()
+				if distance < best_distance and not grid.is_point_solid(at):
+					best = at
+					best_distance = distance
+		if best_distance < INF:
+			return best
+	return cell
 
 
 func _on_building_registered(building: Node3D, data: BuildingData, _cell: Vector2i) -> void:
