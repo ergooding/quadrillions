@@ -85,6 +85,7 @@ func _ready() -> void:
 	BuildGrid.buildings_changed.connect(_on_layout_changed)
 	BuildGrid.building_upgraded.connect(
 		func(_building: Node3D, _old: BuildingData, _data: BuildingData) -> void: _on_layout_changed())
+	Terrain.cleared.connect(_on_cleared)
 	Terrain.reshaped.connect(func(_area: Rect2i) -> void: _on_layout_changed())
 
 	# Track Town Hall destruction.
@@ -211,6 +212,12 @@ func ground_for(data: EnemyData) -> FlowGround:
 	return _grounds[data]
 
 
+## BuildGrid reports a changed layout right after this.
+func _on_cleared(cell: Vector2i) -> void:
+	for data: EnemyData in _grounds:
+		_grounds[data] = _grounds[data].with_changed(map, cell)
+
+
 func _on_layout_changed() -> void:
 	_fields_outdated = true
 
@@ -238,7 +245,7 @@ func _refresh_fields() -> void:
 	_walls_differ = false
 	_new_fields = {}
 	if flows_in_background:
-		_task = WorkerThreadPool.add_task(_make_fields.bind(_grounds, layout, _new_fields))
+		_task = WorkerThreadPool.add_task(_make_fields.bind(_grounds.duplicate(), layout, _new_fields))
 	else:
 		_make_fields(_grounds, layout, _new_fields)
 		_fields = _new_fields

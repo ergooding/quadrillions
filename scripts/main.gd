@@ -24,14 +24,19 @@ var _unit_manager: UnitManager = null
 var _training: Training = null
 var _walking_buildings: WalkingBuildings = null
 var _construction: Construction = null
+var _forestry: Forestry = null
 var _upgrades: Upgrades = null
 var _history: BuildHistory = null
 var _map: MapData = null
+var _popups: LootPopups = null
 var _game_over_screen: GameOverScreen = null
 var _route_preview: RoutePreview = null
 ## Only there in debug mode.
 var _debug_mode: DebugMode = null
 var _ground_material: ShaderMaterial = null
+## The terrain as the ground's shader gets it, one pixel per cell.
+var _terrain_tint: Image = null
+var _terrain_traits: Image = null
 var _sun: DirectionalLight3D = null
 var _weather: Weather = null
 
@@ -81,7 +86,7 @@ func _ready() -> void:
 	_wire_signals()
 	_hud.setup(
 		_camera_rig, _placer, _selection, _horde_manager, _unit_manager, _training,
-		_construction, _upgrades, BuildGrid.get_unique("town_hall")
+		_construction, _forestry, _upgrades, BuildGrid.get_unique("town_hall")
 	)
 	if GameRun.is_debug:
 		_build_debug_mode()
@@ -146,16 +151,26 @@ func _add_ground(size: Vector2, at: Vector2, detail: int) -> MeshInstance3D:
 
 ## Hand the terrain to the ground's shader, one pixel per cell.
 func _paint_terrain() -> void:
-	var tint := Image.create(MAP_SIZE, MAP_SIZE, false, Image.FORMAT_RGBA8)
-	var traits := Image.create(MAP_SIZE, MAP_SIZE, false, Image.FORMAT_RGF)
+	_terrain_tint = Image.create(MAP_SIZE, MAP_SIZE, false, Image.FORMAT_RGBA8)
+	_terrain_traits = Image.create(MAP_SIZE, MAP_SIZE, false, Image.FORMAT_RGF)
 	for y: int in range(MAP_SIZE):
 		for x: int in range(MAP_SIZE):
-			var type := _map.type_at(Vector2i(x, y))
-			tint.set_pixel(x, y, type.color)
-			traits.set_pixel(x, y, Color(type.slide, 1.0 if type.id == "lake" else 0.0, 0.0))
-	_ground_material.set_shader_parameter("terrain_tint", ImageTexture.create_from_image(tint))
-	_ground_material.set_shader_parameter("terrain_traits", ImageTexture.create_from_image(traits))
+			_paint_cell(Vector2i(x, y))
+	var tint := ImageTexture.create_from_image(_terrain_tint)
+	var traits := ImageTexture.create_from_image(_terrain_traits)
+	_ground_material.set_shader_parameter("terrain_tint", tint)
+	_ground_material.set_shader_parameter("terrain_traits", traits)
 	_ground_material.set_shader_parameter("map_size", float(MAP_SIZE))
+	Terrain.cleared.connect(func(cell: Vector2i) -> void:
+		_paint_cell(cell)
+		tint.update(_terrain_tint)
+		traits.update(_terrain_traits))
+
+
+func _paint_cell(cell: Vector2i) -> void:
+	var type := _map.type_at(cell)
+	_terrain_tint.set_pixelv(cell, type.color)
+	_terrain_traits.set_pixelv(cell, Color(type.slide, 1.0 if type.id == "lake" else 0.0, 0.0))
 
 
 func _build_weather() -> void:
@@ -234,7 +249,7 @@ func _build_buildings_parent() -> void:
 func _load_building_data() -> void:
 	var paths: Array[String] = [
 		"res://resources/building_data/stone_cutter.tres",
-		"res://resources/building_data/timber_harvester.tres",
+		"res://resources/building_data/forestry_station.tres",
 		"res://resources/building_data/barracks.tres",
 		"res://resources/building_data/juggernaut.tres",
 		"res://resources/building_data/wall.tres",
@@ -324,11 +339,11 @@ func _build_horde_manager() -> void:
 		marker.position = Vector3(settlement.center().x, 0.0, settlement.center().y)
 		add_child(marker)
 
-	var popups := LootPopups.new()
-	popups.name = "LootPopups"
-	popups.process_mode = Node.PROCESS_MODE_PAUSABLE
-	add_child(popups)
-	_horde_manager.unit_looted.connect(popups.show_loot)
+	_popups = LootPopups.new()
+	_popups.name = "LootPopups"
+	_popups.process_mode = Node.PROCESS_MODE_PAUSABLE
+	add_child(_popups)
+	_horde_manager.unit_looted.connect(_popups.show_loot)
 
 
 func _build_tower_system() -> void:
@@ -341,7 +356,7 @@ func _build_tower_system() -> void:
 
 
 ## The player's units, the buildings that train them and the ones that walk, and
-## what constructs and upgrades buildings.
+## what constructs and upgrades buildings and clears forest.
 func _build_units() -> void:
 	_unit_manager = UnitManager.new()
 	_unit_manager.name = "UnitManager"
@@ -369,6 +384,14 @@ func _build_units() -> void:
 	_construction.placer = _placer
 	add_child(_construction)
 
+	_forestry = Forestry.new()
+	_forestry.name = "Forestry"
+	_forestry.process_mode = Node.PROCESS_MODE_PAUSABLE
+	_forestry.unit_manager = _unit_manager
+	_forestry.training = _training
+	add_child(_forestry)
+	_forestry.felled.connect(_popups.show_loot)
+
 	_upgrades = Upgrades.new()
 	_upgrades.name = "Upgrades"
 	_upgrades.process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -382,6 +405,7 @@ func _build_units() -> void:
 	_history.construction = _construction
 	_history.training = _training
 	_history.unit_manager = _unit_manager
+	_history.forestry = _forestry
 	add_child(_history)
 
 
@@ -401,6 +425,7 @@ func _build_selection() -> void:
 	_selection.horde_manager = _horde_manager
 	_selection.unit_manager = _unit_manager
 	_selection.training = _training
+	_selection.forestry = _forestry
 	add_child(_selection)
 
 
@@ -442,6 +467,8 @@ func _wire_signals() -> void:
 	_hud.train_requested.connect(_on_train_requested)
 	_hud.upgrade_requested.connect(_on_upgrade_requested)
 	_upgrades.upgraded.connect(_on_upgraded)
+	_forestry.clearing_started.connect(_on_clearing_started)
+	_forestry.clearing_finished.connect(_on_clearing_finished)
 	_hud.cancel_training_requested.connect(_on_cancel_training_requested)
 	_hud.demolish_requested.connect(_on_demolish_requested)
 	_hud.cancel_requested.connect(_on_cancel_requested)
@@ -524,6 +551,18 @@ func _on_upgrade_requested() -> void:
 func _on_upgraded(_building: Node3D, data: BuildingData) -> void:
 	if not _placer.is_placing():
 		_hud.show_message("%s is ready." % data.display_name)
+
+
+func _on_clearing_started(building: Node3D) -> void:
+	if _forestry.woodcutters_of(building) == 0:
+		_hud.show_message("Train a Woodcutter to clear this forest.")
+	else:
+		_hud.show_message("Woodcutters will clear the forest around the flag.")
+
+
+func _on_clearing_finished(_building: Node3D) -> void:
+	if not _placer.is_placing():
+		_hud.show_message("The forest around the flag is cleared.")
 
 
 func _on_cancel_training_requested(index: int) -> void:

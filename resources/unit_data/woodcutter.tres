@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="UnitData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+[ext_resource type="Script" path="res://scripts/abilities/move_ability.gd" id="move"]
+[ext_resource type="Script" path="res://scripts/abilities/fell_ability.gd" id="fell"]
+
+[sub_resource type="Resource" id="MoveAbility"]
+script = ExtResource("move")
+speed = 4.0
+
+[sub_resource type="Resource" id="FellAbility"]
+script = ExtResource("fell")
+power = 1.0
+reach = 1.0
+
+[resource]
+script = ExtResource("1")
+id = "woodcutter"
+display_name = "Woodcutter"
+description = "Clears dense forest where you put its station's flag. Can't fight."
+hotkey = "X"
+cost = {"money": 40}
+train_time = 8.0
+max_health = 30.0
+color = Color(0.36, 0.62, 0.30, 1)
+radius = 0.3
+height = 1.05
+abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("FellAbility")])

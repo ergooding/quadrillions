@@ -1,0 +1,244 @@
+## Forestry — has woodcutters clear dense forest where the player wants it gone.
+## Created by main.gd and added as a scene child (NOT an autoload).
+##
+## Forests are part of the defenses, so nobody touches them unasked. Putting the flag
+## of a building that trains woodcutters on a dense forest tells its woodcutters to
+## clear the forest around the flag. Putting it anywhere else stops them. They start
+## at the edges they can get to and work their way in.
+class_name Forestry
+extends Node
+
+## The player has told woodcutters to clear the forest around a flag.
+signal clearing_started(building: Node3D)
+## Nothing is left to clear around a flag.
+signal clearing_finished(building: Node3D)
+## A cell of forest was cleared, which yielded this.
+signal felled(position: Vector3, amounts: Dictionary)
+
+## How far around the flag the forest is cleared, in cells.
+const REACH: float = 4.5
+
+## Seconds between two looks for work.
+const THINK_INTERVAL: float = 0.25
+
+## Cells a woodcutter checks for a way there each time it looks for work.
+const CELLS_TRIED: int = 4
+
+
+# Injected by main.gd before add_child.
+var unit_manager: UnitManager = null
+var training: Training = null
+
+var _areas: Dictionary = {}      # instance id of the building -> cell of its flag
+var _jobs: Dictionary = {}       # PlayerUnit -> the cell it is clearing
+var _done: Dictionary = {}       # cell -> seconds of work done so far
+var _next_tries: Dictionary = {} # PlayerUnit -> how many cells it found no way to
+var _think_left: float = 0.0
+
+
+func _ready() -> void:
+	training.rally_moved.connect(_on_rally_moved)
+	NavManager.navmesh_updated.connect(func() -> void: _next_tries.clear())
+
+
+func _physics_process(delta: float) -> void:
+	for unit: PlayerUnit in _jobs.keys():
+		if not _jobs.has(unit):
+			continue   # another one has just cleared its cell
+		if not unit.is_alive():
+			_jobs.erase(unit)
+		elif _is_wanted(_jobs[unit], unit.trainer_id):
+			_work(unit, delta)
+		else:
+			_end_job(unit)
+	_think_left -= delta
+	if _think_left <= 0.0:
+		_think_left = THINK_INTERVAL
+		_hand_out_work()
+
+
+# ---------------------------------------------------------------------------
+# Public queries
+# ---------------------------------------------------------------------------
+
+## True if a type of building trains units that clear forest.
+static func trains_woodcutters(data: BuildingData) -> bool:
+	var train := TrainAbility.of(data)
+	return train != null and train.units.any(
+		func(unit: UnitData) -> bool: return FellAbility.of(unit) != null)
+
+
+## True while the forest around a building's flag is to be cleared.
+func is_clearing(building: Node3D) -> bool:
+	return _areas.has(building.get_instance_id())
+
+
+## How many cells of forest are still to be cleared around a building's flag.
+func cells_left(building: Node3D) -> int:
+	return _cells_around(building.get_instance_id()).size()
+
+
+func has_job(unit: PlayerUnit) -> bool:
+	return _jobs.has(unit)
+
+
+## How many woodcutters a building has trained that are alive.
+func woodcutters_of(building: Node3D) -> int:
+	var id := building.get_instance_id()
+	return unit_manager.units.filter(func(unit: PlayerUnit) -> bool:
+		return unit.trainer_id == id and FellAbility.of(unit.data) != null).size()
+
+
+## Hand the work of a building that is gone to the one put back in its place.
+func change_trainer(old_id: int, building: Node3D) -> void:
+	if _areas.has(old_id):
+		_areas[building.get_instance_id()] = _areas[old_id]
+		_areas.erase(old_id)
+
+
+# ---------------------------------------------------------------------------
+# Areas
+# ---------------------------------------------------------------------------
+
+func _on_rally_moved(building: Node3D, at: Vector3) -> void:
+	if not trains_woodcutters(building.get_meta("building_data")):
+		return
+	var cell := BuildGrid.world_to_cell(at)
+	if Terrain.is_fellable(cell):
+		_areas[building.get_instance_id()] = cell
+		_next_tries.clear()
+		clearing_started.emit(building)
+	else:
+		_areas.erase(building.get_instance_id())
+
+
+## The cells to clear for a building. None once it has been removed.
+func _cells_around(trainer_id: int) -> Array[Vector2i]:
+	var result: Array[Vector2i] = []
+	if not _areas.has(trainer_id) or not is_instance_id_valid(trainer_id):
+		return result
+	var middle: Vector2i = _areas[trainer_id]
+	var around := Rect2i(middle, Vector2i.ONE).grow(ceili(REACH))
+	for x: int in range(around.position.x, around.end.x):
+		for y: int in range(around.position.y, around.end.y):
+			if _is_wanted(Vector2i(x, y), trainer_id):
+				result.append(Vector2i(x, y))
+	return result
+
+
+func _is_wanted(cell: Vector2i, trainer_id: int) -> bool:
+	return (
+		_areas.has(trainer_id) and is_instance_id_valid(trainer_id)
+		and Vector2(cell - _areas[trainer_id]).length() <= REACH and Terrain.is_fellable(cell)
+	)
+
+
+# ---------------------------------------------------------------------------
+# Working
+# ---------------------------------------------------------------------------
+
+func _work(unit: PlayerUnit, delta: float) -> void:
+	var cell: Vector2i = _jobs[unit]
+	var skill := FellAbility.of(unit.data)
+	if _distance_to_cell(unit.position, cell) <= skill.reach:
+		unit_manager.hold(unit)
+		unit.mover.face(BuildGrid.cell_to_world_center(cell, Vector2i.ONE) - unit.position)
+		_done[cell] = _done.get(cell, 0.0) + skill.power * delta
+		if _done[cell] >= Terrain.map.type_at(cell).fell_time:
+			_fell(cell)
+	elif not unit.needs_path and not unit.mover.is_walking():
+		# The way was closed.
+		_next_tries[unit] = _next_tries.get(unit, 0) + 1
+		_end_job(unit)
+
+
+func _fell(cell: Vector2i) -> void:
+	var amounts := Terrain.map.type_at(cell).fell_yield
+	_done.erase(cell)
+	Terrain.clear(cell)
+	Economy.add(amounts)
+	felled.emit(BuildGrid.cell_to_world_center(cell, Vector2i.ONE), amounts)
+	for unit: PlayerUnit in _jobs.keys():
+		if _jobs[unit] == cell:
+			_end_job(unit)
+	_think_left = 0.0
+
+
+func _end_job(unit: PlayerUnit) -> void:
+	_jobs.erase(unit)
+	unit_manager.release(unit)
+
+
+## Give every woodcutter without a job a cell of its building's area.
+func _hand_out_work() -> void:
+	for trainer_id: int in _areas.keys():
+		if not is_instance_id_valid(trainer_id):
+			continue   # it may still be put back
+		var cells := _cells_around(trainer_id)
+		if cells.is_empty():
+			_areas.erase(trainer_id)
+			clearing_finished.emit(instance_from_id(trainer_id) as Node3D)
+			continue
+		for unit: PlayerUnit in unit_manager.units:
+			if (
+				unit.trainer_id == trainer_id and unit.is_alive() and not _jobs.has(unit)
+				and FellAbility.of(unit.data) != null
+			):
+				_find_job(unit, cells)
+	for unit: PlayerUnit in _next_tries.keys():
+		if not unit.is_alive():
+			_next_tries.erase(unit)
+
+
+## The nearest cell it can get to, of those that the fewest others are clearing.
+func _find_job(unit: PlayerUnit, cells: Array[Vector2i]) -> void:
+	var crowds: Dictionary = {}
+	for cell: Vector2i in _jobs.values():
+		crowds[cell] = crowds.get(cell, 0) + 1
+	var open: Array[Dictionary] = []
+	for cell: Vector2i in cells:
+		var stand := _stand_beside(cell, unit.position)
+		if stand != cell:
+			open.append({
+				"cell": cell, "stand": stand, "crowd": crowds.get(cell, 0),
+				"distance": _distance_to_cell(unit.position, cell),
+			})
+	if open.is_empty():
+		return
+	open.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if a.crowd != b.crowd:
+			return a.crowd < b.crowd
+		if a.distance != b.distance:
+			return a.distance < b.distance
+		return a.cell < b.cell)
+	# Go on where the last look ended, so that every cell gets its turn.
+	var first: int = _next_tries.get(unit, 0)
+	for i: int in range(mini(CELLS_TRIED, open.size())):
+		var choice := open[(first + i) % open.size()]
+		var stand := BuildGrid.cell_to_world_center(choice.stand, Vector2i.ONE)
+		if _distance_to_cell(unit_manager.end_of_way(unit, stand), choice.cell) <= FellAbility.of(unit.data).reach:
+			_jobs[unit] = choice.cell
+			_next_tries.erase(unit)
+			unit_manager.send(unit, stand)
+			return
+	_next_tries[unit] = first + CELLS_TRIED
+
+
+## The free cell beside a cell that is nearest to a spot, or the cell itself if there
+## is none.
+func _stand_beside(cell: Vector2i, from: Vector3) -> Vector2i:
+	var best := cell
+	var best_distance := INF
+	for side: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+		if not BuildGrid.is_free(cell + side):
+			continue
+		var distance := _distance_to_cell(from, cell + side)
+		if distance < best_distance:
+			best = cell + side
+			best_distance = distance
+	return best
+
+
+static func _distance_to_cell(at: Vector3, cell: Vector2i) -> float:
+	var spot := Vector2(at.x, at.z)
+	return spot.distance_to(spot.clamp(Vector2(cell), Vector2(cell + Vector2i.ONE)))

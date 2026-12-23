@@ -5,6 +5,9 @@
 class_name Training
 extends Node
 
+## Emitted when a building's flag has been put somewhere else.
+signal rally_moved(building: Node3D, at: Vector3)
+
 ## Units that can be waiting in one building, including the one in training.
 const MAX_QUEUE: int = 5
 
@@ -133,6 +136,7 @@ func set_rally(building: Node3D, at: Vector3) -> void:
 		return
 	trainer.rally = _on_map(at)
 	unit_manager.move_posts(building, trainer.rally)
+	rally_moved.emit(building, trainer.rally)
 
 
 # ---------------------------------------------------------------------------

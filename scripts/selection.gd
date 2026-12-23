@@ -24,6 +24,7 @@ var placer: BuildingPlacer = null
 var horde_manager: HordeManager = null
 var unit_manager: UnitManager = null
 var training: Training = null
+var forestry: Forestry = null
 
 ## What is selected. At most one of these has anything in it.
 var buildings: Array[Node3D] = []
@@ -112,6 +113,7 @@ func _process(_delta: float) -> void:
 		_markers[thing].position = _ground_position(thing)
 	for trainer: Node3D in _flags:
 		_flags[trainer].position = training.rally_of(trainer)
+		_flags[trainer].get_node("ClearingRing").visible = forestry.is_clearing(trainer)
 	_update_range()
 
 
@@ -470,6 +472,12 @@ func _make_flag() -> Node3D:
 	var cloth := BoxMesh.new()
 	cloth.size = Vector3(0.75, 0.42, 0.04)
 	root.add_child(_make_marker(cloth, Vector3(0.4, 1.55, 0.0), OWN_COLOR))
+	# Around the forest that is to be cleared, if any.
+	var ring := make_ring(Forestry.REACH + 0.5, 0.08, RANGE_COLOR)
+	ring.name = "ClearingRing"
+	ring.position = Vector3.ZERO
+	ring.visible = false
+	root.add_child(ring)
 	return root
 
 

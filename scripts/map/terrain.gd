@@ -14,6 +14,9 @@ extends Node
 ## Emitted when buildings have changed the shape of an area, in cells.
 signal reshaped(area: Rect2i)
 
+## Emitted when a cell of dense forest has been cleared. The map is already up to date.
+signal cleared(cell: Vector2i)
+
 const SIZE: int = BuildGrid.GRID_SIZE
 ## Corners along each side.
 const CORNERS: int = SIZE + 1
@@ -84,6 +87,11 @@ func is_closed(cell: Vector2i) -> bool:
 	return not BuildGrid.is_open_ground(cell)
 
 
+## True if woodcutters can clear a cell.
+func is_fellable(cell: Vector2i) -> bool:
+	return BuildGrid.contains(cell) and map.type_at(cell).fell_time > 0.0
+
+
 ## Why the ground of a footprint can't be built on, or "".
 func problem(footprint: Rect2i) -> String:
 	var out_of_reach := false
@@ -93,7 +101,10 @@ func problem(footprint: Rect2i) -> String:
 			if not BuildGrid.contains(cell):
 				return "That is off the map."
 			if is_closed(cell):
-				return "Can't build on a %s." % map.type_at(cell).display_name.to_lower()
+				return "Can't build on a %s.%s" % [
+					map.type_at(cell).display_name.to_lower(),
+					" Woodcutters can clear it." if is_fellable(cell) else ""
+				]
 			if map.is_settled(cell):
 				return "Natives live there."
 			out_of_reach = out_of_reach or map.reachable[y * SIZE + x] == 0
@@ -147,6 +158,41 @@ func heights_with(added: Array[Rect2i], removed: Array[Rect2i]) -> PackedFloat32
 	for footprint: Rect2i in _difference(_planes, planes):
 		_shape(result, _area_around(footprint), planes)
 	return result
+
+
+# ---------------------------------------------------------------------------
+# Clearing forest
+# ---------------------------------------------------------------------------
+
+## Turn a cell of dense forest into open ground, for everybody.
+func clear(cell: Vector2i) -> void:
+	var i := cell.y * SIZE + cell.x
+	map.kinds[i] = map.bare_kinds[i]
+	map.deposits.erase(cell)
+	_extend_reach(cell)
+	cleared.emit(cell)
+	BuildGrid.open_ground(cell)
+
+
+## Mark a cell that has opened as reachable if one beside it is, and everything that
+## was closed off behind it.
+func _extend_reach(cell: Vector2i) -> void:
+	var sides: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
+	if not sides.any(func(side: Vector2i) -> bool:
+		var beside := cell + side
+		return BuildGrid.contains(beside) and map.reachable[beside.y * SIZE + beside.x] == 1
+	):
+		return
+	map.reachable[cell.y * SIZE + cell.x] = 1
+	var next: Array[Vector2i] = [cell]
+	while not next.is_empty():
+		var from: Vector2i = next.pop_back()
+		for side: Vector2i in sides:
+			var at := from + side
+			var i := at.y * SIZE + at.x
+			if BuildGrid.contains(at) and map.reachable[i] == 0 and not map.type_at(at).is_closed:
+				map.reachable[i] = 1
+				next.append(at)
 
 
 # ---------------------------------------------------------------------------

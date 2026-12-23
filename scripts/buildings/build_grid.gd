@@ -3,7 +3,7 @@
 ## Emits buildings_changed so NavManager can rebake.
 extends Node
 
-## Emitted after any building is placed or removed.
+## Emitted after any building is placed or removed, or closed ground has opened.
 signal buildings_changed
 
 ## Emitted once a building stands on the map, and once it no longer does, for
@@ -100,6 +100,12 @@ func is_open_ground(cell: Vector2i) -> bool:
 	return contains(cell) and (
 		closed_ground.is_empty() or closed_ground[cell.y * GRID_SIZE + cell.x] == 0
 	)
+
+
+## Let everybody pass a cell that the ground closed until now.
+func open_ground(cell: Vector2i) -> void:
+	closed_ground[cell.y * GRID_SIZE + cell.x] = 0
+	buildings_changed.emit()
 
 
 ## The cells of every building that stands on the grid.

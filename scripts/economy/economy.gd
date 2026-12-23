@@ -62,6 +62,7 @@ func _ready() -> void:
 	BuildGrid.site_added.connect(
 		func(_building: Node3D, _data: BuildingData, _cell: Vector2i) -> void: _assign_deposits())
 	BuildGrid.site_removed.connect(func(_building: Node3D) -> void: _assign_deposits())
+	Terrain.cleared.connect(func(_cell: Vector2i) -> void: _assign_deposits())
 
 
 ## Start a run on a map. Call before anything is placed.

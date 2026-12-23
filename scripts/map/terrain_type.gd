@@ -16,6 +16,11 @@ extends Resource
 ## Nobody can cross closed ground, and nothing can be built on it.
 @export var is_closed: bool = false
 
+## Seconds of work it takes one woodcutter to clear a cell of it, or 0 if nobody can,
+## and what that yields, as resource id -> amount.
+@export var fell_time: float = 0.0
+@export var fell_yield: Dictionary = {}
+
 ## Buildings close by don't flatten this ground.
 @export var keeps_shape: bool = false
 

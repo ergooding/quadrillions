@@ -38,6 +38,9 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_image = Image.create(BuildGrid.GRID_SIZE, BuildGrid.GRID_SIZE, false, Image.FORMAT_RGB8)
 	_texture = ImageTexture.create_from_image(_image)
+	Terrain.cleared.connect(func(cell: Vector2i) -> void:
+		if _ground != null:
+			_paint_cell(cell))
 
 
 ## Flash a spot, such as where an attack is happening.
@@ -100,25 +103,31 @@ func _refresh_image() -> void:
 	_texture.update(_image)
 
 
-## The parts that never change: terrain, deposits and where enemies come from.
+## The parts that rarely change: terrain, deposits and where enemies come from.
 func _paint_ground() -> void:
 	_ground = Image.create(BuildGrid.GRID_SIZE, BuildGrid.GRID_SIZE, false, Image.FORMAT_RGB8)
 	_ground.fill(GROUND)
 	if horde_manager == null:
 		return
 	var map := horde_manager.map
-	var top := (map.recipe.levels - 1) * map.recipe.level_height
 	for y: int in range(BuildGrid.GRID_SIZE):
 		for x: int in range(BuildGrid.GRID_SIZE):
-			var tint := map.type_at(Vector2i(x, y)).color
-			# Higher ground is lighter.
-			var height := map.heights[y * (BuildGrid.GRID_SIZE + 1) + x] / top
-			var color := (GROUND * lerpf(0.75, 1.7, height)).lerp(Color(tint, 1.0), tint.a)
-			_ground.set_pixel(x, y, Color(color, 1.0))
+			_paint_cell(Vector2i(x, y))
 	for cell: Vector2i in map.deposits:
 		_ground.set_pixelv(cell, TIMBER if map.deposits[cell] == Economy.TIMBER else STONE)
 	for settlement: Settlement in map.settlements:
 		_ground.fill_rect(settlement.area, SETTLEMENT)
+
+
+## The terrain of a cell.
+func _paint_cell(cell: Vector2i) -> void:
+	var map := horde_manager.map
+	var tint := map.type_at(cell).color
+	# Higher ground is lighter.
+	var top := (map.recipe.levels - 1) * map.recipe.level_height
+	var height := map.heights[cell.y * (BuildGrid.GRID_SIZE + 1) + cell.x] / top
+	var color := (GROUND * lerpf(0.75, 1.7, height)).lerp(Color(tint, 1.0), tint.a)
+	_ground.set_pixelv(cell, Color(color, 1.0))
 
 
 func _draw() -> void:

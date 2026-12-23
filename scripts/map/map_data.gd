@@ -1,6 +1,7 @@
 ## MapData — the map of one run: its layers, where the deposits are and where enemies
-## come from. MapGenerator makes it from a MapRecipe and a seed. It never changes
-## during the run; Terrain keeps track of what buildings do to the ground.
+## come from. MapGenerator makes it from a MapRecipe and a seed. Only
+## clearing forest changes it during the run, through Terrain, which also keeps track of
+## what buildings do to the ground.
 class_name MapData
 extends RefCounted
 
@@ -14,8 +15,10 @@ var heights: PackedFloat32Array = PackedFloat32Array()
 ## The kind of ground of every cell, as a place in types.
 var kinds: PackedByteArray = PackedByteArray()
 var types: Array[TerrainType] = []
+## The same without the dense forests: what is left of a cell once it is cleared.
+var bare_kinds: PackedByteArray = PackedByteArray()
 
-## 1 for every cell that can be reached from the Town Hall while nothing is built.
+## 1 for every cell that can be reached from the Town Hall if nothing is built.
 var reachable: PackedByteArray = PackedByteArray()
 
 ## Every deposit cell, as cell -> resource id.

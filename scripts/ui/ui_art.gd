@@ -167,7 +167,7 @@ static func icon(id: String, color: Color = Color.GRAY) -> ImageTexture:
 
 static func _paint_icon(image: Image, id: String, color: Color) -> void:
 	match id:
-		"stone_cutter", "timber_harvester", "wall", "tower", "town_hall", "barracks", "juggernaut", "mauler", "spitter", "worker":
+		"stone_cutter", "forestry_station", "wall", "tower", "town_hall", "barracks", "juggernaut", "mauler", "spitter", "worker", "woodcutter":
 			_paint_scenery(image)
 	match id:
 		"stone_cutter":
@@ -180,7 +180,7 @@ static func _paint_icon(image: Image, id: String, color: Color) -> void:
 			_fill(image, Rect2i(18, 13, 1, 2), Color(0.95, 0.95, 0.95))
 			_block(image, Rect2i(14, 15, 5, 4), Color(0.58, 0.60, 0.64))
 			_block(image, Rect2i(19, 13, 6, 6), Color(0.50, 0.52, 0.57))
-		"timber_harvester":
+		"forestry_station":
 			var hull := Color(0.62, 0.42, 0.22)
 			_block(image, Rect2i(2, 10, 11, 9), hull)
 			_block(image, Rect2i(1, 8, 13, 2), hull.lightened(0.15))
@@ -276,6 +276,20 @@ static func _paint_icon(image: Image, id: String, color: Color) -> void:
 			_fill(image, Rect2i(16, 10, 3, 2), suit.darkened(0.15))
 			_fill(image, Rect2i(19, 5, 1, 9), Color(0.55, 0.36, 0.17))
 			_block(image, Rect2i(17, 3, 6, 3), Color(0.62, 0.64, 0.68))
+		"woodcutter":
+			# A green cap and an axe, beside a stump.
+			var shirt := Color(0.36, 0.62, 0.30)
+			_block(image, Rect2i(8, 9, 8, 7), shirt)
+			_block(image, Rect2i(9, 4, 6, 5), Color(0.85, 0.66, 0.50))
+			_block(image, Rect2i(8, 2, 7, 3), shirt.darkened(0.3))
+			_fill(image, Rect2i(13, 6, 1, 1), Color(0.10, 0.08, 0.06))
+			_fill(image, Rect2i(9, 16, 2, 3), Color(0.25, 0.20, 0.16))
+			_fill(image, Rect2i(13, 16, 2, 3), Color(0.25, 0.20, 0.16))
+			_fill(image, Rect2i(16, 10, 3, 2), shirt.darkened(0.15))
+			_fill(image, Rect2i(19, 3, 1, 11), Color(0.55, 0.36, 0.17))
+			_block(image, Rect2i(20, 3, 4, 5), Color(0.72, 0.75, 0.80))
+			_block(image, Rect2i(2, 14, 5, 5), Color(0.55, 0.36, 0.20))
+			_fill(image, Rect2i(2, 14, 5, 1), Color(0.86, 0.68, 0.42))
 		"upgrade":
 			# Two arrowheads pointing up.
 			for top: int in [2, 10]:

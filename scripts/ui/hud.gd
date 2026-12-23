@@ -56,7 +56,7 @@ const UPGRADE_KEY: String = "U"
 const RESOURCE_HELP: Dictionary = {
 	Economy.MONEY: "Comes in from the Town Hall, and more when upgraded. Pays for buildings and units.",
 	Economy.STONE: "Cut from rocks by a Stone Cutter. Builds walls and towers.",
-	Economy.TIMBER: "Cut from trees by a Timber Harvester. Builds towers and trains units.",
+	Economy.TIMBER: "Cut from trees by a Forestry Station. Builds towers and trains units.",
 	Economy.SUPPLIES: "Used / available. Every unit takes up supplies. The Town Hall provides them, and more when upgraded.",
 	Economy.ORGANIC: "Taken from dead natives. A Barracks turns it into abominations.",
 }
@@ -74,6 +74,7 @@ var _horde_manager: HordeManager = null
 var _unit_manager: UnitManager = null
 var _training: Training = null
 var _construction: Construction = null
+var _forestry: Forestry = null
 var _upgrades: Upgrades = null
 var _wave_spawner: WaveSpawner = null
 var _town_hall: Node3D = null
@@ -349,6 +350,7 @@ func setup(
 		unit_manager: UnitManager,
 		training: Training,
 		construction: Construction,
+		forestry: Forestry,
 		upgrades: Upgrades,
 		town_hall: Node3D) -> void:
 	_camera_rig = camera_rig
@@ -358,6 +360,7 @@ func setup(
 	_unit_manager = unit_manager
 	_training = training
 	_construction = construction
+	_forestry = forestry
 	_upgrades = upgrades
 	_wave_spawner = horde_manager.get_wave_spawner()
 	_town_hall = town_hall
@@ -810,10 +813,14 @@ func _refresh_info() -> void:
 				"Heading for" if unit.mover.is_walking() else "Building",
 				_construction.job_of(unit).display_name
 			]
+		elif _forestry.has_job(unit):
+			doing = "Heading for the trees." if unit.mover.is_walking() else "Felling trees."
 		elif unit.mover.is_walking():
 			doing = "Walking to its post."
 		elif BuildAbility.of(unit.data) != null:
 			doing = "Waiting for something to build."
+		elif FellAbility.of(unit.data) != null:
+			doing = "Waiting."
 		_description_label.text = "%s %s" % [doing, unit.data.description]
 		_show_health(unit.hp, unit.data.max_health)
 	else:
@@ -911,6 +918,10 @@ func _show_site(building: Node3D) -> void:
 func _show_queue(queue: Array[UnitData]) -> bool:
 	if queue.is_empty():
 		var hint := "Right-click the map to move the flag where its units gather."
+		if _forestry.is_clearing(_selection.building):
+			hint = "%d cells of forest left to clear." % _forestry.cells_left(_selection.building)
+		elif Forestry.trains_woodcutters(_selection.building.get_meta("building_data")):
+			hint = "Right-click a dense forest to have them clear it."
 		# The Town Hall's figures matter more, so the hint goes below them.
 		if _stats_label.text == "":
 			_show_stats(hint)

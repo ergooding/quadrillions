@@ -10,6 +10,11 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-23
 
+### Forestry stations train woodcutters, who clear dense forest
+- **Why:** Evan's request, in answer to whether dense forest should stay a permanent barrier. It replaces "they can't be cut down" under "Dense forests block movement".
+- **Result:** in the game. The Timber Harvester has become the Forestry Station, and still harvests the trees around it.
+- **Unconfirmed:** that the Timber Harvester became the station, rather than there being two buildings; that woodcutters only clear around their station's flag, once the player puts it on a dense forest, so that they never open a barrier unasked; that cleared forest doesn't grow back; and the numbers: 40 money and 1 supply for a woodcutter, 4 seconds and 2 timber per cell, 4.5 cells around the flag.
+
 ### Several things can be selected at once
 A double click selects everything of the same type that is in view. For buildings the level has to match too.
 - **Why:** Evan's request. No reason recorded.
@@ -26,7 +31,7 @@ Colors and hills are drawn at a higher resolution, and the exact cells only show
 There are more trees, and where they stand dense nobody gets through.
 - **Why:** Evan's request.
 - **Result:** in the game.
-- **Unconfirmed:** that they stop enemies as well as the player's units, that nothing can be built in them, that they can't be cut down, and that there are none within 18 cells of the Town Hall.
+- **Unconfirmed:** that they stop enemies as well as the player's units, that nothing can be built in them, that they can't be cut down (replaced: woodcutters can clear them), and that there are none within 18 cells of the Town Hall.
 
 ### A main menu, and a debug mode with emitters and batches
 The game opens on a menu. Debug mode, entered from there, lets the player place enemy emitters and send batches of enemies on demand.

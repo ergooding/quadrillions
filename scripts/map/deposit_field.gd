@@ -69,6 +69,7 @@ func _ready() -> void:
 		_place(cell)
 	# Every building that comes or goes shapes the ground around it.
 	Terrain.reshaped.connect(_on_reshaped)
+	Terrain.cleared.connect(_on_cleared)
 
 
 func _add_multimesh(mesh: Mesh, material: Material) -> MultiMesh:
@@ -87,6 +88,17 @@ func _on_reshaped(area: Rect2i) -> void:
 		for y: int in range(area.position.y, area.end.y):
 			if _places.has(Vector2i(x, y)):
 				_place(Vector2i(x, y))
+
+
+## The trees of a dense forest are gone for good.
+func _on_cleared(cell: Vector2i) -> void:
+	if not _places.has(cell):
+		return
+	var gone := Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO)
+	for i: int in range(_places[cell], _places[cell] + DENSE_TREES):
+		_trunks.set_instance_transform(i, gone)
+		_leaves.set_instance_transform(i, gone)
+	_places.erase(cell)
 
 
 func _pieces_in(cell: Vector2i) -> int:

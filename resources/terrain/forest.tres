@@ -9,4 +9,6 @@ display_name = "Dense forest"
 drag = 1.0
 slide = 0.0
 is_closed = true
+fell_time = 4.0
+fell_yield = {"timber": 2}
 color = Color(0.09, 0.15, 0.08, 0.8)

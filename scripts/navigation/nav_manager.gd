@@ -29,6 +29,9 @@ var _rebake_needed: bool = false
 func _ready() -> void:
 	# Wait for BuildGrid to be ready (all autoloads initialize in order).
 	BuildGrid.buildings_changed.connect(request_bake)
+	# BuildGrid asks for the bake right after this.
+	Terrain.cleared.connect(func(cell: Vector2i) -> void:
+		_ground.append_array(_rectangle(cell.x, cell.y, cell.x + 1, cell.y + 1)))
 
 
 ## Called by main.gd once it has created the NavigationRegion3D, on a map that
@@ -107,12 +110,16 @@ func _open_ground() -> PackedVector3Array:
 			for row: int in range(y, end_y):
 				for column: int in range(x, end_x):
 					done[row * size + column] = 1
-			var a := Vector3(x, 0.0, y)
-			var b := Vector3(end_x, 0.0, y)
-			var c := Vector3(end_x, 0.0, end_y)
-			var d := Vector3(x, 0.0, end_y)
-			result.append_array([a, b, c, a, c, d])
+			result.append_array(_rectangle(x, y, end_x, end_y))
 	return result
+
+
+static func _rectangle(x: int, y: int, end_x: int, end_y: int) -> PackedVector3Array:
+	var a := Vector3(x, 0.0, y)
+	var b := Vector3(end_x, 0.0, y)
+	var c := Vector3(end_x, 0.0, end_y)
+	var d := Vector3(x, 0.0, end_y)
+	return PackedVector3Array([a, b, c, a, c, d])
 
 
 ## Reset for scene reload. Called by GameRun before

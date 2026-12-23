@@ -21,29 +21,53 @@ var momentum: float = 0.0
 var spread: float = 0.0
 
 
+var _bumps: FastNoiseLite = null
+var _enemy: EnemyData = null
+
+
 static func create(map: MapData, enemy: EnemyData, run_seed: int) -> FlowGround:
 	var result := FlowGround.new()
+	result._enemy = enemy
 	result.momentum = enemy.momentum
 	result.spread = enemy.spread
 	result.climb = CLIMB * enemy.terrain_sensitivity
 	var size := BuildGrid.GRID_SIZE
-	var bumps := FastNoiseLite.new()
-	bumps.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
-	bumps.fractal_type = FastNoiseLite.FRACTAL_NONE
-	bumps.frequency = 1.0 / BUMP_SIZE
-	bumps.seed = hash([run_seed, enemy.id])
+	result._bumps = FastNoiseLite.new()
+	result._bumps.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	result._bumps.fractal_type = FastNoiseLite.FRACTAL_NONE
+	result._bumps.frequency = 1.0 / BUMP_SIZE
+	result._bumps.seed = hash([run_seed, enemy.id])
 	result.cost.resize(size * size)
 	result.drag.resize(size * size)
 	result.slide.resize(size * size)
 	for y: int in range(size):
 		for x: int in range(size):
-			var i := y * size + x
-			var type := map.types[map.kinds[i]]
-			var drag_here := maxf(0.25, 1.0 + (type.drag - 1.0) * enemy.terrain_sensitivity)
-			result.drag[i] = drag_here
-			result.slide[i] = type.slide * enemy.terrain_sensitivity
-			if type.is_closed:
-				continue
-			var bump := clampf(bumps.get_noise_2d(x, y) * 0.5 + 0.5, 0.0, 1.0)
-			result.cost[i] = drag_here * (1.0 + enemy.wander * bump)
+			result._read_cell(map, x, y)
 	return result
+
+
+## A copy in which one cell is as the map has it now. Fields that are in use, or being
+## made in the background, keep the old one.
+func with_changed(map: MapData, cell: Vector2i) -> FlowGround:
+	var result := FlowGround.new()
+	result._enemy = _enemy
+	result._bumps = _bumps
+	result.momentum = momentum
+	result.spread = spread
+	result.climb = climb
+	result.cost = cost.duplicate()
+	result.drag = drag.duplicate()
+	result.slide = slide.duplicate()
+	result._read_cell(map, cell.x, cell.y)
+	return result
+
+
+func _read_cell(map: MapData, x: int, y: int) -> void:
+	var i := y * BuildGrid.GRID_SIZE + x
+	var type := map.types[map.kinds[i]]
+	drag[i] = maxf(0.25, 1.0 + (type.drag - 1.0) * _enemy.terrain_sensitivity)
+	slide[i] = type.slide * _enemy.terrain_sensitivity
+	cost[i] = 0.0
+	if not type.is_closed:
+		var bump := clampf(_bumps.get_noise_2d(x, y) * 0.5 + 0.5, 0.0, 1.0)
+		cost[i] = drag[i] * (1.0 + _enemy.wander * bump)

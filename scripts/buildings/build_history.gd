@@ -51,6 +51,7 @@ var placer: BuildingPlacer = null
 var construction: Construction = null
 var training: Training = null
 var unit_manager: UnitManager = null
+var forestry: Forestry = null
 
 var _undo: Array[Step] = []
 var _redo: Array[Step] = []
@@ -223,3 +224,4 @@ func _on_building_registered(node: Node3D, _data: BuildingData, _cell: Vector2i)
 	if entry.rally != null:
 		unit_manager.change_trainer(entry.trainer_id, node)
 		training.set_rally(node, entry.rally)
+		forestry.change_trainer(entry.trainer_id, node)

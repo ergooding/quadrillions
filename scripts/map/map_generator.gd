@@ -135,6 +135,7 @@ func _make_ground() -> void:
 ## Trees grow on damp ground that isn't mire. They stand loose at the edge of a forest,
 ## and so dense inside that nobody gets through.
 func _make_forests() -> void:
+	_map.bare_kinds = _map.kinds.duplicate()
 	var trees := _noise(4, _recipe.forest_size, 2)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([_noise_seed, 8])

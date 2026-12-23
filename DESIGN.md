@@ -13,7 +13,7 @@ Rim worlds at the edge of an expanding sci-fi society. The settlers take organic
 |---|---|---|
 | Money | Building, training, research | Town Hall, passively; more buildings later |
 | Stone | Building, research | Extraction (Stone Cutter, next to rocks) |
-| Timber | Building, training, research | Extraction (Timber Harvester, next to trees) |
+| Timber | Building, training, research | Extraction (Forestry Station, next to trees); clearing dense forest |
 | Supplies | Supporting population (a limit, not spent) | Town Hall; more buildings later |
 | Organic material | Training, research | Killed enemies |
 
@@ -32,7 +32,8 @@ Every run gets a new map of 192 by 192 cells, made from a number. The number is 
   4. **Deposits**: the trees, and stone beside cliffs. There are always some of both near the Town Hall.
   5. **Native settlements**: three to five, on level ground with many deposits around it, or on flat, firm land by a lake. They keep their distance from the Town Hall and each other, and there is always a way between them and the Town Hall. The better the spot, the more huts.
 - **Cliffs, lakes and dense forests are closed** to everybody, the player's units and enemies alike, and nothing can be built on them. So they can be part of a base's defenses.
-- **Loose trees** don't stop anybody and can be built over. A Timber Harvester beside a dense forest reaches into it. Trees never run out, so a forest stays closed. No forest is dense within 18 cells of the Town Hall.
+- **Loose trees** don't stop anybody and can be built over. A Forestry Station beside a dense forest reaches into it. Harvesting never uses trees up. No forest is dense within 18 cells of the Town Hall.
+- **Dense forest can be cleared** by woodcutters; see below. That opens it for good, for enemies too.
 - **The ground looks finer than its cells**: colors have eight pixels per cell and ragged edges, and hills are smooth curves. While planning, the exact cells and the grid show.
 - **Buildings flatten the ground.** A building stands on a level plane, at the median height of the cells under it before anything was built. Over three cells around it, the ground slopes back to its natural height. A line of walls steps down a hill, because each wall has its own plane.
 - The shape only depends on which buildings stand, not on their order. Removing a building brings the ground back. The ground is prepared as soon as a site is marked, and a planned building already shows it.
@@ -73,7 +74,7 @@ Building relative to other buildings only works if the player can see the rules,
 - **Build menu**: buildings are grouped as Civic (Town Hall, extraction, later economy), Military (Barracks, later factories) and Defensive (walls and towers). `category` in a building's data file decides its page, with up to six buildings each. Number keys press the button in that place, and a building's own letter works on every page. The menu and its keys are only there while no building is selected.
 - **Selecting**: a click selects one thing, and dragging a box selects your units in it, or else the buildings, or else the zombies. Shift adds to the selection or takes something out. A double click selects everything of that type in view; every level of a building counts as its own type, and so does an unfinished one.
 - **Groups act together**: an upgrade goes to every selected building as far as the resources last, a unit is trained where the queue is shortest, and demolishing is undone in one step. Upgrading and training need buildings of one type and level.
-- **Right mouse button**: dragging moves the camera. A click without dragging stops placing, sends off the selected buildings that can walk, or moves the flags of selected Barracks. It will also order selected units to move.
+- **Right mouse button**: dragging moves the camera. A click without dragging stops placing, sends off the selected buildings that can walk, or moves the flags of selected buildings that train units. It will also order selected units to move.
 
 ## Workers and construction
 - The Town Hall trains workers, and a run starts with three. They can't fight, and zombies attack them like any unit.
@@ -82,6 +83,13 @@ Building relative to other buildings only works if the player can see the rules,
 - **Walls and towers go up much faster** than Civic and Military buildings, so that defenses can still be changed during a wave. `build_time` in a building's data file is the time one worker needs.
 - Removing a site gives its full cost back.
 - Workers need a way there, but can reach over one wall. They can shut themselves in or out.
+
+## Woodcutters
+- The Forestry Station trains woodcutters. They can't fight, and take up supplies like any unit.
+- **They only clear what the player points at**, because a forest can be part of the defenses. With the station selected, a right click on a dense forest puts its flag there, and all its woodcutters clear the dense forest within 4.5 cells of the flag. A right click anywhere else stops them and calls them there.
+- They start at the edges they can get to and work their way in. Several work on different cells side by side.
+- Each cell takes one woodcutter 4 seconds and yields 2 timber, once. The trees are gone after that, so a station that harvested them collects less. `resources/terrain/forest.tres` has the numbers.
+- A cleared cell is ordinary ground: units and enemies can cross it, and it can be built on. Loose trees are left standing. Enemies change their ways as soon as a new one is quicker, and the route preview shows it.
 
 ## Upgrades
 - A building's data file can name its next level, which is a building type of its own with the same `id` and footprint. An upgrade costs resources and time but no workers, and the building keeps working meanwhile. Stopping it gives the full cost back.
@@ -134,7 +142,7 @@ Enemies flow to the Town Hall like water down a drain. Every cell has a height, 
 Goal: prove the emergent-pathing mechanic is fun before building anything else around it.
 
 - One small bounded map, single horde spawn point ("nest"), single core objective (Town Hall).
-- Building roster: **Town Hall** (core, must survive), **Stone Cutter** and **Timber Harvester**, **Wall/Barricade**, one basic **Defense Tower**.
+- Building roster: **Town Hall** (core, must survive), **Stone Cutter** and **Forestry Station**, **Wall/Barricade**, one basic **Defense Tower**.
 - Resource costs gate building placement — just enough friction to make wall placement a real decision, not free.
 - One escalating wave sequence: waves spawn on a timer and grow, ending in one "big wave" — WAB's tension arc in miniature.
 - Success: survive the big wave. Failure: horde reaches Town Hall.
