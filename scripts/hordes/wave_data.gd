@@ -12,8 +12,9 @@ extends Resource
 ## Enemy types in this wave. Mixed types spawn in random order.
 @export var entries: Array[WaveEntry] = []
 
-## Ids of the map's spawn points it comes from. Each unit picks one at random.
-@export var spawns: Array[String] = []
+## How many native settlements it comes from, the nearest first. Each unit picks one
+## of them at random. If the map has fewer, it comes from all of them.
+@export var settlements: int = 1
 
 
 ## Total number of units in the wave.

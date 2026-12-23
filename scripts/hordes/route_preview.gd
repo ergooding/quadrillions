@@ -11,7 +11,7 @@ extends Node3D
 const SPACING: float = 1.7
 const SPEED: float = 1.6
 const MAX_ARROWS: int = 4096
-## Lines per spawn point and enemy type, each in another lane.
+## Lines per settlement and enemy type, each in another lane.
 const LINES: int = 7
 ## Bodies are moved in steps of this many seconds, for at most so many steps.
 const TIME_STEP: float = 1.0 / 30.0
@@ -150,8 +150,8 @@ func _start() -> void:
 	var streams: Array[Dictionary] = []
 	for enemy: EnemyData in spawner.current_enemy_types():
 		var starts: Array[Vector3] = []
-		for spawn: SpawnPoint in spawner.current_spawns():
-			starts.append_array(spawn.sample_positions(LINES))
+		for settlement: Settlement in spawner.current_settlements():
+			starts.append_array(settlement.sample_positions(LINES))
 		streams.append({
 			"ground": horde_manager.ground_for(enemy), "starts": starts, "color": enemy.route_color,
 			"speed": (enemy.min_speed + enemy.max_speed) * 0.5, "reach": enemy.attack_range,

@@ -10,7 +10,7 @@ const GROUND := Color(0.13, 0.18, 0.10)
 const STONE := Color(0.50, 0.54, 0.62)
 const TIMBER := Color(0.12, 0.42, 0.34)
 const OWN_UNIT := Color(0.75, 1.0, 0.95)
-const SPAWN := Color(0.42, 0.13, 0.10)
+const SETTLEMENT := Color(0.42, 0.13, 0.10)
 const REFRESH_INTERVAL: float = 0.1
 const PING_DURATION: float = 2.5
 ## How far ahead the view outline reaches when the horizon is on screen.
@@ -117,8 +117,8 @@ func _paint_ground() -> void:
 			_ground.set_pixel(x, y, Color(color, 1.0))
 	for cell: Vector2i in map.deposits:
 		_ground.set_pixelv(cell, TIMBER if map.deposits[cell] == Economy.TIMBER else STONE)
-	for spawn: SpawnPoint in horde_manager.get_wave_spawner().all_spawns():
-		_ground.fill_rect(Rect2i(spawn.area()), SPAWN)
+	for settlement: Settlement in map.settlements:
+		_ground.fill_rect(settlement.area, SETTLEMENT)
 
 
 func _draw() -> void:

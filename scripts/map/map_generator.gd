@@ -1,6 +1,7 @@
 ## MapGenerator — makes a map in layers. Each layer may read the ones before it, so
 ## they always fit together:
-##   heights -> ground (reads heights and wetness) -> reach -> deposits -> spawns
+##   heights -> ground (reads heights and wetness) -> reach -> deposits -> settlements
+##   (read deposits, water and how flat it is)
 ## The same recipe and seed always give the same map.
 class_name MapGenerator
 extends RefCounted
@@ -15,14 +16,9 @@ const SCREE: int = 2
 const CLIFF: int = 3
 const LAKE: int = 4
 
-## Where each side's enemies come from: [id, name, whether along x, rows from the edge].
-const SIDES: Array = [
-	["north", "North", true, false], ["south", "South", true, true],
-	["west", "West", false, false], ["east", "East", false, true],
-]
-const SPAWN_LENGTH: int = 9
-const SPAWN_DEPTH: int = 3
-const SPAWN_EDGE: int = 2
+## Spots for settlements are tried this many cells apart, and not so close to the edge.
+const SPOT_STEP: int = 3
+const SPOT_EDGE: int = 4
 
 var _recipe: MapRecipe = null
 var _map: MapData = null
@@ -30,6 +26,8 @@ var _noise_seed: int = 0
 ## Per cell: how much its corners differ in height, and how wet it is.
 var _steepness: PackedFloat32Array = PackedFloat32Array()
 var _wetness: PackedFloat32Array = PackedFloat32Array()
+## Per cell: steps to the Town Hall, where there is a way.
+var _steps: PackedInt32Array = PackedInt32Array()
 
 
 static func generate(recipe: MapRecipe, run_seed: int) -> MapData:
@@ -56,10 +54,10 @@ func _try(recipe: MapRecipe, run_seed: int, attempt: int) -> bool:
 	var share := float(closed) / (SIZE * SIZE)
 	_find_reach()
 	_make_deposits()
-	_make_spawns()
+	_make_settlements()
 	return (
 		share >= recipe.least_closed and share <= recipe.most_closed
-		and _map.spawns.size() == SIDES.size()
+		and _map.settlements.size() >= recipe.least_settlements
 	)
 
 
@@ -136,6 +134,8 @@ func _make_ground() -> void:
 func _find_reach() -> void:
 	_map.reachable.resize(SIZE * SIZE)
 	_map.reachable.fill(0)
+	_steps.resize(SIZE * SIZE)
+	_steps.fill(0)
 	var next := PackedInt32Array([SIZE / 2 * SIZE + SIZE / 2])
 	_map.reachable[next[0]] = 1
 	var at := 0
@@ -149,6 +149,7 @@ func _find_reach() -> void:
 		]:
 			if j >= 0 and _map.reachable[j] == 0 and _map.kinds[j] < CLIFF:
 				_map.reachable[j] = 1
+				_steps[j] = _steps[i] + 1
 				next.append(j)
 
 
@@ -227,39 +228,105 @@ func _free_around(middle: Vector2i, reach: int) -> Array[Vector2i]:
 	return result
 
 
-## On each side, the stretch nearest to the middle that has a way to the Town Hall.
-func _make_spawns() -> void:
-	for side: Array in SIDES:
-		var best := -1
-		for from: int in range(SPAWN_EDGE, SIZE - SPAWN_EDGE - SPAWN_LENGTH):
-			var is_nearer := best < 0 or _off_middle(from) < _off_middle(best)
-			if is_nearer and _is_open(_spawn_area(side, from)):
-				best = from
-		if best < 0:
-			continue
-		var area := _spawn_area(side, best)
-		var point := SpawnPoint.new()
-		point.id = side[0]
-		point.display_name = side[1]
-		point.center = Vector2(area.get_center()) + Vector2(area.size % 2) * 0.5
-		point.size = Vector2(area.size)
-		_map.spawns.append(point)
+## Natives live where there is a lot to collect around them, or on flat land by the
+## water. Takes the best spots that are far enough from the Town Hall and each other.
+func _make_settlements() -> void:
+	var deposits := PackedByteArray()
+	deposits.resize(SIZE * SIZE)
+	for cell: Vector2i in _map.deposits:
+		deposits[cell.y * SIZE + cell.x] = 1
+	var water := PackedByteArray()
+	var flat := PackedByteArray()
+	water.resize(SIZE * SIZE)
+	flat.resize(SIZE * SIZE)
+	for i: int in range(SIZE * SIZE):
+		water[i] = 1 if _map.kinds[i] == LAKE else 0
+		var is_firm := _map.reachable[i] == 1 and _map.kinds[i] == PLAIN
+		flat[i] = 1 if is_firm and _steepness[i] < _recipe.flat_slope else 0
+	var deposit_sums := _sum_up(deposits)
+	var water_sums := _sum_up(water)
+	var flat_sums := _sum_up(flat)
+	var open_sums := _sum_up(_map.reachable)
+
+	var side := _recipe.settlement_size
+	var reach := _recipe.settlement_reach
+	var spots: Array[Settlement] = []
+	for y: int in range(SPOT_EDGE, SIZE - SPOT_EDGE - side, SPOT_STEP):
+		for x: int in range(SPOT_EDGE, SIZE - SPOT_EDGE - side, SPOT_STEP):
+			var area := Rect2i(x, y, side, side)
+			if (
+				_from_middle(x + side * 0.5, y + side * 0.5) < _recipe.settlement_distance
+				or _count(open_sums, area) < side * side
+				or _count(flat_sums, area) < side * side * 0.6
+			):
+				continue
+			var around := area.grow(reach)
+			var riches := minf(float(_count(deposit_sums, around)) / _recipe.rich_deposits, 1.0)
+			var shore := 0.0
+			if _count(water_sums, around) >= _recipe.least_water:
+				var land := around.get_area() - _count(water_sums, around)
+				var share := float(_count(flat_sums, around)) / land
+				shore = minf(share / _recipe.flat_shore, 1.0)
+			var spot := Settlement.new()
+			spot.area = area
+			spot.worth = maxf(riches, shore)
+			spot.reason = (
+				Settlement.Reason.RESOURCES if riches >= shore else Settlement.Reason.WATER
+			)
+			if spot.worth >= _recipe.least_worth:
+				spots.append(spot)
+	spots.sort_custom(func(a: Settlement, b: Settlement) -> bool:
+		if a.worth != b.worth:
+			return a.worth > b.worth
+		return hash([_noise_seed, a.area]) < hash([_noise_seed, b.area]))
+	for spot: Settlement in spots:
+		if _map.settlements.size() == _recipe.most_settlements:
+			break
+		if _map.settlements.all(func(other: Settlement) -> bool:
+			return other.center().distance_to(spot.center()) >= _recipe.settlement_spacing
+		):
+			_settle(spot)
+	_map.settlements.sort_custom(func(a: Settlement, b: Settlement) -> bool:
+		return a.distance < b.distance)
 
 
-func _off_middle(from: int) -> float:
-	return absf(from + SPAWN_LENGTH * 0.5 - SIZE * 0.5)
+func _settle(spot: Settlement) -> void:
+	var middle := spot.area.get_center()
+	spot.distance = _steps[middle.y * SIZE + middle.x]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([_noise_seed, 7, spot.area])
+	var count := roundi(lerpf(4.0, 8.0, inverse_lerp(_recipe.least_worth, 1.0, spot.worth)))
+	var turn := rng.randf() * TAU
+	for i: int in range(count):
+		var angle := turn + (i + rng.randf_range(-0.15, 0.15)) * TAU / count
+		var away := spot.area.size.x * rng.randf_range(0.34, 0.42)
+		spot.huts.append(spot.center() + Vector2.from_angle(angle) * away)
+	# They have cleared the ground they live on.
+	for x: int in range(spot.area.position.x, spot.area.end.x):
+		for y: int in range(spot.area.position.y, spot.area.end.y):
+			_map.deposits.erase(Vector2i(x, y))
+	_map.settlements.append(spot)
 
 
-func _spawn_area(side: Array, from: int) -> Rect2i:
-	var depth: int = SIZE - SPAWN_EDGE - SPAWN_DEPTH if side[3] else SPAWN_EDGE
-	if side[2]:
-		return Rect2i(from, depth, SPAWN_LENGTH, SPAWN_DEPTH)
-	return Rect2i(depth, from, SPAWN_DEPTH, SPAWN_LENGTH)
+## For every corner, the sum of all cells above and to the left of it. With that,
+## _count is as fast for a large area as for a small one.
+static func _sum_up(cells: PackedByteArray) -> PackedInt32Array:
+	var sums := PackedInt32Array()
+	sums.resize((SIZE + 1) * (SIZE + 1))
+	for y: int in range(SIZE):
+		var row := 0
+		for x: int in range(SIZE):
+			row += cells[y * SIZE + x]
+			sums[(y + 1) * (SIZE + 1) + x + 1] = sums[y * (SIZE + 1) + x + 1] + row
+	return sums
 
 
-func _is_open(area: Rect2i) -> bool:
-	for y: int in range(area.position.y, area.end.y):
-		for x: int in range(area.position.x, area.end.x):
-			if _map.reachable[y * SIZE + x] == 0:
-				return false
-	return true
+## The sum over an area, or the part of it that is on the map.
+static func _count(sums: PackedInt32Array, area: Rect2i) -> int:
+	var on_map := area.intersection(Rect2i(0, 0, SIZE, SIZE))
+	var top := on_map.position.y * (SIZE + 1)
+	var bottom := on_map.end.y * (SIZE + 1)
+	return (
+		sums[bottom + on_map.end.x] - sums[bottom + on_map.position.x]
+		- sums[top + on_map.end.x] + sums[top + on_map.position.x]
+	)

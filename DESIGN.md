@@ -29,7 +29,7 @@ Every run gets a new map of 192 by 192 cells, made from a number. The number is 
   1. **Height**: plateaus on five levels, with a cliff or a ramp from one to the next, and level ground around the Town Hall.
   2. **Ground**: cliffs and scree where it is steep, lakes and mire where it is low and wet.
   3. **Deposits**: stone beside cliffs, trees on damp ground. There are always some of both near the Town Hall.
-  4. **Spawns**: one on each side, only where there is a way to the Town Hall.
+  4. **Native settlements**: three to five, on level ground with many deposits around it, or on flat, firm land by a lake. They keep their distance from the Town Hall and each other, and there is always a way between them and the Town Hall. The better the spot, the more huts.
 - **Cliffs and lakes are closed** to everybody, and nothing can be built on them.
 - **Buildings flatten the ground.** A building stands on a level plane, at the median height of the cells under it before anything was built. Over three cells around it, the ground slopes back to its natural height. A line of walls steps down a hill, because each wall has its own plane.
 - The shape only depends on which buildings stand, not on their order. Removing a building brings the ground back. The ground is prepared as soon as a site is marked, and a planned building already shows it.
@@ -70,7 +70,8 @@ Enemies flow to the Town Hall like water down a drain. Every cell has a height, 
 - **Terrain**: climbing takes longer, and mire is slow to cross, so streams bend around both if that is quicker. Slopes push enemies downhill, scree the most. Because buildings flatten the ground, they change this too. The player's units don't feel any of it. Each enemy type can feel terrain more or less.
 - **Lanes**: every enemy keeps to a lane of its own and swings from side to side, so that a stream is several cells wide instead of a line. `spread` in an enemy's data file decides how wide. After running into something, it goes straight on for a second. The route preview shows seven of the lanes.
 - **Seeds**: every run has a new seed, which bends the ways of each enemy type differently. The same seed and layout always give the same streams.
-- **Spawns** are named areas on the map, and every wave lists the ones it comes from. Those in use are outlined in red and shown on the minimap. Every map has North, South, West and East; the waves only use North so far.
+- **Waves come from the native settlements**, which are outlined in red and shown on the minimap. The first two waves come from the one nearest to the Town Hall by foot, the next two from the nearest two, and the final wave from all of them. Nothing can be built on a settlement, and nobody can attack one yet.
+- **Time to prepare**: 60 seconds before the first wave, 120 before each of the next three and 180 before the final one, counted from when the last enemy of a wave has set out. `resources/wave_data/standard.tres` has the times, and how many settlements each wave uses.
 - Crowds don't spill over to another gap (#22).
 
 ## Training and units

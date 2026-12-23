@@ -21,8 +21,8 @@ var reachable: PackedByteArray = PackedByteArray()
 ## Every deposit cell, as cell -> resource id.
 var deposits: Dictionary = {}
 
-## Where waves can come from.
-var spawns: Array[SpawnPoint] = []
+## Where natives live and waves come from, the nearest to the Town Hall first.
+var settlements: Array[Settlement] = []
 
 
 ## The kind of ground of a cell on the map.
@@ -30,10 +30,7 @@ func type_at(cell: Vector2i) -> TerrainType:
 	return types[kinds[cell.y * BuildGrid.GRID_SIZE + cell.x]]
 
 
-## The spawn point with an id, or null.
-func spawn(id: String) -> SpawnPoint:
-	for point: SpawnPoint in spawns:
-		if point.id == id:
-			return point
-	push_warning("MapData: there is no spawn point called '%s'" % id)
-	return null
+## True if natives live on a cell.
+func is_settled(cell: Vector2i) -> bool:
+	return settlements.any(func(settlement: Settlement) -> bool:
+		return settlement.area.has_point(cell))

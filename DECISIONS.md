@@ -10,6 +10,16 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-23
 
+### Waves come from native settlements
+A new map layer looks for places with many resources around them, or flat land close to water, and puts native settlements there. Waves start from them instead of from the edges of the map.
+- **Why:** Evan's request. It also fits the story, in which the natives are where the abominations come from.
+- **Result:** in the game.
+- **Unconfirmed:** three to five settlements per map, that waves start from the nearest one and use more as the run goes on, that nothing can be built on a settlement, and that settlements can't be attacked.
+
+### More time between waves
+- **Why:** Evan's request. No reason recorded.
+- **Unconfirmed:** the times: 60 seconds before the first wave (was 20), 120 between waves (was 45) and 180 before the final one (was 105).
+
 ### A selected building offers only its own actions
 The build menu and its keys are gone while a building is selected. Towers have no upgrades yet, so for now they show only Demolish and Cancel.
 - **Why:** Evan pointed out that build commands make no sense on a selected tower, which should present only upgrades.
@@ -27,7 +37,7 @@ How much further depends on how far the target lies below the shooter, so a towe
 The map is 192 cells per side instead of 64. Height, ground, deposits and spawns are layers that read each other, made by algorithms from a number that can be played again.
 - **Why:** the streams of enemies need room and terrain to show, and algorithms can make interesting playing fields.
 - **Result:** in the game (#23).
-- **Unconfirmed:** all the settings in `resources/map_data/standard.tres`, such as five levels of 2.5 and how common cliffs are. All waves still come from the north.
+- **Unconfirmed:** all the settings in `resources/map_data/standard.tres`, such as five levels of 2.5 and how common cliffs are. Waves came from the north until settlements replaced the spawns on 2026-12-23.
 
 ### Buildings flatten the ground at its median height
 A building's plane is the median height of its area before the flattening, and the ground around it slopes back.
@@ -76,7 +86,7 @@ A direction rather than a settled design. Within a level, the player advances th
 Enemies follow a flow with momentum, shaped by walls and terrain. Spawns are named places on the map, and each enemy type has its own seed. This replaces every enemy taking the engine's path.
 - **Why:** Evan wanted paths that look like fluid pulled down a drain. Literal gravity would leave enemies orbiting or stuck behind walls, while a flow always leads to the Town Hall or to something to break.
 - **Result:** in the game (#20).
-- **Unconfirmed:** the two kinds of terrain (mire and scree) and where they are, where the West and East spawns are, and how strongly the seed and momentum bend the paths. All waves still come from the north.
+- **Unconfirmed:** the two kinds of terrain (mire and scree) and where they are, where the West and East spawns are, and how strongly the seed and momentum bend the paths. Native settlements replaced these spawns on 2026-12-23.
 
 ### Path seeds are new each run and shown in the preview
 - **Why:** the player can't memorize one perfect maze, but can still plan, because the preview shows the real result.

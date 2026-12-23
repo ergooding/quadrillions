@@ -37,7 +37,29 @@ extends Resource
 @export var starting_deposit: int = 16
 @export var starting_distance: float = 13.0
 
+@export_group("Settlements")
+## Cells along each side of a settlement.
+@export var settlement_size: int = 9
+## How far around a settlement the natives look for things to collect and water.
+@export var settlement_reach: int = 7
+## This many deposit cells in reach are as good as it gets.
+@export var rich_deposits: int = 120
+## A lake counts from this many cells in reach. Then a spot is better the more of the
+## land in reach is flat, and flat_shore, as a share, is as good as it gets. Flat is
+## firm ground that rises less than flat_slope within a cell.
+@export var least_water: int = 20
+@export var flat_shore: float = 0.7
+@export var flat_slope: float = 0.2
+## Natives only settle on spots at least this good, from 0 to 1.
+@export var least_worth: float = 0.4
+@export var most_settlements: int = 5
+## Least distances in cells to the Town Hall and to each other.
+@export var settlement_distance: float = 60.0
+@export var settlement_spacing: float = 42.0
+
 @export_group("Checks")
+## A map with fewer settlements than this is thrown away.
+@export var least_settlements: int = 3
 ## A map with more or less closed ground than this, as a share, is thrown away.
 @export var least_closed: float = 0.07
 @export var most_closed: float = 0.32

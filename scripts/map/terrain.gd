@@ -94,6 +94,8 @@ func problem(footprint: Rect2i) -> String:
 				return "That is off the map."
 			if is_closed(cell):
 				return "Can't build on a %s." % map.type_at(cell).display_name.to_lower()
+			if map.is_settled(cell):
+				return "Natives live there."
 			out_of_reach = out_of_reach or map.reachable[y * SIZE + x] == 0
 	return "Nobody can get up there." if out_of_reach else ""
 

@@ -51,6 +51,7 @@ func _ready() -> void:
 	_build_ground()
 	_start_economy()
 	_build_deposits()
+	_build_settlements()
 	_build_buildings_parent()
 	_load_building_data()
 	_build_hud()
@@ -135,6 +136,13 @@ func _build_deposits() -> void:
 	var field := DepositField.new()
 	field.name = "Deposits"
 	field.deposits = Economy.deposits
+	add_child(field)
+
+
+func _build_settlements() -> void:
+	var field := SettlementField.new()
+	field.name = "Settlements"
+	field.settlements = _map.settlements
 	add_child(field)
 
 
@@ -265,9 +273,9 @@ func _build_horde_manager() -> void:
 	add_child(_horde_manager)
 
 	# Show where enemies come from.
-	for spawn: SpawnPoint in _horde_manager.get_wave_spawner().all_spawns():
-		var marker := Selection.make_outline(spawn.size, Selection.ENEMY_COLOR)
-		marker.position = Vector3(spawn.center.x, 0.0, spawn.center.y)
+	for settlement: Settlement in _map.settlements:
+		var marker := Selection.make_outline(settlement.area.size, Selection.ENEMY_COLOR)
+		marker.position = Vector3(settlement.center().x, 0.0, settlement.center().y)
 		add_child(marker)
 
 	var popups := LootPopups.new()

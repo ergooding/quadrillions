@@ -13,7 +13,7 @@ signal spawn_unit(data: EnemyData, position: Vector3)
 
 ## The waves to run. Must be set before this node is added to the tree.
 var schedule: WaveSchedule = null
-## Has the spawn points. Must be set as well.
+## Has the settlements. Must be set as well.
 var map: MapData = null
 
 # ---------------------------------------------------------------------------
@@ -54,8 +54,8 @@ func _process(delta: float) -> void:
 
 
 func _begin_wave(index: int) -> void:
-	if _spawns_of(schedule.waves[index]).is_empty():
-		push_error("WaveSpawner: wave %d has no spawn point on this map" % (index + 1))
+	if _settlements_of(schedule.waves[index]).is_empty():
+		push_error("WaveSpawner: wave %d has no settlement on this map" % (index + 1))
 	_wave_index = index
 	_to_spawn.clear()
 	for entry: WaveEntry in schedule.waves[index].entries:
@@ -69,12 +69,12 @@ func _begin_wave(index: int) -> void:
 
 func _tick_spawn(delta: float) -> void:
 	_spawn_accumulator += delta * schedule.waves[_wave_index].spawn_rate
-	var points := _spawns_of(schedule.waves[_wave_index])
-	if points.is_empty():
+	var sources := _settlements_of(schedule.waves[_wave_index])
+	if sources.is_empty():
 		_to_spawn.clear()
 	while _spawn_accumulator >= 1.0 and not _to_spawn.is_empty():
 		_spawn_accumulator -= 1.0
-		spawn_unit.emit(_to_spawn.pop_back(), points.pick_random().random_position())
+		spawn_unit.emit(_to_spawn.pop_back(), sources.pick_random().random_position())
 
 	if _to_spawn.is_empty():
 		_advance_to_next_wave()
@@ -115,8 +115,8 @@ func current_wave_index() -> int:
 
 
 ## Where the current or next wave comes from.
-func current_spawns() -> Array[SpawnPoint]:
-	return _spawns_of(schedule.waves[_wave_index]) if wave_count() > 0 else []
+func current_settlements() -> Array[Settlement]:
+	return _settlements_of(schedule.waves[_wave_index]) if wave_count() > 0 else []
 
 
 ## The enemy types in the current or next wave.
@@ -124,23 +124,8 @@ func current_enemy_types() -> Array[EnemyData]:
 	return schedule.waves[_wave_index].enemy_types() if wave_count() > 0 else []
 
 
-## Every spawn point that some wave of the run comes from.
-func all_spawns() -> Array[SpawnPoint]:
-	var result: Array[SpawnPoint] = []
-	for i: int in range(wave_count()):
-		for point: SpawnPoint in _spawns_of(schedule.waves[i]):
-			if point not in result:
-				result.append(point)
-	return result
-
-
-func _spawns_of(wave: WaveData) -> Array[SpawnPoint]:
-	var result: Array[SpawnPoint] = []
-	for id: String in wave.spawns:
-		var point := map.spawn(id)
-		if point != null:
-			result.append(point)
-	return result
+func _settlements_of(wave: WaveData) -> Array[Settlement]:
+	return map.settlements.slice(0, wave.settlements)
 
 
 ## True after all waves have been dispatched (state == 3).
