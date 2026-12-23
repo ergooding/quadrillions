@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="BuildingData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+[ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack"]
+[ext_resource type="Resource" path="res://resources/building_data/tower_4.tres" id="next"]
+
+[sub_resource type="Resource" id="AttackAbility"]
+script = ExtResource("attack")
+damage = 10.0
+interval = 0.8
+reach = 10.0
+shot_color = Color(1, 0.65, 0.3, 1)
+
+[resource]
+script = ExtResource("1")
+id = "tower"
+display_name = "Tower III"
+description = "Shoots the nearest zombie in range. Reaches further downhill."
+category = 2
+footprint = Vector2i(1, 1)
+cost = {"money": 80, "stone": 40, "timber": 40}
+color = Color(0.85, 0.2, 0.55, 1.0)
+height = 2.8
+max_health = 90.0
+build_time = 15.0
+upgrade = ExtResource("next")
+abilities = Array[ExtResource("ability")]([SubResource("AttackAbility")])

@@ -23,3 +23,14 @@ enum Category { CIVIC, MILITARY, DEFENSIVE }
 
 ## True if only one may exist at a time (Town Hall).
 @export var unique: bool = false
+
+
+## What a building has cost in all that was placed as this type and then upgraded
+## to a later level.
+func cost_up_to(level: BuildingData) -> Dictionary:
+	var total := cost
+	var data := self
+	while data != level and data.upgrade != null:
+		data = data.upgrade
+		total = Economy.sum(total, data.cost)
+	return total

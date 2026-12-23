@@ -1,8 +1,9 @@
-[gd_resource type="Resource" script_class="BuildingData" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="BuildingData" load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack"]
+[ext_resource type="Resource" path="res://resources/building_data/tower_2.tres" id="next"]
 
 [sub_resource type="Resource" id="AttackAbility"]
 script = ExtResource("attack")
@@ -24,4 +25,5 @@ color = Color(0.9, 0.15, 0.15, 1.0)
 height = 2.0
 max_health = 40.0
 build_time = 4.0
+upgrade = ExtResource("next")
 abilities = Array[ExtResource("ability")]([SubResource("AttackAbility")])

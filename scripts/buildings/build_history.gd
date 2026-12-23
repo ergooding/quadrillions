@@ -19,6 +19,9 @@ const FRESH_TIME: float = 10.0
 ## A building the player placed. It stays the same through removing and putting back,
 ## while its node does not.
 class Entry:
+	## What it was placed as.
+	var first_level: BuildingData
+	## The level it had when it was last removed.
 	var data: BuildingData
 	## The standing node, or null while the building is gone.
 	var node: Node3D = null
@@ -31,6 +34,10 @@ class Entry:
 	## For a building that trains units: its flag, and the id its units know it by.
 	var rally: Variant = null
 	var trainer_id: int = 0
+
+	## Its level now, or the one it comes back with.
+	func level() -> BuildingData:
+		return data if node == null else node.get_meta("building_data")
 
 
 ## One thing the player did: a click, a whole line of walls, or a removal.
@@ -124,19 +131,22 @@ func _problem(step: Step) -> String:
 
 
 func _cost_of(step: Step) -> Dictionary:
-	return Economy.multiply(step.entries[0].data.cost, step.entries.size())
+	var total: Dictionary = {}
+	for entry: Entry in step.entries:
+		total = Economy.sum(total, entry.first_level.cost_up_to(entry.level()))
+	return total
 
 
 # Every step holds buildings of one type.
 func _describe(step: Step) -> String:
-	var title := step.entries[0].data.display_name
+	var title := step.entries[0].level().display_name
 	return title if step.entries.size() == 1 else "%d x %s" % [step.entries.size(), title]
 
 
 ## Put a building back as a site. One that was finished has all its work done, so it
 ## stands again as soon as time goes on.
 func _put_back(entry: Entry) -> void:
-	entry.node = placer.put_site(entry.data, entry.cell)
+	entry.node = placer.put_site(entry.data, entry.cell, entry.first_level)
 	_entries[entry.node] = entry
 	_returning[entry.node] = entry
 	if _clock - entry.removed_at <= FRESH_TIME:
@@ -156,7 +166,8 @@ func _on_plan_placed(nodes: Array[Node3D]) -> void:
 	var step := Step.new()
 	for node: Node3D in nodes:
 		var entry := Entry.new()
-		entry.data = node.get_meta("building_data")
+		entry.first_level = node.get_meta("building_data")
+		entry.data = entry.first_level
 		entry.node = node
 		_entries[node] = entry
 		step.entries.append(entry)
@@ -168,6 +179,7 @@ func _on_building_removing(node: Node3D) -> void:
 	var entry: Entry = _entries.get(node)
 	if entry == null:
 		return
+	entry.data = node.get_meta("building_data")
 	# A walking building may no longer be where it was placed.
 	entry.cell = BuildGrid.footprint_at(node.position, entry.data.footprint).position
 	entry.progress = construction.progress_of(node)

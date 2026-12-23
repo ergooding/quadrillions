@@ -59,7 +59,9 @@ Building relative to other buildings only works if the player can see the rules,
 ## Upgrades
 - A building's data file can name its next level, which is a building type of its own with the same `id` and footprint. An upgrade costs resources and time but no workers, and the building keeps working meanwhile. Stopping it gives the full cost back.
 - The Town Hall has three levels. Each brings in more money, provides more supplies and has more health.
-- While a building is selected, its own actions (training, upgrading) take the place of the build menu. A building without any, such as a tower for now, shows only Demolish and Cancel.
+- Towers have four levels. Each hits harder, reaches further and has more health, and Tower IV also fires faster. A Zombie takes three shots from Tower I, two from Tower II and one from the others.
+- Demolishing gives back everything the building cost, its upgrades and one that is going on included. Undoing that brings back the same level.
+- While a building is selected, its own actions (training, upgrading) take the place of the build menu. A building without any, such as a wall, shows only Demolish and Cancel.
 
 ## How enemies move
 Enemies flow to the Town Hall like water down a drain. Every cell has a height, which is how long it takes to get to the Town Hall from there, and enemies run downhill.
