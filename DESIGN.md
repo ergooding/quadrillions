@@ -75,7 +75,5 @@ Goal: prove the emergent-pathing mechanic is fun before building anything else a
 - Distinguish by silhouette/color, not detail — this forces the mechanic to be readable and fun on shape language alone, which is the actual test of "cheap art works."
 - Every placeholder gets a 1-line note on what it'd become if replaced with licensed/in-house art later — keeps the door open without doing the work now.
 
-## Deferred / open design questions
-- Permadeath scope: per-map only, or full meta-progression loss?
-- Enemy variety in hordes: multiple archetypes (fast/armored/ranged) or single archetype for M0?
-- Player agency in economy: manual worker assignment (WC2-style) vs. more automated (WAB-style)?
+## Open questions and decisions
+Open questions are [issues](https://github.com/ergooding/quadrillions/issues): what losing a world costs (#19), enemy variety (#7), and what workers do besides building (#21). Choices already made, and why, are in [DECISIONS.md](DECISIONS.md).

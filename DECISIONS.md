@@ -1,0 +1,105 @@
+# Design decisions
+
+What was decided, when and why, newest first.
+
+- **This file** records choices and their reasons.
+- **[DESIGN.md](DESIGN.md)** says how the game works, and [TECH.md](TECH.md) how it is built.
+- **[Issues](https://github.com/ergooding/quadrillions/issues)** hold what is still open: ideas, questions and work in progress (labeled `in progress`).
+
+Add an entry when a choice is made. If a later choice replaces it, add a new entry and note that on the old one, rather than rewriting it. Entries are Evan's decisions, or suggestions Evan agreed to. Details Claude picked that Evan hasn't confirmed are marked **Unconfirmed**.
+
+## 2026-12-22
+
+### Workers build walls and towers, and those go up fastest
+The Town Hall trains workers, who build walls and towers. Walls and towers build significantly faster than Civic and Military buildings.
+- **Why:** no reason recorded.
+- **Status:** in progress (#21).
+
+### The Town Hall can be upgraded, starting with money and population
+The first upgrade raises the money it brings in and the population it supports. More kinds of upgrade come later, and the Town Hall will be the way to broader government action.
+- **Why:** Evan wants basic functions on the buildings now, and the rest planned in more detail first.
+- **Status:** first upgrade in progress; the rest is open (#14, #15).
+
+### Buildings offer actions that fit them, and towers can be upgraded
+- **Why:** no reason recorded.
+- **Status:** not designed yet (#13, #16).
+
+### Progression is a tech tree within a level and captured worlds between levels
+A direction rather than a settled design. Within a level, the player advances through a tech tree that can also drive the missions. Between levels, they build infrastructure and capture worlds, with a faction economy above the single world and structures that move resources to and from orbit.
+- **Why:** it puts the overall flow between a 4X game and a roguelike.
+- **Status:** not designed yet (#12, #17, #18, #19).
+
+### Enemies flow to the Town Hall like water down a drain
+Enemies follow a flow with momentum, shaped by walls and terrain. Spawns are named places on the map, and each enemy type has its own seed. This replaces every enemy taking the engine's path.
+- **Why:** Evan wanted paths that look like fluid pulled down a drain. Literal gravity would leave enemies orbiting or stuck behind walls, while a flow always leads to the Town Hall or to something to break.
+- **Status:** in progress (#20).
+
+### Path seeds are new each run and shown in the preview
+- **Why:** the player can't memorize one perfect maze, but can still plan, because the preview shows the real result.
+
+### Walled-in enemies break through the weakest point
+Sealing the base off completely is allowed.
+- **Why:** it behaves like water through a dam.
+
+### Crowded gaps don't spill over to other routes in the first version
+- **Why:** the preview couldn't predict it. The idea is kept as #22.
+
+### Buildings and units are made of shared parts
+What a building or unit can do is a list of abilities in its data file, and any mix is allowed.
+- **Why:** it allows unusual combinations, such as buildings that walk and attack, and a new ability doesn't add settings to every type.
+- **Result:** the Juggernaut, the first walking building.
+- **Unconfirmed:** its name, cost and stats, and that a walking building is off the grid until it arrives.
+
+### Military buildings train units
+Training started with the Barracks, and further factories come later (#1).
+- **Unconfirmed:** the Mauler and the Spitter are placeholders until the abominations are designed (#2). Zombies don't leave their route to fight units, which keeps the route preview true.
+
+### The build menu has Civic, Military and Defensive pages
+Civic holds buildings like the Town Hall, Military the Barracks and factories, and Defensive walls and towers.
+- **Unconfirmed:** the Stone Cutter and Timber Harvester are Civic.
+
+### Right-drag pans the camera, and right click is for Move
+A right click without dragging is kept for ordering units to move (#3).
+
+### Planning shows the grid, the planned walls and the enemies' route
+- **Why:** paths change with every building, so the player must be able to build relative to other buildings. Walls were hard to predict and the grid hard to sense.
+
+### The setting is rim worlds of an expanding sci-fi society
+The settlers use organic parts from the native populations to build grotesque abominations that protect the new settlements. This idea guides later units, enemies and names.
+
+### There are five resources, and enemies can drop all of them
+Money, stone, timber, supplies and organic material. Drops scale with the enemy type. Base enemies always give organic material and a little of one other resource.
+- **Why:** the player should not easily run out.
+- **Unconfirmed:** supplies are a limit on population, not something that is spent (#4). Deposits never run out.
+
+### The interface follows Warcraft 2 and StarCraft 1, with original art
+- **Why:** Evan has always liked that style. All art and the font are our own, with nothing taken from those games.
+
+### The camera can go from overhead down into the action
+It rotates, tilts and zooms down to eye level.
+
+### Pausing stops time but not planning
+While paused, the player can still build and move the camera.
+- **Why:** planning while paused is central to the game.
+
+### Enemy types and waves are data files
+Enemies share behaviors instead of each type having its own class.
+- **Why:** new types are easier to add, and it suits large swarms.
+
+### No joystick support
+- **Why:** Godot's joystick search delayed startup by about 40 seconds on Evan's PC, and the game doesn't use joysticks.
+
+### Work goes straight into `main`
+Every change is pushed to the private GitHub repository.
+- **Unconfirmed:** new systems and changes to core mechanics start with a short design to discuss.
+
+## Before this log (by July 2026)
+
+These come from the original design documents.
+
+### Where you build is the maze
+There are no fixed lanes. Buildings shape the enemies' paths, so every building matters twice.
+- **Why:** this is the game's original hook. See "Core pillars" in [DESIGN.md](DESIGN.md).
+
+### The engine is Godot 4
+- **Why:** its files are plain text, it handles large numbers of units cheaply, and it is free. See [TECH.md](TECH.md).
