@@ -1,0 +1,28 @@
+// Dims everything that lies under a cloud. It covers the whole window and works out
+// from the depth where on the map each pixel is, so nothing else has to know about it.
+// It is drawn before other see-through things, so markers and outlines stay bright.
+shader_type spatial;
+render_mode unshaded, blend_mul, cull_disabled, shadows_disabled, depth_test_disabled, depth_draw_never, fog_disabled;
+
+#include "res://scripts/weather/weather.gdshaderinc"
+
+uniform sampler2D depth_texture : hint_depth_texture, filter_nearest, repeat_disable;
+// What is left of the light under a thick cloud, and in heavy rain.
+uniform vec3 cloud_light = vec3(0.36, 0.41, 0.50);
+uniform vec3 rain_light = vec3(0.74, 0.80, 0.86);
+
+void vertex() {
+	POSITION = vec4(VERTEX.xy, 1.0, 1.0);
+}
+
+void fragment() {
+	float depth = texture(depth_texture, SCREEN_UV).r;
+	if (depth <= 0.0) {
+		discard;   // nothing there but the background
+	}
+	vec4 view = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, depth, 1.0);
+	vec2 at = (INV_VIEW_MATRIX * vec4(view.xyz / view.w, 1.0)).xz;
+	vec4 weather = weather_at(at);
+	ALBEDO = mix(vec3(1.0), cloud_light, cloud_shade(at, weather.r))
+		* mix(vec3(1.0), rain_light, weather.g);
+}

@@ -1,4 +1,5 @@
-## DepositField — draws the rocks and trees that buildings collect from.
+## DepositField — draws the rocks and trees that buildings collect from. Trees sway
+## in the wind.
 ## They are only scenery to zombies, who walk over and between them.
 class_name DepositField
 extends Node3D
@@ -7,8 +8,13 @@ const ROCK_COLOR := Color(0.50, 0.53, 0.60)
 const TRUNK_COLOR := Color(0.30, 0.20, 0.14)
 const LEAF_COLOR := Color(0.13, 0.36, 0.30)
 
-## Cell -> resource id. Set by main.gd before add_child.
+## How high above the ground the middle of these meshes is, for a tree of size 1.
+const TRUNK_MIDDLE: float = 0.3
+const LEAF_MIDDLE: float = 1.1
+
+## Set by main.gd before add_child. Deposits are cell -> resource id.
 var deposits: Dictionary = {}
+var weather: Weather = null
 
 var _rocks: MultiMesh = null
 var _trunks: MultiMesh = null
@@ -23,21 +29,23 @@ func _ready() -> void:
 	rock.height = 1.0
 	rock.radial_segments = 6
 	rock.rings = 2
-	_rocks = _add_multimesh(rock, ROCK_COLOR)
+	var rock_material := StandardMaterial3D.new()
+	rock_material.albedo_color = ROCK_COLOR
+	_rocks = _add_multimesh(rock, rock_material)
 
 	var trunk := CylinderMesh.new()
 	trunk.top_radius = 0.07
 	trunk.bottom_radius = 0.1
 	trunk.height = 0.6
 	trunk.radial_segments = 6
-	_trunks = _add_multimesh(trunk, TRUNK_COLOR)
+	_trunks = _add_multimesh(trunk, weather.plant_material(TRUNK_COLOR, TRUNK_MIDDLE))
 
 	var leaves := CylinderMesh.new()
 	leaves.top_radius = 0.0
 	leaves.bottom_radius = 0.42
 	leaves.height = 1.3
 	leaves.radial_segments = 7
-	_leaves = _add_multimesh(leaves, LEAF_COLOR)
+	_leaves = _add_multimesh(leaves, weather.plant_material(LEAF_COLOR, LEAF_MIDDLE))
 
 	var counts := {Economy.STONE: 0, Economy.TIMBER: 0}
 	for cell: Vector2i in deposits:
@@ -52,12 +60,10 @@ func _ready() -> void:
 	Terrain.reshaped.connect(_on_reshaped)
 
 
-func _add_multimesh(mesh: Mesh, color: Color) -> MultiMesh:
+func _add_multimesh(mesh: Mesh, material: Material) -> MultiMesh:
 	var multimesh := MultiMesh.new()
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	multimesh.mesh = mesh
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
 	var node := MultiMeshInstance3D.new()
 	node.multimesh = multimesh
 	node.material_override = material
@@ -87,7 +93,7 @@ func _place(cell: Vector2i) -> void:
 	var i: int = _places[cell]
 	if deposits[cell] == Economy.TIMBER:
 		var basis := turn.scaled(Vector3.ONE * size)
-		_trunks.set_instance_transform(i, Transform3D(basis, at + Vector3(0.0, 0.3 * size, 0.0)))
-		_leaves.set_instance_transform(i, Transform3D(basis, at + Vector3(0.0, 1.1 * size, 0.0)))
+		_trunks.set_instance_transform(i, Transform3D(basis, at + Vector3(0.0, TRUNK_MIDDLE * size, 0.0)))
+		_leaves.set_instance_transform(i, Transform3D(basis, at + Vector3(0.0, LEAF_MIDDLE * size, 0.0)))
 	else:
 		_rocks.set_instance_transform(i, Transform3D(turn.scaled(Vector3(size, size * 0.7, size)), at))

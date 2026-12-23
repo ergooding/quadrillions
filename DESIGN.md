@@ -48,6 +48,17 @@ Debug mode is a normal run with extra buttons, for trying out defenses:
 - The route preview shows the streams from the emitters.
 - The map still holds 300 enemies at once.
 
+## Weather
+Clouds, rain and wind move across the map. For now they only change how it looks.
+
+- **Three maps**: how cloudy it is, how hard it rains, and where the wind blows. They reach past the edges of the terrain, so weather drifts in from outside.
+- **The wind** slowly turns and changes strength. It carries the clouds and rain, turns aside for hills, and is stronger on high ground and in heavy rain.
+- **Clouds** come in fronts, with clearer and stormier spells. They build up where wind blows uphill and over lakes, and thin out where it blows downhill.
+- **Rain** falls from thick clouds and uses them up.
+- **What the player sees**: cloud shadows drift over everything, rain falls where the map says so, slanted by the wind, and trees bend and sway, with gusts running through a forest. The clouds themselves are not drawn, because they would hide the battle. Outlines and markers are never dimmed.
+- Weather stands still while the game is paused. The same map number starts with the same weather.
+- `resources/weather_data/standard.tres` can change all the settings, which `scripts/weather/weather_recipe.gd` lists.
+
 ## Planning and building
 Building relative to other buildings only works if the player can see the rules, so what is shown must come from the same code that decides what happens.
 

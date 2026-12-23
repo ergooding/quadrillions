@@ -16,6 +16,12 @@ The game opens on a menu. Debug mode, entered from there, lets the player place 
 - **Result:** in the game.
 - **Unconfirmed:** the title "Quadrillions" on the menu; that in debug mode the waves start turned off, the Town Hall can't fall, and costs are the same as in a normal run; that batches come from the emitters, or from the settlements if there are none; and the rates and sizes to choose from.
 
+### Weather moves across the map
+Maps of clouds, rain and wind change over time in a believable way: the wind carries them, and hills and lakes shape them. For now they only change how the game looks. Clouds block light, it rains, and trees sway with the wind.
+- **Why:** Evan's request. "Right now" suggests that weather may affect play later, so the numbers can be read by the game as well as drawn.
+- **Result:** in the game (#25).
+- **Unconfirmed:** how often it is cloudy and rains, how dark clouds make it, that the clouds themselves are not drawn, that weather stands still while paused, and that there is no sound or wet ground.
+
 ### Waves come from native settlements
 A new map layer looks for places with many resources around them, or flat land close to water, and puts native settlements there. Waves start from them instead of from the edges of the map.
 - **Why:** Evan's request. It also fits the story, in which the natives are where the abominations come from.

@@ -28,6 +28,8 @@ var _route_preview: RoutePreview = null
 ## Only there in debug mode.
 var _debug_mode: DebugMode = null
 var _ground_material: ShaderMaterial = null
+var _sun: DirectionalLight3D = null
+var _weather: Weather = null
 
 # How far the build grid has faded in, from 0 to 1.
 var _grid_shown: float = 0.0
@@ -51,6 +53,7 @@ func _ready() -> void:
 	_build_camera()
 	_build_nav_region()
 	_build_ground()
+	_build_weather()
 	_start_economy()
 	_build_deposits()
 	_build_settlements()
@@ -132,6 +135,16 @@ func _paint_terrain() -> void:
 	_ground_material.set_shader_parameter("map_size", float(MAP_SIZE))
 
 
+func _build_weather() -> void:
+	_weather = Weather.new()
+	_weather.name = "Weather"
+	_weather.recipe = load("res://resources/weather_data/standard.tres") as WeatherRecipe
+	_weather.map = _map
+	_weather.camera_rig = _camera_rig
+	_weather.sun = _sun
+	add_child(_weather)
+
+
 func _start_economy() -> void:
 	Economy.begin(_map)
 
@@ -140,6 +153,7 @@ func _build_deposits() -> void:
 	var field := DepositField.new()
 	field.name = "Deposits"
 	field.deposits = Economy.deposits
+	field.weather = _weather
 	add_child(field)
 
 
@@ -151,13 +165,13 @@ func _build_settlements() -> void:
 
 
 func _build_lighting() -> void:
-	var light := DirectionalLight3D.new()
-	light.name = "Sun"
-	light.rotation_degrees = Vector3(-50.0, 30.0, 0.0)
-	light.light_energy = 1.2
-	light.shadow_enabled = true
-	light.directional_shadow_max_distance = 160.0
-	add_child(light)
+	_sun = DirectionalLight3D.new()
+	_sun.name = "Sun"
+	_sun.rotation_degrees = Vector3(-50.0, 30.0, 0.0)
+	_sun.light_energy = 1.2
+	_sun.shadow_enabled = true
+	_sun.directional_shadow_max_distance = 160.0
+	add_child(_sun)
 
 
 func _build_camera() -> void:

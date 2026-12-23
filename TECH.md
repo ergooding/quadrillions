@@ -35,6 +35,13 @@ Rationale:
 - **Positions are flat**: everything is worked out with `y = 0`, and height is added when drawing, with `Terrain.lift` or `height_at`. Buildings stay at `y = 0` too, and only their `Look` child is raised. Markers use `Terrain.marker_material`, whose shader lifts them onto the ground. To find the ground under the cursor, use `Terrain.pick`.
 - The current shape always follows from the natural heights and the buildings that stand (`Terrain.heights_with` for a planned layout), so the preview can be exact.
 
+### Weather
+- `WeatherMaps` works out clouds, rain and wind on 72 by 72 tiles of 4 cells, from a `WeatherRecipe`, the map and its seed. Each step moves clouds and rain by looking up what was upwind (semi-Lagrangian advection), then lets the terrain and the fronts change them.
+- `Weather` makes a step every half second of game time in the background (about 5 ms), and shaders blend between the last two.
+- A shader that should react to weather includes `weather.gdshaderinc`, and its material goes through `Weather.follow`. For plants, use `Weather.plant_material`.
+- Cloud shade is one see-through sheet over the whole window (`cloud_shade.gdshader`) that finds each pixel's place on the map from the depth. So buildings and units need no special material, and see-through things, which are drawn later, are not dimmed.
+- For rules that depend on weather later on, `WeatherMaps.at` gives the numbers at a spot. The steps run in another thread, so read them only between two steps, as `Weather._finish_step` does.
+
 ### Horde rendering/perf
 - Horde units are data (position, health, state) driving `MultiMeshInstance3D` transforms — not one scene-tree node per unit — to keep hundreds/thousands of units cheap.
 - Combat/AI logic operates on the data layer; only a lightweight logical object exists per unit, no heavy per-unit scene nodes.
@@ -79,6 +86,7 @@ billions-clone/
     map_data/               # starting resources, and how maps are made
     terrain/                # kinds of ground
     wave_data/
+    weather_data/           # wind, clouds and rain
 ```
 
 ## Assets
