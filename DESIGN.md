@@ -37,6 +37,17 @@ Every run gets a new map of 192 by 192 cells, made from a number. The number is 
 - **High ground reaches further.** Shots go 10% further for every unit of height the target is lower, so 25% for each level of the map. What counts is the height of the ground under both, not of the building. Higher targets are reached as on level ground, and hand-to-hand attacks don't change. The range outline shows the real area, bulging out over lower ground. `height_bonus` in an attack sets how much.
 - Height doesn't affect damage, and cliffs don't block shots.
 
+## Main menu and debug mode
+The game opens on a menu: a new game, debug mode, or quit. A map number can be typed in for either kind of run. While paused, and at the end of a run, there is a way back to the menu.
+
+Debug mode is a normal run with extra buttons, for trying out defenses:
+- **Emitters** are placed on the map and send out enemies at a steady rate, from one every two seconds to 20 a second. Clicking one removes it. Nothing comes out while a building stands on it.
+- **Batches** of 10 to 300 enemies set out at once, divided over the emitters. Without emitters they come from the native settlements of the next wave. Sent while paused, they wait until time goes on.
+- **The waves are off** until they are turned on, and the timer stands still meanwhile.
+- **The Town Hall can't fall**, and there is no victory, so a test can go on. All enemies can be cleared at once.
+- The route preview shows the streams from the emitters.
+- The map still holds 300 enemies at once.
+
 ## Weather
 Clouds, rain and wind move across the map. For now they only change how it looks.
 

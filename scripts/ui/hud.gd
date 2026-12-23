@@ -17,6 +17,8 @@ signal cancel_requested
 signal pause_requested
 ## The player wants to start over; see MapPanel.
 signal restart_requested(run_seed: int)
+## The player wants to leave the run.
+signal menu_requested
 ## The player pointed at a spot on the minimap.
 signal location_picked(world_pos: Vector3)
 
@@ -367,6 +369,12 @@ func setup(
 	_minimap.unit_manager = unit_manager
 
 
+## Add a panel of a special mode, below the tooltips.
+func add_panel(panel: Control) -> void:
+	_root.add_child(panel)
+	_root.move_child(_tooltip, -1)
+
+
 ## Show a message above the console. Sticky messages stay until replaced.
 func show_message(text: String, color: Color = UiArt.GOLD, sticky: bool = false) -> void:
 	_message_label.text = text
@@ -443,6 +451,7 @@ func _build_top_bar() -> void:
 	_map_panel.visible = false
 	_map_panel.restart_requested.connect(
 		func(run_seed: int) -> void: restart_requested.emit(run_seed))
+	_map_panel.menu_requested.connect(func() -> void: menu_requested.emit())
 	_root.add_child(_map_panel)
 
 
@@ -527,7 +536,7 @@ func _build_info_panel() -> void:
 		["Click", "select"], ["Drag", "select all"], ["WASD", "move"], ["QE RF", "turn, tilt"],
 		["Double-click", "select this type"], ["Right-drag", "move"],
 		["Middle-drag", "look around"], ["Scroll", "zoom"],
-		["Space", "pause and plan"], ["Delete", "demolish"],
+		["Space", "pause"], ["Delete", "demolish"],
 		["Ctrl+Z", "undo"], ["Ctrl+Y", "redo"],
 	]
 	# Where each column starts, and how much room its keys take.
@@ -729,6 +738,8 @@ func refresh() -> void:
 
 
 func _wave_text() -> String:
+	if not _wave_spawner.enabled:
+		return "Waves are off"
 	if _wave_spawner.is_done():
 		return "FINAL WAVE"
 	var number := _wave_spawner.current_wave_index() + 1
@@ -849,7 +860,7 @@ func _show_group(things: Array) -> void:
 	)
 	if types.size() == 1:
 		_name_label.text = "%d x %s" % [things.size(), first.display_name]
-		_description_label.text = first.description
+		_description_label.text = _loot_text(first) if first is EnemyData else first.description
 	else:
 		_name_label.text = "%d %s" % [
 			things.size(), "buildings" if _selection.building != null else "units"

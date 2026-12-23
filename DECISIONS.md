@@ -16,6 +16,12 @@ A double click selects everything of the same type that is in view. For building
 - **Result:** in the game.
 - **Unconfirmed:** dragging a box selects what is in it, your units before buildings before zombies; Shift adds or takes out; those three don't mix; unfinished and finished buildings count as different; a group acts together (upgrade, train, demolish, right click), but only one of a single type and level can upgrade or train; the range is only shown for a single tower.
 
+### A main menu, and a debug mode with emitters and batches
+The game opens on a menu. Debug mode, entered from there, lets the player place enemy emitters and send batches of enemies on demand.
+- **Why:** Evan's request. No reason recorded.
+- **Result:** in the game.
+- **Unconfirmed:** the title "Quadrillions" on the menu; that in debug mode the waves start turned off, the Town Hall can't fall, and costs are the same as in a normal run; that batches come from the emitters, or from the settlements if there are none; and the rates and sizes to choose from.
+
 ### Weather moves across the map
 Maps of clouds, rain and wind change over time in a believable way: the wind carries them, and hills and lakes shape them. For now they only change how the game looks. Clouds block light, it rains, and trees sway with the wind.
 - **Why:** Evan's request. "Right now" suggests that weather may affect play later, so the numbers can be read by the game as well as drawn.

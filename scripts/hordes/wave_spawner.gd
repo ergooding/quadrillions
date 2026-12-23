@@ -15,6 +15,8 @@ signal spawn_unit(data: EnemyData, position: Vector3)
 var schedule: WaveSchedule = null
 ## Has the settlements. Must be set as well.
 var map: MapData = null
+## Turn this off to hold the waves back. The time until the next one stops too.
+var enabled: bool = true
 
 # ---------------------------------------------------------------------------
 # Runtime state
@@ -38,6 +40,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if not enabled:
+		return
 	match _state:
 		0:  # Waiting for first wave
 			_timer -= delta

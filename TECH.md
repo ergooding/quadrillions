@@ -25,6 +25,10 @@ Rationale:
 - Anything that changes how enemies move belongs in `FlowField.step`, or the preview stops being true.
 - To repeat a run's map and streams, set `Terrain.next_seed` before the scene loads. For scripted runs that must go exactly the same, also turn off `HordeManager.flows_in_background`.
 
+### Runs and debug mode
+- `GameRun` starts runs and goes to the menu. It resets the autoloads in between, so always change scenes through it. `scenes/main_menu.tscn` opens first; to skip the menu, run `scenes/main.tscn`.
+- `DebugMode` (`scripts/debug/`) is only added when `GameRun.is_debug` is set. It adds enemies with `HordeManager.spawn`, as the waves do, and tells `RoutePreview` where they come from.
+
 ### Map and height
 - `MapGenerator` makes a `MapData` from a `MapRecipe` and a seed (about 0.1 s). A map that fails its checks is made again. A new layer goes after the ones it reads.
 - `Terrain` (autoload) holds the map of the run, and how buildings shape the ground. Heights belong to the corners of cells.
@@ -52,6 +56,7 @@ Rationale:
 - Whether a shot reaches its target is decided by `AttackAbility.can_reach`, for buildings and units alike. `RangeOutline` draws the same rule on the ground.
 - To ask a type for an ability, use `AttackAbility.of(data)`, which gives null if it has none. Don't check a type's id.
 - A walking building is lifted off `BuildGrid` and settled again on arrival (`building_lifted`, `building_settled`). In between it keeps its health and stays registered. Walking buildings find their way with A* on the grid, because the navmesh only fits things as small as a zombie.
+- `Selection` keeps `buildings`, `units` (enemies) and `own_units`, of which only one has anything in it. `building`, `unit` and `own_unit` are the first of each. A command must go through the whole list.
 - `BuildHistory` keeps the undo and redo steps. It puts a building back as a site with its work already done, so it returns through the same signals as any finished building.
 - A placed building is first a site on `BuildGrid` (`site_added`, `site_removed`), and `Construction` sends workers to it. `building_registered` only fires once it is finished, so systems never see unfinished buildings. Its node stays the same, but is on no collision layer until then, so the navmesh ignores it.
 - `Upgrades` swaps a building's data for that of its next level (`building_upgraded`). A system that keeps something from the data must listen to that.
