@@ -42,7 +42,11 @@ func _ready() -> void:
 	trunk.top_radius = 0.07
 	trunk.bottom_radius = 0.1
 	trunk.height = 0.6
-	trunk.radial_segments = 6
+	# There are thousands of trees, so leave out what can't be seen.
+	trunk.radial_segments = 5
+	trunk.rings = 0
+	trunk.cap_top = false
+	trunk.cap_bottom = false
 	_trunks = _add_multimesh(trunk, weather.plant_material(TRUNK_COLOR, TRUNK_MIDDLE))
 
 	var leaves := CylinderMesh.new()
@@ -50,6 +54,8 @@ func _ready() -> void:
 	leaves.bottom_radius = 0.42
 	leaves.height = 1.3
 	leaves.radial_segments = 7
+	leaves.rings = 1
+	leaves.cap_top = false
 	_leaves = _add_multimesh(leaves, weather.plant_material(LEAF_COLOR, LEAF_MIDDLE))
 
 	var counts := {Economy.STONE: 0, Economy.TIMBER: 0}

@@ -112,23 +112,28 @@ func _build_ground() -> void:
 	var middle := MAP_SIZE * 0.5
 	for x: int in range(GROUND_TILE / 2, MAP_SIZE, GROUND_TILE):
 		for y: int in range(GROUND_TILE / 2, MAP_SIZE, GROUND_TILE):
-			_add_ground(Vector2(GROUND_TILE, GROUND_TILE), Vector2(x, y))
+			var ground := _add_ground(Vector2(GROUND_TILE, GROUND_TILE), Vector2(x, y), GROUND_DETAIL)
+			ground.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			# Hills throw the same shadows with fewer points.
+			var hills := _add_ground(Vector2(GROUND_TILE, GROUND_TILE), Vector2(x, y), 2)
+			hills.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 	for edge: float in [-0.5, MAP_SIZE + 0.5]:
-		_add_ground(Vector2(MAP_SIZE + 2, 1), Vector2(middle, edge))
-		_add_ground(Vector2(1, MAP_SIZE + 2), Vector2(edge, middle))
+		_add_ground(Vector2(MAP_SIZE + 2, 1), Vector2(middle, edge), GROUND_DETAIL)
+		_add_ground(Vector2(1, MAP_SIZE + 2), Vector2(edge, middle), GROUND_DETAIL)
 
 
-func _add_ground(size: Vector2, at: Vector2) -> void:
+func _add_ground(size: Vector2, at: Vector2, detail: int) -> MeshInstance3D:
 	var mesh := PlaneMesh.new()
 	mesh.size = size
-	mesh.subdivide_width = int(size.x) * GROUND_DETAIL - 1
-	mesh.subdivide_depth = int(size.y) * GROUND_DETAIL - 1
+	mesh.subdivide_width = int(size.x) * detail - 1
+	mesh.subdivide_depth = int(size.y) * detail - 1
 	var ground := MeshInstance3D.new()
 	ground.mesh = mesh
 	ground.material_override = _ground_material
 	ground.position = Vector3(at.x, 0.0, at.y)
-	ground.extra_cull_margin = 20.0
+	ground.extra_cull_margin = 12.0
 	add_child(ground)
+	return ground
 
 
 ## Hand the terrain to the ground's shader, one pixel per cell.

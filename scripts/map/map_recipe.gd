@@ -49,7 +49,7 @@ extends Resource
 ## How far around a settlement the natives look for things to collect and water.
 @export var settlement_reach: int = 7
 ## This many deposit cells in reach are as good as it gets.
-@export var rich_deposits: int = 170
+@export var rich_deposits: int = 145
 ## A lake counts from this many cells in reach. Then a spot is better the more of the
 ## land in reach is flat, and flat_shore, as a share, is as good as it gets. Flat is
 ## firm ground that rises less than flat_slope within a cell.
