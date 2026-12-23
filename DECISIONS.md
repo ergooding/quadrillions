@@ -10,6 +10,11 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-23
 
+### Detailed rules live next to the files they are about
+The main `CLAUDE.md` has the rules for everything and says where the others are. Folders such as `scripts/units/` have a `CLAUDE.md` of their own, for example on how to build a unit out of the shared parts. The ideas behind the rules stay in this log.
+- **Why:** Evan wants the instructions for a kind of work to be where that work happens.
+- **Unconfirmed:** which folders have one.
+
 ### The rules for agents live in CLAUDE.md
 Claude Code loads it at the start of every session in this repository. It points to this log and lists the rules that apply to every change.
 - **Why:** Evan wants the agents who build things to follow the rules.

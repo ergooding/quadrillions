@@ -1,0 +1,32 @@
+# Building blocks
+
+A building or unit is what its parts make it. A type lists its parts under `abilities` in its data file, at most one of each kind, and any mix must work. Why: "Buildings and units are made of shared parts" in [DECISIONS.md](../../DECISIONS.md).
+
+## Rules
+
+- **Look for an existing part first.** If one nearly fits, give it a setting rather than making a second one.
+- **A part only holds settings.** The work is done by a system, for everything that has the part.
+- **Ask for the part, not the type:** `AttackAbility.of(data)` gives null if there is none. Never check an id to find out what something can do.
+- **Share code between buildings and units.** Both attack with `Weapon` and walk with `Mover`. A rule both need goes in the part itself, like `AttackAbility.can_reach`.
+- **What only one kind of thing has** goes in its own data class, such as `footprint` in `BuildingData`. What a thing can *do* is a part.
+
+## Adding a part
+
+1. Add `<name>_ability.gd` here: `class_name <Name>Ability`, `extends Ability`, exported settings with a comment and unit each, and a static `of` like the others have.
+2. Let a system act on it, a new one if none fits. For buildings, also follow [the building signals](../buildings/CLAUDE.md).
+3. Say in the comment on top which system does the work, and for what: buildings, units or both.
+4. Show it to the player: `HUD` prints the stats, and `HUD.actions_of` lists the actions of a building.
+5. Add it to a data file, and to "Abilities" in [TECH.md](../../TECH.md) and [DESIGN.md](../../DESIGN.md).
+
+## Which system does what
+
+| Part | For buildings | For units |
+|---|---|---|
+| `AttackAbility` | `TowerSystem` | `UnitManager` |
+| `MoveAbility` | `WalkingBuildings` | `UnitManager` |
+| `IncomeAbility`, `ExtractAbility`, `SuppliesAbility` | `Economy` | – |
+| `TrainAbility` | `Training` | – |
+| `BuildAbility` | – | `Construction` |
+| `FellAbility` | – | `Forestry` |
+
+A part does nothing where the table has a dash. To use it there, extend a system first.

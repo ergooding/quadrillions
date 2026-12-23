@@ -11,6 +11,8 @@ These are Evan's rules for everyone who works on this project, agents included. 
 - [TECH.md](TECH.md): how the code is built, and what must stay in sync.
 - [Issues](https://github.com/ergooding/quadrillions/issues): what is open or in progress. Check for one about your task (`gh issue list`).
 
+- **The `CLAUDE.md` next to the files you change**, see below.
+
 The `PHASE*_NOTES.md` files are history from the first prototype. Don't rely on them.
 
 ## Decisions
@@ -20,10 +22,32 @@ The `PHASE*_NOTES.md` files are history from the first prototype. Don't rely on 
 - For a new system or a change to a core mechanic, first share a short design with its trade-offs and a recommendation, and wait for Evan's answer before writing code. Clear, specific requests can be built right away.
 - Never present your own pick as Evan's decision. Mark it **Unconfirmed**, and leave out a reason nobody gave.
 
+## Rules live next to the files
+
+This file has the rules for everything. How to apply them to units, buildings and so on is in a `CLAUDE.md` in the folder it is about. **Before you change or add a file, read the `CLAUDE.md` in its folder and in the folders above it.** They don't always load by themselves, for example when you only add a file.
+
+| You work on | Read |
+|---|---|
+| Any script | [scripts](scripts/CLAUDE.md) |
+| What things can do: attack, move, train and so on | [scripts/abilities](scripts/abilities/CLAUDE.md), the building blocks |
+| The player's units, training, forestry | [scripts/units](scripts/units/CLAUDE.md) |
+| Buildings, placing, construction, upgrades, undo | [scripts/buildings](scripts/buildings/CLAUDE.md) |
+| Enemies, waves, the route preview | [scripts/hordes](scripts/hordes/CLAUDE.md) |
+| How enemies and units find their way | [scripts/navigation](scripts/navigation/CLAUDE.md) |
+| Map generation, terrain, trees and rocks | [scripts/map](scripts/map/CLAUDE.md) |
+| Resources and costs | [scripts/economy](scripts/economy/CLAUDE.md) |
+| Weather | [scripts/weather](scripts/weather/CLAUDE.md) |
+| Interface, icons, keys | [scripts/ui](scripts/ui/CLAUDE.md) |
+| Data files (`.tres`) | [resources](resources/CLAUDE.md) |
+
+- A rule about one area goes in that area's file. Only what applies everywhere goes here.
+- Say each rule once and link to it. The reasons are in `DECISIONS.md`.
+- A new folder with rules of its own gets a `CLAUDE.md` and a line in this table.
+
 ## Building things
 
-- **Use shared parts.** What a thing can do is a list of `Ability` parts in its data file (`.tres` in `resources/`). For something new, add a part or a data file, not a special case. Ask for a part with `AttackAbility.of(data)`, and don't check a type's id. A few old id checks remain; don't add more.
-- **The preview must stay true.** What planning shows comes from the same code that decides what happens. Enemy movement belongs in `FlowField.step`.
+- **Use shared parts.** Everything in the game is put together from the same building blocks, listed in data files. For something new, add a part or a data file, not a special case for one type.
+- **The preview must stay true.** What planning shows comes from the same code that decides what happens.
 - **Pausing never blocks planning.** The player can still build, give orders and move the camera.
 - **Numbers go in data files**, not in scripts.
 - **Only original art.** Nothing is copied from other games.
@@ -66,5 +90,5 @@ GODOT=/c/code/billions-clone/tools/godot/Godot_v4.3-stable_win64_console.exe
 
 1. The game loads without script errors, and your change is tested.
 2. `DECISIONS.md` has an entry for each choice Evan made, with your own picks marked **Unconfirmed**. An entry it replaces says so.
-3. `DESIGN.md` and `TECH.md` match what you changed.
+3. `DESIGN.md`, `TECH.md` and the `CLAUDE.md` of each folder you touched match what you changed.
 4. The issue is up to date: labeled `in progress` while you work, closed when all of it is in `main`, or commented with what is left. New ideas have their own issue.

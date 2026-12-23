@@ -1,0 +1,18 @@
+# Finding the way
+
+Enemies and the player's units find their way differently, but obey the same walls, gaps and cliffs:
+
+- **Enemies** follow a `FlowField`, one per type, like water down a drain.
+- **The player's units** use the navmesh that `NavManager` bakes from the grid.
+- Walking buildings use neither, but A* on the grid, because they are wider.
+
+## Rules
+
+- **All enemy movement belongs in `FlowField.step`.** The route preview runs it too, and planning depends on the preview being exact. So `step` may only use the ground, the layout and the body itself. It must not use chance, the current time or other enemies.
+- **Nobody may get stuck.** Heights always lead down to the Town Hall, or through the weakest building if there is no way. A sideways push must stay weaker than the way down (`MAX_SLIDE`), and `steady` frees a body that is held against a wall. After changing any of this, test many seeds and random mazes.
+- The same map, seed, enemy type and buildings must always give the same streams.
+- **Fields are made in the background.** Never change a `FlowGround` or `FlowLayout` that is in use. Make a changed copy, as `with_changed` does.
+- When the terrain opens (`Terrain.cleared`), the navmesh and `FlowGround` must both follow.
+- `NavManager.navmesh_updated` says that new paths can be found. `BuildGrid.buildings_changed` comes too early for that.
+
+How it works is in "Navigation" in [TECH.md](../../TECH.md).

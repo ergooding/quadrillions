@@ -1,0 +1,24 @@
+# The player's units
+
+A unit is a data file made of parts. Read [the building blocks](../abilities/CLAUDE.md) first.
+
+## Adding a type of unit
+
+This needs no code, apart from an icon:
+
+1. Copy a file in `resources/unit_data/` and give it a new `id`, stats and parts. See [the data file rules](../../resources/CLAUDE.md).
+2. List it in the `TrainAbility` of the building that trains it.
+3. Paint an icon for its `id` in `UiArt._paint_icon`.
+
+If a type seems to need code of its own, what it does is probably a part that doesn't exist yet. Don't add a class or an id check for one type.
+
+## Rules
+
+- `UnitData` holds what every unit of a type shares, `PlayerUnit` what one unit is doing. `UnitManager` moves, fights with and draws all of them.
+- A weapon can be missing: `PlayerUnit.weapon` is null for a unit that can't attack. A `Mover` is always there, but `can_move` may be false.
+- **Work goes through tasks.** A system that puts units to work uses `UnitManager.send`, `hold` and `release`, as `Construction` and `Forestry` do. Orders from the player use `order_move`, and work must respect `is_under_way` and `was_sent`.
+- Whoever keeps a list of units must drop the dead ones, and use `release` on a unit whose work is done.
+- Units look around and find paths only in `_think`, every quarter of a second. Don't search for paths every frame.
+- Units walk on the navmesh, which has the same walls and gaps as the enemies' flow. Find new paths after `NavManager.navmesh_updated`, not after `BuildGrid.buildings_changed`.
+- Every unit takes up supplies (`population`). `Training` counts them, including those in a queue.
+- **Dense forest is only cleared where the player asks for it**, because forests are part of the defenses.
