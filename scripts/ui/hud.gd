@@ -491,14 +491,17 @@ func _build_info_panel() -> void:
 		["Click", "select"], ["WASD", "move"], ["QE RF", "turn, tilt"],
 		["Scroll", "zoom"], ["Right-drag", "move"], ["Middle-drag", "look around"],
 		["Space", "pause and plan"], ["Delete", "demolish"],
+		["Ctrl+Z", "undo"], ["Ctrl+Y", "redo"],
 	]
+	# Where each column starts, and how much room its keys take.
+	var columns: Array[Vector2] = [Vector2(14.0, 72.0), Vector2(194.0, 122.0), Vector2(496.0, 72.0)]
 	for i: int in range(controls.size()):
-		var at := Vector2(14.0 + (i / 4) * 230.0, 14.0 + (i % 4) * 27.0)
+		var at := Vector2(columns[i / 4].x, 14.0 + (i % 4) * 27.0)
 		var key := UiArt.label(controls[i][0], UiArt.GOLD)
 		key.position = at
 		_help.add_child(key)
 		var action := UiArt.label(controls[i][1], UiArt.TEXT_DIM)
-		action.position = at + Vector2(82.0 if i < 4 else 134.0, 0.0)
+		action.position = at + Vector2(columns[i / 4].y, 0.0)
 		_help.add_child(action)
 
 	_portrait = Portrait.new()
