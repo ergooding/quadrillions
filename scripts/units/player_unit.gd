@@ -16,6 +16,12 @@ var post: Vector3 = Vector3.ZERO
 var has_task: bool = false
 var task_spot: Vector3 = Vector3.ZERO
 
+## True once the player has sent it somewhere itself, until its building's flag moves.
+## Its post is where it was sent.
+var was_sent: bool = false
+## True until it gets there. It takes no other work on the way.
+var is_under_way: bool = false
+
 ## The building that trained it, as an instance id, and which place around that
 ## building's rally flag is this unit's.
 var trainer_id: int = 0

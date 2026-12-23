@@ -597,8 +597,8 @@ func _on_cancel_requested() -> void:
 
 
 ## A right click on the map, without dragging. It sends off the selected buildings
-## that can walk, or else moves the flags of those that train units. Move orders for
-## selected units belong here too.
+## that can walk, or else moves the flags of those that train units. Selected workers and
+## woodcutters go there and take the closest work.
 func _on_right_clicked(screen_pos: Vector2) -> void:
 	if _debug_mode != null and _debug_mode.is_placing():
 		_debug_mode.stop_placing()
@@ -622,6 +622,39 @@ func _on_right_clicked(screen_pos: Vector2) -> void:
 			return
 		for building: Node3D in _selection.buildings:
 			_training.set_rally(building, at)   # does nothing for the others
+	elif _selection.own_unit != null:
+		_send_workers(screen_pos)
+
+
+func _send_workers(screen_pos: Vector2) -> void:
+	var builders: Array[PlayerUnit] = []
+	var woodcutters: Array[PlayerUnit] = []
+	for unit: PlayerUnit in _selection.own_units:
+		if BuildAbility.of(unit.data) != null:
+			builders.append(unit)
+		elif FellAbility.of(unit.data) != null:
+			woodcutters.append(unit)
+	var workers := builders + woodcutters
+	if workers.is_empty():
+		_hud.show_message("Only workers and woodcutters can be sent somewhere so far.", UiArt.RED)
+		return
+	var camera := _camera_rig.get_camera()
+	var at: Variant = Terrain.pick(
+		camera.project_ray_origin(screen_pos), camera.project_ray_normal(screen_pos)
+	)
+	# A click on a site means the site, not the ground seen behind it.
+	var clicked := _placer.building_at_screen(screen_pos)
+	if clicked != null and BuildGrid.is_site(clicked):
+		at = Vector3(clicked.position.x, 0.0, clicked.position.z)
+	if at == null:
+		return
+	_unit_manager.order_move(workers, at)
+	var site := _construction.order(builders, at)
+	var is_felling := _forestry.order(woodcutters, at) and not woodcutters.is_empty()
+	if site != null:
+		_selection.show_order(site.position, true)
+	if site == null or not woodcutters.is_empty():
+		_selection.show_order(at, is_felling)
 
 
 func _on_building_placed(_node: Node3D, _data: BuildingData, _cell: Vector2i) -> void:

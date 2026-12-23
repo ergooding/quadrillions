@@ -74,11 +74,12 @@ Building relative to other buildings only works if the player can see the rules,
 - **Build menu**: buildings are grouped as Civic (Town Hall, extraction, later economy), Military (Barracks, later factories) and Defensive (walls and towers). `category` in a building's data file decides its page, with up to six buildings each. Number keys press the button in that place, and a building's own letter works on every page. The menu and its keys are only there while no building is selected.
 - **Selecting**: a click selects one thing, and dragging a box selects your units in it, or else the buildings, or else the zombies. Shift adds to the selection or takes something out. A double click selects everything of that type in view; every level of a building counts as its own type, and so does an unfinished one.
 - **Groups act together**: an upgrade goes to every selected building as far as the resources last, a unit is trained where the queue is shortest, and demolishing is undone in one step. Upgrading and training need buildings of one type and level.
-- **Right mouse button**: dragging moves the camera. A click without dragging stops placing, sends off the selected buildings that can walk, or moves the flags of selected buildings that train units. It will also order selected units to move.
+- **Right mouse button**: dragging moves the camera. A click without dragging stops placing, sends off the selected buildings that can walk, or moves the flags of selected buildings that train units. It also sends selected workers and woodcutters to work; other units don't take move orders yet.
 
 ## Workers and construction
 - The Town Hall trains workers, and a run starts with three. They can't fight, and zombies attack them like any unit.
 - **Placing a building pays for it and marks its site.** Free workers go there by themselves and build it, also when it was placed while paused. They spread out over the sites, nearest first, and several on one building add up.
+- **A right click sends selected workers** to that spot, also while paused. If there is a site within 8 cells of it, they go straight to the closest one. Otherwise they walk there first and then take the closest work, wherever it is. The spot becomes the place where they wait, and sites near it come first, until the Town Hall's flag is moved.
 - **A site is not there yet.** It reserves its ground, but it blocks nobody, can't be attacked and does nothing until it is finished. The route preview shows the zombies' way as if every site were finished.
 - **Walls and towers go up much faster** than Civic and Military buildings, so that defenses can still be changed during a wave. `build_time` in a building's data file is the time one worker needs.
 - Removing a site gives its full cost back.
@@ -87,6 +88,7 @@ Building relative to other buildings only works if the player can see the rules,
 ## Woodcutters
 - The Forestry Station trains woodcutters. They can't fight, and take up supplies like any unit.
 - **They only clear what the player points at**, because a forest can be part of the defenses. With the station selected, a right click on a dense forest puts its flag there, and all its woodcutters clear the dense forest within 4.5 cells of the flag. A right click anywhere else stops them and calls them there.
+- **Woodcutters can also be sent themselves.** A right click on a dense forest has the selected ones clear it within 4.5 cells, apart from their station's flag. A right click anywhere else moves them there, and then they go on with the forest at the flag, if any.
 - They start at the edges they can get to and work their way in. Several work on different cells side by side.
 - Each cell takes one woodcutter 4 seconds and yields 2 timber, once. The trees are gone after that, so a station that harvested them collects less. `resources/terrain/forest.tres` has the numbers.
 - A cleared cell is ordinary ground: units and enemies can cross it, and it can be built on. Loose trees are left standing. Enemies change their ways as soon as a new one is quicker, and the route preview shows it.

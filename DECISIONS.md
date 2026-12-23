@@ -10,6 +10,12 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-23
 
+### Right click sends workers to the closest work
+With workers selected, a right click moves them and gives them the work task closest to it.
+- **Why:** Evan's request. No reason recorded.
+- **Result:** in the game, for workers and woodcutters. Barracks units still can't be sent (#3).
+- **Unconfirmed:** "closest" is measured from the click; a site within 8 cells is taken straight away, and otherwise they walk to the spot first; all selected workers go to the same site; woodcutters clear a forest only if the click is on it, so that a barrier is never opened unasked; and a worker sent to a spot without work leaves it again if there is work elsewhere.
+
 ### Forestry stations train woodcutters, who clear dense forest
 - **Why:** Evan's request, in answer to whether dense forest should stay a permanent barrier. It replaces "they can't be cut down" under "Dense forests block movement".
 - **Result:** in the game. The Timber Harvester has become the Forestry Station, and still harvests the trees around it.

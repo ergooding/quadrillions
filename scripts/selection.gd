@@ -128,6 +128,16 @@ func _update_range(ground_changed: bool = false) -> void:
 		)
 
 
+## Show for a moment where units have been sent: to work, or only to walk there.
+func show_order(at: Vector3, is_work: bool) -> void:
+	var ring := make_ring(0.8, 0.08, RANGE_COLOR if is_work else OWN_COLOR)
+	ring.position = Vector3(at.x, 0.0, at.z)
+	add_child(ring)
+	var tween := ring.create_tween()
+	tween.tween_property(ring, "scale", Vector3(0.3, 1.0, 0.3), 0.6)
+	tween.tween_callback(ring.queue_free)
+
+
 # ---------------------------------------------------------------------------
 # Mouse
 # ---------------------------------------------------------------------------

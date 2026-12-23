@@ -3,7 +3,7 @@
 ##
 ## A placed building starts out as a site: paid for and reserved on BuildGrid, but
 ## off the grid. It blocks nobody, can't be attacked and does nothing. Free workers
-## go to sites by themselves. Once the work is done, the same node becomes a
+## go to sites by themselves, or to the one closest to where the player sends them. Once the work is done, the same node becomes a
 ## building like any other.
 class_name Construction
 extends Node
@@ -16,6 +16,9 @@ const SITES_TRIED: int = 4
 
 ## Seconds before a worker tries a site again that it couldn't get to.
 const SKIP_TIME: float = 2.0
+
+## How far from where it was sent a site counts as being there, in world units.
+const NEARBY: float = 8.0
 
 
 ## A building that is not finished.
@@ -105,6 +108,28 @@ func planned() -> Array[PlannedBuilding]:
 	return result
 
 
+## Put workers on the site closest to where they have been sent, if there is one
+## nearby. Otherwise they walk there first, and then look for work like any other.
+## Returns the site of the first one that got work, or null.
+func order(workers: Array[PlayerUnit], at: Vector3) -> Node3D:
+	var nearby: Array[Site] = []
+	for site: Site in _sites.values():
+		if not site.is_done() and _is_nearby(site, at):
+			nearby.append(site)
+	nearby.sort_custom(func(a: Site, b: Site) -> bool:
+		return (
+			BuildGrid.distance_to_building(a.building, at)
+			< BuildGrid.distance_to_building(b.building, at)
+		))
+	var result: Node3D = null
+	for worker: PlayerUnit in workers:
+		_jobs.erase(worker)
+		_skipped.erase(worker)
+		if _take_first(worker, nearby) and result == null:
+			result = _jobs[worker].building
+	return result
+
+
 # ---------------------------------------------------------------------------
 # Working
 # ---------------------------------------------------------------------------
@@ -136,7 +161,8 @@ func _finish(site: Site) -> void:
 
 
 ## Give every worker without a job the site with the fewest workers, and among
-## those the nearest one.
+## those the nearest one. One that the player has sent somewhere first does the work
+## there, and then goes to whatever is nearest.
 func _hand_out_work() -> void:
 	for worker: PlayerUnit in _skipped.keys():
 		var skips: Dictionary = _skipped[worker]
@@ -149,7 +175,10 @@ func _hand_out_work() -> void:
 	if _sites.is_empty():
 		return
 	for worker: PlayerUnit in unit_manager.units:
-		if worker.is_alive() and not _jobs.has(worker) and BuildAbility.of(worker.data) != null:
+		if (
+			worker.is_alive() and not worker.is_under_way and not _jobs.has(worker)
+			and BuildAbility.of(worker.data) != null
+		):
 			_find_job(worker)
 
 
@@ -163,6 +192,15 @@ func _find_job(worker: PlayerUnit) -> void:
 		if not site.is_done() and not skips.has(site):
 			open.append(site)
 	open.sort_custom(func(a: Site, b: Site) -> bool:
+		if worker.was_sent:
+			var is_a_nearby := _is_nearby(a, worker.post)
+			if is_a_nearby != _is_nearby(b, worker.post):
+				return is_a_nearby
+			if not is_a_nearby:
+				return (
+					worker.position.distance_squared_to(a.building.position)
+					< worker.position.distance_squared_to(b.building.position)
+				)
 		var crowd_a: int = crowds.get(a, 0)
 		var crowd_b: int = crowds.get(b, 0)
 		if crowd_a != crowd_b:
@@ -171,12 +209,22 @@ func _find_job(worker: PlayerUnit) -> void:
 			worker.position.distance_squared_to(a.building.position)
 			< worker.position.distance_squared_to(b.building.position)
 		))
-	for site: Site in open.slice(0, SITES_TRIED):
+	_take_first(worker, open)
+
+
+## Give a worker the first of these sites that it can get to.
+func _take_first(worker: PlayerUnit, sites: Array[Site]) -> bool:
+	for site: Site in sites.slice(0, SITES_TRIED):
 		if _can_get_to(worker, site):
 			_jobs[worker] = site
 			unit_manager.send(worker, site.building.position)
-			return
+			return true
 		_skip(worker, site)
+	return false
+
+
+func _is_nearby(site: Site, at: Vector3) -> bool:
+	return BuildGrid.distance_to_building(site.building, at) <= NEARBY
 
 
 func _can_get_to(worker: PlayerUnit, site: Site) -> bool:

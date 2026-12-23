@@ -815,6 +815,8 @@ func _refresh_info() -> void:
 			]
 		elif _forestry.has_job(unit):
 			doing = "Heading for the trees." if unit.mover.is_walking() else "Felling trees."
+		elif unit.is_under_way:
+			doing = "Going where you sent it."
 		elif unit.mover.is_walking():
 			doing = "Walking to its post."
 		elif BuildAbility.of(unit.data) != null:

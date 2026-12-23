@@ -69,6 +69,17 @@ func move_posts(trainer: Node3D, rally: Vector3) -> void:
 			_set_post(unit, rally)
 
 
+## Send units to a spot, which becomes their post. They stand around it like around a flag.
+func order_move(group: Array[PlayerUnit], to: Vector3) -> void:
+	for i: int in range(group.size()):
+		var unit := group[i]
+		unit.has_task = false
+		unit.was_sent = true
+		unit.is_under_way = true
+		unit.post = _place_around(to, i)
+		unit.needs_path = true
+
+
 ## Hand the units of a building that is gone to the one put back in its place.
 func change_trainer(old_id: int, trainer: Node3D) -> void:
 	for unit: PlayerUnit in units:
@@ -79,6 +90,7 @@ func change_trainer(old_id: int, trainer: Node3D) -> void:
 ## Send a unit to work somewhere, instead of standing at its post.
 func send(unit: PlayerUnit, to: Vector3) -> void:
 	unit.has_task = true
+	unit.is_under_way = false
 	unit.task_spot = to
 	unit.needs_path = true
 
@@ -127,15 +139,21 @@ func _free_place(trainer_id: int) -> int:
 
 
 func _set_post(unit: PlayerUnit, rally: Vector3) -> void:
-	# Places fill outward in a spiral, like the seeds of a sunflower.
-	var out := POST_SPACING * sqrt(unit.place)
-	var turn := unit.place * 2.4
-	var edge := BuildGrid.GRID_SIZE - 0.5
-	unit.post = Vector3(
-		clampf(rally.x + cos(turn) * out, 0.5, edge), 0.0,
-		clampf(rally.z + sin(turn) * out, 0.5, edge)
-	)
+	unit.was_sent = false
+	unit.is_under_way = false
+	unit.post = _place_around(rally, unit.place)
 	unit.needs_path = true
+
+
+func _place_around(middle: Vector3, place: int) -> Vector3:
+	# Places fill outward in a spiral, like the seeds of a sunflower.
+	var out := POST_SPACING * sqrt(place)
+	var turn := place * 2.4
+	var edge := BuildGrid.GRID_SIZE - 0.5
+	return Vector3(
+		clampf(middle.x + cos(turn) * out, 0.5, edge), 0.0,
+		clampf(middle.z + sin(turn) * out, 0.5, edge)
+	)
 
 
 # ---------------------------------------------------------------------------
@@ -153,6 +171,8 @@ func _update_unit(unit: PlayerUnit, delta: float) -> void:
 		_attack(unit)
 	else:
 		unit.position = unit.mover.walk(unit.position, delta)
+		if not unit.needs_path and not unit.mover.is_walking():
+			unit.is_under_way = false
 
 
 func _think(unit: PlayerUnit) -> void:
