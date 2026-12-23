@@ -10,6 +10,18 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-23
 
+### The world looks finer, but cells keep their size
+Colors and hills are drawn at a higher resolution, and the exact cells only show while planning.
+- **Why:** Evan wants smaller voxels, so that the world looks higher resolution. Smaller cells in the game itself would also change the size of every building, gap and range.
+- **Result:** in the game.
+- **Unconfirmed:** reading the request as being about looks only, eight pixels per cell, and that the faint checkerboard is gone outside of planning.
+
+### Dense forests block movement
+There are more trees, and where they stand dense nobody gets through.
+- **Why:** Evan's request.
+- **Result:** in the game.
+- **Unconfirmed:** that they stop enemies as well as the player's units, that nothing can be built in them, that they can't be cut down, and that there are none within 18 cells of the Town Hall.
+
 ### Weather moves across the map
 Maps of clouds, rain and wind change over time in a believable way: the wind carries them, and hills and lakes shape them. For now they only change how the game looks. Clouds block light, it rains, and trees sway with the wind.
 - **Why:** Evan's request. "Right now" suggests that weather may affect play later, so the numbers can be read by the game as well as drawn.

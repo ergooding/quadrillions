@@ -97,7 +97,7 @@ func problem(footprint: Rect2i) -> String:
 			if map.is_settled(cell):
 				return "Natives live there."
 			out_of_reach = out_of_reach or map.reachable[y * SIZE + x] == 0
-	return "Nobody can get up there." if out_of_reach else ""
+	return "There is no way there." if out_of_reach else ""
 
 
 ## The height of the plane a building stands on: the median of its cells by nature.
@@ -301,31 +301,61 @@ func _shape(result: PackedFloat32Array, area: Rect2i, planes: Dictionary) -> voi
 			var height := natural
 			if lowest_plane < INF:
 				height = lowest_plane
-			elif weights > 0.0 and not _is_at_closed_ground(x, y):
+			elif weights > 0.0 and not _is_at_fixed_ground(x, y):
 				height = lerpf(natural, total / weights, strongest)
 			result[y * CORNERS + x] = height
 
 
 ## Cliffs and lakes keep their shape.
-func _is_at_closed_ground(x: int, y: int) -> bool:
+func _is_at_fixed_ground(x: int, y: int) -> bool:
 	for cell: Vector2i in [
 		Vector2i(x - 1, y - 1), Vector2i(x, y - 1), Vector2i(x - 1, y), Vector2i(x, y),
 	]:
-		if BuildGrid.contains(cell) and is_closed(cell):
+		if BuildGrid.contains(cell) and map.type_at(cell).keeps_shape:
 			return true
 	return false
 
 
-## The height at a spot. Each cell is drawn as two triangles, so this follows them.
+## The height at a spot: smooth curves through the corners around it. Where the corners
+## of a cell are level, so is all of it. The same as ground_height in
+## ground_heights.gdshaderinc, which draws the ground.
 static func _height_in(from: PackedFloat32Array, at: Vector3) -> float:
 	if from.is_empty():
 		return 0.0
 	var x := clampf(at.x, 0.0, SIZE - 0.001)
 	var y := clampf(at.z, 0.0, SIZE - 0.001)
-	var i := int(y) * CORNERS + int(x)
-	x -= int(x)
-	y -= int(y)
-	if x + y < 1.0:
-		return from[i] + (from[i + 1] - from[i]) * x + (from[i + CORNERS] - from[i]) * y
-	var last := from[i + CORNERS + 1]
-	return last + (from[i + CORNERS] - last) * (1.0 - x) + (from[i + 1] - last) * (1.0 - y)
+	var column := int(x)
+	var row := int(y)
+	var i := row * CORNERS + column
+	var height := from[i]
+	if (
+		height == from[i + 1] and height == from[i + CORNERS]
+		and height == from[i + CORNERS + 1]
+	):
+		return height
+	x -= column
+	y -= row
+	var left := -1 if column > 0 else 0
+	var right := 2 if column < SIZE - 1 else 1
+	var above := i - CORNERS if row > 0 else i
+	var below := i + CORNERS
+	var last := below + CORNERS if row < SIZE - 1 else below
+	return _curve(
+		_curve(from[above + left], from[above], from[above + 1], from[above + right], x),
+		_curve(from[i + left], from[i], from[i + 1], from[i + right], x),
+		_curve(from[below + left], from[below], from[below + 1], from[below + right], x),
+		_curve(from[last + left], from[last], from[last + 1], from[last + right], x),
+		y
+	)
+
+
+## A smooth curve from b to c that never goes above or below both.
+static func _curve(a: float, b: float, c: float, d: float, part: float) -> float:
+	var before := b - a
+	var rise := c - b
+	var after := d - c
+	var first := 2.0 * before * rise / (before + rise) if before * rise > 0.0 else 0.0
+	var last := 2.0 * rise * after / (rise + after) if rise * after > 0.0 else 0.0
+	return b + part * (
+		first + part * (3.0 * rise - 2.0 * first - last + part * (first + last - 2.0 * rise))
+	)

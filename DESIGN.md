@@ -18,7 +18,7 @@ Rim worlds at the edge of an expanding sci-fi society. The settlers take organic
 | Organic material | Training, research | Killed enemies |
 
 - **The player should not easily run dry.** Any resource can drop from enemies, scaled by enemy type. Base enemies always yield organic material plus a small amount of one other resource. Deposits never run out, and extraction buildings cost only money, which always comes in.
-- Extraction buildings collect from the deposit cells in reach. Building over a deposit covers it, and two buildings never share a cell. Deposits don't block zombies.
+- Extraction buildings collect from the deposit cells in reach. Building over a deposit covers it, and two buildings never share a cell. Deposits don't block anybody, except dense forest.
 - Every unit takes up supplies from the moment it is ordered until it dies. Without room, no more can be trained. Research doesn't exist yet.
 - Numbers live in data files: costs and income in `resources/building_data/`, drops in `resources/enemy_data/`, starting amounts in `resources/map_data/`.
 
@@ -28,9 +28,12 @@ Every run gets a new map of 192 by 192 cells, made from a number. The number is 
 - **Layers**: the map is made in layers, and each reads the ones before it, so that they fit together. `resources/map_data/standard.tres` has the settings.
   1. **Height**: plateaus on five levels, with a cliff or a ramp from one to the next, and level ground around the Town Hall.
   2. **Ground**: cliffs and scree where it is steep, lakes and mire where it is low and wet.
-  3. **Deposits**: stone beside cliffs, trees on damp ground. There are always some of both near the Town Hall.
-  4. **Native settlements**: three to five, on level ground with many deposits around it, or on flat, firm land by a lake. They keep their distance from the Town Hall and each other, and there is always a way between them and the Town Hall. The better the spot, the more huts.
-- **Cliffs and lakes are closed** to everybody, and nothing can be built on them.
+  3. **Forests**: on damp ground, with loose trees at the edge and dense forest inside.
+  4. **Deposits**: the trees, and stone beside cliffs. There are always some of both near the Town Hall.
+  5. **Native settlements**: three to five, on level ground with many deposits around it, or on flat, firm land by a lake. They keep their distance from the Town Hall and each other, and there is always a way between them and the Town Hall. The better the spot, the more huts.
+- **Cliffs, lakes and dense forests are closed** to everybody, the player's units and enemies alike, and nothing can be built on them. So they can be part of a base's defenses.
+- **Loose trees** don't stop anybody and can be built over. A Timber Harvester beside a dense forest reaches into it. Trees never run out, so a forest stays closed. No forest is dense within 18 cells of the Town Hall.
+- **The ground looks finer than its cells**: colors have eight pixels per cell and ragged edges, and hills are smooth curves. While planning, the exact cells and the grid show.
 - **Buildings flatten the ground.** A building stands on a level plane, at the median height of the cells under it before anything was built. Over three cells around it, the ground slopes back to its natural height. A line of walls steps down a hill, because each wall has its own plane.
 - The shape only depends on which buildings stand, not on their order. Removing a building brings the ground back. The ground is prepared as soon as a site is marked, and a planned building already shows it.
 - Flattening never changes cliffs and lakes, so it can't open a way through.

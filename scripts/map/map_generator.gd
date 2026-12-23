@@ -1,6 +1,6 @@
 ## MapGenerator — makes a map in layers. Each layer may read the ones before it, so
 ## they always fit together:
-##   heights -> ground (reads heights and wetness) -> reach -> deposits -> settlements
+##   heights -> ground (reads heights and wetness) -> forests -> reach -> deposits -> settlements
 ##   (read deposits, water and how flat it is)
 ## The same recipe and seed always give the same map.
 class_name MapGenerator
@@ -15,6 +15,7 @@ const MIRE: int = 1
 const SCREE: int = 2
 const CLIFF: int = 3
 const LAKE: int = 4
+const FOREST: int = 5
 
 ## Spots for settlements are tried this many cells apart, and not so close to the edge.
 const SPOT_STEP: int = 3
@@ -46,12 +47,13 @@ func _try(recipe: MapRecipe, run_seed: int, attempt: int) -> bool:
 	_map = MapData.new()
 	_map.recipe = recipe
 	_map.run_seed = run_seed
-	for id: String in ["plain", "mire", "scree", "cliff", "lake"]:
+	for id: String in ["plain", "mire", "scree", "cliff", "lake", "forest"]:
 		_map.types.append(load("res://resources/terrain/%s.tres" % id))
 	_make_heights()
 	_make_ground()
 	var closed := _map.kinds.count(CLIFF) + _map.kinds.count(LAKE)
 	var share := float(closed) / (SIZE * SIZE)
+	_make_forests()
 	_find_reach()
 	_make_deposits()
 	_make_settlements()
@@ -130,6 +132,30 @@ func _make_ground() -> void:
 			_map.kinds[i] = kind
 
 
+## Trees grow on damp ground that isn't mire. They stand loose at the edge of a forest,
+## and so dense inside that nobody gets through.
+func _make_forests() -> void:
+	var trees := _noise(4, _recipe.forest_size, 2)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([_noise_seed, 8])
+	for y: int in range(SIZE):
+		for x: int in range(SIZE):
+			var i := y * SIZE + x
+			var chance := rng.randf()
+			var away := _from_middle(x, y)
+			if _map.kinds[i] not in [PLAIN, SCREE] or _wetness[i] < -0.15 or away < 7.0:
+				continue
+			var growth := trees.get_noise_2d(x, y) + _wetness[i] * 0.2 - _recipe.timber_rarity
+			if growth <= 0.0:
+				continue
+			var density := growth / _recipe.forest_edge
+			if density >= 1.0 and away > _recipe.forest_distance:
+				_map.kinds[i] = FOREST
+			elif chance > lerpf(0.35, 0.9, minf(density, 1.0)):
+				continue
+			_map.deposits[Vector2i(x, y)] = Economy.TIMBER
+
+
 ## Walk outwards from the Town Hall to every cell that has a way there.
 func _find_reach() -> void:
 	_map.reachable.resize(SIZE * SIZE)
@@ -153,10 +179,9 @@ func _find_reach() -> void:
 				next.append(j)
 
 
-## Stone lies below and beside cliffs, and trees grow on damp ground that isn't mire.
+## Stone lies below and beside cliffs.
 func _make_deposits() -> void:
 	var stones := _noise(3, 13.0, 2)
-	var trees := _noise(4, 15.0, 2)
 	for y: int in range(SIZE):
 		for x: int in range(SIZE):
 			var i := y * SIZE + x
@@ -165,11 +190,6 @@ func _make_deposits() -> void:
 			var cell := Vector2i(x, y)
 			if stones.get_noise_2d(x, y) > _recipe.stone_rarity and _is_near_cliff(cell):
 				_map.deposits[cell] = Economy.STONE
-			elif (
-				_map.kinds[i] != MIRE and _wetness[i] > -0.15
-				and trees.get_noise_2d(x, y) + _wetness[i] * 0.2 > _recipe.timber_rarity
-			):
-				_map.deposits[cell] = Economy.TIMBER
 	_add_starting_deposit(Economy.STONE, 5)
 	_add_starting_deposit(Economy.TIMBER, 6)
 

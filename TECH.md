@@ -29,6 +29,7 @@ Rationale:
 - `MapGenerator` makes a `MapData` from a `MapRecipe` and a seed (about 0.1 s). A map that fails its checks is made again. A new layer goes after the ones it reads.
 - `Terrain` (autoload) holds the map of the run, and how buildings shape the ground. Heights belong to the corners of cells.
 - **Positions are flat**: everything is worked out with `y = 0`, and height is added when drawing, with `Terrain.lift` or `height_at`. Buildings stay at `y = 0` too, and only their `Look` child is raised. Markers use `Terrain.marker_material`, whose shader lifts them onto the ground. To find the ground under the cursor, use `Terrain.pick`.
+- The ground is drawn finer than the cells: `ground.gdshader` picks colors per eighth of a cell, and the mesh has four points per cell. The curves between corners are worked out twice, in `Terrain._height_in` and `ground_heights.gdshaderinc`, which must stay the same.
 - The current shape always follows from the natural heights and the buildings that stand (`Terrain.heights_with` for a planned layout), so the preview can be exact.
 
 ### Weather

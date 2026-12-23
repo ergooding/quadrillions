@@ -9,4 +9,5 @@ display_name = "Cliff"
 drag = 1.0
 slide = 0.0
 is_closed = true
+keeps_shape = true
 color = Color(0.20, 0.18, 0.18, 0.92)

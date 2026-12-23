@@ -9,4 +9,5 @@ display_name = "Lake"
 drag = 1.0
 slide = 0.0
 is_closed = true
+keeps_shape = true
 color = Color(0.06, 0.20, 0.42, 1)
