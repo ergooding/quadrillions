@@ -23,6 +23,7 @@ var _training: Training = null
 var _walking_buildings: WalkingBuildings = null
 var _construction: Construction = null
 var _upgrades: Upgrades = null
+var _history: BuildHistory = null
 var _map: MapData = null
 var _game_over_screen: GameOverScreen = null
 var _route_preview: RoutePreview = null
@@ -344,6 +345,15 @@ func _build_units() -> void:
 	_upgrades.placer = _placer
 	add_child(_upgrades)
 
+	_history = BuildHistory.new()
+	_history.name = "BuildHistory"
+	_history.process_mode = Node.PROCESS_MODE_PAUSABLE
+	_history.placer = _placer
+	_history.construction = _construction
+	_history.training = _training
+	_history.unit_manager = _unit_manager
+	add_child(_history)
+
 
 func _build_game_over_screen() -> void:
 	_game_over_screen = GameOverScreen.new()
@@ -462,6 +472,16 @@ func _on_demolish_requested() -> void:
 	_placer.remove(_selection.building)
 
 
+## Take back the last building, line of walls or removal, or do it again. A line that
+## is still being dragged is only given up.
+func _on_undo_requested(redo: bool) -> void:
+	if _placer.is_drawing_line():
+		_placer.cancel_step()
+		return
+	var result := _history.redo() if redo else _history.undo()
+	_hud.show_message(result[1], UiArt.GOLD if result[0] else UiArt.RED)
+
+
 ## Go back one step: the wall line being dragged, placing, the build menu's
 ## page, and finally the selection.
 func _on_cancel_requested() -> void:
@@ -578,6 +598,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("toggle_pause"):
 		_toggle_pause()
 		return
+
+	# Ctrl+Z, and Ctrl+Y or Ctrl+Shift+Z.
+	if event is InputEventKey and event.pressed and event.is_command_or_control_pressed():
+		if not event.echo and event.keycode in [KEY_Z, KEY_Y]:
+			_on_undo_requested(event.keycode == KEY_Y or event.shift_pressed)
+			return
 
 	if event.is_action_pressed("build_cancel"):
 		_on_cancel_requested()

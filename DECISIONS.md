@@ -10,6 +10,12 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-22
 
+### Building can be undone
+Ctrl+Z takes back what was placed or demolished.
+- **Why:** Evan asked for it as urgent. No reason recorded.
+- **Result:** in the game, with redo on Ctrl+Y.
+- **Unconfirmed:** that it covers placing and demolishing but not training, upgrades or orders, that a wall line is one step, and that a demolished building only comes back at once within 10 seconds of game time (so that undo isn't a free instant gate).
+
 ### Workers build walls and towers, and those go up fastest
 The Town Hall trains workers, who build walls and towers. Walls and towers build significantly faster than Civic and Military buildings.
 - **Why:** no reason recorded.

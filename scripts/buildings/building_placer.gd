@@ -7,6 +7,10 @@ extends Node
 
 ## Emitted when the player has placed a building. Workers still have to construct it.
 signal building_placed(building_node: Node3D, data: BuildingData, cell: Vector2i)
+## Emitted after a click or a line with everything it placed, if anything.
+signal plan_placed(building_nodes: Array[Node3D])
+## Emitted just before a building is removed, while it is still in place.
+signal building_removing(building_node: Node3D)
 ## Emitted when a building is removed.
 signal building_removed(building_node: Node3D, data: BuildingData)
 ## Emitted when active placement is cancelled.
@@ -171,12 +175,16 @@ func finish_line() -> void:
 
 
 func _build_plan() -> void:
-	var placed := 0
+	var placed: Array[Node3D] = []
 	# Placing changes the plan, so go through a copy.
 	for planned: PlannedBuilding in plan.duplicate():
-		if planned.status == PlannedBuilding.Status.OK and _do_place(planned.data, planned.cell):
-			placed += 1
-	if placed == 0 and not plan.is_empty():
+		if planned.status == PlannedBuilding.Status.OK:
+			var node := _do_place(planned.data, planned.cell)
+			if node != null:
+				placed.append(node)
+	if not placed.is_empty():
+		plan_placed.emit(placed)
+	elif not plan.is_empty():
 		# Say why. For a line, the first cell with a real problem explains it.
 		for planned: PlannedBuilding in plan:
 			var reason := _refusal(planned.data, planned.cell)
@@ -321,11 +329,18 @@ func _building_box(building: Node3D) -> AABB:
 	return AABB(building.global_position - Vector3(size.x * 0.5, 0.0, size.z * 0.5), size)
 
 
-## Put down a single building at the given cell, for workers to construct. Returns whether it worked.
-func _do_place(data: BuildingData, cell: Vector2i) -> bool:
+## Put down a single building at the given cell, for workers to construct. Returns it,
+## or null if that was not possible.
+func _do_place(data: BuildingData, cell: Vector2i) -> Node3D:
 	if _refusal(data, cell) != "" or not Economy.try_spend(data.cost):
-		return false
+		return null
+	var node := put_site(data, cell)
+	building_placed.emit(node, data, cell)
+	return node
 
+
+## Mark the site of a building, without paying for it or checking the spot.
+func put_site(data: BuildingData, cell: Vector2i) -> Node3D:
 	var node := build_node(data, cell)
 	buildings_parent.add_child(node)
 
@@ -336,9 +351,7 @@ func _do_place(data: BuildingData, cell: Vector2i) -> bool:
 	outline.name = "SiteOutline"
 	node.add_child(outline)
 	BuildGrid.add_site(node, cell)
-
-	building_placed.emit(node, data, cell)
-	return true
+	return node
 
 
 ## Remove a placed building, finished or not — refund full cost, unregister. Does nothing for
@@ -350,6 +363,7 @@ func remove(node: Node3D) -> void:
 	if data.unique:
 		# Town Hall cannot be removed.
 		return
+	building_removing.emit(node)
 	# Detach from the tree BEFORE the grid change triggers a navmesh rebake,
 	# so the bake's geometry parse no longer sees this building's collider.
 	if node.get_parent() != null:

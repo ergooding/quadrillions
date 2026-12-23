@@ -85,6 +85,13 @@ func progress_of(building: Node3D) -> float:
 	return 1.0 if site == null else clampf(site.done / site.data.build_time, 0.0, 1.0)
 
 
+## Set how far along a site is, from 0 to 1. At 1 it is finished as soon as time goes on.
+func set_progress(building: Node3D, fraction: float) -> void:
+	var site: Site = _sites[building]
+	site.done = site.data.build_time * fraction
+	placer.show_progress(building, fraction)
+
+
 ## How many workers are at a site or on their way there.
 func workers_on(building: Node3D) -> int:
 	return _jobs.values().count(_sites.get(building))

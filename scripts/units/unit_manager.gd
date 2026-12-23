@@ -69,6 +69,13 @@ func move_posts(trainer: Node3D, rally: Vector3) -> void:
 			_set_post(unit, rally)
 
 
+## Hand the units of a building that is gone to the one put back in its place.
+func change_trainer(old_id: int, trainer: Node3D) -> void:
+	for unit: PlayerUnit in units:
+		if unit.trainer_id == old_id:
+			unit.trainer_id = trainer.get_instance_id()
+
+
 ## Send a unit to work somewhere, instead of standing at its post.
 func send(unit: PlayerUnit, to: Vector3) -> void:
 	unit.has_task = true

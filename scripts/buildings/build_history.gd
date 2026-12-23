@@ -1,0 +1,202 @@
+## BuildHistory — takes back what the player placed or demolished, and does it again.
+## Created by main.gd and added as a scene child (NOT an autoload). It works while the
+## game is paused; only its clock waits.
+##
+## Undoing a placement removes the buildings for their full cost, and undoing a removal
+## pays for them and puts them back. Each is the opposite of the other, so an undone
+## step goes on the redo list as it is.
+class_name BuildHistory
+extends Node
+
+## Steps that are remembered.
+const MAX_STEPS: int = 100
+
+## Seconds of game time in which a removed building comes back as it was. Later,
+## workers have to build it again.
+const FRESH_TIME: float = 10.0
+
+
+## A building the player placed. It stays the same through removing and putting back,
+## while its node does not.
+class Entry:
+	var data: BuildingData
+	## The standing node, or null while the building is gone.
+	var node: Node3D = null
+	## What it was like when it was last removed.
+	var cell: Vector2i
+	var progress: float = 0.0
+	## Negative if it was not finished.
+	var health: float = -1.0
+	var removed_at: float = 0.0
+	## For a building that trains units: its flag, and the id its units know it by.
+	var rally: Variant = null
+	var trainer_id: int = 0
+
+
+## One thing the player did: a click, a whole line of walls, or a removal.
+class Step:
+	var entries: Array[Entry] = []
+	var is_removal: bool = false
+
+
+# Injected by main.gd before add_child.
+var placer: BuildingPlacer = null
+var construction: Construction = null
+var training: Training = null
+var unit_manager: UnitManager = null
+
+var _undo: Array[Step] = []
+var _redo: Array[Step] = []
+var _entries: Dictionary = {}     # standing node -> Entry
+var _returning: Dictionary = {}   # node put back but not yet finished -> Entry
+var _clock: float = 0.0
+## True while undoing or redoing, which must not be recorded as something new.
+var _is_replaying: bool = false
+
+
+func _ready() -> void:
+	placer.plan_placed.connect(_on_plan_placed)
+	placer.building_removing.connect(_on_building_removing)
+	BuildGrid.building_registered.connect(_on_building_registered)
+	BuildGrid.building_destroyed.connect(func(node: Node3D, _data: BuildingData) -> void:
+		if _entries.has(node):
+			_entries[node].node = null
+			_entries.erase(node))
+
+
+func _process(delta: float) -> void:
+	_clock += delta
+
+
+## Take back the last step. Returns whether it worked, and a sentence for the player.
+func undo() -> Array:
+	return _replay(true)
+
+
+## Do the last undone step again. Returns the same as undo.
+func redo() -> Array:
+	return _replay(false)
+
+
+func _replay(is_undo: bool) -> Array:
+	var from := _undo if is_undo else _redo
+	var to := _redo if is_undo else _undo
+	while not from.is_empty():
+		var step: Step = from.back()
+		# Undoing removes what was placed. Redoing a placement puts it back.
+		var puts_back := step.is_removal == is_undo
+		if not puts_back:
+			# Leave out what the zombies destroyed since.
+			step.entries = step.entries.filter(func(entry: Entry) -> bool: return entry.node != null)
+			if step.entries.is_empty():
+				from.pop_back()
+				continue
+		elif _problem(step) != "":
+			return [false, _problem(step)]
+		var cost := _cost_of(step)
+		_is_replaying = true
+		for entry: Entry in step.entries:
+			if puts_back:
+				_put_back(entry)
+			else:
+				placer.remove(entry.node)
+		_is_replaying = false
+		if puts_back:
+			Economy.try_spend(cost)
+		from.pop_back()
+		to.append(step)
+		return [true, "%s: %s %s. %s %s." % [
+			"Undone" if is_undo else "Redone", _describe(step), "put back" if puts_back else "removed",
+			"Paid" if puts_back else "Returned", Economy.describe(cost)
+		]]
+	return [false, "Nothing to %s." % ("undo" if is_undo else "redo")]
+
+
+## Why the buildings of a step can't be put back, or "". It is all or nothing.
+func _problem(step: Step) -> String:
+	for entry: Entry in step.entries:
+		if not BuildGrid.can_place(entry.cell, entry.data.footprint, entry.data):
+			return "Can't put the %s back. Something is in the way." % entry.data.display_name
+	var missing := Economy.missing(_cost_of(step))
+	if not missing.is_empty():
+		return "Not enough %s to put back %s." % [" or ".join(missing), _describe(step)]
+	return ""
+
+
+func _cost_of(step: Step) -> Dictionary:
+	return Economy.multiply(step.entries[0].data.cost, step.entries.size())
+
+
+# Every step holds buildings of one type.
+func _describe(step: Step) -> String:
+	var title := step.entries[0].data.display_name
+	return title if step.entries.size() == 1 else "%d x %s" % [step.entries.size(), title]
+
+
+## Put a building back as a site. One that was finished has all its work done, so it
+## stands again as soon as time goes on.
+func _put_back(entry: Entry) -> void:
+	entry.node = placer.put_site(entry.data, entry.cell)
+	_entries[entry.node] = entry
+	_returning[entry.node] = entry
+	if _clock - entry.removed_at <= FRESH_TIME:
+		construction.set_progress(entry.node, entry.progress)
+	else:
+		entry.health = -1.0
+
+
+func _record(step: Step) -> void:
+	_undo.append(step)
+	if _undo.size() > MAX_STEPS:
+		_undo.pop_front()
+	_redo.clear()
+
+
+func _on_plan_placed(nodes: Array[Node3D]) -> void:
+	var step := Step.new()
+	for node: Node3D in nodes:
+		var entry := Entry.new()
+		entry.data = node.get_meta("building_data")
+		entry.node = node
+		_entries[node] = entry
+		step.entries.append(entry)
+	_record(step)
+
+
+## The player or a replay is about to remove a building.
+func _on_building_removing(node: Node3D) -> void:
+	var entry: Entry = _entries.get(node)
+	if entry == null:
+		return
+	# A walking building may no longer be where it was placed.
+	entry.cell = BuildGrid.footprint_at(node.position, entry.data.footprint).position
+	entry.progress = construction.progress_of(node)
+	entry.removed_at = _clock
+	if not BuildGrid.is_site(node):
+		entry.health = BuildGrid.get_health(node)
+		if TrainAbility.of(entry.data) != null:
+			entry.rally = training.rally_of(node)
+			entry.trainer_id = node.get_instance_id()
+	elif not _returning.has(node):
+		entry.health = -1.0
+	entry.node = null
+	_entries.erase(node)
+	_returning.erase(node)
+	if not _is_replaying:
+		var step := Step.new()
+		step.is_removal = true
+		step.entries.append(entry)
+		_record(step)
+
+
+## A building that was put back is finished: give it what it had before.
+func _on_building_registered(node: Node3D, _data: BuildingData, _cell: Vector2i) -> void:
+	var entry: Entry = _returning.get(node)
+	if entry == null:
+		return
+	_returning.erase(node)
+	if entry.health > 0.0:
+		BuildGrid.restore_health(node, entry.health)
+	if entry.rally != null:
+		unit_manager.change_trainer(entry.trainer_id, node)
+		training.set_rally(node, entry.rally)
