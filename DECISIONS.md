@@ -35,7 +35,8 @@ A direction rather than a settled design. Within a level, the player advances th
 ### Enemies flow to the Town Hall like water down a drain
 Enemies follow a flow with momentum, shaped by walls and terrain. Spawns are named places on the map, and each enemy type has its own seed. This replaces every enemy taking the engine's path.
 - **Why:** Evan wanted paths that look like fluid pulled down a drain. Literal gravity would leave enemies orbiting or stuck behind walls, while a flow always leads to the Town Hall or to something to break.
-- **Status:** in progress (#20).
+- **Result:** in the game (#20).
+- **Unconfirmed:** the two kinds of terrain (mire and scree) and where they are, where the West and East spawns are, and how strongly the seed and momentum bend the paths. All waves still come from the north.
 
 ### Path seeds are new each run and shown in the preview
 - **Why:** the player can't memorize one perfect maze, but can still plan, because the preview shows the real result.
@@ -43,6 +44,7 @@ Enemies follow a flow with momentum, shaped by walls and terrain. Spawns are nam
 ### Walled-in enemies break through the weakest point
 Sealing the base off completely is allowed.
 - **Why:** it behaves like water through a dam.
+- **Unconfirmed:** the weakest point is judged by full health, not by damage taken, so that the preview stays true.
 
 ### Crowded gaps don't spill over to other routes in the first version
 - **Why:** the preview couldn't predict it. The idea is kept as #22.

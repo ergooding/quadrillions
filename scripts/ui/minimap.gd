@@ -10,6 +10,7 @@ const GROUND := Color(0.13, 0.18, 0.10)
 const STONE := Color(0.50, 0.54, 0.62)
 const TIMBER := Color(0.12, 0.42, 0.34)
 const OWN_UNIT := Color(0.75, 1.0, 0.95)
+const SPAWN := Color(0.42, 0.13, 0.10)
 const REFRESH_INTERVAL: float = 0.1
 const PING_DURATION: float = 2.5
 ## How far ahead the view outline reaches when the horizon is on screen.
@@ -25,6 +26,7 @@ var view_top: float = 0.0
 var view_bottom: float = 1.0
 
 var _image: Image = null
+var _ground: Image = null
 var _texture: ImageTexture = null
 var _refresh_left: float = 0.0
 var _pings: Array[Dictionary] = []   # {pos: Vector2 in cells, age: float}
@@ -71,7 +73,9 @@ func _process(delta: float) -> void:
 
 
 func _refresh_image() -> void:
-	_image.fill(GROUND)
+	if _ground == null:
+		_paint_ground()
+	_image.copy_from(_ground)
 	for cell: Vector2i in Economy.deposits:
 		_image.set_pixelv(cell, TIMBER if Economy.deposits[cell] == Economy.TIMBER else STONE)
 	if buildings_parent != null:
@@ -96,6 +100,20 @@ func _refresh_image() -> void:
 			if bounds.has_point(cell):
 				_image.set_pixelv(cell, UiArt.RED)
 	_texture.update(_image)
+
+
+## The parts that never change: terrain and where enemies come from.
+func _paint_ground() -> void:
+	_ground = Image.create(BuildGrid.GRID_SIZE, BuildGrid.GRID_SIZE, false, Image.FORMAT_RGB8)
+	_ground.fill(GROUND)
+	if horde_manager == null:
+		return
+	var terrain := horde_manager.map.terrain_cells()
+	for cell: Vector2i in terrain:
+		var tint: Color = terrain[cell].type.color
+		_ground.set_pixelv(cell, GROUND.lerp(Color(tint, 1.0), tint.a))
+	for spawn: SpawnPoint in horde_manager.get_wave_spawner().all_spawns():
+		_ground.fill_rect(Rect2i(spawn.area()), SPAWN)
 
 
 func _draw() -> void:

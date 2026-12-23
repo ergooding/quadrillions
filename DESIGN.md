@@ -27,8 +27,8 @@ Building relative to other buildings only works if the player can see the rules,
 
 - **What closes a gap**: zombies fit through any gap of one cell. Buildings that touch only at a corner are closed, and a post is drawn there to show it.
 - **What you see is what you build**: `BuildingPlacer.plan` lists the buildings the next click or drag will place. The preview draws it and placing builds it.
-- **Route preview**: while placing or paused, arrows show the next wave's way to the Town Hall as if the planned buildings stood. It bakes a second navmesh with the real settings, so it can't disagree with the zombies. If there is no way in, it marks the building they will attack.
-- Sealing the map is allowed. Zombies then break through.
+- **Route preview**: while placing or paused, arrows show the streams the next wave will form, in a color per enemy type, as if the planned and unfinished buildings stood. It moves bodies by the same code as the enemies, so it can't disagree with them. If there is no way in, it marks the building they will break through.
+- Sealing the map is allowed. Enemies then break through the weakest point.
 - **Build menu**: buildings are grouped as Civic (Town Hall, extraction, later economy), Military (Barracks, later factories) and Defensive (walls and towers). `category` in a building's data file decides its page, with up to six buildings each. Number keys press the button in that place, and a building's own letter works on every page.
 - **Right mouse button**: dragging moves the camera. A click without dragging stops placing, sends off a selected building that can walk, or moves the flag of a selected Barracks. It will also order selected units to move.
 
@@ -44,6 +44,17 @@ Building relative to other buildings only works if the player can see the rules,
 - A building's data file can name its next level, which is a building type of its own with the same `id` and footprint. An upgrade costs resources and time but no workers, and the building keeps working meanwhile. Stopping it gives the full cost back.
 - The Town Hall has three levels. Each brings in more money, provides more supplies and has more health.
 - While a building with actions is selected, its actions (training, upgrading) take the place of the build menu.
+
+## How enemies move
+Enemies flow to the Town Hall like water down a drain. Every cell has a height, which is how long it takes to get to the Town Hall from there, and enemies run downhill.
+
+- **There are no dead ends.** The flow goes around buildings and through gaps, and always leads on. Buildings are only attacked where every way is closed.
+- **Weakest point**: in a closed base, the way in is the one that costs the least time, counting the full health of what stands in it. Damage doesn't change it, so the preview stays true during an attack.
+- **Momentum**: enemies take time to turn, so they swing wide around corners. Each type has its own.
+- **Terrain**: ground can be slow to cross (mire), so streams bend around it if that is quicker, or slope and push enemies sideways (scree). It doesn't affect the player's units or building. Each enemy type can feel terrain more or less.
+- **Seeds**: every run has a new seed, which bends the ways of each enemy type differently. The same seed and layout always give the same streams.
+- **Spawns** are named areas on the map, and every wave lists the ones it comes from. Those in use are outlined in red and shown on the minimap. The first map has North, West and East; its waves only use North so far.
+- Crowds don't spill over to another gap (#22).
 
 ## Training and units
 - A building trains the units listed in the `TrainAbility` in its data file; the units themselves are in `resources/unit_data/`.

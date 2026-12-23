@@ -15,7 +15,7 @@ script = ExtResource("2")
 delay_before = 20.0
 spawn_rate = 3.5
 entries = Array[ExtResource("3")]([SubResource("wave1_zombies")])
-spawn_cells = Array[Vector2i]([Vector2i(32, 2)])
+spawns = Array[String](["north"])
 
 [sub_resource type="Resource" id="wave2_zombies"]
 script = ExtResource("3")
@@ -27,7 +27,7 @@ script = ExtResource("2")
 delay_before = 45.0
 spawn_rate = 3.5
 entries = Array[ExtResource("3")]([SubResource("wave2_zombies")])
-spawn_cells = Array[Vector2i]([Vector2i(32, 2)])
+spawns = Array[String](["north"])
 
 [sub_resource type="Resource" id="wave3_zombies"]
 script = ExtResource("3")
@@ -39,7 +39,7 @@ script = ExtResource("2")
 delay_before = 45.0
 spawn_rate = 3.5
 entries = Array[ExtResource("3")]([SubResource("wave3_zombies")])
-spawn_cells = Array[Vector2i]([Vector2i(32, 2)])
+spawns = Array[String](["north"])
 
 [sub_resource type="Resource" id="wave4_zombies"]
 script = ExtResource("3")
@@ -51,7 +51,7 @@ script = ExtResource("2")
 delay_before = 45.0
 spawn_rate = 3.5
 entries = Array[ExtResource("3")]([SubResource("wave4_zombies")])
-spawn_cells = Array[Vector2i]([Vector2i(32, 2)])
+spawns = Array[String](["north"])
 
 [sub_resource type="Resource" id="wave5_zombies"]
 script = ExtResource("3")
@@ -63,7 +63,7 @@ script = ExtResource("2")
 delay_before = 105.0
 spawn_rate = 3.5
 entries = Array[ExtResource("3")]([SubResource("wave5_zombies")])
-spawn_cells = Array[Vector2i]([Vector2i(32, 2)])
+spawns = Array[String](["north"])
 
 [resource]
 script = ExtResource("1")

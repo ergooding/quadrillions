@@ -10,6 +10,11 @@ uniform float planning = 0.0;
 // Every this many cells, a line is drawn stronger.
 uniform float major_every = 8.0;
 
+// One pixel per cell: the terrain's tint, and which way is downhill if it slides.
+uniform sampler2D terrain_tint : source_color, filter_nearest, hint_default_transparent;
+uniform sampler2D terrain_downhill : filter_nearest, hint_default_black;
+uniform float map_size = 64.0;
+
 varying vec2 cell;
 
 void vertex() {
@@ -31,6 +36,15 @@ float lines(vec2 at, float width) {
 void fragment() {
 	float checker = mod(floor(cell.x) + floor(cell.y), 2.0);
 	vec3 ground = color * mix(1.0, 1.0 + 0.14 + 0.10 * planning, checker);
+	vec4 tint = texture(terrain_tint, cell / map_size);
+	ground = mix(ground, tint.rgb * mix(1.0, 1.10, checker), tint.a);
+	// Chevrons that point downhill.
+	vec2 downhill = texture(terrain_downhill, cell / map_size).rg;
+	if (dot(downhill, downhill) > 0.1) {
+		float across = abs(fract(dot(cell, vec2(-downhill.y, downhill.x)) * 0.5) - 0.5) * 2.0;
+		float stripe = fract(dot(cell, downhill) * 0.6 + across * 0.6);
+		ground *= mix(1.0, 1.5, smoothstep(0.70, 0.78, stripe));
+	}
 	float line = lines(cell, 0.04) * 0.30;
 	line = max(line, lines(cell / major_every, 0.08 / major_every) * 0.60);
 	ALBEDO = mix(ground, line_color, line * planning);

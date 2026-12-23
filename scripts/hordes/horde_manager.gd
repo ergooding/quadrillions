@@ -28,16 +28,6 @@ signal unit_looted(position: Vector3, loot: Dictionary)
 ## Hard cap on units alive at once, across all types.
 const MAX_UNITS: int = 300
 
-## How many path queries to process per frame (keeps frame time bounded).
-const MAX_REPATH_PER_FRAME: int = 20
-
-## Distance (squared) at which a unit considers itself "close enough" to its
-## current waypoint to advance to the next one.
-const WAYPOINT_REACH_DIST_SQ: float = 0.5 * 0.5
-
-## Radius (in grid cells) to search for nearest building when path is blocked.
-const BLOCKED_SEARCH_RADIUS: int = 4
-
 ## How quickly units close up or spread out around buildings, in units/second.
 const SPREAD_SPEED: float = 2.0
 
@@ -55,19 +45,23 @@ const GROUND_Y: float = 0.0
 ## Live unit data array. Dead units are compacted out each frame.
 var units: Array[HordeUnit] = []
 
-## Queue of units awaiting a path query (units are processed FIFO,
-## MAX_REPATH_PER_FRAME per physics frame).
-var _repath_queue: Array[HordeUnit] = []
-
-## Cached Town Hall world position — updated each time navmesh_updated fires.
-var _town_hall_pos: Vector3 = Vector3.ZERO
-var _town_hall_valid: bool = false
+## Where each enemy type flows. Made when first needed, and again once buildings
+## have changed.
+var _fields: Dictionary = {}   # EnemyData -> FlowField
+var _grounds: Dictionary = {}   # EnemyData -> FlowGround
 
 ## One MultiMeshInstance3D per enemy type, created when the type first spawns.
 var _meshes: Dictionary = {}   # EnemyData -> MultiMeshInstance3D
 
 ## The waves for this run. Set by main.gd before add_child.
 var wave_schedule: WaveSchedule = null
+
+## The map being played. Set by main.gd before add_child.
+var map: MapData = null
+
+## Decides which ways enemies favor in this run. Set it before add_child to repeat
+## a run's ways; 0 picks a new one.
+var run_seed: int = 0
 
 ## WaveSpawner child node.
 var _spawner: WaveSpawner = null
@@ -81,11 +75,12 @@ var _core_dead: bool = false
 # ---------------------------------------------------------------------------
 
 func _ready() -> void:
+	while run_seed == 0:
+		run_seed = randi()
 	_build_spawner()
-	_cache_town_hall()
-
-	# Repath all units whenever the navmesh finishes a rebake.
-	NavManager.navmesh_updated.connect(_on_navmesh_updated)
+	BuildGrid.buildings_changed.connect(func() -> void: _fields.clear())
+	BuildGrid.building_upgraded.connect(
+		func(_building: Node3D, _old: BuildingData, _data: BuildingData) -> void: _fields.clear())
 
 	# Track Town Hall destruction.
 	BuildGrid.building_destroyed.connect(_on_building_destroyed)
@@ -97,7 +92,6 @@ func _physics_process(delta: float) -> void:
 		_update_multimesh()
 		return
 
-	_process_repath_queue()
 	_update_units(delta)
 	_compact_dead_units()
 	_update_multimesh()
@@ -144,23 +138,11 @@ func _build_spawner() -> void:
 	_spawner = WaveSpawner.new()
 	_spawner.name = "WaveSpawner"
 	_spawner.schedule = wave_schedule
+	_spawner.map = map
 	add_child(_spawner)
 	_spawner.spawn_unit.connect(_on_spawn_unit)
 	_spawner.wave_started.connect(_on_wave_started)
 	_spawner.all_waves_completed.connect(_on_all_waves_completed)
-
-
-# ---------------------------------------------------------------------------
-# Town Hall position cache
-# ---------------------------------------------------------------------------
-
-func _cache_town_hall() -> void:
-	var th: Node3D = BuildGrid.get_unique("town_hall")
-	if th != null:
-		_town_hall_pos = th.position
-		_town_hall_valid = true
-	else:
-		_town_hall_valid = false
 
 
 # ---------------------------------------------------------------------------
@@ -190,44 +172,23 @@ func _on_spawn_unit(data: EnemyData, spawn_pos: Vector3) -> void:
 	u.lateral_offset = u.preferred_offset
 
 	units.append(u)
-	_enqueue_repath(u)
 
 
 # ---------------------------------------------------------------------------
-# Path queries
+# Flow
 # ---------------------------------------------------------------------------
 
-func _enqueue_repath(unit: HordeUnit) -> void:
-	if unit.repath_queued:
-		return
-	unit.repath_queued = true
-	_repath_queue.append(unit)
+## The ground as an enemy type experiences it in this run.
+func ground_for(data: EnemyData) -> FlowGround:
+	if not _grounds.has(data):
+		_grounds[data] = FlowGround.create(map, data, run_seed)
+	return _grounds[data]
 
 
-func _process_repath_queue() -> void:
-	if not _town_hall_valid:
-		return
-	var processed: int = 0
-	while _repath_queue.size() > 0 and processed < MAX_REPATH_PER_FRAME:
-		var u: HordeUnit = _repath_queue.pop_front()
-		u.repath_queued = false
-		if u.state == HordeUnit.State.DEAD:
-			continue
-		_compute_path(u)
-		processed += 1
-
-
-func _compute_path(u: HordeUnit) -> void:
-	if NavManager.nav_region == null:
-		return
-	var nav_map: RID = NavManager.nav_region.get_navigation_map()
-	if not nav_map.is_valid():
-		return
-	var from: Vector3 = u.position
-	var to: Vector3 = _town_hall_pos
-	var path: PackedVector3Array = NavigationServer3D.map_get_path(nav_map, from, to, true)
-	u.path = path
-	u.path_index = 0
+func _field_for(data: EnemyData) -> FlowField:
+	if not _fields.has(data):
+		_fields[data] = FlowField.new(ground_for(data), FlowLayout.standing())
+	return _fields[data]
 
 
 # ---------------------------------------------------------------------------
@@ -246,50 +207,19 @@ func _update_units(delta: float) -> void:
 
 
 func _update_moving(u: HordeUnit, delta: float) -> void:
-	# No path or path exhausted: re-request.
-	if u.path.size() == 0:
-		_enqueue_repath(u)
-		return
+	var field := _field_for(u.data)
+	var ahead := field.building_ahead(u.position)
+	if ahead.x >= 0:
+		var building := BuildGrid.get_building(ahead)
+		if BuildGrid.distance_to_building(building, u.position) <= u.data.attack_range:
+			_enter_attack(u, building)
+			return
 
-	# Advance along path polyline.
-	if u.path_index >= u.path.size():
-		# Path is exhausted — check if we arrived near the Town Hall.
-		if _town_hall_valid:
-			var dist_sq: float = u.position.distance_squared_to(_town_hall_pos)
-			if dist_sq <= u.data.attack_range * u.data.attack_range:
-				_enter_attack(u, BuildGrid.get_unique("town_hall"))
-				return
-		# Partial path (goal walled off): find nearest attackable building.
-		var target: Node3D = find_nearest_building(u.position)
-		if target != null:
-			_enter_attack(u, target)
-		else:
-			# Nothing nearby — clear path and repath next time.
-			u.path = PackedVector3Array()
-		return
-
-	# Move toward next waypoint.
-	var wp: Vector3 = u.path[u.path_index]
-	wp.y = GROUND_Y   # clamp to ground
-	var diff: Vector3 = wp - u.position
-	var dist_sq: float = diff.x * diff.x + diff.z * diff.z
-
-	if dist_sq < WAYPOINT_REACH_DIST_SQ:
-		u.path_index += 1
-		return
-
-	var dir: Vector3 = diff.normalized()
-	u.position += dir * u.speed * delta
+	field.step(u, delta)
+	if u.velocity.length_squared() > 0.01:
+		u.facing = u.velocity.normalized()
 	var wanted_offset := u.preferred_offset if _has_room(u) else Vector3.ZERO
 	u.lateral_offset = u.lateral_offset.move_toward(wanted_offset, SPREAD_SPEED * delta)
-	u.position.y = GROUND_Y
-	u.facing = dir
-
-	# Check if we are now within attack range of the Town Hall.
-	if _town_hall_valid:
-		var th_dist_sq: float = u.position.distance_squared_to(_town_hall_pos)
-		if th_dist_sq <= u.data.attack_range * u.data.attack_range:
-			_enter_attack(u, BuildGrid.get_unique("town_hall"))
 
 
 ## True if a unit can be drawn at its preferred offset without cutting into a
@@ -313,7 +243,7 @@ func _update_attacking(u: HordeUnit, delta: float) -> void:
 		return
 
 	if u.attack_target == null or not is_instance_valid(u.attack_target):
-		# Target is gone (destroyed) — switch back to moving and repath.
+		# Target is gone (destroyed) — switch back to moving.
 		_stop_attacking(u)
 		return
 
@@ -336,8 +266,6 @@ func _stop_attacking(u: HordeUnit) -> void:
 	u.attack_target = null
 	if u.unit_target == null:
 		u.state = HordeUnit.State.MOVING
-	u.path = PackedVector3Array()
-	_enqueue_repath(u)
 
 
 ## Fight one of the player's units until it is dead or out of reach, and then
@@ -362,35 +290,9 @@ func _enter_attack(u: HordeUnit, target: Node3D) -> void:
 	if target == null or not is_instance_valid(target):
 		return
 	u.state = HordeUnit.State.ATTACKING
+	u.velocity = Vector3.ZERO
 	u.attack_target = target
 	u.attack_cooldown = 0.0   # attack immediately on first tick
-
-
-# ---------------------------------------------------------------------------
-# Nearest building search (for blocked path fallback)
-# ---------------------------------------------------------------------------
-
-## Find the closest placed building within BLOCKED_SEARCH_RADIUS cells.
-## Iterates occupied cells in a square around the unit's grid position.
-func find_nearest_building(world_pos: Vector3) -> Node3D:
-	var center_cell: Vector2i = BuildGrid.world_to_cell(world_pos)
-	var best_node: Node3D = null
-	var best_dist_sq: float = INF
-
-	for dx: int in range(-BLOCKED_SEARCH_RADIUS, BLOCKED_SEARCH_RADIUS + 1):
-		for dy: int in range(-BLOCKED_SEARCH_RADIUS, BLOCKED_SEARCH_RADIUS + 1):
-			var cell: Vector2i = Vector2i(center_cell.x + dx, center_cell.y + dy)
-			var node: Node3D = BuildGrid.get_building_at_world(
-				Vector3(float(cell.x) + 0.5, 0.0, float(cell.y) + 0.5)
-			) as Node3D
-			if node == null:
-				continue
-			var node_dist_sq: float = world_pos.distance_squared_to(node.position)
-			if node_dist_sq < best_dist_sq:
-				best_dist_sq = node_dist_sq
-				best_node = node
-
-	return best_node
 
 
 # ---------------------------------------------------------------------------
@@ -445,19 +347,9 @@ func _update_multimesh() -> void:
 # Signal handlers
 # ---------------------------------------------------------------------------
 
-func _on_navmesh_updated() -> void:
-	# Cache fresh Town Hall position.
-	_cache_town_hall()
-	# Re-queue all living units for path recomputation.
-	for u: HordeUnit in units:
-		if u.state != HordeUnit.State.DEAD:
-			_enqueue_repath(u)
-
-
 func _on_building_destroyed(_node: Node3D, data: BuildingData) -> void:
 	if data.id == "town_hall" and not _core_dead:
 		_core_dead = true
-		_town_hall_valid = false
 		core_destroyed.emit()
 
 
@@ -499,6 +391,7 @@ func engage(enemy: HordeUnit, unit: PlayerUnit) -> void:
 	enemy.unit_target = unit
 	if enemy.state == HordeUnit.State.MOVING:
 		enemy.state = HordeUnit.State.ATTACKING
+		enemy.velocity = Vector3.ZERO
 		enemy.attack_cooldown = enemy.data.attack_interval * 0.5
 
 

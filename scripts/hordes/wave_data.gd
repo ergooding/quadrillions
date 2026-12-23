@@ -12,8 +12,8 @@ extends Resource
 ## Enemy types in this wave. Mixed types spawn in random order.
 @export var entries: Array[WaveEntry] = []
 
-## Grid cells units appear around. Each unit picks one at random.
-@export var spawn_cells: Array[Vector2i] = [Vector2i(32, 2)]
+## Ids of the map's spawn points it comes from. Each unit picks one at random.
+@export var spawns: Array[String] = []
 
 
 ## Total number of units in the wave.
@@ -22,3 +22,12 @@ func total_count() -> int:
 	for entry: WaveEntry in entries:
 		total += entry.count
 	return total
+
+
+## The enemy types in the wave, each once.
+func enemy_types() -> Array[EnemyData]:
+	var result: Array[EnemyData] = []
+	for entry: WaveEntry in entries:
+		if entry.enemy not in result:
+			result.append(entry.enemy)
+	return result

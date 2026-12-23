@@ -1,16 +1,23 @@
-## RoutePreview — while the player plans, shows the way the next wave will take to
-## the Town Hall, as if the planned and unfinished buildings already stood and the
-## walking ones had arrived. If there is no way in, it marks the building that zombies will break through.
+## RoutePreview — while the player plans, shows the streams the next wave will form on
+## its way to the Town Hall, as if the planned and unfinished buildings already
+## stood and the walking ones had arrived. If there is no way in, it marks the building that enemies will
+## break through.
 ##
-## It bakes a second navmesh with the engine's own settings and asks that for the
-## route, so it follows the same rules as the zombies do.
+## It lets a few bodies per enemy type run down a FlowField made for the planned
+## layout. Enemies move by the same code, so it can't disagree with them.
 class_name RoutePreview
 extends Node3D
 
-const COLOR := Color(1.0, 0.36, 0.16)
-const SPACING: float = 1.3
+const SPACING: float = 1.7
 const SPEED: float = 1.6
-const MAX_ARROWS: int = 1024
+const MAX_ARROWS: int = 4096
+## Lines per spawn point and enemy type.
+const LINES: int = 5
+## Bodies are moved in steps of this many seconds, for at most so many steps.
+const TIME_STEP: float = 1.0 / 30.0
+const MAX_STEPS: int = 3000
+## Distance between the points kept of a line.
+const POINT_SPACING: float = 0.4
 
 # Injected by main.gd before add_child.
 var camera: Camera3D = null
@@ -19,22 +26,19 @@ var horde_manager: HordeManager = null
 var walking_buildings: WalkingBuildings = null
 var construction: Construction = null
 
-## One route for each place the next wave comes from.
+## The lines of all streams, and the color of each.
 var routes: Array[PackedVector3Array] = []
-## The building zombies will attack because the way is closed: where it is, or an
+var route_colors: Array[Color] = []
+## The building enemies will attack because the way is closed: where it is, or an
 ## empty area if the way is open.
 var breach: Rect2i = Rect2i()
 
-var _map: RID
-var _region: RID
-var _navmesh: NavigationMesh = null
-var _baking: bool = false
+## The calculation in the background, or -1.
+var _task: int = -1
 var _outdated: bool = false
+var _working_on: Dictionary = {}
 var _was_planning: bool = false
 var _wave: int = -1
-## The planned, unfinished and walking buildings the current bake includes.
-var _baked_plan: Array[PlannedBuilding] = []
-
 var _arrows: MultiMesh = null
 var _phase: float = 0.0
 var _breach_marker: Node3D = null
@@ -42,18 +46,14 @@ var _breach_label: MapLabel = null
 
 
 func _ready() -> void:
-	_map = NavigationServer3D.map_create()
-	NavigationServer3D.map_set_active(_map, true)
-	_region = NavigationServer3D.region_create()
-	NavigationServer3D.region_set_map(_region, _map)
-
 	_arrows = MultiMesh.new()
 	_arrows.transform_format = MultiMesh.TRANSFORM_3D
+	_arrows.use_colors = true
 	_arrows.mesh = _make_arrow()
 	_arrows.instance_count = MAX_ARROWS
 	_arrows.visible_instance_count = 0
 	var material := StandardMaterial3D.new()
-	material.albedo_color = COLOR
+	material.vertex_color_use_as_albedo = true
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var node := MultiMeshInstance3D.new()
@@ -70,12 +70,14 @@ func _ready() -> void:
 	walking_buildings.destinations_changed.connect(_request_refresh)
 	BuildGrid.site_added.connect(
 		func(_building: Node3D, _data: BuildingData, _cell: Vector2i) -> void: _request_refresh())
+	BuildGrid.building_upgraded.connect(
+		func(_building: Node3D, _old: BuildingData, _data: BuildingData) -> void: _request_refresh())
 	BuildGrid.site_removed.connect(func(_building: Node3D) -> void: _request_refresh())
 
 
 func _exit_tree() -> void:
-	NavigationServer3D.free_rid(_region)
-	NavigationServer3D.free_rid(_map)
+	if _task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_task)
 
 
 ## True while the player is working out what to build.
@@ -84,6 +86,8 @@ func is_planning() -> bool:
 
 
 func _process(delta: float) -> void:
+	if _task >= 0 and WorkerThreadPool.is_task_completed(_task):
+		_finish()
 	var planning := is_planning()
 	visible = planning
 	if planning != _was_planning:
@@ -114,103 +118,102 @@ func _clear() -> void:
 func _request_refresh() -> void:
 	if not is_planning():
 		return
-	if _baking:
-		_outdated = true
-		return
-	_baking = true
-	_outdated = false
-	# Wait until every building of a line has been added.
-	_bake.call_deferred()
-
-
-func _bake() -> void:
-	var region := NavManager.nav_region
-	if region == null or not is_inside_tree():
-		_baking = false
-		return
-	var source := NavigationMeshSourceGeometryData3D.new()
-	# Leave out the buildings that are about to walk away.
-	var leaving := walking_buildings.ordered_buildings()
-	var layers := leaving.map(func(building: StaticBody3D) -> int: return building.collision_layer)
-	for building: StaticBody3D in leaving:
-		building.collision_layer = 0
-	NavigationServer3D.parse_source_geometry_data(region.navigation_mesh, source, region)
-	for i: int in range(leaving.size()):
-		(leaving[i] as StaticBody3D).collision_layer = layers[i]
-	_baked_plan = placer.plan.filter(func(planned: PlannedBuilding) -> bool:
-		return planned.status == PlannedBuilding.Status.OK)
-	_baked_plan.append_array(construction.planned())
-	_baked_plan.append_array(walking_buildings.planned())
-	for planned: PlannedBuilding in _baked_plan:
-		var box := BoxMesh.new()
-		box.size = Vector3(planned.data.footprint.x, planned.data.height, planned.data.footprint.y)
-		# The source is relative to the region, which sits at the origin.
-		source.add_mesh_array(box.get_mesh_arrays(), Transform3D(
-			Basis.IDENTITY, planned.center() + Vector3(0.0, planned.data.height * 0.5, 0.0)
-		))
-	_navmesh = region.navigation_mesh.duplicate()
-	NavigationServer3D.map_set_cell_size(_map, _navmesh.cell_size)
-	NavigationServer3D.map_set_cell_height(_map, _navmesh.cell_height)
-	NavigationServer3D.bake_from_source_geometry_data_async(_navmesh, source, _on_baked)
-
-
-func _on_baked() -> void:
-	_baking = false
-	if not is_inside_tree():
-		return
-	if is_planning():
-		NavigationServer3D.region_set_navigation_mesh(_region, _navmesh)
-		NavigationServer3D.map_force_update(_map)
-		_find_routes()
 	if _outdated:
-		_request_refresh()
+		return
+	_outdated = true
+	# Wait until every building of a line has been added.
+	if _task < 0:
+		_start.call_deferred()
 
 
-func _find_routes() -> void:
-	routes = []
-	var found_breach := Rect2i()
-	var town_hall := BuildGrid.get_unique("town_hall")
-	if town_hall != null:
-		for cell: Vector2i in horde_manager.get_wave_spawner().current_spawn_cells():
-			var start := BuildGrid.cell_to_world_center(cell, Vector2i.ONE)
-			var route := NavigationServer3D.map_get_path(_map, start, town_hall.position, true)
-			if route.is_empty():
-				continue
-			routes.append(route)
-			if not _reaches(route, town_hall):
-				found_breach = _building_attacked_from(route[-1])
-	_set_breach(found_breach)
+func _start() -> void:
+	if not _outdated or _task >= 0 or not is_inside_tree():
+		return
+	_outdated = false
+	if BuildGrid.get_unique("town_hall") == null:
+		return
+	var layout := FlowLayout.standing(walking_buildings.ordered_buildings())
+	# Whole footprints by cell, to mark the building that is attacked.
+	var footprints: Dictionary = {}
+	for cell: Vector2i in BuildGrid.occupied_cells():
+		var building := BuildGrid.get_building(cell)
+		var data: BuildingData = building.get_meta("building_data")
+		footprints[cell] = BuildGrid.footprint_at(building.position, data.footprint)
+	var plan := placer.plan.filter(func(planned: PlannedBuilding) -> bool:
+		return planned.status == PlannedBuilding.Status.OK)
+	plan.append_array(construction.planned())
+	plan.append_array(walking_buildings.planned())
+	for planned: PlannedBuilding in plan:
+		layout.add_planned(planned)
+		var area := Rect2i(planned.cell, planned.data.footprint)
+		for x: int in range(area.size.x):
+			for y: int in range(area.size.y):
+				footprints[planned.cell + Vector2i(x, y)] = area
+
+	var spawner := horde_manager.get_wave_spawner()
+	var streams: Array[Dictionary] = []
+	for enemy: EnemyData in spawner.current_enemy_types():
+		var starts: Array[Vector3] = []
+		for spawn: SpawnPoint in spawner.current_spawns():
+			starts.append_array(spawn.sample_positions(LINES))
+		streams.append({
+			"ground": horde_manager.ground_for(enemy), "starts": starts, "color": enemy.route_color,
+			"speed": (enemy.min_speed + enemy.max_speed) * 0.5, "reach": enemy.attack_range,
+			"lines": [], "ends": [],
+		})
+	_working_on = {"layout": layout, "footprints": footprints, "streams": streams}
+	_task = WorkerThreadPool.add_task(_follow_streams.bind(layout, streams))
 
 
-## A route that is closed off ends at the closest point zombies can get to.
-func _reaches(route: PackedVector3Array, building: Node3D) -> bool:
-	var data: BuildingData = building.get_meta("building_data")
-	var size := Vector2(data.footprint)
-	var area := Rect2(Vector2(building.position.x, building.position.z) - size * 0.5, size)
-	return area.grow(1.0).has_point(Vector2(route[-1].x, route[-1].z))
+## Runs in the background, so it only touches what it is given.
+static func _follow_streams(layout: FlowLayout, streams: Array[Dictionary]) -> void:
+	for stream: Dictionary in streams:
+		var field := FlowField.new(stream.ground, layout)
+		for start: Vector3 in stream.starts:
+			var body := FlowBody.new()
+			body.position = start
+			body.speed = stream.speed
+			var line := PackedVector3Array([start])
+			for i: int in range(MAX_STEPS):
+				var ahead := field.building_ahead(body.position)
+				if ahead.x >= 0 and _distance_to_cell(body.position, ahead) <= stream.reach:
+					if not field.is_open(body.position):
+						stream.ends.append(ahead)
+					break
+				field.step(body, TIME_STEP)
+				if line[-1].distance_squared_to(body.position) >= POINT_SPACING * POINT_SPACING:
+					line.append(body.position)
+			line.append(body.position)
+			stream.lines.append(line)
 
 
-## The footprint of the building, standing or planned, that zombies pick when
-## they are stuck at a spot. Matches HordeManager.find_nearest_building().
-func _building_attacked_from(at: Vector3) -> Rect2i:
-	at.y = 0.0
-	var best := Rect2i()
-	var best_distance := INF
-	var standing := horde_manager.find_nearest_building(at)
-	if standing != null:
-		var data: BuildingData = standing.get_meta("building_data")
-		best = BuildGrid.footprint_at(standing.position, data.footprint)
-		best_distance = at.distance_squared_to(standing.position)
-	var from := BuildGrid.world_to_cell(at)
-	var reach := HordeManager.BLOCKED_SEARCH_RADIUS
-	var searched := Rect2i(from, Vector2i.ONE).grow(reach)
-	for planned: PlannedBuilding in _baked_plan:
-		var footprint := Rect2i(planned.cell, planned.data.footprint)
-		var distance := at.distance_squared_to(planned.center())
-		if searched.intersects(footprint) and distance < best_distance:
-			best = footprint
-			best_distance = distance
-	return best
+static func _distance_to_cell(at: Vector3, cell: Vector2i) -> float:
+	var spot := Vector2(at.x, at.z)
+	return spot.distance_to(spot.clamp(Vector2(cell), Vector2(cell + Vector2i.ONE)))
+
+
+func _finish() -> void:
+	WorkerThreadPool.wait_for_task_completion(_task)
+	_task = -1
+	if is_planning() and not _outdated:
+		routes = []
+		route_colors = []
+		# Mark the building that most lines end at.
+		var hits: Dictionary = {}
+		var most := Rect2i()
+		for stream: Dictionary in _working_on.streams:
+			for line: PackedVector3Array in stream.lines:
+				routes.append(line)
+				route_colors.append(stream.color)
+			for cell: Vector2i in stream.ends:
+				var area: Rect2i = _working_on.footprints[cell]
+				hits[area] = hits.get(area, 0) + 1
+				if hits[area] > hits.get(most, 0):
+					most = area
+		_set_breach(most)
+	_working_on = {}
+	if _outdated:
+		_start()
 
 
 # ---------------------------------------------------------------------------
@@ -219,7 +222,8 @@ func _building_attacked_from(at: Vector3) -> Rect2i:
 
 func _draw_routes() -> void:
 	var count := 0
-	for route: PackedVector3Array in routes:
+	for line: int in range(routes.size()):
+		var route := routes[line]
 		var next := _phase   # distance into the current stretch of the next arrow
 		for i: int in range(route.size() - 1):
 			var from := Vector3(route[i].x, 0.07, route[i].z)
@@ -230,6 +234,7 @@ func _draw_routes() -> void:
 			var basis := Basis.looking_at(to - from)
 			while next < length and count < MAX_ARROWS:
 				_arrows.set_instance_transform(count, Transform3D(basis, from.lerp(to, next / length)))
+				_arrows.set_instance_color(count, route_colors[line])
 				count += 1
 				next += SPACING
 			next -= length
@@ -250,15 +255,15 @@ func _set_breach(area: Rect2i) -> void:
 	_breach_marker.position = BuildGrid.cell_to_world_center(area.position, area.size)
 	add_child(_breach_marker)
 	_breach_label.show_at(
-		_breach_marker.position + Vector3(0.0, 0.0, -1.6), "No way in: zombies attack here"
+		_breach_marker.position + Vector3(0.0, 0.0, -1.6), "No way in: they break through here"
 	)
 
 
 ## A flat arrowhead pointing along -Z.
 func _make_arrow() -> ArrayMesh:
 	var points := PackedVector3Array([
-		Vector3(0.0, 0.0, -0.48), Vector3(0.42, 0.0, 0.24), Vector3(0.0, 0.0, 0.05),
-		Vector3(0.0, 0.0, -0.48), Vector3(0.0, 0.0, 0.05), Vector3(-0.42, 0.0, 0.24),
+		Vector3(0.0, 0.0, -0.36), Vector3(0.30, 0.0, 0.20), Vector3(0.0, 0.0, 0.04),
+		Vector3(0.0, 0.0, -0.36), Vector3(0.0, 0.0, 0.04), Vector3(-0.30, 0.0, 0.20),
 	])
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)

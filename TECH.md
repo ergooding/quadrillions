@@ -18,8 +18,13 @@ Rationale:
 ### Navigation / pathing (the core mechanic)
 - Single `NavigationRegion3D` covering the map.
 - Buildings, once placed, register as navmesh-carving obstacles (bake source geometry from building collision shapes) so the navmesh updates as the player builds/removes things.
-- Horde units use `NavigationAgent3D` for path queries + local avoidance (RVO) — no custom steering code needed for M0.
-- Town Hall position is the fixed navigation target for all horde units.
+- The navmesh is for the player's units only. Enemies use flow fields (`scripts/navigation/flow_*.gd`):
+  - `FlowGround`: terrain plus the run's seed, for one enemy type. Made once per run.
+  - `FlowLayout`: which cells buildings stand on, or would stand on, and how hard they are to break through.
+  - `FlowField`: the heights for a ground and a layout, and `step`, which moves a `FlowBody`. `HordeManager` keeps one per enemy type and makes it again when buildings change (about 5 ms on Evan's PC). `RoutePreview` makes its own in the background.
+- Heights spread from the Town Hall like a wave front (eikonal equation), so directions are smooth rather than limited to the grid's eight.
+- Anything that changes how enemies move belongs in `FlowField.step`, or the preview stops being true.
+- To repeat a run's streams, set `HordeManager.run_seed`.
 
 ### Horde rendering/perf
 - Horde units are data (position, health, state) driving `MultiMeshInstance3D` transforms — not one scene-tree node per unit — to keep hundreds/thousands of units cheap.
@@ -60,7 +65,8 @@ billions-clone/
   resources/
     building_data/          # .tres resource files: cost, footprint, abilities
     enemy_data/             # stats and loot
-    map_data/               # starting resources and deposits
+    map_data/               # starting resources, deposits, terrain and spawns
+    terrain/                # kinds of ground
     wave_data/
 ```
 

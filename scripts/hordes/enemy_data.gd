@@ -21,12 +21,29 @@ extends Resource
 @export var attack_damage: float = 5.0
 @export var attack_interval: float = 1.0
 
-## Distance from the Town Hall's center at which the unit stops and attacks it.
-@export var attack_range: float = 1.2
+## How close it comes to the edge of a building to attack it.
+@export var attack_range: float = 0.5
 
 ## It stops to fight the player's units that come this close, but doesn't leave
 ## its way for them.
 @export var unit_reach: float = 1.2
+
+@export_group("Flow")
+
+## Seconds it takes to turn. Heavy, slow-turning types swing wide around corners.
+@export var momentum: float = 0.35
+
+## How much of the terrain's drag and slide it feels. 0 ignores the ground, 1 is
+## normal, more than 1 is bothered more.
+@export var terrain_sensitivity: float = 1.0
+
+## How far the run's seed bends its ways. 0 always takes the quickest way.
+@export var wander: float = 0.6
+
+## Color of its stream in the route preview.
+@export var route_color: Color = Color(1.0, 0.36, 0.16)
+
+@export_group("")
 
 ## What every kill yields, as resource id -> amount.
 @export var loot: Dictionary = {}

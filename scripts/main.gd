@@ -43,6 +43,7 @@ func _ready() -> void:
 	# Camera, building and HUD keep working while time is stopped. They inherit
 	# this mode; the simulation nodes opt out with PROCESS_MODE_PAUSABLE.
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_map = load("res://resources/map_data/standard.tres") as MapData
 	_build_environment()
 	_build_lighting()
 	_build_camera()
@@ -116,6 +117,7 @@ func _build_ground() -> void:
 	mesh.size = Vector3(MAP_SIZE, 0.2, MAP_SIZE)
 	_ground_material = ShaderMaterial.new()
 	_ground_material.shader = preload("res://scripts/map/ground.gdshader")
+	_paint_terrain()
 	mi.mesh = mesh
 	mi.material_override = _ground_material
 	ground_body.add_child(mi)
@@ -124,8 +126,22 @@ func _build_ground() -> void:
 	_nav_region.add_child(ground_body)
 
 
+## Hand the terrain to the ground's shader, one pixel per cell.
+func _paint_terrain() -> void:
+	var tint := Image.create(MAP_SIZE, MAP_SIZE, false, Image.FORMAT_RGBA8)
+	var downhill := Image.create(MAP_SIZE, MAP_SIZE, false, Image.FORMAT_RGF)
+	var cells := _map.terrain_cells()
+	for cell: Vector2i in cells:
+		var patch: TerrainPatch = cells[cell]
+		tint.set_pixelv(cell, patch.type.color)
+		if patch.type.slide > 0.0:
+			var way := patch.downhill.normalized()
+			downhill.set_pixelv(cell, Color(way.x, way.y, 0.0))
+	_ground_material.set_shader_parameter("terrain_tint", ImageTexture.create_from_image(tint))
+	_ground_material.set_shader_parameter("terrain_downhill", ImageTexture.create_from_image(downhill))
+
+
 func _start_economy() -> void:
-	_map = load("res://resources/map_data/standard.tres") as MapData
 	Economy.begin(_map)
 
 
@@ -267,7 +283,14 @@ func _build_horde_manager() -> void:
 	_horde_manager.name = "HordeManager"
 	_horde_manager.process_mode = Node.PROCESS_MODE_PAUSABLE
 	_horde_manager.wave_schedule = load("res://resources/wave_data/standard.tres") as WaveSchedule
+	_horde_manager.map = _map
 	add_child(_horde_manager)
+
+	# Show where enemies come from.
+	for spawn: SpawnPoint in _horde_manager.get_wave_spawner().all_spawns():
+		var marker := Selection.make_outline(spawn.size, Selection.ENEMY_COLOR)
+		marker.position = Vector3(spawn.center.x, 0.0, spawn.center.y)
+		add_child(marker)
 
 	var popups := LootPopups.new()
 	popups.name = "LootPopups"

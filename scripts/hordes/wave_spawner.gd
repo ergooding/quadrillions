@@ -11,11 +11,10 @@ signal all_waves_completed
 ## Fires for each individual unit that should be spawned (used by HordeManager).
 signal spawn_unit(data: EnemyData, position: Vector3)
 
-## Half-size of the random spread around a spawn cell (in world units).
-const SPAWN_SPREAD := Vector2(6.0, 1.5)
-
 ## The waves to run. Must be set before this node is added to the tree.
 var schedule: WaveSchedule = null
+## Has the spawn points. Must be set as well.
+var map: MapData = null
 
 # ---------------------------------------------------------------------------
 # Runtime state
@@ -55,6 +54,8 @@ func _process(delta: float) -> void:
 
 
 func _begin_wave(index: int) -> void:
+	if _spawns_of(schedule.waves[index]).is_empty():
+		push_error("WaveSpawner: wave %d has no spawn point on this map" % (index + 1))
 	_wave_index = index
 	_to_spawn.clear()
 	for entry: WaveEntry in schedule.waves[index].entries:
@@ -68,9 +69,12 @@ func _begin_wave(index: int) -> void:
 
 func _tick_spawn(delta: float) -> void:
 	_spawn_accumulator += delta * schedule.waves[_wave_index].spawn_rate
+	var points := _spawns_of(schedule.waves[_wave_index])
+	if points.is_empty():
+		_to_spawn.clear()
 	while _spawn_accumulator >= 1.0 and not _to_spawn.is_empty():
 		_spawn_accumulator -= 1.0
-		spawn_unit.emit(_to_spawn.pop_back(), _random_spawn_position())
+		spawn_unit.emit(_to_spawn.pop_back(), points.pick_random().random_position())
 
 	if _to_spawn.is_empty():
 		_advance_to_next_wave()
@@ -111,8 +115,32 @@ func current_wave_index() -> int:
 
 
 ## Where the current or next wave comes from.
-func current_spawn_cells() -> Array[Vector2i]:
-	return schedule.waves[_wave_index].spawn_cells if wave_count() > 0 else []
+func current_spawns() -> Array[SpawnPoint]:
+	return _spawns_of(schedule.waves[_wave_index]) if wave_count() > 0 else []
+
+
+## The enemy types in the current or next wave.
+func current_enemy_types() -> Array[EnemyData]:
+	return schedule.waves[_wave_index].enemy_types() if wave_count() > 0 else []
+
+
+## Every spawn point that some wave of the run comes from.
+func all_spawns() -> Array[SpawnPoint]:
+	var result: Array[SpawnPoint] = []
+	for i: int in range(wave_count()):
+		for point: SpawnPoint in _spawns_of(schedule.waves[i]):
+			if point not in result:
+				result.append(point)
+	return result
+
+
+func _spawns_of(wave: WaveData) -> Array[SpawnPoint]:
+	var result: Array[SpawnPoint] = []
+	for id: String in wave.spawns:
+		var point := map.spawn(id)
+		if point != null:
+			result.append(point)
+	return result
 
 
 ## True after all waves have been dispatched (state == 3).
@@ -126,14 +154,3 @@ func current_wave_size() -> int:
 	if _state == 2:
 		return schedule.waves[_wave_index].total_count()
 	return 0
-
-
-## Returns a random world-space position near one of the wave's spawn cells.
-func _random_spawn_position() -> Vector3:
-	var cell: Vector2i = schedule.waves[_wave_index].spawn_cells.pick_random()
-	var center: Vector3 = BuildGrid.cell_to_world_center(cell, Vector2i.ONE)
-	return center + Vector3(
-		randf_range(-SPAWN_SPREAD.x, SPAWN_SPREAD.x),
-		0.0,
-		randf_range(-SPAWN_SPREAD.y, SPAWN_SPREAD.y)
-	)

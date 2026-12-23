@@ -1,9 +1,13 @@
-[gd_resource type="Resource" script_class="MapData" load_steps=13 format=3]
+[gd_resource type="Resource" script_class="MapData" load_steps=22 format=3]
 
 [ext_resource type="Script" path="res://scripts/map/map_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/map/deposit.gd" id="2"]
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="3"]
 [ext_resource type="Resource" path="res://resources/unit_data/worker.tres" id="4"]
+[ext_resource type="Script" path="res://scripts/map/spawn_point.gd" id="5"]
+[ext_resource type="Script" path="res://scripts/map/terrain_patch.gd" id="6"]
+[ext_resource type="Resource" path="res://resources/terrain/mire.tres" id="7"]
+[ext_resource type="Resource" path="res://resources/terrain/scree.tres" id="8"]
 
 [sub_resource type="Resource" id="stone1"]
 script = ExtResource("2")
@@ -53,8 +57,59 @@ resource = "stone"
 center = Vector2i(55, 12)
 cell_count = 28
 
+[sub_resource type="Resource" id="spawn_north"]
+script = ExtResource("5")
+id = "north"
+display_name = "North"
+center = Vector2(32.5, 2.5)
+size = Vector2(12, 3)
+
+[sub_resource type="Resource" id="spawn_west"]
+script = ExtResource("5")
+id = "west"
+display_name = "West"
+center = Vector2(2.5, 34.5)
+size = Vector2(3, 12)
+
+[sub_resource type="Resource" id="spawn_east"]
+script = ExtResource("5")
+id = "east"
+display_name = "East"
+center = Vector2(61.5, 34.5)
+size = Vector2(3, 12)
+
+[sub_resource type="Resource" id="mire1"]
+script = ExtResource("6")
+type = ExtResource("7")
+center = Vector2i(31, 14)
+cell_count = 48
+downhill = Vector2(0, 0)
+
+[sub_resource type="Resource" id="scree1"]
+script = ExtResource("6")
+type = ExtResource("8")
+center = Vector2i(42, 13)
+cell_count = 40
+downhill = Vector2(0.8, 0.6)
+
+[sub_resource type="Resource" id="scree2"]
+script = ExtResource("6")
+type = ExtResource("8")
+center = Vector2i(17, 34)
+cell_count = 40
+downhill = Vector2(0.3, 1)
+
+[sub_resource type="Resource" id="mire2"]
+script = ExtResource("6")
+type = ExtResource("7")
+center = Vector2i(47, 31)
+cell_count = 34
+downhill = Vector2(0, 0)
+
 [resource]
 script = ExtResource("1")
 starting_amounts = {"money": 250, "stone": 80, "timber": 80}
 starting_units = Array[ExtResource("3")]([ExtResource("4"), ExtResource("4"), ExtResource("4")])
 deposits = Array[ExtResource("2")]([SubResource("stone1"), SubResource("timber2"), SubResource("timber3"), SubResource("stone4"), SubResource("stone5"), SubResource("timber6"), SubResource("timber7"), SubResource("stone8")])
+spawns = Array[ExtResource("5")]([SubResource("spawn_north"), SubResource("spawn_west"), SubResource("spawn_east")])
+terrain = Array[ExtResource("6")]([SubResource("mire1"), SubResource("scree1"), SubResource("scree2"), SubResource("mire2")])

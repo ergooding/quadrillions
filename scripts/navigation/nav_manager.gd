@@ -1,12 +1,11 @@
 ## NavManager — autoload singleton.
 ## Holds and manages the single NavigationRegion3D for the map.
 ## Listens to BuildGrid.buildings_changed and rebakes the navmesh.
-## Phase 2 hook: NavigationRegion3D node is accessible via NavManager.nav_region
-## so the horde spawner can query NavigationServer3D directly.
+## Only the player's units use the navmesh. Enemies follow a FlowField.
 extends Node
 
 ## Emitted once a navmesh bake fully completes.
-## HordeManager listens here — NOT on buildings_changed — because paths must
+## UnitManager listens here — NOT on buildings_changed — because paths must
 ## only be recomputed after the new navmesh data actually exists.
 signal navmesh_updated
 
