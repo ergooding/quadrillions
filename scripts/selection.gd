@@ -27,6 +27,8 @@ var unit: HordeUnit = null
 var own_unit: PlayerUnit = null
 
 var _marker: Node3D = null
+## Shows how far the selected building or unit can shoot, if it can.
+var _range: RangeOutline = null
 ## Stands where the selected building's units gather.
 var _flag: Node3D = null
 
@@ -35,6 +37,7 @@ func _ready() -> void:
 	placer.building_removed.connect(_on_building_gone)
 	BuildGrid.building_destroyed.connect(_on_building_gone)
 	BuildGrid.building_registered.connect(_on_building_registered)
+	Terrain.reshaped.connect(func(_area: Rect2i) -> void: _update_range(true))
 
 
 func select_building(node: Node3D) -> void:
@@ -68,6 +71,18 @@ func _process(_delta: float) -> void:
 			clear()
 		else:
 			_marker.position = own_unit.position
+	_update_range()
+
+
+func _update_range(ground_changed: bool = false) -> void:
+	if _range == null:
+		return
+	if building != null:
+		_range.show_reach(building.position, Terrain.floor_height(building), ground_changed)
+	elif own_unit != null:
+		_range.show_reach(
+			own_unit.position, Terrain.ground_height(own_unit.position), ground_changed
+		)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -135,11 +150,12 @@ func _set_selection(new_building: Node3D, new_unit: HordeUnit, new_own_unit: Pla
 		if old != null:
 			old.queue_free()
 	_marker = null
+	_range = null
 	_flag = null
 	if building != null:
 		var data: BuildingData = building.get_meta("building_data")
 		_marker = make_outline(Vector2(data.footprint), OWN_COLOR)
-		add_ability_marks(_marker, data)
+		_range = add_ability_marks(_marker, data)
 		if TrainAbility.of(data) != null and not BuildGrid.is_site(building):
 			_add_flag()
 		_marker.position = Vector3(building.position.x, 0.0, building.position.z)
@@ -148,10 +164,11 @@ func _set_selection(new_building: Node3D, new_unit: HordeUnit, new_own_unit: Pla
 		_marker.position = unit.drawn_position()
 	elif own_unit != null:
 		_marker = make_ring(own_unit.data.radius + 0.15, 0.06, OWN_COLOR)
-		add_ability_marks(_marker, own_unit.data)
+		_range = add_ability_marks(_marker, own_unit.data)
 		_marker.position = own_unit.position
 	if _marker != null:
 		add_child(_marker)
+	_update_range()
 	changed.emit()
 
 
@@ -194,15 +211,19 @@ static func make_ring(radius: float, thickness: float, color: Color) -> Node3D:
 	return _make_marker(mesh, Vector3(0.0, MARKER_HEIGHT, 0.0), color)
 
 
-## Show how far a building or unit can shoot, and the area it collects from.
-static func add_ability_marks(marker: Node3D, data: EntityData) -> void:
+## Show the area a building or unit collects from, and how far it can shoot. Returns
+## the outline for the latter, which still has to be told where it is, or null.
+static func add_ability_marks(marker: Node3D, data: EntityData) -> RangeOutline:
+	var outline: RangeOutline = null
 	var attack := AttackAbility.of(data)
 	if attack != null and attack.is_ranged():
-		marker.add_child(make_ring(attack.reach, 0.05, RANGE_COLOR))
+		outline = RangeOutline.new(attack, RANGE_COLOR)
+		marker.add_child(outline)
 	var extract := ExtractAbility.of(data)
 	if extract != null and data is BuildingData:
 		var footprint := Vector2((data as BuildingData).footprint)
 		marker.add_child(make_outline(footprint + Vector2.ONE * extract.reach * 2.0, RANGE_COLOR))
+	return outline
 
 
 ## Four bars around an area.

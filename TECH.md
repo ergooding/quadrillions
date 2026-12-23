@@ -42,6 +42,7 @@ Rationale:
 ### Abilities
 - `BuildingData` and `UnitData` both extend `EntityData`, which has a list of `Ability` resources (`scripts/abilities/`). An ability holds only settings, shared by everything of the type.
 - Systems do the work for whatever has the ability: `TowerSystem` (buildings that attack), `WalkingBuildings` (buildings that move), `UnitManager` (units), `Economy` (income, extraction, supplies), `Construction` (workers) and `Training`. State during play is kept there, in `Weapon` and `Mover` objects for attacking and moving.
+- Whether a shot reaches its target is decided by `AttackAbility.can_reach`, for buildings and units alike. `RangeOutline` draws the same rule on the ground.
 - To ask a type for an ability, use `AttackAbility.of(data)`, which gives null if it has none. Don't check a type's id.
 - A walking building is lifted off `BuildGrid` and settled again on arrival (`building_lifted`, `building_settled`). In between it keeps its health and stays registered. Walking buildings find their way with A* on the grid, because the navmesh only fits things as small as a zombie.
 - `BuildHistory` keeps the undo and redo steps. It puts a building back as a site with its work already done, so it returns through the same signals as any finished building.

@@ -22,7 +22,8 @@ var placer: BuildingPlacer = null
 var _ghosts: MultiMesh = null
 var _ghost_mesh: BoxMesh = null
 var _tiles: MultiMesh = null
-var _extras: Node3D = null   # range ring and reach outline
+var _extras: Node3D = null   # range and reach outlines
+var _range: RangeOutline = null   # the part of _extras for shots
 var _extras_data: BuildingData = null
 var _summary: MapLabel = null
 var _guide_labels: Array[MapLabel] = []
@@ -229,9 +230,12 @@ func _refresh_extras(plan: Array[PlannedBuilding]) -> void:
 		if _extras != null:
 			_extras.queue_free()
 			_extras = null
+			_range = null
 		if data != null:
 			_extras = Node3D.new()
-			Selection.add_ability_marks(_extras, data)
+			_range = Selection.add_ability_marks(_extras, data)
 			add_child(_extras)
 	if _extras != null:
 		_extras.position = plan.back().center()
+	if _range != null:
+		_range.show_reach(plan.back().center(), _floor_center(plan.back()).y, true)
