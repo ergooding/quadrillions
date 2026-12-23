@@ -1,0 +1,34 @@
+// Plants that bend with the wind, more the higher up. Their shadows bend along.
+shader_type spatial;
+
+#include "res://scripts/weather/weather.gdshaderinc"
+
+uniform vec4 color : source_color = vec4(1.0);
+// How high above the ground the middle of the mesh is, in the mesh's own units.
+uniform float middle_height = 0.0;
+// How far a point one unit up moves, for each cell per second of wind.
+uniform float bend = 0.018;
+
+void vertex() {
+	vec2 at = MODEL_MATRIX[3].xz;
+	vec2 wind = weather_at(at).ba;
+	float speed = length(wind);
+	// Every plant swings in its own rhythm, and faster in strong wind.
+	float rhythm = fract(sin(dot(at, vec2(12.9898, 78.233))) * 43758.5453) * TAU;
+	float swing = sin(weather_time * 2.6 + rhythm) * 0.40 + sin(weather_time * 4.3 + rhythm * 1.7) * 0.18;
+	vec2 push = wind * (gust(at) + swing);
+	push += vec2(-wind.y, wind.x) * 0.25 * sin(weather_time * 1.9 + rhythm * 2.3);
+	float height = max(VERTEX.y + middle_height, 0.0);
+	vec2 offset = push * bend * height * height;
+	// From the world to the mesh. It is only turned and scaled evenly.
+	mat3 placed = mat3(MODEL_MATRIX);
+	float size = max(dot(placed[0], placed[0]), 0.0001);
+	// A bent plant is also a little lower.
+	float drop = -dot(offset, offset) * 0.35;
+	VERTEX += (vec3(offset.x, drop, offset.y) * placed) / size * sqrt(size);
+}
+
+void fragment() {
+	ALBEDO = color.rgb;
+	ROUGHNESS = 1.0;
+}

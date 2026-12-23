@@ -37,6 +37,17 @@ Every run gets a new map of 192 by 192 cells, made from a number. The number is 
 - **High ground reaches further.** Shots go 10% further for every unit of height the target is lower, so 25% for each level of the map. What counts is the height of the ground under both, not of the building. Higher targets are reached as on level ground, and hand-to-hand attacks don't change. The range outline shows the real area, bulging out over lower ground. `height_bonus` in an attack sets how much.
 - Height doesn't affect damage, and cliffs don't block shots.
 
+## Weather
+Clouds, rain and wind move across the map. For now they only change how it looks.
+
+- **Three maps**: how cloudy it is, how hard it rains, and where the wind blows. They reach past the edges of the terrain, so weather drifts in from outside.
+- **The wind** slowly turns and changes strength. It carries the clouds and rain, turns aside for hills, and is stronger on high ground and in heavy rain.
+- **Clouds** come in fronts, with clearer and stormier spells. They build up where wind blows uphill and over lakes, and thin out where it blows downhill.
+- **Rain** falls from thick clouds and uses them up.
+- **What the player sees**: cloud shadows drift over everything, rain falls where the map says so, slanted by the wind, and trees bend and sway, with gusts running through a forest. The clouds themselves are not drawn, because they would hide the battle. Outlines and markers are never dimmed.
+- Weather stands still while the game is paused. The same map number starts with the same weather.
+- `resources/weather_data/standard.tres` can change all the settings, which `scripts/weather/weather_recipe.gd` lists.
+
 ## Planning and building
 Building relative to other buildings only works if the player can see the rules, so what is shown must come from the same code that decides what happens.
 
