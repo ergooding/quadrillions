@@ -1,5 +1,5 @@
-## AttackAbility — fights enemies. TowerSystem does this for buildings and
-## UnitManager for units, both with a Weapon.
+## AttackAbility — fights the other side. TowerSystem does this for buildings,
+## UnitManager for units and HordeManager for enemies, all with a Weapon.
 class_name AttackAbility
 extends Ability
 
@@ -22,7 +22,7 @@ const SHOT_RANGE: float = 2.0
 @export var shot_color: Color = Color(1.0, 0.9, 0.2)
 
 
-## The attack of a type of building or unit, or null.
+## The attack of a type of building, unit or enemy, or null.
 static func of(data: EntityData) -> AttackAbility:
 	return data.find_ability(AttackAbility) as AttackAbility
 

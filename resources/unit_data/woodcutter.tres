@@ -1,9 +1,10 @@
-[gd_resource type="Resource" script_class="UnitData" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="UnitData" load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="Script" path="res://scripts/abilities/move_ability.gd" id="move"]
 [ext_resource type="Script" path="res://scripts/abilities/fell_ability.gd" id="fell"]
+[ext_resource type="Resource" path="res://resources/materials/flesh.tres" id="material"]
 
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move")
@@ -18,6 +19,7 @@ reach = 1.0
 script = ExtResource("1")
 id = "woodcutter"
 display_name = "Woodcutter"
+material = ExtResource("material")
 description = "Right-click a dense forest to have it cleared. Can't fight."
 hotkey = "X"
 cost = {"money": 40}

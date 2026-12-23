@@ -172,7 +172,7 @@ func _start() -> void:
 		var starts: Array = starts_of[enemy]
 		streams.append({
 			"ground": horde_manager.ground_for(enemy), "starts": starts, "color": enemy.route_color,
-			"speed": (enemy.min_speed + enemy.max_speed) * 0.5, "reach": enemy.attack_range,
+			"speed": MoveAbility.of(enemy).speed, "reach": AttackAbility.of(enemy).reach,
 			"lines": [], "ends": [],
 		})
 	_working_on = {"layout": layout, "footprints": footprints, "streams": streams}

@@ -1,8 +1,9 @@
-[gd_resource type="Resource" script_class="BuildingData" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="BuildingData" load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="Script" path="res://scripts/abilities/extract_ability.gd" id="extract"]
+[ext_resource type="Resource" path="res://resources/materials/metal.tres" id="material"]
 
 [sub_resource type="Resource" id="ExtractAbility"]
 script = ExtResource("extract")
@@ -15,6 +16,7 @@ interval = 10.0
 script = ExtResource("1")
 id = "stone_cutter"
 display_name = "Stone Cutter"
+material = ExtResource("material")
 description = "Cuts stone from the rocks around it. More rocks in reach means more stone."
 category = 0
 hotkey = "C"

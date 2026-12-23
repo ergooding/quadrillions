@@ -190,7 +190,7 @@ func _read_terrain(map: MapData) -> void:
 			for cell_y: int in range(on_map.y, on_map.y + cells):
 				for cell_x: int in range(on_map.x, on_map.x + cells):
 					total += map.heights[cell_y * (size + 1) + cell_x]
-					if corner == on_map and map.type_at(Vector2i(cell_x, cell_y)).id == "lake":
+					if corner == on_map and map.type_at(Vector2i(cell_x, cell_y)).material.is_liquid:
 						wet += 1
 			heights[y * TILES + x] = total / (cells * cells)
 			_water[y * TILES + x] = float(wet) / (cells * cells)

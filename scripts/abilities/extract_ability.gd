@@ -1,4 +1,4 @@
-## ExtractAbility — collects a resource from the deposits around it. Economy
+## ExtractAbility — collects a resource from what has a DepositAbility around it. Economy
 ## divides the deposits and pays out what they yield.
 class_name ExtractAbility
 extends Ability

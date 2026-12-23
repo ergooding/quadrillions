@@ -68,7 +68,7 @@ func _ready() -> void:
 	_build_ground()
 	_build_weather()
 	_start_economy()
-	_build_deposits()
+	_build_scenery()
 	_build_settlements()
 	_build_buildings_parent()
 	_load_building_data()
@@ -169,8 +169,10 @@ func _paint_terrain() -> void:
 
 func _paint_cell(cell: Vector2i) -> void:
 	var type := _map.type_at(cell)
-	_terrain_tint.set_pixelv(cell, type.color)
-	_terrain_traits.set_pixelv(cell, Color(type.slide, 1.0 if type.id == "lake" else 0.0, 0.0))
+	var thing := _map.scenery_at(cell)
+	var slide := 0.0 if thing != null and thing.covers_ground() else type.slide
+	_terrain_tint.set_pixelv(cell, _map.color_at(cell))
+	_terrain_traits.set_pixelv(cell, Color(slide, 1.0 if type.material.is_liquid else 0.0, 0.0))
 
 
 func _build_weather() -> void:
@@ -187,10 +189,10 @@ func _start_economy() -> void:
 	Economy.begin(_map)
 
 
-func _build_deposits() -> void:
-	var field := DepositField.new()
-	field.name = "Deposits"
-	field.deposits = Economy.deposits
+func _build_scenery() -> void:
+	var field := SceneryField.new()
+	field.name = "Scenery"
+	field.map = _map
 	field.weather = _weather
 	add_child(field)
 

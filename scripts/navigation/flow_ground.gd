@@ -68,6 +68,6 @@ func _read_cell(map: MapData, x: int, y: int) -> void:
 	drag[i] = maxf(0.25, 1.0 + (type.drag - 1.0) * _enemy.terrain_sensitivity)
 	slide[i] = type.slide * _enemy.terrain_sensitivity
 	cost[i] = 0.0
-	if not type.is_closed:
+	if not map.is_closed(Vector2i(x, y)):
 		var bump := clampf(_bumps.get_noise_2d(x, y) * 0.5 + 0.5, 0.0, 1.0)
 		cost[i] = drag[i] * (1.0 + _enemy.wander * bump)

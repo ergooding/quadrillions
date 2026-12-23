@@ -1,9 +1,10 @@
-[gd_resource type="Resource" script_class="BuildingData" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="BuildingData" load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack"]
 [ext_resource type="Script" path="res://scripts/abilities/move_ability.gd" id="move"]
+[ext_resource type="Resource" path="res://resources/materials/metal.tres" id="material"]
 
 [sub_resource type="Resource" id="AttackAbility"]
 script = ExtResource("attack")
@@ -20,6 +21,7 @@ speed = 1.6
 script = ExtResource("1")
 id = "juggernaut"
 display_name = "Juggernaut"
+material = ExtResource("material")
 description = "A gun platform on stitched legs. Right-click the map to make it walk. Blocks the way only while it stands."
 category = 1
 hotkey = "J"

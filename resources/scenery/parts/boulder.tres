@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SceneryPart" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/map/scenery_part.gd" id="1"]
+
+[sub_resource type="SphereMesh" id="mesh"]
+radius = 0.5
+height = 1.0
+radial_segments = 6
+rings = 2
+
+[resource]
+script = ExtResource("1")
+mesh = SubResource("mesh")
+color = Color(0.50, 0.53, 0.60, 1)

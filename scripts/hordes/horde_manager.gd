@@ -85,7 +85,7 @@ func _ready() -> void:
 	BuildGrid.buildings_changed.connect(_on_layout_changed)
 	BuildGrid.building_upgraded.connect(
 		func(_building: Node3D, _old: BuildingData, _data: BuildingData) -> void: _on_layout_changed())
-	Terrain.cleared.connect(_on_cleared)
+	Terrain.opened.connect(_on_opened)
 	Terrain.reshaped.connect(func(_area: Rect2i) -> void: _on_layout_changed())
 
 	# Track Town Hall destruction.
@@ -163,6 +163,11 @@ func _build_spawner() -> void:
 func spawn(data: EnemyData, spawn_pos: Vector3) -> bool:
 	if units.size() >= MAX_UNITS:
 		return false
+	var move := MoveAbility.of(data)
+	var attack := AttackAbility.of(data)
+	if move == null or attack == null:
+		push_error("HordeManager: %s needs a MoveAbility and an AttackAbility" % data.id)
+		return false
 
 	if not _meshes.has(data):
 		_meshes[data] = _build_multimesh(data)
@@ -171,7 +176,8 @@ func spawn(data: EnemyData, spawn_pos: Vector3) -> bool:
 	u.data = data
 	u.position = spawn_pos
 	u.lane = randf()
-	u.speed = randf_range(data.min_speed, data.max_speed)
+	u.speed = move.pick_speed()
+	u.weapon = Weapon.new(attack)
 	u.hp = data.max_health
 	u.state = HordeUnit.State.MOVING
 
@@ -213,7 +219,7 @@ func ground_for(data: EnemyData) -> FlowGround:
 
 
 ## BuildGrid reports a changed layout right after this.
-func _on_cleared(cell: Vector2i) -> void:
+func _on_opened(cell: Vector2i) -> void:
 	for data: EnemyData in _grounds:
 		_grounds[data] = _grounds[data].with_changed(map, cell)
 
@@ -281,7 +287,7 @@ func _update_moving(u: HordeUnit, delta: float) -> void:
 		var building := BuildGrid.get_building(ahead)
 		if building == null:
 			return   # it fell a moment ago, and the fields don't know yet
-		if BuildGrid.distance_to_building(building, u.position) <= u.data.attack_range:
+		if BuildGrid.distance_to_building(building, u.position) <= u.weapon.ability.reach:
 			_enter_attack(u, building)
 			return
 
@@ -324,10 +330,10 @@ func _update_attacking(u: HordeUnit, delta: float) -> void:
 		_stop_attacking(u)   # it walked away
 		return
 
-	u.attack_cooldown -= delta
-	if u.attack_cooldown <= 0.0:
-		u.attack_cooldown = u.data.attack_interval
-		BuildGrid.damage_building(u.attack_target, u.data.attack_damage)
+	u.weapon.tick(delta)
+	if u.weapon.is_ready():
+		u.weapon.use()
+		BuildGrid.damage_building(u.attack_target, u.weapon.ability.damage)
 		# damage_building may have freed the node; guard below catches it next tick.
 
 
@@ -350,10 +356,10 @@ func _update_fighting(u: HordeUnit, delta: float) -> void:
 
 	if offset.length_squared() > 0.0001:
 		u.facing = offset.normalized()
-	u.attack_cooldown -= delta
-	if u.attack_cooldown <= 0.0:
-		u.attack_cooldown = u.data.attack_interval
-		u.unit_target.hp -= u.data.attack_damage
+	u.weapon.tick(delta)
+	if u.weapon.is_ready():
+		u.weapon.use()
+		u.unit_target.hp -= u.weapon.ability.damage
 
 
 func _enter_attack(u: HordeUnit, target: Node3D) -> void:
@@ -362,7 +368,7 @@ func _enter_attack(u: HordeUnit, target: Node3D) -> void:
 	u.state = HordeUnit.State.ATTACKING
 	u.velocity = Vector3.ZERO
 	u.attack_target = target
-	u.attack_cooldown = 0.0   # attack immediately on first tick
+	u.weapon.cooldown = 0.0   # attack immediately on first tick
 
 
 # ---------------------------------------------------------------------------
@@ -472,7 +478,7 @@ func engage(enemy: HordeUnit, unit: PlayerUnit) -> void:
 	if enemy.state == HordeUnit.State.MOVING:
 		enemy.state = HordeUnit.State.ATTACKING
 		enemy.velocity = Vector3.ZERO
-		enemy.attack_cooldown = enemy.data.attack_interval * 0.5
+		enemy.weapon.cooldown = enemy.weapon.ability.interval * 0.5
 
 
 ## Make the enemies that a walking building touches stop and attack it, unless
@@ -484,7 +490,7 @@ func engage_building(building: Node3D) -> void:
 			and BuildGrid.distance_to_building(building, enemy.drawn_position()) <= enemy.data.unit_reach
 		):
 			_enter_attack(enemy, building)
-			enemy.attack_cooldown = enemy.data.attack_interval * 0.5
+			enemy.weapon.cooldown = enemy.weapon.ability.interval * 0.5
 
 
 ## Apply damage to a unit. When HP reaches zero, sets state to DEAD, emits

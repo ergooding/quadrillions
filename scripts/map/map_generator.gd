@@ -1,6 +1,6 @@
 ## MapGenerator — makes a map in layers. Each layer may read the ones before it, so
 ## they always fit together:
-##   heights -> ground (reads heights and wetness) -> forests -> reach -> deposits -> settlements
+##   heights -> ground (reads heights and wetness) -> forests -> reach -> rocks -> settlements
 ##   (read deposits, water and how flat it is)
 ## The same recipe and seed always give the same map.
 class_name MapGenerator
@@ -15,7 +15,14 @@ const MIRE: int = 1
 const SCREE: int = 2
 const CLIFF: int = 3
 const LAKE: int = 4
-const FOREST: int = 5
+
+## The kinds of scattered things, in the order of MapData.scenery_types.
+const NOTHING: int = 0
+const ROCKS: int = 1
+const TREES: int = 2
+const DENSE_TREES: int = 3
+const HUT: int = 4
+const CAMPFIRE: int = 5
 
 ## Spots for settlements are tried this many cells apart, and not so close to the edge.
 const SPOT_STEP: int = 3
@@ -47,8 +54,11 @@ func _try(recipe: MapRecipe, run_seed: int, attempt: int) -> bool:
 	_map = MapData.new()
 	_map.recipe = recipe
 	_map.run_seed = run_seed
-	for id: String in ["plain", "mire", "scree", "cliff", "lake", "forest"]:
+	for id: String in ["plain", "mire", "scree", "cliff", "lake"]:
 		_map.types.append(load("res://resources/terrain/%s.tres" % id))
+	_map.scenery_types.append(null)
+	for id: String in ["rocks", "trees", "dense_trees", "hut", "campfire"]:
+		_map.scenery_types.append(load("res://resources/scenery/%s.tres" % id))
 	_make_heights()
 	_make_ground()
 	var closed := _map.kinds.count(CLIFF) + _map.kinds.count(LAKE)
@@ -135,7 +145,7 @@ func _make_ground() -> void:
 ## Trees grow on damp ground that isn't mire. They stand loose at the edge of a forest,
 ## and so dense inside that nobody gets through.
 func _make_forests() -> void:
-	_map.bare_kinds = _map.kinds.duplicate()
+	_map.scenery.resize(SIZE * SIZE)
 	var trees := _noise(4, _recipe.forest_size, 2)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([_noise_seed, 8])
@@ -151,10 +161,9 @@ func _make_forests() -> void:
 				continue
 			var density := growth / _recipe.forest_edge
 			if density >= 1.0 and away > _recipe.forest_distance:
-				_map.kinds[i] = FOREST
-			elif chance > lerpf(0.35, 0.9, minf(density, 1.0)):
-				continue
-			_map.deposits[Vector2i(x, y)] = Economy.TIMBER
+				_map.scenery[i] = DENSE_TREES
+			elif chance <= lerpf(0.35, 0.9, minf(density, 1.0)):
+				_map.scenery[i] = TREES
 
 
 ## Walk outwards from the Town Hall to every cell that has a way there.
@@ -163,6 +172,7 @@ func _find_reach() -> void:
 	_map.reachable.fill(0)
 	_steps.resize(SIZE * SIZE)
 	_steps.fill(0)
+	var closed := _map.closed_cells()
 	var next := PackedInt32Array([SIZE / 2 * SIZE + SIZE / 2])
 	_map.reachable[next[0]] = 1
 	var at := 0
@@ -174,7 +184,7 @@ func _find_reach() -> void:
 			i - 1 if x > 0 else -1, i + 1 if x < SIZE - 1 else -1,
 			i - SIZE, i + SIZE if i < SIZE * (SIZE - 1) else -1,
 		]:
-			if j >= 0 and _map.reachable[j] == 0 and _map.kinds[j] < CLIFF:
+			if j >= 0 and _map.reachable[j] == 0 and closed[j] == 0:
 				_map.reachable[j] = 1
 				_steps[j] = _steps[i] + 1
 				next.append(j)
@@ -188,11 +198,10 @@ func _make_deposits() -> void:
 			var i := y * SIZE + x
 			if _map.reachable[i] == 0 or _from_middle(x, y) < 7.0:
 				continue
-			var cell := Vector2i(x, y)
-			if stones.get_noise_2d(x, y) > _recipe.stone_rarity and _is_near_cliff(cell):
-				_map.deposits[cell] = Economy.STONE
-	_add_starting_deposit(Economy.STONE, 5)
-	_add_starting_deposit(Economy.TIMBER, 6)
+			if stones.get_noise_2d(x, y) > _recipe.stone_rarity and _is_near_cliff(Vector2i(x, y)):
+				_map.scenery[i] = ROCKS
+	_add_starting_deposit(ROCKS, 5)
+	_add_starting_deposit(TREES, 6)
 
 
 func _is_near_cliff(cell: Vector2i) -> bool:
@@ -204,16 +213,19 @@ func _is_near_cliff(cell: Vector2i) -> bool:
 	return false
 
 
-## Every map must have both kinds close to the Town Hall. If there is too little, a
+## Every map must have both resources close to the Town Hall. If there is too little, a
 ## patch with a ragged outline is added.
-func _add_starting_deposit(resource: String, layer: int) -> void:
+func _add_starting_deposit(kind: int, layer: int) -> void:
+	var resource := DepositAbility.of(_map.scenery_types[kind]).resource
 	var count := 0
-	for cell: Vector2i in _map.deposits:
-		if (
-			_map.deposits[cell] == resource
-			and _from_middle(cell.x, cell.y) <= _recipe.starting_distance
-		):
-			count += 1
+	var nearby := Rect2i(SIZE / 2, SIZE / 2, 1, 1).grow(ceili(_recipe.starting_distance))
+	for x: int in range(nearby.position.x, nearby.end.x):
+		for y: int in range(nearby.position.y, nearby.end.y):
+			if (
+				_from_middle(x, y) <= _recipe.starting_distance
+				and _map.resource_at(Vector2i(x, y)) == resource
+			):
+				count += 1
 	if count >= _recipe.starting_deposit:
 		return
 	var rng := RandomNumberGenerator.new()
@@ -236,16 +248,20 @@ func _add_starting_deposit(resource: String, layer: int) -> void:
 	candidates.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return a.distance < b.distance)
 	for candidate: Dictionary in candidates.slice(0, _recipe.starting_deposit):
-		_map.deposits[candidate.cell] = resource
+		_put(kind, candidate.cell)
+
+
+func _put(kind: int, cell: Vector2i) -> void:
+	_map.scenery[cell.y * SIZE + cell.x] = kind
 
 
 func _free_around(middle: Vector2i, reach: int) -> Array[Vector2i]:
 	var result: Array[Vector2i] = []
 	for x: int in range(middle.x - reach, middle.x + reach + 1):
 		for y: int in range(middle.y - reach, middle.y + reach + 1):
-			var cell := Vector2i(x, y)
-			if _map.reachable[y * SIZE + x] == 1 and not _map.deposits.has(cell):
-				result.append(cell)
+			var i := y * SIZE + x
+			if _map.reachable[i] == 1 and _map.scenery[i] == NOTHING:
+				result.append(Vector2i(x, y))
 	return result
 
 
@@ -254,13 +270,13 @@ func _free_around(middle: Vector2i, reach: int) -> Array[Vector2i]:
 func _make_settlements() -> void:
 	var deposits := PackedByteArray()
 	deposits.resize(SIZE * SIZE)
-	for cell: Vector2i in _map.deposits:
-		deposits[cell.y * SIZE + cell.x] = 1
 	var water := PackedByteArray()
 	var flat := PackedByteArray()
 	water.resize(SIZE * SIZE)
 	flat.resize(SIZE * SIZE)
 	for i: int in range(SIZE * SIZE):
+		# Only rocks and trees are there yet.
+		deposits[i] = 0 if _map.scenery[i] == NOTHING else 1
 		water[i] = 1 if _map.kinds[i] == LAKE else 0
 		var is_firm := _map.reachable[i] == 1 and _map.kinds[i] == PLAIN
 		flat[i] = 1 if is_firm and _steepness[i] < _recipe.flat_slope else 0
@@ -316,16 +332,19 @@ func _settle(spot: Settlement) -> void:
 	spot.distance = _steps[middle.y * SIZE + middle.x]
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([_noise_seed, 7, spot.area])
+	# They have cleared the ground they live on.
+	for x: int in range(spot.area.position.x, spot.area.end.x):
+		for y: int in range(spot.area.position.y, spot.area.end.y):
+			_put(NOTHING, Vector2i(x, y))
+	_put(CAMPFIRE, Vector2i(spot.center().floor()))
 	var count := roundi(lerpf(4.0, 8.0, inverse_lerp(_recipe.least_worth, 1.0, spot.worth)))
 	var turn := rng.randf() * TAU
 	for i: int in range(count):
 		var angle := turn + (i + rng.randf_range(-0.15, 0.15)) * TAU / count
 		var away := spot.area.size.x * rng.randf_range(0.34, 0.42)
-		spot.huts.append(spot.center() + Vector2.from_angle(angle) * away)
-	# They have cleared the ground they live on.
-	for x: int in range(spot.area.position.x, spot.area.end.x):
-		for y: int in range(spot.area.position.y, spot.area.end.y):
-			_map.deposits.erase(Vector2i(x, y))
+		var hut := spot.center() + Vector2.from_angle(angle) * away
+		spot.huts.append(hut)
+		_put(HUT, Vector2i(hut.floor()))
 	_map.settlements.append(spot)
 
 

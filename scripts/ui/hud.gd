@@ -785,7 +785,7 @@ func _refresh_info() -> void:
 		_portrait.show_type(unit.data)
 		_name_label.text = unit.data.display_name
 		_name_label.add_theme_color_override("font_color", UiArt.RED)
-		_show_stats("Damage %s    Speed %.1f" % [_number(unit.data.attack_damage), unit.speed])
+		_show_stats("Damage %s    Speed %.1f" % [_number(unit.weapon.ability.damage), unit.speed])
 		var attacking := unit.state == HordeUnit.State.ATTACKING
 		_description_label.text = "%s %s" % [
 			"Attacking." if attacking else "Heading for the Town Hall.", _loot_text(unit.data)

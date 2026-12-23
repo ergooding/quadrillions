@@ -1,4 +1,5 @@
-## Ability — base of the parts a type of building or unit is put together from.
+## Ability — base of the parts a type of building, unit, enemy or scattered thing is put
+## together from.
 ## A type lists the abilities it has in its data file, at most one of each kind.
 ##
 ## An ability only holds settings. The systems in the scene do the work, for

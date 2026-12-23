@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="SceneryData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/map/scenery_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/map/scenery_part.gd" id="part"]
+[ext_resource type="Resource" path="res://resources/materials/rock.tres" id="material"]
+[ext_resource type="Resource" path="res://resources/scenery/parts/fire_ring.tres" id="fire_ring"]
+[ext_resource type="Resource" path="res://resources/scenery/parts/flame.tres" id="flame"]
+
+[resource]
+script = ExtResource("1")
+id = "campfire"
+display_name = "Campfire"
+material = ExtResource("material")
+color = Color(1.0, 0.45, 0.12, 1)
+parts = Array[ExtResource("part")]([ExtResource("fire_ring"), ExtResource("flame")])
+pieces = 0

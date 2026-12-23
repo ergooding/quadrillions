@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="SceneryData" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/map/scenery_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/map/scenery_part.gd" id="part"]
+[ext_resource type="Resource" path="res://resources/materials/rock.tres" id="material"]
+[ext_resource type="Resource" path="res://resources/scenery/parts/boulder.tres" id="boulder"]
+[ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+[ext_resource type="Script" path="res://scripts/abilities/deposit_ability.gd" id="deposit"]
+
+[sub_resource type="Resource" id="DepositAbility"]
+script = ExtResource("deposit")
+resource = "stone"
+
+[resource]
+script = ExtResource("1")
+id = "rocks"
+display_name = "Rocks"
+material = ExtResource("material")
+color = Color(0.50, 0.54, 0.62, 1)
+parts = Array[ExtResource("part")]([ExtResource("boulder")])
+pieces = 2
+min_size = 0.4
+max_size = 0.9
+proportions = Vector3(1, 0.7, 1)
+abilities = Array[ExtResource("ability")]([SubResource("DepositAbility")])

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="SceneryData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/map/scenery_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/map/scenery_part.gd" id="part"]
+[ext_resource type="Resource" path="res://resources/materials/wood.tres" id="material"]
+[ext_resource type="Resource" path="res://resources/scenery/parts/hut_shell.tres" id="hut_shell"]
+[ext_resource type="Resource" path="res://resources/scenery/parts/hut_tip.tres" id="hut_tip"]
+
+[resource]
+script = ExtResource("1")
+id = "hut"
+display_name = "Hut"
+material = ExtResource("material")
+color = Color(0.52, 0.36, 0.24, 1)
+parts = Array[ExtResource("part")]([ExtResource("hut_shell"), ExtResource("hut_tip")])
+pieces = 0

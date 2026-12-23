@@ -8,11 +8,14 @@ Types and numbers live here, so that a new building, unit or enemy needs little 
 | `unit_data/` | a unit the player can train | [units](../scripts/units/CLAUDE.md) |
 | `enemy_data/` | an enemy | [enemies](../scripts/hordes/CLAUDE.md) |
 | `wave_data/` | the waves of a run | [enemies](../scripts/hordes/CLAUDE.md) |
+| `materials/` | a material and its properties, see `scripts/substance.gd` | below |
+| `scenery/` | a thing scattered over the map; its meshes are in `parts/` | [the map](../scripts/map/CLAUDE.md) |
 | `terrain/` | a kind of ground | [the map](../scripts/map/CLAUDE.md) |
 | `map_data/` | what a run starts with, and how its map is made | [the map](../scripts/map/CLAUDE.md) |
 | `weather_data/` | the weather of a run | [weather](../scripts/weather/CLAUDE.md) |
 
-- **What a building or unit can do is its list of `abilities`.** Read [the building blocks](../scripts/abilities/CLAUDE.md) before adding or combining them.
+- **Everything names one `material`**: buildings, units, enemies, scenery and kinds of ground. For a new behavior, add a property to `Substance` and ask for that.
+- **What a building, unit, enemy or scattered thing can do is its list of `abilities`.** Read [the building blocks](../scripts/abilities/CLAUDE.md) before adding or combining them.
 - **Copy an existing file and edit that.** Each part is a `sub_resource` with its own script as an `ext_resource`. The list looks like `abilities = Array[ExtResource("ability")]([SubResource("MoveAbility")])`, where `ability` is `ability.gd`.
 - Only write settings that differ from the default in the script. What each means is in the comment above it there.
 - `id` is lowercase with underscores, and unique. Only the levels of one building share an id.

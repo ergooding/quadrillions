@@ -14,8 +14,12 @@ extends Node
 ## Emitted when buildings have changed the shape of an area, in cells.
 signal reshaped(area: Rect2i)
 
-## Emitted when a cell of dense forest has been cleared. The map is already up to date.
+## Emitted when what stood on a cell is gone. The map is already up to date.
 signal cleared(cell: Vector2i)
+
+## Emitted after that if nobody could pass the cell before. BuildGrid reports a changed
+## layout right after this.
+signal opened(cell: Vector2i)
 
 const SIZE: int = BuildGrid.GRID_SIZE
 ## Corners along each side.
@@ -58,11 +62,7 @@ func begin(recipe: MapRecipe) -> void:
 		next_seed = randi_range(1, 999999)
 	map = MapGenerator.generate(recipe, next_seed)
 	next_seed = 0
-	var closed := PackedByteArray()
-	closed.resize(SIZE * SIZE)
-	for i: int in range(SIZE * SIZE):
-		closed[i] = 1 if map.types[map.kinds[i]].is_closed else 0
-	BuildGrid.closed_ground = closed
+	BuildGrid.closed_ground = map.closed_cells()
 	_planes = {}
 	_planned = {}
 	_heights = map.heights.duplicate()
@@ -82,14 +82,21 @@ func _process(_delta: float) -> void:
 # Questions about the ground
 # ---------------------------------------------------------------------------
 
-## True if nobody can cross a cell because of the ground, or it is off the map.
+## True if nobody can cross a cell because of the ground or what is scattered on it, or it
+## is off the map.
 func is_closed(cell: Vector2i) -> bool:
 	return not BuildGrid.is_open_ground(cell)
 
 
 ## True if woodcutters can clear a cell.
 func is_fellable(cell: Vector2i) -> bool:
-	return BuildGrid.contains(cell) and map.type_at(cell).fell_time > 0.0
+	return fellable_at(cell) != null
+
+
+## How woodcutters can clear a cell, or null.
+func fellable_at(cell: Vector2i) -> FellableAbility:
+	var thing := map.scenery_at(cell) if BuildGrid.contains(cell) else null
+	return FellableAbility.of(thing) if thing != null else null
 
 
 ## Why the ground of a footprint can't be built on, or "".
@@ -102,13 +109,20 @@ func problem(footprint: Rect2i) -> String:
 				return "That is off the map."
 			if is_closed(cell):
 				return "Can't build on a %s.%s" % [
-					map.type_at(cell).display_name.to_lower(),
+					_closed_by(cell).to_lower(),
 					" Woodcutters can clear it." if is_fellable(cell) else ""
 				]
 			if map.is_settled(cell):
 				return "Natives live there."
 			out_of_reach = out_of_reach or map.reachable[y * SIZE + x] == 0
 	return "There is no way there." if out_of_reach else ""
+
+
+## The name of what keeps everybody off a cell.
+func _closed_by(cell: Vector2i) -> String:
+	if map.is_blocked(cell):
+		return map.scenery_at(cell).display_name
+	return map.type_at(cell).display_name
 
 
 ## The height of the plane a building stands on: the median of its cells by nature.
@@ -161,17 +175,20 @@ func heights_with(added: Array[Rect2i], removed: Array[Rect2i]) -> PackedFloat32
 
 
 # ---------------------------------------------------------------------------
-# Clearing forest
+# Clearing
 # ---------------------------------------------------------------------------
 
-## Turn a cell of dense forest into open ground, for everybody.
+## Take away what stands on a cell. If it was in the way, everybody can pass from now on.
 func clear(cell: Vector2i) -> void:
-	var i := cell.y * SIZE + cell.x
-	map.kinds[i] = map.bare_kinds[i]
-	map.deposits.erase(cell)
-	_extend_reach(cell)
+	var was_closed := map.is_closed(cell)
+	map.scenery[cell.y * SIZE + cell.x] = 0
+	var is_opened := was_closed and not map.is_closed(cell)
+	if is_opened:
+		_extend_reach(cell)
 	cleared.emit(cell)
-	BuildGrid.open_ground(cell)
+	if is_opened:
+		opened.emit(cell)
+		BuildGrid.open_ground(cell)
 
 
 ## Mark a cell that has opened as reachable if one beside it is, and everything that
@@ -190,7 +207,7 @@ func _extend_reach(cell: Vector2i) -> void:
 		for side: Vector2i in sides:
 			var at := from + side
 			var i := at.y * SIZE + at.x
-			if BuildGrid.contains(at) and map.reachable[i] == 0 and not map.type_at(at).is_closed:
+			if BuildGrid.contains(at) and map.reachable[i] == 0 and not map.is_closed(at):
 				map.reachable[i] = 1
 				next.append(at)
 

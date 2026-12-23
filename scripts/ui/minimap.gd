@@ -7,8 +7,6 @@ extends Control
 signal location_picked(world_pos: Vector3)
 
 const GROUND := Color(0.13, 0.18, 0.10)
-const STONE := Color(0.50, 0.54, 0.62)
-const TIMBER := Color(0.12, 0.42, 0.34)
 const OWN_UNIT := Color(0.75, 1.0, 0.95)
 const SETTLEMENT := Color(0.42, 0.13, 0.10)
 const REFRESH_INTERVAL: float = 0.1
@@ -113,15 +111,17 @@ func _paint_ground() -> void:
 	for y: int in range(BuildGrid.GRID_SIZE):
 		for x: int in range(BuildGrid.GRID_SIZE):
 			_paint_cell(Vector2i(x, y))
-	for cell: Vector2i in map.deposits:
-		_ground.set_pixelv(cell, TIMBER if map.deposits[cell] == Economy.TIMBER else STONE)
 	for settlement: Settlement in map.settlements:
 		_ground.fill_rect(settlement.area, SETTLEMENT)
 
 
-## The terrain of a cell.
+## What stands on a cell, or else the ground.
 func _paint_cell(cell: Vector2i) -> void:
 	var map := horde_manager.map
+	var thing := map.scenery_at(cell)
+	if thing != null:
+		_ground.set_pixelv(cell, thing.color)
+		return
 	var tint := map.type_at(cell).color
 	# Higher ground is lighter.
 	var top := (map.recipe.levels - 1) * map.recipe.level_height

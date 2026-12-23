@@ -10,6 +10,13 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-23
 
+### Everything is made of shared parts and materials
+Terrain, trees, rocks, huts and enemies follow the same principle as buildings and units. Everything names a material with properties, so that rules can depend on those. This extends "Buildings and units are made of shared parts".
+- **Why:** Evan wants one library of building blocks for everything, and fire later on that spreads through trees and stops at rocks (#27).
+- **Agreed:** one material per thing; what is scattered are types with parts, at most one per cell; dense forest is ground with dense trees on it, no longer a kind of ground.
+- **Result:** in the game (#26). Nothing plays or looks different yet.
+- **Unconfirmed:** what each thing is made of (Tower I and the Forestry Station wood; walls, Tower II and III and the Barracks rock; Tower IV and the other buildings metal; units and zombies flesh; huts wood; scree and cliffs rock; mire soil), and the fire numbers of wood and flesh, which nothing uses yet.
+
 ### Detailed rules live next to the files they are about
 The main `CLAUDE.md` has the rules for everything and says where the others are. Folders such as `scripts/units/` have a `CLAUDE.md` of their own, for example on how to build a unit out of the shared parts. The ideas behind the rules stay in this log.
 - **Why:** Evan wants the instructions for a kind of work to be where that work happens.
@@ -157,6 +164,8 @@ Sealing the base off completely is allowed.
 - **Why:** the preview couldn't predict it. The idea is kept as #22.
 
 ### Buildings and units are made of shared parts
+Since extended to everything: see "Everything is made of shared parts and materials".
+
 What a building or unit can do is a list of abilities in its data file, and any mix is allowed.
 - **Why:** it allows unusual combinations, such as buildings that walk and attack, and a new ability doesn't add settings to every type.
 - **Result:** the Juggernaut, the first walking building.

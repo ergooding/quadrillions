@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="SceneryData" load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://scripts/map/scenery_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/map/scenery_part.gd" id="part"]
+[ext_resource type="Resource" path="res://resources/materials/wood.tres" id="material"]
+[ext_resource type="Resource" path="res://resources/scenery/parts/trunk.tres" id="trunk"]
+[ext_resource type="Resource" path="res://resources/scenery/parts/leaves.tres" id="leaves"]
+[ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+[ext_resource type="Script" path="res://scripts/abilities/block_ability.gd" id="block"]
+[ext_resource type="Script" path="res://scripts/abilities/deposit_ability.gd" id="deposit"]
+[ext_resource type="Script" path="res://scripts/abilities/fellable_ability.gd" id="fellable"]
+
+[sub_resource type="Resource" id="BlockAbility"]
+script = ExtResource("block")
+
+[sub_resource type="Resource" id="DepositAbility"]
+script = ExtResource("deposit")
+resource = "timber"
+
+[sub_resource type="Resource" id="FellableAbility"]
+script = ExtResource("fellable")
+work = 4.0
+yields = {"timber": 2}
+
+[resource]
+script = ExtResource("1")
+id = "dense_trees"
+display_name = "Dense forest"
+material = ExtResource("material")
+color = Color(0.12, 0.42, 0.34, 1)
+parts = Array[ExtResource("part")]([ExtResource("trunk"), ExtResource("leaves")])
+pieces = 4
+min_size = 0.6
+max_size = 1.1
+ground_color = Color(0.09, 0.15, 0.08, 0.8)
+abilities = Array[ExtResource("ability")]([SubResource("BlockAbility"), SubResource("DepositAbility"), SubResource("FellableAbility")])

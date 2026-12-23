@@ -1,9 +1,10 @@
-[gd_resource type="Resource" script_class="UnitData" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="UnitData" load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="Script" path="res://scripts/abilities/move_ability.gd" id="move"]
 [ext_resource type="Script" path="res://scripts/abilities/build_ability.gd" id="build"]
+[ext_resource type="Resource" path="res://resources/materials/flesh.tres" id="material"]
 
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move")
@@ -18,6 +19,7 @@ reach = 1.5
 script = ExtResource("1")
 id = "worker"
 display_name = "Worker"
+material = ExtResource("material")
 description = "Puts up the buildings you place. Right-click to send it to the closest work. Can't fight."
 hotkey = "K"
 cost = {"money": 30}

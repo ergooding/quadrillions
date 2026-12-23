@@ -1,11 +1,13 @@
-[gd_resource type="Resource" script_class="TerrainType" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="TerrainType" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/map/terrain_type.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/materials/soil.tres" id="material"]
 
 [resource]
 script = ExtResource("1")
 id = "plain"
 display_name = "Plain ground"
+material = ExtResource("material")
 drag = 1.0
 slide = 1.0
 is_closed = false

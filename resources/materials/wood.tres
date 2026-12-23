@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="Substance" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/substance.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "wood"
+display_name = "Wood"
+flammability = 0.6
+burn_time = 20.0
+heat = 0.7

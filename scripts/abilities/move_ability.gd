@@ -1,5 +1,5 @@
 ## MoveAbility — walks. UnitManager does this for units and WalkingBuildings for
-## buildings, both with a Mover. Not for the Town Hall: zombies head for where it
+## buildings, both with a Mover, and a FlowField for enemies. Not for the Town Hall: zombies head for where it
 ## was when the navmesh was last baked.
 class_name MoveAbility
 extends Ability
@@ -7,7 +7,15 @@ extends Ability
 ## World units per second.
 @export var speed: float = 3.5
 
+## How much faster or slower than that each one may be. The speed is picked at random.
+@export var variation: float = 0.0
 
-## The movement of a type of building or unit, or null.
+
+## The speed of a new one.
+func pick_speed() -> float:
+	return randf_range(speed - variation, speed + variation) if variation > 0.0 else speed
+
+
+## The movement of a type of building, unit or enemy, or null.
 static func of(data: EntityData) -> MoveAbility:
 	return data.find_ability(MoveAbility) as MoveAbility

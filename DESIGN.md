@@ -90,7 +90,7 @@ Building relative to other buildings only works if the player can see the rules,
 - **They only clear what the player points at**, because a forest can be part of the defenses. With the station selected, a right click on a dense forest puts its flag there, and all its woodcutters clear the dense forest within 4.5 cells of the flag. A right click anywhere else stops them and calls them there.
 - **Woodcutters can also be sent themselves.** A right click on a dense forest has the selected ones clear it within 4.5 cells, apart from their station's flag. A right click anywhere else moves them there, and then they go on with the forest at the flag, if any.
 - They start at the edges they can get to and work their way in. Several work on different cells side by side.
-- Each cell takes one woodcutter 4 seconds and yields 2 timber, once. The trees are gone after that, so a station that harvested them collects less. `resources/terrain/forest.tres` has the numbers.
+- Each cell takes one woodcutter 4 seconds and yields 2 timber, once. The trees are gone after that, so a station that harvested them collects less. `resources/scenery/dense_trees.tres` has the numbers.
 - A cleared cell is ordinary ground: units and enemies can cross it, and it can be built on. Loose trees are left standing. Enemies change their ways as soon as a new one is quicker, and the route preview shows it.
 
 ## Upgrades
@@ -122,7 +122,9 @@ Enemies flow to the Town Hall like water down a drain. Every cell has a height, 
 - First units, as placeholders: the Mauler fights hand to hand and is tough; the Spitter shoots over walls and is frail.
 
 ## Abilities
-- What a building or unit can do is a list of parts in its data file: attack, move, build, income, extract, supplies and train. A wall has none. Any building can have any mix of them, and buildings and units use the same attack.
+- What a building or unit can do is a list of parts in its data file: attack, move, build, income, extract, supplies and train. A wall has none. Any building can have any mix of them, and buildings, units and enemies use the same attack.
+- Enemies have the move and attack parts. What is scattered over the map has parts too: rocks can be collected from, and dense trees also block the way and can be felled.
+- **Everything is made of one material**: wood, rock, soil, water, metal or flesh. Materials have properties, such as how easily they burn. Nothing depends on those yet; fire will (#27).
 - The move part makes a building walk. It is not meant for the Town Hall.
 
 ## Walking buildings

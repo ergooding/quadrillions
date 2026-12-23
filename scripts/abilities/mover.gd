@@ -6,6 +6,9 @@ extends RefCounted
 ## Null for something that stays where it is. It can still turn.
 var ability: MoveAbility = null
 
+## World units per second.
+var speed: float = 0.0
+
 var facing: Vector3 = Vector3(0.0, 0.0, 1.0)
 
 var _path: PackedVector3Array = PackedVector3Array()
@@ -15,6 +18,8 @@ var _next: int = 0
 
 func _init(p_ability: MoveAbility) -> void:
 	ability = p_ability
+	if can_move():
+		speed = ability.pick_speed()
 
 
 func can_move() -> bool:
@@ -35,7 +40,7 @@ func is_walking() -> bool:
 func walk(from: Vector3, delta: float) -> Vector3:
 	if not can_move():
 		return from
-	var step := ability.speed * delta
+	var step := speed * delta
 	while step > 0.0 and is_walking():
 		var offset := _path[_next] - from
 		var distance := offset.length()

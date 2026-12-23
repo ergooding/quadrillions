@@ -1,4 +1,5 @@
-## EntityData — what the data files of buildings and units have in common.
+## EntityData — what the data files of buildings, units, enemies and scattered things have
+## in common.
 ## What a type can do is the sum of its abilities.
 class_name EntityData
 extends Resource
@@ -11,6 +12,9 @@ extends Resource
 
 ## One or two short sentences for the HUD.
 @export_multiline var description: String = ""
+
+## What it is made of.
+@export var material: Substance = null
 
 ## Letter that starts placing or training it. Must not be a camera key (WASD,
 ## Q/E, R/F).

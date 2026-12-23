@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SceneryPart" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/map/scenery_part.gd" id="1"]
+
+[sub_resource type="CylinderMesh" id="mesh"]
+top_radius = 0.0
+bottom_radius = 0.16
+height = 0.7
+radial_segments = 5
+
+[resource]
+script = ExtResource("1")
+mesh = SubResource("mesh")
+color = Color(0.86, 0.80, 0.66, 1)
+middle = 1.3

@@ -22,8 +22,8 @@ var attack_target: Node3D = null
 ## The player's unit it is fighting, or null. Takes precedence over attack_target.
 var unit_target: PlayerUnit = null
 
-## Cooldown remaining before next attack tick (seconds).
-var attack_cooldown: float = 0.0
+## What it fights with.
+var weapon: Weapon = null
 
 ## Per-unit lateral offset so units don't march single-file.
 ## This is where the unit is drawn relative to position. It moves between

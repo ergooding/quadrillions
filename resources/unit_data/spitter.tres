@@ -1,9 +1,10 @@
-[gd_resource type="Resource" script_class="UnitData" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="UnitData" load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="Script" path="res://scripts/abilities/move_ability.gd" id="move"]
 [ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack"]
+[ext_resource type="Resource" path="res://resources/materials/flesh.tres" id="material"]
 
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move")
@@ -20,6 +21,7 @@ shot_color = Color(0.65, 1, 0.25, 1)
 script = ExtResource("1")
 id = "spitter"
 display_name = "Spitter"
+material = ExtResource("material")
 description = "A frail throat on legs. Spits acid over walls."
 hotkey = "P"
 cost = {"money": 25, "timber": 15, "organic": 25}

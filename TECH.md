@@ -34,7 +34,8 @@ Rationale:
 - `Terrain` (autoload) holds the map of the run, and how buildings shape the ground. Heights belong to the corners of cells.
 - **Positions are flat**: everything is worked out with `y = 0`, and height is added when drawing, with `Terrain.lift` or `height_at`. Buildings stay at `y = 0` too, and only their `Look` child is raised. Markers use `Terrain.marker_material`, whose shader lifts them onto the ground. To find the ground under the cursor, use `Terrain.pick`.
 - The ground is drawn finer than the cells: `ground.gdshader` picks colors per eighth of a cell, and the mesh has four points per cell. The curves between corners are worked out twice, in `Terrain._height_in` and `ground_heights.gdshaderinc`, which must stay the same.
-- `Terrain.clear` opens a cell of dense forest, the only thing that changes the map during a run. Whatever keeps its own copy of the terrain must listen to `Terrain.cleared`: the navmesh, `FlowGround`, the ground's textures, the trees and the minimap do. `BuildGrid.buildings_changed` follows right after. `FlowGround` is replaced by a changed copy, because fields are made from it in the background.
+- What is scattered over the map (`SceneryData`: rocks, trees, dense trees, huts) is stored in `MapData.scenery` as one number per cell, not as objects. `SceneryField` draws it, except for the huts, which `SettlementField` draws. Ask `MapData` what is on a cell: `is_closed`, `resource_at`, `material_at`.
+- `Terrain.clear` takes away what stands on a cell, the only thing that changes the map during a run. Whatever keeps its own copy must listen: to `Terrain.cleared` for what stands there (deposits, drawing, minimap), and to `Terrain.opened` for where one can walk (the navmesh and `FlowGround`). `opened` only comes if the cell was closed, and `BuildGrid.buildings_changed` follows right after. `FlowGround` is replaced by a changed copy, because fields are made from it in the background.
 - The current shape always follows from the natural heights and the buildings that stand (`Terrain.heights_with` for a planned layout), so the preview can be exact.
 
 ### Weather
@@ -53,8 +54,8 @@ Rationale:
 - Placement validation: decide once the slice is playable whether to reject placements that fully seal the map, or allow "sealing yourself in" as a valid (bad) player choice.
 
 ### Abilities
-- `BuildingData` and `UnitData` both extend `EntityData`, which has a list of `Ability` resources (`scripts/abilities/`). An ability holds only settings, shared by everything of the type.
-- Systems do the work for whatever has the ability: `TowerSystem` (buildings that attack), `WalkingBuildings` (buildings that move), `UnitManager` (units), `Economy` (income, extraction, supplies), `Construction` (workers), `Forestry` (woodcutters) and `Training`. State during play is kept there, in `Weapon` and `Mover` objects for attacking and moving.
+- `BuildingData`, `UnitData`, `EnemyData` and `SceneryData` all extend `EntityData`, which has a material and a list of `Ability` resources (`scripts/abilities/`). An ability holds only settings, shared by everything of the type.
+- Systems do the work for whatever has the ability: `TowerSystem` (buildings that attack), `WalkingBuildings` (buildings that move), `UnitManager` (units), `Economy` (income, extraction, supplies), `Construction` (workers), `Forestry` (woodcutters), `Training`, `HordeManager` (enemies) and `Terrain` (scattered things that block). State during play is kept there, in `Weapon` and `Mover` objects for attacking and moving.
 - Whether a shot reaches its target is decided by `AttackAbility.can_reach`, for buildings and units alike. `RangeOutline` draws the same rule on the ground.
 - To ask a type for an ability, use `AttackAbility.of(data)`, which gives null if it has none. Don't check a type's id.
 - A walking building is lifted off `BuildGrid` and settled again on arrival (`building_lifted`, `building_settled`). In between it keeps its health and stays registered. Walking buildings find their way with A* on the grid, because the navmesh only fits things as small as a zombie.
@@ -62,7 +63,8 @@ Rationale:
 - `BuildHistory` keeps the undo and redo steps. It puts a building back as a site with its work already done, so it returns through the same signals as any finished building.
 - A placed building is first a site on `BuildGrid` (`site_added`, `site_removed`), and `Construction` sends workers to it. `building_registered` only fires once it is finished, so systems never see unfinished buildings. Its node stays the same, but is on no collision layer until then, so the navmesh ignores it.
 - `Upgrades` swaps a building's data for that of its next level (`building_upgraded`). A system that keeps something from the data must listen to that.
-- Enemies still have their own `EnemyData` with fixed stats.
+- Every enemy type needs a `MoveAbility` and an `AttackAbility`. How it flows and what it drops stays in `EnemyData`.
+- A material is a `Substance` (`resources/materials/`), because Godot has a `Material` of its own. Kinds of ground have one too. Rules ask for a property, such as `is_liquid` or `flammability`, not for the material.
 
 ### Project structure (starting point)
 ```
@@ -87,6 +89,8 @@ billions-clone/
     building_data/          # .tres resource files: cost, footprint, abilities
     enemy_data/             # stats and loot
     map_data/               # starting resources, and how maps are made
+    materials/              # wood, rock and so on, with their properties
+    scenery/                # what is scattered over the map, and its meshes
     terrain/                # kinds of ground
     wave_data/
     weather_data/           # wind, clouds and rain

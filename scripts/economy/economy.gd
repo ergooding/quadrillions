@@ -40,12 +40,10 @@ class Producer:
 	var worked_cells: int = 0
 
 
-## Deposits on this map, as cell -> resource id.
-var deposits: Dictionary = {}
-
 ## How much of the supplies the population takes up.
 var supplies_used: int = 0
 
+var _map: MapData = null
 var _amounts: Dictionary = {}
 var _supplies_total: int = 0
 var _producers: Dictionary = {}   # building node -> Producer, oldest first
@@ -68,13 +66,13 @@ func _ready() -> void:
 ## Start a run on a map. Call before anything is placed.
 func begin(map: MapData) -> void:
 	reset()
-	deposits = map.deposits
+	_map = map
 	add(map.recipe.starting_amounts)
 
 
 ## Forget the current run. Called before the scene is reloaded.
 func reset() -> void:
-	deposits = {}
+	_map = null
 	supplies_used = 0
 	_amounts.clear()
 	_supplies_total = 0
@@ -214,7 +212,7 @@ func _yield(extract: ExtractAbility, worked_cells: int) -> Dictionary:
 func _workable_cells(data: BuildingData, cell: Vector2i) -> Array[Vector2i]:
 	var result: Array[Vector2i] = []
 	var extract := ExtractAbility.of(data)
-	if extract == null:
+	if extract == null or _map == null:
 		return result
 	var footprint := Rect2i(cell, data.footprint)
 	var area := footprint.grow(extract.reach)
@@ -222,7 +220,7 @@ func _workable_cells(data: BuildingData, cell: Vector2i) -> Array[Vector2i]:
 		for y: int in range(area.position.y, area.end.y):
 			var at := Vector2i(x, y)
 			if (
-				deposits.get(at, "") == extract.resource and not footprint.has_point(at)
+				_map.resource_at(at) == extract.resource and not footprint.has_point(at)
 				and not _claimed.has(at) and not BuildGrid.is_occupied(at)
 			):
 				result.append(at)

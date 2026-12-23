@@ -8,6 +8,9 @@
 - **The same recipe and seed always give the same map.** Get chance from `_noise`, or from a `RandomNumberGenerator` with a seed made from the map's, never from the global `randf()`.
 - **Settings go in `MapRecipe`**, with a comment that says what a higher number does.
 - **What a kind of ground does is in its `TerrainType`**, such as `drag`, `slide` and `is_closed`. Rules ask for those, not for the kind.
+- **What stands on the ground is not a kind of ground.** Rocks, trees and dense trees are types of scenery (`SceneryData`) made of [parts](../abilities/CLAUDE.md), at most one per cell. A new type is a file in `resources/scenery/`, a constant in `MapGenerator` and a place in its list of ids, in the same order. Its look is a list of `SceneryPart`.
+- **Ask `MapData` about a cell**, not its arrays: `is_closed` (ground or scenery), `resource_at`, `material_at`.
+- **Everything names a material** (`Substance`). Rules ask for its properties, not for which one it is.
 - A new kind of ground is a file in `resources/terrain/`, a constant in `MapGenerator` and a place in its list of ids, in the same order. The generator decides where it goes.
 - After changing the generator, look at many seeds: enemies reach the Town Hall from every settlement, there are deposits near the start, and nobody gets stuck.
 
@@ -15,7 +18,7 @@
 
 - `Terrain._height_in` and `ground_heights.gdshaderinc` are the same formula. Change both.
 - `GROUND_DETAIL` in `main.gd` and `DETAIL` in `ground.gdshader` are the same number.
-- **The terrain only changes through `Terrain.clear`.** Whatever keeps a copy of it must listen to `Terrain.cleared`: the navmesh, `FlowGround`, the ground's textures, the trees and the minimap.
+- **The terrain only changes through `Terrain.clear`.** Whatever keeps a copy must listen to `Terrain.cleared` for what stands there (`Economy`, the ground's textures, `SceneryField`, the minimap), or `Terrain.opened` for where one can walk (the navmesh, `FlowGround`).
 - The shape of the ground always follows from the natural heights and the buildings that stand, not from the order they were built in.
 
 ## Drawing on the ground

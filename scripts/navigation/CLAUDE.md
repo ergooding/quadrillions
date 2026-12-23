@@ -12,7 +12,7 @@ Enemies and the player's units find their way differently, but obey the same wal
 - **Nobody may get stuck.** Heights always lead down to the Town Hall, or through the weakest building if there is no way. A sideways push must stay weaker than the way down (`MAX_SLIDE`), and `steady` frees a body that is held against a wall. After changing any of this, test many seeds and random mazes.
 - The same map, seed, enemy type and buildings must always give the same streams.
 - **Fields are made in the background.** Never change a `FlowGround` or `FlowLayout` that is in use. Make a changed copy, as `with_changed` does.
-- When the terrain opens (`Terrain.cleared`), the navmesh and `FlowGround` must both follow.
+- When the terrain opens (`Terrain.opened`), the navmesh and `FlowGround` must both follow.
 - `NavManager.navmesh_updated` says that new paths can be found. `BuildGrid.buildings_changed` comes too early for that.
 
 How it works is in "Navigation" in [TECH.md](../../TECH.md).

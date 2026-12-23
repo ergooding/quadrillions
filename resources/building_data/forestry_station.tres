@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="BuildingData" load_steps=9 format=3]
+[gd_resource type="Resource" script_class="BuildingData" load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="2"]
@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="Script" path="res://scripts/abilities/extract_ability.gd" id="extract"]
 [ext_resource type="Script" path="res://scripts/abilities/train_ability.gd" id="train"]
+[ext_resource type="Resource" path="res://resources/materials/wood.tres" id="material"]
 
 [sub_resource type="Resource" id="ExtractAbility"]
 script = ExtResource("extract")
@@ -22,6 +23,7 @@ units = Array[ExtResource("2")]([ExtResource("3")])
 script = ExtResource("1")
 id = "forestry_station"
 display_name = "Forestry Station"
+material = ExtResource("material")
 description = "Harvests nearby trees and trains woodcutters."
 category = 0
 hotkey = "H"

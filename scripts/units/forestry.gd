@@ -175,7 +175,7 @@ func _work(unit: PlayerUnit, delta: float) -> void:
 		unit_manager.hold(unit)
 		unit.mover.face(BuildGrid.cell_to_world_center(cell, Vector2i.ONE) - unit.position)
 		_done[cell] = _done.get(cell, 0.0) + skill.power * delta
-		if _done[cell] >= Terrain.map.type_at(cell).fell_time:
+		if _done[cell] >= Terrain.fellable_at(cell).work:
 			_fell(cell)
 	elif not unit.needs_path and not unit.mover.is_walking():
 		# The way was closed.
@@ -184,7 +184,7 @@ func _work(unit: PlayerUnit, delta: float) -> void:
 
 
 func _fell(cell: Vector2i) -> void:
-	var amounts := Terrain.map.type_at(cell).fell_yield
+	var amounts := Terrain.fellable_at(cell).yields
 	_done.erase(cell)
 	Terrain.clear(cell)
 	Economy.add(amounts)
