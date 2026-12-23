@@ -17,7 +17,8 @@ var _time_left: Dictionary = {}   # building node -> seconds
 
 
 func _ready() -> void:
-	BuildGrid.building_unregistered.connect(func(building: Node3D, _data: BuildingData) -> void:
+	# For one the player demolishes, main.gd calls cancel, which gives the cost back.
+	BuildGrid.building_destroyed.connect(func(building: Node3D, _data: BuildingData) -> void:
 		_time_left.erase(building))
 
 

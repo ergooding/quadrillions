@@ -10,6 +10,12 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-23
 
+### Towers can be upgraded up to Tower IV
+Each level has more damage, range and health.
+- **Why:** Evan wants towers to be upgraded, and asked for levels up to Tower IV.
+- **Result:** in the game.
+- **Unconfirmed:** the numbers in `tower_2.tres` to `tower_4.tres`, that Tower IV fires faster, and that every tower is upgraded on its own, with no workers and without needing a Town Hall level.
+
 ### A selected building offers only its own actions
 The build menu and its keys are gone while a building is selected. Towers have no upgrades yet, so for now they show only Demolish and Cancel.
 - **Why:** Evan pointed out that build commands make no sense on a selected tower, which should present only upgrades.

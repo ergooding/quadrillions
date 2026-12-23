@@ -11,8 +11,8 @@ signal building_placed(building_node: Node3D, data: BuildingData, cell: Vector2i
 signal plan_placed(building_nodes: Array[Node3D])
 ## Emitted just before a building is removed, while it is still in place.
 signal building_removing(building_node: Node3D)
-## Emitted when a building is removed.
-signal building_removed(building_node: Node3D, data: BuildingData)
+## Emitted when a building is removed, with what was given back for it.
+signal building_removed(building_node: Node3D, data: BuildingData, refund: Dictionary)
 ## Emitted when active placement is cancelled.
 signal placement_cancelled
 ## Emitted when the player clicks a spot where the building can't go, with a
@@ -58,7 +58,7 @@ var _hovered_building: Node3D = null
 ## Set by main.gd. Delete removes this when no building is hovered.
 var selected_building: Node3D = null
 
-# Map: building_node -> BuildingData, used for removal.
+# Map: building_node -> BuildingData it was first placed as, which tells what it cost.
 var _placed_data: Dictionary = {}
 # Map: building_node -> grid origin cell.
 var _placed_cell: Dictionary = {}
@@ -349,12 +349,13 @@ func _do_place(data: BuildingData, cell: Vector2i) -> Node3D:
 	return node
 
 
-## Mark the site of a building, without paying for it or checking the spot.
-func put_site(data: BuildingData, cell: Vector2i) -> Node3D:
+## Mark the site of a building, without paying for it or checking the spot. If it goes
+## up as a later level, first_level is the type it was placed as.
+func put_site(data: BuildingData, cell: Vector2i, first_level: BuildingData = null) -> Node3D:
 	var node := build_node(data, cell)
 	buildings_parent.add_child(node)
 
-	_placed_data[node] = data
+	_placed_data[node] = data if first_level == null else first_level
 	_placed_cell[node] = cell
 
 	var outline := Selection.make_outline(Vector2(data.footprint) - Vector2.ONE * 0.4, SITE_COLOR)
@@ -364,12 +365,18 @@ func put_site(data: BuildingData, cell: Vector2i) -> Node3D:
 	return node
 
 
+## What was paid for a placed building, upgrades included.
+func cost_of(node: Node3D) -> Dictionary:
+	var first_level: BuildingData = _placed_data[node]
+	return first_level.cost_up_to(node.get_meta("building_data"))
+
+
 ## Remove a placed building, finished or not — refund full cost, unregister. Does nothing for
 ## null or for the Town Hall.
 func remove(node: Node3D) -> void:
 	if node == null or not _placed_data.has(node):
 		return
-	var data: BuildingData = _placed_data[node]
+	var data: BuildingData = node.get_meta("building_data")
 	if data.unique:
 		# Town Hall cannot be removed.
 		return
@@ -380,10 +387,11 @@ func remove(node: Node3D) -> void:
 		BuildGrid.cancel_site(node)
 	else:
 		BuildGrid.remove_building(node, data.footprint, data)
-	Economy.add(data.cost)
+	var refund := cost_of(node)
+	Economy.add(refund)
 	_placed_data.erase(node)
 	_placed_cell.erase(node)
-	building_removed.emit(node, data)
+	building_removed.emit(node, data, refund)
 	node.queue_free()
 
 

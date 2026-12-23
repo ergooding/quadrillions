@@ -34,9 +34,14 @@ var _flag: Node3D = null
 
 
 func _ready() -> void:
-	placer.building_removed.connect(_on_building_gone)
+	placer.building_removed.connect(_on_building_gone.unbind(1))
 	BuildGrid.building_destroyed.connect(_on_building_gone)
 	BuildGrid.building_registered.connect(_on_building_registered)
+	# The next level may reach further.
+	BuildGrid.building_upgraded.connect(
+		func(node: Node3D, _old_data: BuildingData, _data: BuildingData) -> void:
+			if node == building:
+				_show_marks())
 	Terrain.reshaped.connect(func(_area: Rect2i) -> void: _update_range(true))
 
 
@@ -146,6 +151,12 @@ func _set_selection(new_building: Node3D, new_unit: HordeUnit, new_own_unit: Pla
 	building = new_building
 	unit = new_unit
 	own_unit = new_own_unit
+	_show_marks()
+	changed.emit()
+
+
+## Mark the selected thing on the ground, in place of what was marked before.
+func _show_marks() -> void:
 	for old: Node3D in [_marker, _flag]:
 		if old != null:
 			old.queue_free()
@@ -169,7 +180,6 @@ func _set_selection(new_building: Node3D, new_unit: HordeUnit, new_own_unit: Pla
 	if _marker != null:
 		add_child(_marker)
 	_update_range()
-	changed.emit()
 
 
 ## A selected site has been finished.

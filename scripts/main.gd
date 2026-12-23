@@ -190,6 +190,9 @@ func _load_building_data() -> void:
 		"res://resources/building_data/juggernaut.tres",
 		"res://resources/building_data/wall.tres",
 		"res://resources/building_data/tower.tres",
+		"res://resources/building_data/tower_2.tres",
+		"res://resources/building_data/tower_3.tres",
+		"res://resources/building_data/tower_4.tres",
 		"res://resources/building_data/town_hall.tres",
 		"res://resources/building_data/town_hall_2.tres",
 		"res://resources/building_data/town_hall_3.tres",
@@ -211,7 +214,9 @@ func _build_hud() -> void:
 
 ## The buildings the player can place, in build menu order.
 func _placeable_types() -> Array[BuildingData]:
-	return _building_types.filter(func(data: BuildingData) -> bool: return not data.unique)
+	var next_levels := _building_types.map(func(data: BuildingData) -> BuildingData: return data.upgrade)
+	return _building_types.filter(func(data: BuildingData) -> bool:
+		return not data.unique and data not in next_levels)
 
 
 func _build_placer() -> void:
@@ -496,8 +501,9 @@ func _on_building_placed(_node: Node3D, _data: BuildingData, _cell: Vector2i) ->
 		_hud.show_message("You have no workers. Train one at the Town Hall.", UiArt.RED, true)
 
 
-func _on_building_removed(node: Node3D, data: BuildingData) -> void:
-	var returned := Economy.sum(data.cost, _training.close(node))
+func _on_building_removed(node: Node3D, data: BuildingData, refund: Dictionary) -> void:
+	var returned := Economy.sum(refund, _training.close(node))
+	returned = Economy.sum(returned, _upgrades.cancel(node))
 	_hud.show_message("%s removed. Returned %s." % [data.display_name, Economy.describe(returned)])
 
 

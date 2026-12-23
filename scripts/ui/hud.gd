@@ -36,7 +36,7 @@ const PORTRAIT_SIZE := Vector2(120.0, 132.0)
 const RESOURCE_WIDTH: float = 90.0
 ## Buttons for the units a building is training.
 const QUEUE_BUTTON_SIZE := Vector2(60.0, 48.0)
-const TOOLTIP_SIZE := Vector2(326.0, 134.0)
+const TOOLTIP_SIZE := Vector2(326.0, 160.0)
 
 ## Pages of the build menu, in button order: [category, icon, name, what is on it].
 const CATEGORIES: Array[Array] = [
@@ -232,6 +232,11 @@ func _add_upgrade_button(slot: int, next: BuildingData) -> ConsoleButton:
 ## What a level of a building offers, in short.
 func _describe_level(data: BuildingData) -> String:
 	var parts := PackedStringArray()
+	var attack := AttackAbility.of(data)
+	if attack != null:
+		parts.append("damage %s" % _number(attack.damage))
+		parts.append("range %s" % _number(attack.reach))
+		parts.append("fires every %ss" % _number(attack.interval))
 	var income := IncomeAbility.of(data)
 	if income != null:
 		parts.append("+%s every %ss" % [Economy.describe(income.amounts), _number(income.interval)])
