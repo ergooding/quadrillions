@@ -393,8 +393,8 @@ func restore_health(building_node: Node3D, hp: float) -> void:
 	_health[building_node] = hp
 
 
-## Reset all state for scene reload. Called by GameOverScreen before
-## get_tree().reload_current_scene(). Scene nodes held in dicts will be freed
+## Reset all state for scene reload. Called by GameRun before
+## it changes the scene. Scene nodes held in dicts will be freed
 ## by Godot during scene teardown; we just drop references and clear keys.
 func reset() -> void:
 	_occupied.clear()

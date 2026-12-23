@@ -17,6 +17,8 @@ signal cancel_requested
 signal pause_requested
 ## The player wants to start over; see MapPanel.
 signal restart_requested(run_seed: int)
+## The player wants to leave the run.
+signal menu_requested
 ## The player pointed at a spot on the minimap.
 signal location_picked(world_pos: Vector3)
 
@@ -344,6 +346,12 @@ func setup(
 	_minimap.unit_manager = unit_manager
 
 
+## Add a panel of a special mode, below the tooltips.
+func add_panel(panel: Control) -> void:
+	_root.add_child(panel)
+	_root.move_child(_tooltip, -1)
+
+
 ## Show a message above the console. Sticky messages stay until replaced.
 func show_message(text: String, color: Color = UiArt.GOLD, sticky: bool = false) -> void:
 	_message_label.text = text
@@ -420,6 +428,7 @@ func _build_top_bar() -> void:
 	_map_panel.visible = false
 	_map_panel.restart_requested.connect(
 		func(run_seed: int) -> void: restart_requested.emit(run_seed))
+	_map_panel.menu_requested.connect(func() -> void: menu_requested.emit())
 	_root.add_child(_map_panel)
 
 
@@ -705,6 +714,8 @@ func refresh() -> void:
 
 
 func _wave_text() -> String:
+	if not _wave_spawner.enabled:
+		return "Waves are off"
 	if _wave_spawner.is_done():
 		return "FINAL WAVE"
 	var number := _wave_spawner.current_wave_index() + 1

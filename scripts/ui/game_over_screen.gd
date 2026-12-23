@@ -1,7 +1,7 @@
 ## GameOverScreen — full-screen win/defeat overlay.
 ## Created by main.gd as a CanvasLayer child. Hidden until triggered.
 ## On show: pauses the game tree. The overlay itself runs while paused.
-## Restart: resets the autoloads then calls reload_current_scene().
+## Starting over and going to the menu are up to GameRun.
 class_name GameOverScreen
 extends CanvasLayer
 
@@ -43,8 +43,8 @@ func _ready() -> void:
 	# --- Centered plate ---
 	var plate := FramedPanel.new()
 	plate.set_anchors_preset(Control.PRESET_CENTER)
-	plate.offset_left = -260.0
-	plate.offset_right = 260.0
+	plate.offset_left = -290.0
+	plate.offset_right = 290.0
 	plate.offset_top = -120.0
 	plate.offset_bottom = 120.0
 	plate.screens = [Rect2(16.0, 16.0, -16.0, -80.0)]
@@ -64,15 +64,17 @@ func _ready() -> void:
 	_subtitle_label.offset_top = 116.0
 	plate.add_child(_subtitle_label)
 
-	_add_button(plate, "New map", 60.0, func() -> void: restart(0))
-	_add_button(plate, "Same map again", 270.0, func() -> void: restart(Terrain.map.run_seed))
+	_add_button(plate, "New map", 20.0, func() -> void: GameRun.restart(get_tree(), 0))
+	_add_button(plate, "Same map again", 205.0, func() -> void:
+		GameRun.restart(get_tree(), Terrain.map.run_seed))
+	_add_button(plate, "Main menu", 390.0, func() -> void: GameRun.open_menu(get_tree()))
 
 
 func _add_button(plate: Control, text: String, x: float, action: Callable) -> void:
 	var button := ConsoleButton.new()
 	button.text = text
 	button.position = Vector2(x, 174.0)
-	button.size = Vector2(190.0, 46.0)
+	button.size = Vector2(170.0, 46.0)
 	button.pressed.connect(action)
 	plate.add_child(button)
 
@@ -104,26 +106,6 @@ func show_defeat(wave_index: int) -> void:
 	_show_overlay()
 
 
-# ---------------------------------------------------------------------------
-# Starting over
-# ---------------------------------------------------------------------------
-
 func _show_overlay() -> void:
 	visible = true
 	get_tree().paused = true
-
-
-## Start over on the map with a seed, or on a new one if it is 0.
-func restart(run_seed: int) -> void:
-	Terrain.next_seed = run_seed
-	# Reset the autoloads that survive scene reload.
-	# This clears stale occupancy, health dicts, resources, income,
-	# and nav_region references before the fresh scene initialises them.
-	Economy.reset()
-	BuildGrid.reset()
-	NavManager.reset()
-
-	# Unpause BEFORE reload so the new scene starts unpaused.
-	get_tree().paused = false
-
-	get_tree().reload_current_scene()

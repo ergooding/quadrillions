@@ -22,6 +22,12 @@ There are more trees, and where they stand dense nobody gets through.
 - **Result:** in the game.
 - **Unconfirmed:** that they stop enemies as well as the player's units, that nothing can be built in them, that they can't be cut down, and that there are none within 18 cells of the Town Hall.
 
+### A main menu, and a debug mode with emitters and batches
+The game opens on a menu. Debug mode, entered from there, lets the player place enemy emitters and send batches of enemies on demand.
+- **Why:** Evan's request. No reason recorded.
+- **Result:** in the game.
+- **Unconfirmed:** the title "Quadrillions" on the menu; that in debug mode the waves start turned off, the Town Hall can't fall, and costs are the same as in a normal run; that batches come from the emitters, or from the settlements if there are none; and the rates and sizes to choose from.
+
 ### Weather moves across the map
 Maps of clouds, rain and wind change over time in a believable way: the wind carries them, and hills and lakes shape them. For now they only change how the game looks. Clouds block light, it rains, and trees sway with the wind.
 - **Why:** Evan's request. "Right now" suggests that weather may affect play later, so the numbers can be read by the game as well as drawn.

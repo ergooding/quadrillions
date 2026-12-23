@@ -115,8 +115,8 @@ func _open_ground() -> PackedVector3Array:
 	return result
 
 
-## Reset for scene reload. Called by GameOverScreen before
-## get_tree().reload_current_scene().
+## Reset for scene reload. Called by GameRun before
+## it changes the scene.
 func reset() -> void:
 	nav_region = null
 	_bake_pending = false
