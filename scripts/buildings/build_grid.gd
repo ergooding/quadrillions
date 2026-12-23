@@ -24,6 +24,14 @@ signal building_damaged(building_node: Node3D, current_hp: float)
 signal building_lifted(building_node: Node3D, data: BuildingData)
 signal building_settled(building_node: Node3D, data: BuildingData, cell: Vector2i)
 
+## Emitted when a building that is still to be constructed is put down, and when it
+## no longer is one, because it was finished or cancelled.
+signal site_added(building_node: Node3D, data: BuildingData, cell: Vector2i)
+signal site_removed(building_node: Node3D)
+
+## Emitted when a building has become its next level. It never left the map.
+signal building_upgraded(building_node: Node3D, old_data: BuildingData, data: BuildingData)
+
 ## Total grid dimensions in cells. Must match the ground plane size.
 const GRID_SIZE: int = 64
 ## One cell = one world unit.
@@ -41,6 +49,9 @@ var _health: Dictionary = {}
 
 # Buildings that are walking, so on no cell: building_node -> true
 var _walking: Dictionary = {}
+
+# Buildings that are not finished, so on no cell either: building_node -> first cell
+var _sites: Dictionary = {}
 
 
 ## Convert a world-space XZ position to grid cell (Vector2i).
@@ -102,12 +113,82 @@ func nearest_free_cell(cell: Vector2i) -> Vector2i:
 func can_place(cell: Vector2i, footprint: Vector2i, data: BuildingData) -> bool:
 	if data.unique and _unique_placed.has(data.id):
 		return false
-	# Not on top of a building that is walking by.
-	var area := Rect2(cell, footprint)
+	return (
+		fits(cell, footprint) and not _is_walked_on(Rect2(cell, footprint))
+		and not is_reserved(Rect2i(cell, footprint))
+	)
+
+
+## True if a building is walking over an area.
+func _is_walked_on(area: Rect2) -> bool:
 	for walking: Node3D in _walking:
 		if area.intersects(_area_of(walking)):
-			return false
-	return fits(cell, footprint)
+			return true
+	return false
+
+
+# ---------------------------------------------------------------------------
+# Sites
+# ---------------------------------------------------------------------------
+
+## Put down a building that is still to be constructed. It reserves its cells but
+## doesn't take them, so everything can still pass. Call after the node is added to
+## the scene tree.
+func add_site(building: Node3D, cell: Vector2i) -> void:
+	_sites[building] = cell
+	# The navmesh is baked around everything on a collision layer.
+	(building as StaticBody3D).collision_layer = 0
+	site_added.emit(building, building.get_meta("building_data"), cell)
+
+
+## Make a site a real building. Check is_site_clear first.
+func finish_site(building: Node3D) -> void:
+	var data: BuildingData = building.get_meta("building_data")
+	var cell: Vector2i = _sites[building]
+	_sites.erase(building)
+	(building as StaticBody3D).collision_layer = 1
+	site_removed.emit(building)
+	place_building(cell, data.footprint, building, data)
+
+
+## Give up a site.
+func cancel_site(building: Node3D) -> void:
+	_sites.erase(building)
+	site_removed.emit(building)
+
+
+func is_site(building: Node3D) -> bool:
+	return _sites.has(building)
+
+
+## Every site, as building node -> first cell, oldest first.
+func sites() -> Dictionary:
+	return _sites
+
+
+## The site that has reserved a cell, or null.
+func site_at(cell: Vector2i) -> Node3D:
+	for building: Node3D in _sites:
+		var data: BuildingData = building.get_meta("building_data")
+		if Rect2i(_sites[building], data.footprint).has_point(cell):
+			return building
+	return null
+
+
+## True if a site has reserved any part of an area.
+func is_reserved(area: Rect2i) -> bool:
+	for building: Node3D in _sites:
+		var data: BuildingData = building.get_meta("building_data")
+		if area.intersects(Rect2i(_sites[building], data.footprint)):
+			return true
+	return false
+
+
+## True if nothing stands on a site. Only a walking building can get there.
+func is_site_clear(building: Node3D) -> bool:
+	var data: BuildingData = building.get_meta("building_data")
+	var cell: Vector2i = _sites[building]
+	return fits(cell, data.footprint) and not _is_walked_on(Rect2(cell, data.footprint))
 
 
 ## True if a footprint is on the map and all its cells are free, or taken by the
@@ -134,6 +215,15 @@ func place_building(cell: Vector2i, footprint: Vector2i, building_node: Node, da
 	_health[building_node] = data.max_health
 	building_registered.emit(building_node, data, cell)
 	buildings_changed.emit()
+
+
+## Make a building its next level, with the same footprint. It keeps the damage it
+## has taken.
+func upgrade_building(building: Node3D, data: BuildingData) -> void:
+	var old_data: BuildingData = building.get_meta("building_data")
+	building.set_meta("building_data", data)
+	_health[building] += data.max_health - old_data.max_health
+	building_upgraded.emit(building, old_data, data)
 
 
 ## Take a building off its cells because it starts walking.
@@ -272,3 +362,4 @@ func reset() -> void:
 	_unique_placed.clear()
 	_health.clear()
 	_walking.clear()
+	_sites.clear()

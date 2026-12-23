@@ -19,7 +19,7 @@ Rim worlds at the edge of an expanding sci-fi society. The settlers take organic
 
 - **The player should not easily run dry.** Any resource can drop from enemies, scaled by enemy type. Base enemies always yield organic material plus a small amount of one other resource. Deposits never run out, and extraction buildings cost only money, which always comes in.
 - Extraction buildings collect from the deposit cells in reach. Building over a deposit covers it, and two buildings never share a cell. Deposits don't block zombies.
-- Research and population don't exist yet, so supplies only add up for now and trained units don't use any.
+- Every unit takes up supplies from the moment it is ordered until it dies. Without room, no more can be trained. Research doesn't exist yet.
 - Numbers live in data files: costs and income in `resources/building_data/`, drops in `resources/enemy_data/`, starting amounts and deposits in `resources/map_data/`.
 
 ## Planning and building
@@ -32,8 +32,21 @@ Building relative to other buildings only works if the player can see the rules,
 - **Build menu**: buildings are grouped as Civic (Town Hall, extraction, later economy), Military (Barracks, later factories) and Defensive (walls and towers). `category` in a building's data file decides its page, with up to six buildings each. Number keys press the button in that place, and a building's own letter works on every page.
 - **Right mouse button**: dragging moves the camera. A click without dragging stops placing, sends off a selected building that can walk, or moves the flag of a selected Barracks. It will also order selected units to move.
 
+## Workers and construction
+- The Town Hall trains workers, and a run starts with three. They can't fight, and zombies attack them like any unit.
+- **Placing a building pays for it and marks its site.** Free workers go there by themselves and build it, also when it was placed while paused. They spread out over the sites, nearest first, and several on one building add up.
+- **A site is not there yet.** It reserves its ground, but it blocks nobody, can't be attacked and does nothing until it is finished. The route preview shows the zombies' way as if every site were finished.
+- **Walls and towers go up much faster** than Civic and Military buildings, so that defenses can still be changed during a wave. `build_time` in a building's data file is the time one worker needs.
+- Removing a site gives its full cost back.
+- Workers need a way there, but can reach over one wall. They can shut themselves in or out.
+
+## Upgrades
+- A building's data file can name its next level, which is a building type of its own with the same `id` and footprint. An upgrade costs resources and time but no workers, and the building keeps working meanwhile. Stopping it gives the full cost back.
+- The Town Hall has three levels. Each brings in more money, provides more supplies and has more health.
+- While a building with actions is selected, its actions (training, upgrading) take the place of the build menu.
+
 ## Training and units
-- A building trains the units listed in the `TrainAbility` in its data file; the units themselves are in `resources/unit_data/`. While it is selected, its units take the place of the build menu.
+- A building trains the units listed in the `TrainAbility` in its data file; the units themselves are in `resources/unit_data/`.
 - Up to five units wait in a building's queue. They are paid for when ordered, also while paused, and taking one out or demolishing the building gives the full cost back. If zombies destroy the building, its queue is lost.
 - **Flag**: a building's units gather around its flag and guard that spot. Moving the flag moves all of them, which is the only way to direct units until they take orders themselves.
 - **Guarding**: units go after zombies that come near their post, but not by a long way around walls, and then walk back. Units obey the same walls and gaps as zombies.
@@ -41,7 +54,7 @@ Building relative to other buildings only works if the player can see the rules,
 - First units, as placeholders: the Mauler fights hand to hand and is tough; the Spitter shoots over walls and is frail.
 
 ## Abilities
-- What a building or unit can do is a list of parts in its data file: attack, move, income, extract, supplies and train. A wall has none. Any building can have any mix of them, and buildings and units use the same attack.
+- What a building or unit can do is a list of parts in its data file: attack, move, build, income, extract, supplies and train. A wall has none. Any building can have any mix of them, and buildings and units use the same attack.
 - The move part makes a building walk. It is not meant for the Town Hall.
 
 ## Walking buildings

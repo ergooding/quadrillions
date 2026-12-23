@@ -1,7 +1,6 @@
 ## RoutePreview — while the player plans, shows the way the next wave will take to
-## the Town Hall, as if the planned buildings already stood and the walking ones had
-## arrived. If there is no way
-## in, it marks the building that zombies will break through.
+## the Town Hall, as if the planned and unfinished buildings already stood and the
+## walking ones had arrived. If there is no way in, it marks the building that zombies will break through.
 ##
 ## It bakes a second navmesh with the engine's own settings and asks that for the
 ## route, so it follows the same rules as the zombies do.
@@ -18,6 +17,7 @@ var camera: Camera3D = null
 var placer: BuildingPlacer = null
 var horde_manager: HordeManager = null
 var walking_buildings: WalkingBuildings = null
+var construction: Construction = null
 
 ## One route for each place the next wave comes from.
 var routes: Array[PackedVector3Array] = []
@@ -32,7 +32,7 @@ var _baking: bool = false
 var _outdated: bool = false
 var _was_planning: bool = false
 var _wave: int = -1
-## The planned and walking buildings the current bake includes.
+## The planned, unfinished and walking buildings the current bake includes.
 var _baked_plan: Array[PlannedBuilding] = []
 
 var _arrows: MultiMesh = null
@@ -68,6 +68,9 @@ func _ready() -> void:
 	placer.plan_changed.connect(_request_refresh)
 	BuildGrid.buildings_changed.connect(_request_refresh)
 	walking_buildings.destinations_changed.connect(_request_refresh)
+	BuildGrid.site_added.connect(
+		func(_building: Node3D, _data: BuildingData, _cell: Vector2i) -> void: _request_refresh())
+	BuildGrid.site_removed.connect(func(_building: Node3D) -> void: _request_refresh())
 
 
 func _exit_tree() -> void:
@@ -136,6 +139,7 @@ func _bake() -> void:
 		(leaving[i] as StaticBody3D).collision_layer = layers[i]
 	_baked_plan = placer.plan.filter(func(planned: PlannedBuilding) -> bool:
 		return planned.status == PlannedBuilding.Status.OK)
+	_baked_plan.append_array(construction.planned())
 	_baked_plan.append_array(walking_buildings.planned())
 	for planned: PlannedBuilding in _baked_plan:
 		var box := BoxMesh.new()

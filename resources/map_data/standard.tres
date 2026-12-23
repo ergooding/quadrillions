@@ -1,7 +1,9 @@
-[gd_resource type="Resource" script_class="MapData" load_steps=11 format=3]
+[gd_resource type="Resource" script_class="MapData" load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/map/map_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/map/deposit.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="3"]
+[ext_resource type="Resource" path="res://resources/unit_data/worker.tres" id="4"]
 
 [sub_resource type="Resource" id="stone1"]
 script = ExtResource("2")
@@ -54,4 +56,5 @@ cell_count = 28
 [resource]
 script = ExtResource("1")
 starting_amounts = {"money": 250, "stone": 80, "timber": 80}
+starting_units = Array[ExtResource("3")]([ExtResource("4"), ExtResource("4"), ExtResource("4")])
 deposits = Array[ExtResource("2")]([SubResource("stone1"), SubResource("timber2"), SubResource("timber3"), SubResource("stone4"), SubResource("stone5"), SubResource("timber6"), SubResource("timber7"), SubResource("stone8")])

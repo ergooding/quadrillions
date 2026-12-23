@@ -13,5 +13,13 @@ enum Category { CIVIC, MILITARY, DEFENSIVE }
 ## Footprint in grid cells (x = width, y = depth).
 @export var footprint: Vector2i = Vector2i(1, 1)
 
+## Seconds of work it takes one worker to put it up. For the next level of a
+## building, how long the upgrade takes; that needs no workers.
+@export var build_time: float = 15.0
+
+## The next level of this building, or null. A level has the same id and footprint,
+## and its cost is the price of the upgrade.
+@export var upgrade: BuildingData = null
+
 ## True if only one may exist at a time (Town Hall).
 @export var unique: bool = false

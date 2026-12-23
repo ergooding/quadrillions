@@ -12,6 +12,10 @@ var hp: float = 0.0
 ## Where it stands guard, and returns to after a fight.
 var post: Vector3 = Vector3.ZERO
 
+## Where it has been sent to work. It only goes back to its post without a task.
+var has_task: bool = false
+var task_spot: Vector3 = Vector3.ZERO
+
 ## The building that trained it, as an instance id, and which place around that
 ## building's rally flag is this unit's.
 var trainer_id: int = 0
@@ -24,7 +28,7 @@ var target: HordeUnit = null
 var mover: Mover = null
 var weapon: Weapon = null
 
-## Set when the way to the post must be worked out again.
+## Set when the way to the post or task must be worked out again.
 var needs_path: bool = false
 
 ## Seconds until it looks around again.

@@ -5,6 +5,9 @@ extends Resource
 ## Resource id -> amount.
 @export var starting_amounts: Dictionary = {}
 
+## Units that stand beside the Town Hall at the start.
+@export var starting_units: Array[UnitData] = []
+
 @export var deposits: Array[Deposit] = []
 
 

@@ -69,6 +69,31 @@ func move_posts(trainer: Node3D, rally: Vector3) -> void:
 			_set_post(unit, rally)
 
 
+## Send a unit to work somewhere, instead of standing at its post.
+func send(unit: PlayerUnit, to: Vector3) -> void:
+	unit.has_task = true
+	unit.task_spot = to
+	unit.needs_path = true
+
+
+## Have a unit stay where it is for its task.
+func hold(unit: PlayerUnit) -> void:
+	unit.task_spot = unit.position
+	unit.mover.follow(PackedVector3Array())
+
+
+## End a unit's task, so that it goes back to its post.
+func release(unit: PlayerUnit) -> void:
+	unit.has_task = false
+	unit.needs_path = true
+
+
+## How close a unit could get to a spot: where the way there ends.
+func end_of_way(unit: PlayerUnit, to: Vector3) -> Vector3:
+	var path := _find_path(unit.position, to)
+	return unit.position if path.is_empty() else path[-1]
+
+
 func _physics_process(delta: float) -> void:
 	for unit: PlayerUnit in units:
 		if unit.is_alive():
@@ -127,7 +152,8 @@ func _think(unit: PlayerUnit) -> void:
 	var was_busy := unit.target != null
 	unit.target = _choose_target(unit)
 	if unit.target == null and (was_busy or unit.needs_path):
-		unit.mover.follow(_find_path(unit.position, _standable(unit.post)))
+		var goal := unit.task_spot if unit.has_task else unit.post
+		unit.mover.follow(_find_path(unit.position, _standable(goal)))
 	unit.needs_path = false
 
 
@@ -201,11 +227,12 @@ func _attack(unit: PlayerUnit) -> void:
 func _find_path(from: Vector3, to: Vector3) -> PackedVector3Array:
 	if NavManager.nav_region == null:
 		return PackedVector3Array()
+	var map := NavManager.nav_region.get_navigation_map()
+	if NavigationServer3D.map_get_iteration_id(map) == 0:
+		return PackedVector3Array()   # the run has only just started
 	# A building may have been placed on top of the unit. Step out of it first.
 	var start := _standable(from)
-	var path := NavigationServer3D.map_get_path(
-		NavManager.nav_region.get_navigation_map(), start, to, true
-	)
+	var path := NavigationServer3D.map_get_path(map, start, to, true)
 	for i: int in range(path.size()):
 		path[i].y = 0.0
 	if start != from:

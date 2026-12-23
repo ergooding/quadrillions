@@ -1,6 +1,7 @@
 ## Training — the queue and the rally flag of every building that trains units.
 ## Created by main.gd and added as a scene child (NOT an autoload). Orders can be
 ## given while the game is paused; only the training itself waits.
+## It also counts the population: units, and those in training.
 class_name Training
 extends Node
 
@@ -40,6 +41,18 @@ func _process(delta: float) -> void:
 		trainer.time_left = maxf(trainer.time_left - delta, 0.0)
 		if trainer.time_left <= 0.0:
 			_finish(trainer)
+	count_population()
+
+
+## Tell Economy how much of the supplies all units take up.
+func count_population() -> void:
+	var population := 0
+	for unit: PlayerUnit in unit_manager.units:
+		population += unit.data.population
+	for trainer: Trainer in _trainers.values():
+		for data: UnitData in trainer.queue:
+			population += data.population
+	Economy.set_supplies_used(population)
 
 
 # ---------------------------------------------------------------------------
@@ -56,6 +69,8 @@ func order(building: Node3D, data: UnitData) -> String:
 		return "The queue is full."
 	if _total_units() >= UnitManager.MAX_UNITS:
 		return "You can't have more than %d units." % UnitManager.MAX_UNITS
+	if not Economy.can_support(data.population):
+		return "Not enough supplies. Upgrade the Town Hall to support more units."
 	var missing := Economy.missing(data.cost)
 	if not Economy.try_spend(data.cost):
 		return "Not enough %s. A %s costs %s." % [
@@ -64,6 +79,7 @@ func order(building: Node3D, data: UnitData) -> String:
 	trainer.queue.append(data)
 	if trainer.queue.size() == 1:
 		trainer.time_left = data.train_time
+	count_population()
 	return ""
 
 
@@ -76,6 +92,7 @@ func cancel(building: Node3D, index: int) -> void:
 	trainer.queue.remove_at(index)
 	if index == 0:
 		_start_next(trainer)
+	count_population()
 
 
 ## Stop using a building the player demolished. Gives back what its queue cost,
@@ -86,6 +103,7 @@ func close(building: Node3D) -> Dictionary:
 		refund = Economy.sum(refund, data.cost)
 	Economy.add(refund)
 	_trainers.erase(building)
+	count_population()
 	return refund
 
 

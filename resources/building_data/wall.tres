@@ -14,3 +14,4 @@ cost = {"stone": 5}
 color = Color(0.55, 0.55, 0.55, 1.0)
 height = 1.5
 max_health = 60.0
+build_time = 1.5

@@ -34,6 +34,7 @@ var _flag: Node3D = null
 func _ready() -> void:
 	placer.building_removed.connect(_on_building_gone)
 	BuildGrid.building_destroyed.connect(_on_building_gone)
+	BuildGrid.building_registered.connect(_on_building_registered)
 
 
 func select_building(node: Node3D) -> void:
@@ -139,10 +140,8 @@ func _set_selection(new_building: Node3D, new_unit: HordeUnit, new_own_unit: Pla
 		var data: BuildingData = building.get_meta("building_data")
 		_marker = make_outline(Vector2(data.footprint), OWN_COLOR)
 		add_ability_marks(_marker, data)
-		if TrainAbility.of(data) != null:
-			_flag = _make_flag()
-			_flag.position = training.rally_of(building)
-			add_child(_flag)
+		if TrainAbility.of(data) != null and not BuildGrid.is_site(building):
+			_add_flag()
 		_marker.position = Vector3(building.position.x, 0.0, building.position.z)
 	elif unit != null:
 		_marker = make_ring(unit.data.radius + 0.15, 0.06, ENEMY_COLOR)
@@ -156,9 +155,21 @@ func _set_selection(new_building: Node3D, new_unit: HordeUnit, new_own_unit: Pla
 	changed.emit()
 
 
+## A selected site has been finished.
+func _on_building_registered(node: Node3D, data: BuildingData, _cell: Vector2i) -> void:
+	if node == building and TrainAbility.of(data) != null and _flag == null:
+		_add_flag()
+
+
 func _on_building_gone(node: Node3D, _data: BuildingData) -> void:
 	if node == building:
 		clear()
+
+
+func _add_flag() -> void:
+	_flag = _make_flag()
+	_flag.position = training.rally_of(building)
+	add_child(_flag)
 
 
 ## A flag on a pole, with a ring at its foot.

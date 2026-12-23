@@ -1,0 +1,205 @@
+## Construction — has workers put up the buildings the player has placed.
+## Created by main.gd and added as a scene child (NOT an autoload).
+##
+## A placed building starts out as a site: paid for and reserved on BuildGrid, but
+## off the grid. It blocks nobody, can't be attacked and does nothing. Free workers
+## go to sites by themselves. Once the work is done, the same node becomes a
+## building like any other.
+class_name Construction
+extends Node
+
+## Seconds between two looks for work.
+const THINK_INTERVAL: float = 0.25
+
+## Sites a worker checks for a way there each time it looks for work.
+const SITES_TRIED: int = 4
+
+## Seconds before a worker tries a site again that it couldn't get to.
+const SKIP_TIME: float = 2.0
+
+
+## A building that is not finished.
+class Site:
+	var building: Node3D
+	var data: BuildingData
+	var cell: Vector2i
+	## Seconds of work done so far.
+	var done: float = 0.0
+
+	func is_done() -> bool:
+		return done >= data.build_time
+
+
+# Injected by main.gd before add_child.
+var unit_manager: UnitManager = null
+var placer: BuildingPlacer = null
+
+var _sites: Dictionary = {}   # building node -> Site, oldest first
+var _jobs: Dictionary = {}    # PlayerUnit -> Site
+var _skipped: Dictionary = {} # PlayerUnit -> {Site: seconds left}
+var _think_left: float = 0.0
+
+
+func _ready() -> void:
+	BuildGrid.site_added.connect(_on_site_added)
+	BuildGrid.site_removed.connect(_on_site_removed)
+	NavManager.navmesh_updated.connect(func() -> void: _skipped.clear())
+
+
+func _physics_process(delta: float) -> void:
+	for worker: PlayerUnit in _jobs.keys():
+		if worker.is_alive():
+			_work(worker, delta)
+		else:
+			_jobs.erase(worker)
+	for site: Site in _sites.values():
+		if site.is_done() and BuildGrid.is_site_clear(site.building):
+			_finish(site)
+	_think_left -= delta
+	if _think_left <= 0.0:
+		_think_left = THINK_INTERVAL
+		_hand_out_work()
+
+
+# ---------------------------------------------------------------------------
+# Public queries
+# ---------------------------------------------------------------------------
+
+func worker_count() -> int:
+	var count := 0
+	for unit: PlayerUnit in unit_manager.units:
+		if BuildAbility.of(unit.data) != null:
+			count += 1
+	return count
+
+
+## The type of building a worker is busy with, or null.
+func job_of(worker: PlayerUnit) -> BuildingData:
+	var site: Site = _jobs.get(worker)
+	return null if site == null else site.data
+
+
+## How far along a site is, from 0 to 1.
+func progress_of(building: Node3D) -> float:
+	var site: Site = _sites.get(building)
+	return 1.0 if site == null else clampf(site.done / site.data.build_time, 0.0, 1.0)
+
+
+## How many workers are at a site or on their way there.
+func workers_on(building: Node3D) -> int:
+	return _jobs.values().count(_sites.get(building))
+
+
+## The sites, as the buildings they will be.
+func planned() -> Array[PlannedBuilding]:
+	var result: Array[PlannedBuilding] = []
+	for site: Site in _sites.values():
+		result.append(PlannedBuilding.new(site.data, site.cell, PlannedBuilding.Status.OK))
+	return result
+
+
+# ---------------------------------------------------------------------------
+# Working
+# ---------------------------------------------------------------------------
+
+func _work(worker: PlayerUnit, delta: float) -> void:
+	var site: Site = _jobs[worker]
+	var skill := BuildAbility.of(worker.data)
+	if BuildGrid.distance_to_building(site.building, worker.position) <= skill.reach:
+		unit_manager.hold(worker)
+		worker.mover.face(site.building.position - worker.position)
+		site.done = minf(site.done + skill.power * delta, site.data.build_time)
+		placer.show_progress(site.building, progress_of(site.building))
+		if site.is_done() and not BuildGrid.is_site_clear(site.building):
+			_give_up(worker)   # something stands there; it is finished once that is gone
+	elif not worker.needs_path and not worker.mover.is_walking():
+		_give_up(worker)   # the way was closed
+
+
+func _give_up(worker: PlayerUnit) -> void:
+	_skip(worker, _jobs[worker])
+	_jobs.erase(worker)
+	unit_manager.release(worker)
+
+
+func _finish(site: Site) -> void:
+	# This also ends the jobs of its workers; see _on_site_removed.
+	BuildGrid.finish_site(site.building)
+	_think_left = 0.0
+
+
+## Give every worker without a job the site with the fewest workers, and among
+## those the nearest one.
+func _hand_out_work() -> void:
+	for worker: PlayerUnit in _skipped.keys():
+		var skips: Dictionary = _skipped[worker]
+		for site: Site in skips.keys():
+			skips[site] -= THINK_INTERVAL
+			if skips[site] <= 0.0:
+				skips.erase(site)
+		if skips.is_empty() or not worker.is_alive():
+			_skipped.erase(worker)
+	if _sites.is_empty():
+		return
+	for worker: PlayerUnit in unit_manager.units:
+		if worker.is_alive() and not _jobs.has(worker) and BuildAbility.of(worker.data) != null:
+			_find_job(worker)
+
+
+func _find_job(worker: PlayerUnit) -> void:
+	var skips: Dictionary = _skipped.get(worker, {})
+	var crowds: Dictionary = {}
+	for site: Site in _jobs.values():
+		crowds[site] = crowds.get(site, 0) + 1
+	var open: Array[Site] = []
+	for site: Site in _sites.values():
+		if not site.is_done() and not skips.has(site):
+			open.append(site)
+	open.sort_custom(func(a: Site, b: Site) -> bool:
+		var crowd_a: int = crowds.get(a, 0)
+		var crowd_b: int = crowds.get(b, 0)
+		if crowd_a != crowd_b:
+			return crowd_a < crowd_b
+		return (
+			worker.position.distance_squared_to(a.building.position)
+			< worker.position.distance_squared_to(b.building.position)
+		))
+	for site: Site in open.slice(0, SITES_TRIED):
+		if _can_get_to(worker, site):
+			_jobs[worker] = site
+			unit_manager.send(worker, site.building.position)
+			return
+		_skip(worker, site)
+
+
+func _can_get_to(worker: PlayerUnit, site: Site) -> bool:
+	var reach := BuildAbility.of(worker.data).reach
+	if BuildGrid.distance_to_building(site.building, worker.position) <= reach:
+		return true
+	var end := unit_manager.end_of_way(worker, site.building.position)
+	return BuildGrid.distance_to_building(site.building, end) <= reach
+
+
+func _skip(worker: PlayerUnit, site: Site) -> void:
+	if not _skipped.has(worker):
+		_skipped[worker] = {}
+	_skipped[worker][site] = SKIP_TIME
+
+
+func _on_site_added(building: Node3D, data: BuildingData, cell: Vector2i) -> void:
+	var site := Site.new()
+	site.building = building
+	site.data = data
+	site.cell = cell
+	_sites[building] = site
+	placer.show_progress(building, 0.0)
+
+
+## The site was finished or cancelled.
+func _on_site_removed(building: Node3D) -> void:
+	var site: Site = _sites.get(building)
+	_sites.erase(building)
+	for worker: PlayerUnit in _jobs.keys():
+		if _jobs[worker] == site:
+			_jobs.erase(worker)
+			unit_manager.release(worker)

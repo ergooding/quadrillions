@@ -23,4 +23,5 @@ cost = {"money": 30, "stone": 10, "timber": 20}
 color = Color(0.9, 0.15, 0.15, 1.0)
 height = 2.0
 max_health = 40.0
+build_time = 4.0
 abilities = Array[ExtResource("ability")]([SubResource("AttackAbility")])

@@ -7,6 +7,9 @@ extends CanvasLayer
 
 signal build_requested(data: BuildingData)
 signal train_requested(data: UnitData)
+## The player pressed the upgrade button of the selected building, which also stops
+## an upgrade that is going on.
+signal upgrade_requested
 ## The player took a unit out of the selected building's queue.
 signal cancel_training_requested(index: int)
 signal demolish_requested
@@ -42,12 +45,15 @@ const CATEGORIES: Array[Array] = [
 ## Open page when the menu shows the categories themselves.
 const NO_CATEGORY: int = -1
 
+## Letter that upgrades the selected building.
+const UPGRADE_KEY: String = "U"
+
 ## Where each resource comes from and what it is for.
 const RESOURCE_HELP: Dictionary = {
-	Economy.MONEY: "Comes in from the Town Hall. Pays for buildings and units.",
+	Economy.MONEY: "Comes in from the Town Hall, and more when upgraded. Pays for buildings and units.",
 	Economy.STONE: "Cut from rocks by a Stone Cutter. Builds walls and towers.",
 	Economy.TIMBER: "Cut from trees by a Timber Harvester. Builds towers and trains units.",
-	Economy.SUPPLIES: "Used / available. Supplies feed your population. The Town Hall provides them.",
+	Economy.SUPPLIES: "Used / available. Every unit takes up supplies. The Town Hall provides them, and more when upgraded.",
 	Economy.ORGANIC: "Taken from dead natives. A Barracks turns it into abominations.",
 }
 
@@ -63,9 +69,10 @@ var _selection: Selection = null
 var _horde_manager: HordeManager = null
 var _unit_manager: UnitManager = null
 var _training: Training = null
+var _construction: Construction = null
+var _upgrades: Upgrades = null
 var _wave_spawner: WaveSpawner = null
 var _town_hall: Node3D = null
-var _town_hall_max_hp: float = 1.0
 
 var _root: Control = null
 var _minimap: Minimap = null
@@ -91,7 +98,7 @@ var _training_bar: Control = null
 var _category_buttons: Dictionary = {}   # category -> ConsoleButton
 var _category_types: Dictionary = {}     # category -> Array of BuildingData, in button order
 var _build_buttons: Dictionary = {}      # BuildingData -> ConsoleButton
-var _train_buttons: Dictionary = {}      # BuildingData -> Array of ConsoleButton, in button order
+var _action_buttons: Dictionary = {}     # BuildingData -> Array of ConsoleButton, in button order
 var _open_category: int = NO_CATEGORY
 var _back_button: ConsoleButton = null
 var _demolish_button: ConsoleButton = null
@@ -142,7 +149,7 @@ static func covered_bottom() -> float:
 
 ## Fill the build menu: a button for each category, and behind it a page with
 ## the buildings of that category the player can place. all_types also has the
-## others, which may train units too.
+## others, which may have actions too.
 func setup_buttons(types: Array[BuildingData], all_types: Array[BuildingData]) -> void:
 	for i: int in range(CATEGORIES.size()):
 		var category: int = CATEGORIES[i][0]
@@ -160,8 +167,8 @@ func setup_buttons(types: Array[BuildingData], all_types: Array[BuildingData]) -
 		for slot: int in range(on_page.size()):
 			_add_build_button(slot, on_page[slot])
 	for data: BuildingData in all_types:
-		if TrainAbility.of(data) != null:
-			_add_train_buttons(data)
+		if not actions_of(data).is_empty():
+			_add_action_buttons(data)
 	_refresh_affordability()
 	_refresh_commands()
 
@@ -175,48 +182,97 @@ func _add_build_button(slot: int, data: BuildingData) -> void:
 	_build_buttons[data] = button
 
 
-## Buttons for the units a building trains, shown while it is selected.
-func _add_train_buttons(building_type: BuildingData) -> void:
+## What a type of building can be told to do, in button order: a UnitData to train
+## that, and a BuildingData to upgrade to that.
+static func actions_of(data: BuildingData) -> Array[EntityData]:
+	var result: Array[EntityData] = []
+	var train := TrainAbility.of(data)
+	if train != null:
+		result.append_array(train.units)
+	if data.upgrade != null:
+		result.append(data.upgrade)
+	return result
+
+
+## Buttons for the actions of a building, shown while it is selected.
+func _add_action_buttons(building_type: BuildingData) -> void:
 	var buttons: Array[ConsoleButton] = []
-	var units := TrainAbility.of(building_type).units
-	for slot: int in range(units.size()):
-		var data := units[slot]
+	var actions := actions_of(building_type)
+	for slot: int in range(actions.size()):
+		var data := actions[slot]
+		if data is BuildingData:
+			buttons.append(_add_upgrade_button(slot, data))
+			continue
 		var button := _add_command(slot, UiArt.icon(data.id, data.color), data.hotkey)
 		button.pressed.connect(func() -> void: train_requested.emit(data))
 		_attach_tooltip(button, "Train %s" % data.display_name, "[%s] or [%d]" % [data.hotkey, slot + 1], func() -> String:
-			return "Costs %s. Takes %ss. %s" % [
-				Economy.describe(data.cost), _number(data.train_time), data.description
+			return "Costs %s and takes up supplies for %d. Takes %ss. %s" % [
+				Economy.describe(data.cost), data.population, _number(data.train_time), data.description
 			])
 		buttons.append(button)
-	_train_buttons[building_type] = buttons
+	_action_buttons[building_type] = buttons
 
 
-## The type of the selected building if it trains units, or null.
-func selected_trainer() -> BuildingData:
-	if _selection == null or _selection.building == null:
+func _add_upgrade_button(slot: int, next: BuildingData) -> ConsoleButton:
+	var button := _add_command(slot, UiArt.icon("upgrade"), UPGRADE_KEY)
+	button.pressed.connect(func() -> void: upgrade_requested.emit())
+	_attach_tooltip(button, "Upgrade", "[%s] or [%d]" % [UPGRADE_KEY, slot + 1], func() -> String:
+		if _upgrades.is_upgrading(_selection.building):
+			return "Stop the upgrade and get its full cost back."
+		return "%s: %s. Costs %s. Takes %ss." % [
+			next.display_name, _describe_level(next), Economy.describe(next.cost),
+			_number(next.build_time)
+		])
+	return button
+
+
+## What a level of a building offers, in short.
+func _describe_level(data: BuildingData) -> String:
+	var parts := PackedStringArray()
+	var income := IncomeAbility.of(data)
+	if income != null:
+		parts.append("+%s every %ss" % [Economy.describe(income.amounts), _number(income.interval)])
+	var supplies := SuppliesAbility.of(data)
+	if supplies != null:
+		parts.append("%d supplies" % supplies.amount)
+	parts.append("%s health" % _number(data.max_health))
+	return ", ".join(parts)
+
+
+## The type of the selected building if it is finished and has actions, or null.
+func selected_actor() -> BuildingData:
+	if _selection == null or _selection.building == null or BuildGrid.is_site(_selection.building):
 		return null
 	var data: BuildingData = _selection.building.get_meta("building_data")
-	return null if TrainAbility.of(data) == null else data
+	return null if actions_of(data).is_empty() else data
 
 
-## The units the selected building trains, in button order.
-func selected_units() -> Array[UnitData]:
-	var trainer := selected_trainer()
-	var none: Array[UnitData] = []
-	return none if trainer == null else TrainAbility.of(trainer).units
+## The actions of the selected building, in button order.
+func selected_actions() -> Array[EntityData]:
+	var actor := selected_actor()
+	var none: Array[EntityData] = []
+	return none if actor == null else actions_of(actor)
 
 
-## True while the command buttons are the units the selected building trains.
-func is_training_open() -> bool:
-	return selected_trainer() != null and not is_category_open() and not _placer.is_placing()
+## True while the command buttons are the actions of the selected building.
+func are_actions_open() -> bool:
+	return selected_actor() != null and not is_category_open() and not _placer.is_placing()
+
+
+## Ask for one of the selected building's actions.
+func press_action(action: EntityData) -> void:
+	if action is UnitData:
+		train_requested.emit(action)
+	else:
+		upgrade_requested.emit()
 
 
 ## Do what the command button in a slot does, if there is one.
 func press_build_slot(slot: int) -> void:
-	if is_training_open():
-		var units := selected_units()
-		if slot < units.size():
-			train_requested.emit(units[slot])
+	if are_actions_open():
+		var actions := selected_actions()
+		if slot < actions.size():
+			press_action(actions[slot])
 	elif is_category_open():
 		var on_page: Array = _category_types[_open_category]
 		if slot < on_page.size():
@@ -251,6 +307,8 @@ func setup(
 		horde_manager: HordeManager,
 		unit_manager: UnitManager,
 		training: Training,
+		construction: Construction,
+		upgrades: Upgrades,
 		town_hall: Node3D) -> void:
 	_camera_rig = camera_rig
 	_placer = placer
@@ -258,10 +316,10 @@ func setup(
 	_horde_manager = horde_manager
 	_unit_manager = unit_manager
 	_training = training
+	_construction = construction
+	_upgrades = upgrades
 	_wave_spawner = horde_manager.get_wave_spawner()
 	_town_hall = town_hall
-	if town_hall != null:
-		_town_hall_max_hp = (town_hall.get_meta("building_data") as BuildingData).max_health
 	_horde_manager.unit_killed.connect(func() -> void: _kill_count += 1)
 	_unit_manager.unit_lost.connect(_on_unit_lost)
 	_minimap.camera = camera_rig.get_camera()
@@ -607,10 +665,12 @@ func refresh() -> void:
 		_unit_manager.units.size(), _horde_manager.alive_count(), _kill_count
 	]
 	_wave_label.text = _wave_text()
-	var town_hall_hp := 0.0
+	_town_hall_health = 0.0
 	if is_instance_valid(_town_hall):
-		town_hall_hp = maxf(BuildGrid.get_health(_town_hall), 0.0)
-	_town_hall_health = town_hall_hp / _town_hall_max_hp
+		_town_hall_health = (
+			maxf(BuildGrid.get_health(_town_hall), 0.0)
+			/ (_town_hall.get_meta("building_data") as BuildingData).max_health
+		)
 	_town_hall_bar.queue_redraw()
 
 	_refresh_info()
@@ -644,9 +704,15 @@ func _refresh_info() -> void:
 	elif _selection.building != null:
 		var data: BuildingData = _selection.building.get_meta("building_data")
 		_show_building_type(data, Economy.extracted_by(_selection.building))
-		_show_health(BuildGrid.get_health(_selection.building), data.max_health)
-		if TrainAbility.of(data) != null:
-			training = _show_queue(_training.queue_of(_selection.building))
+		if BuildGrid.is_site(_selection.building):
+			_show_site(_selection.building)
+		else:
+			_show_health(BuildGrid.get_health(_selection.building), data.max_health)
+			if TrainAbility.of(data) != null:
+				training = _show_queue(_training.queue_of(_selection.building))
+			if _upgrades.is_upgrading(_selection.building):
+				var note := "Upgrading: %ds left" % ceili(_upgrades.time_left(_selection.building))
+				_show_stats(note + ("    " + _stats_label.text if training else ""))
 	elif _selection.unit != null:
 		var unit := _selection.unit
 		_portrait.show_type(unit.data)
@@ -675,8 +741,15 @@ func _refresh_info() -> void:
 		var doing := "On guard."
 		if unit.target != null:
 			doing = "Fighting."
+		elif _construction.job_of(unit) != null:
+			doing = "%s the %s." % [
+				"Heading for" if unit.mover.is_walking() else "Building",
+				_construction.job_of(unit).display_name
+			]
 		elif unit.mover.is_walking():
 			doing = "Walking to its post."
+		elif BuildAbility.of(unit.data) != null:
+			doing = "Waiting for something to build."
 		_description_label.text = "%s %s" % [doing, unit.data.description]
 		_show_health(unit.hp, unit.data.max_health)
 	else:
@@ -693,10 +766,34 @@ func _refresh_info() -> void:
 		_health_bar.visible = false
 
 
+## Fill in how far along a building is that is not finished.
+func _show_site(building: Node3D) -> void:
+	var done := _construction.progress_of(building)
+	_shown_health = done
+	_health_label.text = "%d%% built" % floori(done * 100.0)
+	_health_label.position.x = 194.0
+	_health_bar.visible = true
+	_health_bar.queue_redraw()
+	var workers := _construction.workers_on(building)
+	if done >= 1.0:
+		_show_stats("Another building is in the way")
+	elif workers > 0:
+		_show_stats("%d worker%s on it" % [workers, "" if workers == 1 else "s"])
+	elif _construction.worker_count() == 0:
+		_show_stats("Needs a worker. Train one at the Town Hall.")
+	else:
+		_show_stats("Waiting for a worker who can get here")
+
+
 ## Fill in what the selected building is training. Returns false if it is idle.
 func _show_queue(queue: Array[UnitData]) -> bool:
 	if queue.is_empty():
-		_show_stats("Right-click the map to move the flag where its units gather.")
+		var hint := "Right-click the map to move the flag where its units gather."
+		# The Town Hall's figures matter more, so the hint goes below them.
+		if _stats_label.text == "":
+			_show_stats(hint)
+		else:
+			_description_label.text += " " + hint
 		return false
 	var left := _training.time_left(_selection.building)
 	_training_done = 1.0 - left / queue[0].train_time
@@ -776,12 +873,17 @@ func _number(value: float) -> String:
 
 
 func _refresh_commands() -> void:
-	var trainer := selected_trainer() if is_training_open() else null
+	var actor := selected_actor() if are_actions_open() else null
 	for category: int in _category_buttons:
-		_category_buttons[category].visible = not is_category_open() and trainer == null
-	for building_type: BuildingData in _train_buttons:
-		for button: ConsoleButton in _train_buttons[building_type]:
-			button.visible = building_type == trainer
+		_category_buttons[category].visible = not is_category_open() and actor == null
+	for building_type: BuildingData in _action_buttons:
+		for button: ConsoleButton in _action_buttons[building_type]:
+			button.visible = building_type == actor
+	if actor != null and actor.upgrade != null:
+		var button: ConsoleButton = _action_buttons[actor].back()
+		var upgrading := _upgrades.is_upgrading(_selection.building)
+		if button.active != upgrading:
+			button.active = upgrading
 	for data: BuildingData in _build_buttons:
 		_build_buttons[data].visible = data.category == _open_category
 	if _placer == null:
@@ -822,11 +924,15 @@ func _refresh_affordability() -> void:
 		var dimmed := not Economy.can_afford(data.cost)
 		if _build_buttons[data].dimmed != dimmed:
 			_build_buttons[data].dimmed = dimmed
-	for building_type: BuildingData in _train_buttons:
-		var units := TrainAbility.of(building_type).units
-		for i: int in range(units.size()):
-			var button: ConsoleButton = _train_buttons[building_type][i]
-			var dimmed := not Economy.can_afford(units[i].cost)
+	for building_type: BuildingData in _action_buttons:
+		var actions := actions_of(building_type)
+		for i: int in range(actions.size()):
+			var button: ConsoleButton = _action_buttons[building_type][i]
+			var unit := actions[i] as UnitData
+			var dimmed := (
+				not Economy.can_afford(actions[i].cost)
+				or (unit != null and not Economy.can_support(unit.population))
+			)
 			if button.dimmed != dimmed:
 				button.dimmed = dimmed
 

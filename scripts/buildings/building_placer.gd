@@ -5,7 +5,7 @@
 class_name BuildingPlacer
 extends Node
 
-## Emitted when a building is successfully placed.
+## Emitted when the player has placed a building. Workers still have to construct it.
 signal building_placed(building_node: Node3D, data: BuildingData, cell: Vector2i)
 ## Emitted when a building is removed.
 signal building_removed(building_node: Node3D, data: BuildingData)
@@ -25,6 +25,9 @@ const SEAM: float = 0.1
 ## Width of the legs of a building that can walk, and the room under its body.
 const LEG_WIDTH: float = 0.4
 const LEG_ROOM: float = 0.45
+
+## Color of the outline around a building that is not finished.
+const SITE_COLOR := Color(0.95, 0.62, 0.20)
 
 # Injected by main.gd.
 var camera: Camera3D = null
@@ -59,6 +62,7 @@ var _placed_cell: Dictionary = {}
 func _ready() -> void:
 	# Clean up placer state when a building is destroyed by the horde.
 	BuildGrid.building_destroyed.connect(_on_building_destroyed)
+	BuildGrid.site_removed.connect(_on_site_removed)
 
 
 ## Begin placement mode for a building type.
@@ -207,6 +211,8 @@ func _make_plan() -> Array[PlannedBuilding]:
 	for cell: Vector2i in cells:
 		var status := PlannedBuilding.Status.OK
 		var standing := BuildGrid.get_building(cell)
+		if standing == null:
+			standing = BuildGrid.site_at(cell)
 		if _active_data.id == "wall" and standing != null and standing.get_meta("building_id") == "wall":
 			status = PlannedBuilding.Status.ALREADY_BUILT
 		elif _site_problem(_active_data, cell) != "":
@@ -315,7 +321,7 @@ func _building_box(building: Node3D) -> AABB:
 	return AABB(building.global_position - Vector3(size.x * 0.5, 0.0, size.z * 0.5), size)
 
 
-## Place a single building at the given cell. Returns whether it worked.
+## Put down a single building at the given cell, for workers to construct. Returns whether it worked.
 func _do_place(data: BuildingData, cell: Vector2i) -> bool:
 	if _refusal(data, cell) != "" or not Economy.try_spend(data.cost):
 		return false
@@ -326,13 +332,16 @@ func _do_place(data: BuildingData, cell: Vector2i) -> bool:
 	_placed_data[node] = data
 	_placed_cell[node] = cell
 
-	BuildGrid.place_building(cell, data.footprint, node, data)
+	var outline := Selection.make_outline(Vector2(data.footprint) - Vector2.ONE * 0.4, SITE_COLOR)
+	outline.name = "SiteOutline"
+	node.add_child(outline)
+	BuildGrid.add_site(node, cell)
 
 	building_placed.emit(node, data, cell)
 	return true
 
 
-## Remove a placed building — refund full cost, unregister. Does nothing for
+## Remove a placed building, finished or not — refund full cost, unregister. Does nothing for
 ## null or for the Town Hall.
 func remove(node: Node3D) -> void:
 	if node == null or not _placed_data.has(node):
@@ -345,7 +354,10 @@ func remove(node: Node3D) -> void:
 	# so the bake's geometry parse no longer sees this building's collider.
 	if node.get_parent() != null:
 		node.get_parent().remove_child(node)
-	BuildGrid.remove_building(node, data.footprint, data)
+	if BuildGrid.is_site(node):
+		BuildGrid.cancel_site(node)
+	else:
+		BuildGrid.remove_building(node, data.footprint, data)
 	Economy.add(data.cost)
 	_placed_data.erase(node)
 	_placed_cell.erase(node)
@@ -360,6 +372,17 @@ func _on_building_destroyed(building_node: Node3D, _data: BuildingData) -> void:
 	_placed_cell.erase(building_node)
 	if _hovered_building == building_node:
 		_hovered_building = null
+
+
+## A site was finished or cancelled.
+func _on_site_removed(node: Node3D) -> void:
+	node.get_node("SiteOutline").queue_free()
+	show_progress(node, 1.0)
+
+
+## Let a building rise out of the ground as it is constructed, from 0 to 1.
+func show_progress(node: Node3D, fraction: float) -> void:
+	(node.get_node("Look") as Node3D).scale.y = lerpf(0.1, 1.0, fraction)
 
 
 ## Construct a fully-placed building node: StaticBody3D with collision + mesh.
@@ -383,16 +406,28 @@ func build_node(data: BuildingData, cell: Vector2i) -> StaticBody3D:
 	col.position = Vector3(0.0, data.height * 0.5, 0.0)
 	body.add_child(col)
 
+	dress(body, data)
+	return body
+
+
+## Give a building node the look of its type, in place of the one it had.
+func dress(body: Node3D, data: BuildingData) -> void:
+	var old := body.get_node_or_null("Look")
+	if old != null:
+		body.remove_child(old)
+		old.queue_free()
+	var look := Node3D.new()
+	look.name = "Look"
+	body.add_child(look)
+
 	# Visuals: a dark slab over the whole footprint, and the building itself a
 	# little smaller, so that the slab shows as a seam between neighbors.
 	var size := Vector3(data.footprint.x, data.height, data.footprint.y)
-	body.add_child(_make_box(Vector3(size.x, SLAB_HEIGHT, size.z), data.color.darkened(0.65)))
+	look.add_child(_make_box(Vector3(size.x, SLAB_HEIGHT, size.z), data.color.darkened(0.65)))
 	if MoveAbility.of(data) == null:
-		body.add_child(_make_box(size - Vector3(SEAM, 0.0, SEAM), data.color))
+		look.add_child(_make_box(size - Vector3(SEAM, 0.0, SEAM), data.color))
 	else:
-		_add_legs(body, size, data.color)
-
-	return body
+		_add_legs(look, size, data.color)
 
 
 ## A building that can walk: a body held up by a leg at each corner.

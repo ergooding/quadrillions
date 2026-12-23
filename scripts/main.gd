@@ -21,6 +21,9 @@ var _tower_system: TowerSystem = null
 var _unit_manager: UnitManager = null
 var _training: Training = null
 var _walking_buildings: WalkingBuildings = null
+var _construction: Construction = null
+var _upgrades: Upgrades = null
+var _map: MapData = null
 var _game_over_screen: GameOverScreen = null
 var _route_preview: RoutePreview = null
 var _ground_material: ShaderMaterial = null
@@ -58,13 +61,14 @@ func _ready() -> void:
 	_build_units()
 	# After everything that acts on the abilities of placed buildings.
 	_place_town_hall_at_start()
+	_spawn_starting_units()
 	_build_selection()
 	_build_previews()
 	_build_game_over_screen()
 	_wire_signals()
 	_hud.setup(
 		_camera_rig, _placer, _selection, _horde_manager, _unit_manager, _training,
-		BuildGrid.get_unique("town_hall")
+		_construction, _upgrades, BuildGrid.get_unique("town_hall")
 	)
 	_update_view_shift()
 	get_viewport().size_changed.connect(_update_view_shift)
@@ -121,7 +125,8 @@ func _build_ground() -> void:
 
 
 func _start_economy() -> void:
-	Economy.begin(load("res://resources/map_data/standard.tres") as MapData)
+	_map = load("res://resources/map_data/standard.tres") as MapData
+	Economy.begin(_map)
 
 
 func _build_deposits() -> void:
@@ -191,6 +196,8 @@ func _load_building_data() -> void:
 		"res://resources/building_data/wall.tres",
 		"res://resources/building_data/tower.tres",
 		"res://resources/building_data/town_hall.tres",
+		"res://resources/building_data/town_hall_2.tres",
+		"res://resources/building_data/town_hall_3.tres",
 	]
 	for path: String in paths:
 		var data: BuildingData = load(path) as BuildingData
@@ -244,6 +251,17 @@ func _place_town_hall_at_start() -> void:
 	BuildGrid.place_building(center_cell, town_hall_data.footprint, node, town_hall_data)
 
 
+func _spawn_starting_units() -> void:
+	var town_hall := BuildGrid.get_unique("town_hall")
+	if town_hall == null:
+		return
+	var rally := _training.rally_of(town_hall)
+	for data: UnitData in _map.starting_units:
+		var unit := _unit_manager.spawn(data, rally, town_hall, rally)
+		unit.position = unit.post
+	_training.count_population()
+
+
 func _build_horde_manager() -> void:
 	_horde_manager = HordeManager.new()
 	_horde_manager.name = "HordeManager"
@@ -268,7 +286,8 @@ func _build_tower_system() -> void:
 	add_child(_tower_system)
 
 
-## The player's units, the buildings that train them and the ones that walk.
+## The player's units, the buildings that train them and the ones that walk, and
+## what constructs and upgrades buildings.
 func _build_units() -> void:
 	_unit_manager = UnitManager.new()
 	_unit_manager.name = "UnitManager"
@@ -288,6 +307,19 @@ func _build_units() -> void:
 	_walking_buildings.process_mode = Node.PROCESS_MODE_PAUSABLE
 	_walking_buildings.horde_manager = _horde_manager
 	add_child(_walking_buildings)
+
+	_construction = Construction.new()
+	_construction.name = "Construction"
+	_construction.process_mode = Node.PROCESS_MODE_PAUSABLE
+	_construction.unit_manager = _unit_manager
+	_construction.placer = _placer
+	add_child(_construction)
+
+	_upgrades = Upgrades.new()
+	_upgrades.name = "Upgrades"
+	_upgrades.process_mode = Node.PROCESS_MODE_PAUSABLE
+	_upgrades.placer = _placer
+	add_child(_upgrades)
 
 
 func _build_game_over_screen() -> void:
@@ -327,12 +359,15 @@ func _build_previews() -> void:
 	_route_preview.placer = _placer
 	_route_preview.horde_manager = _horde_manager
 	_route_preview.walking_buildings = _walking_buildings
+	_route_preview.construction = _construction
 	add_child(_route_preview)
 
 
 func _wire_signals() -> void:
 	_hud.build_requested.connect(_on_build_requested)
 	_hud.train_requested.connect(_on_train_requested)
+	_hud.upgrade_requested.connect(_on_upgrade_requested)
+	_upgrades.upgraded.connect(_on_upgraded)
 	_hud.cancel_training_requested.connect(_on_cancel_training_requested)
 	_hud.demolish_requested.connect(_on_demolish_requested)
 	_hud.cancel_requested.connect(_on_cancel_requested)
@@ -340,6 +375,7 @@ func _wire_signals() -> void:
 	_hud.location_picked.connect(_camera_rig.go_to)
 	_camera_rig.right_clicked.connect(_on_right_clicked)
 	_selection.changed.connect(_on_selection_changed)
+	_placer.building_placed.connect(_on_building_placed)
 	_placer.building_removed.connect(_on_building_removed)
 	_placer.placement_cancelled.connect(_hud.clear_message)
 	_placer.placement_refused.connect(_on_placement_refused)
@@ -369,8 +405,8 @@ func _on_build_requested(data: BuildingData) -> void:
 
 func _on_selection_changed() -> void:
 	_placer.selected_building = _selection.building
-	# Its units take the place of the build menu's page.
-	if _hud.selected_trainer() != null:
+	# Its actions take the place of the build menu's page.
+	if _hud.selected_actor() != null:
 		_hud.close_category()
 
 
@@ -378,6 +414,21 @@ func _on_train_requested(data: UnitData) -> void:
 	var refusal := _training.order(_selection.building, data)
 	if refusal != "":
 		_hud.show_message(refusal, UiArt.RED)
+
+
+func _on_upgrade_requested() -> void:
+	var building := _selection.building
+	if _upgrades.is_upgrading(building):
+		_hud.show_message("Upgrade stopped. Returned %s." % Economy.describe(_upgrades.cancel(building)))
+		return
+	var refusal := _upgrades.order(building)
+	if refusal != "":
+		_hud.show_message(refusal, UiArt.RED)
+
+
+func _on_upgraded(_building: Node3D, data: BuildingData) -> void:
+	if not _placer.is_placing():
+		_hud.show_message("%s is ready." % data.display_name)
 
 
 func _on_cancel_training_requested(index: int) -> void:
@@ -405,7 +456,7 @@ func _on_cancel_requested() -> void:
 func _on_right_clicked(screen_pos: Vector2) -> void:
 	if _placer.is_placing():
 		_placer.cancel_step()
-	elif _selection.building != null:
+	elif _selection.building != null and not BuildGrid.is_site(_selection.building):
 		var camera := _camera_rig.get_camera()
 		var at: Variant = Plane(Vector3.UP, GROUND_Y).intersects_ray(
 			camera.project_ray_origin(screen_pos), camera.project_ray_normal(screen_pos)
@@ -416,13 +467,18 @@ func _on_right_clicked(screen_pos: Vector2) -> void:
 			var refusal := _walking_buildings.order(_selection.building, at)
 			if refusal != "":
 				_hud.show_message(refusal, UiArt.RED)
-		elif _hud.selected_trainer() != null:
+		elif TrainAbility.of(_selection.building.get_meta("building_data")) != null:
 			_training.set_rally(_selection.building, at)
+
+
+func _on_building_placed(_node: Node3D, _data: BuildingData, _cell: Vector2i) -> void:
+	if _construction.worker_count() == 0:
+		_hud.show_message("You have no workers. Train one at the Town Hall.", UiArt.RED, true)
 
 
 func _on_building_removed(node: Node3D, data: BuildingData) -> void:
 	var returned := Economy.sum(data.cost, _training.close(node))
-	_hud.show_message("%s demolished. Returned %s." % [data.display_name, Economy.describe(returned)])
+	_hud.show_message("%s removed. Returned %s." % [data.display_name, Economy.describe(returned)])
 
 
 func _on_placement_refused(reason: String) -> void:
@@ -510,11 +566,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			_hud.press_build_slot(i)
 			return
 
-	# So do the letters of the units the selected building trains.
-	if _hud.is_training_open():
-		for data: UnitData in _hud.selected_units():
-			if _is_hotkey(event, data.hotkey):
-				_on_train_requested(data)
+	# So do the letters of the selected building's actions.
+	if _hud.are_actions_open():
+		for action: EntityData in _hud.selected_actions():
+			if _is_hotkey(event, action.hotkey if action is UnitData else HUD.UPGRADE_KEY):
+				_hud.press_action(action)
 				return
 
 	# A building's letter works on every page.

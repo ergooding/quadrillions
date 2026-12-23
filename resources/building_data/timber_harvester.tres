@@ -23,4 +23,5 @@ cost = {"money": 50}
 color = Color(0.6, 0.4, 0.2, 1.0)
 height = 1.2
 max_health = 30.0
+build_time = 15.0
 abilities = Array[ExtResource("ability")]([SubResource("ExtractAbility")])

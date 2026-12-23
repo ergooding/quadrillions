@@ -7,6 +7,9 @@ extends EntityData
 ## Seconds it takes to train.
 @export var train_time: float = 10.0
 
+## How much of the supplies it takes up for as long as it lives.
+@export var population: int = 1
+
 ## It goes after enemies that come this close to its post.
 @export var guard_range: float = 8.0
 

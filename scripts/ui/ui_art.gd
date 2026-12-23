@@ -167,7 +167,7 @@ static func icon(id: String, color: Color = Color.GRAY) -> ImageTexture:
 
 static func _paint_icon(image: Image, id: String, color: Color) -> void:
 	match id:
-		"stone_cutter", "timber_harvester", "wall", "tower", "town_hall", "barracks", "juggernaut", "mauler", "spitter":
+		"stone_cutter", "timber_harvester", "wall", "tower", "town_hall", "barracks", "juggernaut", "mauler", "spitter", "worker":
 			_paint_scenery(image)
 	match id:
 		"stone_cutter":
@@ -264,6 +264,24 @@ static func _paint_icon(image: Image, id: String, color: Color) -> void:
 			_fill(image, Rect2i(12, 15, 1, 4), skin.darkened(0.35))
 			for at: Vector2i in [Vector2i(17, 4), Vector2i(20, 5), Vector2i(23, 7)]:
 				_fill(image, Rect2i(at, Vector2i(2, 2)), Color(0.65, 1.0, 0.25))
+		"worker":
+			# A hard hat and a hammer.
+			var suit := Color(0.95, 0.62, 0.20)
+			_block(image, Rect2i(8, 9, 8, 7), suit)
+			_block(image, Rect2i(9, 4, 6, 5), Color(0.85, 0.66, 0.50))
+			_block(image, Rect2i(8, 2, 8, 3), GOLD)
+			_fill(image, Rect2i(13, 6, 1, 1), Color(0.10, 0.08, 0.06))
+			_fill(image, Rect2i(9, 16, 2, 3), suit.darkened(0.45))
+			_fill(image, Rect2i(13, 16, 2, 3), suit.darkened(0.45))
+			_fill(image, Rect2i(16, 10, 3, 2), suit.darkened(0.15))
+			_fill(image, Rect2i(19, 5, 1, 9), Color(0.55, 0.36, 0.17))
+			_block(image, Rect2i(17, 3, 6, 3), Color(0.62, 0.64, 0.68))
+		"upgrade":
+			# Two arrowheads pointing up.
+			for top: int in [2, 10]:
+				for i: int in range(8):
+					_fill(image, Rect2i(12 - i, top + i, 3, 3), GREEN.darkened(i * 0.03))
+					_fill(image, Rect2i(12 + i, top + i, 3, 3), GREEN.darkened(0.15 + i * 0.03))
 		"demolish":
 			# Hammer over rubble.
 			for i: int in range(11):

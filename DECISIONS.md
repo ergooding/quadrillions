@@ -13,12 +13,15 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 ### Workers build walls and towers, and those go up fastest
 The Town Hall trains workers, who build walls and towers. Walls and towers build significantly faster than Civic and Military buildings.
 - **Why:** no reason recorded.
-- **Status:** in progress (#21).
+- **Result:** in the game. Workers put up every building, not only walls and towers.
+- **Unconfirmed:** a run starts with three workers, workers pick their own work, a site blocks nobody until it is finished, and all costs and times.
 
 ### The Town Hall can be upgraded, starting with money and population
 The first upgrade raises the money it brings in and the population it supports. More kinds of upgrade come later, and the Town Hall will be the way to broader government action.
 - **Why:** Evan wants basic functions on the buildings now, and the rest planned in more detail first.
-- **Status:** first upgrade in progress; the rest is open (#14, #15).
+- **Result:** the Town Hall has three levels, and every unit now takes up supplies, so that the population matters.
+- **Unconfirmed:** the number of levels, their costs and amounts, and that every unit takes up one supply.
+- **Status:** other upgrades and government are open (#14, #15).
 
 ### Buildings offer actions that fit them, and towers can be upgraded
 - **Why:** no reason recorded.

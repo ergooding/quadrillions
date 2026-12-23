@@ -14,6 +14,7 @@ var _weapons: Dictionary = {}   # building node -> Weapon
 func _ready() -> void:
 	BuildGrid.building_registered.connect(_on_building_registered)
 	BuildGrid.building_unregistered.connect(_on_building_unregistered)
+	BuildGrid.building_upgraded.connect(_on_building_upgraded)
 
 
 func _physics_process(delta: float) -> void:
@@ -50,6 +51,11 @@ func _on_building_registered(building: Node3D, data: BuildingData, _cell: Vector
 	var attack := AttackAbility.of(data)
 	if attack != null:
 		_weapons[building] = Weapon.new(attack)
+
+
+func _on_building_upgraded(building: Node3D, _old_data: BuildingData, data: BuildingData) -> void:
+	_weapons.erase(building)
+	_on_building_registered(building, data, Vector2i.ZERO)
 
 
 func _on_building_unregistered(building: Node3D, _data: BuildingData) -> void:

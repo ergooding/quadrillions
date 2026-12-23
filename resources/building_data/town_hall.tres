@@ -1,9 +1,13 @@
-[gd_resource type="Resource" script_class="BuildingData" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="BuildingData" load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="2"]
+[ext_resource type="Resource" path="res://resources/unit_data/worker.tres" id="3"]
+[ext_resource type="Resource" path="res://resources/building_data/town_hall_2.tres" id="next"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="Script" path="res://scripts/abilities/income_ability.gd" id="income"]
 [ext_resource type="Script" path="res://scripts/abilities/supplies_ability.gd" id="supplies"]
+[ext_resource type="Script" path="res://scripts/abilities/train_ability.gd" id="train"]
 
 [sub_resource type="Resource" id="IncomeAbility"]
 script = ExtResource("income")
@@ -14,6 +18,10 @@ interval = 5.0
 script = ExtResource("supplies")
 amount = 10
 
+[sub_resource type="Resource" id="TrainAbility"]
+script = ExtResource("train")
+units = Array[ExtResource("2")]([ExtResource("3")])
+
 [resource]
 script = ExtResource("1")
 id = "town_hall"
@@ -21,8 +29,9 @@ display_name = "Town Hall"
 description = "The heart of your settlement. If it falls, the run is over."
 category = 0
 footprint = Vector2i(3, 3)
+upgrade = ExtResource("next")
 color = Color(1.0, 0.8, 0.0, 1.0)
 height = 2.5
 unique = true
 max_health = 250.0
-abilities = Array[ExtResource("ability")]([SubResource("IncomeAbility"), SubResource("SuppliesAbility")])
+abilities = Array[ExtResource("ability")]([SubResource("IncomeAbility"), SubResource("SuppliesAbility"), SubResource("TrainAbility")])

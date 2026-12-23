@@ -3,7 +3,7 @@
 ## Amounts are passed around as dictionaries of resource id -> amount.
 ##
 ## Supplies work differently from the rest: they are not spent but set a limit
-## on the population. Nothing uses them until there is a population.
+## on the population. Training keeps count of the population.
 extends Node
 
 ## Emitted whenever anything shown about the resources may have changed.
@@ -50,6 +50,7 @@ var _amounts: Dictionary = {}
 var _supplies_total: int = 0
 var _producers: Dictionary = {}   # building node -> Producer, oldest first
 var _claimed: Dictionary = {}     # deposit cell -> true, if a building works it
+var _site_cells: Dictionary = {}  # unfinished building -> number of cells it will work
 
 
 func _ready() -> void:
@@ -57,6 +58,10 @@ func _ready() -> void:
 	BuildGrid.building_unregistered.connect(_on_building_unregistered)
 	BuildGrid.building_lifted.connect(_on_building_lifted)
 	BuildGrid.building_settled.connect(_on_building_settled)
+	BuildGrid.building_upgraded.connect(_on_building_upgraded)
+	BuildGrid.site_added.connect(
+		func(_building: Node3D, _data: BuildingData, _cell: Vector2i) -> void: _assign_deposits())
+	BuildGrid.site_removed.connect(func(_building: Node3D) -> void: _assign_deposits())
 
 
 ## Start a run on a map. Call before anything is placed.
@@ -74,6 +79,7 @@ func reset() -> void:
 	_supplies_total = 0
 	_producers.clear()
 	_claimed.clear()
+	_site_cells.clear()
 	changed.emit()
 
 
@@ -113,6 +119,18 @@ func add(amounts: Dictionary) -> void:
 
 func can_afford(cost: Dictionary) -> bool:
 	return missing(cost).is_empty()
+
+
+## Say how much of the supplies the population takes up.
+func set_supplies_used(used: int) -> void:
+	if used != supplies_used:
+		supplies_used = used
+		changed.emit()
+
+
+## True if the supplies can support this much more population.
+func can_support(population: int) -> bool:
+	return supplies_used + population <= _supplies_total
 
 
 ## A cost, several times over.
@@ -167,15 +185,21 @@ func describe(amounts: Dictionary) -> String:
 # Income
 # ---------------------------------------------------------------------------
 
-## What a placed building collects from deposits at each delivery.
+## What a placed building collects from deposits at each delivery, or will once it
+## is finished.
 func extracted_by(building: Node3D) -> Dictionary:
+	if BuildGrid.is_site(building):
+		var data: BuildingData = building.get_meta("building_data")
+		return _yield(ExtractAbility.of(data), _site_cells.get(building, 0))
 	var producer: Producer = _producers.get(building)
 	return {} if producer == null else _yield(producer.extract, producer.worked_cells)
 
 
 ## What a building would collect from deposits if it were placed at a cell.
 func extracted_at(data: BuildingData, cell: Vector2i) -> Dictionary:
-	return _yield(ExtractAbility.of(data), _workable_cells(data, cell).size())
+	var free := _workable_cells(data, cell).filter(func(at: Vector2i) -> bool:
+		return BuildGrid.site_at(at) == null)
+	return _yield(ExtractAbility.of(data), free.size())
 
 
 func _yield(extract: ExtractAbility, worked_cells: int) -> Dictionary:
@@ -205,7 +229,8 @@ func _workable_cells(data: BuildingData, cell: Vector2i) -> Array[Vector2i]:
 
 
 ## Divide the deposits among the buildings that collect from them. Where two
-## reach the same cell, the older building gets it.
+## reach the same cell, the older building gets it, and buildings that are not
+## finished come last.
 func _assign_deposits() -> void:
 	_claimed.clear()
 	for producer: Producer in _producers.values():
@@ -213,6 +238,13 @@ func _assign_deposits() -> void:
 		if producer.is_standing:
 			cells = _workable_cells(producer.data, producer.cell)
 		producer.worked_cells = cells.size()
+		for cell: Vector2i in cells:
+			_claimed[cell] = true
+	_site_cells.clear()
+	for building: Node3D in BuildGrid.sites():
+		var data: BuildingData = building.get_meta("building_data")
+		var cells := _workable_cells(data, BuildGrid.sites()[building])
+		_site_cells[building] = cells.size()
 		for cell: Vector2i in cells:
 			_claimed[cell] = true
 
@@ -235,6 +267,23 @@ func _on_building_registered(building: Node3D, data: BuildingData, cell: Vector2
 			producer.extract_left = extract.interval
 		_producers[building] = producer
 	# Any building can cover a deposit.
+	_assign_deposits()
+	changed.emit()
+
+
+func _on_building_upgraded(building: Node3D, old_data: BuildingData, data: BuildingData) -> void:
+	var old_supplies := SuppliesAbility.of(old_data)
+	var supplies := SuppliesAbility.of(data)
+	_supplies_total += (
+		(supplies.amount if supplies != null else 0)
+		- (old_supplies.amount if old_supplies != null else 0)
+	)
+	# The next delivery comes when it would have, with the new amounts.
+	if _producers.has(building):
+		var producer: Producer = _producers[building]
+		producer.data = data
+		producer.income = IncomeAbility.of(data)
+		producer.extract = ExtractAbility.of(data)
 	_assign_deposits()
 	changed.emit()
 

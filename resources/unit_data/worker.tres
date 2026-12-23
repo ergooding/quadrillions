@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="UnitData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+[ext_resource type="Script" path="res://scripts/abilities/move_ability.gd" id="move"]
+[ext_resource type="Script" path="res://scripts/abilities/build_ability.gd" id="build"]
+
+[sub_resource type="Resource" id="MoveAbility"]
+script = ExtResource("move")
+speed = 4.5
+
+[sub_resource type="Resource" id="BuildAbility"]
+script = ExtResource("build")
+power = 1.0
+reach = 1.5
+
+[resource]
+script = ExtResource("1")
+id = "worker"
+display_name = "Worker"
+description = "Puts up the buildings you place. Can't fight, so keep it behind the walls."
+hotkey = "K"
+cost = {"money": 30}
+train_time = 8.0
+max_health = 25.0
+color = Color(0.95, 0.62, 0.20, 1)
+radius = 0.3
+height = 1.0
+abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("BuildAbility")])
