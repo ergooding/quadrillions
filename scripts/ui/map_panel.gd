@@ -1,12 +1,13 @@
 ## MapPanel — shown while paused: which map this is, and buttons to start over on
-## another one or on the map with a number the player types in.
+## another one or on the map with a number the player types in, or to leave.
 class_name MapPanel
 extends FramedPanel
 
 ## The player wants to start over on the map with this seed, or on a new one if it is 0.
 signal restart_requested(run_seed: int)
+signal menu_requested
 
-const PANEL_SIZE := Vector2(236.0, 118.0)
+const PANEL_SIZE := Vector2(236.0, 148.0)
 
 var _number: LineEdit = null
 
@@ -30,6 +31,7 @@ func _ready() -> void:
 
 	_add_button("Start this map", 48.0, _start_typed)
 	_add_button("Start a new map", 78.0, func() -> void: restart_requested.emit(0))
+	_add_button("Main menu", 108.0, func() -> void: menu_requested.emit())
 
 
 func _add_button(text: String, y: float, action: Callable) -> void:

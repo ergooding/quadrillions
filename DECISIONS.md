@@ -10,6 +10,12 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-23
 
+### A main menu, and a debug mode with emitters and batches
+The game opens on a menu. Debug mode, entered from there, lets the player place enemy emitters and send batches of enemies on demand.
+- **Why:** Evan's request. No reason recorded.
+- **Result:** in the game.
+- **Unconfirmed:** the title "Quadrillions" on the menu; that in debug mode the waves start turned off, the Town Hall can't fall, and costs are the same as in a normal run; that batches come from the emitters, or from the settlements if there are none; and the rates and sizes to choose from.
+
 ### Waves come from native settlements
 A new map layer looks for places with many resources around them, or flat land close to water, and puts native settlements there. Waves start from them instead of from the edges of the map.
 - **Why:** Evan's request. It also fits the story, in which the natives are where the abominations come from.

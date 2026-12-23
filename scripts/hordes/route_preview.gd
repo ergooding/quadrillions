@@ -10,7 +10,7 @@ extends Node3D
 
 const SPACING: float = 1.7
 const SPEED: float = 1.6
-const MAX_ARROWS: int = 4096
+const MAX_ARROWS: int = 16384
 ## Lines per settlement and enemy type, each in another lane.
 const LINES: int = 7
 ## Bodies are moved in steps of this many seconds, for at most so many steps.
@@ -38,6 +38,8 @@ var _task: int = -1
 var _outdated: bool = false
 var _working_on: Dictionary = {}
 var _was_planning: bool = false
+## More places enemies come from, as {"enemy": EnemyData, "at": Vector3}.
+var _extra_starts: Array[Dictionary] = []
 var _wave: int = -1
 var _arrows: MultiMesh = null
 var _phase: float = 0.0
@@ -80,6 +82,13 @@ func _exit_tree() -> void:
 ## True while the player is working out what to build.
 func is_planning() -> bool:
 	return placer.is_placing() or get_tree().paused
+
+
+## Show where enemies go from these places too. The streams from the settlements are
+## left out if there are any and the waves are off.
+func show_extra_starts(starts: Array[Dictionary]) -> void:
+	_extra_starts = starts
+	_request_refresh()
 
 
 func _process(delta: float) -> void:
@@ -148,10 +157,19 @@ func _start() -> void:
 
 	var spawner := horde_manager.get_wave_spawner()
 	var streams: Array[Dictionary] = []
-	for enemy: EnemyData in spawner.current_enemy_types():
-		var starts: Array[Vector3] = []
-		for settlement: Settlement in spawner.current_settlements():
-			starts.append_array(settlement.sample_positions(LINES))
+	var starts_of: Dictionary = {}   # EnemyData -> Array of Vector3, LINES for each place
+	if spawner.enabled or _extra_starts.is_empty():
+		for enemy: EnemyData in spawner.current_enemy_types():
+			starts_of[enemy] = []
+			for settlement: Settlement in spawner.current_settlements():
+				starts_of[enemy].append_array(settlement.sample_positions(LINES))
+	for extra: Dictionary in _extra_starts:
+		if not starts_of.has(extra.enemy):
+			starts_of[extra.enemy] = []
+		for i: int in range(LINES):
+			starts_of[extra.enemy].append(extra.at)
+	for enemy: EnemyData in starts_of:
+		var starts: Array = starts_of[enemy]
 		streams.append({
 			"ground": horde_manager.ground_for(enemy), "starts": starts, "color": enemy.route_color,
 			"speed": (enemy.min_speed + enemy.max_speed) * 0.5, "reach": enemy.attack_range,

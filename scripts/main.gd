@@ -25,6 +25,8 @@ var _history: BuildHistory = null
 var _map: MapData = null
 var _game_over_screen: GameOverScreen = null
 var _route_preview: RoutePreview = null
+## Only there in debug mode.
+var _debug_mode: DebugMode = null
 var _ground_material: ShaderMaterial = null
 
 # How far the build grid has faded in, from 0 to 1.
@@ -70,6 +72,8 @@ func _ready() -> void:
 		_camera_rig, _placer, _selection, _horde_manager, _unit_manager, _training,
 		_construction, _upgrades, BuildGrid.get_unique("town_hall")
 	)
+	if GameRun.is_debug:
+		_build_debug_mode()
 	_update_view_shift()
 	get_viewport().size_changed.connect(_update_view_shift)
 
@@ -385,6 +389,17 @@ func _build_previews() -> void:
 	add_child(_route_preview)
 
 
+func _build_debug_mode() -> void:
+	_debug_mode = DebugMode.new()
+	_debug_mode.name = "DebugMode"
+	_debug_mode.camera = _camera_rig.get_camera()
+	_debug_mode.placer = _placer
+	_debug_mode.hud = _hud
+	_debug_mode.horde_manager = _horde_manager
+	_debug_mode.route_preview = _route_preview
+	add_child(_debug_mode)
+
+
 func _wire_signals() -> void:
 	_hud.build_requested.connect(_on_build_requested)
 	_hud.train_requested.connect(_on_train_requested)
@@ -395,7 +410,9 @@ func _wire_signals() -> void:
 	_hud.cancel_requested.connect(_on_cancel_requested)
 	_hud.pause_requested.connect(_toggle_pause)
 	_hud.location_picked.connect(_camera_rig.go_to)
-	_hud.restart_requested.connect(_game_over_screen.restart)
+	_hud.restart_requested.connect(
+		func(run_seed: int) -> void: GameRun.restart(get_tree(), run_seed))
+	_hud.menu_requested.connect(func() -> void: GameRun.open_menu(get_tree()))
 	_camera_rig.right_clicked.connect(_on_right_clicked)
 	_selection.changed.connect(_on_selection_changed)
 	_placer.building_placed.connect(_on_building_placed)
@@ -487,7 +504,9 @@ func _on_cancel_requested() -> void:
 ## that can walk, or else moves the flag of one that trains units. Move orders for
 ## selected units belong here too.
 func _on_right_clicked(screen_pos: Vector2) -> void:
-	if _placer.is_placing():
+	if _debug_mode != null and _debug_mode.is_placing():
+		_debug_mode.stop_placing()
+	elif _placer.is_placing():
 		_placer.cancel_step()
 	elif _selection.building != null and not BuildGrid.is_site(_selection.building):
 		var camera := _camera_rig.get_camera()
@@ -548,7 +567,7 @@ func _on_core_destroyed() -> void:
 
 ## Poll for the win condition (called from _process and after final wave signal).
 func _check_win_condition() -> void:
-	if not _final_wave_done or _win_shown:
+	if not _final_wave_done or _win_shown or GameRun.is_debug:
 		return
 	if _horde_manager != null and _horde_manager.all_units_dead():
 		_win_shown = true

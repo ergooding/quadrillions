@@ -149,7 +149,7 @@ func _build_spawner() -> void:
 	_spawner.schedule = wave_schedule
 	_spawner.map = map
 	add_child(_spawner)
-	_spawner.spawn_unit.connect(_on_spawn_unit)
+	_spawner.spawn_unit.connect(spawn)
 	_spawner.wave_started.connect(_on_wave_started)
 	_spawner.all_waves_completed.connect(_on_all_waves_completed)
 
@@ -158,9 +158,10 @@ func _build_spawner() -> void:
 # Unit spawn
 # ---------------------------------------------------------------------------
 
-func _on_spawn_unit(data: EnemyData, spawn_pos: Vector3) -> void:
+## Add an enemy of a type that enemy_types lists. Returns false if the map is full.
+func spawn(data: EnemyData, spawn_pos: Vector3) -> bool:
 	if units.size() >= MAX_UNITS:
-		return
+		return false
 
 	if not _meshes.has(data):
 		_meshes[data] = _build_multimesh(data)
@@ -182,11 +183,28 @@ func _on_spawn_unit(data: EnemyData, spawn_pos: Vector3) -> void:
 	u.lateral_offset = u.preferred_offset
 
 	units.append(u)
+	return true
+
+
+## Take all enemies off the map, without loot.
+func clear_units() -> void:
+	for u: HordeUnit in units:
+		u.state = HordeUnit.State.DEAD
+		u.unit_target = null
+	_compact_dead_units()
+	_update_multimesh()
 
 
 # ---------------------------------------------------------------------------
 # Flow
 # ---------------------------------------------------------------------------
+
+## The enemy types that can appear in this run.
+func enemy_types() -> Array[EnemyData]:
+	var result: Array[EnemyData] = []
+	result.assign(_grounds.keys())
+	return result
+
 
 ## The ground as an enemy type experiences it in this run.
 func ground_for(data: EnemyData) -> FlowGround:
