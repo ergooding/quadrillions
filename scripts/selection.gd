@@ -506,11 +506,11 @@ static func make_outline(footprint: Vector2, color: Color) -> Node3D:
 	for side: float in [-1.0, 1.0]:
 		var along_x := BoxMesh.new()
 		along_x.size = Vector3(half.x * 2.0 + thickness, 0.06, thickness)
-		along_x.subdivide_width = ceili(half.x * 2.0) * 2
+		along_x.subdivide_width = ceili(half.x * 2.0) * 4
 		root.add_child(_make_marker(along_x, Vector3(0.0, MARKER_HEIGHT, half.y * side), color))
 		var along_z := BoxMesh.new()
 		along_z.size = Vector3(thickness, 0.06, half.y * 2.0 + thickness)
-		along_z.subdivide_depth = ceili(half.y * 2.0) * 2
+		along_z.subdivide_depth = ceili(half.y * 2.0) * 4
 		root.add_child(_make_marker(along_z, Vector3(half.x * side, MARKER_HEIGHT, 0.0), color))
 	return root
 

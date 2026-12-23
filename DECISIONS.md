@@ -16,6 +16,18 @@ A double click selects everything of the same type that is in view. For building
 - **Result:** in the game.
 - **Unconfirmed:** dragging a box selects what is in it, your units before buildings before zombies; Shift adds or takes out; those three don't mix; unfinished and finished buildings count as different; a group acts together (upgrade, train, demolish, right click), but only one of a single type and level can upgrade or train; the range is only shown for a single tower.
 
+### The world looks finer, but cells keep their size
+Colors and hills are drawn at a higher resolution, and the exact cells only show while planning.
+- **Why:** Evan wants smaller voxels, so that the world looks higher resolution. Smaller cells in the game itself would also change the size of every building, gap and range.
+- **Result:** in the game.
+- **Unconfirmed:** reading the request as being about looks only, eight pixels per cell, and that the faint checkerboard is gone outside of planning.
+
+### Dense forests block movement
+There are more trees, and where they stand dense nobody gets through.
+- **Why:** Evan's request.
+- **Result:** in the game.
+- **Unconfirmed:** that they stop enemies as well as the player's units, that nothing can be built in them, that they can't be cut down, and that there are none within 18 cells of the Town Hall.
+
 ### A main menu, and a debug mode with emitters and batches
 The game opens on a menu. Debug mode, entered from there, lets the player place enemy emitters and send batches of enemies on demand.
 - **Why:** Evan's request. No reason recorded.

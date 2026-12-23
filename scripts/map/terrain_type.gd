@@ -16,5 +16,8 @@ extends Resource
 ## Nobody can cross closed ground, and nothing can be built on it.
 @export var is_closed: bool = false
 
+## Buildings close by don't flatten this ground.
+@export var keeps_shape: bool = false
+
 ## Tint on the ground; alpha is how strong it is.
 @export var color: Color = Color(1.0, 1.0, 1.0, 0.0)

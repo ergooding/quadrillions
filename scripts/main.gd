@@ -4,6 +4,10 @@
 extends Node3D
 
 const MAP_SIZE: int = BuildGrid.GRID_SIZE
+## Cells along each side of a tile of the ground.
+const GROUND_TILE: int = 24
+## Points of the ground's mesh per cell. The same as DETAIL in ground.gdshader.
+const GROUND_DETAIL: int = 4
 
 # Building data resources loaded from .tres files.
 var _building_types: Array[BuildingData] = []
@@ -106,23 +110,38 @@ func _build_environment() -> void:
 
 
 func _build_ground() -> void:
-	# A flat sheet that the shader lifts to the height of the ground. It reaches one
-	# cell over the edges, which the shader folds down into the sides of the map.
-	var mesh := PlaneMesh.new()
-	mesh.size = Vector2.ONE * (MAP_SIZE + 2)
-	mesh.subdivide_width = MAP_SIZE + 1
-	mesh.subdivide_depth = MAP_SIZE + 1
 	_ground_material = ShaderMaterial.new()
 	_ground_material.shader = preload("res://scripts/map/ground.gdshader")
 	Terrain.drape(_ground_material)
 	_paint_terrain()
+	# Flat tiles that the shader lifts to the height of the ground, so that only what is
+	# on screen is drawn. Strips along the edges reach one cell over them, and the
+	# shader folds those down into the sides of the map.
+	var middle := MAP_SIZE * 0.5
+	for x: int in range(GROUND_TILE / 2, MAP_SIZE, GROUND_TILE):
+		for y: int in range(GROUND_TILE / 2, MAP_SIZE, GROUND_TILE):
+			var ground := _add_ground(Vector2(GROUND_TILE, GROUND_TILE), Vector2(x, y), GROUND_DETAIL)
+			ground.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			# Hills throw the same shadows with fewer points.
+			var hills := _add_ground(Vector2(GROUND_TILE, GROUND_TILE), Vector2(x, y), 2)
+			hills.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	for edge: float in [-0.5, MAP_SIZE + 0.5]:
+		_add_ground(Vector2(MAP_SIZE + 2, 1), Vector2(middle, edge), GROUND_DETAIL)
+		_add_ground(Vector2(1, MAP_SIZE + 2), Vector2(edge, middle), GROUND_DETAIL)
+
+
+func _add_ground(size: Vector2, at: Vector2, detail: int) -> MeshInstance3D:
+	var mesh := PlaneMesh.new()
+	mesh.size = size
+	mesh.subdivide_width = int(size.x) * detail - 1
+	mesh.subdivide_depth = int(size.y) * detail - 1
 	var ground := MeshInstance3D.new()
-	ground.name = "Ground"
 	ground.mesh = mesh
 	ground.material_override = _ground_material
-	ground.position = Vector3(MAP_SIZE * 0.5, 0.0, MAP_SIZE * 0.5)
-	ground.extra_cull_margin = 20.0
+	ground.position = Vector3(at.x, 0.0, at.y)
+	ground.extra_cull_margin = 12.0
 	add_child(ground)
+	return ground
 
 
 ## Hand the terrain to the ground's shader, one pixel per cell.
