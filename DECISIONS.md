@@ -8,6 +8,13 @@ What was decided, when and why, newest first.
 
 Add an entry when a choice is made. If a later choice replaces it, add a new entry and note that on the old one, rather than rewriting it. Entries are Evan's decisions, or suggestions Evan agreed to. Details Claude picked that Evan hasn't confirmed are marked **Unconfirmed**.
 
+## 2026-12-23
+
+### A selected building offers only its own actions
+The build menu and its keys are gone while a building is selected. Towers have no upgrades yet, so for now they show only Demolish and Cancel.
+- **Why:** Evan pointed out that build commands make no sense on a selected tower, which should present only upgrades.
+- **Unconfirmed:** the same goes for every other building, including walls and unfinished ones.
+
 ## 2026-12-22
 
 ### Every run is played on a new, bigger map made from layers

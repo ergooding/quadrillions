@@ -44,7 +44,7 @@ Building relative to other buildings only works if the player can see the rules,
 - **Route preview**: while placing or paused, arrows show the streams the next wave will form, in a color per enemy type, as if the planned and unfinished buildings stood. It moves bodies by the same code as the enemies, so it can't disagree with them. If there is no way in, it marks the building they will break through.
 - Sealing the map is allowed. Enemies then break through the weakest point.
 - **Undo**: Ctrl+Z takes back the last building, whole line of walls or removal, also while paused, and Ctrl+Y (or Ctrl+Shift+Z) does it again. Undoing a placement gives the full cost back, as demolishing does. Undoing a removal costs what the removal returned. The building comes back as it was, damage and flag included, if it was removed less than 10 seconds of game time ago; after that, workers have to build it again. A training queue doesn't come back, because its cost was returned. Buildings the zombies destroyed are skipped.
-- **Build menu**: buildings are grouped as Civic (Town Hall, extraction, later economy), Military (Barracks, later factories) and Defensive (walls and towers). `category` in a building's data file decides its page, with up to six buildings each. Number keys press the button in that place, and a building's own letter works on every page.
+- **Build menu**: buildings are grouped as Civic (Town Hall, extraction, later economy), Military (Barracks, later factories) and Defensive (walls and towers). `category` in a building's data file decides its page, with up to six buildings each. Number keys press the button in that place, and a building's own letter works on every page. The menu and its keys are only there while no building is selected.
 - **Right mouse button**: dragging moves the camera. A click without dragging stops placing, sends off a selected building that can walk, or moves the flag of a selected Barracks. It will also order selected units to move.
 
 ## Workers and construction
@@ -58,7 +58,7 @@ Building relative to other buildings only works if the player can see the rules,
 ## Upgrades
 - A building's data file can name its next level, which is a building type of its own with the same `id` and footprint. An upgrade costs resources and time but no workers, and the building keeps working meanwhile. Stopping it gives the full cost back.
 - The Town Hall has three levels. Each brings in more money, provides more supplies and has more health.
-- While a building with actions is selected, its actions (training, upgrading) take the place of the build menu.
+- While a building is selected, its own actions (training, upgrading) take the place of the build menu. A building without any, such as a tower for now, shows only Demolish and Cancel.
 
 ## How enemies move
 Enemies flow to the Town Hall like water down a drain. Every cell has a height, which is how long it takes to get to the Town Hall from there, and enemies run downhill.

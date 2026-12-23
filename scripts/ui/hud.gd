@@ -242,9 +242,15 @@ func _describe_level(data: BuildingData) -> String:
 	return ", ".join(parts)
 
 
+## True while a building is selected, finished or not. The command buttons then
+## belong to it, and nothing new can be built until it is let go of.
+func is_building_selected() -> bool:
+	return _selection != null and _selection.building != null
+
+
 ## The type of the selected building if it is finished and has actions, or null.
 func selected_actor() -> BuildingData:
-	if _selection == null or _selection.building == null or BuildGrid.is_site(_selection.building):
+	if not is_building_selected() or BuildGrid.is_site(_selection.building):
 		return null
 	var data: BuildingData = _selection.building.get_meta("building_data")
 	return null if actions_of(data).is_empty() else data
@@ -276,6 +282,8 @@ func press_build_slot(slot: int) -> void:
 		var actions := selected_actions()
 		if slot < actions.size():
 			press_action(actions[slot])
+	elif is_building_selected():
+		return
 	elif is_category_open():
 		var on_page: Array = _category_types[_open_category]
 		if slot < on_page.size():
@@ -889,7 +897,7 @@ func _number(value: float) -> String:
 func _refresh_commands() -> void:
 	var actor := selected_actor() if are_actions_open() else null
 	for category: int in _category_buttons:
-		_category_buttons[category].visible = not is_category_open() and actor == null
+		_category_buttons[category].visible = not is_category_open() and not is_building_selected()
 	for building_type: BuildingData in _action_buttons:
 		for button: ConsoleButton in _action_buttons[building_type]:
 			button.visible = building_type == actor

@@ -416,7 +416,7 @@ func _on_build_requested(data: BuildingData) -> void:
 func _on_selection_changed() -> void:
 	_placer.selected_building = _selection.building
 	# Its actions take the place of the build menu's page.
-	if _hud.selected_actor() != null:
+	if _hud.is_building_selected():
 		_hud.close_category()
 
 
@@ -599,11 +599,12 @@ func _unhandled_input(event: InputEvent) -> void:
 				_hud.press_action(action)
 				return
 
-	# A building's letter works on every page.
-	for data: BuildingData in _placeable_types():
-		if _is_hotkey(event, data.hotkey):
-			_on_build_requested(data)
-			return
+	# A building's letter works on every page, but not while a building is selected.
+	if not _hud.is_building_selected():
+		for data: BuildingData in _placeable_types():
+			if _is_hotkey(event, data.hotkey):
+				_on_build_requested(data)
+				return
 
 	# N: toggle navmesh debug overlay.
 	if event.is_action_pressed("debug_nav"):
