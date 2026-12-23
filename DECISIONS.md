@@ -10,6 +10,11 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-23
 
+### The rules for agents live in CLAUDE.md
+Claude Code loads it at the start of every session in this repository. It points to this log and lists the rules that apply to every change.
+- **Why:** Evan wants the agents who build things to follow the rules.
+- **Unconfirmed:** the checklist to go through before every push, and asking for a design first only for new systems and core mechanics.
+
 ### Right click sends workers to the closest work
 With workers selected, a right click moves them and gives them the work task closest to it.
 - **Why:** Evan's request. No reason recorded.
@@ -122,7 +127,7 @@ The first upgrade raises the money it brings in and the population it supports. 
 
 ### Buildings offer actions that fit them, and towers can be upgraded
 - **Why:** no reason recorded.
-- **Status:** not designed yet (#13, #16).
+- **Status:** started on 2026-12-23, see "A selected building offers only its own actions" and "Towers can be upgraded up to Tower IV". The rest is open (#13, #16).
 
 ### Progression is a tech tree within a level and captured worlds between levels
 A direction rather than a settled design. Within a level, the player advances through a tech tree that can also drive the missions. Between levels, they build infrastructure and capture worlds, with a faction economy above the single world and structures that move resources to and from orbit.
