@@ -8,6 +8,14 @@ What was decided, when and why, newest first.
 
 Add an entry when a choice is made. If a later choice replaces it, add a new entry and note that on the old one, rather than rewriting it. Entries are Evan's decisions, or suggestions Evan agreed to. Details Claude picked that Evan hasn't confirmed are marked **Unconfirmed**.
 
+## 2026-12-23
+
+### Shots from high ground reach further
+How much further depends on how far the target lies below the shooter, so a tower on a hill outranges one on level ground.
+- **Why:** Evan wants the height of a tower to count, relative to the terrain.
+- **Result:** in the game, and the range outline shows the real area.
+- **Unconfirmed:** 10% per unit of height (25% per level), that shooting uphill has no penalty, and that Juggernauts and Spitters get it as well as towers.
+
 ## 2026-12-22
 
 ### Every run is played on a new, bigger map made from layers
@@ -29,7 +37,7 @@ This makes streams wider, and the preview can still show them.
 - **Why:** on big maps every stream narrowed to a line. Crowds that push each other would look more like water, but the preview couldn't predict them exactly (#22).
 
 ### Height doesn't affect combat yet
-- **Status:** open (#24).
+- **Status:** replaced for range on 2026-12-23. The rest is open (#24).
 
 ### Building can be undone
 Ctrl+Z takes back what was placed or demolished.

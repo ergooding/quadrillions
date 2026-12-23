@@ -26,22 +26,24 @@ func _physics_process(delta: float) -> void:
 		weapon.tick(delta)
 		if not weapon.is_ready():
 			continue
-		var enemy := _nearest_enemy(building.global_position, weapon.ability.reach)
+		var enemy := _nearest_enemy(building, weapon.ability)
 		if enemy != null:
 			weapon.attack(
 				enemy, building.global_position, enemy.position, horde_manager, effects_parent
 			)
 
 
-## The nearest living enemy closer than a distance, or null.
-func _nearest_enemy(from: Vector3, reach: float) -> HordeUnit:
+## The nearest living enemy that a building can hit, or null.
+func _nearest_enemy(building: Node3D, attack: AttackAbility) -> HordeUnit:
+	var from := building.global_position
+	var height := Terrain.floor_height(building)
 	var nearest: HordeUnit = null
-	var nearest_distance_sq := reach * reach
+	var nearest_distance_sq := INF
 	for enemy: HordeUnit in horde_manager.units:
 		if enemy.state == HordeUnit.State.DEAD:
 			continue
 		var distance_sq := from.distance_squared_to(enemy.position)
-		if distance_sq < nearest_distance_sq:
+		if distance_sq < nearest_distance_sq and attack.can_reach(from, height, enemy.position):
 			nearest_distance_sq = distance_sq
 			nearest = enemy
 	return nearest

@@ -115,6 +115,18 @@ func plane_height(footprint: Rect2i) -> float:
 	return (cells[middle - 1] + cells[middle]) * 0.5
 
 
+## The height of the ground at a spot as it is now, without planned buildings.
+func ground_height(at: Vector3) -> float:
+	return _height_in(_heights, at)
+
+
+## The height a building stands at, or walks at.
+func floor_height(building: Node3D) -> float:
+	if BuildGrid.is_walking(building):
+		return ground_height(building.position)
+	return plane_height(BuildGrid.footprint_of(building))
+
+
 ## The heights of all corners as they are now.
 func heights() -> PackedFloat32Array:
 	refresh()

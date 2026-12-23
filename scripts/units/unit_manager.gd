@@ -171,7 +171,8 @@ func _choose_target(unit: PlayerUnit) -> HordeUnit:
 	var guard_sq := unit.data.guard_range * unit.data.guard_range
 	var near_post: Array[HordeUnit] = []
 	var in_reach: HordeUnit = null
-	var in_reach_distance := unit.weapon.ability.reach if unit.weapon != null else 0.0
+	var in_reach_distance := INF
+	var height := Terrain.ground_height(unit.position)
 	for enemy: HordeUnit in horde_manager.units:
 		if not _is_fightable(enemy):
 			continue
@@ -180,7 +181,9 @@ func _choose_target(unit: PlayerUnit) -> HordeUnit:
 			horde_manager.engage(enemy, unit)
 		if unit.weapon == null:
 			continue
-		if distance <= in_reach_distance:
+		if distance < in_reach_distance and unit.weapon.ability.can_reach(
+			unit.position, height, enemy.drawn_position()
+		):
 			in_reach = enemy
 			in_reach_distance = distance
 		elif (
@@ -205,7 +208,9 @@ func _choose_target(unit: PlayerUnit) -> HordeUnit:
 ## True if a path ends close enough to hit something at a spot, without a long
 ## way around walls.
 func _leads_to(path: PackedVector3Array, from: Vector3, goal: Vector3, unit: PlayerUnit) -> bool:
-	if path.is_empty() or path[-1].distance_to(goal) > unit.weapon.ability.reach:
+	if path.is_empty() or not unit.weapon.ability.can_reach(
+		path[-1], Terrain.ground_height(path[-1]), goal
+	):
 		return false
 	var length := 0.0
 	var last := from
@@ -220,7 +225,9 @@ func _is_fightable(enemy: HordeUnit) -> bool:
 
 
 func _can_hit(unit: PlayerUnit, enemy: HordeUnit) -> bool:
-	return unit.position.distance_to(enemy.drawn_position()) <= unit.weapon.ability.reach
+	return unit.weapon.ability.can_reach(
+		unit.position, Terrain.ground_height(unit.position), enemy.drawn_position()
+	)
 
 
 func _attack(unit: PlayerUnit) -> void:
