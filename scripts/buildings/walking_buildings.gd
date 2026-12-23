@@ -64,6 +64,26 @@ func order(building: Node3D, at: Vector3) -> String:
 	return ""
 
 
+## Send several buildings to a spot, side by side with room for one cell between them.
+## Returns why one of them can't get there, or "".
+func order_all(buildings: Array[Node3D], at: Vector3) -> String:
+	var columns := ceili(sqrt(buildings.size()))
+	var rows := ceili(float(buildings.size()) / columns)
+	var size := Vector2i.ZERO
+	for building: Node3D in buildings:
+		var data: BuildingData = building.get_meta("building_data")
+		size = Vector2i(maxi(size.x, data.footprint.x), maxi(size.y, data.footprint.y))
+	var problem := ""
+	for i: int in range(buildings.size()):
+		var column := i % columns - (columns - 1) * 0.5
+		var row := i / columns - (rows - 1) * 0.5
+		var offset := Vector3(column * (size.x + 1), 0.0, row * (size.y + 1))
+		var refusal := order(buildings[i], at + offset)
+		if refusal != "":
+			problem = refusal
+	return problem
+
+
 ## The buildings on their way, or about to set off, where they are going to stand.
 func planned() -> Array[PlannedBuilding]:
 	var result: Array[PlannedBuilding] = []

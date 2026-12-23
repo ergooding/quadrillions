@@ -59,11 +59,14 @@ var _returning: Dictionary = {}   # node put back but not yet finished -> Entry
 var _clock: float = 0.0
 ## True while undoing or redoing, which must not be recorded as something new.
 var _is_replaying: bool = false
+## What is being removed right now, to be taken back in one go.
+var _removal: Step = null
 
 
 func _ready() -> void:
 	placer.plan_placed.connect(_on_plan_placed)
 	placer.building_removing.connect(_on_building_removing)
+	placer.removal_finished.connect(_on_removal_finished)
 	BuildGrid.building_registered.connect(_on_building_registered)
 	BuildGrid.building_destroyed.connect(func(node: Node3D, _data: BuildingData) -> void:
 		if _entries.has(node):
@@ -106,7 +109,7 @@ func _replay(is_undo: bool) -> Array:
 			if puts_back:
 				_put_back(entry)
 			else:
-				placer.remove(entry.node)
+				placer.remove([entry.node])
 		_is_replaying = false
 		if puts_back:
 			Economy.try_spend(cost)
@@ -137,9 +140,11 @@ func _cost_of(step: Step) -> Dictionary:
 	return total
 
 
-# Every step holds buildings of one type.
 func _describe(step: Step) -> String:
 	var title := step.entries[0].level().display_name
+	for entry: Entry in step.entries:
+		if entry.level() != step.entries[0].level():
+			return "%d buildings" % step.entries.size()
 	return title if step.entries.size() == 1 else "%d x %s" % [step.entries.size(), title]
 
 
@@ -195,10 +200,16 @@ func _on_building_removing(node: Node3D) -> void:
 	_entries.erase(node)
 	_returning.erase(node)
 	if not _is_replaying:
-		var step := Step.new()
-		step.is_removal = true
-		step.entries.append(entry)
-		_record(step)
+		if _removal == null:
+			_removal = Step.new()
+			_removal.is_removal = true
+		_removal.entries.append(entry)
+
+
+func _on_removal_finished() -> void:
+	if _removal != null:
+		_record(_removal)
+		_removal = null
 
 
 ## A building that was put back is finished: give it what it had before.

@@ -150,6 +150,20 @@ static func covered_bottom() -> float:
 	return CENTER_HEIGHT
 
 
+## True if an area of the screen shows any of the map, in a window of a size.
+static func shows_map_in(area: Rect2, window: Vector2) -> bool:
+	var open := Rect2(0.0, TOP_HEIGHT, window.x, window.y - TOP_HEIGHT - CENTER_HEIGHT)
+	if not open.intersects(area, true):
+		return false
+	var shown := open.intersection(area)
+	# The panels in the corners stand out above the rest of the console.
+	var top := window.y - SIDE_HEIGHT
+	return not (
+		Rect2(0.0, top, SIDE_HEIGHT, SIDE_HEIGHT).encloses(shown)
+		or Rect2(window.x - CARD_WIDTH, top, CARD_WIDTH, SIDE_HEIGHT).encloses(shown)
+	)
+
+
 ## Fill the build menu: a button for each category, and behind it a page with
 ## the buildings of that category the player can place. all_types also has the
 ## others, which may have actions too.
@@ -220,11 +234,11 @@ func _add_upgrade_button(slot: int, next: BuildingData) -> ConsoleButton:
 	var button := _add_command(slot, UiArt.icon("upgrade"), UPGRADE_KEY)
 	button.pressed.connect(func() -> void: upgrade_requested.emit())
 	_attach_tooltip(button, "Upgrade", "[%s] or [%d]" % [UPGRADE_KEY, slot + 1], func() -> String:
-		if _upgrades.is_upgrading(_selection.building):
+		if _is_all_upgrading():
 			return "Stop the upgrade and get its full cost back."
-		return "%s: %s. Costs %s. Takes %ss." % [
+		return "%s: %s. Costs %s%s. Takes %ss." % [
 			next.display_name, _describe_level(next), Economy.describe(next.cost),
-			_number(next.build_time)
+			" each" if _selection.buildings.size() > 1 else "", _number(next.build_time)
 		])
 	return button
 
@@ -253,9 +267,18 @@ func is_building_selected() -> bool:
 	return _selection != null and _selection.building != null
 
 
-## The type of the selected building if it is finished and has actions, or null.
+## True if every selected building is being upgraded.
+func _is_all_upgrading() -> bool:
+	return _selection.buildings.all(_upgrades.is_upgrading)
+
+
+## The type of the selected building if it is finished and has actions, or null. For
+## several, they must all be of one type and level.
 func selected_actor() -> BuildingData:
-	if not is_building_selected() or BuildGrid.is_site(_selection.building):
+	if (
+		not is_building_selected() or BuildGrid.is_site(_selection.building)
+		or not _selection.is_uniform()
+	):
 		return null
 	var data: BuildingData = _selection.building.get_meta("building_data")
 	return null if actions_of(data).is_empty() else data
@@ -501,8 +524,9 @@ func _build_info_panel() -> void:
 	_help.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	screen.add_child(_help)
 	var controls: Array[PackedStringArray] = [
-		["Click", "select"], ["WASD", "move"], ["QE RF", "turn, tilt"],
-		["Scroll", "zoom"], ["Right-drag", "move"], ["Middle-drag", "look around"],
+		["Click", "select"], ["Drag", "select all"], ["WASD", "move"], ["QE RF", "turn, tilt"],
+		["Double-click", "select this type"], ["Right-drag", "move"],
+		["Middle-drag", "look around"], ["Scroll", "zoom"],
 		["Space", "pause and plan"], ["Delete", "demolish"],
 		["Ctrl+Z", "undo"], ["Ctrl+Y", "redo"],
 	]
@@ -567,7 +591,7 @@ func _build_command_panel() -> void:
 	_demolish_button = _add_command(7, UiArt.icon("demolish"), "")
 	_demolish_button.pressed.connect(func() -> void: demolish_requested.emit())
 	_attach_tooltip(_demolish_button, "Demolish", "[Delete]", func() -> String:
-		return "Remove the selected building and get its full cost back.")
+		return "Remove what is selected and get its full cost back.")
 	_cancel_button = _add_command(8, UiArt.icon("cancel"), "")
 	_cancel_button.pressed.connect(func() -> void: cancel_requested.emit())
 	_attach_tooltip(_cancel_button, "Cancel", "[Esc]", func() -> String:
@@ -728,6 +752,8 @@ func _refresh_info() -> void:
 		]
 		_health_label.position.x = 14.0
 		_health_bar.visible = false
+	elif _selection.all().size() > 1:
+		_show_group(_selection.all())
 	elif _selection.building != null:
 		var data: BuildingData = _selection.building.get_meta("building_data")
 		_show_building_type(data, Economy.extracted_by(_selection.building))
@@ -791,6 +817,64 @@ func _refresh_info() -> void:
 		_description_label.visible = false
 	if not has_subject:
 		_health_bar.visible = false
+
+
+## Fill in several things that are selected together.
+func _show_group(things: Array) -> void:
+	var counts: Dictionary = {}   # data of the type -> how many
+	var hp := 0.0
+	var max_hp := 0.0
+	var sites := 0
+	var built := 0.0
+	var upgrading := 0
+	var in_training := 0
+	for thing: Variant in things:
+		var data: Resource = thing.get_meta("building_data") if thing is Node3D else thing.data
+		counts[data] = counts.get(data, 0) + 1
+		if thing is Node3D and BuildGrid.is_site(thing):
+			sites += 1
+			built += _construction.progress_of(thing)
+			continue
+		max_hp += data.max_health
+		hp += maxf(BuildGrid.get_health(thing) if thing is Node3D else thing.hp, 0.0)
+		if thing is Node3D:
+			upgrading += int(_upgrades.is_upgrading(thing))
+			in_training += _training.queue_of(thing).size()
+
+	var types := counts.keys()
+	var first: Resource = types[0]
+	_portrait.show_type(first)
+	_name_label.add_theme_color_override(
+		"font_color", UiArt.RED if _selection.unit != null else UiArt.TEXT
+	)
+	if types.size() == 1:
+		_name_label.text = "%d x %s" % [things.size(), first.display_name]
+		_description_label.text = first.description
+	else:
+		_name_label.text = "%d %s" % [
+			things.size(), "buildings" if _selection.building != null else "units"
+		]
+		var parts := PackedStringArray()
+		for data: Resource in types:
+			parts.append("%d x %s" % [counts[data], data.display_name])
+		_description_label.text = ", ".join(parts)
+
+	var notes := PackedStringArray()
+	if sites > 0:
+		notes.append("%d not finished" % sites)
+	if upgrading > 0:
+		notes.append("Upgrading %d of %d" % [upgrading, things.size()])
+	if in_training > 0:
+		notes.append("Training %d units" % in_training)
+	_show_stats("    ".join(notes))
+	if sites == things.size():
+		_shown_health = built / sites
+		_health_label.text = "%d%% built" % floori(_shown_health * 100.0)
+		_health_label.position.x = 194.0
+		_health_bar.visible = true
+		_health_bar.queue_redraw()
+	else:
+		_show_health(hp, max_hp)
 
 
 ## Fill in how far along a building is that is not finished.
@@ -908,7 +992,7 @@ func _refresh_commands() -> void:
 			button.visible = building_type == actor
 	if actor != null and actor.upgrade != null:
 		var button: ConsoleButton = _action_buttons[actor].back()
-		var upgrading := _upgrades.is_upgrading(_selection.building)
+		var upgrading := _is_all_upgrading()
 		if button.active != upgrading:
 			button.active = upgrading
 	for data: BuildingData in _build_buttons:
@@ -920,15 +1004,13 @@ func _refresh_commands() -> void:
 		var button: ConsoleButton = _build_buttons[data]
 		if button.active != (data == placing):
 			button.active = data == placing
-	var selected := _selection.building
-	_demolish_button.visible = (
-		placing == null and selected != null
-		and not (selected.get_meta("building_data") as BuildingData).unique
-	)
+	_demolish_button.visible = placing == null and _selection.buildings.any(
+		func(building: Node3D) -> bool:
+			return not (building.get_meta("building_data") as BuildingData).unique)
 	# Both sit in the last slot and go back one step; see main.gd.
 	_back_button.visible = placing == null and is_category_open()
 	_cancel_button.visible = not _back_button.visible and (
-		placing != null or selected != null
+		placing != null or _selection.building != null
 		or _selection.unit != null or _selection.own_unit != null
 	)
 	# A button that disappears under the cursor does not report the mouse leaving.

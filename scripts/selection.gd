@@ -1,10 +1,12 @@
 ## Selection — click a building, a zombie or one of your units to select it.
-## Keeps the current selection, marks it on the ground, and lets go of it when
-## the thing is removed or killed.
+## Dragging a box selects everything in it, Shift adds to the selection or takes
+## something out, and a double click selects everything of the same type in view.
+## Keeps the current selection, marks it on the ground, and lets go of things when
+## they are removed or killed.
 class_name Selection
 extends Node3D
 
-## Emitted when something else, or nothing, becomes selected.
+## Emitted when something is selected or let go of.
 signal changed
 
 const OWN_COLOR := Color(0.3, 1.0, 0.3)
@@ -13,6 +15,8 @@ const RANGE_COLOR := Color(1.0, 0.85, 0.35)
 const MARKER_HEIGHT: float = 0.04
 ## Extra room around a zombie when clicking, in world units.
 const UNIT_CLICK_MARGIN: float = 0.25
+## How far the cursor may slip during a click before it drags a box, in interface units.
+const CLICK_SLIP: float = 6.0
 
 # Injected by main.gd before add_child.
 var camera: Camera3D = null
@@ -21,16 +25,35 @@ var horde_manager: HordeManager = null
 var unit_manager: UnitManager = null
 var training: Training = null
 
-## At most one of these is set.
-var building: Node3D = null
-var unit: HordeUnit = null
-var own_unit: PlayerUnit = null
+## What is selected. At most one of these has anything in it.
+var buildings: Array[Node3D] = []
+var units: Array[HordeUnit] = []
+var own_units: Array[PlayerUnit] = []
 
-var _marker: Node3D = null
-## Shows how far the selected building or unit can shoot, if it can.
+## The first one selected of each kind, or null.
+var building: Node3D:
+	get:
+		return null if buildings.is_empty() else buildings[0]
+var unit: HordeUnit:
+	get:
+		return null if units.is_empty() else units[0]
+var own_unit: PlayerUnit:
+	get:
+		return null if own_units.is_empty() else own_units[0]
+
+var _markers: Dictionary = {}   # selected thing -> Node3D
+var _flags: Dictionary = {}     # selected building that trains units -> Node3D
+## The areas around a building or unit, if it is the only one selected, and the one
+## among them that shows how far it can shoot.
+var _range_marks: Node3D = null
 var _range: RangeOutline = null
-## Stands where the selected building's units gather.
-var _flag: Node3D = null
+
+## Where the left button went down, while it is held.
+var _pressed: bool = false
+var _press_at: Vector2 = Vector2.ZERO
+var _cursor: Vector2 = Vector2.ZERO
+var _drawing_box: bool = false
+var _box: Control = null
 
 
 func _ready() -> void:
@@ -40,42 +63,55 @@ func _ready() -> void:
 	# The next level may reach further.
 	BuildGrid.building_upgraded.connect(
 		func(node: Node3D, _old_data: BuildingData, _data: BuildingData) -> void:
-			if node == building:
-				_show_marks())
+			if buildings.has(node):
+				_unmark(node)
+				_refresh_marks())
 	Terrain.reshaped.connect(func(_area: Rect2i) -> void: _update_range(true))
 
-
-func select_building(node: Node3D) -> void:
-	_set_selection(node, null, null)
-
-
-func select_unit(target: HordeUnit) -> void:
-	_set_selection(null, target, null)
-
-
-func select_own_unit(target: PlayerUnit) -> void:
-	_set_selection(null, null, target)
+	# Below the interface.
+	var layer := CanvasLayer.new()
+	layer.layer = 0
+	add_child(layer)
+	_box = Control.new()
+	_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_box.visible = false
+	_box.draw.connect(func() -> void:
+		var area := Rect2(Vector2.ZERO, _box.size)
+		_box.draw_rect(area, Color(OWN_COLOR, 0.12))
+		_box.draw_rect(area, OWN_COLOR, false, 2.0))
+	layer.add_child(_box)
 
 
 func clear() -> void:
-	_set_selection(null, null, null)
+	_select([])
+
+
+## Everything selected, whatever kind it is.
+func all() -> Array:
+	var result: Array = []
+	result.append_array(buildings)
+	result.append_array(units)
+	result.append_array(own_units)
+	return result
+
+
+## True if everything selected is alike: the same type, the same level, and either
+## all finished or all not.
+func is_uniform() -> bool:
+	var things := all()
+	return things.all(func(thing: Variant) -> bool: return _are_alike(thing, things[0]))
 
 
 func _process(_delta: float) -> void:
-	if _flag != null:
-		_flag.position = training.rally_of(building)
-	if building != null:
-		_marker.position = Vector3(building.position.x, 0.0, building.position.z)
-	elif unit != null:
-		if unit.state == HordeUnit.State.DEAD:
-			clear()
-		else:
-			_marker.position = unit.drawn_position()
-	elif own_unit != null:
-		if not own_unit.is_alive():
-			clear()
-		else:
-			_marker.position = own_unit.position
+	if _pressed and placer.is_placing():
+		cancel_box()
+	var living := all().filter(func(thing: Variant) -> bool: return _is_there(thing))
+	if living.size() < _markers.size():
+		_select(living)
+	for thing: Variant in _markers:
+		_markers[thing].position = _ground_position(thing)
+	for trainer: Node3D in _flags:
+		_flags[trainer].position = training.rally_of(trainer)
 	_update_range()
 
 
@@ -90,47 +126,215 @@ func _update_range(ground_changed: bool = false) -> void:
 		)
 
 
+# ---------------------------------------------------------------------------
+# Mouse
+# ---------------------------------------------------------------------------
+
 func _unhandled_input(event: InputEvent) -> void:
 	# While placing, clicks belong to the placer.
-	if placer.is_placing():
+	if placer.is_placing() or not event is InputEventMouseButton:
 		return
-	if event is InputEventMouseButton:
+	var button := event as InputEventMouseButton
+	if button.button_index != MOUSE_BUTTON_LEFT or not button.pressed:
+		return
+	if button.double_click:
+		_select_alike_at(button.position, button.shift_pressed)
+	else:
+		_pressed = true
+		_press_at = button.position
+		_cursor = button.position
+
+
+# The rest of a click or drag is read here, because _unhandled_input never hears of
+# it when the cursor is over a panel.
+func _input(event: InputEvent) -> void:
+	if not _pressed:
+		return
+	if event is InputEventMouseMotion:
+		_cursor = (event as InputEventMouseMotion).position
+		_drawing_box = _drawing_box or _cursor.distance_to(_press_at) > CLICK_SLIP
+		_show_box()
+	elif event is InputEventMouseButton:
 		var button := event as InputEventMouseButton
-		if button.button_index == MOUSE_BUTTON_LEFT and button.pressed:
-			_select_at(button.position)
+		if button.button_index != MOUSE_BUTTON_LEFT or button.pressed:
+			return
+		_cursor = button.position
+		var was_box := _drawing_box
+		cancel_box()
+		if placer.is_placing():
+			return
+		if was_box:
+			_select_in_box(_box_area(), button.shift_pressed)
+		else:
+			_select_at(button.position, button.shift_pressed)
 
 
-func _select_at(screen_pos: Vector2) -> void:
-	# Whichever is nearest covers the others.
-	var clicked_building := placer.building_at_screen(screen_pos)
+## True while a box is being dragged out.
+func is_drawing_box() -> bool:
+	return _drawing_box
+
+
+## Give up the box being dragged. The selection stays as it is.
+func cancel_box() -> void:
+	_pressed = false
+	_drawing_box = false
+	_show_box()
+
+
+func _box_area() -> Rect2:
+	return Rect2(_press_at, _cursor - _press_at).abs()
+
+
+func _show_box() -> void:
+	_box.visible = _drawing_box
+	_box.position = _box_area().position
+	_box.size = _box_area().size
+	_box.queue_redraw()
+
+
+func _select_at(screen_pos: Vector2, add: bool) -> void:
+	var clicked: Variant = _thing_at(screen_pos)
+	if not add:
+		_select([] if clicked == null else [clicked])
+	elif clicked != null:
+		var things := all()
+		if things.has(clicked):
+			things.erase(clicked)
+			_select(things)
+		else:
+			_add([clicked])
+
+
+## Select everything in view that is like the thing at a screen position.
+func _select_alike_at(screen_pos: Vector2, add: bool) -> void:
+	var clicked: Variant = _thing_at(screen_pos)
+	if clicked == null:
+		if not add:
+			clear()
+		return
+	# The one clicked comes first.
+	var found: Array = [clicked]
+	for thing: Variant in _all_things():
+		if not is_same(thing, clicked) and _are_alike(thing, clicked) and _is_in_view(thing):
+			found.append(thing)
+	if add:
+		_add(found)
+	else:
+		_select(found)
+
+
+## Select what is in a box on the screen: your units if there are any, or else
+## buildings, or else zombies.
+func _select_in_box(area: Rect2, add: bool) -> void:
+	var own: Array = []
+	var built: Array = []
+	var enemies: Array = []
+	for thing: Variant in _all_things():
+		var center := _body_of(thing).get_center()
+		if camera.is_position_behind(center) or not area.has_point(camera.unproject_position(center)):
+			continue
+		if not _is_in_view(thing):
+			continue
+		if thing is PlayerUnit:
+			own.append(thing)
+		elif thing is HordeUnit:
+			enemies.append(thing)
+		else:
+			built.append(thing)
+	var found := own if not own.is_empty() else (built if not built.is_empty() else enemies)
+	if add:
+		_add(found)
+	else:
+		_select(found)
+
+
+# ---------------------------------------------------------------------------
+# What can be selected
+# ---------------------------------------------------------------------------
+
+func _all_things() -> Array:
+	var result: Array = []
+	result.append_array(unit_manager.units)
+	result.append_array(horde_manager.units)
+	for node: Node in placer.buildings_parent.get_children():
+		if node.has_meta("building_data"):
+			result.append(node)
+	return result.filter(func(thing: Variant) -> bool: return _is_there(thing))
+
+
+## The thing drawn at a screen position, or null. Whichever is nearest covers the others.
+func _thing_at(screen_pos: Vector2) -> Variant:
+	var found: Variant = placer.building_at_screen(screen_pos)
 	var nearest := INF
-	if clicked_building != null:
-		nearest = placer.distance_to_building(clicked_building, screen_pos)
-	var clicked_unit: HordeUnit = null
-	for candidate: HordeUnit in horde_manager.units:
-		if candidate.state == HordeUnit.State.DEAD:
+	if found != null:
+		nearest = placer.distance_to_building(found, screen_pos)
+	for thing: Variant in _all_things():
+		if thing is Node3D:
 			continue
 		var distance := _distance_to_unit(
-			screen_pos, Terrain.lift(candidate.drawn_position()), candidate.data.radius, candidate.data.height
+			screen_pos, Terrain.lift(_ground_position(thing)), thing.data.radius, thing.data.height
 		)
 		if distance < nearest:
 			nearest = distance
-			clicked_unit = candidate
-	var clicked_own_unit: PlayerUnit = null
-	for candidate: PlayerUnit in unit_manager.units:
-		var distance := _distance_to_unit(
-			screen_pos, Terrain.lift(candidate.position), candidate.data.radius, candidate.data.height
-		)
-		if distance < nearest:
-			nearest = distance
-			clicked_own_unit = candidate
+			found = thing
+	return found
 
-	if clicked_own_unit != null:
-		select_own_unit(clicked_own_unit)
-	elif clicked_unit != null:
-		select_unit(clicked_unit)
-	else:
-		select_building(clicked_building)
+
+## False once something has been killed or removed.
+func _is_there(thing: Variant) -> bool:
+	if thing is HordeUnit:
+		return thing.state != HordeUnit.State.DEAD
+	if thing is PlayerUnit:
+		return thing.is_alive()
+	return true   # buildings say so themselves; see _on_building_gone
+
+
+## True for two things of the same type. Every level of a building is a type of its
+## own, and one that is not finished yet is not like one that is.
+static func _are_alike(a: Variant, b: Variant) -> bool:
+	if a is Node3D and b is Node3D:
+		return (
+			a.get_meta("building_data") == b.get_meta("building_data")
+			and BuildGrid.is_site(a) == BuildGrid.is_site(b)
+		)
+	return not a is Node3D and not b is Node3D and a.data == b.data
+
+
+static func _is_same_kind(a: Variant, b: Variant) -> bool:
+	return (a is Node3D) == (b is Node3D) and (a is HordeUnit) == (b is HordeUnit)
+
+
+## Where the marker of something goes.
+func _ground_position(thing: Variant) -> Vector3:
+	if thing is HordeUnit:
+		return thing.drawn_position()
+	return Vector3(thing.position.x, 0.0, thing.position.z)
+
+
+## The space something takes up as it is drawn.
+func _body_of(thing: Variant) -> AABB:
+	if thing is Node3D:
+		return placer.building_box(thing)
+	var radius: float = thing.data.radius
+	var feet := Terrain.lift(_ground_position(thing))
+	return AABB(
+		feet - Vector3(radius, 0.0, radius), Vector3(radius * 2.0, thing.data.height, radius * 2.0)
+	)
+
+
+## True if any of it is on the part of the screen that shows the map.
+func _is_in_view(thing: Variant) -> bool:
+	var body := _body_of(thing)
+	var on_screen := Rect2()
+	var is_first := true
+	for i: int in range(8):
+		var corner := body.get_endpoint(i)
+		if camera.is_position_behind(corner):
+			continue
+		var at := camera.unproject_position(corner)
+		on_screen = Rect2(at, Vector2.ZERO) if is_first else on_screen.expand(at)
+		is_first = false
+	return not is_first and HUD.shows_map_in(on_screen, get_viewport().get_visible_rect().size)
 
 
 ## Distance from the camera to a unit drawn at a screen position, or INF if it
@@ -145,58 +349,116 @@ func _distance_to_unit(screen_pos: Vector2, feet: Vector3, radius: float, height
 	return from.distance_to(points[1])
 
 
-func _set_selection(new_building: Node3D, new_unit: HordeUnit, new_own_unit: PlayerUnit) -> void:
-	if new_building == building and new_unit == unit and new_own_unit == own_unit:
+# ---------------------------------------------------------------------------
+# The selection
+# ---------------------------------------------------------------------------
+
+## Add things to the selection. Buildings, units and zombies don't mix, so things
+## of another kind than what is selected are left out.
+func _add(things: Array) -> void:
+	var result := all()
+	for thing: Variant in things:
+		if not result.has(thing) and (result.is_empty() or _is_same_kind(thing, result[0])):
+			result.append(thing)
+	_select(result)
+
+
+## Select these things, all of one kind, in place of what was selected.
+func _select(things: Array) -> void:
+	if things == all():
 		return
-	building = new_building
-	unit = new_unit
-	own_unit = new_own_unit
-	_show_marks()
+	buildings.clear()
+	units.clear()
+	own_units.clear()
+	for thing: Variant in things:
+		if thing is HordeUnit:
+			units.append(thing)
+		elif thing is PlayerUnit:
+			own_units.append(thing)
+		else:
+			buildings.append(thing)
+	_refresh_marks()
 	changed.emit()
 
 
-## Mark the selected thing on the ground, in place of what was marked before.
-func _show_marks() -> void:
-	for old: Node3D in [_marker, _flag]:
-		if old != null:
-			old.queue_free()
-	_marker = null
+## Mark what is selected on the ground, and nothing else.
+func _refresh_marks() -> void:
+	var things := all()
+	var wanted: Dictionary = {}
+	for thing: Variant in things:
+		wanted[thing] = true
+	for thing: Variant in _markers.keys():
+		if not wanted.has(thing):
+			_unmark(thing)
+	# Things of one type share their meshes, because there can be hundreds.
+	var made: Dictionary = {}   # data of the type -> Node3D
+	for thing: Variant in things:
+		if _markers.has(thing):
+			continue
+		var data: Resource = thing.get_meta("building_data") if thing is Node3D else thing.data
+		if not made.has(data):
+			made[data] = _make_mark(thing, data)
+		else:
+			made[data] = made[data].duplicate()
+		var marker: Node3D = made[data]
+		marker.position = _ground_position(thing)
+		add_child(marker)
+		_markers[thing] = marker
+		if thing is Node3D and TrainAbility.of(data) != null and not BuildGrid.is_site(thing):
+			_add_flag(thing)
+	_show_range()
+
+
+func _make_mark(thing: Variant, data: Resource) -> Node3D:
+	if thing is Node3D:
+		return make_outline(Vector2((data as BuildingData).footprint), OWN_COLOR)
+	return make_ring(thing.data.radius + 0.15, 0.06, ENEMY_COLOR if thing is HordeUnit else OWN_COLOR)
+
+
+func _unmark(thing: Variant) -> void:
+	_markers[thing].queue_free()
+	_markers.erase(thing)
+	if _flags.has(thing):
+		_flags[thing].queue_free()
+		_flags.erase(thing)
+
+
+## Show the areas around a thing that is selected on its own. For a whole group they
+## would cover each other.
+func _show_range() -> void:
+	if is_instance_valid(_range_marks):
+		_range_marks.queue_free()
+	_range_marks = null
 	_range = null
-	_flag = null
-	if building != null:
-		var data: BuildingData = building.get_meta("building_data")
-		_marker = make_outline(Vector2(data.footprint), OWN_COLOR)
-		_range = add_ability_marks(_marker, data)
-		if TrainAbility.of(data) != null and not BuildGrid.is_site(building):
-			_add_flag()
-		_marker.position = Vector3(building.position.x, 0.0, building.position.z)
-	elif unit != null:
-		_marker = make_ring(unit.data.radius + 0.15, 0.06, ENEMY_COLOR)
-		_marker.position = unit.drawn_position()
-	elif own_unit != null:
-		_marker = make_ring(own_unit.data.radius + 0.15, 0.06, OWN_COLOR)
-		_range = add_ability_marks(_marker, own_unit.data)
-		_marker.position = own_unit.position
-	if _marker != null:
-		add_child(_marker)
+	var things := all()
+	if things.size() != 1 or things[0] is HordeUnit:
+		return
+	_range_marks = Node3D.new()
+	_range = add_ability_marks(
+		_range_marks, building.get_meta("building_data") if building != null else own_unit.data
+	)
+	_markers[things[0]].add_child(_range_marks)
 	_update_range()
 
 
 ## A selected site has been finished.
 func _on_building_registered(node: Node3D, data: BuildingData, _cell: Vector2i) -> void:
-	if node == building and TrainAbility.of(data) != null and _flag == null:
-		_add_flag()
+	if buildings.has(node) and TrainAbility.of(data) != null and not _flags.has(node):
+		_add_flag(node)
 
 
 func _on_building_gone(node: Node3D, _data: BuildingData) -> void:
-	if node == building:
-		clear()
+	if buildings.has(node):
+		var things := all()
+		things.erase(node)
+		_select(things)
 
 
-func _add_flag() -> void:
-	_flag = _make_flag()
-	_flag.position = training.rally_of(building)
-	add_child(_flag)
+func _add_flag(node: Node3D) -> void:
+	var flag := _make_flag()
+	flag.position = training.rally_of(node)
+	add_child(flag)
+	_flags[node] = flag
 
 
 ## A flag on a pole, with a ring at its foot.

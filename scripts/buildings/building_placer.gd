@@ -13,6 +13,8 @@ signal plan_placed(building_nodes: Array[Node3D])
 signal building_removing(building_node: Node3D)
 ## Emitted when a building is removed, with what was given back for it.
 signal building_removed(building_node: Node3D, data: BuildingData, refund: Dictionary)
+## Emitted when all buildings that were to be removed together are gone.
+signal removal_finished
 ## Emitted when active placement is cancelled.
 signal placement_cancelled
 ## Emitted when the player clicks a spot where the building can't go, with a
@@ -55,8 +57,8 @@ var plan: Array[PlannedBuilding] = []
 
 # Hovered building node for Delete key.
 var _hovered_building: Node3D = null
-## Set by main.gd. Delete removes this when no building is hovered.
-var selected_building: Node3D = null
+## Set by main.gd. Delete removes these, unless another building is hovered.
+var selected_buildings: Array[Node3D] = []
 
 # Map: building_node -> BuildingData it was first placed as, which tells what it cost.
 var _placed_data: Dictionary = {}
@@ -128,8 +130,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		if (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
 			press()
 	elif event.is_action_pressed("remove_building"):
-		# The building pointed at, or else the selected one.
-		remove(_hovered_building if _hovered_building != null else selected_building)
+		# The building pointed at, or else the selected ones.
+		if _hovered_building != null and not selected_buildings.has(_hovered_building):
+			remove([_hovered_building])
+		else:
+			remove(selected_buildings)
 
 
 ## Give up the line being dragged, or else stop placing.
@@ -307,7 +312,7 @@ func building_at_screen(screen_pos: Vector2) -> Node3D:
 		if not node.has_meta("building_data"):
 			continue
 		var building := node as Node3D
-		var hit: Variant = _building_box(building).intersects_ray(ray_origin, ray_dir)
+		var hit: Variant = building_box(building).intersects_ray(ray_origin, ray_dir)
 		if hit == null:
 			continue
 		var distance := ray_origin.distance_squared_to(hit)
@@ -321,13 +326,14 @@ func building_at_screen(screen_pos: Vector2) -> Node3D:
 ## position, or INF if the ray misses it.
 func distance_to_building(building: Node3D, screen_pos: Vector2) -> float:
 	var ray_origin := camera.project_ray_origin(screen_pos)
-	var hit: Variant = _building_box(building).intersects_ray(
+	var hit: Variant = building_box(building).intersects_ray(
 		ray_origin, camera.project_ray_normal(screen_pos)
 	)
 	return INF if hit == null else ray_origin.distance_to(hit)
 
 
-func _building_box(building: Node3D) -> AABB:
+## The space a building takes up as it is drawn.
+func building_box(building: Node3D) -> AABB:
 	var data: BuildingData = building.get_meta("building_data")
 	var size := Vector3(data.footprint.x, data.height, data.footprint.y)
 	var corner := building.global_position - Vector3(size.x * 0.5, 0.0, size.z * 0.5)
@@ -371,10 +377,17 @@ func cost_of(node: Node3D) -> Dictionary:
 	return first_level.cost_up_to(node.get_meta("building_data"))
 
 
-## Remove a placed building, finished or not — refund full cost, unregister. Does nothing for
-## null or for the Town Hall.
-func remove(node: Node3D) -> void:
-	if node == null or not _placed_data.has(node):
+## Remove placed buildings, finished or not — refund full cost, unregister. Leaves out
+## the Town Hall.
+func remove(nodes: Array[Node3D]) -> void:
+	# The list may be the selection, which changes as buildings go.
+	for node: Node3D in nodes.duplicate():
+		_remove_one(node)
+	removal_finished.emit()
+
+
+func _remove_one(node: Node3D) -> void:
+	if not _placed_data.has(node):
 		return
 	var data: BuildingData = node.get_meta("building_data")
 	if data.unique:

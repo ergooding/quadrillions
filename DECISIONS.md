@@ -10,6 +10,12 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-23
 
+### Several things can be selected at once
+A double click selects everything of the same type that is in view. For buildings the level has to match too.
+- **Why:** Evan's request. No reason recorded.
+- **Result:** in the game.
+- **Unconfirmed:** dragging a box selects what is in it, your units before buildings before zombies; Shift adds or takes out; those three don't mix; unfinished and finished buildings count as different; a group acts together (upgrade, train, demolish, right click), but only one of a single type and level can upgrade or train; the range is only shown for a single tower.
+
 ### Weather moves across the map
 Maps of clouds, rain and wind change over time in a believable way: the wind carries them, and hills and lakes shape them. For now they only change how the game looks. Clouds block light, it rains, and trees sway with the wind.
 - **Why:** Evan's request. "Right now" suggests that weather may affect play later, so the numbers can be read by the game as well as drawn.

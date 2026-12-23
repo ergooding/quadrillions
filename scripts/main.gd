@@ -39,6 +39,10 @@ var _nav_debug_visible: bool = false
 var _final_wave_done: bool = false
 var _win_shown: bool = false
 
+# What is being demolished right now, for the message about it.
+var _removed_names: PackedStringArray = []
+var _removal_refund: Dictionary = {}
+
 
 func _ready() -> void:
 	# Camera, building and HUD keep working while time is stopped. They inherit
@@ -414,6 +418,7 @@ func _wire_signals() -> void:
 	_selection.changed.connect(_on_selection_changed)
 	_placer.building_placed.connect(_on_building_placed)
 	_placer.building_removed.connect(_on_building_removed)
+	_placer.removal_finished.connect(_on_removal_finished)
 	_placer.placement_cancelled.connect(_hud.clear_message)
 	_placer.placement_refused.connect(_on_placement_refused)
 	_horde_manager.wave_started.connect(_on_wave_started)
@@ -441,26 +446,43 @@ func _on_build_requested(data: BuildingData) -> void:
 
 
 func _on_selection_changed() -> void:
-	_placer.selected_building = _selection.building
+	_placer.selected_buildings = _selection.buildings
 	# Its actions take the place of the build menu's page.
 	if _hud.is_building_selected():
 		_hud.close_category()
 
 
 func _on_train_requested(data: UnitData) -> void:
-	var refusal := _training.order(_selection.building, data)
+	# Of several buildings, the one with the shortest queue takes it.
+	var trainer := _selection.building
+	for other: Node3D in _selection.buildings:
+		if _training.queue_of(other).size() < _training.queue_of(trainer).size():
+			trainer = other
+	var refusal := _training.order(trainer, data)
 	if refusal != "":
 		_hud.show_message(refusal, UiArt.RED)
 
 
+## Upgrade every selected building that isn't being upgraded yet, as far as the
+## resources go. If all of them are, stop that.
 func _on_upgrade_requested() -> void:
-	var building := _selection.building
-	if _upgrades.is_upgrading(building):
-		_hud.show_message("Upgrade stopped. Returned %s." % Economy.describe(_upgrades.cancel(building)))
+	var waiting := _selection.buildings.filter(
+		func(building: Node3D) -> bool: return not _upgrades.is_upgrading(building))
+	if waiting.is_empty():
+		var refund: Dictionary = {}
+		for building: Node3D in _selection.buildings:
+			refund = Economy.sum(refund, _upgrades.cancel(building))
+		_hud.show_message("Upgrade stopped. Returned %s." % Economy.describe(refund))
 		return
-	var refusal := _upgrades.order(building)
-	if refusal != "":
-		_hud.show_message(refusal, UiArt.RED)
+	var started := 0
+	for building: Node3D in waiting:
+		var refusal := _upgrades.order(building)
+		if refusal != "":
+			if started > 0:
+				refusal = "Upgrading %d of %d. %s" % [started, waiting.size(), refusal]
+			_hud.show_message(refusal, UiArt.RED)
+			return
+		started += 1
 
 
 func _on_upgraded(_building: Node3D, data: BuildingData) -> void:
@@ -473,7 +495,7 @@ func _on_cancel_training_requested(index: int) -> void:
 
 
 func _on_demolish_requested() -> void:
-	_placer.remove(_selection.building)
+	_placer.remove(_selection.buildings)
 
 
 ## Take back the last building, line of walls or removal, or do it again. A line that
@@ -486,10 +508,12 @@ func _on_undo_requested(redo: bool) -> void:
 	_hud.show_message(result[1], UiArt.GOLD if result[0] else UiArt.RED)
 
 
-## Go back one step: the wall line being dragged, placing, the build menu's
+## Go back one step: the wall line or box being dragged, placing, the build menu's
 ## page, and finally the selection.
 func _on_cancel_requested() -> void:
-	if _placer.is_placing():
+	if _selection.is_drawing_box():
+		_selection.cancel_box()
+	elif _placer.is_placing():
 		_placer.cancel_step()
 	elif _hud.is_category_open():
 		_hud.close_category()
@@ -497,25 +521,30 @@ func _on_cancel_requested() -> void:
 		_selection.clear()
 
 
-## A right click on the map, without dragging. It sends off a selected building
-## that can walk, or else moves the flag of one that trains units. Move orders for
+## A right click on the map, without dragging. It sends off the selected buildings
+## that can walk, or else moves the flags of those that train units. Move orders for
 ## selected units belong here too.
 func _on_right_clicked(screen_pos: Vector2) -> void:
 	if _placer.is_placing():
 		_placer.cancel_step()
-	elif _selection.building != null and not BuildGrid.is_site(_selection.building):
+	elif _selection.building != null:
 		var camera := _camera_rig.get_camera()
 		var at: Variant = Terrain.pick(
 			camera.project_ray_origin(screen_pos), camera.project_ray_normal(screen_pos)
 		)
 		if at == null:
 			return
-		if MoveAbility.of(_selection.building.get_meta("building_data")) != null:
-			var refusal := _walking_buildings.order(_selection.building, at)
+		var walkers: Array[Node3D] = []
+		for building: Node3D in _selection.buildings:
+			if not BuildGrid.is_site(building) and MoveAbility.of(building.get_meta("building_data")) != null:
+				walkers.append(building)
+		if not walkers.is_empty():
+			var refusal := _walking_buildings.order_all(walkers, at)
 			if refusal != "":
 				_hud.show_message(refusal, UiArt.RED)
-		elif TrainAbility.of(_selection.building.get_meta("building_data")) != null:
-			_training.set_rally(_selection.building, at)
+			return
+		for building: Node3D in _selection.buildings:
+			_training.set_rally(building, at)   # does nothing for the others
 
 
 func _on_building_placed(_node: Node3D, _data: BuildingData, _cell: Vector2i) -> void:
@@ -526,7 +555,19 @@ func _on_building_placed(_node: Node3D, _data: BuildingData, _cell: Vector2i) ->
 func _on_building_removed(node: Node3D, data: BuildingData, refund: Dictionary) -> void:
 	var returned := Economy.sum(refund, _training.close(node))
 	returned = Economy.sum(returned, _upgrades.cancel(node))
-	_hud.show_message("%s removed. Returned %s." % [data.display_name, Economy.describe(returned)])
+	_removed_names.append(data.display_name)
+	_removal_refund = Economy.sum(_removal_refund, returned)
+
+
+func _on_removal_finished() -> void:
+	if _removed_names.is_empty():
+		return
+	var what := _removed_names[0]
+	if _removed_names.size() > 1:
+		what = "%d buildings" % _removed_names.size()
+	_hud.show_message("%s removed. Returned %s." % [what, Economy.describe(_removal_refund)])
+	_removed_names.clear()
+	_removal_refund = {}
 
 
 func _on_placement_refused(reason: String) -> void:
@@ -578,6 +619,7 @@ func _check_win_condition() -> void:
 ## The game-over screen has its own process mode and stays clickable.
 func _freeze_for_game_over() -> void:
 	_placer.cancel_placement()
+	_selection.cancel_box()
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	# The interface stops here too, so let it show the final state first.
 	_hud.refresh.call_deferred()
