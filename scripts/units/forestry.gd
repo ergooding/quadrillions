@@ -115,6 +115,14 @@ func order(woodcutters: Array[PlayerUnit], at: Vector3) -> bool:
 	return is_forest
 
 
+## Take woodcutters off their work, because the player ordered something else.
+func dismiss(woodcutters: Array[PlayerUnit]) -> void:
+	for unit: PlayerUnit in woodcutters:
+		_jobs.erase(unit)
+		_next_tries.erase(unit)
+		_own_areas.erase(unit)
+
+
 # ---------------------------------------------------------------------------
 # Areas
 # ---------------------------------------------------------------------------
@@ -221,8 +229,8 @@ func _hand_out_work() -> void:
 			continue
 		for unit: PlayerUnit in unit_manager.units:
 			if (
-				unit.trainer_id == trainer_id and unit.is_alive() and not _jobs.has(unit)
-				and not unit.is_under_way and not _own_areas.has(unit)
+				unit.trainer_id == trainer_id and unit.takes_work() and not _jobs.has(unit)
+				and not _own_areas.has(unit)
 				and FellAbility.of(unit.data) != null
 			):
 				_find_job(unit, cells)

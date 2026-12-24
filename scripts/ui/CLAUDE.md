@@ -5,10 +5,11 @@ The style is that of Warcraft 2 and StarCraft 1, but all art is our own.
 - **Everything is drawn in code**, in chunky pixels: icons and frames in `UiArt`, letters in `PixelFont`. Don't add image or font files, and copy nothing from other games. Use the colors in `UiArt`.
 - **The HUD only shows and asks.** It sends a signal, and `main.gd` decides what happens.
 - **A selected building offers only its own actions**, and the build menu is hidden. Add actions in `HUD.actions_of`, based on the building's [parts](../abilities/CLAUDE.md), not on its id.
+- **Selected units offer their orders**, listed in `HUD.UNIT_ORDERS`, in place of the build menu. Workers have a button to open it.
 - **Commands act on everything selected**, not just the first.
 - **Everything works while paused**, except leaving time to pass.
 - Buttons must not take focus, or Space would press them instead of pausing. `ConsoleButton` sees to that.
 - When something isn't possible, say why. Keep the button clickable but `dimmed`.
 - **Icons:** add the `id` in `UiArt._paint_icon`, and also to the list on top of it if it should have the dusk background. Without one, a plain colored block is shown.
-- **Keys that are taken:** W, A, S, D, Q, E, R, F (camera), N (navmesh), U (upgrade), Space, Esc, Delete, 1 to 6, Ctrl+Z and Ctrl+Y.
+- **Keys that are taken:** W, A, S, D, Q, E, R, F (camera), N (navmesh), U (upgrade), K, M, P, O (orders, while units are selected), Space, Esc, Delete, 1 to 6, Ctrl+Z and Ctrl+Y.
 - `PixelFont` only has the characters in `GLYPHS`. Check new text for others.

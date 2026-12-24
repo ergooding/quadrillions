@@ -10,6 +10,12 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-23
 
+### Units take the orders Attack, Move, Stop and Hold
+Selected units show these four as buttons, in place of the build menu.
+- **Why:** Evan's request, as the standard starting points. More can follow.
+- **Result:** in the game, for every unit. This completes #3 and adds to "Right click sends workers to the closest work": Barracks units can be sent now too.
+- **Unconfirmed:** the keys, K, M, P and O, because A, S and H are taken; that Move doesn't stop to fight, also with a right click; that a right click on a zombie attacks it; that Attack on a spot fights whatever comes near on the way; that units guard the spot where Stop or an attack leaves them; that workers and woodcutters told to stop or hold take no work until their next order or until their building's flag moves; that workers get a Build button for the build menu; and that walking buildings don't have these buttons yet.
+
 ### Everything is made of shared parts and materials
 Terrain, trees, rocks, huts and enemies follow the same principle as buildings and units. Everything names a material with properties, so that rules can depend on those. This extends "Buildings and units are made of shared parts".
 - **Why:** Evan wants one library of building blocks for everything, and fire later on that spreads through trees and stops at rocks (#27).

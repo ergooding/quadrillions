@@ -336,6 +336,47 @@ static func _paint_icon(image: Image, id: String, color: Color) -> void:
 					_fill(image, Rect2i(13, 1 + y, half - 2, 1), face.darkened(0.15))
 			_fill(image, Rect2i(12, 3, 2, 14), GOLD)
 			_fill(image, Rect2i(6, 7, 14, 2), GOLD)
+		"attack":
+			# A sword, point up.
+			var steel := Color(0.78, 0.81, 0.86)
+			for i: int in range(12):
+				_fill(image, Rect2i(9 + i, 12 - i, 3, 2), steel.darkened(0.1))
+				_fill(image, Rect2i(10 + i, 13 - i, 2, 1), steel.lightened(0.3))
+			for i: int in range(7):
+				_fill(image, Rect2i(6 + i, 9 + i, 2, 2), RED)
+			for i: int in range(4):
+				_fill(image, Rect2i(7 - i, 14 + i, 2, 2), Color(0.55, 0.36, 0.17))
+		"move":
+			# An arrow to the right.
+			_block(image, Rect2i(3, 8, 11, 6), GREEN.darkened(0.1))
+			for i: int in range(9):
+				_fill(image, Rect2i(14 + i, 2 + i, 1, 18 - i * 2), GREEN.darkened(i * 0.03))
+		"stop":
+			# An eight-sided sign with a bar.
+			for y: int in range(18):
+				var cut := maxi(maxi(5 - y, y - 12), 0)
+				_fill(image, Rect2i(4 + cut, 2 + y, 18 - cut * 2, 1), RED.darkened(y * 0.015))
+			_block(image, Rect2i(7, 9, 12, 4), Color(0.92, 0.92, 0.88))
+		"hold":
+			# A pointed steel shield with a chevron.
+			var steel := Color(0.55, 0.60, 0.70)
+			for y: int in range(18):
+				var half := 8 if y < 9 else 8 - (y - 8) * (y - 8) / 12
+				_fill(image, Rect2i(13 - half, 2 + y, half * 2, 1), steel.darkened(0.45))
+				if y > 0 and half > 1 and y < 16:
+					_fill(image, Rect2i(14 - half, 2 + y, half * 2 - 2, 1), steel.darkened(y * 0.015))
+			for i: int in range(6):
+				_fill(image, Rect2i(12 - i, 6 + i, 2, 3), GOLD)
+				_fill(image, Rect2i(12 + i, 6 + i, 2, 3), GOLD)
+		"build":
+			# A hammer over a half-finished wall.
+			for row: int in range(2):
+				for column: int in range(3 - row):
+					_block(image, Rect2i(2 + column * 7 + row * 3, 17 - row * 4, 6, 3), Color(0.60, 0.57, 0.54))
+			for i: int in range(8):
+				_fill(image, Rect2i(13 + i, 11 - i, 2, 2), Color(0.55, 0.36, 0.17))
+			for i: int in range(6):
+				_fill(image, Rect2i(16 + i, 1 + i, 4, 3), Color(0.62, 0.64, 0.68).darkened(i * 0.04))
 		"back":
 			for i: int in range(8):
 				_fill(image, Rect2i(4 + i, 10 - i, 1, 1 + i * 2), GOLD)

@@ -71,10 +71,10 @@ Building relative to other buildings only works if the player can see the rules,
 - **Route preview**: while placing or paused, arrows show the streams the next wave will form, in a color per enemy type, as if the planned and unfinished buildings stood. It moves bodies by the same code as the enemies, so it can't disagree with them. If there is no way in, it marks the building they will break through.
 - Sealing the map is allowed. Enemies then break through the weakest point.
 - **Undo**: Ctrl+Z takes back the last building, whole line of walls or removal, also while paused, and Ctrl+Y (or Ctrl+Shift+Z) does it again. Undoing a placement gives the full cost back, as demolishing does. Undoing a removal costs what the removal returned. The building comes back as it was, damage and flag included, if it was removed less than 10 seconds of game time ago; after that, workers have to build it again. A training queue doesn't come back, because its cost was returned. Buildings the zombies destroyed are skipped.
-- **Build menu**: buildings are grouped as Civic (Town Hall, extraction, later economy), Military (Barracks, later factories) and Defensive (walls and towers). `category` in a building's data file decides its page, with up to six buildings each. Number keys press the button in that place, and a building's own letter works on every page. The menu and its keys are only there while no building is selected.
+- **Build menu**: buildings are grouped as Civic (Town Hall, extraction, later economy), Military (Barracks, later factories) and Defensive (walls and towers). `category` in a building's data file decides its page, with up to six buildings each. Number keys press the button in that place, and a building's own letter works on every page. The menu and its keys are only there while no building is selected. Selected units show their orders instead, but the letters still work.
 - **Selecting**: a click selects one thing, and dragging a box selects your units in it, or else the buildings, or else the zombies. Shift adds to the selection or takes something out. A double click selects everything of that type in view; every level of a building counts as its own type, and so does an unfinished one.
 - **Groups act together**: an upgrade goes to every selected building as far as the resources last, a unit is trained where the queue is shortest, and demolishing is undone in one step. Upgrading and training need buildings of one type and level.
-- **Right mouse button**: dragging moves the camera. A click without dragging stops placing, sends off the selected buildings that can walk, or moves the flags of selected buildings that train units. It also sends selected workers and woodcutters to work; other units don't take move orders yet.
+- **Right mouse button**: dragging moves the camera. A click without dragging stops placing, sends off the selected buildings that can walk, or moves the flags of selected buildings that train units. With units selected it is their Move order, or Attack on a zombie; see "Orders".
 
 ## Workers and construction
 - The Town Hall trains workers, and a run starts with three. They can't fight, and zombies attack them like any unit.
@@ -116,10 +116,26 @@ Enemies flow to the Town Hall like water down a drain. Every cell has a height, 
 ## Training and units
 - A building trains the units listed in the `TrainAbility` in its data file; the units themselves are in `resources/unit_data/`.
 - Up to five units wait in a building's queue. They are paid for when ordered, also while paused, and taking one out or demolishing the building gives the full cost back. If zombies destroy the building, its queue is lost.
-- **Flag**: a building's units gather around its flag and guard that spot. Moving the flag moves all of them, which is the only way to direct units until they take orders themselves.
+- **Flag**: a building's units gather around its flag and guard that spot. Moving the flag moves all of them, and ends whatever they were ordered to do.
 - **Guarding**: units go after zombies that come near their post, but not by a long way around walls, and then walk back. Units obey the same walls and gaps as zombies.
 - **Zombies don't leave their route for units.** They stop to fight those within arm's reach and then carry on, so the route preview stays true. Units have to stand in the way to hold them up.
 - First units, as placeholders: the Mauler fights hand to hand and is tough; the Spitter shoots over walls and is frail.
+
+## Orders
+Selected units show their orders in place of the build menu. They work while paused, and go to every selected unit that can follow them.
+
+| Order | Key | What it does |
+|---|---|---|
+| Attack | K | Then click a zombie to go after it until it is dead, or a spot to go there and fight whatever comes near on the way |
+| Move | M | Then click a spot. Units don't stop to fight until they get there. Workers and woodcutters take the closest work there |
+| Stop | P | Drop everything and guard this spot |
+| Hold | O | Stay exactly here, and fight only what is within reach |
+
+- **A right click** is Move, or Attack if it is on a zombie and any selected unit can fight. Units that can't fight then stay as they are.
+- After Attack, Move and Stop, units guard the spot where they ended up. Hold lasts until the next order.
+- Workers and woodcutters told to stop or hold take no work until their next order, or until the flag of their building moves.
+- Esc or a right click calls off an order that waits for a click.
+- **Build**: with workers selected, a fifth button opens the build menu. The letters of the buildings work with any units selected.
 
 ## Abilities
 - What a building or unit can do is a list of parts in its data file: attack, move, build, income, extract, supplies and train. A wall has none. Any building can have any mix of them, and buildings, units and enemies use the same attack.

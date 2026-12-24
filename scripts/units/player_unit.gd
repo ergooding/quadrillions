@@ -3,6 +3,15 @@
 class_name PlayerUnit
 extends RefCounted
 
+## What the player last told it to do. Every order ends in GUARD, except HOLD.
+enum Order {
+	GUARD,    ## go after enemies that come near its post, and then return to it
+	MOVE,     ## go to its post without stopping to fight
+	ADVANCE,  ## go to its post, and fight what it meets on the way
+	ATTACK,   ## go after its prey until that is dead
+	HOLD,     ## fight what it can reach, but never leave its post
+}
+
 ## Stats shared by every unit of this type.
 var data: UnitData = null
 
@@ -21,6 +30,12 @@ var task_spot: Vector3 = Vector3.ZERO
 var was_sent: bool = false
 ## True until it gets there. It takes no other work on the way.
 var is_under_way: bool = false
+
+var order: Order = Order.GUARD
+## The enemy it was ordered to attack, or null.
+var prey: HordeUnit = null
+## True after the player told it to stop or hold. It takes no work until its next order.
+var is_off_duty: bool = false
 
 ## The building that trained it, as an instance id, and which place around that
 ## building's rally flag is this unit's.
@@ -52,3 +67,8 @@ func _init(p_data: UnitData) -> void:
 
 func is_alive() -> bool:
 	return hp > 0.0
+
+
+## False while an order of the player comes before any work.
+func takes_work() -> bool:
+	return is_alive() and not is_under_way and not is_off_duty

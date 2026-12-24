@@ -3,7 +3,8 @@
 ##
 ## A placed building starts out as a site: paid for and reserved on BuildGrid, but
 ## off the grid. It blocks nobody, can't be attacked and does nothing. Free workers
-## go to sites by themselves, or to the one closest to where the player sends them. Once the work is done, the same node becomes a
+## go to sites by themselves, or to the one closest to where the player sends them. Workers
+## told to stop or hold take no work. Once the work is done, the same node becomes a
 ## building like any other.
 class_name Construction
 extends Node
@@ -76,6 +77,12 @@ func worker_count() -> int:
 	return count
 
 
+## True if any worker would take work, now or once it gets where it was sent.
+func has_willing_worker() -> bool:
+	return unit_manager.units.any(func(unit: PlayerUnit) -> bool:
+		return not unit.is_off_duty and BuildAbility.of(unit.data) != null)
+
+
 ## The type of building a worker is busy with, or null.
 func job_of(worker: PlayerUnit) -> BuildingData:
 	var site: Site = _jobs.get(worker)
@@ -130,6 +137,13 @@ func order(workers: Array[PlayerUnit], at: Vector3) -> Node3D:
 	return result
 
 
+## Take workers off their job, because the player ordered something else.
+func dismiss(workers: Array[PlayerUnit]) -> void:
+	for worker: PlayerUnit in workers:
+		_jobs.erase(worker)
+		_skipped.erase(worker)
+
+
 # ---------------------------------------------------------------------------
 # Working
 # ---------------------------------------------------------------------------
@@ -176,7 +190,7 @@ func _hand_out_work() -> void:
 		return
 	for worker: PlayerUnit in unit_manager.units:
 		if (
-			worker.is_alive() and not worker.is_under_way and not _jobs.has(worker)
+			worker.takes_work() and not _jobs.has(worker)
 			and BuildAbility.of(worker.data) != null
 		):
 			_find_job(worker)

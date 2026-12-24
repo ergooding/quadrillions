@@ -13,6 +13,8 @@ signal upgrade_requested
 ## The player took a unit out of the selected building's queue.
 signal cancel_training_requested(index: int)
 signal demolish_requested
+## The player pressed one of the orders for the selected units.
+signal order_requested(command: UnitOrders.Command)
 signal cancel_requested
 signal pause_requested
 ## The player wants to start over; see MapPanel.
@@ -46,6 +48,21 @@ const CATEGORIES: Array[Array] = [
 	[BuildingData.Category.MILITARY, "military", "Military", "Buildings that raise your forces."],
 	[BuildingData.Category.DEFENSIVE, "defensive", "Defensive", "Walls and towers that hold the zombies back."],
 ]
+## Orders for selected units, in button order: [command, icon, key, name, what it does].
+## The keys are in the words, because A, S and H are taken.
+const UNIT_ORDERS: Array[Array] = [
+	[UnitOrders.Command.ATTACK, "attack", "K", "Attack",
+		"Then click a zombie to go after it, or a spot to go there and fight whatever is on the way."],
+	[UnitOrders.Command.MOVE, "move", "M", "Move",
+		"Then click a spot. They don't stop to fight on the way. A right click does the same."],
+	[UnitOrders.Command.STOP, "stop", "P", "Stop",
+		"Drop everything and guard this spot. Workers wait for your next order."],
+	[UnitOrders.Command.HOLD, "hold", "O", "Hold",
+		"Stay exactly here, and only fight what comes within reach. Workers wait for your next order."],
+]
+## Slot of the button that opens the build menu while workers are selected.
+const BUILD_MENU_SLOT: int = 4
+
 ## Open page when the menu shows the categories themselves.
 const NO_CATEGORY: int = -1
 
@@ -76,6 +93,7 @@ var _training: Training = null
 var _construction: Construction = null
 var _forestry: Forestry = null
 var _upgrades: Upgrades = null
+var _unit_orders: UnitOrders = null
 var _wave_spawner: WaveSpawner = null
 var _town_hall: Node3D = null
 
@@ -106,6 +124,10 @@ var _category_types: Dictionary = {}     # category -> Array of BuildingData, in
 var _build_buttons: Dictionary = {}      # BuildingData -> ConsoleButton
 var _action_buttons: Dictionary = {}     # BuildingData -> Array of ConsoleButton, in button order
 var _open_category: int = NO_CATEGORY
+var _order_buttons: Dictionary = {}      # UnitOrders.Command -> ConsoleButton
+var _build_menu_button: ConsoleButton = null
+## True while the build menu takes the place of the selected units' orders.
+var _build_menu_of_units: bool = false
 var _back_button: ConsoleButton = null
 var _demolish_button: ConsoleButton = null
 var _cancel_button: ConsoleButton = null
@@ -189,6 +211,7 @@ func setup_buttons(types: Array[BuildingData], all_types: Array[BuildingData]) -
 	for data: BuildingData in all_types:
 		if not actions_of(data).is_empty():
 			_add_action_buttons(data)
+	_add_order_buttons()
 	_refresh_affordability()
 	_refresh_commands()
 
@@ -244,6 +267,51 @@ func _add_upgrade_button(slot: int, next: BuildingData) -> ConsoleButton:
 			" each" if _selection.buildings.size() > 1 else "", _number(next.build_time)
 		])
 	return button
+
+
+## Buttons for the orders of units, shown while any are selected.
+func _add_order_buttons() -> void:
+	for slot: int in range(UNIT_ORDERS.size()):
+		var order: Array = UNIT_ORDERS[slot]
+		var button := _add_command(slot, UiArt.icon(order[1]), order[2])
+		button.pressed.connect(func() -> void: order_requested.emit(order[0]))
+		_attach_tooltip(button, order[3], "[%s] or [%d]" % [order[2], slot + 1], func() -> String:
+			return order[4])
+		_order_buttons[order[0]] = button
+	_build_menu_button = _add_command(BUILD_MENU_SLOT, UiArt.icon("build"), str(BUILD_MENU_SLOT + 1))
+	_build_menu_button.pressed.connect(_open_build_menu)
+	_attach_tooltip(_build_menu_button, "Build", "[%d]" % (BUILD_MENU_SLOT + 1), func() -> String:
+		return "Choose a building to place.")
+
+
+## True while the command buttons are the orders of the selected units.
+func are_orders_open() -> bool:
+	return (
+		_selection != null and _selection.own_unit != null and not _build_menu_of_units
+		and not is_category_open() and not _placer.is_placing()
+	)
+
+
+## True while the selected units' build menu is open.
+func is_build_menu_of_units() -> bool:
+	return _build_menu_of_units and _selection.own_unit != null
+
+
+## Any worker among the selected units brings the build menu along.
+func _can_units_build() -> bool:
+	return _selection.own_units.any(
+		func(unit: PlayerUnit) -> bool: return BuildAbility.of(unit.data) != null)
+
+
+func _open_build_menu() -> void:
+	_build_menu_of_units = true
+	_refresh_commands()
+
+
+## Go back to the actions of what is selected.
+func close_build_menu() -> void:
+	_build_menu_of_units = false
+	close_category()
 
 
 ## What a level of a building offers, in short.
@@ -315,6 +383,11 @@ func press_build_slot(slot: int) -> void:
 			press_action(actions[slot])
 	elif is_building_selected():
 		return
+	elif are_orders_open():
+		if slot < UNIT_ORDERS.size():
+			order_requested.emit(UNIT_ORDERS[slot][0])
+		elif slot == BUILD_MENU_SLOT and _can_units_build():
+			_open_build_menu()
 	elif is_category_open():
 		var on_page: Array = _category_types[_open_category]
 		if slot < on_page.size():
@@ -352,6 +425,7 @@ func setup(
 		construction: Construction,
 		forestry: Forestry,
 		upgrades: Upgrades,
+		unit_orders: UnitOrders,
 		town_hall: Node3D) -> void:
 	_camera_rig = camera_rig
 	_placer = placer
@@ -362,6 +436,7 @@ func setup(
 	_construction = construction
 	_forestry = forestry
 	_upgrades = upgrades
+	_unit_orders = unit_orders
 	_wave_spawner = horde_manager.get_wave_spawner()
 	_town_hall = town_hall
 	_horde_manager.unit_killed.connect(func() -> void: _kill_count += 1)
@@ -611,7 +686,7 @@ func _build_command_panel() -> void:
 	_back_button = _add_command(8, UiArt.icon("back"), "")
 	_back_button.pressed.connect(func() -> void: cancel_requested.emit())
 	_attach_tooltip(_back_button, "Back", "[Esc]", func() -> String:
-		return "Return to the building categories.")
+		return "Go back one step.")
 
 
 func _build_messages() -> void:
@@ -806,8 +881,12 @@ func _refresh_info() -> void:
 			stats.append("Speed %s" % _number(move.speed))
 		_show_stats("    ".join(stats))
 		var doing := "On guard."
-		if unit.target != null:
+		if unit.prey != null:
+			doing = "Attacking the %s." % unit.prey.data.display_name
+		elif unit.target != null:
 			doing = "Fighting."
+		elif unit.order == PlayerUnit.Order.HOLD:
+			doing = "Holding its ground."
 		elif _construction.job_of(unit) != null:
 			doing = "%s the %s." % [
 				"Heading for" if unit.mover.is_walking() else "Building",
@@ -815,8 +894,12 @@ func _refresh_info() -> void:
 			]
 		elif _forestry.has_job(unit):
 			doing = "Heading for the trees." if unit.mover.is_walking() else "Felling trees."
+		elif unit.is_under_way and unit.order == PlayerUnit.Order.ADVANCE:
+			doing = "Fighting its way to where you sent it."
 		elif unit.is_under_way:
 			doing = "Going where you sent it."
+		elif unit.is_off_duty and unit.weapon == null:
+			doing = "Waiting for your next order."
 		elif unit.mover.is_walking():
 			doing = "Walking to its post."
 		elif BuildAbility.of(unit.data) != null:
@@ -912,6 +995,8 @@ func _show_site(building: Node3D) -> void:
 		_show_stats("%d worker%s on it" % [workers, "" if workers == 1 else "s"])
 	elif _construction.worker_count() == 0:
 		_show_stats("Needs a worker. Train one at the Town Hall.")
+	elif not _construction.has_willing_worker():
+		_show_stats("Your workers were told to stop. Send one here with a right click.")
 	else:
 		_show_stats("Waiting for a worker who can get here")
 
@@ -1010,7 +1095,10 @@ func _number(value: float) -> String:
 func _refresh_commands() -> void:
 	var actor := selected_actor() if are_actions_open() else null
 	for category: int in _category_buttons:
-		_category_buttons[category].visible = not is_category_open() and not is_building_selected()
+		_category_buttons[category].visible = (
+			not is_category_open() and not is_building_selected()
+			and (_selection == null or _selection.own_unit == null or _build_menu_of_units)
+		)
 	for building_type: BuildingData in _action_buttons:
 		for button: ConsoleButton in _action_buttons[building_type]:
 			button.visible = building_type == actor
@@ -1021,6 +1109,7 @@ func _refresh_commands() -> void:
 			button.active = upgrading
 	for data: BuildingData in _build_buttons:
 		_build_buttons[data].visible = data.category == _open_category
+	_refresh_orders()
 	if _placer == null:
 		return   # still being set up
 	var placing := _placer.get_active_data()
@@ -1032,7 +1121,7 @@ func _refresh_commands() -> void:
 		func(building: Node3D) -> bool:
 			return not (building.get_meta("building_data") as BuildingData).unique)
 	# Both sit in the last slot and go back one step; see main.gd.
-	_back_button.visible = placing == null and is_category_open()
+	_back_button.visible = placing == null and (is_category_open() or is_build_menu_of_units())
 	_cancel_button.visible = not _back_button.visible and (
 		placing != null or _selection.building != null
 		or _selection.unit != null or _selection.own_unit != null
@@ -1041,6 +1130,27 @@ func _refresh_commands() -> void:
 	if _tooltip.visible:
 		var hovered := _root.get_viewport().gui_get_hovered_control()
 		_tooltip.visible = hovered == _tooltip_owner and hovered.is_visible_in_tree()
+
+
+func _refresh_orders() -> void:
+	var is_open := are_orders_open()
+	for command: UnitOrders.Command in _order_buttons:
+		_order_buttons[command].visible = is_open
+	_build_menu_button.visible = is_open and _can_units_build()
+	if not is_open:
+		return
+	var is_holding := _selection.own_units.all(
+		func(unit: PlayerUnit) -> bool: return unit.order == PlayerUnit.Order.HOLD)
+	for command: UnitOrders.Command in _order_buttons:
+		var button: ConsoleButton = _order_buttons[command]
+		var active := _unit_orders.is_aiming(command) or (
+			command == UnitOrders.Command.HOLD and is_holding
+		)
+		if button.active != active:
+			button.active = active
+		var dimmed := _unit_orders.able_to(command).is_empty()
+		if button.dimmed != dimmed:
+			button.dimmed = dimmed
 
 
 func _refresh_resources() -> void:

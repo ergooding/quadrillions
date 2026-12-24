@@ -60,6 +60,7 @@ Rationale:
 - To ask a type for an ability, use `AttackAbility.of(data)`, which gives null if it has none. Don't check a type's id.
 - A walking building is lifted off `BuildGrid` and settled again on arrival (`building_lifted`, `building_settled`). In between it keeps its health and stays registered. Walking buildings find their way with A* on the grid, because the navmesh only fits things as small as a zombie.
 - `Selection` keeps `buildings`, `units` (enemies) and `own_units`, of which only one has anything in it. `building`, `unit` and `own_unit` are the first of each. A command must go through the whole list.
+- `UnitOrders` turns buttons, keys and clicks into orders for the selected units, and takes them off their work first (`dismiss` in `Construction` and `Forestry`). `UnitManager` carries them out. `PlayerUnit.order` is the last order, and `takes_work` says whether a system may give the unit work.
 - `BuildHistory` keeps the undo and redo steps. It puts a building back as a site with its work already done, so it returns through the same signals as any finished building.
 - A placed building is first a site on `BuildGrid` (`site_added`, `site_removed`), and `Construction` sends workers to it. `building_registered` only fires once it is finished, so systems never see unfinished buildings. Its node stays the same, but is on no collision layer until then, so the navmesh ignores it.
 - `Upgrades` swaps a building's data for that of its next level (`building_upgraded`). A system that keeps something from the data must listen to that.

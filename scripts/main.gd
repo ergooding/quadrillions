@@ -18,6 +18,7 @@ var _buildings_parent: Node3D = null
 var _placer: BuildingPlacer = null
 var _hud: HUD = null
 var _selection: Selection = null
+var _unit_orders: UnitOrders = null
 var _horde_manager: HordeManager = null
 var _tower_system: TowerSystem = null
 var _unit_manager: UnitManager = null
@@ -54,6 +55,9 @@ var _win_shown: bool = false
 var _removed_names: PackedStringArray = []
 var _removal_refund: Dictionary = {}
 
+## Whether units were selected before the last change of the selection.
+var _had_units: bool = false
+
 
 func _ready() -> void:
 	# Camera, building and HUD keep working while time is stopped. They inherit
@@ -86,7 +90,7 @@ func _ready() -> void:
 	_wire_signals()
 	_hud.setup(
 		_camera_rig, _placer, _selection, _horde_manager, _unit_manager, _training,
-		_construction, _forestry, _upgrades, BuildGrid.get_unique("town_hall")
+		_construction, _forestry, _upgrades, _unit_orders, BuildGrid.get_unique("town_hall")
 	)
 	if GameRun.is_debug:
 		_build_debug_mode()
@@ -430,6 +434,17 @@ func _build_selection() -> void:
 	_selection.forestry = _forestry
 	add_child(_selection)
 
+	# After the selection, so that it hears of clicks first.
+	_unit_orders = UnitOrders.new()
+	_unit_orders.name = "UnitOrders"
+	_unit_orders.camera = _camera_rig.get_camera()
+	_unit_orders.placer = _placer
+	_unit_orders.selection = _selection
+	_unit_orders.unit_manager = _unit_manager
+	_unit_orders.construction = _construction
+	_unit_orders.forestry = _forestry
+	add_child(_unit_orders)
+
 
 ## What the player sees while working out what to build.
 func _build_previews() -> void:
@@ -468,6 +483,10 @@ func _wire_signals() -> void:
 	_hud.build_requested.connect(_on_build_requested)
 	_hud.train_requested.connect(_on_train_requested)
 	_hud.upgrade_requested.connect(_on_upgrade_requested)
+	_hud.order_requested.connect(_on_order_requested)
+	_unit_orders.refused.connect(
+		func(reason: String) -> void: _hud.show_message(reason, UiArt.RED))
+	_unit_orders.aiming_stopped.connect(_hud.clear_message)
 	_upgrades.upgraded.connect(_on_upgraded)
 	_forestry.clearing_started.connect(_on_clearing_started)
 	_forestry.clearing_finished.connect(_on_clearing_finished)
@@ -512,9 +531,12 @@ func _on_build_requested(data: BuildingData) -> void:
 
 func _on_selection_changed() -> void:
 	_placer.selected_buildings = _selection.buildings
-	# Its actions take the place of the build menu's page.
-	if _hud.is_building_selected():
-		_hud.close_category()
+	# Its actions take the place of the build menu's page. Losing one of several units,
+	# or adding some, leaves an open page alone.
+	var has_units := _selection.own_unit != null
+	if _hud.is_building_selected() or (has_units and not _had_units):
+		_hud.close_build_menu()
+	_had_units = has_units
 
 
 func _on_train_requested(data: UnitData) -> void:
@@ -526,6 +548,17 @@ func _on_train_requested(data: UnitData) -> void:
 	var refusal := _training.order(trainer, data)
 	if refusal != "":
 		_hud.show_message(refusal, UiArt.RED)
+
+
+## Attack and Move wait for a click on the map. The others are done at once.
+func _on_order_requested(command: UnitOrders.Command) -> void:
+	if _debug_mode != null:
+		_debug_mode.stop_placing()
+	if _unit_orders.give(command) and _unit_orders.is_aiming():
+		var hint := "Click where to go."
+		if command == UnitOrders.Command.ATTACK:
+			hint = "Click a zombie, or a spot to fight your way to."
+		_hud.show_message(hint + " Right-click to stop.", UiArt.GOLD, true)
 
 
 ## Upgrade every selected building that isn't being upgraded yet, as far as the
@@ -585,25 +618,32 @@ func _on_undo_requested(redo: bool) -> void:
 	_hud.show_message(result[1], UiArt.GOLD if result[0] else UiArt.RED)
 
 
-## Go back one step: the wall line or box being dragged, placing, the build menu's
-## page, and finally the selection.
+## Go back one step: the wall line or box being dragged, an order waiting for a click,
+## placing, the build menu's page, the build menu of selected workers, and finally the
+## selection.
 func _on_cancel_requested() -> void:
 	if _selection.is_drawing_box():
 		_selection.cancel_box()
+	elif _unit_orders.is_aiming():
+		_unit_orders.stop_aiming()
 	elif _placer.is_placing():
 		_placer.cancel_step()
 	elif _hud.is_category_open():
 		_hud.close_category()
+	elif _hud.is_build_menu_of_units():
+		_hud.close_build_menu()
 	else:
 		_selection.clear()
 
 
 ## A right click on the map, without dragging. It sends off the selected buildings
-## that can walk, or else moves the flags of those that train units. Selected workers and
-## woodcutters go there and take the closest work.
+## that can walk, or else moves the flags of those that train units. For selected units,
+## see UnitOrders.
 func _on_right_clicked(screen_pos: Vector2) -> void:
 	if _debug_mode != null and _debug_mode.is_placing():
 		_debug_mode.stop_placing()
+	elif _unit_orders.is_aiming():
+		_unit_orders.stop_aiming()
 	elif _placer.is_placing():
 		_placer.cancel_step()
 	elif _selection.building != null:
@@ -625,38 +665,7 @@ func _on_right_clicked(screen_pos: Vector2) -> void:
 		for building: Node3D in _selection.buildings:
 			_training.set_rally(building, at)   # does nothing for the others
 	elif _selection.own_unit != null:
-		_send_workers(screen_pos)
-
-
-func _send_workers(screen_pos: Vector2) -> void:
-	var builders: Array[PlayerUnit] = []
-	var woodcutters: Array[PlayerUnit] = []
-	for unit: PlayerUnit in _selection.own_units:
-		if BuildAbility.of(unit.data) != null:
-			builders.append(unit)
-		elif FellAbility.of(unit.data) != null:
-			woodcutters.append(unit)
-	var workers := builders + woodcutters
-	if workers.is_empty():
-		_hud.show_message("Only workers and woodcutters can be sent somewhere so far.", UiArt.RED)
-		return
-	var camera := _camera_rig.get_camera()
-	var at: Variant = Terrain.pick(
-		camera.project_ray_origin(screen_pos), camera.project_ray_normal(screen_pos)
-	)
-	# A click on a site means the site, not the ground seen behind it.
-	var clicked := _placer.building_at_screen(screen_pos)
-	if clicked != null and BuildGrid.is_site(clicked):
-		at = Vector3(clicked.position.x, 0.0, clicked.position.z)
-	if at == null:
-		return
-	_unit_manager.order_move(workers, at)
-	var site := _construction.order(builders, at)
-	var is_felling := _forestry.order(woodcutters, at) and not woodcutters.is_empty()
-	if site != null:
-		_selection.show_order(site.position, true)
-	if site == null or not woodcutters.is_empty():
-		_selection.show_order(at, is_felling)
+		_unit_orders.right_click(screen_pos)
 
 
 func _on_building_placed(_node: Node3D, _data: BuildingData, _cell: Vector2i) -> void:
@@ -732,6 +741,7 @@ func _check_win_condition() -> void:
 func _freeze_for_game_over() -> void:
 	_placer.cancel_placement()
 	_selection.cancel_box()
+	_unit_orders.stop_aiming()
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	# The interface stops here too, so let it show the final state first.
 	_hud.refresh.call_deferred()
@@ -779,6 +789,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		for action: EntityData in _hud.selected_actions():
 			if _is_hotkey(event, action.hotkey if action is UnitData else HUD.UPGRADE_KEY):
 				_hud.press_action(action)
+				return
+
+	# And those of the selected units' orders.
+	if _hud.are_orders_open():
+		for order: Array in HUD.UNIT_ORDERS:
+			if _is_hotkey(event, order[2]):
+				_on_order_requested(order[0])
 				return
 
 	# A building's letter works on every page, but not while a building is selected.

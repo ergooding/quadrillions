@@ -16,7 +16,8 @@ If a type seems to need code of its own, what it does is probably a part that do
 
 - `UnitData` holds what every unit of a type shares, `PlayerUnit` what one unit is doing. `UnitManager` moves, fights with and draws all of them.
 - A weapon can be missing: `PlayerUnit.weapon` is null for a unit that can't attack. A `Mover` is always there, but `can_move` may be false.
-- **Work goes through tasks.** A system that puts units to work uses `UnitManager.send`, `hold` and `release`, as `Construction` and `Forestry` do. Orders from the player use `order_move`, and work must respect `is_under_way` and `was_sent`.
+- **Work goes through tasks.** A system that puts units to work uses `UnitManager.send`, `hold` and `release`, as `Construction` and `Forestry` do. Give work only to a unit that `takes_work()`, and respect `was_sent`.
+- **Orders come from the player** through `UnitOrders`, which calls `order_move`, `order_attack`, `order_stop` or `order_hold`. An order comes before work, so a system that hands out work needs a `dismiss` that `UnitOrders` calls. For a new order, add it to `UnitOrders.Command` and `HUD.UNIT_ORDERS`, and to `PlayerUnit.Order` if units behave differently under it.
 - Whoever keeps a list of units must drop the dead ones, and use `release` on a unit whose work is done.
 - Units look around and find paths only in `_think`, every quarter of a second. Don't search for paths every frame.
 - Units walk on the navmesh, which has the same walls and gaps as the enemies' flow. Find new paths after `NavManager.navmesh_updated`, not after `BuildGrid.buildings_changed`.

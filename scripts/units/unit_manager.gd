@@ -2,7 +2,7 @@
 ## Created by main.gd and added as a scene child (NOT an autoload).
 ##
 ## Each unit guards a post: it goes after enemies that come near the post and
-## then walks back. Units find their way on a navmesh with the same gaps as the zombies' flow, so
+## then walks back. The player's orders change that; see PlayerUnit.Order. Units find their way on a navmesh with the same gaps as the zombies' flow, so
 ## walls stop them just the same.
 class_name UnitManager
 extends Node
@@ -45,6 +45,7 @@ func _exit_tree() -> void:
 	# in memory after a restart.
 	for unit: PlayerUnit in units:
 		unit.target = null
+		unit.prey = null
 
 
 ## Add a unit at a spot on the ground, guarding a place around a rally point.
@@ -70,14 +71,36 @@ func move_posts(trainer: Node3D, rally: Vector3) -> void:
 
 
 ## Send units to a spot, which becomes their post. They stand around it like around a flag.
-func order_move(group: Array[PlayerUnit], to: Vector3) -> void:
+## They don't stop for enemies, unless they are to fight on the way.
+func order_move(group: Array[PlayerUnit], to: Vector3, fight: bool = false) -> void:
 	for i: int in range(group.size()):
 		var unit := group[i]
-		unit.has_task = false
-		unit.was_sent = true
+		_begin_order(unit, PlayerUnit.Order.ADVANCE if fight else PlayerUnit.Order.MOVE)
 		unit.is_under_way = true
 		unit.post = _place_around(to, i)
-		unit.needs_path = true
+
+
+## Have units go after one enemy until it is dead. Then they guard the spot they got to.
+## Only for units that can attack.
+func order_attack(group: Array[PlayerUnit], enemy: HordeUnit) -> void:
+	for unit: PlayerUnit in group:
+		_begin_order(unit, PlayerUnit.Order.ATTACK)
+		unit.prey = enemy
+		unit.is_under_way = true
+
+
+## Have units drop what they are doing and guard the spot where they are.
+func order_stop(group: Array[PlayerUnit]) -> void:
+	for unit: PlayerUnit in group:
+		_begin_order(unit, PlayerUnit.Order.GUARD)
+		_stay(unit)
+
+
+## Have units stay exactly where they are. They only fight what they can reach from there.
+func order_hold(group: Array[PlayerUnit]) -> void:
+	for unit: PlayerUnit in group:
+		_begin_order(unit, PlayerUnit.Order.HOLD)
+		_stay(unit)
 
 
 ## Hand the units of a building that is gone to the one put back in its place.
@@ -138,11 +161,28 @@ func _free_place(trainer_id: int) -> int:
 	return place
 
 
-func _set_post(unit: PlayerUnit, rally: Vector3) -> void:
-	unit.was_sent = false
+## Forget the last order. Whoever gave the unit work must be told as well.
+func _begin_order(unit: PlayerUnit, order: PlayerUnit.Order) -> void:
+	unit.order = order
+	unit.prey = null
+	unit.target = null
+	unit.has_task = false
+	unit.was_sent = true
 	unit.is_under_way = false
-	unit.post = _place_around(rally, unit.place)
+	unit.is_off_duty = false
 	unit.needs_path = true
+
+
+func _stay(unit: PlayerUnit) -> void:
+	unit.is_off_duty = true
+	unit.post = unit.position
+	unit.mover.follow(PackedVector3Array())
+
+
+func _set_post(unit: PlayerUnit, rally: Vector3) -> void:
+	_begin_order(unit, PlayerUnit.Order.GUARD)
+	unit.was_sent = false
+	unit.post = _place_around(rally, unit.place)
 
 
 func _place_around(middle: Vector3, place: int) -> Vector3:
@@ -171,12 +211,23 @@ func _update_unit(unit: PlayerUnit, delta: float) -> void:
 		_attack(unit)
 	else:
 		unit.position = unit.mover.walk(unit.position, delta)
-		if not unit.needs_path and not unit.mover.is_walking():
+		# The end of the way to an enemy is not where it was sent.
+		if (
+			unit.is_under_way and unit.target == null
+			and not unit.needs_path and not unit.mover.is_walking()
+		):
 			unit.is_under_way = false
+			unit.order = PlayerUnit.Order.GUARD
 
 
 func _think(unit: PlayerUnit) -> void:
 	var was_busy := unit.target != null
+	if unit.prey != null and not _is_fightable(unit.prey):
+		# Its order is done.
+		unit.prey = null
+		unit.order = PlayerUnit.Order.GUARD
+		unit.is_under_way = false
+		unit.post = unit.position
 	unit.target = _choose_target(unit)
 	if unit.target == null and (was_busy or unit.needs_path):
 		var goal := unit.task_spot if unit.has_task else unit.post
@@ -184,11 +235,15 @@ func _think(unit: PlayerUnit) -> void:
 	unit.needs_path = false
 
 
-## The nearest enemy worth fighting: one it can hit from here, or one near its
-## post that it can get to. Sets the path to it. Enemies it is touching fight
-## back, also if it can't fight itself.
+## The enemy it was ordered to attack, or else the nearest one worth fighting: one it
+## can hit from here, or one near its post that it can get to. Sets the path to it.
+## Enemies it is touching fight back, also if it can't fight itself.
 func _choose_target(unit: PlayerUnit) -> HordeUnit:
 	var guard_sq := unit.data.guard_range * unit.data.guard_range
+	var is_passing := unit.is_under_way and unit.order == PlayerUnit.Order.MOVE
+	# On its way it looks around itself.
+	var advances := unit.is_under_way and unit.order == PlayerUnit.Order.ADVANCE
+	var middle := unit.position if advances else unit.post
 	var near_post: Array[HordeUnit] = []
 	var in_reach: HordeUnit = null
 	var in_reach_distance := INF
@@ -199,7 +254,7 @@ func _choose_target(unit: PlayerUnit) -> HordeUnit:
 		var distance := unit.position.distance_to(enemy.drawn_position())
 		if distance <= enemy.data.unit_reach:
 			horde_manager.engage(enemy, unit)
-		if unit.weapon == null:
+		if unit.weapon == null or is_passing or unit.prey != null:
 			continue
 		if distance < in_reach_distance and unit.weapon.ability.can_reach(
 			unit.position, height, enemy.drawn_position()
@@ -207,14 +262,20 @@ func _choose_target(unit: PlayerUnit) -> HordeUnit:
 			in_reach = enemy
 			in_reach_distance = distance
 		elif (
-			unit.post.distance_squared_to(enemy.position) <= guard_sq
+			middle.distance_squared_to(enemy.position) <= guard_sq
 			and horde_manager.may_connect(unit.position, enemy.position)
 		):
 			near_post.append(enemy)
-	if in_reach != null or not unit.mover.can_move():
+	var from := unit.position
+	if unit.prey != null:
+		if not _can_hit(unit, unit.prey):
+			unit.mover.follow(_find_path(from, unit.prey.drawn_position()))
+		return unit.prey
+	if (
+		in_reach != null or not unit.mover.can_move() or unit.order == PlayerUnit.Order.HOLD
+	):
 		return in_reach
 
-	var from := unit.position
 	near_post.sort_custom(func(a: HordeUnit, b: HordeUnit) -> bool:
 		return from.distance_squared_to(a.position) < from.distance_squared_to(b.position))
 	for enemy: HordeUnit in near_post.slice(0, TARGETS_TRIED):
@@ -286,11 +347,13 @@ func _standable(at: Vector3) -> Vector3:
 
 
 ## Push apart units that overlap, so that a squad doesn't look like one unit.
-## Units standing at their post stay where they are.
+## Units standing at their post stay where they are, and so do those holding theirs.
 func _separate(delta: float) -> void:
 	for i: int in range(units.size()):
 		var unit := units[i]
 		if unit.target == null and not unit.mover.is_walking():
+			continue
+		if unit.order == PlayerUnit.Order.HOLD:
 			continue
 		var push := Vector3.ZERO
 		for j: int in range(units.size()):
@@ -323,6 +386,7 @@ func _remove_dead() -> void:
 		if not unit.is_alive():
 			units.remove_at(i)
 			unit.target = null
+			unit.prey = null
 			unit_lost.emit(unit)
 
 

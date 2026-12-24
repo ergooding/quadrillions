@@ -128,9 +128,10 @@ func _update_range(ground_changed: bool = false) -> void:
 		)
 
 
-## Show for a moment where units have been sent: to work, or only to walk there.
-func show_order(at: Vector3, is_work: bool) -> void:
-	var ring := make_ring(0.8, 0.08, RANGE_COLOR if is_work else OWN_COLOR)
+## Show for a moment where units have been sent: RANGE_COLOR for work, ENEMY_COLOR to
+## fight, or OWN_COLOR only to walk there.
+func show_order(at: Vector3, color: Color) -> void:
+	var ring := make_ring(0.8, 0.08, color)
 	ring.position = Vector3(at.x, 0.0, at.z)
 	add_child(ring)
 	var tween := ring.create_tween()
@@ -290,6 +291,12 @@ func _thing_at(screen_pos: Vector2) -> Variant:
 			nearest = distance
 			found = thing
 	return found
+
+
+## The enemy drawn at a screen position, or null.
+func enemy_at(screen_pos: Vector2) -> HordeUnit:
+	var found: Variant = _thing_at(screen_pos)
+	return found if found is HordeUnit else null
 
 
 ## False once something has been killed or removed.
