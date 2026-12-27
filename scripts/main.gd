@@ -165,8 +165,9 @@ func _paint_terrain() -> void:
 	_ground_material.set_shader_parameter("terrain_tint", tint)
 	_ground_material.set_shader_parameter("terrain_traits", traits)
 	_ground_material.set_shader_parameter("map_size", float(MAP_SIZE))
-	Terrain.cleared.connect(func(cell: Vector2i) -> void:
-		_paint_cell(cell)
+	Terrain.cleared.connect(func(cells: Array[Vector2i]) -> void:
+		for cell: Vector2i in cells:
+			_paint_cell(cell)
 		tint.update(_terrain_tint)
 		traits.update(_terrain_traits))
 
@@ -284,7 +285,9 @@ func _build_hud() -> void:
 
 ## The buildings the player can place, in build menu order.
 func _placeable_types() -> Array[BuildingData]:
-	var next_levels := _building_types.map(func(data: BuildingData) -> BuildingData: return data.upgrade)
+	var next_levels: Array[BuildingData] = []
+	for data: BuildingData in _building_types:
+		next_levels.append_array(data.upgrades)
 	return _building_types.filter(func(data: BuildingData) -> bool:
 		return not data.unique and data not in next_levels)
 
@@ -335,8 +338,11 @@ func _build_horde_manager() -> void:
 	_horde_manager = HordeManager.new()
 	_horde_manager.name = "HordeManager"
 	_horde_manager.process_mode = Node.PROCESS_MODE_PAUSABLE
-	_horde_manager.wave_schedule = load("res://resources/wave_data/standard.tres") as WaveSchedule
+	_horde_manager.wave_plan = WavePlan.create(
+		load("res://resources/wave_data/standard.tres") as WaveSchedule, _map.run_seed, 1.0, 8
+	)
 	_horde_manager.map = _map
+	_horde_manager.effects_parent = self
 	add_child(_horde_manager)
 
 	# Show where enemies come from.
@@ -370,6 +376,7 @@ func _build_units() -> void:
 	_unit_manager.horde_manager = _horde_manager
 	_unit_manager.effects_parent = self
 	add_child(_unit_manager)
+	_horde_manager.unit_manager = _unit_manager
 
 	_training = Training.new()
 	_training.name = "Training"
@@ -574,7 +581,7 @@ func _on_upgrade_requested() -> void:
 		return
 	var started := 0
 	for building: Node3D in waiting:
-		var refusal := _upgrades.order(building)
+		var refusal := _upgrades.order(building, (building.get_meta("building_data") as BuildingData).upgrades[0])
 		if refusal != "":
 			if started > 0:
 				refusal = "Upgrading %d of %d. %s" % [started, waiting.size(), refusal]

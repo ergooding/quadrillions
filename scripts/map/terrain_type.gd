@@ -23,5 +23,8 @@ extends Resource
 ## Buildings close by don't flatten this ground.
 @export var keeps_shape: bool = false
 
+## Shots from below don't get past it to what lies higher; see AttackAbility.
+@export var stops_shots: bool = false
+
 ## Tint on the ground; alpha is how strong it is.
 @export var color: Color = Color(1.0, 1.0, 1.0, 0.0)

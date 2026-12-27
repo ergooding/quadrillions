@@ -14,12 +14,12 @@ extends Node
 ## Emitted when buildings have changed the shape of an area, in cells.
 signal reshaped(area: Rect2i)
 
-## Emitted when what stood on a cell is gone. The map is already up to date.
-signal cleared(cell: Vector2i)
+## Emitted when what stood on some cells is gone. The map is already up to date.
+signal cleared(cells: Array[Vector2i])
 
-## Emitted after that if nobody could pass the cell before. BuildGrid reports a changed
-## layout right after this.
-signal opened(cell: Vector2i)
+## Emitted after that with those that nobody could pass before, if any. BuildGrid reports a
+## changed layout right after this.
+signal opened(cells: Array[Vector2i])
 
 const SIZE: int = BuildGrid.GRID_SIZE
 ## Corners along each side.
@@ -154,6 +154,16 @@ func floor_height(building: Node3D) -> float:
 	return plane_height(BuildGrid.footprint_of(building))
 
 
+## True if a cliff lies on the straight line between two spots.
+func is_cliff_between(from: Vector3, to: Vector3) -> bool:
+	var steps := ceili(from.distance_to(to) / 0.5)
+	for i: int in range(1, steps):
+		var cell := BuildGrid.world_to_cell(from.lerp(to, float(i) / steps))
+		if BuildGrid.contains(cell) and map.type_at(cell).stops_shots:
+			return true
+	return false
+
+
 ## The heights of all corners as they are now.
 func heights() -> PackedFloat32Array:
 	refresh()
@@ -178,17 +188,20 @@ func heights_with(added: Array[Rect2i], removed: Array[Rect2i]) -> PackedFloat32
 # Clearing
 # ---------------------------------------------------------------------------
 
-## Take away what stands on a cell. If it was in the way, everybody can pass from now on.
-func clear(cell: Vector2i) -> void:
-	var was_closed := map.is_closed(cell)
-	map.scenery[cell.y * SIZE + cell.x] = 0
-	var is_opened := was_closed and not map.is_closed(cell)
-	if is_opened:
-		_extend_reach(cell)
-	cleared.emit(cell)
-	if is_opened:
-		opened.emit(cell)
-		BuildGrid.open_ground(cell)
+## Take away what stands on some cells. Where it was in the way, everybody can pass from now
+## on. Clear many at once in one call, because the ways are worked out again after each.
+func clear(cells: Array[Vector2i]) -> void:
+	var now_open: Array[Vector2i] = []
+	for cell: Vector2i in cells:
+		var was_closed := map.is_closed(cell)
+		map.scenery[cell.y * SIZE + cell.x] = 0
+		if was_closed and not map.is_closed(cell):
+			now_open.append(cell)
+			_extend_reach(cell)
+	cleared.emit(cells)
+	if not now_open.is_empty():
+		opened.emit(now_open)
+		BuildGrid.open_ground(now_open)
 
 
 ## Mark a cell that has opened as reachable if one beside it is, and everything that

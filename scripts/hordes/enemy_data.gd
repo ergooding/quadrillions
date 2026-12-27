@@ -43,6 +43,17 @@ extends EntityData
 @export var radius: float = 0.3
 
 
+## True if it has these parts. See HordeManager, which sets them before the first one comes,
+## because every enemy needs to know in every frame.
+var mends: bool = false
+var shoots: bool = false
+
+
+func look_up_parts() -> void:
+	mends = MendAbility.of(self) != null
+	shoots = AttackAbility.of(self) != null and AttackAbility.of(self).is_ranged()
+
+
 ## What one kill yields, as resource id -> amount.
 func roll_loot() -> Dictionary:
 	var result := loot.duplicate()

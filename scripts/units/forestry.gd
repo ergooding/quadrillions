@@ -194,7 +194,7 @@ func _work(unit: PlayerUnit, delta: float) -> void:
 func _fell(cell: Vector2i) -> void:
 	var amounts := Terrain.fellable_at(cell).yields
 	_done.erase(cell)
-	Terrain.clear(cell)
+	Terrain.clear([cell])
 	Economy.add(amounts)
 	felled.emit(BuildGrid.cell_to_world_center(cell, Vector2i.ONE), amounts)
 	for unit: PlayerUnit in _jobs.keys():

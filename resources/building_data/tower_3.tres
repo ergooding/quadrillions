@@ -26,5 +26,5 @@ color = Color(0.85, 0.2, 0.55, 1.0)
 height = 2.8
 max_health = 90.0
 build_time = 15.0
-upgrade = ExtResource("next")
+upgrades = Array[ExtResource("1")]([ExtResource("next")])
 abilities = Array[ExtResource("ability")]([SubResource("AttackAbility")])

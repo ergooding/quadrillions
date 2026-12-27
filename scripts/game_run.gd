@@ -29,6 +29,7 @@ static func open_menu(tree: SceneTree) -> void:
 static func _change_scene(tree: SceneTree, path: String) -> void:
 	# This clears stale occupancy, health, resources, income and the nav_region
 	# reference before a new scene fills them again.
+	Progress.reset()
 	Economy.reset()
 	BuildGrid.reset()
 	NavManager.reset()

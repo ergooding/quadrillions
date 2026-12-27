@@ -52,17 +52,25 @@ var weapon: Weapon = null
 ## Set when the way to the post or task must be worked out again.
 var needs_path: bool = false
 
+## Seconds until it heals those around it again, if it does that.
+var mend_left: float = 0.0
+
 ## Seconds until it looks around again.
 var think_left: float = 0.0
 
 
 func _init(p_data: UnitData) -> void:
 	data = p_data
-	hp = data.max_health
+	hp = max_health()
 	mover = Mover.new(MoveAbility.of(data))
 	var attack := AttackAbility.of(data)
 	if attack != null:
-		weapon = Weapon.new(attack)
+		weapon = Weapon.new(attack, StatBonus.Stat.UNIT_DAMAGE)
+
+
+## With the bonuses of now.
+func max_health() -> float:
+	return data.max_health * Progress.factor(StatBonus.Stat.UNIT_HEALTH)
 
 
 func is_alive() -> bool:

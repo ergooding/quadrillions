@@ -11,8 +11,11 @@ extends Node3D
 const SPACING: float = 1.7
 const SPEED: float = 1.6
 const MAX_ARROWS: int = 16384
-## Lines per settlement and enemy type, each in another lane.
+## Lines per place and enemy type, each in another lane. With many places and types there are
+## fewer of each, for about MOST_LINES together.
 const LINES: int = 7
+const LEAST_LINES: int = 2
+const MOST_LINES: int = 80
 ## Bodies are moved in steps of this many seconds, for at most so many steps.
 const TIME_STEP: float = 1.0 / 30.0
 const MAX_STEPS: int = 6000
@@ -40,7 +43,7 @@ var _working_on: Dictionary = {}
 var _was_planning: bool = false
 ## More places enemies come from, as {"enemy": EnemyData, "at": Vector3}.
 var _extra_starts: Array[Dictionary] = []
-var _wave: int = -1
+var _wave: WaveData = null
 var _arrows: MultiMesh = null
 var _phase: float = 0.0
 var _breach_marker: Node3D = null
@@ -76,7 +79,7 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	if _task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_task)
+		WorkerThreadPool.wait_for_group_task_completion(_task)
 
 
 ## True while the player is working out what to build.
@@ -92,7 +95,7 @@ func show_extra_starts(starts: Array[Dictionary]) -> void:
 
 
 func _process(delta: float) -> void:
-	if _task >= 0 and WorkerThreadPool.is_task_completed(_task):
+	if _task >= 0 and WorkerThreadPool.is_group_task_completed(_task):
 		_finish()
 	var planning := is_planning()
 	visible = planning
@@ -104,7 +107,7 @@ func _process(delta: float) -> void:
 			_clear()
 	if not planning:
 		return
-	var wave := horde_manager.get_wave_spawner().current_wave_index()
+	var wave := horde_manager.get_wave_spawner().current_wave()
 	if wave != _wave:
 		_wave = wave
 		_request_refresh()
@@ -157,50 +160,62 @@ func _start() -> void:
 
 	var spawner := horde_manager.get_wave_spawner()
 	var streams: Array[Dictionary] = []
-	var starts_of: Dictionary = {}   # EnemyData -> Array of Vector3, LINES for each place
+	var starts_of: Dictionary = {}   # EnemyData -> Array of Vector3, so many for each place
+	var places := _extra_starts.size()
+	if spawner.enabled or _extra_starts.is_empty():
+		places += spawner.current_enemy_types().size() * spawner.current_settlements().size()
+	var lines := clampi(MOST_LINES / maxi(places, 1), LEAST_LINES, LINES)
 	if spawner.enabled or _extra_starts.is_empty():
 		for enemy: EnemyData in spawner.current_enemy_types():
 			starts_of[enemy] = []
 			for settlement: Settlement in spawner.current_settlements():
-				starts_of[enemy].append_array(settlement.sample_positions(LINES))
+				starts_of[enemy].append_array(settlement.sample_positions(lines))
 	for extra: Dictionary in _extra_starts:
 		if not starts_of.has(extra.enemy):
 			starts_of[extra.enemy] = []
-		for i: int in range(LINES):
+		for i: int in range(lines):
 			starts_of[extra.enemy].append(extra.at)
 	for enemy: EnemyData in starts_of:
 		var starts: Array = starts_of[enemy]
 		streams.append({
 			"ground": horde_manager.ground_for(enemy), "starts": starts, "color": enemy.route_color,
 			"speed": MoveAbility.of(enemy).speed, "reach": AttackAbility.of(enemy).reach,
-			"lines": [], "ends": [],
+			"lanes": lines, "lines": [], "ends": [],
 		})
 	_working_on = {"layout": layout, "footprints": footprints, "streams": streams}
-	_task = WorkerThreadPool.add_task(_follow_streams.bind(layout, streams))
+	_task = WorkerThreadPool.add_group_task(_follow_stream.bind(
+		layout, streams, spawner.crowds_of(spawner.current_wave())
+	), streams.size())
 
 
 ## Runs in the background, so it only touches what it is given.
-static func _follow_streams(layout: FlowLayout, streams: Array[Dictionary]) -> void:
-	for stream: Dictionary in streams:
-		var field := FlowField.new(stream.ground, layout)
-		for lane: int in range(stream.starts.size()):
-			var start: Vector3 = stream.starts[lane]
-			var body := FlowBody.new()
-			body.position = start
-			body.lane = float(lane % LINES) / LINES
-			body.speed = stream.speed
-			var line := PackedVector3Array([start])
-			for i: int in range(MAX_STEPS):
-				var ahead := field.building_ahead(body.position)
-				if ahead.x >= 0 and _distance_to_cell(body.position, ahead) <= stream.reach:
-					if not field.is_open(body.position):
-						stream.ends.append(ahead)
-					break
-				field.step(body, TIME_STEP)
-				if line[-1].distance_squared_to(body.position) >= POINT_SPACING * POINT_SPACING:
-					line.append(body.position)
-			line.append(body.position)
-			stream.lines.append(line)
+static func _follow_stream(
+		number: int, layout: FlowLayout, streams: Array[Dictionary],
+		crowds: Array[Dictionary]) -> void:
+	var stream := streams[number]
+	var field := FlowField.new(stream.ground, layout, crowds)
+	var lanes: int = stream.lanes
+	for i: int in range(stream.starts.size()):
+		var start: Vector3 = stream.starts[i]
+		var lane := i % lanes
+		var body := FlowBody.new()
+		body.position = start
+		body.lane = float(lane) / lanes
+		# In another order, so that those who go around a crowd are in different lanes.
+		body.spill = (lane * 3 % LINES % lanes + 0.5) / lanes
+		body.speed = stream.speed
+		var line := PackedVector3Array([start])
+		for moment: int in range(MAX_STEPS):
+			var ahead := field.building_ahead(body.position)
+			if ahead.x >= 0 and _distance_to_cell(body.position, ahead) <= stream.reach:
+				if not field.is_open(body.position):
+					stream.ends.append(ahead)
+				break
+			field.step(body, TIME_STEP)
+			if line[-1].distance_squared_to(body.position) >= POINT_SPACING * POINT_SPACING:
+				line.append(body.position)
+		line.append(body.position)
+		stream.lines.append(line)
 
 
 static func _distance_to_cell(at: Vector3, cell: Vector2i) -> float:
@@ -209,7 +224,7 @@ static func _distance_to_cell(at: Vector3, cell: Vector2i) -> float:
 
 
 func _finish() -> void:
-	WorkerThreadPool.wait_for_task_completion(_task)
+	WorkerThreadPool.wait_for_group_task_completion(_task)
 	_task = -1
 	if is_planning() and not _outdated:
 		routes = []

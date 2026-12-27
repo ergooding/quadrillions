@@ -257,6 +257,8 @@ static func line_cells(from: Vector2i, to: Vector2i, turn_corner: bool) -> Array
 
 ## Why a building can't be placed at a cell, or "" if it can.
 func _refusal(data: BuildingData, cell: Vector2i) -> String:
+	if Progress.problem(data) != "":
+		return Progress.problem(data)
 	var missing := Economy.missing(data.cost)
 	if not missing.is_empty():
 		return "Not enough %s. A %s costs %s." % [

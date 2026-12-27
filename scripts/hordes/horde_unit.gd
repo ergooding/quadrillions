@@ -33,6 +33,18 @@ var lateral_offset: Vector3 = Vector3.ZERO
 ## The offset used where there is room. Set once on spawn.
 var preferred_offset: Vector3 = Vector3.ZERO
 
+## The offset it is moving to. Looked up again every now and then.
+var wanted_offset: Vector3 = Vector3.ZERO
+
+## Seconds since it last moved, because in a large horde they take turns; see HordeManager.
+var waited: float = 0.0
+
+## The height it is drawn at.
+var floor_height: float = 0.0
+
+## Seconds until it heals those around it again, if it does that.
+var mend_left: float = 0.0
+
 ## Facing direction used for multimesh transform basis.
 var facing: Vector3 = Vector3(0.0, 0.0, 1.0)
 

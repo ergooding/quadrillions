@@ -30,8 +30,9 @@ func _ready() -> void:
 	# Wait for BuildGrid to be ready (all autoloads initialize in order).
 	BuildGrid.buildings_changed.connect(request_bake)
 	# BuildGrid asks for the bake right after this.
-	Terrain.opened.connect(func(cell: Vector2i) -> void:
-		_ground.append_array(_rectangle(cell.x, cell.y, cell.x + 1, cell.y + 1)))
+	Terrain.opened.connect(func(cells: Array[Vector2i]) -> void:
+		for cell: Vector2i in cells:
+			_ground.append_array(_rectangle(cell.x, cell.y, cell.x + 1, cell.y + 1)))
 
 
 ## Called by main.gd once it has created the NavigationRegion3D, on a map that

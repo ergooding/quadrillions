@@ -13,6 +13,10 @@ var velocity: Vector3 = Vector3.ZERO
 ## from side to side at different times, which spreads them out.
 var lane: float = 0.0
 
+## How willing it is to go around a crowd, from 0 to 1. The lowest ones go first; see
+## FlowField.detour_share.
+var spill: float = 1.0
+
 ## Seconds for which it goes straight on because it ran into something.
 var steady: float = 0.0
 

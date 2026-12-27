@@ -9,6 +9,9 @@ const COST_PER_HEALTH: float = 0.25
 
 ## Per cell: 0 if free, or else what it costs to break through.
 var walls: PackedFloat32Array = PackedFloat32Array()
+## Per cell: 1 if it or a cell beside it has a building. Bodies in the others needn't look
+## out for any.
+var tight: PackedByteArray = PackedByteArray()
 ## The cells everything flows to.
 var goal: PackedInt32Array = PackedInt32Array()
 ## The height of the ground at every corner of a cell; see Terrain.
@@ -19,6 +22,7 @@ var corners: PackedFloat32Array = PackedFloat32Array()
 static func create(left_out: Array[Node3D] = [], planned: Array[PlannedBuilding] = []) -> FlowLayout:
 	var result := FlowLayout.new()
 	result.walls.resize(BuildGrid.GRID_SIZE * BuildGrid.GRID_SIZE)
+	result.tight.resize(result.walls.size())
 	var town_hall := BuildGrid.get_unique("town_hall")
 	for cell: Vector2i in BuildGrid.occupied_cells():
 		var building := BuildGrid.get_building(cell)
@@ -44,5 +48,8 @@ func _add_cell(cell: Vector2i, data: BuildingData, is_goal: bool) -> void:
 	var i := cell.y * BuildGrid.GRID_SIZE + cell.x
 	var depth := mini(data.footprint.x, data.footprint.y)
 	walls[i] = 1.0 + data.max_health * COST_PER_HEALTH / depth
+	for x: int in range(maxi(cell.x - 1, 0), mini(cell.x + 2, BuildGrid.GRID_SIZE)):
+		for y: int in range(maxi(cell.y - 1, 0), mini(cell.y + 2, BuildGrid.GRID_SIZE)):
+			tight[y * BuildGrid.GRID_SIZE + x] = 1
 	if is_goal:
 		goal.append(i)

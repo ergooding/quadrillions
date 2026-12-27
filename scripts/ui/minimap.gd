@@ -36,9 +36,10 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_image = Image.create(BuildGrid.GRID_SIZE, BuildGrid.GRID_SIZE, false, Image.FORMAT_RGB8)
 	_texture = ImageTexture.create_from_image(_image)
-	Terrain.cleared.connect(func(cell: Vector2i) -> void:
+	Terrain.cleared.connect(func(cells: Array[Vector2i]) -> void:
 		if _ground != null:
-			_paint_cell(cell))
+			for cell: Vector2i in cells:
+				_paint_cell(cell))
 
 
 ## Flash a spot, such as where an attack is happening.

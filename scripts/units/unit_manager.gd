@@ -11,7 +11,7 @@ extends Node
 signal unit_lost(unit: PlayerUnit)
 
 ## Hard cap on units alive at once, across all types.
-const MAX_UNITS: int = 100
+const MAX_UNITS: int = 200
 
 ## Seconds between two looks around. Finding targets and paths happens only then.
 const THINK_INTERVAL: float = 0.25
@@ -140,9 +140,63 @@ func _physics_process(delta: float) -> void:
 	for unit: PlayerUnit in units:
 		if unit.is_alive():
 			_update_unit(unit, delta)
+			_mend(unit, delta)
 	_separate(delta)
 	_remove_dead()
 	_update_meshes()
+
+
+## Take health from a unit, less what its armor stops. Enemies call this.
+func damage(unit: PlayerUnit, amount: float) -> void:
+	if not unit.is_alive():
+		return
+	unit.hp -= AttackAbility.damage_to(unit.data, amount)
+	if not unit.is_alive():
+		var ability := BurstAbility.of(unit.data)
+		if ability != null:
+			_go_off(unit.position, ability)
+
+
+## Hurt every unit around a spot.
+func blast(at: Vector3, radius: float, amount: float) -> void:
+	for unit: PlayerUnit in units:
+		if unit.position.distance_to(at) <= radius:
+			damage(unit, amount)
+
+
+## The nearest unit that an attack can hit from a spot at a height, or null.
+func nearest_in_reach(attack: AttackAbility, from: Vector3, height: float) -> PlayerUnit:
+	var nearest: PlayerUnit = null
+	var nearest_distance := INF
+	for unit: PlayerUnit in units:
+		var distance := from.distance_to(unit.position)
+		if (
+			distance < nearest_distance and unit.is_alive()
+			and attack.can_reach(from, height, unit.position)
+		):
+			nearest_distance = distance
+			nearest = unit
+	return nearest
+
+
+func _go_off(at: Vector3, ability: BurstAbility) -> void:
+	horde_manager.blast(at, ability.radius, ability.damage * Progress.factor(StatBonus.Stat.UNIT_DAMAGE))
+	horde_manager.burst.emit(at, ability.radius, ability.color)
+	if ability.ignites:
+		horde_manager.ignited.emit(at, ability.radius, 1.0)
+
+
+func _mend(unit: PlayerUnit, delta: float) -> void:
+	var mend := MendAbility.of(unit.data)
+	if mend == null:
+		return
+	unit.mend_left -= delta
+	if unit.mend_left > 0.0:
+		return
+	unit.mend_left = mend.interval
+	for other: PlayerUnit in units:
+		if other.is_alive() and other.position.distance_to(unit.position) <= mend.radius:
+			other.hp = maxf(other.hp, minf(other.hp + mend.amount, other.max_health()))
 
 
 # ---------------------------------------------------------------------------
@@ -248,9 +302,11 @@ func _choose_target(unit: PlayerUnit) -> HordeUnit:
 	var in_reach: HordeUnit = null
 	var in_reach_distance := INF
 	var height := Terrain.ground_height(unit.position)
-	for enemy: HordeUnit in horde_manager.units:
-		if not _is_fightable(enemy):
-			continue
+	var looks := maxf(
+		middle.distance_to(unit.position) + unit.data.guard_range,
+		unit.weapon.ability.longest_reach(height) if unit.weapon != null else 0.0
+	)
+	for enemy: HordeUnit in horde_manager.index.around(unit.position, looks):
 		var distance := unit.position.distance_to(enemy.drawn_position())
 		if distance <= enemy.data.unit_reach:
 			horde_manager.engage(enemy, unit)
@@ -315,6 +371,11 @@ func _attack(unit: PlayerUnit) -> void:
 	var at := unit.target.drawn_position()
 	unit.mover.face(at - unit.position)
 	if unit.weapon.is_ready():
+		var ability := BurstAbility.of(unit.data)
+		if ability != null and ability.on_contact:
+			unit.hp = 0.0
+			_go_off(unit.position, ability)
+			return
 		unit.weapon.attack(unit.target, unit.position, at, horde_manager, effects_parent)
 
 

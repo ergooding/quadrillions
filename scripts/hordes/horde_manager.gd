@@ -21,12 +21,29 @@ signal unit_killed
 ## Emitted with what a kill yielded, as resource id -> amount.
 signal unit_looted(position: Vector3, loot: Dictionary)
 
+## Emitted when a hit or an explosion may set fire to the ground. chance is from 0 to 1.
+signal ignited(position: Vector3, radius: float, chance: float)
+
+## Emitted when something has gone off, to be drawn.
+signal burst(position: Vector3, radius: float, color: Color)
+
 # ---------------------------------------------------------------------------
 # Constants
 # ---------------------------------------------------------------------------
 
 ## Hard cap on units alive at once, across all types.
-const MAX_UNITS: int = 300
+const MAX_UNITS: int = 2000
+
+## Up to this many enemies are all moved in every physics frame. With more, they take turns:
+## with twice as many each moves every other frame, and so on. In between they are drawn
+## further on, so that it doesn't show.
+const MOVED_AT_ONCE: int = 600
+
+## Every enemy checks only every so many frames whether it has room beside its way.
+const FRAMES_PER_LOOK: int = 8
+
+## Numbers that the graphics card gets for each enemy: a transform.
+const NUMBERS_PER_UNIT: int = 12
 
 ## How quickly units close up or spread out around buildings, in units/second.
 const SPREAD_SPEED: float = 2.0
@@ -48,8 +65,13 @@ var _fields: Dictionary = {}   # EnemyData -> FlowField
 var _grounds: Dictionary = {}   # EnemyData -> FlowGround
 var _fields_outdated: bool = true
 ## The fields being made, and the background task that makes them, or -1.
-var _new_fields: Dictionary = {}
+var _new_fields: Array[FlowField] = []
+var _new_types: Array[EnemyData] = []
 var _task: int = -1
+## The enemy types that need a field: the ones in the next wave, and all that have come.
+var _needed: Dictionary = {}   # EnemyData -> true
+## How many enemies come from where, in the wave that is on its way or else the next one.
+var _crowds: Array[Dictionary] = []
 ## True if buildings have changed since that task started.
 var _walls_differ: bool = false
 
@@ -59,8 +81,18 @@ var flows_in_background: bool = true
 ## One MultiMeshInstance3D per enemy type, created when the type first spawns.
 var _meshes: Dictionary = {}   # EnemyData -> MultiMeshInstance3D
 
+## Finds enemies near a spot. Up to date in every physics frame before others use it.
+var index := EnemyIndex.new()
+
+var _frame: int = 0
+
 ## The waves for this run. Set by main.gd before add_child.
-var wave_schedule: WaveSchedule = null
+var wave_plan: WavePlan = null
+
+## Set by main.gd. Knows the player's units, for enemies that hurt several at once.
+var unit_manager: UnitManager = null
+## Parent for the shots of enemies. Set by main.gd.
+var effects_parent: Node3D = null
 
 ## The map being played. Set by main.gd before add_child.
 var map: MapData = null
@@ -78,10 +110,9 @@ var _core_dead: bool = false
 
 func _ready() -> void:
 	_build_spawner()
-	for wave: WaveData in wave_schedule.waves:
-		for data: EnemyData in wave.enemy_types():
-			if not _grounds.has(data):
-				_grounds[data] = FlowGround.create(map, data, map.run_seed)
+	_make_grounds()
+	_need_types_of(wave_plan.wave(0))
+	_crowds = _spawner.crowds_of(wave_plan.wave(0))
 	BuildGrid.buildings_changed.connect(_on_layout_changed)
 	BuildGrid.building_upgraded.connect(
 		func(_building: Node3D, _old: BuildingData, _data: BuildingData) -> void: _on_layout_changed())
@@ -95,17 +126,16 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	if _task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_task)
+		WorkerThreadPool.wait_for_group_task_completion(_task)
 
 
 func _physics_process(delta: float) -> void:
+	_frame += 1
 	_refresh_fields()
-	if units.is_empty():
-		_update_multimesh()
-		return
-
-	_update_units(delta)
-	_compact_dead_units()
+	if not units.is_empty():
+		_update_units(delta)
+		_compact_dead_units()
+	index.fill(units)
 	_update_multimesh()
 
 
@@ -116,8 +146,7 @@ func _physics_process(delta: float) -> void:
 func _build_multimesh(data: EnemyData) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.instance_count = MAX_UNITS
-	mm.visible_instance_count = 0
+	mm.instance_count = 0   # see _update_multimesh
 
 	var mesh := CapsuleMesh.new()
 	mesh.radius = data.radius
@@ -127,6 +156,9 @@ func _build_multimesh(data: EnemyData) -> MultiMeshInstance3D:
 	var mmi := MultiMeshInstance3D.new()
 	mmi.name = "HordeMesh_" + data.id
 	mmi.multimesh = mm
+	# They can be anywhere on the map.
+	var side := float(BuildGrid.GRID_SIZE)
+	mmi.custom_aabb = AABB(Vector3(0.0, -5.0, 0.0), Vector3(side, 40.0, side))
 
 	# Material applied via material_override on the MMI node.
 	# This overrides the surface material for all instances.
@@ -147,7 +179,7 @@ func _build_multimesh(data: EnemyData) -> MultiMeshInstance3D:
 func _build_spawner() -> void:
 	_spawner = WaveSpawner.new()
 	_spawner.name = "WaveSpawner"
-	_spawner.schedule = wave_schedule
+	_spawner.plan = wave_plan
 	_spawner.map = map
 	add_child(_spawner)
 	_spawner.spawn_unit.connect(spawn)
@@ -171,11 +203,13 @@ func spawn(data: EnemyData, spawn_pos: Vector3) -> bool:
 
 	if not _meshes.has(data):
 		_meshes[data] = _build_multimesh(data)
+		data.look_up_parts()
 
 	var u := HordeUnit.new()
 	u.data = data
 	u.position = spawn_pos
 	u.lane = randf()
+	u.spill = randf()
 	u.speed = move.pick_speed()
 	u.weapon = Weapon.new(attack)
 	u.hp = data.max_health
@@ -188,8 +222,14 @@ func spawn(data: EnemyData, spawn_pos: Vector3) -> bool:
 		randf_range(-0.5, 0.5)
 	)
 	u.lateral_offset = u.preferred_offset
+	u.wanted_offset = u.preferred_offset
+	u.mend_left = randf() * 2.0
+	u.floor_height = Terrain.height_at(spawn_pos)
 
 	units.append(u)
+	if not _needed.has(data):
+		_needed[data] = true
+		_fields_outdated = true   # it waits until its field is ready
 	return true
 
 
@@ -218,10 +258,31 @@ func ground_for(data: EnemyData) -> FlowGround:
 	return _grounds[data]
 
 
+## Work out how each type experiences the ground, all at once.
+func _make_grounds() -> void:
+	var types := wave_plan.enemy_types()
+	var grounds: Array[FlowGround] = []
+	grounds.resize(types.size())
+	var task := WorkerThreadPool.add_group_task(func(i: int) -> void:
+		grounds[i] = FlowGround.create(map, types[i], map.run_seed), types.size())
+	WorkerThreadPool.wait_for_group_task_completion(task)
+	for i: int in range(types.size()):
+		_grounds[types[i]] = grounds[i]
+
+
+func _need_types_of(wave: WaveData) -> void:
+	for data: EnemyData in wave.enemy_types():
+		var brood := BroodAbility.of(data)
+		for needed: EnemyData in [data, brood.enemy if brood != null else data]:
+			if not _needed.has(needed):
+				_needed[needed] = true
+				_fields_outdated = true
+
+
 ## BuildGrid reports a changed layout right after this.
-func _on_opened(cell: Vector2i) -> void:
+func _on_opened(cells: Array[Vector2i]) -> void:
 	for data: EnemyData in _grounds:
-		_grounds[data] = _grounds[data].with_changed(map, cell)
+		_grounds[data] = _grounds[data].with_changed(map, cells)
 
 
 func _on_layout_changed() -> void:
@@ -230,39 +291,53 @@ func _on_layout_changed() -> void:
 
 ## Take over the fields that are done, and start on new ones if buildings have changed.
 func _refresh_fields() -> void:
-	if _task >= 0 and (WorkerThreadPool.is_task_completed(_task) or (
+	_need_types_of(_spawner.current_wave())
+	if _task >= 0 and (WorkerThreadPool.is_group_task_completed(_task) or (
 		_fields.is_empty() and not units.is_empty()
 	)):
-		WorkerThreadPool.wait_for_task_completion(_task)
+		WorkerThreadPool.wait_for_group_task_completion(_task)
 		_task = -1
-		_fields = _new_fields
+		_take_over_fields()
 		# More may have changed meanwhile.
 		_fields_outdated = _fields_outdated or _walls_differ
 	if not _fields_outdated:
 		return
 	var layout := FlowLayout.create()
 	for field: FlowField in _fields.values():
-		field.walls = layout.walls
+		field.see_walls(layout)
 	if _task >= 0:
 		_walls_differ = true
 		_fields_outdated = false
 		return
 	_fields_outdated = false
 	_walls_differ = false
-	_new_fields = {}
-	if flows_in_background:
-		_task = WorkerThreadPool.add_task(_make_fields.bind(_grounds.duplicate(), layout, _new_fields))
-	else:
-		_make_fields(_grounds, layout, _new_fields)
-		_fields = _new_fields
+	_new_types.assign(_needed.keys())
+	_new_fields = []
+	_new_fields.resize(_new_types.size())
+	var grounds: Array[FlowGround] = []
+	for data: EnemyData in _new_types:
+		grounds.append(_grounds[data])
+	_task = WorkerThreadPool.add_group_task(
+		_make_field.bind(grounds, layout, _crowds, _new_fields), _new_types.size()
+	)
+	if not flows_in_background:
+		WorkerThreadPool.wait_for_group_task_completion(_task)
+		_task = -1
+		_take_over_fields()
+
+
+func _take_over_fields() -> void:
+	for i: int in range(_new_types.size()):
+		_fields[_new_types[i]] = _new_fields[i]
 
 
 ## Runs in the background, so it only touches what it is given.
-static func _make_fields(grounds: Dictionary, layout: FlowLayout, result: Dictionary) -> void:
-	for data: EnemyData in grounds:
-		var field := FlowField.new(grounds[data], layout)
-		field.prepare_breach()
-		result[data] = field
+static func _make_field(
+		i: int, grounds: Array[FlowGround], layout: FlowLayout, crowds: Array[Dictionary],
+		result: Array[FlowField]) -> void:
+	var field := FlowField.new(grounds[i], layout, crowds)
+	field.prepare_breach()
+	result[i] = field
 
 
 # ---------------------------------------------------------------------------
@@ -270,37 +345,52 @@ static func _make_fields(grounds: Dictionary, layout: FlowLayout, result: Dictio
 # ---------------------------------------------------------------------------
 
 func _update_units(delta: float) -> void:
-	for u: HordeUnit in units:
-		match u.state:
-			HordeUnit.State.MOVING:
-				_update_moving(u, delta)
-			HordeUnit.State.ATTACKING:
-				_update_attacking(u, delta)
-			HordeUnit.State.DEAD:
-				pass
+	var turns := 1 + units.size() / MOVED_AT_ONCE
+	for i: int in range(units.size()):
+		var u := units[i]
+		if u.state == HordeUnit.State.MOVING:
+			if _fields.has(u.data):
+				u.waited += delta
+				if (_frame + i) % turns == 0:
+					_move(u, _fields[u.data])
+		elif u.state == HordeUnit.State.ATTACKING:
+			_update_attacking(u, delta)
+		if (_frame + i) % FRAMES_PER_LOOK == 0:
+			u.wanted_offset = u.preferred_offset if _has_room(u) else Vector3.ZERO
+			if u.state == HordeUnit.State.ATTACKING:
+				u.floor_height = Terrain.height_at(u.position + u.lateral_offset)
+		if u.data.mends or u.data.shoots:
+			_use_parts(u, delta)
 
 
-func _update_moving(u: HordeUnit, delta: float) -> void:
-	var field: FlowField = _fields[u.data]
+func _move(u: HordeUnit, field: FlowField) -> void:
+	var time := u.waited
+	u.waited = 0.0
 	var ahead := field.building_ahead(u.position)
 	if ahead.x >= 0:
 		var building := BuildGrid.get_building(ahead)
 		if building == null:
-			return   # it fell a moment ago, and the fields don't know yet
+			return   # it fell a moment ago, and the field doesn't know yet
 		if BuildGrid.distance_to_building(building, u.position) <= u.weapon.ability.reach:
 			_enter_attack(u, building)
 			return
+	_step(u, field, time)
 
+
+func _step(u: HordeUnit, field: FlowField, delta: float) -> void:
 	field.step(u, delta)
 	if u.velocity.length_squared() > 0.01:
 		u.facing = u.velocity.normalized()
-	var wanted_offset := u.preferred_offset if _has_room(u) else Vector3.ZERO
-	u.lateral_offset = u.lateral_offset.move_toward(wanted_offset, SPREAD_SPEED * delta)
+	u.lateral_offset = u.lateral_offset.move_toward(u.wanted_offset, SPREAD_SPEED * delta)
+	u.floor_height = Terrain.height_at(u.position + u.lateral_offset)
 
 
 ## True if a unit can be drawn at its preferred offset without cutting into a
 ## building, here and a little further on.
 func _has_room(u: HordeUnit) -> bool:
+	if not _fields.has(u.data):
+		return true
+	var field: FlowField = _fields[u.data]
 	var spot := u.position + u.preferred_offset
 	for ahead: float in [0.0, 1.0]:
 		var at := spot + u.facing * ahead
@@ -308,9 +398,54 @@ func _has_room(u: HordeUnit) -> bool:
 			Vector3(-1.0, 0.0, -1.0), Vector3(1.0, 0.0, -1.0),
 			Vector3(-1.0, 0.0, 1.0), Vector3(1.0, 0.0, 1.0),
 		]:
-			if not BuildGrid.is_free(BuildGrid.world_to_cell(at + corner * u.data.radius)):
+			if not field.has_room(at + corner * u.data.radius):
 				return false
 	return true
+
+
+# ---------------------------------------------------------------------------
+# Special parts. None of them changes where an enemy goes, or the route preview would
+# be wrong.
+# ---------------------------------------------------------------------------
+
+func _use_parts(u: HordeUnit, delta: float) -> void:
+	if u.data.mends:
+		u.mend_left -= delta
+		if u.mend_left <= 0.0:
+			_mend_around(u)
+	# Those that fight from afar shoot on the way, at what is beside it.
+	if u.data.shoots and u.state == HordeUnit.State.MOVING:
+		u.weapon.tick(delta)
+		if u.weapon.is_ready():
+			_shoot_from_way(u)
+
+
+func _mend_around(u: HordeUnit) -> void:
+	var mend := MendAbility.of(u.data)
+	u.mend_left = mend.interval
+	for other: HordeUnit in index.around(u.position, mend.radius):
+		if other.position.distance_to(u.position) <= mend.radius:
+			other.hp = minf(other.hp + mend.amount, other.data.max_health)
+
+
+## Hit the nearest of the player's units in reach, or else the nearest building.
+func _shoot_from_way(u: HordeUnit) -> void:
+	var from := u.drawn_position()
+	var height := Terrain.ground_height(from)
+	var attack := u.weapon.ability
+	var target := unit_manager.nearest_in_reach(attack, from, height)
+	if target != null:
+		u.weapon.use()
+		ShotBeam.fire(effects_parent, from, target.position, attack.shot_color)
+		unit_manager.damage(target, attack.damage)
+		return
+	var building := BuildGrid.nearest_building(from, attack.reach)
+	if building != null and attack.can_reach(from, height, BuildGrid.closest_spot(building, from)):
+		u.weapon.use()
+		ShotBeam.fire(effects_parent, from, building.position, attack.shot_color)
+		BuildGrid.damage_building(building, attack.damage)
+	else:
+		u.weapon.cooldown = 0.25   # look again soon
 
 
 func _update_attacking(u: HordeUnit, delta: float) -> void:
@@ -333,8 +468,28 @@ func _update_attacking(u: HordeUnit, delta: float) -> void:
 	u.weapon.tick(delta)
 	if u.weapon.is_ready():
 		u.weapon.use()
-		BuildGrid.damage_building(u.attack_target, u.weapon.ability.damage)
+		if _bursts_on_contact(u):
+			_die(u, false)
+			return
+		var attack := u.weapon.ability
+		if attack.is_ranged():
+			ShotBeam.fire(effects_parent, u.drawn_position(), u.attack_target.position, attack.shot_color)
+		BuildGrid.damage_building(
+			u.attack_target, attack.damage * attack.climb_force(_climb_to(u, u.attack_target))
+		)
 		# damage_building may have freed the node; guard below catches it next tick.
+
+
+func _bursts_on_contact(u: HordeUnit) -> bool:
+	var ability := BurstAbility.of(u.data)
+	return ability != null and ability.on_contact
+
+
+## How much higher a building stands than the ground an enemy came from. Buildings flatten
+## what is right beside them, so that looks a little further back.
+func _climb_to(u: HordeUnit, building: Node3D) -> float:
+	var back := u.position - u.facing * (Terrain.RING + 1.0)
+	return Terrain.floor_height(building) - Terrain.ground_height(back)
 
 
 ## Leave the building it was attacking and head for the Town Hall again.
@@ -359,7 +514,14 @@ func _update_fighting(u: HordeUnit, delta: float) -> void:
 	u.weapon.tick(delta)
 	if u.weapon.is_ready():
 		u.weapon.use()
-		u.unit_target.hp -= u.weapon.ability.damage
+		if _bursts_on_contact(u):
+			_die(u, false)
+			return
+		var attack := u.weapon.ability
+		var rise := (
+			Terrain.ground_height(u.unit_target.position) - Terrain.ground_height(u.position)
+		)
+		unit_manager.damage(u.unit_target, attack.damage * attack.climb_force(rise))
 
 
 func _enter_attack(u: HordeUnit, target: Node3D) -> void:
@@ -367,6 +529,7 @@ func _enter_attack(u: HordeUnit, target: Node3D) -> void:
 		return
 	u.state = HordeUnit.State.ATTACKING
 	u.velocity = Vector3.ZERO
+	u.waited = 0.0
 	u.attack_target = target
 	u.weapon.cooldown = 0.0   # attack immediately on first tick
 
@@ -376,48 +539,53 @@ func _enter_attack(u: HordeUnit, target: Node3D) -> void:
 # ---------------------------------------------------------------------------
 
 func _compact_dead_units() -> void:
-	var i: int = units.size() - 1
-	while i >= 0:
-		if units[i].state == HordeUnit.State.DEAD:
-			units.remove_at(i)
-		i -= 1
+	var is_dead := func(u: HordeUnit) -> bool: return u.state == HordeUnit.State.DEAD
+	if units.any(is_dead):
+		units = units.filter(func(u: HordeUnit) -> bool: return u.state != HordeUnit.State.DEAD)
 
 
 # ---------------------------------------------------------------------------
 # Multimesh write-back
 # ---------------------------------------------------------------------------
 
+## Hand all transforms of a type to the graphics card in one go, which is much faster than
+## one by one.
 func _update_multimesh() -> void:
-	# How many units of each type have been written so far this frame.
+	var numbers: Dictionary = {}   # EnemyData -> PackedFloat32Array
 	var counts: Dictionary = {}
 	for data: EnemyData in _meshes:
 		counts[data] = 0
-
-	# CapsuleMesh default orientation is Y-up, which is correct already.
-	# We rotate each instance so the capsule faces its movement direction.
 	for u: HordeUnit in units:
-		var pos: Vector3 = u.position + u.lateral_offset
-		pos.y = 0.0
-		pos.y = Terrain.height_at(pos) + u.data.height * 0.5   # capsule center
+		counts[u.data] += 1
+	for data: EnemyData in _meshes:
+		var multimesh: MultiMesh = _meshes[data].multimesh
+		if counts[data] > multimesh.instance_count:
+			# Some extra, because changing the size takes longer.
+			multimesh.instance_count = mini(counts[data] * 2 + 16, MAX_UNITS)
+		var of_type := PackedFloat32Array()
+		of_type.resize(multimesh.instance_count * NUMBERS_PER_UNIT)
+		numbers[data] = of_type
+		multimesh.visible_instance_count = counts[data]
+		counts[data] = 0
 
-		# Build a basis where +Z faces the unit's movement direction.
-		var forward: Vector3 = u.facing
-		if forward.length_squared() < 0.001:
-			forward = Vector3(0.0, 0.0, 1.0)
-		var up: Vector3 = Vector3.UP
-		var right: Vector3 = up.cross(forward).normalized()
-		if right.length_squared() < 0.001:
-			right = Vector3(1.0, 0.0, 0.0)
-		var adjusted_up: Vector3 = forward.cross(right).normalized()
-
-		var basis := Basis(right, adjusted_up, forward)
-		var xform := Transform3D(basis, pos)
-		var index: int = counts[u.data]
-		_meshes[u.data].multimesh.set_instance_transform(index, xform)
-		counts[u.data] = index + 1
+	for u: HordeUnit in units:
+		var i: int = counts[u.data]
+		counts[u.data] = i + NUMBERS_PER_UNIT
+		# Upright, with +Z in the direction it faces.
+		var out: PackedFloat32Array = numbers[u.data]
+		var facing := u.facing
+		out[i] = facing.z
+		out[i + 2] = facing.x
+		out[i + 3] = u.position.x + u.lateral_offset.x + u.velocity.x * u.waited
+		out[i + 5] = 1.0
+		out[i + 7] = u.floor_height + u.data.height * 0.5   # the middle of the capsule
+		out[i + 8] = -facing.x
+		out[i + 10] = facing.z
+		out[i + 11] = u.position.z + u.lateral_offset.z + u.velocity.z * u.waited
 
 	for data: EnemyData in _meshes:
-		_meshes[data].multimesh.visible_instance_count = counts[data]
+		if counts[data] > 0:
+			_meshes[data].multimesh.buffer = numbers[data]
 
 
 # ---------------------------------------------------------------------------
@@ -438,8 +606,11 @@ func _on_building_settled(node: Node3D, _data: BuildingData, _cell: Vector2i) ->
 			_stop_attacking(u)
 
 
-func _on_wave_started(index: int, size: int) -> void:
-	wave_started.emit(index, size)
+func _on_wave_started(wave_index: int, size: int) -> void:
+	# Gaps that are too narrow for this wave are gone around from now on.
+	_crowds = _spawner.crowds_of(_spawner.current_wave())
+	_fields_outdated = true
+	wave_started.emit(wave_index, size)
 
 
 func _on_all_waves_completed() -> void:
@@ -478,6 +649,7 @@ func engage(enemy: HordeUnit, unit: PlayerUnit) -> void:
 	if enemy.state == HordeUnit.State.MOVING:
 		enemy.state = HordeUnit.State.ATTACKING
 		enemy.velocity = Vector3.ZERO
+		enemy.waited = 0.0
 		enemy.weapon.cooldown = enemy.weapon.ability.interval * 0.5
 
 
@@ -493,20 +665,68 @@ func engage_building(building: Node3D) -> void:
 			enemy.weapon.cooldown = enemy.weapon.ability.interval * 0.5
 
 
-## Apply damage to a unit. When HP reaches zero, sets state to DEAD, emits
-## unit_killed and gives the player its loot.
-## TowerSystem and UnitManager call this instead of mutating unit fields directly.
+## Let an attack hit an enemy that is at a spot, and those around it if it does that.
+## TowerSystem and UnitManager do this through Weapon.
+func strike(unit: HordeUnit, at: Vector3, damage: float, attack: AttackAbility) -> void:
+	if attack.splash > 0.0:
+		for other: HordeUnit in index.around(at, attack.splash):
+			if other != unit and other.drawn_position().distance_to(at) <= attack.splash:
+				damage_unit(other, damage)
+		burst.emit(at, attack.splash, attack.shot_color)
+	damage_unit(unit, damage)
+	if attack.ignites > 0.0:
+		ignited.emit(at, attack.splash, attack.ignites)
+
+
+## Hurt every enemy around a spot.
+func blast(at: Vector3, radius: float, damage: float) -> void:
+	for unit: HordeUnit in index.around(at, radius):
+		if unit.drawn_position().distance_to(at) <= radius:
+			damage_unit(unit, damage)
+
+
+## Take health from an enemy, less what its armor stops. When none is left it dies and the
+## player gets its loot. Others call this instead of changing the enemy.
 func damage_unit(unit: HordeUnit, amount: float) -> void:
 	if unit.state == HordeUnit.State.DEAD:
 		return
-	unit.hp -= amount
+	unit.hp -= AttackAbility.damage_to(unit.data, amount)
 	if unit.hp <= 0.0:
-		unit.state = HordeUnit.State.DEAD
-		unit.unit_target = null
-		unit_killed.emit()
+		_die(unit, true)
+
+
+## looted is false if it did that itself, which yields nothing.
+func _die(unit: HordeUnit, looted: bool) -> void:
+	unit.state = HordeUnit.State.DEAD
+	unit.unit_target = null
+	unit.attack_target = null
+	unit_killed.emit()
+	var at := unit.drawn_position()
+	if looted:
 		var loot := unit.data.roll_loot()
+		if loot.has(Economy.ORGANIC):
+			loot[Economy.ORGANIC] = roundi(
+				loot[Economy.ORGANIC] * Progress.factor(StatBonus.Stat.ORGANIC_LOOT)
+			)
 		Economy.add(loot)
-		unit_looted.emit(unit.position + unit.lateral_offset, loot)
+		unit_looted.emit(at, loot)
+	var brood := BroodAbility.of(unit.data)
+	if brood != null:
+		for i: int in range(brood.count):
+			spawn(brood.enemy, unit.position)
+	var ability := BurstAbility.of(unit.data)
+	if ability != null:
+		_go_off(at, ability)
+
+
+## An enemy bursts, and hurts what the player has around it.
+func _go_off(at: Vector3, ability: BurstAbility) -> void:
+	for building: Node3D in BuildGrid.buildings_around(at, ability.radius):
+		BuildGrid.damage_building(building, ability.damage)
+	unit_manager.blast(at, ability.radius, ability.damage)
+	burst.emit(at, ability.radius, ability.color)
+	if ability.ignites:
+		ignited.emit(at, ability.radius, 1.0)
 
 
 ## Returns the number of live (non-DEAD) units currently tracked.

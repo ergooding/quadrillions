@@ -24,6 +24,9 @@ extends Resource
 ## ids in Economy works, except supplies. Empty = free.
 @export var cost: Dictionary = {}
 
+## The technology that must be known before it can be built, trained or upgraded to, or null.
+@export var needs_tech: TechData = null
+
 @export var max_health: float = 50.0
 
 ## Placeholder look. The height is in world units.

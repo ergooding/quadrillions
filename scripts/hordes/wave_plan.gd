@@ -1,0 +1,128 @@
+## WavePlan — the waves of one run, made from a WaveSchedule when they are first asked for.
+## The same schedule, seed and danger always give the same waves, so that the preview can
+## show the next one.
+class_name WavePlan
+extends RefCounted
+
+## More than any map has.
+const ALL_SETTLEMENTS: int = 99
+
+## Number of waves, of which the last is the final assault. 0 goes on forever, until
+## something calls the assault.
+var count: int = 0
+
+var _schedule: WaveSchedule = null
+var _seed: int = 0
+var _danger: float = 1.0
+var _waves: Dictionary = {}   # index -> WaveData
+var _assault_at: int = -1
+
+
+static func create(schedule: WaveSchedule, run_seed: int, danger: float, wave_count: int) -> WavePlan:
+	var result := WavePlan.new()
+	result._schedule = schedule
+	result._seed = run_seed
+	result._danger = danger
+	result.count = wave_count
+	result._assault_at = wave_count - 1
+	return result
+
+
+## A wave by its number, counted from 0.
+func wave(index: int) -> WaveData:
+	if not _waves.has(index):
+		_waves[index] = _make_wave(index)
+	return _waves[index]
+
+
+func is_assault(index: int) -> bool:
+	return index == _assault_at
+
+
+## Turn a wave that hasn't started into the final assault. More waves follow it.
+func call_assault(index: int) -> void:
+	_assault_at = index
+	_waves.erase(index)
+
+
+## Every enemy type that can appear, also as the brood of another.
+func enemy_types() -> Array[EnemyData]:
+	var result: Array[EnemyData] = [_schedule.plain.enemy]
+	for option: WaveOption in _schedule.options:
+		result.append(option.enemy)
+	for data: EnemyData in result.duplicate():
+		var brood := BroodAbility.of(data)
+		if brood != null and brood.enemy not in result:
+			result.append(brood.enemy)
+	return result
+
+
+func _make_wave(index: int) -> WaveData:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([_seed, "wave", index])
+	var assault := is_assault(index)
+	var threat := _danger * (
+		_schedule.first_threat + _schedule.more_each_wave * index
+		+ _schedule.more_squared * index * index
+	)
+	if assault:
+		threat *= _schedule.assault_strength
+	var result := WaveData.new()
+	var left := threat
+
+	# Leaders come on top of the plain ones, but can't make up the whole wave.
+	var choices: Array[WaveOption] = []
+	for option: WaveOption in _schedule.options:
+		if index + 1 < option.from_wave:
+			continue
+		if option.leads_every == 0:
+			choices.append(option)
+		elif assault or (index + 1) % option.leads_every == 0:
+			var leaders := clampi(roundi(threat * 0.25 / option.threat), 1, 12)
+			left -= _add(result, option, leaders)
+
+	var special := minf(threat * (1.0 - _schedule.plain_share), maxf(left, 0.0))
+	var kinds := mini(rng.randi_range(1, _schedule.most_kinds), choices.size())
+	if assault:
+		kinds = choices.size()
+	for i: int in range(kinds):
+		var option := _pick(choices, rng)
+		choices.erase(option)
+		left -= _add(result, option, roundi(special / kinds / option.threat))
+	_add(result, _schedule.plain, maxi(roundi(left / _schedule.plain.threat), 1))
+
+	result.spawn_rate = maxf(
+		_schedule.spawn_rate, result.total_count() / _schedule.longest_spawn
+	)
+	result.settlements = (
+		ALL_SETTLEMENTS if assault else 1 + index / maxi(_schedule.waves_per_settlement, 1)
+	)
+	result.delay_before = _schedule.delay
+	if index == 0:
+		result.delay_before = _schedule.first_delay
+	elif assault:
+		result.delay_before = _schedule.assault_delay
+	return result
+
+
+## Returns the threat that was added.
+func _add(result: WaveData, option: WaveOption, how_many: int) -> float:
+	if how_many <= 0:
+		return 0.0
+	var entry := WaveEntry.new()
+	entry.enemy = option.enemy
+	entry.count = how_many
+	result.entries.append(entry)
+	return how_many * option.threat
+
+
+static func _pick(choices: Array[WaveOption], rng: RandomNumberGenerator) -> WaveOption:
+	var total := 0.0
+	for option: WaveOption in choices:
+		total += option.weight
+	var roll := rng.randf() * total
+	for option: WaveOption in choices:
+		roll -= option.weight
+		if roll < 0.0:
+			return option
+	return choices.back()

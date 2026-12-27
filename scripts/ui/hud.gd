@@ -232,8 +232,7 @@ static func actions_of(data: BuildingData) -> Array[EntityData]:
 	var train := TrainAbility.of(data)
 	if train != null:
 		result.append_array(train.units)
-	if data.upgrade != null:
-		result.append(data.upgrade)
+	result.append_array(data.upgrades)
 	return result
 
 
@@ -1102,7 +1101,7 @@ func _refresh_commands() -> void:
 	for building_type: BuildingData in _action_buttons:
 		for button: ConsoleButton in _action_buttons[building_type]:
 			button.visible = building_type == actor
-	if actor != null and actor.upgrade != null:
+	if actor != null and not actor.upgrades.is_empty():
 		var button: ConsoleButton = _action_buttons[actor].back()
 		var upgrading := _is_all_upgrading()
 		if button.active != upgrading:

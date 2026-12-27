@@ -43,8 +43,9 @@ func show_reach(from: Vector3, height: float, ground_changed: bool = false) -> v
 	for y: int in range(side):
 		for x: int in range(side):
 			var offset := Vector3(x - half, 0.0, y - half) * STEP
-			var drop := height - Terrain.height_at(from + offset)
-			spare[y * side + x] = _attack.reach_down(drop) - offset.length()
+			spare[y * side + x] = _attack.spare_reach(
+				from, height, from + offset, Terrain.height_at(from + offset)
+			)
 
 	var vertices := PackedVector3Array()
 	for y: int in range(side - 1):

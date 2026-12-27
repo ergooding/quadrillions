@@ -122,6 +122,7 @@ remove_building={
 
 [autoload]
 
+Progress="*res://scripts/progress/progress.gd"
 Economy="*res://scripts/economy/economy.gd"
 BuildGrid="*res://scripts/buildings/build_grid.gd"
 Terrain="*res://scripts/map/terrain.gd"

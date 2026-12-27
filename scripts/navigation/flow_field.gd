@@ -11,6 +11,10 @@
 ## Where there is no open way, a second set of heights leads through buildings, and
 ## the way through is the one that is weakest.
 ##
+## Where more enemies are expected than a gap has room for, a part of them takes another way:
+## see _plan_detour. That follows from the size of the wave, not from who happens to be in
+## the gap, so that the preview can show it.
+##
 ## Movement is here too (step), so that the route preview moves exactly like enemies.
 ##
 ## Making a field takes a while, so it is done in the background. Until a new one is
@@ -34,6 +38,18 @@ const LANE_FADE: float = 12.0
 const STEADY_TIME: float = 1.0
 ## Cells are handled in order of height, in steps of this much.
 const STEP: float = 0.5
+## A way is a gap where it is at most this many cells wide.
+const GAP_WIDTH: int = 4
+## Enemies of a wave that a gap has room for, for each cell of its width.
+const ROOM_PER_CELL: float = 12.0
+## How much longer a way around may be, in seconds on plain ground, for each time over that a
+## gap is full, and at most.
+const CROWD_WAIT: float = 10.0
+const LONGEST_WAIT: float = 40.0
+## At most this share of the enemies goes around.
+const MOST_DETOUR: float = 0.5
+## Gaps this close to the Town Hall don't count, because everybody has to get there.
+const NEAR_GOAL: float = 5.0
 
 
 ## Heights, and the way down from each cell.
@@ -46,17 +62,31 @@ var ground: FlowGround = null
 var layout: FlowLayout = null
 ## The walls that stand now. The same as the layout's, unless buildings have changed.
 var walls: PackedFloat32Array = PackedFloat32Array()
+var _tight: PackedByteArray = PackedByteArray()
 
 var _open: Surface = null
 ## Leads through buildings. Made when it is first needed.
 var _breach: Surface = null
+## Leads around crowded gaps. Null if there are none.
+var _detour: Surface = null
+
+## Bodies whose spill is lower than this go around crowded gaps, from 0 to 1.
+var detour_share: float = 0.0
 
 
-func _init(p_ground: FlowGround, p_layout: FlowLayout) -> void:
+## crowds says how many enemies are expected from where, as {"at": Vector3, "count": float}.
+func _init(p_ground: FlowGround, p_layout: FlowLayout, crowds: Array[Dictionary] = []) -> void:
 	ground = p_ground
 	layout = p_layout
-	walls = layout.walls
+	see_walls(layout)
 	_open = _make_surface(false)
+	_plan_detour(crowds)
+
+
+## Take note of the walls that stand now, without changing the ways.
+func see_walls(now: FlowLayout) -> void:
+	walls = now.walls
+	_tight = now.tight
 
 
 ## Work out the ways through buildings now, rather than when the first body needs it.
@@ -74,9 +104,9 @@ func is_open(at: Vector3) -> bool:
 ## the Town Hall, or (-1, -1) if its way goes on.
 func building_ahead(at: Vector3) -> Vector2i:
 	var i := _index(at)
-	if walls[i] > 0.0:
+	if _tight[i] == 0 or walls[i] > 0.0:
 		return Vector2i(-1, -1)
-	var best := _lowest_neighbor(i)
+	var best := _lowest_neighbor(i, _surface_at(i))
 	# A wall that is newer than this field may have a way around it.
 	if best < 0 or walls[best] == 0.0 or layout.walls[best] == 0.0:
 		return Vector2i(-1, -1)
@@ -90,11 +120,14 @@ func step(body: FlowBody, delta: float) -> void:
 		_step_out(body, delta)
 		return
 	var at := Vector2(body.position.x, body.position.z)
-	var down := _down_at(at, i)
+	var surface := _surface_for(body, i)
+	# Far from anything to run into, most of the checks below aren't needed.
+	var is_tight := _tight[i] == 1 or ground.tight[i] == 1
+	var down := _down_at(at, i, surface, is_tight)
 	body.steady = maxf(body.steady - delta, 0.0)
 	var strays := body.steady == 0.0
 	if strays:
-		var height := _surface_at(i).height[i]
+		var height := surface.height[i]
 		var bend := minf(ground.spread / LANE_LENGTH, MAX_BEND) * minf(height / LANE_FADE, 1.0)
 		down = down.rotated(bend * sin(body.lane * TAU + height / LANE_LENGTH))
 	var slope := _slope_at(i)
@@ -104,6 +137,11 @@ func step(body: FlowBody, delta: float) -> void:
 		wanted -= (slope * ground.slide[i]).limit_length(pace * MAX_SLIDE)
 	var velocity := Vector2(body.velocity.x, body.velocity.z)
 	velocity = velocity.lerp(wanted, 1.0 - exp(-delta / maxf(ground.momentum, 0.001)))
+
+	if not is_tight:
+		body.position = Vector3(at.x + velocity.x * delta, 0.0, at.y + velocity.y * delta)
+		body.velocity = Vector3(velocity.x, 0.0, velocity.y)
+		return
 
 	# Slide along buildings: try each direction on its own.
 	var caught := false
@@ -133,8 +171,7 @@ func step(body: FlowBody, delta: float) -> void:
 # ---------------------------------------------------------------------------
 
 ## The way down at a spot, blended from the cells around it.
-func _down_at(at: Vector2, own: int) -> Vector2:
-	var surface := _surface_at(own)
+func _down_at(at: Vector2, own: int, surface: Surface, is_tight: bool) -> Vector2:
 	var own_down := surface.down[own]
 	var x := own % SIZE
 	var y := own / SIZE
@@ -143,6 +180,11 @@ func _down_at(at: Vector2, own: int) -> Vector2:
 	var side_y := 1 if offset.y >= 0.0 else -1
 	var weight_x := absf(offset.x)
 	var weight_y := absf(offset.y)
+	if not is_tight:
+		var row := surface.down[own].lerp(surface.down[own + side_x], weight_x)
+		var next := own + side_y * SIZE
+		var blend := row.lerp(surface.down[next].lerp(surface.down[next + side_x], weight_x), weight_y)
+		return own_down if blend.dot(own_down) < 0.2 else blend.normalized()
 	var free_x := _is_free(x + side_x, y)
 	var free_y := _is_free(x, y + side_y)
 	var result := own_down * (1.0 - weight_x) * (1.0 - weight_y)
@@ -161,7 +203,7 @@ func _down_at(at: Vector2, own: int) -> Vector2:
 ## Go to the next cell down by way of the middle line between the two, where there is
 ## always room.
 func _round_corner(body: FlowBody, own: int, distance: float) -> void:
-	var next := _lowest_neighbor(own)
+	var next := _lowest_neighbor(own, _surface_for(body, own))
 	if next < 0 or walls[next] > 0.0:
 		return
 	var middle := Vector3(own % SIZE + 0.5, 0.0, own / SIZE + 0.5)
@@ -175,8 +217,8 @@ func _round_corner(body: FlowBody, own: int, distance: float) -> void:
 	body.velocity = from.direction_to(target) * minf(body.speed, body.velocity.length())
 
 
-func _lowest_neighbor(i: int) -> int:
-	var height := _surface_at(i).height
+func _lowest_neighbor(i: int, surface: Surface) -> int:
+	var height := surface.height
 	var best := -1
 	var best_height := height[i]
 	for next: int in _neighbors(i):
@@ -245,6 +287,13 @@ func _index(at: Vector3) -> int:
 # Heights
 # ---------------------------------------------------------------------------
 
+## The heights that a body in a cell follows.
+func _surface_for(body: FlowBody, i: int) -> Surface:
+	if _detour != null and body.spill < detour_share and is_finite(_detour.height[i]):
+		return _detour
+	return _surface_at(i)
+
+
 func _surface_at(i: int) -> Surface:
 	if is_finite(_open.height[i]):
 		return _open
@@ -267,7 +316,8 @@ func _neighbors(i: int) -> PackedInt32Array:
 	return result
 
 
-func _make_surface(through_buildings: bool) -> Surface:
+## extra_cost has cells that take longer than the ground says, by how much.
+func _make_surface(through_buildings: bool, extra_cost: Dictionary = {}) -> Surface:
 	# A border of cells that are never reached saves checking for the map's edge.
 	var width := SIZE + 2
 	var height := PackedFloat32Array()
@@ -293,6 +343,9 @@ func _make_surface(through_buildings: bool) -> Surface:
 				cost[(y + 1) * width + x + 1] = ground.cost[i]
 			elif through_buildings:
 				cost[(y + 1) * width + x + 1] = wall
+
+	for i: int in extra_cost:
+		cost[(i / SIZE + 1) * width + i % SIZE + 1] += extra_cost[i]
 
 	# Spread from the goal, lowest cells first. A cell is looked at again if a
 	# lower height for it turns up later.
@@ -357,3 +410,68 @@ func _make_surface(through_buildings: bool) -> Surface:
 				maxf(0.0, h - below) if below < up else -maxf(0.0, h - up)
 			).normalized()
 	return result
+
+
+# ---------------------------------------------------------------------------
+# Crowds
+# ---------------------------------------------------------------------------
+
+## Follow the way of every crowd, and find the gaps that are too narrow for it. A second set
+## of heights counts the wait there as part of the way, and as many as don't fit follow that.
+## If there is no quicker way around, both lead through the same gap.
+func _plan_detour(crowds: Array[Dictionary]) -> void:
+	var loads: Dictionary = {}    # cell on a way through a gap -> how many come through
+	var gaps: Dictionary = {}     # the same cell -> all cells across the gap there
+	for crowd: Dictionary in crowds:
+		var i := _index(crowd.at)
+		while i >= 0 and is_finite(_open.height[i]) and _open.height[i] > NEAR_GOAL:
+			if not gaps.has(i):
+				gaps[i] = _across(i)
+			if not gaps[i].is_empty():
+				loads[i] = loads.get(i, 0.0) + crowd.count
+			i = _lowest_neighbor(i, _open)
+	var extra: Dictionary = {}
+	var depths: Dictionary = {}   # the same cell -> how many cells deep its gap is
+	for i: int in loads:
+		var full: float = loads[i] / (gaps[i].size() * ROOM_PER_CELL)
+		if full <= 1.0:
+			continue
+		detour_share = maxf(detour_share, minf(1.0 - 1.0 / full, MOST_DETOUR))
+		# A gap can be several cells deep, and is only waited for once.
+		if not depths.has(i):
+			var stretch := PackedInt32Array([i])
+			depths[i] = 0
+			var at := 0
+			while at < stretch.size():
+				for next: int in _neighbors(stretch[at]):
+					if loads.has(next) and not depths.has(next):
+						depths[next] = 0
+						stretch.append(next)
+				at += 1
+			for cell: int in stretch:
+				depths[cell] = stretch.size()
+		var wait: float = minf((full - 1.0) * CROWD_WAIT, LONGEST_WAIT) / depths[i]
+		for cell: int in gaps[i]:
+			extra[cell] = maxf(extra.get(cell, 0.0), wait)
+	if not extra.is_empty():
+		_detour = _make_surface(false, extra)
+
+
+## The free cells from one side of a gap to the other, or none if the way is wide here.
+func _across(i: int) -> PackedInt32Array:
+	var best := PackedInt32Array()
+	for along: Vector2i in [Vector2i.RIGHT, Vector2i.DOWN]:
+		var cells := PackedInt32Array([i])
+		for way: Vector2i in [along, -along]:
+			var at := Vector2i(i % SIZE, i / SIZE) + way
+			while _is_free(at.x, at.y) and cells.size() <= GAP_WIDTH:
+				cells.append(at.y * SIZE + at.x)
+				at += way
+		if cells.size() <= GAP_WIDTH and (best.is_empty() or cells.size() < best.size()):
+			best = cells
+	return best
+
+
+## True if nothing stands or lies in the way at a spot. For drawing bodies beside their way.
+func has_room(at: Vector3) -> bool:
+	return _is_free(floori(at.x), floori(at.z))

@@ -8,9 +8,18 @@ var ability: AttackAbility = null
 ## Seconds until it can attack again.
 var cooldown: float = 0.0
 
+## The bonus that counts for it: a StatBonus.Stat, or -1 for none.
+var stat: int = -1
 
-func _init(p_ability: AttackAbility) -> void:
+
+func _init(p_ability: AttackAbility, p_stat: int = -1) -> void:
 	ability = p_ability
+	stat = p_stat
+
+
+## Damage of one attack, bonuses included.
+func damage() -> float:
+	return ability.damage if stat < 0 else ability.damage * Progress.factor(stat)
 
 
 func tick(delta: float) -> void:
@@ -29,6 +38,6 @@ func use() -> void:
 ## Hit an enemy that is at a spot, and draw the shot if it is one.
 func attack(enemy: HordeUnit, from: Vector3, at: Vector3, horde: HordeManager, effects_parent: Node3D) -> void:
 	use()
-	horde.damage_unit(enemy, ability.damage)
+	horde.strike(enemy, at, damage(), ability)
 	if ability.is_ranged():
 		ShotBeam.fire(effects_parent, from, at, ability.shot_color)

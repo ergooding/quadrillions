@@ -41,7 +41,9 @@ func _process(delta: float) -> void:
 	for trainer: Trainer in _trainers.values():
 		if trainer.queue.is_empty():
 			continue
-		trainer.time_left = maxf(trainer.time_left - delta, 0.0)
+		trainer.time_left = maxf(
+			trainer.time_left - delta * Progress.factor(StatBonus.Stat.TRAIN_SPEED), 0.0
+		)
 		if trainer.time_left <= 0.0:
 			_finish(trainer)
 	count_population()
@@ -68,12 +70,14 @@ func order(building: Node3D, data: UnitData) -> String:
 	var trainer: Trainer = _trainers.get(building)
 	if trainer == null:
 		return "That building can't train units."
+	if Progress.problem(data) != "":
+		return Progress.problem(data)
 	if trainer.queue.size() >= MAX_QUEUE:
 		return "The queue is full."
 	if _total_units() >= UnitManager.MAX_UNITS:
 		return "You can't have more than %d units." % UnitManager.MAX_UNITS
 	if not Economy.can_support(data.population):
-		return "Not enough supplies. Upgrade the Town Hall to support more units."
+		return "Not enough supplies. Build a Habitat or upgrade the Town Hall."
 	var missing := Economy.missing(data.cost)
 	if not Economy.try_spend(data.cost):
 		return "Not enough %s. A %s costs %s." % [

@@ -154,7 +154,10 @@ func _work(worker: PlayerUnit, delta: float) -> void:
 	if BuildGrid.distance_to_building(site.building, worker.position) <= skill.reach:
 		unit_manager.hold(worker)
 		worker.mover.face(site.building.position - worker.position)
-		site.done = minf(site.done + skill.power * delta, site.data.build_time)
+		site.done = minf(
+			site.done + skill.power * Progress.factor(StatBonus.Stat.BUILD_SPEED) * delta,
+			site.data.build_time
+		)
 		placer.show_progress(site.building, progress_of(site.building))
 		if site.is_done() and not BuildGrid.is_site_clear(site.building):
 			_give_up(worker)   # something stands there; it is finished once that is gone

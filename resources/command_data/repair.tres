@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CommandData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/buildings/command_data.gd" id="command_data"]
+
+[resource]
+script = ExtResource("command_data")
+id = "repair"
+display_name = "Repair"
+description = "Restores its health bit by bit for half of what it cost. Needs no workers."
+hotkey = "G"
+kind = 0

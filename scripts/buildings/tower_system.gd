@@ -3,12 +3,19 @@
 class_name TowerSystem
 extends Node
 
+## Which of the enemies in reach a building goes for.
+enum Aim { NEAREST, TOUGHEST, WEAKEST, FIRST }
+
+## The same in words, for the player.
+const AIM_NAMES: Array[String] = ["nearest", "toughest", "weakest", "closest to the Town Hall"]
+
 # Injected by main.gd before add_child.
 var horde_manager: HordeManager = null
 ## Parent for the shots.
 var effects_parent: Node3D = null
 
 var _weapons: Dictionary = {}   # building node -> Weapon
+var _aims: Dictionary = {}      # building node -> Aim, if it isn't NEAREST
 
 
 func _ready() -> void:
@@ -26,33 +33,51 @@ func _physics_process(delta: float) -> void:
 		weapon.tick(delta)
 		if not weapon.is_ready():
 			continue
-		var enemy := _nearest_enemy(building, weapon.ability)
+		var enemy := _choose_enemy(building, weapon.ability)
 		if enemy != null:
 			weapon.attack(
 				enemy, building.global_position, enemy.position, horde_manager, effects_parent
 			)
 
 
-## The nearest living enemy that a building can hit, or null.
-func _nearest_enemy(building: Node3D, attack: AttackAbility) -> HordeUnit:
-	var from := building.global_position
+func aim_of(building: Node3D) -> Aim:
+	return _aims.get(building, Aim.NEAREST)
+
+
+func set_aim(building: Node3D, aim: Aim) -> void:
+	if _weapons.has(building):
+		_aims[building] = aim
+
+
+## The enemy that a building can hit and wants to hit most, or null.
+func _choose_enemy(building: Node3D, attack: AttackAbility) -> HordeUnit:
+	var from := building.position
 	var height := Terrain.floor_height(building)
-	var nearest: HordeUnit = null
-	var nearest_distance_sq := INF
-	for enemy: HordeUnit in horde_manager.units:
-		if enemy.state == HordeUnit.State.DEAD:
-			continue
-		var distance_sq := from.distance_squared_to(enemy.position)
-		if distance_sq < nearest_distance_sq and attack.can_reach(from, height, enemy.position):
-			nearest_distance_sq = distance_sq
-			nearest = enemy
-	return nearest
+	var aim := aim_of(building)
+	var goal := BuildGrid.get_unique("town_hall")
+	var best: HordeUnit = null
+	var best_rank := INF
+	for enemy: HordeUnit in horde_manager.index.around(from, attack.longest_reach(height)):
+		var distance := from.distance_to(enemy.position)
+		var rank := distance
+		match aim:
+			Aim.TOUGHEST:
+				rank -= enemy.hp * 1000.0
+			Aim.WEAKEST:
+				rank += enemy.hp * 1000.0
+			Aim.FIRST:
+				if goal != null:
+					rank = goal.position.distance_to(enemy.position)
+		if rank < best_rank and attack.can_reach(from, height, enemy.position):
+			best_rank = rank
+			best = enemy
+	return best
 
 
 func _on_building_registered(building: Node3D, data: BuildingData, _cell: Vector2i) -> void:
 	var attack := AttackAbility.of(data)
 	if attack != null:
-		_weapons[building] = Weapon.new(attack)
+		_weapons[building] = Weapon.new(attack, StatBonus.Stat.TOWER_DAMAGE)
 
 
 func _on_building_upgraded(building: Node3D, _old_data: BuildingData, data: BuildingData) -> void:
@@ -62,3 +87,4 @@ func _on_building_upgraded(building: Node3D, _old_data: BuildingData, data: Buil
 
 func _on_building_unregistered(building: Node3D, _data: BuildingData) -> void:
 	_weapons.erase(building)
+	_aims.erase(building)
