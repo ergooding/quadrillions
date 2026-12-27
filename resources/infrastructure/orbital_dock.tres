@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="FactionAsset" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/faction_asset.gd" id="faction_asset"]
+
+[resource]
+script = ExtResource("faction_asset")
+id = "orbital_dock"
+display_name = "Orbital Dock"
+description = "Larger landers for every expedition."
+cost = {"money": 150, "stone": 100}
+cargo = 100

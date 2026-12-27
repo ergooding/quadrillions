@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="TechData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/progress/tech_data.gd" id="tech_data"]
+[ext_resource type="Resource" path="res://resources/tech_data/grafting.tres" id="grafting"]
+[ext_resource type="Script" path="res://scripts/progress/stat_bonus.gd" id="stat_bonus"]
+
+[sub_resource type="Resource" id="Bonus"]
+script = ExtResource("stat_bonus")
+stat = 1
+factor = 1.2
+
+[sub_resource type="Resource" id="Bonus2"]
+script = ExtResource("stat_bonus")
+stat = 2
+factor = 1.2
+
+[resource]
+script = ExtResource("tech_data")
+id = "musculature"
+display_name = "Musculature"
+description = "Abominations hit harder and take more."
+cost = {"money": 100, "organic": 120}
+branch = 1
+research_time = 60.0
+requires = Array[ExtResource("tech_data")]([ExtResource("grafting")])
+bonuses = Array[ExtResource("stat_bonus")]([SubResource("Bonus"), SubResource("Bonus2")])

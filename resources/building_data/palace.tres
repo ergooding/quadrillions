@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="BuildingData" load_steps=21 format=3]
+
+[ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="building_data"]
+[ext_resource type="Script" path="res://scripts/abilities/income_ability.gd" id="income_ability"]
+[ext_resource type="Script" path="res://scripts/abilities/supplies_ability.gd" id="supplies_ability"]
+[ext_resource type="Resource" path="res://resources/unit_data/worker.tres" id="worker"]
+[ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="unit_data"]
+[ext_resource type="Script" path="res://scripts/abilities/train_ability.gd" id="train_ability"]
+[ext_resource type="Resource" path="res://resources/decree_data/rationing.tres" id="rationing"]
+[ext_resource type="Resource" path="res://resources/decree_data/martial_law.tres" id="martial_law"]
+[ext_resource type="Resource" path="res://resources/decree_data/forced_labor.tres" id="forced_labor"]
+[ext_resource type="Resource" path="res://resources/decree_data/flesh_tithe.tres" id="flesh_tithe"]
+[ext_resource type="Resource" path="res://resources/decree_data/levy.tres" id="levy"]
+[ext_resource type="Resource" path="res://resources/decree_data/militia.tres" id="militia"]
+[ext_resource type="Script" path="res://scripts/progress/decree_data.gd" id="decree_data"]
+[ext_resource type="Script" path="res://scripts/abilities/govern_ability.gd" id="govern_ability"]
+[ext_resource type="Resource" path="res://resources/materials/metal.tres" id="metal"]
+[ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+
+[sub_resource type="Resource" id="IncomeAbility"]
+script = ExtResource("income_ability")
+amounts = {"money": 30}
+interval = 5.0
+
+[sub_resource type="Resource" id="SuppliesAbility"]
+script = ExtResource("supplies_ability")
+amount = 50
+
+[sub_resource type="Resource" id="TrainAbility"]
+script = ExtResource("train_ability")
+units = Array[ExtResource("unit_data")]([ExtResource("worker")])
+
+[sub_resource type="Resource" id="GovernAbility"]
+script = ExtResource("govern_ability")
+policy_slots = 3
+level = 3
+decrees = Array[ExtResource("decree_data")]([ExtResource("rationing"), ExtResource("martial_law"), ExtResource("forced_labor"), ExtResource("flesh_tithe"), ExtResource("levy"), ExtResource("militia")])
+
+[resource]
+script = ExtResource("building_data")
+id = "town_hall"
+icon = "palace"
+display_name = "Governor's Palace"
+description = "The heart of your settlement. If it falls, the world is lost. This one rules: more policies, and room for a larger population."
+material = ExtResource("metal")
+category = 0
+hotkey = "P"
+cost = {"money": 450, "stone": 150, "timber": 250}
+footprint = Vector2i(3, 3)
+build_time = 60.0
+repair_cost = {"money": 60, "stone": 30, "timber": 30}
+repair_time = 40.0
+unique = true
+color = Color(0.95, 0.7, 0.9, 1)
+height = 3.8
+max_health = 600.0
+abilities = Array[ExtResource("ability")]([SubResource("IncomeAbility"), SubResource("SuppliesAbility"), SubResource("TrainAbility"), SubResource("GovernAbility")])

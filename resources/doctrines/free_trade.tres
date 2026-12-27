@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="FactionAsset" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/faction_asset.gd" id="faction_asset"]
+[ext_resource type="Script" path="res://scripts/progress/stat_bonus.gd" id="stat_bonus"]
+
+[sub_resource type="Resource" id="Bonus"]
+script = ExtResource("stat_bonus")
+stat = 3
+factor = 1.25
+
+[sub_resource type="Resource" id="Bonus2"]
+script = ExtResource("stat_bonus")
+stat = 7
+factor = 0.8
+
+[resource]
+script = ExtResource("faction_asset")
+id = "free_trade"
+display_name = "Free Trade"
+description = "Money moves, soldiers do not."
+bonuses = Array[ExtResource("stat_bonus")]([SubResource("Bonus"), SubResource("Bonus2")])

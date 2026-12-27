@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="BuildingData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="building_data"]
+[ext_resource type="Script" path="res://scripts/abilities/orbit_ability.gd" id="orbit_ability"]
+[ext_resource type="Resource" path="res://resources/materials/metal.tres" id="metal"]
+[ext_resource type="Resource" path="res://resources/tech_data/supply_lines.tres" id="supply_lines"]
+[ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+
+[sub_resource type="Resource" id="OrbitAbility"]
+script = ExtResource("orbit_ability")
+capacity = 50
+interval = 20.0
+fee = {"money": 10}
+
+[resource]
+script = ExtResource("building_data")
+id = "launch_pad"
+display_name = "Launch Pad"
+description = "Sends resources to the stockpile in orbit and brings them down."
+material = ExtResource("metal")
+category = 0
+hotkey = "V"
+needs_tech = ExtResource("supply_lines")
+cost = {"money": 150, "stone": 100, "timber": 50}
+footprint = Vector2i(3, 3)
+build_time = 25.0
+color = Color(0.7, 0.72, 0.75, 1)
+height = 0.5
+max_health = 120.0
+abilities = Array[ExtResource("ability")]([SubResource("OrbitAbility")])

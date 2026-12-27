@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="WeatherRecipe" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/weather/weather_recipe.gd" id="weather_recipe"]
+
+[resource]
+script = ExtResource("weather_recipe")
+cloudiness = 0.2
+calm_wind = 2.0
+strong_wind = 6.5

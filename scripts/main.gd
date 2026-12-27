@@ -9,7 +9,18 @@ const GROUND_TILE: int = 24
 ## Points of the ground's mesh per cell. The same as DETAIL in ground.gdshader.
 const GROUND_DETAIL: int = 4
 
-# Building data resources loaded from .tres files.
+## What the player can build, in build menu order, and the Town Hall. Their data files name
+## what they can be upgraded to.
+const BUILDINGS: Array[String] = [
+	"habitat", "stone_cutter", "forestry_station", "market", "laboratory", "launch_pad",
+	"barracks", "flesh_vat", "grafting_hall", "juggernaut",
+	"wall", "tower",
+	"town_hall",
+]
+
+## What this run is about.
+var _setup: RunSetup = null
+
 var _building_types: Array[BuildingData] = []
 
 # Node references set during _ready().
@@ -27,6 +38,12 @@ var _walking_buildings: WalkingBuildings = null
 var _construction: Construction = null
 var _forestry: Forestry = null
 var _upgrades: Upgrades = null
+var _repairs: Repairs = null
+var _research: Research = null
+var _government: Government = null
+var _orbit: Orbit = null
+var _mission: Mission = null
+var _fire: Fire = null
 var _history: BuildHistory = null
 var _map: MapData = null
 var _popups: LootPopups = null
@@ -47,13 +64,11 @@ var _grid_shown: float = 0.0
 # Debug nav visibility toggle.
 var _nav_debug_visible: bool = false
 
-# Win condition tracking.
-var _final_wave_done: bool = false
-var _win_shown: bool = false
-
 # What is being demolished right now, for the message about it.
 var _removed_names: PackedStringArray = []
 var _removal_refund: Dictionary = {}
+
+var _is_over: bool = false
 
 ## Whether units were selected before the last change of the selection.
 var _had_units: bool = false
@@ -63,7 +78,12 @@ func _ready() -> void:
 	# Camera, building and HUD keep working while time is stopped. They inherit
 	# this mode; the simulation nodes opt out with PROCESS_MODE_PAUSABLE.
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	Terrain.begin(load("res://resources/map_data/standard.tres") as MapRecipe)
+	if GameRun.setup == null:
+		GameRun.setup = RunSetup.skirmish(Terrain.next_seed)
+	_setup = GameRun.setup
+	if _setup.run_seed > 0:
+		Terrain.next_seed = _setup.run_seed
+	Terrain.begin(_setup.world_type.map_recipe)
 	_map = Terrain.map
 	_build_environment()
 	_build_lighting()
@@ -81,6 +101,8 @@ func _ready() -> void:
 	_build_horde_manager()
 	_build_tower_system()
 	_build_units()
+	_build_progress()
+	_build_fire()
 	# After everything that acts on the abilities of placed buildings.
 	_place_town_hall_at_start()
 	_spawn_starting_units()
@@ -91,6 +113,10 @@ func _ready() -> void:
 	_hud.setup(
 		_camera_rig, _placer, _selection, _horde_manager, _unit_manager, _training,
 		_construction, _forestry, _upgrades, _unit_orders, BuildGrid.get_unique("town_hall")
+	)
+	_hud.setup_progress(
+		_repairs, _research, _government, _orbit, _tower_system,
+		_mission if not GameRun.is_debug else null
 	)
 	if GameRun.is_debug:
 		_build_debug_mode()
@@ -176,14 +202,14 @@ func _paint_cell(cell: Vector2i) -> void:
 	var type := _map.type_at(cell)
 	var thing := _map.scenery_at(cell)
 	var slide := 0.0 if thing != null and thing.covers_ground() else type.slide
-	_terrain_tint.set_pixelv(cell, _map.color_at(cell))
+	_terrain_tint.set_pixelv(cell, _map.color_at(cell) * _setup.world_type.ground_tint)
 	_terrain_traits.set_pixelv(cell, Color(slide, 1.0 if type.material.is_liquid else 0.0, 0.0))
 
 
 func _build_weather() -> void:
 	_weather = Weather.new()
 	_weather.name = "Weather"
-	_weather.recipe = load("res://resources/weather_data/standard.tres") as WeatherRecipe
+	_weather.recipe = _setup.world_type.weather
 	_weather.map = _map
 	_weather.camera_rig = _camera_rig
 	_weather.sun = _sun
@@ -192,6 +218,11 @@ func _build_weather() -> void:
 
 func _start_economy() -> void:
 	Economy.begin(_map)
+	Economy.add(_setup.cargo)
+	for asset: FactionAsset in _setup.assets:
+		Progress.set_bonuses(asset, asset.bonuses)
+		for tech: TechData in asset.techs:
+			Progress.learn(tech)
 
 
 func _build_scenery() -> void:
@@ -254,33 +285,23 @@ func _build_buildings_parent() -> void:
 
 
 func _load_building_data() -> void:
-	var paths: Array[String] = [
-		"res://resources/building_data/stone_cutter.tres",
-		"res://resources/building_data/forestry_station.tres",
-		"res://resources/building_data/barracks.tres",
-		"res://resources/building_data/juggernaut.tres",
-		"res://resources/building_data/wall.tres",
-		"res://resources/building_data/tower.tres",
-		"res://resources/building_data/tower_2.tres",
-		"res://resources/building_data/tower_3.tres",
-		"res://resources/building_data/tower_4.tres",
-		"res://resources/building_data/town_hall.tres",
-		"res://resources/building_data/town_hall_2.tres",
-		"res://resources/building_data/town_hall_3.tres",
-	]
-	for path: String in paths:
-		var data: BuildingData = load(path) as BuildingData
-		if data != null:
-			_building_types.append(data)
-		else:
-			push_warning("main.gd: failed to load building data at " + path)
+	for id: String in BUILDINGS:
+		var data := load("res://resources/building_data/%s.tres" % id) as BuildingData
+		if data == null:
+			push_error("main.gd: failed to load building data of " + id)
+			continue
+		_building_types.append(data)
+		# Two ways of upgrading may lead to the same level.
+		for level: BuildingData in data.later_levels():
+			if level not in _building_types:
+				_building_types.append(level)
 
 
 func _build_hud() -> void:
 	_hud = HUD.new()
 	_hud.name = "HUD"
 	add_child(_hud)
-	_hud.setup_buttons(_placeable_types(), _building_types)
+	_hud.setup_buttons(_placeable_types())
 
 
 ## The buildings the player can place, in build menu order.
@@ -328,7 +349,10 @@ func _spawn_starting_units() -> void:
 	if town_hall == null:
 		return
 	var rally := _training.rally_of(town_hall)
-	for data: UnitData in _map.recipe.starting_units:
+	var units := _map.recipe.starting_units.duplicate()
+	for asset: FactionAsset in _setup.assets:
+		units.append_array(asset.units)
+	for data: UnitData in units:
 		var unit := _unit_manager.spawn(data, rally, town_hall, rally)
 		unit.position = unit.post
 	_training.count_population()
@@ -339,7 +363,7 @@ func _build_horde_manager() -> void:
 	_horde_manager.name = "HordeManager"
 	_horde_manager.process_mode = Node.PROCESS_MODE_PAUSABLE
 	_horde_manager.wave_plan = WavePlan.create(
-		load("res://resources/wave_data/standard.tres") as WaveSchedule, _map.run_seed, 1.0, 8
+		_setup.world_type.waves, _map.run_seed, _setup.danger, _setup.mission.wave_count()
 	)
 	_horde_manager.map = _map
 	_horde_manager.effects_parent = self
@@ -356,6 +380,8 @@ func _build_horde_manager() -> void:
 	_popups.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(_popups)
 	_horde_manager.unit_looted.connect(_popups.show_loot)
+	_horde_manager.burst.connect(func(at: Vector3, radius: float, color: Color) -> void:
+		BurstRing.fire(self, at, radius, color))
 
 
 func _build_tower_system() -> void:
@@ -420,6 +446,54 @@ func _build_units() -> void:
 	_history.unit_manager = _unit_manager
 	_history.forestry = _forestry
 	add_child(_history)
+
+
+## Repairs, and what the player unlocks, decrees, ships and aims for.
+func _build_progress() -> void:
+	_repairs = Repairs.new()
+	_repairs.name = "Repairs"
+	_repairs.process_mode = Node.PROCESS_MODE_PAUSABLE
+	_repairs.placer = _placer
+	add_child(_repairs)
+
+	_research = Research.new()
+	_research.name = "Research"
+	_research.process_mode = Node.PROCESS_MODE_PAUSABLE
+	add_child(_research)
+
+	_government = Government.new()
+	_government.name = "Government"
+	_government.process_mode = Node.PROCESS_MODE_PAUSABLE
+	_government.unit_manager = _unit_manager
+	_government.training = _training
+	add_child(_government)
+
+	_orbit = Orbit.new()
+	_orbit.name = "Orbit"
+	_orbit.process_mode = Node.PROCESS_MODE_PAUSABLE
+	_orbit.stockpile = _setup.stockpile.duplicate()
+	add_child(_orbit)
+
+	_mission = Mission.new()
+	_mission.name = "Mission"
+	_mission.process_mode = Node.PROCESS_MODE_PAUSABLE
+	_mission.data = _setup.mission
+	_mission.horde_manager = _horde_manager
+	_mission.research = _research
+	_mission.orbit = _orbit
+	add_child(_mission)
+
+
+func _build_fire() -> void:
+	_fire = Fire.new()
+	_fire.name = "Fire"
+	_fire.recipe = load("res://resources/fire_data/standard.tres") as FireRecipe
+	_fire.map = _map
+	_fire.weather = _weather
+	_fire.horde_manager = _horde_manager
+	_fire.unit_manager = _unit_manager
+	_fire.repairs = _repairs
+	add_child(_fire)
 
 
 func _build_game_over_screen() -> void:
@@ -488,8 +562,7 @@ func _build_debug_mode() -> void:
 
 func _wire_signals() -> void:
 	_hud.build_requested.connect(_on_build_requested)
-	_hud.train_requested.connect(_on_train_requested)
-	_hud.upgrade_requested.connect(_on_upgrade_requested)
+	_hud.action_requested.connect(_on_action_requested)
 	_hud.order_requested.connect(_on_order_requested)
 	_unit_orders.refused.connect(
 		func(reason: String) -> void: _hud.show_message(reason, UiArt.RED))
@@ -504,7 +577,28 @@ func _wire_signals() -> void:
 	_hud.location_picked.connect(_camera_rig.go_to)
 	_hud.restart_requested.connect(
 		func(run_seed: int) -> void: GameRun.restart(get_tree(), run_seed))
-	_hud.menu_requested.connect(func() -> void: GameRun.open_menu(get_tree()))
+	_hud.menu_requested.connect(func() -> void:
+		if _setup.is_expedition:
+			GameRun.open_sector(get_tree())
+		else:
+			GameRun.open_menu(get_tree()))
+	_repairs.ran_out.connect(func(building: Node3D, missing: PackedStringArray) -> void:
+		_hud.show_message("Not enough %s to repair the %s." % [
+			" or ".join(missing), (building.get_meta("building_data") as BuildingData).display_name
+		], UiArt.RED))
+	_research.learned.connect(func(tech: TechData) -> void:
+		_tell("%s is known." % tech.display_name))
+	_research.project_started.connect(func(_tech: TechData) -> void:
+		_tell("The natives have noticed. They are coming from every side!", UiArt.RED))
+	_orbit.delivered.connect(func(_building: Node3D, shipment: ShipmentData) -> void:
+		_tell("%d %s reached %s." % [
+			shipment.amount, Economy.display_name(shipment.resource).to_lower(),
+			"orbit" if shipment.is_up else "the settlement"
+		]))
+	_fire.broke_out.connect(func(at: Vector3) -> void:
+		_hud.ping(at)
+		_tell("Fire!", UiArt.RED))
+	_mission.completed.connect(_on_mission_completed)
 	_camera_rig.right_clicked.connect(_on_right_clicked)
 	_selection.changed.connect(_on_selection_changed)
 	_placer.building_placed.connect(_on_building_placed)
@@ -513,7 +607,6 @@ func _wire_signals() -> void:
 	_placer.placement_cancelled.connect(_hud.clear_message)
 	_placer.placement_refused.connect(_on_placement_refused)
 	_horde_manager.wave_started.connect(_on_wave_started)
-	_horde_manager.all_waves_completed.connect(_on_all_waves_completed)
 	_horde_manager.core_destroyed.connect(_on_core_destroyed)
 
 
@@ -546,7 +639,74 @@ func _on_selection_changed() -> void:
 	_had_units = has_units
 
 
-func _on_train_requested(data: UnitData) -> void:
+## One of the buttons of the selected buildings; see BuildingActions.
+func _on_action_requested(action: EntityData) -> void:
+	if action is UnitData:
+		_train(action)
+	elif action is BuildingData:
+		_upgrade(action)
+	elif action is CommandData:
+		if (action as CommandData).kind == CommandData.Kind.REPAIR:
+			_repair()
+		else:
+			_aim()
+	else:
+		var refusal := ""
+		if action is TechData:
+			refusal = _order_research(action)
+		elif action is DecreeData:
+			refusal = _government.order(_selection.building, action)
+			if refusal == "":
+				_tell("%s: %s" % [action.display_name, action.description])
+		elif action is ShipmentData:
+			refusal = _order_shipment(action)
+		if refusal != "":
+			_hud.show_message(refusal, UiArt.RED)
+
+
+## The first laboratory that is free takes it. If one is at it already, stop that.
+func _order_research(tech: TechData) -> String:
+	for building: Node3D in _selection.buildings:
+		if _research.tech_of(building) == tech:
+			var refund := _research.cancel(building)
+			_tell("Research stopped. Returned %s." % Economy.describe(refund))
+			return ""
+	for building: Node3D in _selection.buildings:
+		if not _research.is_busy(building):
+			return _research.order(building, tech)
+	return _research.order(_selection.building, tech)
+
+
+func _order_shipment(shipment: ShipmentData) -> String:
+	for building: Node3D in _selection.buildings:
+		if not _orbit.is_busy(building):
+			return _orbit.order(building, shipment)
+	return _orbit.order(_selection.building, shipment)
+
+
+## Repair what is damaged of the selection. If all of that is being repaired, stop.
+func _repair() -> void:
+	var damaged := _selection.buildings.filter(_repairs.is_damaged)
+	if damaged.is_empty():
+		_hud.show_message("Nothing is damaged here.")
+	elif damaged.all(_repairs.is_repairing):
+		for building: Node3D in damaged:
+			_repairs.stop(building)
+		_hud.show_message("Repairs stopped.")
+	else:
+		for building: Node3D in damaged:
+			_repairs.start(building)
+
+
+## Have the selected towers go for the next kind of target.
+func _aim() -> void:
+	var next := (_tower_system.aim_of(_selection.building) + 1) % TowerSystem.AIM_NAMES.size()
+	for building: Node3D in _selection.buildings:
+		_tower_system.set_aim(building, next as TowerSystem.Aim)
+	_hud.show_message("Target: %s." % TowerSystem.AIM_NAMES[next])
+
+
+func _train(data: UnitData) -> void:
 	# Of several buildings, the one with the shortest queue takes it.
 	var trainer := _selection.building
 	for other: Node3D in _selection.buildings:
@@ -564,13 +724,13 @@ func _on_order_requested(command: UnitOrders.Command) -> void:
 	if _unit_orders.give(command) and _unit_orders.is_aiming():
 		var hint := "Click where to go."
 		if command == UnitOrders.Command.ATTACK:
-			hint = "Click a zombie, or a spot to fight your way to."
+			hint = "Click a native, or a spot to fight your way to."
 		_hud.show_message(hint + " Right-click to stop.", UiArt.GOLD, true)
 
 
-## Upgrade every selected building that isn't being upgraded yet, as far as the
+## Upgrade every selected building that isn't being upgraded yet to a level, as far as the
 ## resources go. If all of them are, stop that.
-func _on_upgrade_requested() -> void:
+func _upgrade(next: BuildingData) -> void:
 	var waiting := _selection.buildings.filter(
 		func(building: Node3D) -> bool: return not _upgrades.is_upgrading(building))
 	if waiting.is_empty():
@@ -581,7 +741,7 @@ func _on_upgrade_requested() -> void:
 		return
 	var started := 0
 	for building: Node3D in waiting:
-		var refusal := _upgrades.order(building, (building.get_meta("building_data") as BuildingData).upgrades[0])
+		var refusal := _upgrades.order(building, next)
 		if refusal != "":
 			if started > 0:
 				refusal = "Upgrading %d of %d. %s" % [started, waiting.size(), refusal]
@@ -635,6 +795,8 @@ func _on_cancel_requested() -> void:
 		_unit_orders.stop_aiming()
 	elif _placer.is_placing():
 		_placer.cancel_step()
+	elif _hud.is_page_open():
+		_hud.close_page()
 	elif _hud.is_category_open():
 		_hud.close_category()
 	elif _hud.is_build_menu_of_units():
@@ -683,6 +845,7 @@ func _on_building_placed(_node: Node3D, _data: BuildingData, _cell: Vector2i) ->
 func _on_building_removed(node: Node3D, data: BuildingData, refund: Dictionary) -> void:
 	var returned := Economy.sum(refund, _training.close(node))
 	returned = Economy.sum(returned, _upgrades.cancel(node))
+	returned = Economy.sum(returned, _research.cancel(node))
 	_removed_names.append(data.display_name)
 	_removal_refund = Economy.sum(_removal_refund, returned)
 
@@ -704,7 +867,16 @@ func _on_placement_refused(reason: String) -> void:
 
 func _on_wave_started(index: int, size: int) -> void:
 	if not _placer.is_placing():
-		_hud.show_message("Wave %d: %d zombies approaching!" % [index + 1, size], UiArt.RED)
+		_hud.show_message("%s %d natives approaching!" % [
+			"The final assault!" if _horde_manager.get_wave_spawner().is_assault()
+			else "Wave %d:" % (index + 1), size
+		], UiArt.RED)
+
+
+## Show a message, unless the player needs the one about placing.
+func _tell(text: String, color: Color = UiArt.GOLD) -> void:
+	if not _placer.is_placing():
+		_hud.show_message(text, color)
 
 
 ## Keep the camera's subject in the middle of the part of the window that the
@@ -714,33 +886,23 @@ func _update_view_shift() -> void:
 	_camera_rig.view_shift = (HUD.covered_bottom() - HUD.covered_top()) / height
 
 
-func _on_all_waves_completed() -> void:
-	_final_wave_done = true
-	_check_win_condition()
-
-
 func _on_core_destroyed() -> void:
-	if _game_over_screen == null:
+	_end_run(false)
+
+
+func _on_mission_completed() -> void:
+	if not GameRun.is_debug and not _horde_manager.is_core_dead():
+		_end_run(true)
+
+
+func _end_run(is_won: bool) -> void:
+	if _is_over:
 		return
+	_is_over = true
 	_freeze_for_game_over()
-	var wave_index: int = 0
-	if _horde_manager != null and _horde_manager.get_wave_spawner() != null:
-		wave_index = _horde_manager.get_wave_spawner().current_wave_index()
-	_game_over_screen.show_defeat(wave_index)
-
-
-## Poll for the win condition (called from _process and after final wave signal).
-func _check_win_condition() -> void:
-	if not _final_wave_done or _win_shown or GameRun.is_debug:
-		return
-	if _horde_manager != null and _horde_manager.all_units_dead():
-		_win_shown = true
-		if _game_over_screen != null:
-			_freeze_for_game_over()
-			var wave_index: int = 0
-			if _horde_manager.get_wave_spawner() != null:
-				wave_index = _horde_manager.get_wave_spawner().current_wave_index()
-			_game_over_screen.show_victory(wave_index)
+	if _setup.is_expedition and Campaign.current != null:
+		Campaign.current.finish(is_won, _orbit.stockpile)
+	_game_over_screen.show_result(is_won, _setup, _mission.current_wave())
 
 
 ## Stop camera, building and pause input too once the run has ended.
@@ -764,10 +926,6 @@ func _toggle_pause() -> void:
 func _process(delta: float) -> void:
 	_grid_shown = move_toward(_grid_shown, 1.0 if _route_preview.is_planning() else 0.0, delta * 6.0)
 	_ground_material.set_shader_parameter("planning", _grid_shown)
-
-	# Poll win condition: only after final wave, not yet won, core still alive.
-	if _final_wave_done and not _win_shown and _horde_manager != null and not _horde_manager._core_dead:
-		_check_win_condition()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -793,8 +951,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	# So do the letters of the selected building's actions.
 	if _hud.are_actions_open():
-		for action: EntityData in _hud.selected_actions():
-			if _is_hotkey(event, action.hotkey if action is UnitData else HUD.UPGRADE_KEY):
+		for action: EntityData in _hud.open_actions():
+			if _is_hotkey(event, _hud.key_of(action)):
 				_hud.press_action(action)
 				return
 

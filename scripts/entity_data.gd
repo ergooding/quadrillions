@@ -13,6 +13,9 @@ extends Resource
 ## One or two short sentences for the HUD.
 @export_multiline var description: String = ""
 
+## Name of its icon in UiArt, if that isn't the id.
+@export var icon: String = ""
+
 ## What it is made of.
 @export var material: Substance = null
 

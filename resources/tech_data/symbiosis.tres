@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="TechData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/progress/tech_data.gd" id="tech_data"]
+[ext_resource type="Resource" path="res://resources/tech_data/grafting.tres" id="grafting"]
+
+[resource]
+script = ExtResource("tech_data")
+id = "symbiosis"
+display_name = "Symbiosis"
+description = "Unlocks the Grafting Hall and its specialists."
+cost = {"money": 100, "organic": 100}
+branch = 1
+research_time = 55.0
+requires = Array[ExtResource("tech_data")]([ExtResource("grafting")])

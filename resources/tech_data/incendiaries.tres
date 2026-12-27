@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="TechData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/progress/tech_data.gd" id="tech_data"]
+[ext_resource type="Resource" path="res://resources/tech_data/ballistics.tres" id="ballistics"]
+
+[resource]
+script = ExtResource("tech_data")
+id = "incendiaries"
+display_name = "Incendiaries"
+description = "Unlocks the Flame Tower, which burns natives and forests alike."
+cost = {"money": 100, "organic": 60}
+branch = 0
+research_time = 50.0
+requires = Array[ExtResource("tech_data")]([ExtResource("ballistics")])

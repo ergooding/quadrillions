@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="TechData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/progress/tech_data.gd" id="tech_data"]
+[ext_resource type="Resource" path="res://resources/tech_data/supply_lines.tres" id="supply_lines"]
+[ext_resource type="Script" path="res://scripts/progress/stat_bonus.gd" id="stat_bonus"]
+
+[sub_resource type="Resource" id="Bonus"]
+script = ExtResource("stat_bonus")
+stat = 6
+factor = 1.5
+
+[resource]
+script = ExtResource("tech_data")
+id = "prefabrication"
+display_name = "Prefabrication"
+description = "Workers build much faster."
+cost = {"money": 80, "timber": 80}
+branch = 2
+research_time = 45.0
+requires = Array[ExtResource("tech_data")]([ExtResource("supply_lines")])
+bonuses = Array[ExtResource("stat_bonus")]([SubResource("Bonus")])

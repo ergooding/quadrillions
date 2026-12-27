@@ -1,7 +1,7 @@
 ## GameOverScreen — full-screen win/defeat overlay.
 ## Created by main.gd as a CanvasLayer child. Hidden until triggered.
 ## On show: pauses the game tree. The overlay itself runs while paused.
-## Starting over and going to the menu are up to GameRun.
+## Starting over and going to the menu or the sector are up to GameRun.
 class_name GameOverScreen
 extends CanvasLayer
 
@@ -19,9 +19,6 @@ var _subtitle_label: Label = null
 
 ## Cumulative kill count, incremented by main.gd via record_kill().
 var _kills: int = 0
-
-## Wave index when the game ended (0-based; stored for subtitle).
-var _final_wave_index: int = 0
 
 
 # ---------------------------------------------------------------------------
@@ -64,17 +61,21 @@ func _ready() -> void:
 	_subtitle_label.offset_top = 116.0
 	plate.add_child(_subtitle_label)
 
+	if GameRun.setup.is_expedition:
+		_add_button(plate, "Back to the sector", 175.0, func() -> void:
+			GameRun.open_sector(get_tree()), 230.0)
+		return
 	_add_button(plate, "New map", 20.0, func() -> void: GameRun.restart(get_tree(), 0))
 	_add_button(plate, "Same map again", 205.0, func() -> void:
 		GameRun.restart(get_tree(), Terrain.map.run_seed))
 	_add_button(plate, "Main menu", 390.0, func() -> void: GameRun.open_menu(get_tree()))
 
 
-func _add_button(plate: Control, text: String, x: float, action: Callable) -> void:
+func _add_button(plate: Control, text: String, x: float, action: Callable, width: float = 170.0) -> void:
 	var button := ConsoleButton.new()
 	button.text = text
 	button.position = Vector2(x, 174.0)
-	button.size = Vector2(170.0, 46.0)
+	button.size = Vector2(width, 46.0)
 	button.pressed.connect(action)
 	plate.add_child(button)
 
@@ -88,21 +89,15 @@ func record_kill() -> void:
 	_kills += 1
 
 
-## Show the victory screen. wave_index is 0-based.
-func show_victory(wave_index: int) -> void:
-	_final_wave_index = wave_index
-	_title_label.text = "VICTORY"
-	_title_label.add_theme_color_override("font_color", UiArt.GREEN)
-	_subtitle_label.text = "Survived %d waves. %d zombies killed." % [wave_index + 1, _kills]
-	_show_overlay()
-
-
-## Show the defeat screen. wave_index is 0-based.
-func show_defeat(wave_index: int) -> void:
-	_final_wave_index = wave_index
-	_title_label.text = "DEFEAT"
-	_title_label.add_theme_color_override("font_color", UiArt.RED)
-	_subtitle_label.text = "Fell on wave %d. %d zombies killed." % [wave_index + 1, _kills]
+## Show how the run ended. wave counts from 1.
+func show_result(is_won: bool, setup: RunSetup, wave: int) -> void:
+	_title_label.text = "VICTORY" if is_won else "DEFEAT"
+	if setup.is_expedition:
+		_title_label.text = "CAPTURED" if is_won else "LOST"
+	_title_label.add_theme_color_override("font_color", UiArt.GREEN if is_won else UiArt.RED)
+	_subtitle_label.text = "%s by wave %d. %d natives killed." % [
+		"%s done" % setup.mission.display_name if is_won else "The Town Hall fell", wave, _kills
+	]
 	_show_overlay()
 
 

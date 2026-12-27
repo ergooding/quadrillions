@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="TechData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/progress/tech_data.gd" id="tech_data"]
+[ext_resource type="Resource" path="res://resources/tech_data/ballistics.tres" id="ballistics"]
+
+[resource]
+script = ExtResource("tech_data")
+id = "siegecraft"
+display_name = "Siegecraft"
+description = "Unlocks the Mortar, which hits whole groups from far away."
+cost = {"money": 120, "stone": 80}
+branch = 0
+research_time = 60.0
+requires = Array[ExtResource("tech_data")]([ExtResource("ballistics")])

@@ -1,10 +1,14 @@
 ## Weather — clouds that dim the light, rain, and wind for things that sway.
-## WeatherMaps works out where they are. For now they only change how things look.
+## WeatherMaps works out where they are. They only change how things look, and how Fire
+## spreads.
 ##
 ## The maps are made one step ahead in the background, and shaders blend from the last
 ## step to the next. While the game is paused the weather stands still.
 class_name Weather
 extends Node3D
+
+## A step of so many seconds is done. Only while this is emitted can others call at.
+signal stepped(time: float)
 
 ## Seconds of game time between two steps of the maps.
 const STEP: float = 0.5
@@ -69,6 +73,12 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	if _task >= 0:
 		WorkerThreadPool.wait_for_task_completion(_task)
+
+
+## The weather at a spot on the ground: clouds and rain from 0 to 1, and the wind along x and
+## z in cells per second.
+func at(spot: Vector3) -> Vector4:
+	return _maps.at(spot)
 
 
 ## Make a material that includes weather.gdshaderinc show the current weather.
@@ -138,6 +148,7 @@ func _finish_step() -> void:
 	_drift_before = _drift_after
 	_drift_after = _maps.drift
 	_here = _maps.at(camera_rig.position)
+	stepped.emit(STEP)
 	for material: ShaderMaterial in _materials:
 		_set_maps(material)
 

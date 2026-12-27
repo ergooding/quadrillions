@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="DecreeData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/progress/decree_data.gd" id="decree_data"]
+[ext_resource type="Resource" path="res://resources/unit_data/mauler.tres" id="mauler"]
+[ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="unit_data"]
+
+[resource]
+script = ExtResource("decree_data")
+id = "militia"
+display_name = "Militia"
+description = "Call the reserve of maulers to the flag at once."
+cost = {"money": 60, "organic": 20}
+is_policy = false
+needs_level = 2
+cooldown = 180.0
+units = Array[ExtResource("unit_data")]([ExtResource("mauler"), ExtResource("mauler"), ExtResource("mauler")])

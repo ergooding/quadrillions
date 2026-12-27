@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FactionAsset" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/faction_asset.gd" id="faction_asset"]
+[ext_resource type="Script" path="res://scripts/progress/stat_bonus.gd" id="stat_bonus"]
+
+[sub_resource type="Resource" id="Bonus"]
+script = ExtResource("stat_bonus")
+stat = 8
+factor = 1.25
+
+[resource]
+script = ExtResource("faction_asset")
+id = "gene_archive"
+display_name = "Gene Archive"
+description = "What was learned here is known everywhere."
+cost = {"money": 200, "organic": 100}
+bonuses = Array[ExtResource("stat_bonus")]([SubResource("Bonus")])

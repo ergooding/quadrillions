@@ -166,285 +166,290 @@ static func icon(id: String, color: Color = Color.GRAY) -> ImageTexture:
 
 
 static func _paint_icon(image: Image, id: String, color: Color) -> void:
+	if IconArt.has(id):
+		if id in IconArt.OUTSIDE:
+			_paint_scenery(image)
+		IconArt.paint(image, id)
+		return
 	match id:
 		"stone_cutter", "forestry_station", "wall", "tower", "town_hall", "barracks", "juggernaut", "mauler", "spitter", "worker", "woodcutter":
 			_paint_scenery(image)
 	match id:
 		"stone_cutter":
 			var steel := Color(0.45, 0.50, 0.60)
-			_block(image, Rect2i(2, 9, 11, 10), steel)
-			_fill(image, Rect2i(5, 13, 4, 6), Color(0.06, 0.07, 0.09))
-			_block(image, Rect2i(3, 5, 3, 4), steel.darkened(0.2))
-			_block(image, Rect2i(12, 5, 8, 2), GOLD.darkened(0.15))   # drill arm
-			_block(image, Rect2i(17, 7, 3, 6), steel.lightened(0.25))
-			_fill(image, Rect2i(18, 13, 1, 2), Color(0.95, 0.95, 0.95))
-			_block(image, Rect2i(14, 15, 5, 4), Color(0.58, 0.60, 0.64))
-			_block(image, Rect2i(19, 13, 6, 6), Color(0.50, 0.52, 0.57))
+			block(image, Rect2i(2, 9, 11, 10), steel)
+			fill(image, Rect2i(5, 13, 4, 6), Color(0.06, 0.07, 0.09))
+			block(image, Rect2i(3, 5, 3, 4), steel.darkened(0.2))
+			block(image, Rect2i(12, 5, 8, 2), GOLD.darkened(0.15))   # drill arm
+			block(image, Rect2i(17, 7, 3, 6), steel.lightened(0.25))
+			fill(image, Rect2i(18, 13, 1, 2), Color(0.95, 0.95, 0.95))
+			block(image, Rect2i(14, 15, 5, 4), Color(0.58, 0.60, 0.64))
+			block(image, Rect2i(19, 13, 6, 6), Color(0.50, 0.52, 0.57))
 		"forestry_station":
 			var hull := Color(0.62, 0.42, 0.22)
-			_block(image, Rect2i(2, 10, 11, 9), hull)
-			_block(image, Rect2i(1, 8, 13, 2), hull.lightened(0.15))
-			_fill(image, Rect2i(5, 13, 4, 6), Color(0.08, 0.05, 0.03))
+			block(image, Rect2i(2, 10, 11, 9), hull)
+			block(image, Rect2i(1, 8, 13, 2), hull.lightened(0.15))
+			fill(image, Rect2i(5, 13, 4, 6), Color(0.08, 0.05, 0.03))
 			for i: int in range(6):   # conifer
-				_fill(image, Rect2i(19 - i / 2, 2 + i * 2, 2 + (i / 2) * 2, 2), Color(0.16, 0.48, 0.38).darkened(i * 0.05))
-			_fill(image, Rect2i(19, 14, 2, 5), Color(0.33, 0.22, 0.14))
-			_block(image, Rect2i(13, 16, 5, 3), Color(0.72, 0.50, 0.28))
+				fill(image, Rect2i(19 - i / 2, 2 + i * 2, 2 + (i / 2) * 2, 2), Color(0.16, 0.48, 0.38).darkened(i * 0.05))
+			fill(image, Rect2i(19, 14, 2, 5), Color(0.33, 0.22, 0.14))
+			block(image, Rect2i(13, 16, 5, 3), Color(0.72, 0.50, 0.28))
 		"wall":
 			var stone := Color(0.55, 0.55, 0.56)
 			for x: int in [1, 7, 13, 19]:
-				_block(image, Rect2i(x, 5, 4, 4), stone)
-			_fill(image, Rect2i(1, 9, 24, 10), Color(0.24, 0.24, 0.25))
+				block(image, Rect2i(x, 5, 4, 4), stone)
+			fill(image, Rect2i(1, 9, 24, 10), Color(0.24, 0.24, 0.25))
 			for row: int in range(3):
 				for column: int in range(-1, 4):
 					var brick := Rect2i(1 + column * 7 + (row % 2) * 3, 9 + row * 3, 6, 2)
-					_block(image, brick.intersection(Rect2i(1, 9, 24, 10)), stone.darkened(row * 0.08))
+					block(image, brick.intersection(Rect2i(1, 9, 24, 10)), stone.darkened(row * 0.08))
 		"tower":
 			var stone := Color(0.60, 0.57, 0.54)
-			_block(image, Rect2i(9, 9, 9, 10), stone)
-			_block(image, Rect2i(7, 5, 13, 4), stone.lightened(0.06))
+			block(image, Rect2i(9, 9, 9, 10), stone)
+			block(image, Rect2i(7, 5, 13, 4), stone.lightened(0.06))
 			for x: int in [7, 12, 17]:
-				_block(image, Rect2i(x, 3, 3, 2), stone.lightened(0.12))
-			_fill(image, Rect2i(13, 11, 1, 5), Color(0.05, 0.05, 0.05))
-			_fill(image, Rect2i(13, 0, 1, 4), Color(0.25, 0.18, 0.10))
-			_block(image, Rect2i(14, 0, 6, 3), Color(0.90, 0.17, 0.13))
+				block(image, Rect2i(x, 3, 3, 2), stone.lightened(0.12))
+			fill(image, Rect2i(13, 11, 1, 5), Color(0.05, 0.05, 0.05))
+			fill(image, Rect2i(13, 0, 1, 4), Color(0.25, 0.18, 0.10))
+			block(image, Rect2i(14, 0, 6, 3), Color(0.90, 0.17, 0.13))
 		"town_hall":
 			var stone := Color(0.80, 0.63, 0.25)
-			_block(image, Rect2i(4, 9, 18, 10), stone)
-			_block(image, Rect2i(2, 5, 5, 14), stone.lightened(0.08))
-			_block(image, Rect2i(19, 5, 5, 14), stone.lightened(0.08))
-			_block(image, Rect2i(9, 4, 8, 6), stone.lightened(0.15))
-			_fill(image, Rect2i(10, 13, 6, 6), Color(0.10, 0.07, 0.04))
-			_fill(image, Rect2i(12, 6, 2, 2), Color(0.12, 0.08, 0.04))
+			block(image, Rect2i(4, 9, 18, 10), stone)
+			block(image, Rect2i(2, 5, 5, 14), stone.lightened(0.08))
+			block(image, Rect2i(19, 5, 5, 14), stone.lightened(0.08))
+			block(image, Rect2i(9, 4, 8, 6), stone.lightened(0.15))
+			fill(image, Rect2i(10, 13, 6, 6), Color(0.10, 0.07, 0.04))
+			fill(image, Rect2i(12, 6, 2, 2), Color(0.12, 0.08, 0.04))
 		"juggernaut":
 			# A gun platform on four legs.
 			var flesh := Color(0.66, 0.30, 0.36)
 			for x: int in [4, 9, 15, 20]:
-				_block(image, Rect2i(x, 11, 2, 8), flesh.darkened(0.35))
-			_block(image, Rect2i(3, 6, 20, 7), flesh)
-			_block(image, Rect2i(8, 2, 9, 4), flesh.lightened(0.12))
-			_block(image, Rect2i(17, 3, 8, 2), Color(0.45, 0.47, 0.52))   # barrel
-			_fill(image, Rect2i(10, 3, 2, 2), Color(1.0, 0.45, 0.3))
-			_fill(image, Rect2i(12, 8, 1, 4), Color(0.2, 0.06, 0.08))   # stitches
-			_fill(image, Rect2i(10, 9, 5, 1), Color(0.2, 0.06, 0.08))
+				block(image, Rect2i(x, 11, 2, 8), flesh.darkened(0.35))
+			block(image, Rect2i(3, 6, 20, 7), flesh)
+			block(image, Rect2i(8, 2, 9, 4), flesh.lightened(0.12))
+			block(image, Rect2i(17, 3, 8, 2), Color(0.45, 0.47, 0.52))   # barrel
+			fill(image, Rect2i(10, 3, 2, 2), Color(1.0, 0.45, 0.3))
+			fill(image, Rect2i(12, 8, 1, 4), Color(0.2, 0.06, 0.08))   # stitches
+			fill(image, Rect2i(10, 9, 5, 1), Color(0.2, 0.06, 0.08))
 		"barracks":
 			# A squat vat house with a glowing door.
 			var hide := Color(0.46, 0.33, 0.60)
-			_block(image, Rect2i(2, 9, 22, 10), hide)
-			_block(image, Rect2i(4, 6, 18, 3), hide.lightened(0.12))
+			block(image, Rect2i(2, 9, 22, 10), hide)
+			block(image, Rect2i(4, 6, 18, 3), hide.lightened(0.12))
 			for x: int in [4, 18]:   # vats on the roof
-				_block(image, Rect2i(x, 2, 4, 5), Color(0.55, 0.85, 0.25).darkened(0.2))
-			_fill(image, Rect2i(10, 12, 6, 7), Color(0.05, 0.08, 0.03))
-			_fill(image, Rect2i(11, 13, 4, 6), Color(0.55, 0.85, 0.25))
-			_fill(image, Rect2i(12, 14, 2, 5), Color(0.80, 1.0, 0.50))
+				block(image, Rect2i(x, 2, 4, 5), Color(0.55, 0.85, 0.25).darkened(0.2))
+			fill(image, Rect2i(10, 12, 6, 7), Color(0.05, 0.08, 0.03))
+			fill(image, Rect2i(11, 13, 4, 6), Color(0.55, 0.85, 0.25))
+			fill(image, Rect2i(12, 14, 2, 5), Color(0.80, 1.0, 0.50))
 			for x: int in [5, 20]:
-				_fill(image, Rect2i(x, 12, 1, 4), Color(0.12, 0.08, 0.16))
+				fill(image, Rect2i(x, 12, 1, 4), Color(0.12, 0.08, 0.16))
 		"mauler":
 			# Hunched shoulders and heavy fists.
 			var flesh := Color(0.62, 0.36, 0.78)
-			_block(image, Rect2i(7, 5, 12, 9), flesh)
-			_block(image, Rect2i(10, 2, 6, 5), flesh.lightened(0.15))
-			_fill(image, Rect2i(11, 4, 1, 1), GOLD)
-			_fill(image, Rect2i(14, 4, 1, 1), GOLD)
-			_block(image, Rect2i(3, 6, 4, 8), flesh.darkened(0.12))
-			_block(image, Rect2i(19, 6, 4, 8), flesh.darkened(0.12))
-			_block(image, Rect2i(2, 13, 6, 5), flesh.lightened(0.08))
-			_block(image, Rect2i(18, 13, 6, 5), flesh.lightened(0.08))
-			_block(image, Rect2i(8, 14, 4, 5), flesh.darkened(0.25))
-			_block(image, Rect2i(14, 14, 4, 5), flesh.darkened(0.25))
+			block(image, Rect2i(7, 5, 12, 9), flesh)
+			block(image, Rect2i(10, 2, 6, 5), flesh.lightened(0.15))
+			fill(image, Rect2i(11, 4, 1, 1), GOLD)
+			fill(image, Rect2i(14, 4, 1, 1), GOLD)
+			block(image, Rect2i(3, 6, 4, 8), flesh.darkened(0.12))
+			block(image, Rect2i(19, 6, 4, 8), flesh.darkened(0.12))
+			block(image, Rect2i(2, 13, 6, 5), flesh.lightened(0.08))
+			block(image, Rect2i(18, 13, 6, 5), flesh.lightened(0.08))
+			block(image, Rect2i(8, 14, 4, 5), flesh.darkened(0.25))
+			block(image, Rect2i(14, 14, 4, 5), flesh.darkened(0.25))
 			for i: int in range(4):   # stitches
-				_fill(image, Rect2i(11 + i, 8 + i, 1, 1), Color(0.12, 0.05, 0.12))
+				fill(image, Rect2i(11 + i, 8 + i, 1, 1), Color(0.12, 0.05, 0.12))
 		"spitter":
 			# A long throat, spitting to the right.
 			var skin := Color(0.70, 0.80, 0.25)
-			_block(image, Rect2i(8, 6, 5, 9), skin.darkened(0.1))
-			_block(image, Rect2i(7, 2, 9, 5), skin)
-			_fill(image, Rect2i(14, 4, 2, 2), Color(0.15, 0.10, 0.05))
-			_fill(image, Rect2i(10, 3, 1, 1), Color(0.75, 0.10, 0.10))
-			_fill(image, Rect2i(8, 15, 1, 4), skin.darkened(0.35))
-			_fill(image, Rect2i(12, 15, 1, 4), skin.darkened(0.35))
+			block(image, Rect2i(8, 6, 5, 9), skin.darkened(0.1))
+			block(image, Rect2i(7, 2, 9, 5), skin)
+			fill(image, Rect2i(14, 4, 2, 2), Color(0.15, 0.10, 0.05))
+			fill(image, Rect2i(10, 3, 1, 1), Color(0.75, 0.10, 0.10))
+			fill(image, Rect2i(8, 15, 1, 4), skin.darkened(0.35))
+			fill(image, Rect2i(12, 15, 1, 4), skin.darkened(0.35))
 			for at: Vector2i in [Vector2i(17, 4), Vector2i(20, 5), Vector2i(23, 7)]:
-				_fill(image, Rect2i(at, Vector2i(2, 2)), Color(0.65, 1.0, 0.25))
+				fill(image, Rect2i(at, Vector2i(2, 2)), Color(0.65, 1.0, 0.25))
 		"worker":
 			# A hard hat and a hammer.
 			var suit := Color(0.95, 0.62, 0.20)
-			_block(image, Rect2i(8, 9, 8, 7), suit)
-			_block(image, Rect2i(9, 4, 6, 5), Color(0.85, 0.66, 0.50))
-			_block(image, Rect2i(8, 2, 8, 3), GOLD)
-			_fill(image, Rect2i(13, 6, 1, 1), Color(0.10, 0.08, 0.06))
-			_fill(image, Rect2i(9, 16, 2, 3), suit.darkened(0.45))
-			_fill(image, Rect2i(13, 16, 2, 3), suit.darkened(0.45))
-			_fill(image, Rect2i(16, 10, 3, 2), suit.darkened(0.15))
-			_fill(image, Rect2i(19, 5, 1, 9), Color(0.55, 0.36, 0.17))
-			_block(image, Rect2i(17, 3, 6, 3), Color(0.62, 0.64, 0.68))
+			block(image, Rect2i(8, 9, 8, 7), suit)
+			block(image, Rect2i(9, 4, 6, 5), Color(0.85, 0.66, 0.50))
+			block(image, Rect2i(8, 2, 8, 3), GOLD)
+			fill(image, Rect2i(13, 6, 1, 1), Color(0.10, 0.08, 0.06))
+			fill(image, Rect2i(9, 16, 2, 3), suit.darkened(0.45))
+			fill(image, Rect2i(13, 16, 2, 3), suit.darkened(0.45))
+			fill(image, Rect2i(16, 10, 3, 2), suit.darkened(0.15))
+			fill(image, Rect2i(19, 5, 1, 9), Color(0.55, 0.36, 0.17))
+			block(image, Rect2i(17, 3, 6, 3), Color(0.62, 0.64, 0.68))
 		"woodcutter":
 			# A green cap and an axe, beside a stump.
 			var shirt := Color(0.36, 0.62, 0.30)
-			_block(image, Rect2i(8, 9, 8, 7), shirt)
-			_block(image, Rect2i(9, 4, 6, 5), Color(0.85, 0.66, 0.50))
-			_block(image, Rect2i(8, 2, 7, 3), shirt.darkened(0.3))
-			_fill(image, Rect2i(13, 6, 1, 1), Color(0.10, 0.08, 0.06))
-			_fill(image, Rect2i(9, 16, 2, 3), Color(0.25, 0.20, 0.16))
-			_fill(image, Rect2i(13, 16, 2, 3), Color(0.25, 0.20, 0.16))
-			_fill(image, Rect2i(16, 10, 3, 2), shirt.darkened(0.15))
-			_fill(image, Rect2i(19, 3, 1, 11), Color(0.55, 0.36, 0.17))
-			_block(image, Rect2i(20, 3, 4, 5), Color(0.72, 0.75, 0.80))
-			_block(image, Rect2i(2, 14, 5, 5), Color(0.55, 0.36, 0.20))
-			_fill(image, Rect2i(2, 14, 5, 1), Color(0.86, 0.68, 0.42))
+			block(image, Rect2i(8, 9, 8, 7), shirt)
+			block(image, Rect2i(9, 4, 6, 5), Color(0.85, 0.66, 0.50))
+			block(image, Rect2i(8, 2, 7, 3), shirt.darkened(0.3))
+			fill(image, Rect2i(13, 6, 1, 1), Color(0.10, 0.08, 0.06))
+			fill(image, Rect2i(9, 16, 2, 3), Color(0.25, 0.20, 0.16))
+			fill(image, Rect2i(13, 16, 2, 3), Color(0.25, 0.20, 0.16))
+			fill(image, Rect2i(16, 10, 3, 2), shirt.darkened(0.15))
+			fill(image, Rect2i(19, 3, 1, 11), Color(0.55, 0.36, 0.17))
+			block(image, Rect2i(20, 3, 4, 5), Color(0.72, 0.75, 0.80))
+			block(image, Rect2i(2, 14, 5, 5), Color(0.55, 0.36, 0.20))
+			fill(image, Rect2i(2, 14, 5, 1), Color(0.86, 0.68, 0.42))
 		"upgrade":
 			# Two arrowheads pointing up.
 			for top: int in [2, 10]:
 				for i: int in range(8):
-					_fill(image, Rect2i(12 - i, top + i, 3, 3), GREEN.darkened(i * 0.03))
-					_fill(image, Rect2i(12 + i, top + i, 3, 3), GREEN.darkened(0.15 + i * 0.03))
+					fill(image, Rect2i(12 - i, top + i, 3, 3), GREEN.darkened(i * 0.03))
+					fill(image, Rect2i(12 + i, top + i, 3, 3), GREEN.darkened(0.15 + i * 0.03))
 		"demolish":
 			# Hammer over rubble.
 			for i: int in range(11):
-				_fill(image, Rect2i(8 + i, 17 - i, 2, 2), Color(0.55, 0.36, 0.17))
+				fill(image, Rect2i(8 + i, 17 - i, 2, 2), Color(0.55, 0.36, 0.17))
 			for i: int in range(8):
-				_fill(image, Rect2i(13 + i, 1 + i, 4, 4), Color(0.62, 0.64, 0.68).darkened(i * 0.04))
+				fill(image, Rect2i(13 + i, 1 + i, 4, 4), Color(0.62, 0.64, 0.68).darkened(i * 0.04))
 			for x: int in [2, 7, 13, 18]:
-				_block(image, Rect2i(x, 18, 4, 3), Color(0.50, 0.50, 0.51))
+				block(image, Rect2i(x, 18, 4, 3), Color(0.50, 0.50, 0.51))
 		"civic":
 			# A house with a lit door.
 			var wall := Color(0.80, 0.63, 0.25)
 			for i: int in range(7):
-				_fill(image, Rect2i(12 - i * 2, 2 + i, 2 + i * 4, 1), Color(0.70, 0.28, 0.18).darkened(i * 0.04))
-			_block(image, Rect2i(4, 9, 18, 10), wall)
-			_fill(image, Rect2i(11, 12, 4, 7), Color(1.0, 0.92, 0.55))
-			_fill(image, Rect2i(6, 12, 3, 3), Color(0.25, 0.18, 0.10))
-			_fill(image, Rect2i(17, 12, 3, 3), Color(0.25, 0.18, 0.10))
+				fill(image, Rect2i(12 - i * 2, 2 + i, 2 + i * 4, 1), Color(0.70, 0.28, 0.18).darkened(i * 0.04))
+			block(image, Rect2i(4, 9, 18, 10), wall)
+			fill(image, Rect2i(11, 12, 4, 7), Color(1.0, 0.92, 0.55))
+			fill(image, Rect2i(6, 12, 3, 3), Color(0.25, 0.18, 0.10))
+			fill(image, Rect2i(17, 12, 3, 3), Color(0.25, 0.18, 0.10))
 		"military":
 			# Crossed swords.
 			var steel := Color(0.78, 0.81, 0.86)
 			for i: int in range(13):
-				_fill(image, Rect2i(5 + i, 1 + i, 3, 2), steel.darkened(0.2))
-				_fill(image, Rect2i(18 - i, 1 + i, 3, 2), steel)
+				fill(image, Rect2i(5 + i, 1 + i, 3, 2), steel.darkened(0.2))
+				fill(image, Rect2i(18 - i, 1 + i, 3, 2), steel)
 			for i: int in range(5):
-				_fill(image, Rect2i(15 + i, 17 - i, 2, 2), GOLD)
-				_fill(image, Rect2i(9 - i, 17 - i, 2, 2), GOLD)
+				fill(image, Rect2i(15 + i, 17 - i, 2, 2), GOLD)
+				fill(image, Rect2i(9 - i, 17 - i, 2, 2), GOLD)
 			for i: int in range(4):
-				_fill(image, Rect2i(18 + i, 15 + i, 2, 2), Color(0.55, 0.36, 0.17))
-				_fill(image, Rect2i(6 - i, 15 + i, 2, 2), Color(0.55, 0.36, 0.17))
+				fill(image, Rect2i(18 + i, 15 + i, 2, 2), Color(0.55, 0.36, 0.17))
+				fill(image, Rect2i(6 - i, 15 + i, 2, 2), Color(0.55, 0.36, 0.17))
 		"defensive":
 			# A shield.
 			var face := Color(0.25, 0.42, 0.68)
 			for y: int in range(19):
 				var half := 9 if y < 9 else 9 - (y - 8) * (y - 8) / 12
-				_fill(image, Rect2i(13 - half, 1 + y, half * 2, 1), GOLD.darkened(y * 0.02))
+				fill(image, Rect2i(13 - half, 1 + y, half * 2, 1), GOLD.darkened(y * 0.02))
 				if y > 1 and half > 2 and y < 17:
-					_fill(image, Rect2i(15 - half, 1 + y, half - 2, 1), face.lightened(0.15))
-					_fill(image, Rect2i(13, 1 + y, half - 2, 1), face.darkened(0.15))
-			_fill(image, Rect2i(12, 3, 2, 14), GOLD)
-			_fill(image, Rect2i(6, 7, 14, 2), GOLD)
+					fill(image, Rect2i(15 - half, 1 + y, half - 2, 1), face.lightened(0.15))
+					fill(image, Rect2i(13, 1 + y, half - 2, 1), face.darkened(0.15))
+			fill(image, Rect2i(12, 3, 2, 14), GOLD)
+			fill(image, Rect2i(6, 7, 14, 2), GOLD)
 		"attack":
 			# A sword, point up.
 			var steel := Color(0.78, 0.81, 0.86)
 			for i: int in range(12):
-				_fill(image, Rect2i(9 + i, 12 - i, 3, 2), steel.darkened(0.1))
-				_fill(image, Rect2i(10 + i, 13 - i, 2, 1), steel.lightened(0.3))
+				fill(image, Rect2i(9 + i, 12 - i, 3, 2), steel.darkened(0.1))
+				fill(image, Rect2i(10 + i, 13 - i, 2, 1), steel.lightened(0.3))
 			for i: int in range(7):
-				_fill(image, Rect2i(6 + i, 9 + i, 2, 2), RED)
+				fill(image, Rect2i(6 + i, 9 + i, 2, 2), RED)
 			for i: int in range(4):
-				_fill(image, Rect2i(7 - i, 14 + i, 2, 2), Color(0.55, 0.36, 0.17))
+				fill(image, Rect2i(7 - i, 14 + i, 2, 2), Color(0.55, 0.36, 0.17))
 		"move":
 			# An arrow to the right.
-			_block(image, Rect2i(3, 8, 11, 6), GREEN.darkened(0.1))
+			block(image, Rect2i(3, 8, 11, 6), GREEN.darkened(0.1))
 			for i: int in range(9):
-				_fill(image, Rect2i(14 + i, 2 + i, 1, 18 - i * 2), GREEN.darkened(i * 0.03))
+				fill(image, Rect2i(14 + i, 2 + i, 1, 18 - i * 2), GREEN.darkened(i * 0.03))
 		"stop":
 			# An eight-sided sign with a bar.
 			for y: int in range(18):
 				var cut := maxi(maxi(5 - y, y - 12), 0)
-				_fill(image, Rect2i(4 + cut, 2 + y, 18 - cut * 2, 1), RED.darkened(y * 0.015))
-			_block(image, Rect2i(7, 9, 12, 4), Color(0.92, 0.92, 0.88))
+				fill(image, Rect2i(4 + cut, 2 + y, 18 - cut * 2, 1), RED.darkened(y * 0.015))
+			block(image, Rect2i(7, 9, 12, 4), Color(0.92, 0.92, 0.88))
 		"hold":
 			# A pointed steel shield with a chevron.
 			var steel := Color(0.55, 0.60, 0.70)
 			for y: int in range(18):
 				var half := 8 if y < 9 else 8 - (y - 8) * (y - 8) / 12
-				_fill(image, Rect2i(13 - half, 2 + y, half * 2, 1), steel.darkened(0.45))
+				fill(image, Rect2i(13 - half, 2 + y, half * 2, 1), steel.darkened(0.45))
 				if y > 0 and half > 1 and y < 16:
-					_fill(image, Rect2i(14 - half, 2 + y, half * 2 - 2, 1), steel.darkened(y * 0.015))
+					fill(image, Rect2i(14 - half, 2 + y, half * 2 - 2, 1), steel.darkened(y * 0.015))
 			for i: int in range(6):
-				_fill(image, Rect2i(12 - i, 6 + i, 2, 3), GOLD)
-				_fill(image, Rect2i(12 + i, 6 + i, 2, 3), GOLD)
+				fill(image, Rect2i(12 - i, 6 + i, 2, 3), GOLD)
+				fill(image, Rect2i(12 + i, 6 + i, 2, 3), GOLD)
 		"build":
 			# A hammer over a half-finished wall.
 			for row: int in range(2):
 				for column: int in range(3 - row):
-					_block(image, Rect2i(2 + column * 7 + row * 3, 17 - row * 4, 6, 3), Color(0.60, 0.57, 0.54))
+					block(image, Rect2i(2 + column * 7 + row * 3, 17 - row * 4, 6, 3), Color(0.60, 0.57, 0.54))
 			for i: int in range(8):
-				_fill(image, Rect2i(13 + i, 11 - i, 2, 2), Color(0.55, 0.36, 0.17))
+				fill(image, Rect2i(13 + i, 11 - i, 2, 2), Color(0.55, 0.36, 0.17))
 			for i: int in range(6):
-				_fill(image, Rect2i(16 + i, 1 + i, 4, 3), Color(0.62, 0.64, 0.68).darkened(i * 0.04))
+				fill(image, Rect2i(16 + i, 1 + i, 4, 3), Color(0.62, 0.64, 0.68).darkened(i * 0.04))
 		"back":
 			for i: int in range(8):
-				_fill(image, Rect2i(4 + i, 10 - i, 1, 1 + i * 2), GOLD)
-			_block(image, Rect2i(12, 8, 10, 5), GOLD)
+				fill(image, Rect2i(4 + i, 10 - i, 1, 1 + i * 2), GOLD)
+			block(image, Rect2i(12, 8, 10, 5), GOLD)
 		"cancel":
 			for i: int in range(14):
-				_fill(image, Rect2i(5 + i, 4 + i, 3, 2), Color(0.92, 0.20, 0.14))
-				_fill(image, Rect2i(18 - i, 4 + i, 3, 2), Color(0.92, 0.20, 0.14))
+				fill(image, Rect2i(5 + i, 4 + i, 3, 2), Color(0.92, 0.20, 0.14))
+				fill(image, Rect2i(18 - i, 4 + i, 3, 2), Color(0.92, 0.20, 0.14))
 		"pause":
-			_block(image, Rect2i(7, 4, 5, 14), GOLD)
-			_block(image, Rect2i(15, 4, 5, 14), GOLD)
+			block(image, Rect2i(7, 4, 5, 14), GOLD)
+			block(image, Rect2i(15, 4, 5, 14), GOLD)
 		"resume":
 			for i: int in range(8):
-				_fill(image, Rect2i(8, 4 + i, 1 + i * 2, 1), GREEN)
-				_fill(image, Rect2i(8, 18 - i, 1 + i * 2, 1), GREEN.darkened(0.2))
+				fill(image, Rect2i(8, 4 + i, 1 + i * 2, 1), GREEN)
+				fill(image, Rect2i(8, 18 - i, 1 + i * 2, 1), GREEN.darkened(0.2))
 		"money":
 			for coin: int in range(3):
 				var y := 15 - coin * 4
-				_block(image, Rect2i(5 + coin % 2 * 2, y, 14, 4), GOLD.darkened(0.08))
-				_fill(image, Rect2i(8 + coin % 2 * 2, y + 1, 8, 1), GOLD.lightened(0.45))
-			_block(image, Rect2i(8, 3, 11, 4), GOLD)
+				block(image, Rect2i(5 + coin % 2 * 2, y, 14, 4), GOLD.darkened(0.08))
+				fill(image, Rect2i(8 + coin % 2 * 2, y + 1, 8, 1), GOLD.lightened(0.45))
+			block(image, Rect2i(8, 3, 11, 4), GOLD)
 		"stone":
 			var rock := Color(0.58, 0.61, 0.67)
-			_block(image, Rect2i(3, 10, 11, 9), rock.darkened(0.12))
-			_block(image, Rect2i(13, 12, 10, 7), rock.darkened(0.25))
-			_block(image, Rect2i(8, 4, 10, 9), rock.lightened(0.1))
+			block(image, Rect2i(3, 10, 11, 9), rock.darkened(0.12))
+			block(image, Rect2i(13, 12, 10, 7), rock.darkened(0.25))
+			block(image, Rect2i(8, 4, 10, 9), rock.lightened(0.1))
 		"timber":
 			var wood := Color(0.55, 0.36, 0.19)
 			for at: Vector2i in [Vector2i(2, 13), Vector2i(4, 8), Vector2i(6, 3)]:
-				_block(image, Rect2i(at, Vector2i(18, 5)), wood)
-				_fill(image, Rect2i(at, Vector2i(4, 5)), Color(0.85, 0.66, 0.40))
-				_fill(image, Rect2i(at + Vector2i(1, 1), Vector2i(2, 3)), Color(0.62, 0.42, 0.22))
+				block(image, Rect2i(at, Vector2i(18, 5)), wood)
+				fill(image, Rect2i(at, Vector2i(4, 5)), Color(0.85, 0.66, 0.40))
+				fill(image, Rect2i(at + Vector2i(1, 1), Vector2i(2, 3)), Color(0.62, 0.42, 0.22))
 		"organic":
 			var flesh := Color(0.80, 0.22, 0.30)
-			_block(image, Rect2i(5, 7, 16, 9), flesh)
-			_block(image, Rect2i(8, 4, 8, 14), flesh.lightened(0.08))
-			_fill(image, Rect2i(10, 6, 3, 2), Color(1.0, 0.72, 0.72))
-			_fill(image, Rect2i(14, 10, 2, 6), flesh.darkened(0.45))   # veins
-			_fill(image, Rect2i(8, 12, 6, 1), flesh.darkened(0.45))
-			_fill(image, Rect2i(11, 18, 2, 3), Color(0.55, 0.85, 0.25))
-			_fill(image, Rect2i(18, 16, 2, 2), Color(0.55, 0.85, 0.25))
+			block(image, Rect2i(5, 7, 16, 9), flesh)
+			block(image, Rect2i(8, 4, 8, 14), flesh.lightened(0.08))
+			fill(image, Rect2i(10, 6, 3, 2), Color(1.0, 0.72, 0.72))
+			fill(image, Rect2i(14, 10, 2, 6), flesh.darkened(0.45))   # veins
+			fill(image, Rect2i(8, 12, 6, 1), flesh.darkened(0.45))
+			fill(image, Rect2i(11, 18, 2, 3), Color(0.55, 0.85, 0.25))
+			fill(image, Rect2i(18, 16, 2, 2), Color(0.55, 0.85, 0.25))
 		"supplies":
-			_block(image, Rect2i(7, 7, 13, 12), Color(0.70, 0.50, 0.25))
-			_fill(image, Rect2i(7, 12, 13, 2), Color(0.38, 0.25, 0.11))
-			_fill(image, Rect2i(12, 7, 3, 12), Color(0.38, 0.25, 0.11))
-			_block(image, Rect2i(5, 4, 17, 4), Color(0.82, 0.62, 0.33))
+			block(image, Rect2i(7, 7, 13, 12), Color(0.70, 0.50, 0.25))
+			fill(image, Rect2i(7, 12, 13, 2), Color(0.38, 0.25, 0.11))
+			fill(image, Rect2i(12, 7, 3, 12), Color(0.38, 0.25, 0.11))
+			block(image, Rect2i(5, 4, 17, 4), Color(0.82, 0.62, 0.33))
 		_:
-			_block(image, Rect2i(5, 4, 16, 14), color)
+			block(image, Rect2i(5, 4, 16, 14), color)
 
 
 ## Dusk sky and ground behind building pictures.
 static func _paint_scenery(image: Image) -> void:
 	for y: int in range(ICON_SIZE.y):
 		var sky := Color(0.10, 0.13, 0.20).lerp(Color(0.42, 0.30, 0.24), y / 16.0)
-		_fill(image, Rect2i(0, y, ICON_SIZE.x, 1), sky if y < 16 else Color(0.18, 0.24, 0.13))
-	_fill(image, Rect2i(0, 16, ICON_SIZE.x, 1), Color(0.26, 0.33, 0.18))
+		fill(image, Rect2i(0, y, ICON_SIZE.x, 1), sky if y < 16 else Color(0.18, 0.24, 0.13))
+	fill(image, Rect2i(0, 16, ICON_SIZE.x, 1), Color(0.26, 0.33, 0.18))
 
 
-static func _fill(image: Image, rect: Rect2i, color: Color) -> void:
+static func fill(image: Image, rect: Rect2i, color: Color) -> void:
 	image.fill_rect(rect.intersection(Rect2i(Vector2i.ZERO, image.get_size())), color)
 
 
 ## A rectangle lit from the top left.
-static func _block(image: Image, rect: Rect2i, color: Color) -> void:
+static func block(image: Image, rect: Rect2i, color: Color) -> void:
 	if not rect.has_area():
 		return
-	_fill(image, rect, color)
+	fill(image, rect, color)
 	if rect.size.y > 1:
-		_fill(image, Rect2i(rect.position.x, rect.end.y - 1, rect.size.x, 1), color.darkened(0.35))
-	_fill(image, Rect2i(rect.end.x - 1, rect.position.y, 1, rect.size.y), color.darkened(0.35))
-	_fill(image, Rect2i(rect.position.x, rect.position.y, rect.size.x - 1, 1), color.lightened(0.3))
+		fill(image, Rect2i(rect.position.x, rect.end.y - 1, rect.size.x, 1), color.darkened(0.35))
+	fill(image, Rect2i(rect.end.x - 1, rect.position.y, 1, rect.size.y), color.darkened(0.35))
+	fill(image, Rect2i(rect.position.x, rect.position.y, rect.size.x - 1, 1), color.lightened(0.3))

@@ -162,6 +162,11 @@ func _settlements_of(wave: WaveData) -> Array[Settlement]:
 	return map.settlements.slice(0, wave.settlements)
 
 
+## True while enemies of a wave are still setting out.
+func is_spawning() -> bool:
+	return _state == 2
+
+
 ## True after all waves have been dispatched (state == 3).
 func is_done() -> bool:
 	return _state == 3

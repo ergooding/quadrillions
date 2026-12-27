@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="BuildingData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="building_data"]
+[ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack_ability"]
+[ext_resource type="Resource" path="res://resources/materials/rock.tres" id="rock"]
+[ext_resource type="Resource" path="res://resources/tech_data/incendiaries.tres" id="incendiaries"]
+[ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+
+[sub_resource type="Resource" id="AttackAbility"]
+script = ExtResource("attack_ability")
+damage = 5.0
+interval = 0.35
+reach = 5.0
+shot_color = Color(1, 0.5, 0.1, 1)
+splash = 0.9
+ignites = 0.2
+
+[resource]
+script = ExtResource("building_data")
+id = "tower"
+icon = "flame_tower"
+display_name = "Flame Tower"
+description = "Bathes everything close to it in fire. Forests and wooden buildings near its targets burn too."
+material = ExtResource("rock")
+category = 2
+hotkey = "I"
+needs_tech = ExtResource("incendiaries")
+cost = {"money": 90, "stone": 40, "organic": 20}
+footprint = Vector2i(1, 1)
+build_time = 15.0
+repair_time = 12.0
+color = Color(1.0, 0.5, 0.1, 1)
+height = 2.2
+max_health = 110.0
+abilities = Array[ExtResource("ability")]([SubResource("AttackAbility")])

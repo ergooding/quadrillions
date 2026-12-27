@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="BuildingData" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="building_data"]
+[ext_resource type="Resource" path="res://resources/unit_data/mender.tres" id="mender"]
+[ext_resource type="Resource" path="res://resources/unit_data/stalker.tres" id="stalker"]
+[ext_resource type="Resource" path="res://resources/unit_data/martyr.tres" id="martyr"]
+[ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="unit_data"]
+[ext_resource type="Script" path="res://scripts/abilities/train_ability.gd" id="train_ability"]
+[ext_resource type="Resource" path="res://resources/materials/wood.tres" id="wood"]
+[ext_resource type="Resource" path="res://resources/tech_data/symbiosis.tres" id="symbiosis"]
+[ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+
+[sub_resource type="Resource" id="TrainAbility"]
+script = ExtResource("train_ability")
+units = Array[ExtResource("unit_data")]([ExtResource("mender"), ExtResource("stalker"), ExtResource("martyr")])
+
+[resource]
+script = ExtResource("building_data")
+id = "grafting_hall"
+display_name = "Grafting Hall"
+description = "Turns out specialists: menders, stalkers and martyrs."
+material = ExtResource("wood")
+category = 1
+hotkey = "Z"
+needs_tech = ExtResource("symbiosis")
+cost = {"money": 140, "stone": 40, "timber": 60, "organic": 60}
+footprint = Vector2i(3, 2)
+build_time = 25.0
+color = Color(0.3, 0.5, 0.5, 1)
+height = 1.7
+max_health = 90.0
+abilities = Array[ExtResource("ability")]([SubResource("TrainAbility")])

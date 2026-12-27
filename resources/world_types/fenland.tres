@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="WorldType" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/world_type.gd" id="world_type"]
+[ext_resource type="Resource" path="res://resources/map_data/fenland.tres" id="fenland"]
+[ext_resource type="Resource" path="res://resources/weather_data/wet.tres" id="wet"]
+[ext_resource type="Resource" path="res://resources/wave_data/fenland.tres" id="fenland_"]
+[ext_resource type="Resource" path="res://resources/mission_data/foothold.tres" id="foothold"]
+[ext_resource type="Resource" path="res://resources/mission_data/flesh_trade.tres" id="flesh_trade"]
+[ext_resource type="Resource" path="res://resources/mission_data/siege.tres" id="siege"]
+[ext_resource type="Script" path="res://scripts/missions/mission_data.gd" id="mission_data"]
+
+[resource]
+script = ExtResource("world_type")
+id = "fenland"
+display_name = "Fenland"
+description = "Lakes and mire, with fog that never lifts. Little burns in the rain, except the bloats."
+color = Color(0.3, 0.55, 0.6, 1)
+map_recipe = ExtResource("fenland")
+weather = ExtResource("wet")
+waves = ExtResource("fenland_")
+ground_tint = Color(0.85, 1.0, 1.0, 1)
+yields = {"organic": 50, "timber": 20}
+missions = Array[ExtResource("mission_data")]([ExtResource("foothold"), ExtResource("flesh_trade"), ExtResource("siege")])

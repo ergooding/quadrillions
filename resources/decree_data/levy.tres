@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="DecreeData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/progress/decree_data.gd" id="decree_data"]
+[ext_resource type="Script" path="res://scripts/progress/stat_bonus.gd" id="stat_bonus"]
+
+[sub_resource type="Resource" id="Bonus"]
+script = ExtResource("stat_bonus")
+stat = 3
+factor = 0.6
+
+[resource]
+script = ExtResource("decree_data")
+id = "levy"
+display_name = "Levy"
+description = "Take the money now and hear the complaints later."
+cost = {}
+is_policy = false
+needs_level = 1
+cooldown = 180.0
+bonuses = Array[ExtResource("stat_bonus")]([SubResource("Bonus")])
+yields = {"money": 150}
+duration = 90.0

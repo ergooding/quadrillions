@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="TechData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/progress/tech_data.gd" id="tech_data"]
+[ext_resource type="Script" path="res://scripts/progress/stat_bonus.gd" id="stat_bonus"]
+
+[sub_resource type="Resource" id="Bonus"]
+script = ExtResource("stat_bonus")
+stat = 5
+factor = 1.15
+
+[resource]
+script = ExtResource("tech_data")
+id = "supply_lines"
+display_name = "Supply Lines"
+description = "Unlocks the Launch Pad, which reaches the stockpile in orbit."
+cost = {"money": 80, "timber": 60}
+branch = 2
+research_time = 40.0
+bonuses = Array[ExtResource("stat_bonus")]([SubResource("Bonus")])

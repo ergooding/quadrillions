@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FactionAsset" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/faction_asset.gd" id="faction_asset"]
+[ext_resource type="Script" path="res://scripts/progress/stat_bonus.gd" id="stat_bonus"]
+
+[sub_resource type="Resource" id="Bonus"]
+script = ExtResource("stat_bonus")
+stat = 3
+factor = 0.85
+
+[resource]
+script = ExtResource("faction_asset")
+id = "appeasement"
+display_name = "Appeasement"
+description = "Pay the natives to look away."
+bonuses = Array[ExtResource("stat_bonus")]([SubResource("Bonus")])
+danger_factor = 0.88

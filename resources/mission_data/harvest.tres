@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="MissionData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/missions/mission_data.gd" id="mission_data"]
+[ext_resource type="Script" path="res://scripts/missions/export_goal.gd" id="export_goal"]
+[ext_resource type="Script" path="res://scripts/missions/mission_goal.gd" id="mission_goal"]
+
+[sub_resource type="Resource" id="ExportGoal"]
+script = ExtResource("export_goal")
+amounts = {"stone": 150, "timber": 150}
+
+[resource]
+script = ExtResource("mission_data")
+id = "harvest"
+display_name = "Harvest"
+goals = Array[ExtResource("mission_goal")]([SubResource("ExportGoal")])
+reward = {"money": 150}

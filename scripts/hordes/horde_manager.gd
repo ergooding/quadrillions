@@ -630,6 +630,11 @@ func may_connect(a: Vector3, b: Vector3) -> bool:
 	return field.is_open(a) == field.is_open(b)
 
 
+## True once the Town Hall has fallen.
+func is_core_dead() -> bool:
+	return _core_dead
+
+
 ## Returns true if all spawned units are dead (used by post-final-wave win check).
 func all_units_dead() -> bool:
 	return units.is_empty()

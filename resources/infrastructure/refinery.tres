@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="FactionAsset" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/faction_asset.gd" id="faction_asset"]
+
+[resource]
+script = ExtResource("faction_asset")
+id = "refinery"
+display_name = "Refinery"
+description = "This world brings in twice as much."
+cost = {"money": 100, "timber": 80}
+yield_factor = 2.0

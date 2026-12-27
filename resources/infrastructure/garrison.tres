@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="FactionAsset" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/faction_asset.gd" id="faction_asset"]
+
+[resource]
+script = ExtResource("faction_asset")
+id = "garrison"
+display_name = "Garrison"
+description = "Keeps the natives of the sector busy."
+cost = {"money": 100, "stone": 100, "timber": 60}
+danger_factor = 0.93

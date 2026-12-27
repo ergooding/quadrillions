@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="TechData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progress/tech_data.gd" id="tech_data"]
+
+[resource]
+script = ExtResource("tech_data")
+id = "grafting"
+display_name = "Grafting"
+description = "Unlocks the Flesh Vat and its large abominations."
+cost = {"money": 60, "organic": 60}
+branch = 1
+research_time = 40.0

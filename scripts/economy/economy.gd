@@ -27,6 +27,7 @@ const NAMES: Dictionary = {
 
 ## A placed building that brings something in.
 class Producer:
+	var building: Node3D
 	var data: BuildingData
 	var cell: Vector2i
 	## False while it walks. It collects nothing then.
@@ -38,6 +39,8 @@ class Producer:
 	var extract_left: float = 0.0
 	## Deposit cells it collects from.
 	var worked_cells: int = 0
+	## Fractions that weren't paid out yet, as resource id -> amount.
+	var rest: Dictionary = {}
 
 
 ## How much of the supplies the population takes up.
@@ -46,12 +49,15 @@ var supplies_used: int = 0
 var _map: MapData = null
 var _amounts: Dictionary = {}
 var _supplies_total: int = 0
+var _felt_shortage: float = 0.0
 var _producers: Dictionary = {}   # building node -> Producer, oldest first
 var _claimed: Dictionary = {}     # deposit cell -> true, if a building works it
 var _site_cells: Dictionary = {}  # unfinished building -> number of cells it will work
 
 
 func _ready() -> void:
+	changed.connect(_feel_shortage)
+	Progress.changed.connect(func() -> void: changed.emit())
 	BuildGrid.building_registered.connect(_on_building_registered)
 	BuildGrid.building_unregistered.connect(_on_building_unregistered)
 	BuildGrid.building_lifted.connect(_on_building_lifted)
@@ -76,6 +82,7 @@ func reset() -> void:
 	supplies_used = 0
 	_amounts.clear()
 	_supplies_total = 0
+	_felt_shortage = 0.0
 	_producers.clear()
 	_claimed.clear()
 	_site_cells.clear()
@@ -88,12 +95,15 @@ func _process(delta: float) -> void:
 			producer.income_left -= delta
 			if producer.income_left <= 0.0:
 				producer.income_left += producer.income.interval
-				add(producer.income.amounts)
+				_pay(producer, income_of(producer.building), StatBonus.Stat.INCOME)
 		if producer.extract != null:
 			producer.extract_left -= delta
 			if producer.extract_left <= 0.0:
 				producer.extract_left += producer.extract.interval
-				add(_yield(producer.extract, producer.worked_cells))
+				_pay(
+					producer, _yield(producer.extract, producer.worked_cells),
+					StatBonus.Stat.EXTRACTION
+				)
 
 
 # ---------------------------------------------------------------------------
@@ -102,7 +112,9 @@ func _process(delta: float) -> void:
 
 ## How much is in store. For supplies, how much population can be supported.
 func amount(type: String) -> int:
-	return _supplies_total if type == SUPPLIES else _amounts.get(type, 0)
+	if type == SUPPLIES:
+		return floori(_supplies_total * Progress.factor(StatBonus.Stat.SUPPLIES))
+	return _amounts.get(type, 0)
 
 
 func add(amounts: Dictionary) -> void:
@@ -127,9 +139,32 @@ func set_supplies_used(used: int) -> void:
 		changed.emit()
 
 
+## How much of the population goes without supplies, from 0 to 1.
+func shortage() -> float:
+	if supplies_used == 0:
+		return 0.0
+	return clampf(1.0 - float(amount(SUPPLIES)) / supplies_used, 0.0, 1.0)
+
+
+## Units work and fight worse while there are too few supplies for them, which can happen
+## when a building or a policy is lost.
+func _feel_shortage() -> void:
+	var share := minf(shortage() * 2.0, 1.0)
+	if share == _felt_shortage or _map == null:
+		return
+	_felt_shortage = share
+	var bonuses: Array[StatBonus] = []
+	for worst: StatBonus in _map.recipe.shortage if share > 0.0 else []:
+		var bonus := StatBonus.new()
+		bonus.stat = worst.stat
+		bonus.factor = lerpf(1.0, worst.factor, share)
+		bonuses.append(bonus)
+	Progress.set_bonuses("shortage", bonuses)
+
+
 ## True if the supplies can support this much more population.
 func can_support(population: int) -> bool:
-	return supplies_used + population <= _supplies_total
+	return supplies_used + population <= amount(SUPPLIES)
 
 
 ## A cost, several times over.
@@ -183,6 +218,34 @@ func describe(amounts: Dictionary) -> String:
 # ---------------------------------------------------------------------------
 # Income
 # ---------------------------------------------------------------------------
+
+## What a finished building brings in by itself at each delivery, before bonuses. Of a type
+## with falloff, the oldest one brings in the most.
+func income_of(building: Node3D) -> Dictionary:
+	var producer: Producer = _producers.get(building)
+	if producer == null or producer.income == null:
+		return {}
+	var share := 1.0
+	for other: Producer in _producers.values():
+		if other == producer:
+			break
+		if other.data.id == producer.data.id:
+			share *= producer.income.falloff
+	var result: Dictionary = {}
+	for type: String in producer.income.amounts:
+		result[type] = producer.income.amounts[type] * share
+	return result
+
+
+## Pay out amounts with their bonus. What is less than one whole waits for the next time.
+func _pay(producer: Producer, amounts: Dictionary, stat: StatBonus.Stat) -> void:
+	var whole: Dictionary = {}
+	for type: String in amounts:
+		var due: float = amounts[type] * Progress.factor(stat) + producer.rest.get(type, 0.0)
+		whole[type] = floori(due + 0.0001)
+		producer.rest[type] = due - whole[type]
+	add(whole)
+
 
 ## What a placed building collects from deposits at each delivery, or will once it
 ## is finished.
@@ -256,6 +319,7 @@ func _on_building_registered(building: Node3D, data: BuildingData, cell: Vector2
 	var extract := ExtractAbility.of(data)
 	if income != null or extract != null:
 		var producer := Producer.new()
+		producer.building = building
 		producer.data = data
 		producer.cell = cell
 		if income != null:
