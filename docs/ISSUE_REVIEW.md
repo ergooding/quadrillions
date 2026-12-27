@@ -153,7 +153,7 @@ Check out `issues-autonomy` in a worktree or a second clone, and start the game 
   | Towers and an army | Won | 825 | 9 | 11 of 58 or more |
   | An army and four towers | Won | 866 | 20 | 31 of 68 or more |
 
-  The script builds no walls and never pauses, so a player who uses the maze should do better. On a world of the first ring the script also won, and lost 12 buildings. **On the last world, with only towers, it lost** in two of two runs with these numbers, with up to 2000 natives on the map. Its danger was lowered a little after that, from 2.2 to about 2.0, and not played again. Nobody has won it yet with the final numbers, so it may be too hard.
+  The script builds no walls and never pauses, so a player who uses the maze should do better. On a world of the first ring the script also won, and lost 12 buildings. **On the last world, with only towers, it lost two of three runs** at a danger of 2.2, with up to 2000 natives on the map. In the third it beat the assault and held out, but a fault that is fixed now kept the run from ending. The danger there was lowered to about 2.0 after that and not played again, so it may still be too hard.
 - **To judge:** everything. A script can tell whether a run can be won, not whether it is fun.
 
 ---
