@@ -26,7 +26,7 @@
 script = ExtResource("campaign_recipe")
 world_types = Array[ExtResource("world_type")]([ExtResource("verdant"), ExtResource("highlands"), ExtResource("fenland"), ExtResource("barrens")])
 last_world = ExtResource("cradle")
-danger_per_ring = 0.32
+danger_per_ring = 0.26
 starting_stock = {"money": 150, "stone": 50, "timber": 50}
 infrastructure = Array[ExtResource("faction_asset")]([ExtResource("orbital_dock"), ExtResource("refinery"), ExtResource("war_college"), ExtResource("gene_archive"), ExtResource("garrison")])
 doctrines = Array[ExtResource("faction_asset")]([ExtResource("stone_and_steel"), ExtResource("cult_of_flesh"), ExtResource("free_trade"), ExtResource("harvesters"), ExtResource("technocracy"), ExtResource("exodus"), ExtResource("gunboats"), ExtResource("appeasement")])
