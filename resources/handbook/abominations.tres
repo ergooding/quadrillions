@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HandbookPage" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/help/handbook_page.gd" id="handbook_page"]
+
+[resource]
+script = ExtResource("handbook_page")
+title = "Abominations"
+order = 80
+words = PackedStringArray("abomination", "abominations")
+text = "Creatures that the settlers build from organic material to guard the settlement. The Barracks makes the first ones. The Flesh Vat grows large ones, and the Grafting Hall makes specialists.
+
+They gather around the flag of the building they come from and guard that spot. Select the building and right-click to move the flag. Selected units take orders of their own.
+
+Natives don't leave their way for them. To hold natives up, an abomination has to stand in it."

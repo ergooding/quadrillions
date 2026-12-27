@@ -2,7 +2,7 @@
 ## quit.
 extends Control
 
-const PLATE_SIZE := Vector2(400.0, 354.0)
+const PLATE_SIZE := Vector2(400.0, 408.0)
 const BUTTON_SIZE := Vector2(320.0, 46.0)
 
 var _number: LineEdit = null
@@ -55,7 +55,9 @@ func _ready() -> void:
 	_note.position = Vector2(44.0, 238.0)
 	plate.add_child(_note)
 
-	_add_button(plate, "Quit", 276.0, func() -> void: get_tree().quit())
+	_add_button(plate, "Handbook", 276.0, func() -> void: HandbookWindow.open(get_tree()))
+	_add_button(plate, "Quit", 330.0, func() -> void: get_tree().quit())
+	HandbookWindow.welcome.call_deferred(get_tree())
 
 
 func _add_button(plate: Control, text: String, y: float, action: Callable) -> void:

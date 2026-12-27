@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="HandbookPage" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/help/handbook_page.gd" id="handbook_page"]
+
+[resource]
+script = ExtResource("handbook_page")
+title = "High ground"
+order = 110
+words = PackedStringArray("high ground", "cliff", "cliffs", "climbing")
+text = "Shots reach further the lower the target is, so a tower on a hill outranges one below it. The outline around a selected tower shows the real area.
+
+- Cliffs stop direct shots, from both sides. A Mortar and a Lobber shoot over them.
+- Natives that climbed to what they attack hit less hard.
+- Nobody can cross cliffs, lakes and dense forest, so they are walls that cost nothing.
+- Buildings flatten the ground they stand on."

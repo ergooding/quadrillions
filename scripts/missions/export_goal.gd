@@ -17,7 +17,7 @@ func status(mission: Mission) -> String:
 	var parts := PackedStringArray()
 	for type: String in amounts:
 		parts.append("%d/%d %s" % [
-			mini(mission.orbit.sent.get(type, 0), amounts[type]), amounts[type],
+			clampi(mission.orbit.sent.get(type, 0), 0, amounts[type]), amounts[type],
 			Economy.display_name(type).to_lower()
 		])
 	return "To orbit: %s" % ", ".join(parts)

@@ -65,6 +65,15 @@ func _ready() -> void:
 	leave.pressed.connect(func() -> void: GameRun.open_menu(get_tree()))
 	bar.add_child(leave)
 
+	var handbook := HandbookWindow.open_button(get_tree())
+	handbook.anchor_left = 1.0
+	handbook.anchor_right = 1.0
+	handbook.offset_left = -268.0
+	handbook.offset_right = -144.0
+	handbook.offset_top = 9.0
+	handbook.offset_bottom = 35.0
+	bar.add_child(handbook)
+
 	_side = FramedPanel.new()
 	_side.anchor_left = 1.0
 	_side.anchor_right = 1.0
@@ -317,5 +326,7 @@ func _on_map_input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("build_cancel"):
+	if event is InputEventKey and event.pressed and event.keycode == KEY_F1:
+		HandbookWindow.open(get_tree(), "The campaign")
+	elif event.is_action_pressed("build_cancel"):
 		GameRun.open_menu(get_tree())

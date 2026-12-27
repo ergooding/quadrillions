@@ -1,0 +1,206 @@
+## HandbookTexts — writes the Handbook's article about a type from its data file, and from
+## those of the types that have to do with it.
+class_name HandbookTexts
+extends RefCounted
+
+
+## types is everything there is, as folder -> Array of data.
+static func create(data: Resource, types: Dictionary) -> HandbookArticle:
+	var result := HandbookArticle.new()
+	result.title = data.get("display_name")
+	var description: Variant = data.get("description")
+	result.summary = description if description != null else ""
+	if data is EntityData:
+		_add_price(result, data)
+	if data is BuildingData:
+		result.subject = data
+		_add_building(result, data, types)
+	elif data is UnitData:
+		result.subject = data
+		_add_unit(result, data, types)
+	elif data is EnemyData:
+		result.subject = data
+		_add_enemy(result, data, types)
+	elif data is TechData:
+		_add_tech(result, data, types)
+	elif data is DecreeData:
+		var decree := data as DecreeData
+		result.add("Effect", decree.effect_text())
+		result.add("Rules", "%s, issued through the government of the Town Hall%s." % [
+			"A policy, which stays in force until you take it back" if decree.is_policy
+			else "Happens at once, and again after %d seconds" % int(decree.cooldown),
+			", from its level %d on" % decree.needs_level if decree.needs_level > 1 else ""
+		])
+	elif data is MissionData:
+		var mission := data as MissionData
+		result.summary = mission.brief()
+		if not mission.reward.is_empty():
+			result.add("Reward", "%s, for the stockpile in orbit." % _amounts(mission.reward))
+		result.add("Found on", _names(types.world_types.filter(
+			func(world: WorldType) -> bool: return mission in world.missions)))
+	elif data is WorldType:
+		_add_world(result, data)
+	elif data is FactionAsset:
+		var asset := data as FactionAsset
+		result.add("Effect", asset.effect_text() + ".")
+		if not asset.cost.is_empty():
+			result.add("Costs", "%s, out of the stockpile in orbit." % _amounts(asset.cost))
+	return result
+
+
+static func _add_price(result: HandbookArticle, data: EntityData) -> void:
+	var parts := PackedStringArray()
+	if not data.cost.is_empty():
+		parts.append(_amounts(data.cost))
+	if data is UnitData:
+		parts.append("supplies for %d" % (data as UnitData).population)
+	if data is BuildingData and not data.cost.is_empty():
+		parts.append("%s seconds" % _number((data as BuildingData).build_time))
+	elif data is UnitData:
+		parts.append("%s seconds" % _number((data as UnitData).train_time))
+	elif data is TechData:
+		parts.append("%s seconds" % _number((data as TechData).research_time))
+	result.add("Costs", ", ".join(parts))
+	if data.needs_tech != null:
+		result.add("Needs", data.needs_tech.display_name)
+
+
+static func _add_building(result: HandbookArticle, data: BuildingData, types: Dictionary) -> void:
+	result.add("Numbers", _numbers(data))
+	var train := TrainAbility.of(data)
+	if train != null:
+		result.add("Trains", _names(train.units))
+	var research := ResearchAbility.of(data)
+	if research != null:
+		result.add("Research", _names(research.tree.techs))
+	var govern := GovernAbility.of(data)
+	if govern != null:
+		result.add("Government", "Policies in force at once: %d. All decrees: %s" % [
+			govern.policy_slots, _names(govern.decrees)
+		])
+	result.add("Can become", _names(data.upgrades))
+	result.add("Upgraded from", _names(types.building_data.filter(
+		func(other: BuildingData) -> bool: return data in other.upgrades)))
+
+
+static func _add_unit(result: HandbookArticle, data: UnitData, types: Dictionary) -> void:
+	result.add("Numbers", _numbers(data))
+	var trainers: Array[BuildingData] = []
+	for building: BuildingData in types.building_data:
+		var train := TrainAbility.of(building)
+		# The later levels of a building train the same.
+		var is_first: bool = trainers.all(
+			func(other: BuildingData) -> bool: return other.id != building.id)
+		if train != null and data in train.units and is_first:
+			trainers.append(building)
+	result.add("Trained at", _names(trainers))
+
+
+static func _add_enemy(result: HandbookArticle, data: EnemyData, types: Dictionary) -> void:
+	result.add("Numbers", _numbers(data))
+	var brood := BroodAbility.of(data)
+	if brood != null:
+		result.add("Brood", "%d x %s" % [brood.count, brood.enemy.display_name])
+	var choices := PackedStringArray()
+	for choice: LootChoice in data.loot_choices:
+		choices.append(_amounts(choice.amounts))
+	result.add("Yields", "%s%s." % [
+		_amounts(data.loot), ", and one of: %s" % ", ".join(choices) if not choices.is_empty() else ""
+	])
+	result.add("Found on", _names(types.world_types.filter(
+		func(world: WorldType) -> bool: return _enemies_of(world).has(data))))
+
+
+static func _add_tech(result: HandbookArticle, data: TechData, types: Dictionary) -> void:
+	if not data.bonuses.is_empty():
+		result.add("Effect", _sentence(StatBonus.describe_all(data.bonuses)))
+	if data.is_project:
+		result.add("Project", "Starting it brings on the final assault, and finishing it wins missions that ask for a project.")
+	result.add("Needs", _names(data.requires))
+	var unlocked: Array = types.building_data + types.unit_data
+	result.add("Unlocks", _names(unlocked.filter(
+		func(other: EntityData) -> bool: return other.needs_tech == data)))
+	result.add("Leads to", _names(types.tech_data.filter(
+		func(other: Resource) -> bool: return other is TechData and data in other.requires)))
+
+
+static func _add_world(result: HandbookArticle, data: WorldType) -> void:
+	result.add("Natives", _names(_enemies_of(data).keys()))
+	result.add("Missions", _names(data.missions))
+	if not data.yields.is_empty():
+		result.add("Yields", "%s every cycle, once it is held." % _amounts(data.yields))
+
+
+## The types of natives on a kind of world, as the keys.
+static func _enemies_of(world: WorldType) -> Dictionary:
+	var result := {world.waves.plain.enemy: true}
+	for option: WaveOption in world.waves.options:
+		result[option.enemy] = true
+	return result
+
+
+## What a building, unit or native does, in numbers.
+static func _numbers(data: EntityData) -> String:
+	var lines := PackedStringArray(["Health %s" % _number(data.max_health)])
+	var attack := AttackAbility.of(data)
+	if attack != null:
+		lines.append("Damage %s every %s seconds, at a range of %s%s" % [
+			_number(attack.damage), _number(attack.interval), _number(attack.reach),
+			", but not closer than %s" % _number(attack.least_reach) if attack.least_reach > 0.0 else ""
+		])
+		if attack.splash > 0.0:
+			lines.append("Hits everything within %s of its target" % _number(attack.splash))
+		if attack.is_lobbed:
+			lines.append("Shoots in a high arc, over cliffs")
+		if attack.ignites > 0.0:
+			lines.append("Can start a fire")
+	var armor := ArmorAbility.of(data)
+	if armor != null:
+		lines.append("Armor takes %s off every hit" % _number(armor.amount))
+	var mend := MendAbility.of(data)
+	if mend != null:
+		lines.append("Heals %s every %s seconds within %s" % [
+			_number(mend.amount), _number(mend.interval), _number(mend.radius)
+		])
+	var burst := BurstAbility.of(data)
+	if burst != null:
+		lines.append("Bursts for %s damage within %s%s" % [
+			_number(burst.damage), _number(burst.radius), ", and starts a fire" if burst.ignites else ""
+		])
+	var move := MoveAbility.of(data)
+	if move != null:
+		lines.append("Speed %s" % _number(move.speed))
+	var income := IncomeAbility.of(data)
+	if income != null:
+		lines.append("Brings in %s every %s seconds%s" % [
+			_amounts(income.amounts), _number(income.interval),
+			", and less for every further one" if income.falloff < 1.0 else ""
+		])
+	var extract := ExtractAbility.of(data)
+	if extract != null:
+		lines.append("Collects %s" % Economy.display_name(extract.resource).to_lower())
+	var supplies := SuppliesAbility.of(data)
+	if supplies != null:
+		lines.append("Provides %d supplies" % supplies.amount)
+	var orbit := OrbitAbility.of(data)
+	if orbit != null:
+		lines.append("Moves %d of a resource every %s seconds, for %s" % [
+			orbit.capacity, _number(orbit.interval), _amounts(orbit.fee)
+		])
+	return "- " + "\n- ".join(lines)
+
+
+static func _amounts(amounts: Dictionary) -> String:
+	return Economy.describe(amounts)
+
+
+static func _names(things: Array) -> String:
+	return ", ".join(things.map(func(thing: Resource) -> String: return thing.get("display_name")))
+
+
+static func _sentence(text: String) -> String:
+	return text.left(1).to_upper() + text.substr(1) + "."
+
+
+static func _number(value: float) -> String:
+	return String.num(value, 2)

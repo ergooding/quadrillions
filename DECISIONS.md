@@ -10,7 +10,16 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-27
 
-Evan asked for all open issues to be worked out and built on one branch, `issues-autonomy`, without anybody to ask, and to review the result afterwards. Evan's direction for it: a hybrid of 4X and roguelike, whose levels combine unit-based RTS and tower defense in the way of They Are Billions. **Everything else in this section is Claude's pick and Unconfirmed**, the numbers included. [docs/ISSUE_REVIEW.md](docs/ISSUE_REVIEW.md) goes through it issue by issue.
+Evan asked for all open issues to be worked out and built on one branch, `issues-autonomy`, without anybody to ask, and to review the result afterwards. Evan's direction for it: a hybrid of 4X and roguelike, whose levels combine unit-based RTS and tower defense in the way of They Are Billions. Unless an entry says that Evan decided it, **everything in this section is Claude's pick and Unconfirmed**, the numbers included. [docs/ISSUE_REVIEW.md](docs/ISSUE_REVIEW.md) goes through it issue by issue.
+
+### The game teaches with a linked handbook, like Stellaris
+Hyperlinked documentation, shown in a modal window. This is **Evan's request**, with Stellaris as the example for how the game instructs the player.
+- **Why:** Evan finds the way Stellaris does it excellent.
+- **Result:** on the branch, with an article for everything that has a data file and written ones for the rules.
+- **Unconfirmed:** that articles about types are made from their data, so that they can't go out of date; that names become links by themselves; F1 and the ? button; that time stands still while it is open; that messages point to an article when something is new; and that First steps opens the first time the game is started.
+
+### The game borrows its ways from a few models
+Evan likes these as references: Warcraft 2 and StarCraft 1 for the interface, They Are Billions for the missions, FTL and Slay the Spire for the sector map, Civilization for policies and doctrines, and Stellaris for instruction.
 
 ### A campaign is a run of its own: thirteen worlds, three charters
 A campaign takes five to about ten expeditions and then ends, won or lost. Within it the faction keeps its worlds, stockpile, doctrines and infrastructure. (#19, #12)

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HandbookPage" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/help/handbook_page.gd" id="handbook_page"]
+
+[resource]
+script = ExtResource("handbook_page")
+title = "Resources"
+order = 50
+words = PackedStringArray("money", "stone", "timber", "resource")
+text = "Four resources are spent, and supplies are a limit.
+
+- Money comes in from the Town Hall and Markets.
+- Stone is cut from rocks by a Stone Cutter, and timber from trees by a Forestry Station. Deposits never run out.
+- Organic material is taken from dead natives.
+
+Natives can drop any of them, and larger ones drop more. Demolishing a building gives its full cost back."

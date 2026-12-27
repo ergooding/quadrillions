@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="HandbookPage" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/help/handbook_page.gd" id="handbook_page"]
+
+[resource]
+script = ExtResource("handbook_page")
+title = "Government"
+order = 160
+words = PackedStringArray("government", "policy", "policies", "decree", "decrees")
+text = "The Town Hall is also the seat of government. It issues decrees.
+
+- Policies stay in force until you take them back. Each gives something and takes something. There is only room for a few.
+- Orders happen at once, and can be repeated after a while.
+
+A Governor's Palace has room for the most policies. Decrees only count on the world they were issued on. What lasts for the whole campaign are doctrines."

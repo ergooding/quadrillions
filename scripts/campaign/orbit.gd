@@ -11,7 +11,8 @@ signal delivered(building: Node3D, shipment: ShipmentData)
 ## What is in the stockpile, as resource id -> amount. Set by main.gd.
 var stockpile: Dictionary = {}
 
-## All that was sent up in this run.
+## What was sent up in this run, less what was brought down, so that the same resources
+## don't count twice.
 var sent: Dictionary = {}
 
 var _under_way: Dictionary = {}   # building node -> [ShipmentData, seconds left]
@@ -54,6 +55,7 @@ func order(building: Node3D, shipment: ShipmentData) -> String:
 		return "Not enough %s for that launch." % " or ".join(missing)
 	if not shipment.is_up:
 		stockpile[shipment.resource] = amount(shipment.resource) - shipment.amount
+		sent[shipment.resource] = sent.get(shipment.resource, 0) - shipment.amount
 	_under_way[building] = [shipment, ability.interval]
 	return ""
 

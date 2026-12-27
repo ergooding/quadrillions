@@ -86,6 +86,10 @@ Rationale:
 - `Campaign` is plain data with rules, saved as JSON in `user://campaign.json` after every change. `SectorScreen` only shows it.
 - `Orbit` moves resources between a run and `RunSetup.stockpile`, which goes back to the campaign when the run ends.
 
+### Handbook
+- `Handbook` makes an article for every data file in its `FOLDERS` with `HandbookTexts`, so numbers always match the game, and adds the written ones from `resources/handbook/`. It makes the links itself, by looking for the names of articles in every text.
+- `HandbookWindow` is a layer above any screen. It pauses the game and takes all keys while it is open.
+
 ### Fire
 - `Fire` keeps the burning cells and buildings, and makes a step with every step of the weather, twice a second. Burnt trees are cleared in batches every two seconds, because each opening makes the ways be worked out again.
 
@@ -107,6 +111,7 @@ billions-clone/
     missions/               # goals of a run
     campaign/               # the sector and what lies in orbit
     fire/
+    help/                   # the in-game handbook
     economy/
     navigation/
     hordes/

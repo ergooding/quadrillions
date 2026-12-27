@@ -39,6 +39,8 @@ const RESOURCE_WIDTH: float = 90.0
 ## Buttons for the units a building is training.
 const QUEUE_BUTTON_SIZE := Vector2(60.0, 48.0)
 const TOOLTIP_SIZE := Vector2(360.0, 196.0)
+## Seconds for which F1 opens what a message told about.
+const SUGGESTION_TIME: float = 15.0
 const TRACKER_WIDTH: float = 330.0
 
 ## Pages of the build menu, in button order: [category, icon, name, what is on it].
@@ -152,6 +154,10 @@ var _tooltip_explain: Callable = Callable()
 var _tracker: FramedPanel = null
 var _tracker_label: Label = null
 
+## Title of the Handbook article that a message told about, and those told about so far.
+var _suggestion: String = ""
+var _suggested: Dictionary = {}
+var _suggestion_left: float = 0.0
 var _kill_count: int = 0
 var _message_left: float = 0.0
 var _attack_warning_left: float = 0.0
@@ -172,6 +178,7 @@ func _ready() -> void:
 	_build_command_panel()
 	_build_messages()
 	_build_tracker()
+	_build_handbook_button()
 	_build_tooltip()
 
 	Economy.changed.connect(_refresh_resources)
@@ -570,6 +577,36 @@ func show_message(text: String, color: Color = UiArt.GOLD, sticky: bool = false)
 	_message_left = INF if sticky else MESSAGE_TIME
 
 
+## Tell about something the first time it comes up in a run. F1 then opens its article in
+## the Handbook.
+func suggest(title: String, text: String, color: Color = UiArt.GOLD) -> void:
+	if _suggested.has(title):
+		return
+	_suggested[title] = true
+	_suggestion = title
+	_suggestion_left = SUGGESTION_TIME
+	show_message("%s [F1] tells you more." % text, color)
+
+
+## The title of the article that fits what the player looks at: the button under the cursor,
+## what a message has just told about, what is being placed, or the selection.
+func handbook_topic() -> String:
+	var texts := PackedStringArray()
+	if _tooltip.visible:
+		texts.append(_tooltip_title.text)
+	if _suggestion_left > 0.0:
+		texts.append(_suggestion)
+	if _placer.get_active_data() != null:
+		texts.append(_placer.get_active_data().display_name)
+	elif _name_label.visible:
+		texts.append(_name_label.text)
+	for text: String in texts:
+		var title := Handbook.named_in(text)
+		if title != "":
+			return title
+	return Handbook.START
+
+
 func clear_message() -> void:
 	_message_left = 0.0
 
@@ -634,7 +671,7 @@ func _build_top_bar() -> void:
 	_root.add_child(_paused_label)
 
 	_map_panel = MapPanel.new()
-	_map_panel.position = Vector2(MARGIN, TOP_HEIGHT + MARGIN)
+	_map_panel.position = Vector2(MARGIN, TOP_HEIGHT + MARGIN * 2.0 + 28.0)
 	_map_panel.visible = false
 	_map_panel.restart_requested.connect(
 		func(run_seed: int) -> void: restart_requested.emit(run_seed))
@@ -848,6 +885,17 @@ func _refresh_tracker() -> void:
 	_tracker.offset_bottom = _tracker.offset_top + _tracker_label.get_minimum_size().y + 28.0
 
 
+func _build_handbook_button() -> void:
+	var button := ConsoleButton.new()
+	button.text = "?"
+	button.position = Vector2(MARGIN, TOP_HEIGHT + MARGIN)
+	button.size = Vector2(34.0, 32.0)
+	button.pressed.connect(func() -> void: HandbookWindow.open(get_tree(), handbook_topic()))
+	_attach_tooltip(button, "Handbook", "[F1]", func() -> String:
+		return "Explains everything in the game. Press F1 with the cursor on another button to read about that.")
+	_root.add_child(button)
+
+
 func _build_tooltip() -> void:
 	_tooltip = FramedPanel.new()
 	_tooltip.rivets = false
@@ -939,6 +987,7 @@ func _make_health_bar(fraction: Callable) -> Control:
 func _process(delta: float) -> void:
 	_attack_warning_left -= delta
 	_message_left -= delta
+	_suggestion_left -= delta
 	if _message_left < 1.0:
 		_message_label.modulate.a = maxf(_message_left, 0.0)
 	refresh()
@@ -968,6 +1017,22 @@ func refresh() -> void:
 	_refresh_info()
 	_refresh_commands()
 	_refresh_tracker()
+	_suggest_news()
+
+
+## Tell about the types of natives and troubles that are new in this run, one at a time.
+func _suggest_news() -> void:
+	if _suggestion_left > 0.0 or _message_left > 0.0:
+		return
+	if Economy.shortage() > 0.0:
+		suggest("Supplies", "There are not enough supplies for everybody.", UiArt.RED)
+	if _suggestion_left > 0.0 or not _wave_spawner.enabled or _wave_spawner.is_done():
+		return
+	for entry: WaveEntry in _wave_spawner.current_wave().entries:
+		var native := entry.enemy.display_name
+		if not _suggested.has(native):
+			suggest(native, "New in the next wave: %s." % native)
+			return
 
 
 func _wave_text() -> String:

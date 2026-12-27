@@ -16,6 +16,7 @@ Types and numbers live here, so that a new building, unit or enemy needs little 
 | `fire_data/` | how fire spreads and what it does | [fire](../scripts/fire/CLAUDE.md) |
 | `tech_data/`, `decree_data/` | a technology (and the tree), a decree | [progress](../scripts/progress/CLAUDE.md) |
 | `command_data/` | something a building can be told to do | [buildings](../scripts/buildings/CLAUDE.md) |
+| `handbook/` | a written article of the in-game handbook | [the handbook](../scripts/help/CLAUDE.md) |
 | `mission_data/` | a mission and its goals | [missions](../scripts/missions/CLAUDE.md) |
 | `world_types/`, `infrastructure/`, `doctrines/`, `campaign_data/` | a kind of world, something the faction can have, and the rules of a campaign | [the campaign](../scripts/campaign/CLAUDE.md) |
 

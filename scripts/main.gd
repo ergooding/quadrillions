@@ -597,7 +597,8 @@ func _wire_signals() -> void:
 		]))
 	_fire.broke_out.connect(func(at: Vector3) -> void:
 		_hud.ping(at)
-		_tell("Fire!", UiArt.RED))
+		_tell("Fire!", UiArt.RED)
+		_hud.suggest("Fire", "Fire!", UiArt.RED))
 	_mission.completed.connect(_on_mission_completed)
 	_camera_rig.right_clicked.connect(_on_right_clicked)
 	_selection.changed.connect(_on_selection_changed)
@@ -931,6 +932,10 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("toggle_pause"):
 		_toggle_pause()
+		return
+
+	if event is InputEventKey and event.pressed and event.keycode == KEY_F1:
+		HandbookWindow.open(get_tree(), _hud.handbook_topic())
 		return
 
 	# Ctrl+Z, and Ctrl+Y or Ctrl+Shift+Z.
