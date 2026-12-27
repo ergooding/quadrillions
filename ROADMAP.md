@@ -2,16 +2,16 @@
 
 Not all of this is committed beyond M0 — it's a rough shape to plan against, subject to change once the vertical slice tells us what's actually fun.
 
-## M0 — Vertical Slice (current focus)
+## M0 — Vertical Slice (done)
 Prove "city shapes the horde" is fun with the minimum viable everything else. See [DESIGN.md](DESIGN.md) and [TECH.md](TECH.md).
 
-## M1 — Economy Depth
+## M1 — Economy Depth (first version done)
 Multiple resource types, worker assignment, tiered buildings/tech unlocks — this is where the "elevated WC2" side gets real.
 
-## M2 — Horde Variety & Escalation
+## M2 — Horde Variety & Escalation (first version done)
 Multiple enemy archetypes, multiple nests/spawn directions, difficulty curve tuning, "big wave" pacing across a full session.
 
-## M3 — Multiple Maps / Replayability
+## M3 — Multiple Maps / Replayability (first version done)
 Map variation, procedural or hand-authored map set, run structure (single map vs. campaign vs. endless).
 
 ## M4 — Art & Feel Pass

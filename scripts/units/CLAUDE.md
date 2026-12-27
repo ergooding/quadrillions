@@ -8,7 +8,7 @@ This needs no code, apart from an icon:
 
 1. Copy a file in `resources/unit_data/` and give it a new `id`, stats and parts. See [the data file rules](../../resources/CLAUDE.md).
 2. List it in the `TrainAbility` of the building that trains it.
-3. Paint an icon for its `id` in `UiArt._paint_icon`.
+3. Draw an icon for its `id` in `IconArt.PICTURES`.
 
 If a type seems to need code of its own, what it does is probably a part that doesn't exist yet. Don't add a class or an id check for one type.
 

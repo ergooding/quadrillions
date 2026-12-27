@@ -7,12 +7,17 @@ Types and numbers live here, so that a new building, unit or enemy needs little 
 | `building_data/` | a building, or one level of it | [buildings](../scripts/buildings/CLAUDE.md) |
 | `unit_data/` | a unit the player can train | [units](../scripts/units/CLAUDE.md) |
 | `enemy_data/` | an enemy | [enemies](../scripts/hordes/CLAUDE.md) |
-| `wave_data/` | the waves of a run | [enemies](../scripts/hordes/CLAUDE.md) |
+| `wave_data/` | the rules that the waves of a run are made by | [enemies](../scripts/hordes/CLAUDE.md) |
 | `materials/` | a material and its properties, see `scripts/substance.gd` | below |
 | `scenery/` | a thing scattered over the map; its meshes are in `parts/` | [the map](../scripts/map/CLAUDE.md) |
 | `terrain/` | a kind of ground | [the map](../scripts/map/CLAUDE.md) |
 | `map_data/` | what a run starts with, and how its map is made | [the map](../scripts/map/CLAUDE.md) |
 | `weather_data/` | the weather of a run | [weather](../scripts/weather/CLAUDE.md) |
+| `fire_data/` | how fire spreads and what it does | [fire](../scripts/fire/CLAUDE.md) |
+| `tech_data/`, `decree_data/` | a technology (and the tree), a decree | [progress](../scripts/progress/CLAUDE.md) |
+| `command_data/` | something a building can be told to do | [buildings](../scripts/buildings/CLAUDE.md) |
+| `mission_data/` | a mission and its goals | [missions](../scripts/missions/CLAUDE.md) |
+| `world_types/`, `infrastructure/`, `doctrines/`, `campaign_data/` | a kind of world, something the faction can have, and the rules of a campaign | [the campaign](../scripts/campaign/CLAUDE.md) |
 
 - **Everything names one `material`**: buildings, units, enemies, scenery and kinds of ground. For a new behavior, add a property to `Substance` and ask for that.
 - **What a building, unit, enemy or scattered thing can do is its list of `abilities`.** Read [the building blocks](../scripts/abilities/CLAUDE.md) before adding or combining them.

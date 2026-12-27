@@ -1,5 +1,5 @@
 ## MoveAbility — walks. UnitManager does this for units and WalkingBuildings for
-## buildings, both with a Mover, and a FlowField for enemies. Not for the Town Hall: zombies head for where it
+## buildings, both with a Mover, and a FlowField for enemies. Not for the Town Hall: enemies head for where it
 ## was when the navmesh was last baked.
 class_name MoveAbility
 extends Ability

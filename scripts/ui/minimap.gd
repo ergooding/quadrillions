@@ -1,5 +1,5 @@
 ## Minimap — the whole map from above, north (-Z) up. Shows buildings, deposits,
-## units, zombies, the area on screen and alerts. Click or drag to move the camera.
+## units, enemies, the area on screen and alerts. Click or drag to move the camera.
 class_name Minimap
 extends Control
 

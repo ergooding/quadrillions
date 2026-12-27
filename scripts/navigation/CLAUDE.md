@@ -8,10 +8,11 @@ Enemies and the player's units find their way differently, but obey the same wal
 
 ## Rules
 
-- **All enemy movement belongs in `FlowField.step`.** The route preview runs it too, and planning depends on the preview being exact. So `step` may only use the ground, the layout and the body itself. It must not use chance, the current time or other enemies.
+- **All enemy movement belongs in `FlowField.step`.** The route preview runs it too, and planning depends on the preview being exact. So `step` may only use the ground, the layout and the body itself. It must not use chance, the current time or other enemies. Crowds count only by the size of the wave, which the field is made with.
 - **Nobody may get stuck.** Heights always lead down to the Town Hall, or through the weakest building if there is no way. A sideways push must stay weaker than the way down (`MAX_SLIDE`), and `steady` frees a body that is held against a wall. After changing any of this, test many seeds and random mazes.
 - The same map, seed, enemy type and buildings must always give the same streams.
 - **Fields are made in the background.** Never change a `FlowGround` or `FlowLayout` that is in use. Make a changed copy, as `with_changed` does.
+- Many fields can be needed at once, one per type. Start their tasks with high priority, as the navmesh is baked in the same pool.
 - When the terrain opens (`Terrain.opened`), the navmesh and `FlowGround` must both follow.
 - `NavManager.navmesh_updated` says that new paths can be found. `BuildGrid.buildings_changed` comes too early for that.
 

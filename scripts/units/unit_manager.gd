@@ -2,7 +2,7 @@
 ## Created by main.gd and added as a scene child (NOT an autoload).
 ##
 ## Each unit guards a post: it goes after enemies that come near the post and
-## then walks back. The player's orders change that; see PlayerUnit.Order. Units find their way on a navmesh with the same gaps as the zombies' flow, so
+## then walks back. The player's orders change that; see PlayerUnit.Order. Units find their way on a navmesh with the same gaps as the enemies' flow, so
 ## walls stop them just the same.
 class_name UnitManager
 extends Node

@@ -5,11 +5,14 @@ A building is a data file made of parts. Read [the building blocks](../abilities
 ## Adding a type of building
 
 1. Copy a file in `resources/building_data/`. See [the data file rules](../../resources/CLAUDE.md).
-2. Add its path to `_load_building_data` in `main.gd`. That order is the order in the build menu.
+2. Add its `id` to `BUILDINGS` in `main.gd`. That order is the order in the build menu.
 3. Set `category`, which is its page in the build menu. A page has room for six.
-4. Paint an icon for its `id` in `UiArt._paint_icon`.
+4. Draw an icon for its `id` in `IconArt.PICTURES`.
+5. If it must be researched first, set `needs_tech`.
 
-**A next level** is a file of its own with the same `id` and `footprint`, named by `upgrade` in the level before. Its `cost` is the price of the upgrade. Add its path to `main.gd` too.
+**A next level** is a file of its own with the same `id` and `footprint`, listed in `upgrades` of the level before. If there are several, the player picks one. Its `cost` is the price of the upgrade. `icon` names a picture of its own if the level is a different kind, such as the Mortar.
+
+**Actions** follow from the parts of a building, in `BuildingActions.of`. `CommandData` is for what isn't training, upgrading and so on, such as repairing.
 
 If a type needs behavior that no part has, add a part. The id checks for the wall and the Town Hall are old; don't add more.
 

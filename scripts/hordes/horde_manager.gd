@@ -598,7 +598,7 @@ func _on_building_destroyed(_node: Node3D, data: BuildingData) -> void:
 		core_destroyed.emit()
 
 
-## A walking building stands again. Zombies treat it like any other from now on,
+## A walking building stands again. Enemies treat it like any other from now on,
 ## so they only attack it if it closes their way.
 func _on_building_settled(node: Node3D, _data: BuildingData, _cell: Vector2i) -> void:
 	for u: HordeUnit in units:

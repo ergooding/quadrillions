@@ -97,7 +97,7 @@ func _replay(is_undo: bool) -> Array:
 		# Undoing removes what was placed. Redoing a placement puts it back.
 		var puts_back := step.is_removal == is_undo
 		if not puts_back:
-			# Leave out what the zombies destroyed since.
+			# Leave out what the enemies destroyed since.
 			step.entries = step.entries.filter(func(entry: Entry) -> bool: return entry.node != null)
 			if step.entries.is_empty():
 				from.pop_back()

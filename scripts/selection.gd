@@ -1,4 +1,4 @@
-## Selection — click a building, a zombie or one of your units to select it.
+## Selection — click a building, an enemy or one of your units to select it.
 ## Dragging a box selects everything in it, Shift adds to the selection or takes
 ## something out, and a double click selects everything of the same type in view.
 ## Keeps the current selection, marks it on the ground, and lets go of things when
@@ -13,7 +13,7 @@ const OWN_COLOR := Color(0.3, 1.0, 0.3)
 const ENEMY_COLOR := Color(1.0, 0.25, 0.2)
 const RANGE_COLOR := Color(1.0, 0.85, 0.35)
 const MARKER_HEIGHT: float = 0.04
-## Extra room around a zombie when clicking, in world units.
+## Extra room around an enemy when clicking, in world units.
 const UNIT_CLICK_MARGIN: float = 0.25
 ## How far the cursor may slip during a click before it drags a box, in interface units.
 const CLICK_SLIP: float = 6.0
@@ -237,7 +237,7 @@ func _select_alike_at(screen_pos: Vector2, add: bool) -> void:
 
 
 ## Select what is in a box on the screen: your units if there are any, or else
-## buildings, or else zombies.
+## buildings, or else enemies.
 func _select_in_box(area: Rect2, add: bool) -> void:
 	var own: Array = []
 	var built: Array = []
@@ -372,7 +372,7 @@ func _distance_to_unit(screen_pos: Vector2, feet: Vector3, radius: float, height
 # The selection
 # ---------------------------------------------------------------------------
 
-## Add things to the selection. Buildings, units and zombies don't mix, so things
+## Add things to the selection. Buildings, units and enemies don't mix, so things
 ## of another kind than what is selected are left out.
 func _add(things: Array) -> void:
 	var result := all()

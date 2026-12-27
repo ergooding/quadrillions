@@ -12,7 +12,7 @@
 - **Ask `MapData` about a cell**, not its arrays: `is_closed` (ground or scenery), `resource_at`, `material_at`.
 - **Everything names a material** (`Substance`). Rules ask for its properties, not for which one it is.
 - A new kind of ground is a file in `resources/terrain/`, a constant in `MapGenerator` and a place in its list of ids, in the same order. The generator decides where it goes.
-- After changing the generator, look at many seeds: enemies reach the Town Hall from every settlement, there are deposits near the start, and nobody gets stuck.
+- After changing the generator **or a recipe**, look at many seeds of every recipe in `resources/map_data/`: most first tries should pass the checks at the end of `MapRecipe`, enemies reach the Town Hall from every settlement, there are deposits near the start, and nobody gets stuck.
 
 ## Must stay in sync
 

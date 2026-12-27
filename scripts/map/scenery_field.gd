@@ -1,6 +1,6 @@
 ## SceneryField — draws what is scattered over the map, such as rocks and trees, as each
 ## type's data file says. Plants sway in the wind.
-## Most of it is only scenery to zombies, who walk over and between it.
+## Most of it is only scenery to enemies, who walk over and between it.
 class_name SceneryField
 extends Node3D
 
