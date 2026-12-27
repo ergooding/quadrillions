@@ -318,7 +318,7 @@ func _refresh_fields() -> void:
 	for data: EnemyData in _new_types:
 		grounds.append(_grounds[data])
 	_task = WorkerThreadPool.add_group_task(
-		_make_field.bind(grounds, layout, _crowds, _new_fields), _new_types.size()
+		_make_field.bind(grounds, layout, _crowds, _new_fields), _new_types.size(), -1, true
 	)
 	if not flows_in_background:
 		WorkerThreadPool.wait_for_group_task_completion(_task)

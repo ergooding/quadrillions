@@ -185,7 +185,7 @@ func _start() -> void:
 	_working_on = {"layout": layout, "footprints": footprints, "streams": streams}
 	_task = WorkerThreadPool.add_group_task(_follow_stream.bind(
 		layout, streams, spawner.crowds_of(spawner.current_wave())
-	), streams.size())
+	), streams.size(), -1, true)
 
 
 ## Runs in the background, so it only touches what it is given.

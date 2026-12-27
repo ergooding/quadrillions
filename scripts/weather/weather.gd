@@ -12,6 +12,8 @@ signal stepped(time: float)
 
 ## Seconds of game time between two steps of the maps.
 const STEP: float = 0.5
+## After so many times that long, the game waits for a step that isn't ready.
+const LATEST: float = 1.5
 ## Seconds of weather that have passed before the run starts, so that hills and lakes
 ## have already shaped it, and in what steps.
 const EARLIER: float = 40.0
@@ -111,12 +113,15 @@ func _process(delta: float) -> void:
 func _pass_time(delta: float) -> void:
 	_time += delta
 	_since_step += delta
-	if _since_step >= STEP:
+	# If the other threads are busy, it may be a little late rather than hold up the game.
+	if _since_step >= STEP and (
+		WorkerThreadPool.is_task_completed(_task) or _since_step >= STEP * LATEST
+	):
 		_finish_step()
 		# After a long frame the weather falls behind rather than catching up.
 		_since_step = fmod(_since_step, STEP)
 		_start_step()
-	var blend := _since_step / STEP
+	var blend := minf(_since_step / STEP, 1.0)
 	for material: ShaderMaterial in _materials:
 		material.set_shader_parameter("weather_blend", blend)
 		material.set_shader_parameter("weather_drift", _drift_before.lerp(_drift_after, blend))
@@ -135,7 +140,7 @@ func _pass_time(delta: float) -> void:
 # ---------------------------------------------------------------------------
 
 func _start_step() -> void:
-	_task = WorkerThreadPool.add_task(_maps.advance.bind(STEP), false, "Weather")
+	_task = WorkerThreadPool.add_task(_maps.advance.bind(STEP), true, "Weather")
 
 
 func _finish_step() -> void:

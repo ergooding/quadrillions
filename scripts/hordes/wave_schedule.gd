@@ -14,9 +14,9 @@ extends Resource
 @export_group("Threat")
 ## Threat of the first wave, and how it goes up: with the number of waves before it, and
 ## with the square of that number.
-@export var first_threat: float = 8.0
-@export var more_each_wave: float = 5.0
-@export var more_squared: float = 1.6
+@export var first_threat: float = 10.0
+@export var more_each_wave: float = 8.0
+@export var more_squared: float = 2.6
 ## The final assault is so many times as strong as a wave at that time.
 @export var assault_strength: float = 2.5
 
