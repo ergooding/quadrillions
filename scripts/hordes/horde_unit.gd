@@ -39,6 +39,9 @@ var wanted_offset: Vector3 = Vector3.ZERO
 ## Seconds since it last moved, because in a large horde they take turns; see HordeManager.
 var waited: float = 0.0
 
+## It came with the final assault, or from one that did.
+var is_of_assault: bool = false
+
 ## The height it is drawn at.
 var floor_height: float = 0.0
 

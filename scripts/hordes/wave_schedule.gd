@@ -16,9 +16,9 @@ extends Resource
 ## with the square of that number.
 @export var first_threat: float = 10.0
 @export var more_each_wave: float = 10.0
-@export var more_squared: float = 5.0
+@export var more_squared: float = 8.0
 ## The final assault is so many times as strong as a wave at that time.
-@export var assault_strength: float = 2.8
+@export var assault_strength: float = 3.2
 
 @export_group("Time")
 ## Seconds before the first wave, the others and the final assault. They count from when the

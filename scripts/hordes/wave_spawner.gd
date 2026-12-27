@@ -15,6 +15,8 @@ signal spawn_unit(data: EnemyData, position: Vector3)
 var plan: WavePlan = null
 ## Has the settlements. Must be set as well.
 var map: MapData = null
+## Set by HordeManager: returns whether another enemy fits on the map. The rest of a wave waits.
+var has_room: Callable = Callable()
 ## Turn this off to hold the waves back. The time until the next one stops too.
 var enabled: bool = true
 
@@ -72,7 +74,9 @@ func _tick_spawn(delta: float) -> void:
 	var sources := _settlements_of(current_wave())
 	if sources.is_empty():
 		_to_spawn.clear()
-	while _spawn_accumulator >= 1.0 and not _to_spawn.is_empty():
+	if not has_room.call():
+		_spawn_accumulator = minf(_spawn_accumulator, 1.0)
+	while _spawn_accumulator >= 1.0 and not _to_spawn.is_empty() and has_room.call():
 		_spawn_accumulator -= 1.0
 		spawn_unit.emit(_to_spawn.pop_back(), sources.pick_random().random_position())
 

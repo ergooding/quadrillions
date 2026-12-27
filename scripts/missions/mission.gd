@@ -35,11 +35,13 @@ func _process(_delta: float) -> void:
 	if _is_completed:
 		return
 	var spawner := horde_manager.get_wave_spawner()
-	if spawner.is_spawning() and spawner.is_assault():
-		_has_assault_come = true
+	var is_assault_coming := spawner.is_spawning() and spawner.is_assault()
+	_has_assault_come = _has_assault_come or is_assault_coming
 	if horde_manager.all_units_dead() and not spawner.is_spawning():
 		is_last_wave_beaten = is_last_wave_beaten or spawner.is_done()
-		is_assault_beaten = is_assault_beaten or _has_assault_come
+	# Later waves may be on the map already, and don't count.
+	if _has_assault_come and not is_assault_coming and not is_assault_beaten:
+		is_assault_beaten = not horde_manager.is_assault_alive()
 	if data.goals.all(func(goal: MissionGoal) -> bool: return goal.is_done(self)):
 		_is_completed = true
 		completed.emit()

@@ -181,6 +181,7 @@ func _build_spawner() -> void:
 	_spawner.name = "WaveSpawner"
 	_spawner.plan = wave_plan
 	_spawner.map = map
+	_spawner.has_room = func() -> bool: return units.size() < MAX_UNITS
 	add_child(_spawner)
 	_spawner.spawn_unit.connect(spawn)
 	_spawner.wave_started.connect(_on_wave_started)
@@ -225,6 +226,7 @@ func spawn(data: EnemyData, spawn_pos: Vector3) -> bool:
 	u.wanted_offset = u.preferred_offset
 	u.mend_left = randf() * 2.0
 	u.floor_height = Terrain.height_at(spawn_pos)
+	u.is_of_assault = _spawner.is_spawning() and _spawner.is_assault()
 
 	units.append(u)
 	if not _needed.has(data):
@@ -640,6 +642,11 @@ func all_units_dead() -> bool:
 	return units.is_empty()
 
 
+## True while anyone who came with the final assault is alive.
+func is_assault_alive() -> bool:
+	return units.any(func(u: HordeUnit) -> bool: return u.is_of_assault)
+
+
 ## Returns the WaveSpawner child so external systems (HUD) can read wave state.
 func get_wave_spawner() -> WaveSpawner:
 	return _spawner
@@ -718,7 +725,8 @@ func _die(unit: HordeUnit, looted: bool) -> void:
 	var brood := BroodAbility.of(unit.data)
 	if brood != null:
 		for i: int in range(brood.count):
-			spawn(brood.enemy, unit.position)
+			if spawn(brood.enemy, unit.position):
+				units.back().is_of_assault = unit.is_of_assault
 	var ability := BurstAbility.of(unit.data)
 	if ability != null:
 		_go_off(at, ability)
