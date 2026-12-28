@@ -45,7 +45,13 @@ const KICK_TIME: float = 0.32
 ## How long a building still glows after the last work on it, in seconds.
 const HEAT_TIME: float = 0.35
 
-static var _finished: Dictionary = {}   # Color -> the material of all finished ones with that tint
+## Damage shows in this many steps, and in one of this many patterns.
+const HARM_STEPS: int = 12
+const HARM_PATTERNS: int = 5
+## From here on a building smokes.
+const SMOKES_FROM: float = 0.5
+
+static var _finished: Dictionary = {}   # [tint, step of harm, pattern] -> a shared material
 static var _slab_material: StandardMaterial3D = null
 static var _arms: Dictionary = {}       # BuildingData that joins up -> its meshes for "arm" and "diagonal"
 
@@ -70,6 +76,9 @@ var _heat: float = 0.0
 var _built: float = 1.0
 var _next: BuildingLook = null
 var _legs: WalkerLegs = null
+var _harm: int = 0                      # in steps
+var _pattern: int = randi() % HARM_PATTERNS
+var _smoke: DamageSmoke = null
 
 
 static func create(p_data: BuildingData) -> BuildingLook:
@@ -106,7 +115,7 @@ func _build() -> void:
 			_spinners.append(part)
 	var attack := AttackAbility.of(data)
 	_shot = attack.look if attack != null and attack.look != null else ShotLook.new()
-	_paint(finished_material(data.color))
+	_paint(_material())
 	_top = _height_of(_model)
 	show_levels({})
 	join_up(0)
@@ -182,15 +191,22 @@ func _make_slab() -> MeshInstance3D:
 	return slab
 
 
-## The material of models that are finished. All with the same tint share one.
-static func finished_material(tint: Color) -> ShaderMaterial:
-	if not _finished.has(tint):
+## The material of models that are finished. All with the same tint and damage share one.
+static func finished_material(tint: Color, harm: int = 0, pattern: int = 0) -> ShaderMaterial:
+	var key := [tint, harm, pattern if harm > 0 else 0]
+	if not _finished.has(key):
 		var material := ShaderMaterial.new()
 		material.shader = SHADER
 		material.set_shader_parameter("tint", tint)
 		CrowdShade.follow(material)
-		_finished[tint] = material
-	return _finished[tint]
+		material.set_shader_parameter("harm", float(harm) / HARM_STEPS)
+		material.set_shader_parameter("harm_pattern", float(pattern))
+		_finished[key] = material
+	return _finished[key]
+
+
+func _material() -> ShaderMaterial:
+	return finished_material(data.color, _harm, _pattern)
 
 
 ## All the parts below a node, near and far, that have a mesh.
@@ -251,6 +267,33 @@ func _improvement_of(part: String) -> String:
 	return "none" if data.model == null and part.get_slice("_", 1).is_valid_int() and not part.begins_with("turret") else ""
 
 
+## Show how damaged it is, from 0 for whole to 1.
+func show_harm(share: float) -> void:
+	var step := clampi(ceili(share * HARM_STEPS - 0.01), 0, HARM_STEPS)
+	if step == _harm:
+		return
+	_harm = step
+	if _own_materials.is_empty():
+		_paint(_material())
+	for material: ShaderMaterial in _own_materials:
+		material.set_shader_parameter("harm", float(_harm) / HARM_STEPS)
+		material.set_shader_parameter("harm_pattern", float(_pattern))
+	if _wall_ends != null:
+		for end: MeshInstance3D in _wall_ends.get_children():
+			end.material_override = finished_material(end.get_meta("tint"), _harm, _pattern)
+	# Walls only break, or a long one would hide the fight in smoke.
+	var smoke := (float(_harm) / HARM_STEPS - SMOKES_FROM) / (1.0 - SMOKES_FROM)
+	if smoke < 0.0 or joins_up():
+		if _smoke != null:
+			_smoke.queue_free()
+			_smoke = null
+		return
+	if _smoke == null:
+		_smoke = DamageSmoke.new(Vector3(data.footprint.x, _top, data.footprint.y))
+		add_child(_smoke)
+	_smoke.show_harm(smoke)
+
+
 ## True if it is made to join up with its neighbors.
 func joins_up() -> bool:
 	return data.model != null and _model.has_node("arm")
@@ -301,7 +344,8 @@ func join_wall(wall: BuildingData, sides: int) -> void:
 		if (sides & (1 << i)) != 0:
 			var end := MeshInstance3D.new()
 			end.mesh = _arms[wall][i % 2]
-			end.material_override = finished_material(wall.color)
+			end.material_override = finished_material(wall.color, _harm, _pattern)
+			end.set_meta("tint", wall.color)
 			end.rotation.y = i * PI * 0.25
 			_wall_ends.add_child(end)
 	add_child(_wall_ends)
@@ -345,6 +389,8 @@ func stomp() -> void:
 ## this is added to the building.
 func go_on_from(old: BuildingLook) -> void:
 	_aim = old._aim
+	_pattern = old._pattern
+	show_harm(float(old._harm) / HARM_STEPS)
 	if _legs != null and old._legs != null:
 		_model.rotation.y = old._model.rotation.y
 		if old._legs.is_walking():
@@ -457,7 +503,7 @@ func _end_work() -> void:
 	_own_materials.clear()
 	if _wall_ends != null:
 		_wall_ends.visible = true
-	_paint(finished_material(data.color))
+	_paint(_material())
 	if _scaffold != null:
 		_scaffold.fold_up()
 		_scaffold = null
@@ -470,7 +516,7 @@ func _end_work() -> void:
 func _make_own_materials() -> Array[ShaderMaterial]:
 	var result: Array[ShaderMaterial] = []
 	for part: MeshInstance3D in _parts(_model):
-		var material: ShaderMaterial = finished_material(data.color).duplicate()
+		var material: ShaderMaterial = _material().duplicate()
 		var place := _place_in(part)
 		material.set_shader_parameter("lift", place.origin.y)
 		material.set_shader_parameter("stretch", place.basis.get_scale().y)

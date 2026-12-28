@@ -10,8 +10,9 @@
 class_name PoseModel
 extends Node3D
 
-## Numbers that the graphics card gets for each of them: a transform.
-const NUMBERS: int = 12
+## Numbers that the graphics card gets for each of them: a transform, how hurt it is and the
+## pattern of its wounds. The last two are for building.gdshader.
+const NUMBERS: int = 16
 ## The same for the spot below each of them.
 const SPOT_NUMBERS: int = 8
 ## Seconds that a blow takes to come back and to swing, for something as tall as a person.
@@ -92,6 +93,7 @@ func _add_pose(motion: String, mesh: Mesh, material: Material) -> void:
 	_motions[motion] = first + Vector2i(0, 1)
 	var multimesh := MultiMesh.new()
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	multimesh.use_custom_data = true
 	multimesh.mesh = mesh
 	var node := MultiMeshInstance3D.new()
 	node.multimesh = multimesh
@@ -161,8 +163,10 @@ func make_room() -> void:
 
 
 ## Upright, with +Z, the front of a model, in the direction it faces. One can be larger or
-## smaller than others of its type.
-func put(pose: int, x: float, y: float, z: float, facing: Vector3, size: float = 1.0) -> void:
+## smaller than others of its type. harm goes from 0 to 1, and pattern is any number that it keeps.
+func put(
+		pose: int, x: float, y: float, z: float, facing: Vector3, size: float = 1.0,
+		harm: float = 0.0, pattern: float = 0.0) -> void:
 	var scaled := _size * size
 	var ahead_x := facing.x * scaled
 	var ahead_z := facing.z * scaled
@@ -178,6 +182,8 @@ func put(pose: int, x: float, y: float, z: float, facing: Vector3, size: float =
 	out[i + 8] = -ahead_x
 	out[i + 10] = ahead_z
 	out[i + 11] = z
+	out[i + 12] = harm
+	out[i + 13] = pattern
 	if _spots != null:
 		var j := _spot_count * SPOT_NUMBERS
 		_spot_count += 1
@@ -189,9 +195,10 @@ func put(pose: int, x: float, y: float, z: float, facing: Vector3, size: float =
 
 ## The same for one that an explosion throws: high above the ground, and turned over.
 func put_flying(
-		pose: int, at: Vector3, flight: Flight, facing: Vector3, size: float = 1.0) -> void:
+		pose: int, at: Vector3, flight: Flight, facing: Vector3, size: float = 1.0,
+		harm: float = 0.0, pattern: float = 0.0) -> void:
 	var i := counts[pose] * NUMBERS
-	put(pose, at.x, at.y, at.z, facing, size)
+	put(pose, at.x, at.y, at.z, facing, size, harm, pattern)
 	if flight.tilt == 0.0:
 		_numbers[pose][i + 7] += flight.height
 		return

@@ -652,7 +652,8 @@ func _draw_units() -> void:
 			continue
 		(_models[u.data] as PoseModel).put(
 			u.pose, u.position.x + u.lateral_offset.x + u.velocity.x * u.waited, u.floor_height,
-			u.position.z + u.lateral_offset.z + u.velocity.z * u.waited, u.facing, u.size
+			u.position.z + u.lateral_offset.z + u.velocity.z * u.waited, u.facing, u.size,
+			1.0 - u.hp / u.data.max_health, u.lane
 		)
 	for model: PoseModel in _models.values():
 		model.finish()
@@ -661,7 +662,8 @@ func _draw_units() -> void:
 func _put_flying(u: HordeUnit) -> void:
 	var at := u.drawn_position()
 	at.y = u.floor_height
-	(_models[u.data] as PoseModel).put_flying(u.pose, at, u.flight, u.facing, u.size)
+	(_models[u.data] as PoseModel).put_flying(
+		u.pose, at, u.flight, u.facing, u.size, clampf(1.0 - u.hp / u.data.max_health, 0.0, 1.0), u.lane)
 
 
 func _pose_of(u: HordeUnit, model: PoseModel) -> int:

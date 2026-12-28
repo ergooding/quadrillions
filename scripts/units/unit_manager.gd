@@ -915,22 +915,25 @@ func _update_meshes(delta: float) -> void:
 	for model: PoseModel in _models.values():
 		model.make_room()
 	for unit: PlayerUnit in units:
+		var harm := clampf(1.0 - unit.hp / unit.max_health(), 0.0, 1.0)
+		var pattern := float(unit.get_instance_id() % 7)
 		if unit.squad != null:
 			for member: Squad.Member in unit.squad.members:
 				var spot := Terrain.lift(member.position)
 				if member.flight != null:
 					(_models[unit.data] as PoseModel).put_flying(
-						member.pose, spot, member.flight, member.facing)
+						member.pose, spot, member.flight, member.facing, 1.0, harm, pattern)
 					continue
 				(_models[unit.data] as PoseModel).put(
-					member.pose, spot.x, spot.y, spot.z, member.facing)
+					member.pose, spot.x, spot.y, spot.z, member.facing, 1.0, harm, pattern)
 			continue
 		var at := Terrain.lift(unit.position)
 		if unit.flight != null:
 			(_models[unit.data] as PoseModel).put_flying(
-				unit.pose, at, unit.flight, unit.mover.facing)
+				unit.pose, at, unit.flight, unit.mover.facing, 1.0, harm, pattern)
 			continue
-		(_models[unit.data] as PoseModel).put(unit.pose, at.x, at.y, at.z, unit.mover.facing)
+		(_models[unit.data] as PoseModel).put(
+			unit.pose, at.x, at.y, at.z, unit.mover.facing, 1.0, harm, pattern)
 	for model: PoseModel in _models.values():
 		model.finish()
 

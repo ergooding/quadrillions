@@ -19,6 +19,9 @@ signal building_destroyed(building_node: Node3D, data: BuildingData)
 ## Carries the node and its current HP after the hit (used by HUD HP bar).
 signal building_damaged(building_node: Node3D, current_hp: float)
 
+## A standing building has more or less health than before, for whatever reason.
+signal health_changed(building_node: Node3D)
+
 ## Emitted when a building starts walking and so leaves its cells, and when it has
 ## taken cells again. In between it still exists and keeps its health.
 signal building_lifted(building_node: Node3D, data: BuildingData)
@@ -361,6 +364,7 @@ func upgrade_building(building: Node3D, data: BuildingData) -> void:
 	_full[data] = data.full_health()
 	_health[building] += _full[data] - old_data.full_health()
 	building_upgraded.emit(building, old_data, data)
+	health_changed.emit(building)
 
 
 ## Take a building off its cells because it starts walking.
@@ -466,6 +470,7 @@ func damage_building(building_node: Node3D, amount: float) -> void:
 	_health[building_node] -= amount
 	if _health[building_node] > 0.0:
 		building_damaged.emit(building_node, _health[building_node])
+		health_changed.emit(building_node)
 		return
 	# HP is at or below zero — building is destroyed.
 
@@ -494,6 +499,7 @@ func mend_building(building_node: Node3D, amount: float) -> void:
 	if _health.has(building_node):
 		var data: BuildingData = building_node.get_meta("building_data")
 		_health[building_node] = minf(_health[building_node] + amount, data.full_health())
+		health_changed.emit(building_node)
 
 
 ## Public accessor for the unique-building registry.
@@ -535,6 +541,7 @@ func get_health(building_node: Node3D) -> float:
 ## Set the health of a standing building, for one that is put back as it was.
 func restore_health(building_node: Node3D, hp: float) -> void:
 	_health[building_node] = hp
+	health_changed.emit(building_node)
 
 
 ## Reset all state for scene reload. Called by GameRun before

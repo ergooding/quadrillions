@@ -16,9 +16,18 @@ uniform float heat = 0.0;
 // Where a part starts above the ground, and how much taller than its model it is.
 uniform float lift = 0.0;
 uniform float stretch = 1.0;
+// How damaged a building is, from 0 to 1, and which pattern the damage has. Units and enemies
+// have the same two in INSTANCE_CUSTOM.
+uniform float harm = 0.0;
+uniform float harm_pattern = 0.0;
 
 const vec3 PLAN = vec3(0.25, 0.75, 1.0);
 const vec3 WELD = vec3(1.0, 0.55, 0.15);
+const vec3 BARE_METAL = vec3(0.34, 0.33, 0.32);
+const vec3 EMBER = vec3(1.0, 0.22, 0.02);
+const vec3 WOUND = vec3(0.16, 0.008, 0.006);
+// Damage is drawn in squares, this many per cell.
+const float HARM_PIXELS = 24.0;
 
 #include "res://scripts/effects/crowd_shade.gdshaderinc"
 
@@ -27,6 +36,8 @@ varying vec3 at;
 varying vec3 place;
 varying float alive;
 varying vec3 side;
+// How damaged it is, which pattern, and how large its model is drawn.
+varying flat vec3 hurt;
 
 float grain(vec3 p) {
 	vec3 i = floor(p);
@@ -44,6 +55,7 @@ float grain(vec3 p) {
 void vertex() {
 	alive = UV2.y;
 	side = abs(NORMAL);
+	hurt = vec3(max(harm, INSTANCE_CUSTOM.r), harm_pattern + INSTANCE_CUSTOM.g, length(MODEL_MATRIX[0].xyz));
 	// Flesh breathes.
 	VERTEX += NORMAL * alive * (1.0 - UV.x) * 0.018 * sin(TIME * 2.2 + VERTEX.x * 3.0 + VERTEX.y * 2.0);
 	at = vec3(VERTEX.x, VERTEX.y * stretch + lift, VERTEX.z);
@@ -61,6 +73,34 @@ void fragment() {
 	color *= 0.86 + 0.28 * grain(at * 5.0);
 	color *= mix(crowd_light(place.xz, place.y), 1.0, UV.x);
 	ROUGHNESS = 1.0 - UV.y;
+	float shine = 1.0;
+	float ember = 0.0;
+	if (hurt.x > 0.01) {
+		vec3 spot = (floor(at * hurt.z * HARM_PIXELS + 0.37) + 0.5) / HARM_PIXELS + hurt.y * 17.0;
+		float scar = 0.65 * grain(spot * 3.3) + 0.35 * grain(spot * 9.0);
+		float depth = scar - mix(0.78, 0.44, hurt.x);
+		if (UV.x > 0.5) {
+			// Lights go out one by one, and the rest flicker. Eyes of units stay.
+			float lamp = grain(floor(at * 4.0) * 1.7 + hurt.y * 9.0);
+			float shaky = step(0.35, harm) * step(0.55, grain(vec3(TIME * 9.0, lamp * 40.0, 0.0)));
+			shine = lamp < harm * 0.75 ? 0.06 : 1.0 - 0.6 * shaky;
+		} else if (depth > 0.0) {
+			if (harm > 0.0 && depth > 0.15 && FRONT_FACING) {
+				// A hole. What shows is the inside of the shell.
+				discard;
+			}
+			if (alive > 0.5) {
+				color = depth > 0.05 ? WOUND : color * 0.5;
+				ROUGHNESS = 0.25;
+			} else {
+				color *= depth > 0.05 ? 0.13 : 0.42;
+				ROUGHNESS = 0.95;
+			}
+			ember = harm > 0.0 ? step(0.128, depth) : 0.0;
+		} else if (alive < 0.5 && grain(spot * vec3(5.0, 26.0, 5.0)) > mix(1.0, 0.76, hurt.x)) {
+			color = mix(color, BARE_METAL, 0.7);
+		}
+	}
 	SPECULAR = 0.35;
 	if (place.y > line) {
 		// Not there yet: the lattice it will be fitted to.
@@ -79,7 +119,8 @@ void fragment() {
 		float pulse = mix(1.0, 0.85 + 0.15 * sin(TIME * 2.6), alive);
 		if (FRONT_FACING) {
 			ALBEDO = color * (1.0 - UV.x);
-			EMISSION = color * UV.x * 1.15 * pulse;
+			EMISSION = color * UV.x * 1.15 * pulse * shine;
+			EMISSION += EMBER * ember * (0.35 + 1.3 * grain(vec3(at.xz * 7.0, TIME * 1.5)));
 		} else {
 			// Looking into an unfinished shell.
 			NORMAL = -NORMAL;
