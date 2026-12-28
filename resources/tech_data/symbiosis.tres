@@ -8,6 +8,7 @@ script = ExtResource("tech_data")
 id = "symbiosis"
 display_name = "Symbiosis"
 description = "Unlocks the Grafting Hall and its specialists."
+hotkey = "S"
 cost = {"money": 100, "organic": 100}
 branch = 1
 research_time = 55.0

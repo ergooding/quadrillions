@@ -84,6 +84,11 @@ func has_job(unit: PlayerUnit) -> bool:
 	return _jobs.has(unit)
 
 
+## True while a woodcutter is busy with forest that the player has sent it to itself.
+func has_own_area(unit: PlayerUnit) -> bool:
+	return _own_areas.has(unit)
+
+
 ## How many woodcutters a building has trained that are alive.
 func woodcutters_of(building: Node3D) -> int:
 	var id := building.get_instance_id()

@@ -29,5 +29,5 @@ id = "speed"
 display_name = "Speed"
 description = "It shoots more often."
 icon = "fast_shot"
-hotkey = "C"
+hotkey = "S"
 steps = Array[ExtResource("improvement_step")]([SubResource("Step1"), SubResource("Step2"), SubResource("Step3")])

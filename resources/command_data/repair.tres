@@ -7,5 +7,5 @@ script = ExtResource("command_data")
 id = "repair"
 display_name = "Repair"
 description = "Restores its health bit by bit for half of what it cost. Needs no workers."
-hotkey = "G"
+hotkey = "R"
 kind = 0

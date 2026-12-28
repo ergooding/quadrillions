@@ -9,6 +9,7 @@ script = ExtResource("decree_data")
 id = "militia"
 display_name = "Militia"
 description = "Call the reserve of maulers to the flag at once."
+hotkey = "I"
 cost = {"money": 60, "organic": 20}
 is_policy = false
 needs_level = 2

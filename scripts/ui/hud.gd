@@ -21,15 +21,18 @@ signal restart_requested(run_seed: int)
 signal menu_requested
 ## The player pointed at a spot on the minimap.
 signal location_picked(world_pos: Vector3)
+## The player gave an order on the minimap, with whether it was a right click.
+signal spot_ordered(world_pos: Vector3, is_right: bool)
+signal idle_worker_requested
 
 const TOP_HEIGHT: float = 34.0
 const MINIMAP_SIZE: float = 192.0
 const MARGIN: float = 14.0
 const SIDE_HEIGHT: float = MINIMAP_SIZE + MARGIN * 2.0
 const CENTER_HEIGHT: float = 160.0
-const BUTTON_SIZE := Vector2(68.0, 60.0)
+const BUTTON_SIZE := Vector2(58.0, 60.0)
 const BUTTON_GAP: float = 4.0
-const COLUMNS: int = 3
+const COLUMNS: int = 4
 const ROWS: int = 3
 ## Command slots the build menu fills. The last row is for other commands.
 const BUILD_SLOTS: int = COLUMNS * (ROWS - 1)
@@ -43,26 +46,31 @@ const TOOLTIP_SIZE := Vector2(360.0, 196.0)
 const SUGGESTION_TIME: float = 15.0
 const TRACKER_WIDTH: float = 330.0
 
-## Pages of the build menu, in button order: [category, icon, name, what is on it].
+## Pages of the build menu, in button order: [category, icon, name, what is on it, key]. The
+## letters of the buildings work next to these, so all must differ.
 const CATEGORIES: Array[Array] = [
-	[BuildingData.Category.CIVIC, "civic", "Civic", "Buildings that run and supply the settlement."],
-	[BuildingData.Category.MILITARY, "military", "Military", "Buildings that raise your forces."],
-	[BuildingData.Category.DEFENSIVE, "defensive", "Defensive", "Walls and towers that hold the natives back."],
+	[BuildingData.Category.CIVIC, "civic", "Civic", "Buildings that run and supply the settlement.", "I"],
+	[BuildingData.Category.MILITARY, "military", "Military", "Buildings that raise your forces.", "M"],
+	[BuildingData.Category.DEFENSIVE, "defensive", "Defensive", "Walls and towers that hold the natives back.", "D"],
 ]
 ## Orders for selected units, in button order: [command, icon, key, name, what it does].
-## The keys are in the words, because A, S and H are taken.
+## The keys and the order are those of Warcraft 3.
 const UNIT_ORDERS: Array[Array] = [
-	[UnitOrders.Command.ATTACK, "attack", "K", "Attack",
-		"Then click a native to go after it, or a spot to go there and fight whatever is on the way."],
 	[UnitOrders.Command.MOVE, "move", "M", "Move",
 		"Then click a spot. They don't stop to fight on the way. A right click does the same."],
-	[UnitOrders.Command.STOP, "stop", "P", "Stop",
+	[UnitOrders.Command.STOP, "stop", "S", "Stop",
 		"Drop everything and guard this spot. Workers wait for your next order."],
-	[UnitOrders.Command.HOLD, "hold", "O", "Hold",
+	[UnitOrders.Command.HOLD, "hold", "H", "Hold",
 		"Stay exactly here, and only fight what comes within reach. Workers wait for your next order."],
+	[UnitOrders.Command.ATTACK, "attack", "A", "Attack",
+		"Then click a native to go after it, or a spot to go there and fight whatever is on the way."],
+	[UnitOrders.Command.PATROL, "patrol", "P", "Patrol",
+		"Then click a spot. They go back and forth between here and there, and fight whatever they meet."],
 ]
-## Slot of the button that opens the build menu while workers are selected.
-const BUILD_MENU_SLOT: int = 4
+## Slot and letter of the button that opens the build menu while workers are selected.
+const BUILD_MENU_SLOT: int = 5
+const BUILD_KEY: String = "B"
+const DEMOLISH_KEY: String = "X"
 
 ## Open page when the menu shows the categories themselves.
 const NO_CATEGORY: int = -1
@@ -81,10 +89,14 @@ const RESOURCE_HELP: Dictionary = {
 
 ## Seconds a message stays before fading out.
 const MESSAGE_TIME: float = 5.0
-## Seconds in which a second click on Demolish does it.
+## Seconds in which a second press of Demolish does it.
 const DEMOLISH_CONFIRM_TIME: float = 4.0
 ## Shortest time between two warnings that a building is under attack.
 const ATTACK_WARNING_INTERVAL: float = 8.0
+## How many alerts can be gone back to, and for how many milliseconds the next press goes on
+## to the one before.
+const MAX_ALERTS: int = 8
+const ALERT_STEP_TIME: int = 3000
 
 # Injected by main.gd before the refs are used. See setup().
 var _camera_rig: CameraRig = null
@@ -164,6 +176,12 @@ var _tracker_label: Label = null
 var _suggestion: String = ""
 var _suggested: Dictionary = {}
 var _suggestion_left: float = 0.0
+## Where the last alerts were, the newest first, and which one was looked at when.
+var _alerts: Array[Vector3] = []
+var _alert_at: int = 0
+var _alert_seen_at: int = -ALERT_STEP_TIME
+var _idle_button: ConsoleButton = null
+var _is_tracker_hidden: bool = false
 var _kill_count: int = 0
 var _message_left: float = 0.0
 var _attack_warning_left: float = 0.0
@@ -224,11 +242,11 @@ func setup_buttons(types: Array[BuildingData]) -> void:
 		var category: int = CATEGORIES[i][0]
 		var on_page := types.filter(func(data: BuildingData) -> bool: return data.category == category)
 		_category_types[category] = on_page
-		var button := _add_command(i, UiArt.icon(CATEGORIES[i][1]), str(i + 1))
+		var button := _add_command(i, UiArt.icon(CATEGORIES[i][1]), CATEGORIES[i][4])
 		button.dimmed = on_page.is_empty()
 		button.pressed.connect(press_build_slot.bind(i))
 		var help: String = CATEGORIES[i][3] + (" None available yet." if on_page.is_empty() else "")
-		_attach_tooltip(button, "%s buildings" % CATEGORIES[i][2], "[%d]" % (i + 1), func() -> String:
+		_attach_tooltip(button, "%s buildings" % CATEGORIES[i][2], "[%s]" % CATEGORIES[i][4], func() -> String:
 			return help)
 		_category_buttons[category] = button
 		if on_page.size() > BUILD_SLOTS:
@@ -244,8 +262,7 @@ func setup_buttons(types: Array[BuildingData]) -> void:
 func _add_build_button(slot: int, data: BuildingData) -> void:
 	var button := _add_command(slot, UiArt.icon(data.id, data.color), data.hotkey)
 	button.pressed.connect(func() -> void: build_requested.emit(data))
-	var keys := "[%s] or [%d]" % [data.hotkey, slot + 1] if data.hotkey != "" else "[%d]" % (slot + 1)
-	_attach_tooltip(button, "Build %s" % data.display_name, keys, func() -> String:
+	_attach_tooltip(button, "Build %s" % data.display_name, "[%s]" % data.hotkey, func() -> String:
 		return "%s%s" % [_price_text(data), data.description])
 	_build_buttons[data] = button
 
@@ -256,12 +273,12 @@ func _add_action_buttons() -> void:
 		button.pressed.connect(func() -> void: press_build_slot(slot))
 		_attach_tooltip_from(button, func() -> PackedStringArray:
 			var actions := open_actions()
-			return _explain(actions[slot], slot) if slot < actions.size() else PackedStringArray(["", "", ""]))
+			return _explain(actions[slot]) if slot < actions.size() else PackedStringArray(["", "", ""]))
 		_action_buttons.append(button)
 
 
 ## The title, keys and text of the tooltip of an action.
-func _explain(action: EntityData, slot: int) -> PackedStringArray:
+func _explain(action: EntityData) -> PackedStringArray:
 	var title := action.display_name
 	var text := "%s%s" % [_price_text(action), action.description]
 	if action is UnitData:
@@ -293,7 +310,7 @@ func _explain(action: EntityData, slot: int) -> PackedStringArray:
 		else:
 			var step := what.steps[level]
 			var problem := Progress.tech_problem(step.needs_tech)
-			var count := _improvements.next_in(_selection.buildings, what).size()
+			var count := _improvements.next_in(_selection.leading_buildings(), what).size()
 			title = "Upgrade: %s" % what.level_name(level + 1)
 			text = "%sCosts %s%s and takes %ss. %s%s. %s" % [
 				problem + " " if problem != "" else "", Economy.describe(step.cost),
@@ -341,20 +358,17 @@ func _explain(action: EntityData, slot: int) -> PackedStringArray:
 			"Nothing is damaged. " if cost.is_empty() else "Costs about %s. " % Economy.describe(cost),
 			action.description
 		]
-	elif action is CommandData:
+	elif action is CommandData and (action as CommandData).kind == CommandData.Kind.AIM:
 		text = "Now: the %s one. %s" % [
 			TowerSystem.AIM_NAMES[_tower_system.aim_of(_selection.building)], action.description
 		]
-	var key := key_of(action)
-	return PackedStringArray([
-		title, "[%s] or [%d]" % [key, slot + 1] if key != "" else "[%d]" % (slot + 1), text
-	])
+	return PackedStringArray([title, "[%s]" % key_of(action), text])
 
 
 ## The level that the next click on an improvement starts from: that of the selected buildings
 ## furthest behind.
 func _level_of(what: ImprovementData) -> int:
-	var waiting := _improvements.next_in(_selection.buildings, what)
+	var waiting := _improvements.next_in(_selection.leading_buildings(), what)
 	return Improvements.level_of(
 		waiting[0] if not waiting.is_empty() else _selection.building, what)
 
@@ -376,12 +390,12 @@ func _add_order_buttons() -> void:
 		var order: Array = UNIT_ORDERS[slot]
 		var button := _add_command(slot, UiArt.icon(order[1]), order[2])
 		button.pressed.connect(func() -> void: order_requested.emit(order[0]))
-		_attach_tooltip(button, order[3], "[%s] or [%d]" % [order[2], slot + 1], func() -> String:
+		_attach_tooltip(button, order[3], "[%s]" % order[2], func() -> String:
 			return order[4])
 		_order_buttons[order[0]] = button
-	_build_menu_button = _add_command(BUILD_MENU_SLOT, UiArt.icon("build"), str(BUILD_MENU_SLOT + 1))
-	_build_menu_button.pressed.connect(_open_build_menu)
-	_attach_tooltip(_build_menu_button, "Build", "[%d]" % (BUILD_MENU_SLOT + 1), func() -> String:
+	_build_menu_button = _add_command(BUILD_MENU_SLOT, UiArt.icon("build"), BUILD_KEY)
+	_build_menu_button.pressed.connect(open_build_menu)
+	_attach_tooltip(_build_menu_button, "Build", "[%s]" % BUILD_KEY, func() -> String:
 		return "Choose a building to place.")
 
 
@@ -404,9 +418,17 @@ func _can_units_build() -> bool:
 		func(unit: PlayerUnit) -> bool: return BuildAbility.of(unit.data) != null)
 
 
-func _open_build_menu() -> void:
+## Show the build menu in place of the selected units' orders, if any of them can build.
+func open_build_menu() -> void:
+	if not _can_units_build():
+		return
 	_build_menu_of_units = true
 	_refresh_commands()
+
+
+## True while the command buttons are the build menu, or a building from it is being placed.
+func is_build_menu_open() -> bool:
+	return not is_building_selected() and not are_orders_open()
 
 
 ## Go back to the actions of what is selected.
@@ -441,16 +463,13 @@ func is_building_selected() -> bool:
 
 ## True if every selected building is being upgraded.
 func _is_all_upgrading() -> bool:
-	return _selection.buildings.all(_upgrades.is_upgrading)
+	return _selection.leading_buildings().all(_upgrades.is_upgrading)
 
 
-## The type of the selected buildings if they are finished and all of one type and level, or
-## null.
+## The type and level of the buildings that lead the selection, or null if those are not
+## finished.
 func selected_actor() -> BuildingData:
-	if (
-		not is_building_selected() or BuildGrid.is_site(_selection.building)
-		or not _selection.is_uniform()
-	):
+	if not is_building_selected() or BuildGrid.is_site(_selection.building):
 		return null
 	return _selection.building.get_meta("building_data")
 
@@ -476,7 +495,7 @@ func are_actions_open() -> bool:
 	)
 
 
-## The letter of an action, or "" if it only has a number.
+## The letter of an action.
 func key_of(action: EntityData) -> String:
 	if action is BuildingData and action.hotkey == "":
 		return UPGRADE_KEY
@@ -503,7 +522,7 @@ func close_page() -> void:
 
 
 func _is_researched_here(tech: TechData) -> bool:
-	return _selection.buildings.any(
+	return _selection.leading_buildings().any(
 		func(building: Node3D) -> bool: return _research.tech_of(building) == tech)
 
 
@@ -515,11 +534,6 @@ func press_build_slot(slot: int) -> void:
 			press_action(actions[slot])
 	elif is_building_selected():
 		return
-	elif are_orders_open():
-		if slot < UNIT_ORDERS.size():
-			order_requested.emit(UNIT_ORDERS[slot][0])
-		elif slot == BUILD_MENU_SLOT and _can_units_build():
-			_open_build_menu()
 	elif is_category_open():
 		var on_page: Array = _category_types[_open_category]
 		if slot < on_page.size():
@@ -579,6 +593,7 @@ func setup(
 	_minimap.buildings_parent = placer.buildings_parent
 	_minimap.horde_manager = horde_manager
 	_minimap.unit_manager = unit_manager
+	_minimap.is_order_waiting = _unit_orders.is_aiming
 
 
 ## Connect what depends on the mission and on what the player has unlocked. Call right after
@@ -602,6 +617,26 @@ func setup_progress(
 ## Draw attention to a spot on the minimap.
 func ping(at: Vector3) -> void:
 	_minimap.ping(at)
+	_alerts.push_front(at)
+	if _alerts.size() > MAX_ALERTS:
+		_alerts.pop_back()
+
+
+## Where something last happened, or if it was asked for just before, the time before that.
+## Null if nothing has.
+func next_alert() -> Variant:
+	if _alerts.is_empty():
+		return null
+	var now := Time.get_ticks_msec()
+	_alert_at = (_alert_at + 1) % _alerts.size() if now - _alert_seen_at < ALERT_STEP_TIME else 0
+	_alert_seen_at = now
+	return _alerts[_alert_at]
+
+
+## Hide what the mission asks for, or show it again.
+func toggle_tracker() -> void:
+	_is_tracker_hidden = not _is_tracker_hidden
+	_tracker.visible = _mission != null and not _is_tracker_hidden
 
 
 ## Add a panel of a special mode, below the tooltips.
@@ -749,7 +784,24 @@ func _build_minimap_panel() -> void:
 	_minimap.position = Vector2(MARGIN, MARGIN)
 	_minimap.size = Vector2(MINIMAP_SIZE, MINIMAP_SIZE)
 	_minimap.location_picked.connect(func(pos: Vector3) -> void: location_picked.emit(pos))
+	_minimap.order_given.connect(
+		func(pos: Vector3, is_right: bool) -> void: spot_ordered.emit(pos, is_right))
 	panel.add_child(_minimap)
+
+	_idle_button = ConsoleButton.new()
+	_idle_button.icon = UiArt.icon("worker")
+	_idle_button.size = Vector2(52.0, 40.0)
+	_idle_button.anchor_top = 1.0
+	_idle_button.anchor_bottom = 1.0
+	_idle_button.offset_left = 4.0
+	_idle_button.offset_right = 56.0
+	_idle_button.offset_top = -SIDE_HEIGHT - 44.0
+	_idle_button.offset_bottom = -SIDE_HEIGHT - 4.0
+	_idle_button.visible = false
+	_idle_button.pressed.connect(func() -> void: idle_worker_requested.emit())
+	_attach_tooltip(_idle_button, "Idle workers", "[F8]", func() -> String:
+		return "Select a worker who has nothing to do. Again for the next one.")
+	_root.add_child(_idle_button)
 
 
 func _build_info_panel() -> void:
@@ -798,14 +850,12 @@ func _build_info_panel() -> void:
 	_help.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	screen.add_child(_help)
 	var controls: Array[PackedStringArray] = [
-		["Click", "select"], ["Drag", "select all"], ["WASD", "move"], ["QE RF", "turn, tilt"],
-		["Double-click", "select this type"], ["Right-drag", "move"],
-		["Middle-drag", "look around"], ["Scroll", "zoom"],
-		["Space", "pause"], ["Delete", "demolish"],
-		["Ctrl+Z", "undo"], ["Ctrl+Y", "redo"],
+		["Left", "select"], ["Right", "order"], ["Ctrl+1", "keep group"], ["1", "its group"],
+		["F8", "idle worker"], ["Backsp.", "Town Hall"], ["Enter", "last alert"], ["Arrows", "look around"],
+		["Space", "pause"], ["Ctrl+Z", "undo"], ["Alt", "health"], ["F1", "handbook"],
 	]
 	# Where each column starts, and how much room its keys take.
-	var columns: Array[Vector2] = [Vector2(14.0, 72.0), Vector2(194.0, 122.0), Vector2(496.0, 72.0)]
+	var columns: Array[Vector2] = [Vector2(14.0, 72.0), Vector2(208.0, 80.0), Vector2(428.0, 72.0)]
 	for i: int in range(controls.size()):
 		var at := Vector2(columns[i / 4].x, 14.0 + (i % 4) * 27.0)
 		var key := UiArt.label(controls[i][0], UiArt.GOLD)
@@ -858,19 +908,19 @@ func _build_command_panel() -> void:
 	panel.screens = [Rect2(MARGIN, MARGIN, -MARGIN, -MARGIN)]
 	panel.name = "Commands"
 
-	_pause_button = _add_command(6, UiArt.icon("pause"), "")
+	_pause_button = _add_command(BUILD_SLOTS, UiArt.icon("pause"), "")
 	_pause_button.pressed.connect(func() -> void: pause_requested.emit())
 	_attach_tooltip(_pause_button, "Pause", "[Space]", func() -> String:
 		return "Stop time. You can still look around and build.")
-	_demolish_button = _add_command(7, UiArt.icon("demolish"), "")
-	_demolish_button.pressed.connect(_on_demolish_pressed)
-	_attach_tooltip(_demolish_button, "Demolish", "[Delete]", func() -> String:
-		return "Remove what is selected and get its full cost back. The button asks for a second click.")
-	_cancel_button = _add_command(8, UiArt.icon("cancel"), "")
+	_demolish_button = _add_command(BUILD_SLOTS + COLUMNS - 2, UiArt.icon("demolish"), DEMOLISH_KEY)
+	_demolish_button.pressed.connect(press_demolish)
+	_attach_tooltip(_demolish_button, "Demolish", "[%s]" % DEMOLISH_KEY, func() -> String:
+		return "Remove what is selected and get its full cost back. Click or press the key twice.")
+	_cancel_button = _add_command(BUILD_SLOTS + COLUMNS - 1, UiArt.icon("cancel"), "")
 	_cancel_button.pressed.connect(func() -> void: cancel_requested.emit())
 	_attach_tooltip(_cancel_button, "Cancel", "[Esc]", func() -> String:
-		return "Stop building, or clear the selection.")
-	_back_button = _add_command(8, UiArt.icon("back"), "")
+		return "Stop placing, take back the last thing this building is making, or let go of the selection.")
+	_back_button = _add_command(BUILD_SLOTS + COLUMNS - 1, UiArt.icon("back"), "")
 	_back_button.pressed.connect(func() -> void: cancel_requested.emit())
 	_attach_tooltip(_back_button, "Back", "[Esc]", func() -> String:
 		return "Go back one step.")
@@ -974,7 +1024,7 @@ func _add_console_panel(height: float) -> FramedPanel:
 	return panel
 
 
-## Put a button in one of the nine command slots, counted from the top left.
+## Put a button in one of the twelve command slots, counted from the top left.
 func _add_command(slot: int, icon: Texture2D, hotkey: String) -> ConsoleButton:
 	var button := ConsoleButton.new()
 	button.icon = icon
@@ -1025,9 +1075,9 @@ func _make_health_bar(fraction: Callable) -> Control:
 # Updates
 # ---------------------------------------------------------------------------
 
-## The button must be clicked twice, because it sits right below the upgrades. The Delete key
-## works at once.
-func _on_demolish_pressed() -> void:
+## The button or its key must be pressed twice, because it sits right below the upgrades and
+## among the letters of other commands.
+func press_demolish() -> void:
 	if _is_demolish_armed():
 		_demolish_left = 0.0
 		demolish_requested.emit()
@@ -1037,7 +1087,7 @@ func _on_demolish_pressed() -> void:
 	var what := "%d buildings" % _to_demolish.size()
 	if _to_demolish.size() == 1:
 		what = "the %s" % (_to_demolish[0].get_meta("building_data") as BuildingData).display_name
-	show_message("Click again to demolish %s." % what, UiArt.RED)
+	show_message("Click or press [X] again to demolish %s." % what, UiArt.RED)
 
 
 ## True while the next click on Demolish removes what is selected.
@@ -1080,6 +1130,7 @@ func refresh() -> void:
 	_refresh_commands()
 	_refresh_tracker()
 	_suggest_news()
+	_idle_button.visible = not _construction.idle_workers().is_empty()
 
 
 ## Tell about the types of natives and troubles that are new in this run, one at a time.
@@ -1179,6 +1230,8 @@ func _refresh_info() -> void:
 			]
 		elif _forestry.has_job(unit):
 			doing = "Heading for the trees." if unit.mover.is_walking() else "Felling trees."
+		elif unit.order == PlayerUnit.Order.PATROL:
+			doing = "On patrol."
 		elif unit.is_under_way and unit.order == PlayerUnit.Order.ADVANCE:
 			doing = "Fighting its way to where you sent it."
 		elif unit.is_under_way:
@@ -1256,7 +1309,9 @@ func _show_group(things: Array) -> void:
 			in_training += _training.queue_of(thing).size()
 
 	var types := counts.keys()
-	var first: Resource = types[0]
+	var lead: Variant = _selection.building if _selection.building != null else (
+		_selection.own_unit if _selection.own_unit != null else _selection.unit)
+	var first: Resource = lead.get_meta("building_data") if lead is Node3D else lead.data
 	_portrait.show_type(first)
 	_name_label.add_theme_color_override(
 		"font_color", UiArt.RED if _selection.unit != null else UiArt.TEXT
@@ -1265,13 +1320,12 @@ func _show_group(things: Array) -> void:
 		_name_label.text = "%d x %s" % [things.size(), first.display_name]
 		_description_label.text = _loot_text(first) if first is EnemyData else first.description
 	else:
-		_name_label.text = "%d %s" % [
-			things.size(), "buildings" if _selection.building != null else "units"
-		]
+		# The type whose commands show. Tab goes to the next one.
+		_name_label.text = "%d x %s" % [counts[first], first.display_name]
 		var parts := PackedStringArray()
 		for data: Resource in types:
 			parts.append("%d x %s" % [counts[data], data.display_name])
-		_description_label.text = ", ".join(parts)
+		_description_label.text = "Selected: %s. [Tab] for the next type." % ", ".join(parts)
 
 	var notes := PackedStringArray()
 	if sites > 0:
@@ -1315,7 +1369,7 @@ func _show_site(building: Node3D) -> void:
 ## Fill in what the selected building is training. Returns false if it is idle.
 func _show_queue(queue: Array[UnitData]) -> bool:
 	if queue.is_empty():
-		var hint := "Right-click the map to move the flag where its units gather."
+		var hint := "A right click moves its flag."
 		if _forestry.is_clearing(_selection.building):
 			hint = "%d cells of forest left to clear." % _forestry.cells_left(_selection.building)
 		elif Forestry.trains_woodcutters(_selection.building.get_meta("building_data")):
@@ -1412,6 +1466,13 @@ func _number(value: float) -> String:
 	return str(snappedf(value, 0.1)).trim_suffix(".0")
 
 
+## True while something is selected that can be demolished.
+func can_demolish() -> bool:
+	return not _placer.is_placing() and _selection.buildings.any(
+		func(building: Node3D) -> bool:
+			return not (building.get_meta("building_data") as BuildingData).unique)
+
+
 func _refresh_commands() -> void:
 	for category: int in _category_buttons:
 		_category_buttons[category].visible = (
@@ -1429,9 +1490,7 @@ func _refresh_commands() -> void:
 		var button: ConsoleButton = _build_buttons[data]
 		if button.active != (data == placing):
 			button.active = data == placing
-	_demolish_button.visible = placing == null and _selection.buildings.any(
-		func(building: Node3D) -> bool:
-			return not (building.get_meta("building_data") as BuildingData).unique)
+	_demolish_button.visible = can_demolish()
 	if _demolish_button.active != _is_demolish_armed():
 		_demolish_button.active = _is_demolish_armed()
 	# Both sit in the last slot and go back one step; see main.gd.
@@ -1457,7 +1516,7 @@ func _refresh_actions() -> void:
 			continue
 		var action := actions[slot]
 		var icon := UiArt.icon(_icon_of(action), action.color)
-		var key := key_of(action) if key_of(action) != "" else str(slot + 1)
+		var key := key_of(action)
 		var active := _is_active(action)
 		var dimmed := _is_dimmed(action)
 		if action is ImprovementData:
@@ -1485,12 +1544,12 @@ func _icon_of(action: EntityData) -> String:
 ## True for what is going on now.
 func _is_active(action: EntityData) -> bool:
 	if action is BuildingData:
-		return _selection.buildings.all(
+		return _selection.leading_buildings().all(
 			func(building: Node3D) -> bool: return _upgrades.next_of(building) == action)
 	if action is ImprovementData:
 		return (
-			_improvements.next_in(_selection.buildings, action).is_empty()
-			and _selection.buildings.any(_improvements.is_improving.bind(action))
+			_improvements.next_in(_selection.leading_buildings(), action).is_empty()
+			and _selection.leading_buildings().any(_improvements.is_improving.bind(action))
 		)
 	if action is TechData:
 		return _research.is_researching(action)
@@ -1583,19 +1642,19 @@ func _on_building_damaged(node: Node3D, _hp: float) -> void:
 		return
 	_attack_warning_left = ATTACK_WARNING_INTERVAL
 	var data: BuildingData = node.get_meta("building_data")
-	_minimap.ping(node.position)
+	ping(node.position)
 	# Don't cover the instructions while something is being placed.
 	if _placer == null or not _placer.is_placing():
 		show_message("%s under attack!" % data.display_name, UiArt.RED)
 
 
 func _on_unit_lost(unit: PlayerUnit) -> void:
-	_minimap.ping(unit.position)
+	ping(unit.position)
 	if not _placer.is_placing():
 		show_message("%s lost!" % unit.data.display_name, UiArt.RED)
 
 
 func _on_building_destroyed(node: Node3D, data: BuildingData) -> void:
-	_minimap.ping(node.position)
+	ping(node.position)
 	if _placer == null or not _placer.is_placing():
 		show_message("%s destroyed!" % data.display_name, UiArt.RED)

@@ -26,6 +26,6 @@ Types and numbers live here, so that a new building, unit or enemy needs little 
 - **Copy an existing file and edit that.** Each part is a `sub_resource` with its own script as an `ext_resource`. The list looks like `abilities = Array[ExtResource("ability")]([SubResource("MoveAbility")])`, where `ability` is `ability.gd`.
 - Only write settings that differ from the default in the script. What each means is in the comment above it there.
 - `id` is lowercase with underscores, and unique. Only the levels of one building share an id.
-- `hotkey` must be free: see the list in [the interface rules](../scripts/ui/CLAUDE.md). All buildings need different letters, and so do the units of one building.
+- `hotkey` must be free: see the list in [the interface rules](../scripts/ui/CLAUDE.md). It has to differ from the others on the same page.
 - Costs use the ids in `Economy`, and never supplies.
 - Numbers you picked yourself are **Unconfirmed** in [DECISIONS.md](../DECISIONS.md). Check that `description` still fits after changing them.

@@ -13,6 +13,7 @@ script = ExtResource("decree_data")
 id = "levy"
 display_name = "Levy"
 description = "Take the money now and hear the complaints later."
+hotkey = "L"
 cost = {}
 is_policy = false
 needs_level = 1

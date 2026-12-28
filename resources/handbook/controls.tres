@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="HandbookPage" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/help/handbook_page.gd" id="handbook_page"]
+
+[resource]
+script = ExtResource("handbook_page")
+title = "Controls"
+order = 15
+words = PackedStringArray("controls", "keys", "hotkeys")
+text = "The game is played like Warcraft 3, with the same keys. A letter presses the button that shows it, so it depends on what is selected.
+
+Selecting:
+
+- Click, or drag a box. Shift adds or takes out. A double click or Ctrl+click takes everything of that type in view.
+- Ctrl+1 to Ctrl+9 and Ctrl+0 keep a group under that number, and Shift with the number adds to it. The number selects the group, and pressed twice it looks there.
+- Tab goes to the next type in a mixed selection. F8 or the key left of 1 selects an idle Worker, and Backspace the Town Hall.
+
+Orders:
+
+- A right click moves, attacks or sends to work, on the map and on the minimap.
+- M is move, S stop, H hold, A attack and P patrol. After M, A and P, click where. Hold Shift to give several orders in a row.
+
+Buildings:
+
+- With a Worker selected, B opens the build menu, and then a letter picks the building, such as B for the Barracks, F for the Habitat (the Farm) or T for a Gun Tower. With nothing selected the build menu is open already.
+- A click places one building. Hold Shift to place more. Walls go on until you stop.
+- U upgrades, and towers have D for damage, S for speed and N for range. R repairs, Y sets the rally point, and X pressed twice demolishes. Esc takes back the last unit in training, an upgrade or research.
+
+Looking around:
+
+- The arrow keys, the edges of the window or dragging with the middle mouse button move the camera. The wheel, Page Up and Page Down zoom. Insert and Delete turn.
+- Home and End tilt, and dragging with Ctrl and the middle button looks around freely.
+- Enter goes to the last alert, and again to the one before. Holding Alt shows everybody's health.
+
+Not from Warcraft 3:
+
+- Space pauses, and so do F10 and the Pause key. Ctrl+Z and Ctrl+Y undo and redo building. F1 opens this handbook, and F9 hides or shows the mission."

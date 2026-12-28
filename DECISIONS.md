@@ -18,6 +18,18 @@ A tower for single targets, one for crowds with low splash damage, and artillery
 - **Result:** on the branch `issues-autonomy`: Gun Tower, Scatter Tower and Mortar, all in the build menu.
 - **Unconfirmed:** the names; that all three upgrades can be had together, have three levels and can be worked on at the same time; that level III needs Ballistics; that the Mortar still needs Siegecraft, which no longer needs Ballistics; that more range leaves the Mortar's minimum range alone; that the Gun Tower is made of wood and the others of rock; that the Flame Tower became a Fire upgrade of the Scatter Tower; that a group upgrades those furthest behind first; and all numbers.
 
+### The controls are those of Warcraft 3
+**Evan's request**: a system in the style of Warcraft 3 with the same hotkeys. It replaces the keys under "Units take the orders Attack, Move, Stop and Hold", most of "Right-drag pans the camera, and right click is for Move", the number keys of the build menu, and WASD, Q, E, R and F for the camera. "Controls" in [DESIGN.md](DESIGN.md) lists all of them.
+- **Why:** it is what Evan prefers.
+- **How the keys were found:** from a copy of the game's default hotkey file and Blizzard's own list of commands, not from memory. Where a building here does the job of one there, it has that key.
+- **Unconfirmed:**
+  - Space still pauses, though in Warcraft 3 it goes to the last alert, because pausing is central here. Enter goes to the alert.
+  - Which buildings count as each other's counterpart, and the keys for what Warcraft 3 doesn't have. So the Mortar has O, because C, the Cannon Tower's key, is the Stone Cutter's.
+  - Right-drag still moves the camera, but only while a right click has nothing to order. Otherwise a slip of the mouse would swallow orders.
+  - The build menu keeps its three pages and stays open while nothing is selected. Warcraft 3 has one page, and only for workers.
+  - Walls go on after a click without Shift; other buildings don't.
+  - Esc takes back training, upgrades and research, but never removes an unfinished building as it does in Warcraft 3, and X must be pressed twice, both because of "Upgrading a tower must never cost a tower".
+
 ### Upgrading a tower must never cost a tower
 Evan upgraded towers and they were gone. The Demolish button showed a hammer, sat right below the upgrades and worked on the first click, and Flame Towers set the wooden towers beside them on fire.
 - **Result:** Demolish has a different picture and asks for a second click, and the player's own shots no longer light buildings.
@@ -111,6 +123,8 @@ Instead of a list of five waves. The preview still shows the next one. (#11)
 ## 2026-12-23
 
 ### Units take the orders Attack, Move, Stop and Hold
+- **Status:** the keys were replaced on 2026-12-27, see "The controls are those of Warcraft 3", which also added Patrol.
+
 Selected units show these four as buttons, in place of the build menu.
 - **Why:** Evan's request, as the standard starting points. More can follow.
 - **Result:** in the game, for every unit. This completes #3 and adds to "Right click sends workers to the closest work": Barracks units can be sent now too.
@@ -288,6 +302,8 @@ Civic holds buildings like the Town Hall, Military the Barracks and factories, a
 - **Unconfirmed:** the Stone Cutter and Timber Harvester are Civic.
 
 ### Right-drag pans the camera, and right click is for Move
+- **Status:** since 2026-12-27 the middle button pans, and right-drag only while nothing that takes a right click is selected.
+
 A right click without dragging is kept for ordering units to move (#3).
 
 ### Planning shows the grid, the planned walls and the enemies' route

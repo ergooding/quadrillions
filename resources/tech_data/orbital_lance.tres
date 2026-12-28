@@ -16,6 +16,7 @@ script = ExtResource("tech_data")
 id = "orbital_lance"
 display_name = "Orbital Lance"
 description = "A weapon in the sky that ends the fight for this world."
+hotkey = "O"
 cost = {"money": 500, "stone": 300, "organic": 200}
 branch = 0
 research_time = 180.0

@@ -14,6 +14,7 @@ script = ExtResource("tech_data")
 id = "quickening"
 display_name = "Quickening"
 description = "Units are ready sooner."
+hotkey = "Q"
 cost = {"money": 80, "organic": 80}
 branch = 1
 research_time = 50.0

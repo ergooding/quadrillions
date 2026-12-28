@@ -12,7 +12,7 @@ A **campaign** is a sector of thirteen worlds with three charters to lose. Each 
 
 Check out `issues-autonomy` in a worktree or a second clone, and start the game as usual.
 
-1. **Skirmish** (about 25 minutes): eight waves. Build Gun and Scatter Towers, and upgrade their damage, speed and range one by one. Build a Laboratory (Y) and research Siegecraft for the Mortar. Pause to see how the preview shows the next wave.
+1. **Skirmish** (about 25 minutes): eight waves. Build Gun and Scatter Towers, and upgrade their damage, speed and range one by one. Build a Laboratory (S) and research Siegecraft for the Mortar. Pause to see how the preview shows the next wave.
 2. **Campaign**: pick a world in the outer ring, add cargo and launch. After a capture, pick a doctrine and build infrastructure.
 3. **Handbook**: press F1 at any time.
 4. **Debug mode**: send a batch of 2000. Give Scatter Towers beside a forest the Fire upgrade and watch it burn.
@@ -56,7 +56,7 @@ Check out `issues-autonomy` in a worktree or a second clone, and start the game 
 
 ### #5 Research
 - **Recommendation:** a building to defend, rather than a menu.
-- **Built:** the Laboratory (Y) works out one technology at a time, for 40 to 60 seconds, or 180 for a project. More Laboratories work side by side. It costs money and other resources, and can be ordered while paused.
+- **Built:** the Laboratory (S) works out one technology at a time, for 40 to 60 seconds, or 180 for a project. More Laboratories work side by side. It costs money and other resources, and can be ordered while paused.
 - **Checked:** scripted, stopping and refunds included.
 
 ### #15 Government actions through the Town Hall
@@ -160,6 +160,7 @@ Check out `issues-autonomy` in a worktree or a second clone, and start the game 
 ---
 
 ## Also changed
+- **Controls like Warcraft 3**, at Evan's request after the first review. "Controls" in [DESIGN.md](../DESIGN.md) lists the keys, and so does the handbook.
 - Working out the weather and the route preview no longer holds up the navmesh, which made the game stutter in long test runs.
 - **A handbook inside the game**, after Evan's request during this work for hyperlinked documentation in modal windows, as in Stellaris. It has 106 articles that link to each other. Press F1 with the cursor on a button, or the ? at the top left. Articles about buildings, units and so on are made from their data files, so their numbers stay right.
 

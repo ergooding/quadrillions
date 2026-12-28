@@ -23,6 +23,7 @@ script = ExtResource("decree_data")
 id = "forced_labor"
 display_name = "Forced Labor"
 description = "Work until it is done, on half a stomach."
+hotkey = "F"
 cost = {}
 is_policy = true
 needs_level = 1

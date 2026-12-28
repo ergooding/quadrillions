@@ -18,6 +18,7 @@ script = ExtResource("decree_data")
 id = "flesh_tithe"
 display_name = "Flesh Tithe"
 description = "Nothing of the dead goes to waste, and the abominations go hungry."
+hotkey = "T"
 cost = {}
 is_policy = true
 needs_level = 2

@@ -29,5 +29,5 @@ id = "range"
 display_name = "Range"
 description = "Its shots reach further."
 icon = "far_shot"
-hotkey = "V"
+hotkey = "N"
 steps = Array[ExtResource("improvement_step")]([SubResource("Step1"), SubResource("Step2"), SubResource("Step3")])

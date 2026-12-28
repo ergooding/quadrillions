@@ -1,28 +1,34 @@
 ## CameraRig — RTS camera that goes from an overhead view down to eye level.
 ## The rig is a pivot that follows the height of the ground; the Camera3D child orbits around it.
-## WASD / arrow keys pan, Q/E rotate, R/F tilt, mouse wheel zooms towards the
-## cursor. Dragging with the right mouse button pulls the ground along, and
-## dragging with the middle one rotates and tilts.
+## It works like in Warcraft 3: the arrow keys and the edges of the window pan, dragging with
+## the middle mouse button pulls the ground along, Insert and Delete rotate, and the mouse
+## wheel, Page Up and Page Down zoom. On top of that, Home and End tilt, and dragging with
+## Ctrl and the middle button rotates and tilts. While a right click has nothing to order,
+## dragging with the right button pans too.
 ##
 ## Zooming in also lowers the camera, so scrolling alone ends among the units.
-## R/F and dragging add to that automatic angle.
+## Tilting adds to that automatic angle.
 class_name CameraRig
 extends Node3D
 
-## The right button was pressed and let go without dragging. Dragging pans, so
-## anything a right click should do must listen to this, not to the button.
+## The right button was pressed, or if right_click_orders says no, was let go without
+## dragging. Anything a right click should do must listen to this, not to the button.
 signal right_clicked(screen_pos: Vector2)
 
 ## Pan speed in world units/second. Slower close to the ground and faster from high up.
 @export var pan_speed: float = 20.0
-## Q/E rotation speed in degrees/second.
+## Rotation speed of the keys in degrees/second.
 @export var rotate_speed: float = 90.0
-## R/F tilt speed in degrees/second.
+## Tilt speed of the keys in degrees/second.
 @export var tilt_speed: float = 60.0
 ## Degrees turned per pixel of middle-mouse drag.
 @export var drag_sensitivity: float = 0.3
 ## Each wheel step multiplies the distance by this (or divides, going out).
 @export var zoom_factor: float = 0.85
+## Wheel steps per second while a zoom key is held.
+@export var key_zoom_speed: float = 9.0
+## How close to the edge of the window the cursor pans, in interface units.
+@export var edge_width: float = 6.0
 ## Closest and farthest distance from the pivot. The farthest shows the whole map from above
 ## the clouds; see Weather.CLOUDS_FROM.
 @export var zoom_min: float = 3.0
@@ -55,6 +61,9 @@ const SHALLOW_ANGLE: float = 0.26
 
 ## Area the pivot may move in, on X and Z. Set by main.gd before add_child.
 var bounds: Rect2 = Rect2()
+## Says whether a right click would be an order now. Then it counts from the moment the
+## button goes down, and doesn't pan. Set by main.gd.
+var right_click_orders: Callable = Callable()
 ## How far above the window's middle the pivot appears, as a share of half the
 ## window height. Centers the view in the part the interface leaves open.
 var view_shift: float = 0.0
@@ -75,7 +84,10 @@ var _pivot_roof: float = 0.0    # height of the ground or building under the piv
 var _camera_roof: float = 0.0   # the same under the camera
 var _ground: float = 0.0        # height of the ground under the pivot
 
-var _dragging: bool = false       # middle button: looking around
+var _dragging: bool = false       # middle button went down on the map
+var _looking: bool = false        # with Ctrl: looks around instead of panning
+var _drag_from: Vector2 = Vector2.ZERO
+var _cursor_inside: bool = false  # the cursor is in the window, and has moved there
 var _right_held: bool = false     # right button went down on the map
 var _panning: bool = false        # and has moved far enough to be a drag
 var _pan_from: Vector2 = Vector2.ZERO   # cursor position panned up to so far
@@ -98,9 +110,16 @@ func get_camera() -> Camera3D:
 	return _camera
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_MOUSE_EXIT or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_cursor_inside = false
+
+
 func _process(delta: float) -> void:
-	_handle_pan(delta)
-	_handle_rotate(delta)
+	if not HandbookWindow.is_open():
+		_handle_pan(delta)
+		_handle_rotate(delta)
+		_handle_zoom(delta)
 
 	var weight := 1.0 - exp(-smoothing * delta)
 	_ground = lerpf(_ground, Terrain.height_at(position), 1.0 - exp(-HEIGHT_SMOOTHING * delta))
@@ -117,10 +136,14 @@ func _process(delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		var motion := event as InputEventMouseMotion
+		_cursor_inside = true
 		# A button missing from the mask was released outside the window.
 		_dragging = _dragging and motion.button_mask & MOUSE_BUTTON_MASK_MIDDLE != 0
 		_right_held = _right_held and motion.button_mask & MOUSE_BUTTON_MASK_RIGHT != 0
-		if _dragging:
+		if _dragging and not _looking:
+			_drag_ground(_drag_from, motion.position)
+			_drag_from = motion.position
+		elif _dragging:
 			_target_yaw -= deg_to_rad(motion.relative.x * drag_sensitivity)
 			_add_tilt(motion.relative.y * drag_sensitivity)
 		if _right_held:
@@ -148,7 +171,12 @@ func _unhandled_input(event: InputEvent) -> void:
 				_target_distance = minf(_target_distance / zoom_factor, zoom_max)
 			MOUSE_BUTTON_MIDDLE:
 				_dragging = true
+				_looking = mb.is_command_or_control_pressed()
+				_drag_from = mb.position
 			MOUSE_BUTTON_RIGHT:
+				if right_click_orders.is_valid() and right_click_orders.call():
+					right_clicked.emit(mb.position)
+					return
 				_right_held = true
 				_panning = false
 				_pan_from = mb.position
@@ -158,12 +186,30 @@ func _handle_pan(delta: float) -> void:
 	var dir := Input.get_vector(
 		"camera_pan_left", "camera_pan_right", "camera_pan_up", "camera_pan_down"
 	)
+	dir = (dir + _edge_direction()).limit_length()
 	if dir == Vector2.ZERO:
 		return
 	# Pan relative to where the camera faces.
 	var speed := pan_speed * clampf(_distance / overhead_distance, MIN_PAN_SCALE, MAX_PAN_SCALE)
 	var move := Vector3(dir.x, 0.0, dir.y).rotated(Vector3.UP, rotation.y)
 	_move_target(move * speed * delta)
+
+
+## Which edges of the window the cursor is at. Not during a drag, which may end there.
+func _edge_direction() -> Vector2:
+	if not _cursor_inside or Input.get_mouse_button_mask() != 0:
+		return Vector2.ZERO
+	var at := get_viewport().get_mouse_position()
+	var far := get_viewport().get_visible_rect().size - Vector2.ONE * edge_width
+	return Vector2(
+		float(at.x >= far.x) - float(at.x < edge_width),
+		float(at.y >= far.y) - float(at.y < edge_width)
+	)
+
+
+func _handle_zoom(delta: float) -> void:
+	var steps := Input.get_axis("camera_zoom_out", "camera_zoom_in") * key_zoom_speed * delta
+	_target_distance = clampf(_target_distance * pow(zoom_factor, steps), zoom_min, zoom_max)
 
 
 func _handle_rotate(delta: float) -> void:

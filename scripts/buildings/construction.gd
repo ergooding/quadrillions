@@ -77,6 +77,15 @@ func worker_count() -> int:
 	return count
 
 
+## The workers that stand around with nothing to do.
+func idle_workers() -> Array[PlayerUnit]:
+	return unit_manager.units.filter(func(unit: PlayerUnit) -> bool:
+		return (
+			BuildAbility.of(unit.data) != null and unit.is_alive() and not unit.is_under_way
+			and unit.queued.is_empty() and not _jobs.has(unit)
+		))
+
+
 ## True if any worker would take work, now or once it gets where it was sent.
 func has_willing_worker() -> bool:
 	return unit_manager.units.any(func(unit: PlayerUnit) -> bool:

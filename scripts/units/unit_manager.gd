@@ -46,6 +46,7 @@ func _exit_tree() -> void:
 	for unit: PlayerUnit in units:
 		unit.target = null
 		unit.prey = null
+		unit.queued = []
 
 
 ## Add a unit at a spot on the ground, guarding a place around a rally point.
@@ -71,13 +72,25 @@ func move_posts(trainer: Node3D, rally: Vector3) -> void:
 
 
 ## Send units to a spot, which becomes their post. They stand around it like around a flag.
-## They don't stop for enemies, unless they are to fight on the way.
-func order_move(group: Array[PlayerUnit], to: Vector3, fight: bool = false) -> void:
+## They don't stop for enemies, unless they are to fight on the way. first_place is the place
+## around the spot that the first of them gets.
+func order_move(
+		group: Array[PlayerUnit], to: Vector3, fight: bool = false, first_place: int = 0) -> void:
 	for i: int in range(group.size()):
 		var unit := group[i]
 		_begin_order(unit, PlayerUnit.Order.ADVANCE if fight else PlayerUnit.Order.MOVE)
 		unit.is_under_way = true
-		unit.post = _place_around(to, i)
+		unit.post = _place_around(to, first_place + i)
+
+
+## Have units go back and forth between where they are and a spot, until their next order.
+func order_patrol(group: Array[PlayerUnit], to: Vector3, first_place: int = 0) -> void:
+	for i: int in range(group.size()):
+		var unit := group[i]
+		_begin_order(unit, PlayerUnit.Order.PATROL)
+		unit.is_under_way = true
+		unit.patrol_from = unit.position
+		unit.post = _place_around(to, first_place + i)
 
 
 ## Have units go after one enemy until it is dead. Then they guard the spot they got to.
@@ -224,6 +237,7 @@ func _begin_order(unit: PlayerUnit, order: PlayerUnit.Order) -> void:
 	unit.was_sent = true
 	unit.is_under_way = false
 	unit.is_off_duty = false
+	unit.queued = []
 	unit.needs_path = true
 
 
@@ -270,8 +284,14 @@ func _update_unit(unit: PlayerUnit, delta: float) -> void:
 			unit.is_under_way and unit.target == null
 			and not unit.needs_path and not unit.mover.is_walking()
 		):
-			unit.is_under_way = false
-			unit.order = PlayerUnit.Order.GUARD
+			if unit.order == PlayerUnit.Order.PATROL:
+				var turned_at := unit.post
+				unit.post = unit.patrol_from
+				unit.patrol_from = turned_at
+				unit.needs_path = true
+			else:
+				unit.is_under_way = false
+				unit.order = PlayerUnit.Order.GUARD
 
 
 func _think(unit: PlayerUnit) -> void:
@@ -296,7 +316,9 @@ func _choose_target(unit: PlayerUnit) -> HordeUnit:
 	var guard_sq := unit.data.guard_range * unit.data.guard_range
 	var is_passing := unit.is_under_way and unit.order == PlayerUnit.Order.MOVE
 	# On its way it looks around itself.
-	var advances := unit.is_under_way and unit.order == PlayerUnit.Order.ADVANCE
+	var advances := unit.is_under_way and unit.order in [
+		PlayerUnit.Order.ADVANCE, PlayerUnit.Order.PATROL
+	]
 	var middle := unit.position if advances else unit.post
 	var near_post: Array[HordeUnit] = []
 	var in_reach: HordeUnit = null
@@ -448,6 +470,7 @@ func _remove_dead() -> void:
 			units.remove_at(i)
 			unit.target = null
 			unit.prey = null
+			unit.queued = []
 			unit_lost.emit(unit)
 
 

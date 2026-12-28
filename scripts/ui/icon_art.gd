@@ -43,6 +43,8 @@ const PICTURES: Dictionary = {
 	"martyr": "8 7 10 9 orange; 10 3 6 5 pink; 11 5 1 1 black!; 14 5 1 1 black!; 10 9 6 5 yellow!; 9 16 3 3 dark; 14 16 3 3 dark; 4 5 2 2 red!; 20 4 2 2 red!; 3 11 2 2 red!; 21 12 2 2 red!",
 	# What buildings can be told
 	"repair": "4 14 4 4 steel; 7 11 4 4 steel; 10 8 4 4 steel; 13 5 4 4 steel; 15 1 4 5 steel; 19 5 4 4 steel; 17 3 4 3 black!; 3 3 2 6 green!; 1 5 6 2 green!",
+	"rally": "7 2 2 17 white; 9 3 11 7 green; 20 5 2 3 green; 4 18 8 2 stone",
+	"patrol": "5 6 13 2 lime!; 17 3 2 8 lime!; 19 5 2 4 lime!; 8 15 13 2 lime!; 7 12 2 8 lime!; 5 14 2 4 lime!",
 	"aim": "12 1 2 6 red!; 12 14 2 6 red!; 3 10 7 2 red!; 16 10 7 2 red!; 8 5 10 1 white!; 8 16 10 1 white!; 7 6 1 10 white!; 18 6 1 10 white!; 12 10 2 2 gold!",
 	"heavy_shot": "4 8 9 9 dark; 6 10 3 3 steel!; 14 11 3 3 orange!; 17 5 3 13 red!; 14 8 9 3 red!; 20 11 3 3 orange!; 16 7 5 5 yellow!",
 	"fast_shot": "3 4 12 3 gold; 14 3 4 5 steel; 6 10 12 3 gold; 17 9 4 5 steel; 3 16 12 3 gold; 14 15 4 5 steel; 1 5 1 1 white!; 3 11 2 1 white!; 1 17 1 1 white!",

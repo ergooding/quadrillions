@@ -19,6 +19,7 @@ script = ExtResource("tech_data")
 id = "musculature"
 display_name = "Musculature"
 description = "Abominations hit harder and take more."
+hotkey = "M"
 cost = {"money": 100, "organic": 120}
 branch = 1
 research_time = 60.0

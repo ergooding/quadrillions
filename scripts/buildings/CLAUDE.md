@@ -6,7 +6,7 @@ A building is a data file made of parts. Read [the building blocks](../abilities
 
 1. Copy a file in `resources/building_data/`. See [the data file rules](../../resources/CLAUDE.md).
 2. Add its `id` to `BUILDINGS` in `main.gd`. That order is the order in the build menu.
-3. Set `category`, which is its page in the build menu. A page has room for six.
+3. Set `category`, which is its page in the build menu. A page has room for eight.
 4. Draw an icon for its `id` in `IconArt.PICTURES`.
 5. If it must be researched first, set `needs_tech`.
 
@@ -38,5 +38,5 @@ A system that acts on buildings listens to `BuildGrid` and keeps its own state p
 - Gaps of one cell are open to enemies and units, and buildings that touch only at a corner are closed.
 - `BuildGrid` is the only record of which cells are taken.
 - **Undo must keep working.** If a building gets new state that should survive demolishing and undoing, add it to `BuildHistory.Entry`, as the improvements are.
-- **Commands act on the whole selection.** Go through `Selection.buildings`, not just `building`.
+- **Commands act on the whole selection.** Go through `Selection.buildings`, or `leading_buildings()` for what only fits one type, not just `building`.
 - Demolishing gives back all that was paid, including upgrades and the queue.

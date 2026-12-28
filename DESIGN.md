@@ -84,10 +84,47 @@ Building relative to other buildings only works if the player can see the rules,
 - **Route preview**: while placing or paused, arrows show the streams the next wave will form, in a color per enemy type, as if the planned and unfinished buildings stood. It moves bodies by the same code as the enemies, so it can't disagree with them. If there is no way in, it marks the building they will break through.
 - Sealing the map is allowed. Enemies then break through the weakest point.
 - **Undo**: Ctrl+Z takes back the last building, whole line of walls or removal, also while paused, and Ctrl+Y (or Ctrl+Shift+Z) does it again. Undoing a placement gives the full cost back, as demolishing does. Undoing a removal costs what the removal returned. The building comes back as it was, damage and flag included, if it was removed less than 10 seconds of game time ago; after that, workers have to build it again. A training queue doesn't come back, because its cost was returned. Buildings the natives destroyed are skipped.
-- **Build menu**: buildings are grouped as Civic (Town Hall, extraction, later economy), Military (Barracks, later factories) and Defensive (walls and towers). `category` in a building's data file decides its page, with up to six buildings each. Number keys press the button in that place, and a building's own letter works on every page. The menu and its keys are only there while no building is selected. Selected units show their orders instead, but the letters still work.
-- **Selecting**: a click selects one thing, and dragging a box selects your units in it, or else the buildings, or else the natives. Shift adds to the selection or takes something out. A double click selects everything of that type in view; every level of a building counts as its own type, and so does an unfinished one.
-- **Groups act together**: an upgrade goes to every selected building as far as the resources last, a unit is trained where the queue is shortest, and demolishing is undone in one step. Upgrading and training need buildings of one type and level.
-- **Right mouse button**: dragging moves the camera. A click without dragging stops placing, sends off the selected buildings that can walk, or moves the flags of selected buildings that train units. With units selected it is their Move order, or Attack on a native; see "Orders".
+- **Build menu**: buildings are grouped as Civic (Town Hall, extraction, later economy), Military (Barracks, later factories) and Defensive (walls and towers). `category` in a building's data file decides its page, with up to eight buildings each. It is open while nothing is selected, and B opens it while workers are. A building's own letter works on every page. A click places one building, and with Shift held more can be placed; walls go on until the player stops.
+- **Groups act together**: an upgrade goes to every selected building of the type that leads the selection, as far as the resources last, a unit is trained where the queue is shortest, and demolishing is undone in one step.
+
+## Controls
+The controls are those of Warcraft 3, with its default keys. **A letter presses the button that shows it**, so what it does depends on the selection.
+
+| Like in Warcraft 3 | |
+|---|---|
+| Click, drag a box | Select: your units in the box, or else the buildings, or else the natives |
+| Shift | Adds to the selection or takes something out |
+| Double click, Ctrl+click | Everything of that type in view. Every level of a building is a type of its own, and so is an unfinished one |
+| Ctrl+number, Shift+number, number | Keep the selection as a group, add to it, select it. Twice: look there |
+| Tab, Shift+Tab | The next or previous type in a mixed selection. Its commands are the ones that show |
+| Right click | The usual order, on the map or the minimap: move, attack or work; the flag of buildings that train; the way of buildings that walk. It counts from the moment the button goes down |
+| M, S, H, A, P | Move, Stop, Hold, Attack, Patrol; see "Orders" |
+| Shift with an order | After the orders the unit already has |
+| B, then a letter | Build: F Habitat (Farm), B Barracks, L Forestry Station (Lumber Mill), T Gun Tower (Scout Tower), S Laboratory (Blacksmith), V Market (Arcane Vault), G Launch Pad (Gryphon Aviary), H Flesh Vat (Slaughterhouse), R Grafting Hall (Arcane Sanctum) |
+| P, U, R, Y | Train a worker, upgrade, repair, rally point |
+| Esc | One step back; for a building, takes back the last unit in training, the last upgrade or research |
+| F8 or the key left of 1, Backspace | The next idle worker, the Town Hall |
+| Arrow keys, edges of the window, middle-drag | Move the camera |
+| Wheel, Page Up, Page Down | Zoom |
+| Insert, Delete | Turn the camera. It stays turned, instead of springing back |
+| Alt | Health bars over everything |
+| F9, F10 | Mission (quests); menu, which pauses |
+
+| Only in this game | |
+|---|---|
+| Space, Pause | Pause. In Warcraft 3 Space goes to the last alert, which is Enter here |
+| C, W, J, A, O | Stone Cutter, Wall, Juggernaut, Scatter Tower, Mortar |
+| D, S, N, F | Upgrade the damage, speed, range or fire of towers |
+| I, M, D | Civic, Military and Defensive page |
+| T | Choose a tower's target |
+| X, twice | Demolish |
+| Ctrl+Z, Ctrl+Y | Undo, redo |
+| Home, End, Ctrl+middle-drag | Tilt; look around freely |
+| Right-drag | Moves the camera too, while nothing that takes a right click is selected |
+| F1 | Handbook |
+
+- Other units, technologies and decrees use a letter of their name, as in Warcraft 3.
+- Not taken over: the limit of 12 units in a selection, following a unit with a right click, and formations.
 
 ## Workers and construction
 - The Town Hall trains workers, and a run starts with three. They can't fight, and natives attack them like any unit.
@@ -145,7 +182,7 @@ Three kinds, each bad at what another is good at. All are on the Defensive page 
   - **The Governor's Palace** has room for the largest population and three policies.
 - **Towers** have no levels. Damage, speed and range are upgraded one by one; see "Towers".
 - No upgrade changes the footprint, so none changes the enemies' ways.
-- The Demolish button asks for a second click, because it sits right below the upgrades. The Delete key works at once, and Ctrl+Z brings back what was removed.
+- Demolish, the button as well as the key, must be pressed twice, because it sits right below the upgrades. Ctrl+Z brings back what was removed.
 - Demolishing gives back everything the building cost, its upgrades and one that is going on included. Undoing that brings back the same level.
 
 ## Research
@@ -238,16 +275,18 @@ Selected units show their orders in place of the build menu. They work while pau
 
 | Order | Key | What it does |
 |---|---|---|
-| Attack | K | Then click a native to go after it until it is dead, or a spot to go there and fight whatever comes near on the way |
 | Move | M | Then click a spot. Units don't stop to fight until they get there. Workers and woodcutters take the closest work there |
-| Stop | P | Drop everything and guard this spot |
-| Hold | O | Stay exactly here, and fight only what is within reach |
+| Stop | S | Drop everything and guard this spot |
+| Hold | H | Stay exactly here, and fight only what is within reach |
+| Attack | A | Then click a native to go after it until it is dead, or a spot to go there and fight whatever comes near on the way |
+| Patrol | P | Then click a spot. Units go back and forth between here and there, and fight whatever comes near |
 
 - **A right click** is Move, or Attack if it is on a native and any selected unit can fight. Units that can't fight then stay as they are.
-- After Attack, Move and Stop, units guard the spot where they ended up. Hold lasts until the next order.
+- **With Shift held**, Move, Attack and Patrol wait until a unit has done what it was told before. A worker finishes a building first. Any order without Shift drops those that wait.
+- After Attack, Move and Stop, units guard the spot where they ended up. Hold and Patrol last until the next order.
 - Workers and woodcutters told to stop or hold take no work until their next order, or until the flag of their building moves.
 - Esc or a right click calls off an order that waits for a click.
-- **Build**: with workers selected, a fifth button opens the build menu. The letters of the buildings work with any units selected.
+- **Build**: with workers selected, B opens the build menu.
 
 ## Abilities
 - What a building or unit can do is a list of parts in its data file: attack, move, build, income, extract, supplies and train. A wall has none. Any building can have any mix of them, and buildings, units and enemies use the same attack.

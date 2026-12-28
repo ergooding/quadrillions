@@ -18,6 +18,7 @@ script = ExtResource("decree_data")
 id = "rationing"
 display_name = "Rationing"
 description = "Smaller meals for more mouths."
+hotkey = "R"
 cost = {}
 is_policy = true
 needs_level = 1

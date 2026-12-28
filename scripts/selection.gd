@@ -1,6 +1,8 @@
 ## Selection — click a building, an enemy or one of your units to select it.
 ## Dragging a box selects everything in it, Shift adds to the selection or takes
-## something out, and a double click selects everything of the same type in view.
+## something out, and a double click or Ctrl selects everything of the same type in view.
+## If several types are selected, one of them leads: its commands show, and Tab goes on to
+## the next. Selections can be kept under a number.
 ## Keeps the current selection, marks it on the ground, and lets go of things when
 ## they are removed or killed.
 class_name Selection
@@ -31,16 +33,21 @@ var buildings: Array[Node3D] = []
 var units: Array[HordeUnit] = []
 var own_units: Array[PlayerUnit] = []
 
-## The first one selected of each kind, or null.
+## The one that leads the selection, or null.
 var building: Node3D:
 	get:
-		return null if buildings.is_empty() else buildings[0]
+		return null if buildings.is_empty() else _lead
 var unit: HordeUnit:
 	get:
-		return null if units.is_empty() else units[0]
+		return null if units.is_empty() else _lead
 var own_unit: PlayerUnit:
 	get:
-		return null if own_units.is_empty() else own_units[0]
+		return null if own_units.is_empty() else _lead
+
+## One of what is selected, whose type leads. Null if nothing is.
+var _lead: Variant = null
+## Number -> Array of what is kept under it.
+var _groups: Dictionary = {}
 
 var _markers: Dictionary = {}   # selected thing -> Node3D
 var _flags: Dictionary = {}     # selected building that trains units -> Node3D
@@ -99,11 +106,81 @@ func all() -> Array:
 	return result
 
 
-## True if everything selected is alike: the same type, the same level, and either
-## all finished or all not.
-func is_uniform() -> bool:
+## The selected buildings that take commands: those of the type that leads.
+func leading_buildings() -> Array[Node3D]:
+	var first := building
+	return buildings.filter(func(node: Node3D) -> bool: return _are_alike(node, first))
+
+
+## One of each type that is selected.
+func types() -> Array:
+	var result: Array = []
+	for thing: Variant in all():
+		if not result.any(func(other: Variant) -> bool: return _are_alike(thing, other)):
+			result.append(thing)
+	return result
+
+
+## Have the next type lead, or with step -1 the one before.
+func lead_next(step: int) -> void:
+	var found := types()
+	if found.size() < 2:
+		return
+	var at := 0
+	for i: int in range(found.size()):
+		if _are_alike(found[i], _lead):
+			at = i
+	_lead = found[posmod(at + step, found.size())]
+	changed.emit()
+
+
+## Select one thing.
+func select(thing: Variant) -> void:
+	_select([thing])
+
+
+## Where the selection is, as the middle of it.
+func center() -> Vector3:
+	var sum := Vector3.ZERO
 	var things := all()
-	return things.all(func(thing: Variant) -> bool: return _are_alike(thing, things[0]))
+	for thing: Variant in things:
+		sum += _ground_position(thing)
+	return sum / maxi(things.size(), 1)
+
+
+# ---------------------------------------------------------------------------
+# Groups
+# ---------------------------------------------------------------------------
+
+## Keep the selected units or buildings under a number, or add them to those there. Returns
+## how many it has now. Natives can't be kept.
+func keep_group(number: int, add: bool) -> int:
+	if building == null and own_unit == null:
+		return 0
+	var things := _group(number) if add else []
+	for thing: Variant in all():
+		if things.is_empty() or (_is_same_kind(thing, things[0]) and not things.has(thing)):
+			things.append(thing)
+	_groups[number] = things
+	return things.size()
+
+
+## Select what is kept under a number. Returns false if there is nothing.
+func select_group(number: int) -> bool:
+	var things := _group(number)
+	if things.is_empty():
+		return false
+	_select(things)
+	return true
+
+
+## What is kept under a number and still there.
+func _group(number: int) -> Array:
+	return _groups.get(number, []).filter(func(thing: Variant) -> bool:
+		return (
+			is_instance_valid(thing) and _is_there(thing)
+			and not (thing is Node3D and not thing.is_inside_tree())
+		))
 
 
 func _process(_delta: float) -> void:
@@ -153,7 +230,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	var button := event as InputEventMouseButton
 	if button.button_index != MOUSE_BUTTON_LEFT or not button.pressed:
 		return
-	if button.double_click:
+	if button.double_click or button.is_command_or_control_pressed():
 		_select_alike_at(button.position, button.shift_pressed)
 	else:
 		_pressed = true
@@ -399,6 +476,9 @@ func _select(things: Array) -> void:
 			own_units.append(thing)
 		else:
 			buildings.append(thing)
+	# The leader stays while it is selected.
+	if not things.any(func(thing: Variant) -> bool: return is_same(thing, _lead)):
+		_lead = null if things.is_empty() else things[0]
 	_refresh_marks()
 	changed.emit()
 

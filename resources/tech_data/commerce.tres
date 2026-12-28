@@ -14,6 +14,7 @@ script = ExtResource("tech_data")
 id = "commerce"
 display_name = "Commerce"
 description = "Buildings that bring in money bring in more."
+hotkey = "C"
 cost = {"money": 150, "timber": 50}
 branch = 2
 research_time = 50.0

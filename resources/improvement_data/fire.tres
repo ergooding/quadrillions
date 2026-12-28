@@ -17,5 +17,5 @@ id = "fire"
 display_name = "Fire"
 description = "Its shots light forests near what they hit, and such a fire can spread to wooden buildings."
 icon = "incendiaries"
-hotkey = "B"
+hotkey = "F"
 steps = Array[ExtResource("improvement_step")]([SubResource("Step1")])

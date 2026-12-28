@@ -14,6 +14,7 @@ script = ExtResource("tech_data")
 id = "prefabrication"
 display_name = "Prefabrication"
 description = "Workers build much faster."
+hotkey = "P"
 cost = {"money": 80, "timber": 80}
 branch = 2
 research_time = 45.0

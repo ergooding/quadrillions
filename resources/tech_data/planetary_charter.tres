@@ -16,6 +16,7 @@ script = ExtResource("tech_data")
 id = "planetary_charter"
 display_name = "Planetary Charter"
 description = "The papers that make this world a colony for good."
+hotkey = "H"
 cost = {"money": 800, "stone": 300, "timber": 300}
 branch = 2
 research_time = 180.0

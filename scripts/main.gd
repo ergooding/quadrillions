@@ -8,6 +8,8 @@ const MAP_SIZE: int = BuildGrid.GRID_SIZE
 const GROUND_TILE: int = 24
 ## Points of the ground's mesh per cell. The same as DETAIL in ground.gdshader.
 const GROUND_DETAIL: int = 4
+## Pressing a group's number again within this many milliseconds looks at it.
+const DOUBLE_PRESS_TIME: int = 400
 
 ## What the player can build, in build menu order, and the Town Hall. Their data files name
 ## what they can be upgraded to.
@@ -70,6 +72,10 @@ var _removed_names: PackedStringArray = []
 var _removal_refund: Dictionary = {}
 
 var _is_over: bool = false
+
+## The group that was selected last with its number, and when, in milliseconds.
+var _last_number: int = -1
+var _last_number_at: int = 0
 
 ## Whether units were selected before the last change of the selection.
 var _had_units: bool = false
@@ -522,6 +528,14 @@ func _build_selection() -> void:
 	_selection.forestry = _forestry
 	add_child(_selection)
 
+	var bars := HealthBars.new()
+	bars.name = "HealthBars"
+	bars.camera = _camera_rig.get_camera()
+	bars.placer = _placer
+	bars.unit_manager = _unit_manager
+	bars.horde_manager = _horde_manager
+	add_child(bars)
+
 	# After the selection, so that it hears of clicks first.
 	_unit_orders = UnitOrders.new()
 	_unit_orders.name = "UnitOrders"
@@ -609,6 +623,11 @@ func _wire_signals() -> void:
 		_hud.suggest("Fire", "Fire!", UiArt.RED))
 	_mission.completed.connect(_on_mission_completed)
 	_camera_rig.right_clicked.connect(_on_right_clicked)
+	_camera_rig.right_click_orders = _is_right_click_order
+	_unit_orders.building_spot_picked.connect(_send_buildings)
+	_hud.spot_ordered.connect(_on_spot_ordered)
+	_hud.idle_worker_requested.connect(_select_idle_worker)
+	_placer.placement_done.connect(_on_placement_done)
 	_selection.changed.connect(_on_selection_changed)
 	_placer.building_placed.connect(_on_building_placed)
 	_placer.building_removed.connect(_on_building_removed)
@@ -626,10 +645,10 @@ func _wire_signals() -> void:
 func _on_build_requested(data: BuildingData) -> void:
 	_hud.open_category(data.category)
 	_placer.start_placement(data)
-	var hint := "Drag to place a line of walls. Hold Shift to turn a corner." if data.id == "wall" else "Click to place the %s." % data.display_name
+	var hint := "Drag to place a line of walls. Hold Shift to turn a corner." if data.id == "wall" else "Click to place the %s, with Shift to place more." % data.display_name
 	var extract := ExtractAbility.of(data)
 	if extract != null:
-		hint = "Place the %s next to %s." % [
+		hint = "Place the %s next to %s, with Shift to place more." % [
 			data.display_name, "rocks" if extract.resource == Economy.STONE else "trees"
 		]
 	var missing := Economy.missing(data.cost)
@@ -639,7 +658,6 @@ func _on_build_requested(data: BuildingData) -> void:
 
 
 func _on_selection_changed() -> void:
-	_placer.selected_buildings = _selection.buildings
 	# Its actions take the place of the build menu's page. Losing one of several units,
 	# or adding some, leaves an open page alone.
 	var has_units := _selection.own_unit != null
@@ -657,10 +675,17 @@ func _on_action_requested(action: EntityData) -> void:
 	elif action is ImprovementData:
 		_improve(action)
 	elif action is CommandData:
-		if (action as CommandData).kind == CommandData.Kind.REPAIR:
-			_repair()
-		else:
-			_aim()
+		match (action as CommandData).kind:
+			CommandData.Kind.REPAIR:
+				_repair()
+			CommandData.Kind.AIM:
+				_aim()
+			CommandData.Kind.RALLY:
+				_unit_orders.wait_for_buildings()
+				_hud.show_message("Click where they should gather. Right-click to stop.", UiArt.GOLD, true)
+			CommandData.Kind.WALK:
+				_unit_orders.wait_for_buildings()
+				_hud.show_message("Click where to walk to. Right-click to stop.", UiArt.GOLD, true)
 	else:
 		var refusal := ""
 		if action is TechData:
@@ -677,19 +702,19 @@ func _on_action_requested(action: EntityData) -> void:
 
 ## The first laboratory that is free takes it. If one is at it already, stop that.
 func _order_research(tech: TechData) -> String:
-	for building: Node3D in _selection.buildings:
+	for building: Node3D in _selection.leading_buildings():
 		if _research.tech_of(building) == tech:
 			var refund := _research.cancel(building)
 			_tell("Research stopped. Returned %s." % Economy.describe(refund))
 			return ""
-	for building: Node3D in _selection.buildings:
+	for building: Node3D in _selection.leading_buildings():
 		if not _research.is_busy(building):
 			return _research.order(building, tech)
 	return _research.order(_selection.building, tech)
 
 
 func _order_shipment(shipment: ShipmentData) -> String:
-	for building: Node3D in _selection.buildings:
+	for building: Node3D in _selection.leading_buildings():
 		if not _orbit.is_busy(building):
 			return _orbit.order(building, shipment)
 	return _orbit.order(_selection.building, shipment)
@@ -712,7 +737,7 @@ func _repair() -> void:
 ## Have the selected towers go for the next kind of target.
 func _aim() -> void:
 	var next := (_tower_system.aim_of(_selection.building) + 1) % TowerSystem.AIM_NAMES.size()
-	for building: Node3D in _selection.buildings:
+	for building: Node3D in _selection.leading_buildings():
 		_tower_system.set_aim(building, next as TowerSystem.Aim)
 	_hud.show_message("Target: %s." % TowerSystem.AIM_NAMES[next])
 
@@ -720,7 +745,7 @@ func _aim() -> void:
 func _train(data: UnitData) -> void:
 	# Of several buildings, the one with the shortest queue takes it.
 	var trainer := _selection.building
-	for other: Node3D in _selection.buildings:
+	for other: Node3D in _selection.leading_buildings():
 		if _training.queue_of(other).size() < _training.queue_of(trainer).size():
 			trainer = other
 	var refusal := _training.order(trainer, data)
@@ -728,7 +753,7 @@ func _train(data: UnitData) -> void:
 		_hud.show_message(refusal, UiArt.RED)
 
 
-## Attack and Move wait for a click on the map. The others are done at once.
+## Attack, Move and Patrol wait for a click on the map. The others are done at once.
 func _on_order_requested(command: UnitOrders.Command) -> void:
 	if _debug_mode != null:
 		_debug_mode.stop_placing()
@@ -736,17 +761,19 @@ func _on_order_requested(command: UnitOrders.Command) -> void:
 		var hint := "Click where to go."
 		if command == UnitOrders.Command.ATTACK:
 			hint = "Click a native, or a spot to fight your way to."
+		elif command == UnitOrders.Command.PATROL:
+			hint = "Click the other end of the patrol."
 		_hud.show_message(hint + " Right-click to stop.", UiArt.GOLD, true)
 
 
 ## Upgrade every selected building that isn't being upgraded yet to a level, as far as the
 ## resources go. If all of them are, stop that.
 func _upgrade(next: BuildingData) -> void:
-	var waiting := _selection.buildings.filter(
+	var waiting := _selection.leading_buildings().filter(
 		func(building: Node3D) -> bool: return not _upgrades.is_upgrading(building))
 	if waiting.is_empty():
 		var refund: Dictionary = {}
-		for building: Node3D in _selection.buildings:
+		for building: Node3D in _selection.leading_buildings():
 			refund = Economy.sum(refund, _upgrades.cancel(building))
 		_hud.show_message("Upgrade stopped. Returned %s." % Economy.describe(refund))
 		return
@@ -764,9 +791,9 @@ func _upgrade(next: BuildingData) -> void:
 ## Take one thing about the selected buildings a step further, as far as the resources go. If
 ## all that can is being done, stop that.
 func _improve(what: ImprovementData) -> void:
-	var waiting := _improvements.next_in(_selection.buildings, what)
+	var waiting := _improvements.next_in(_selection.leading_buildings(), what)
 	if waiting.is_empty():
-		var busy := _selection.buildings.filter(_improvements.is_improving.bind(what))
+		var busy := _selection.leading_buildings().filter(_improvements.is_improving.bind(what))
 		if busy.is_empty():
 			_hud.show_message("%s can't get any better." % what.display_name)
 			return
@@ -828,8 +855,8 @@ func _on_undo_requested(redo: bool) -> void:
 
 
 ## Go back one step: the wall line or box being dragged, an order waiting for a click,
-## placing, the build menu's page, the build menu of selected workers, and finally the
-## selection.
+## placing, the build menu's page, the build menu of selected workers, what the selected
+## buildings are making, and finally the selection.
 func _on_cancel_requested() -> void:
 	if _selection.is_drawing_box():
 		_selection.cancel_box()
@@ -843,13 +870,67 @@ func _on_cancel_requested() -> void:
 		_hud.close_category()
 	elif _hud.is_build_menu_of_units():
 		_hud.close_build_menu()
-	else:
+	elif not _cancel_work():
 		_selection.clear()
 
 
-## A right click on the map, without dragging. It sends off the selected buildings
-## that can walk, or else moves the flags of those that train units. For selected units,
-## see UnitOrders.
+## Call off the last thing that the leading buildings were told to make: a unit in training,
+## an upgrade or research. All of it is paid back. Returns false if there is nothing. It never
+## removes a building, not even an unfinished one, so that Esc can't cost one by accident.
+func _cancel_work() -> bool:
+	var buildings := _selection.leading_buildings()
+	if buildings.is_empty():
+		return false
+	var trainer: Node3D = buildings[0]
+	for building: Node3D in buildings:
+		if _training.queue_of(building).size() > _training.queue_of(trainer).size():
+			trainer = building
+	var queue := _training.queue_of(trainer)
+	if not queue.is_empty():
+		var unit: UnitData = queue.back()
+		_training.cancel(trainer, queue.size() - 1)
+		_hud.show_message("%s cancelled. Returned %s." % [unit.display_name, Economy.describe(unit.cost)])
+		return true
+	var refund: Dictionary = {}
+	for building: Node3D in buildings:
+		refund = Economy.sum(refund, _upgrades.cancel(building))
+	if not refund.is_empty():
+		_hud.show_message("Upgrade stopped. Returned %s." % Economy.describe(refund))
+		return true
+	# Several can go on at once, so only the one that was ordered last.
+	for building: Node3D in buildings:
+		var improving := _improvements.jobs_of(building)
+		if improving.is_empty():
+			continue
+		var what: ImprovementData = improving.keys().back()
+		for each: Node3D in buildings:
+			refund = Economy.sum(refund, _improvements.cancel(each, what))
+		_hud.show_message("%s upgrade stopped. Returned %s." % [
+			what.display_name, Economy.describe(refund)
+		])
+		return true
+	for building: Node3D in buildings:
+		refund = Economy.sum(refund, _research.cancel(building))
+	if not refund.is_empty():
+		_tell("Research stopped. Returned %s." % Economy.describe(refund))
+		return true
+	return false
+
+
+## True if a right click on the map would do something, so that it shouldn't move the camera.
+func _is_right_click_order() -> bool:
+	return (
+		(_debug_mode != null and _debug_mode.is_placing())
+		or _unit_orders.is_aiming() or _placer.is_placing() or _selection.own_unit != null
+		or _selection.buildings.any(func(building: Node3D) -> bool:
+			var data: BuildingData = building.get_meta("building_data")
+			return not BuildGrid.is_site(building) and (
+				MoveAbility.of(data) != null or TrainAbility.of(data) != null
+			))
+	)
+
+
+## A right click on the map. For selected units, see UnitOrders.
 func _on_right_clicked(screen_pos: Vector2) -> void:
 	if _debug_mode != null and _debug_mode.is_placing():
 		_debug_mode.stop_placing()
@@ -864,19 +945,42 @@ func _on_right_clicked(screen_pos: Vector2) -> void:
 		)
 		if at == null:
 			return
-		var walkers: Array[Node3D] = []
-		for building: Node3D in _selection.buildings:
-			if not BuildGrid.is_site(building) and MoveAbility.of(building.get_meta("building_data")) != null:
-				walkers.append(building)
-		if not walkers.is_empty():
-			var refusal := _walking_buildings.order_all(walkers, at)
-			if refusal != "":
-				_hud.show_message(refusal, UiArt.RED)
-			return
-		for building: Node3D in _selection.buildings:
-			_training.set_rally(building, at)   # does nothing for the others
+		_send_buildings(at)
 	elif _selection.own_unit != null:
 		_unit_orders.right_click(screen_pos)
+
+
+## An order given on the minimap.
+func _on_spot_ordered(at: Vector3, is_right: bool) -> void:
+	if is_right and _unit_orders.is_aiming():
+		_unit_orders.stop_aiming()
+	elif _unit_orders.is_aiming() or _selection.own_unit != null:
+		_unit_orders.order_at(at)
+	elif _selection.building != null:
+		_send_buildings(at)
+
+
+## Send off the selected buildings that can walk, or else move the flags of those that train
+## units.
+func _send_buildings(at: Vector3) -> void:
+	var walkers: Array[Node3D] = []
+	for building: Node3D in _selection.buildings:
+		if not BuildGrid.is_site(building) and MoveAbility.of(building.get_meta("building_data")) != null:
+			walkers.append(building)
+	if not walkers.is_empty():
+		var refusal := _walking_buildings.order_all(walkers, at)
+		if refusal != "":
+			_hud.show_message(refusal, UiArt.RED)
+		return
+	for building: Node3D in _selection.buildings:
+		_training.set_rally(building, at)   # does nothing for the others
+
+
+## The one building asked for is placed, so go back to where the build menu was opened.
+func _on_placement_done() -> void:
+	_hud.close_build_menu()
+	if _construction.worker_count() > 0:
+		_hud.clear_message()
 
 
 func _on_building_placed(_node: Node3D, _data: BuildingData, _cell: Vector2i) -> void:
@@ -974,60 +1078,124 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("toggle_pause"):
 		_toggle_pause()
-		return
-
-	if event is InputEventKey and event.pressed and event.keycode == KEY_F1:
-		HandbookWindow.open(get_tree(), _hud.handbook_topic())
-		return
-
-	# Ctrl+Z, and Ctrl+Y or Ctrl+Shift+Z.
-	if event is InputEventKey and event.pressed and event.is_command_or_control_pressed():
-		if not event.echo and event.keycode in [KEY_Z, KEY_Y]:
-			_on_undo_requested(event.keycode == KEY_Y or event.shift_pressed)
-			return
-
-	if event.is_action_pressed("build_cancel"):
+	elif event.is_action_pressed("build_cancel"):
 		_on_cancel_requested()
-		return
-
-	# The number keys press the build menu's buttons.
-	for i: int in range(HUD.BUILD_SLOTS):
-		if event.is_action_pressed("build_%d" % (i + 1)):
-			_hud.press_build_slot(i)
-			return
-
-	# So do the letters of the selected building's actions.
-	if _hud.are_actions_open():
-		for action: EntityData in _hud.open_actions():
-			if _is_hotkey(event, _hud.key_of(action)):
-				_hud.press_action(action)
-				return
-
-	# And those of the selected units' orders.
-	if _hud.are_orders_open():
-		for order: Array in HUD.UNIT_ORDERS:
-			if _is_hotkey(event, order[2]):
-				_on_order_requested(order[0])
-				return
-
-	# A building's letter works on every page, but not while a building is selected.
-	if not _hud.is_building_selected():
-		for data: BuildingData in _placeable_types():
-			if _is_hotkey(event, data.hotkey):
-				_on_build_requested(data)
-				return
-
-	# N: toggle navmesh debug overlay.
-	if event.is_action_pressed("debug_nav"):
+	elif event.is_action_pressed("debug_nav"):
 		_nav_debug_visible = not _nav_debug_visible
 		_toggle_nav_debug(_nav_debug_visible)
+	elif event is InputEventKey and event.pressed and not event.echo:
+		var key := event as InputEventKey
+		if not _press_general_key(key) and not key.is_command_or_control_pressed() and not key.alt_pressed:
+			_press_button_key(key)
 
 
-func _is_hotkey(event: InputEvent, letter: String) -> bool:
-	if letter == "" or not event is InputEventKey:
-		return false
-	var key := event as InputEventKey
-	return key.pressed and not key.echo and key.keycode == OS.find_keycode_from_string(letter)
+## The keys that work whatever is selected. Returns false if it is none of them.
+func _press_general_key(key: InputEventKey) -> bool:
+	var is_control := key.is_command_or_control_pressed()
+	# By its place on the keyboard, because some need Shift for the number.
+	var number := (key.physical_keycode if key.physical_keycode != 0 else key.keycode) - KEY_0
+	if number >= 0 and number <= 9:
+		_press_number(number, is_control, key.shift_pressed)
+		return true
+	match key.keycode:
+		KEY_F1:
+			HandbookWindow.open(get_tree(), _hud.handbook_topic())
+		KEY_F8, KEY_QUOTELEFT:
+			_select_idle_worker()
+		KEY_F9:
+			_hud.toggle_tracker()
+		KEY_BACKSPACE:
+			var town_hall := BuildGrid.get_unique("town_hall")
+			if town_hall != null:
+				_look_at_selected(town_hall)
+		KEY_TAB:
+			_selection.lead_next(-1 if key.shift_pressed else 1)
+		KEY_ENTER, KEY_KP_ENTER:
+			var at: Variant = _hud.next_alert()
+			if at != null:
+				_camera_rig.go_to(at)
+		KEY_Z, KEY_Y:
+			if not is_control:
+				return false
+			# Ctrl+Z, and Ctrl+Y or Ctrl+Shift+Z.
+			_on_undo_requested(key.keycode == KEY_Y or key.shift_pressed)
+		_:
+			return false
+	return true
+
+
+## Ctrl keeps the selection under a number, Shift adds it there, and the number alone selects
+## that group. A second time shortly after, it also moves the camera there.
+func _press_number(number: int, keep: bool, add: bool) -> void:
+	if keep or add:
+		var size := _selection.keep_group(number, add)
+		if size > 0:
+			_hud.show_message("Group %d: %d selected." % [number, size])
+		return
+	if _placer.is_placing():
+		_placer.cancel_placement()
+	_unit_orders.stop_aiming()
+	if not _selection.select_group(number):
+		return
+	var now := Time.get_ticks_msec()
+	if number == _last_number and now - _last_number_at < DOUBLE_PRESS_TIME:
+		_camera_rig.go_to(_selection.center())
+	_last_number = number
+	_last_number_at = now
+
+
+## Go through the workers who have nothing to do, one each time.
+func _select_idle_worker() -> void:
+	var idle := _construction.idle_workers()
+	if idle.is_empty():
+		_hud.show_message("No worker is idle.")
+		return
+	var next := idle[(idle.find(_selection.own_unit) + 1) % idle.size()]
+	_look_at_selected(next)
+
+
+func _look_at_selected(thing: Variant) -> void:
+	if _placer.is_placing():
+		_placer.cancel_placement()
+	_unit_orders.stop_aiming()
+	_selection.select(thing)
+	_camera_rig.go_to(thing.position)
+
+
+## A letter presses the button that shows it, as in Warcraft 3. So the same letter can mean
+## something else for every selection.
+func _press_button_key(key: InputEventKey) -> void:
+	if _hud.are_actions_open():
+		for action: EntityData in _hud.open_actions():
+			if _is_hotkey(key, _hud.key_of(action)):
+				_hud.press_action(action)
+				return
+	if _hud.can_demolish() and _is_hotkey(key, HUD.DEMOLISH_KEY):
+		_hud.press_demolish()
+		return
+	if _hud.are_orders_open():
+		for order: Array in HUD.UNIT_ORDERS:
+			if _is_hotkey(key, order[2]):
+				_on_order_requested(order[0])
+				return
+		if _is_hotkey(key, HUD.BUILD_KEY):
+			_hud.open_build_menu()
+			return
+	# A building's letter works on every page of the build menu.
+	if _hud.is_build_menu_open():
+		for data: BuildingData in _placeable_types():
+			if _is_hotkey(key, data.hotkey):
+				_on_build_requested(data)
+				return
+		if not _placer.is_placing():
+			for category: Array in HUD.CATEGORIES:
+				if _is_hotkey(key, category[4]):
+					_hud.open_category(category[0])
+					return
+
+
+func _is_hotkey(key: InputEventKey, letter: String) -> bool:
+	return letter != "" and key.keycode == OS.find_keycode_from_string(letter)
 
 
 ## Toggle NavigationServer navigation debug rendering.
@@ -1036,4 +1204,4 @@ func _toggle_nav_debug(enabled: bool) -> void:
 	# This requires the project to have navigation debug enabled in ProjectSettings
 	# (debug/navigation/enable_edge_lines etc.) OR we can set it via server directly.
 	NavigationServer3D.set_debug_enabled(enabled)
-	_hud.show_message("Navmesh debug: %s. [N] to toggle." % ("ON" if enabled else "OFF"))
+	_hud.show_message("Navmesh debug: %s. [F12] to toggle." % ("ON" if enabled else "OFF"))

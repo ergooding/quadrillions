@@ -29,5 +29,5 @@ id = "damage"
 display_name = "Damage"
 description = "Every shot hurts more."
 icon = "heavy_shot"
-hotkey = "X"
+hotkey = "D"
 steps = Array[ExtResource("improvement_step")]([SubResource("Step1"), SubResource("Step2"), SubResource("Step3")])

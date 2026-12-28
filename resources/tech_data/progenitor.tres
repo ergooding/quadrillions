@@ -21,6 +21,7 @@ script = ExtResource("tech_data")
 id = "progenitor"
 display_name = "The Progenitor"
 description = "A mind that every native on this world will bow to."
+hotkey = "P"
 cost = {"money": 400, "timber": 200, "organic": 500}
 branch = 1
 research_time = 180.0

@@ -18,6 +18,7 @@ script = ExtResource("decree_data")
 id = "martial_law"
 display_name = "Martial Law"
 description = "Everybody mans the towers, and nobody the shops."
+hotkey = "M"
 cost = {}
 is_policy = true
 needs_level = 1

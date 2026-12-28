@@ -1,7 +1,8 @@
 ## BuildingPlacer — attached to the main scene.
 ## Works out what the player is about to build, places it on left-click, and
-## removes one on Delete. Walls are placed in lines by dragging. main.gd calls
-## cancel_step on right-click and Esc. PlacementPreview draws the plan.
+## removes buildings. A click places one building and is done, or goes on with more of
+## them while Shift is held. Walls are placed in lines by dragging, until the player stops.
+## main.gd calls cancel_step on right-click and Esc. PlacementPreview draws the plan.
 class_name BuildingPlacer
 extends Node
 
@@ -17,6 +18,8 @@ signal building_removed(building_node: Node3D, data: BuildingData, refund: Dicti
 signal removal_finished
 ## Emitted when active placement is cancelled.
 signal placement_cancelled
+## Emitted when a building has been placed and the player doesn't want more of them.
+signal placement_done
 ## Emitted when the player clicks a spot where the building can't go, with a
 ## sentence saying why.
 signal placement_refused(reason: String)
@@ -54,11 +57,6 @@ var _drawing_line: bool = false
 ## What the next click or release will build, in building order. The previews
 ## show exactly this, and placing builds exactly this. Empty when not placing.
 var plan: Array[PlannedBuilding] = []
-
-# Hovered building node for Delete key.
-var _hovered_building: Node3D = null
-## Set by main.gd. Delete removes these, unless another building is hovered.
-var selected_buildings: Array[Node3D] = []
 
 # Map: building_node -> BuildingData it was first placed as, which tells what it cost.
 var _placed_data: Dictionary = {}
@@ -104,7 +102,6 @@ func is_drawing_line() -> bool:
 
 
 func _process(_delta: float) -> void:
-	_update_hover()
 	if _active_data != null:
 		if not _is_over_interface():
 			point_at(get_viewport().get_mouse_position())
@@ -124,17 +121,11 @@ func _input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _active_data != null:
-		if not event is InputEventMouseButton or not event.pressed:
-			return
-		if (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
-			press()
-	elif event.is_action_pressed("remove_building"):
-		# The building pointed at, or else the selected ones.
-		if _hovered_building != null and not selected_buildings.has(_hovered_building):
-			remove([_hovered_building])
-		else:
-			remove(selected_buildings)
+	if _active_data == null or not event is InputEventMouseButton or not event.pressed:
+		return
+	var button := event as InputEventMouseButton
+	if button.button_index == MOUSE_BUTTON_LEFT:
+		press(button.shift_pressed)
 
 
 ## Give up the line being dragged, or else stop placing.
@@ -160,8 +151,9 @@ func point_at(screen_pos: Vector2) -> void:
 	_cell = BuildGrid.footprint_at(hit, _active_data.footprint).position
 
 
-## The mouse button went down: place a building, or start a line of walls.
-func press() -> void:
+## The mouse button went down: place a building, or start a line of walls. With go_on, more
+## of the same building can be placed after it.
+func press(go_on: bool = false) -> void:
 	_update_plan()
 	if plan.is_empty():
 		return
@@ -169,8 +161,11 @@ func press() -> void:
 		_line_start = _cell
 		_drawing_line = true
 		_update_plan()
-	else:
-		_build_plan()
+	elif _build_plan() and not go_on:
+		_active_data = null
+		_is_pointing = false
+		_update_plan()
+		placement_done.emit()
 
 
 ## The mouse button was let go: build the line that was shown.
@@ -180,7 +175,8 @@ func finish_line() -> void:
 	_update_plan()
 
 
-func _build_plan() -> void:
+## Returns true if anything was placed.
+func _build_plan() -> bool:
 	var placed: Array[Node3D] = []
 	# Placing changes the plan, so go through a copy.
 	for planned: PlannedBuilding in plan.duplicate():
@@ -198,6 +194,7 @@ func _build_plan() -> void:
 				placement_refused.emit(reason)
 				break
 	_update_plan()
+	return not placed.is_empty()
 
 
 # ---------------------------------------------------------------------------
@@ -285,16 +282,6 @@ func get_ghost_extraction() -> Dictionary:
 	if plan.is_empty():
 		return {}
 	return Economy.extracted_at(plan.back().data, plan.back().cell)
-
-
-## Update _hovered_building for the Delete affordance.
-func _update_hover() -> void:
-	if camera == null:
-		return
-	if _is_over_interface():
-		_hovered_building = null
-		return
-	_hovered_building = building_at_screen(get_viewport().get_mouse_position())
 
 
 ## True while the cursor is on a panel or button rather than the map.
@@ -418,8 +405,6 @@ func _remove_one(node: Node3D) -> void:
 func _on_building_destroyed(building_node: Node3D, _data: BuildingData) -> void:
 	_placed_data.erase(building_node)
 	_placed_cell.erase(building_node)
-	if _hovered_building == building_node:
-		_hovered_building = null
 
 
 ## A site was finished or cancelled.
