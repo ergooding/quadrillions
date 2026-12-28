@@ -10,6 +10,12 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-28
 
+### The game measures its own performance
+F4 shows how long each system takes per frame, and every run writes it to a file.
+- **Decided by Evan:** telemetry comes before a bigger map, because a bigger map has enough implications that the current state should be known first.
+- **Result:** in `main`, with a benchmark that plays the same scenes every time. The first findings are in "Telemetry" in [TECH.md](TECH.md).
+- **Unconfirmed:** that it records every run unless it is turned off in the settings, only on the player's computer. That the last 20 runs are kept. The key F4.
+
 ### The player's society is the cult of a monster god
 The player's people are not human, and not even one species. They are adherents of a religion that worships a monster god. "Our only desire is to consume."
 - **Why:** Evan likes that they are not a broadly defined single species.

@@ -1,6 +1,6 @@
 ## Settings — what the player has set about the game itself, rather than about a run. An
-## autoload: it reads the file at startup, applies what is in it, and tells who listens. F3
-## and F10 are read here, so that they work on every screen. SettingsWindow shows it all.
+## autoload: it reads the file at startup, applies what is in it, and tells who listens. F3,
+## F4 and F10 are read here, so that they work on every screen. SettingsWindow shows it all.
 extends Node
 
 signal changed
@@ -18,6 +18,8 @@ const DEFAULTS: Dictionary = {
 	&"full_screen": false,
 	&"edge_panning": true,
 	&"pan_speed": 1.0,         ## times the speed of the camera
+	&"show_performance": false,
+	&"record_performance": true, ## see Telemetry
 }
 
 var _values: Dictionary = DEFAULTS.duplicate()
@@ -100,6 +102,11 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	match key.keycode:
 		KEY_F3:
 			change(&"feed_on", not is_on(&"feed_on"))
+			save()
+		KEY_F4:
+			if key.alt_pressed:
+				return   # that closes the window
+			change(&"show_performance", not is_on(&"show_performance"))
 			save()
 		KEY_F10:
 			SettingsWindow.open(get_tree())

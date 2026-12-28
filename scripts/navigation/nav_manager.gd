@@ -33,6 +33,7 @@ var _ground: PackedVector3Array = PackedVector3Array()
 ## Debounce: avoid queuing multiple bakes in the same frame.
 var _bake_pending: bool = false
 var _is_baking: bool = false
+var _bake_started: int = 0
 
 ## Set when a bake is requested while another is still running. Godot rejects
 ## overlapping bakes, so we bake again as soon as the current one finishes.
@@ -77,6 +78,7 @@ func _do_bake() -> void:
 		_rebake_needed = true
 		return
 	_is_baking = true
+	_bake_started = Telemetry.now()
 	var source := NavigationMeshSourceGeometryData3D.new()
 	source.add_faces(_ground, Transform3D.IDENTITY)
 	for footprint: Rect2i in BuildGrid.standing_footprints():
@@ -94,6 +96,7 @@ func _do_bake() -> void:
 
 func _on_bake_finished(region: NavigationRegion3D) -> void:
 	_is_baking = false
+	Telemetry.note("navmesh, in the background", _bake_started)
 	if _rebake_needed:
 		_rebake_needed = false
 		request_bake()

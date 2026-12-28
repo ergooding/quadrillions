@@ -3,7 +3,7 @@
 class_name SettingsWindow
 extends ModalWindow
 
-const WINDOW_SIZE := Vector2(620.0, 492.0)
+const WINDOW_SIZE := Vector2(620.0, 600.0)
 const ROW: float = 36.0
 const CONTROL_SIZE := Vector2(200.0, 30.0)
 
@@ -20,6 +20,9 @@ const ROWS: Array[Array] = [
 	[&"full_screen", "Full screen", "Fill the whole screen."],
 	[&"edge_panning", "Move at the edges", "The camera moves while the cursor is at an edge of the window."],
 	[&"pan_speed", "Camera speed", "For the arrow keys and the edges of the window.", 0.25, 2.5],
+	["Performance"],
+	[&"show_performance", "Show it (F4)", "What takes how much of the time of every frame."],
+	[&"record_performance", "Record it", "Writes it into the folder telemetry of the game, for every run. It stays on this computer."],
 ]
 
 static var _open: SettingsWindow = null
@@ -118,5 +121,8 @@ func _input(event: InputEvent) -> void:
 			close()
 		KEY_F3:
 			Settings.change(&"feed_on", not Settings.is_on(&"feed_on"))
+		KEY_F4:
+			if not (event as InputEventKey).alt_pressed:
+				Settings.change(&"show_performance", not Settings.is_on(&"show_performance"))
 		KEY_F1:
 			HandbookWindow.open(get_tree(), "Settings")

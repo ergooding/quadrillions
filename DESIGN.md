@@ -89,6 +89,7 @@ The game can look as if a drone sent it by antenna to a television of the 1980s:
 F10, the button at the top left, or the menu open the settings, which pause the game. They take effect at once, and are kept for the next time.
 - **Drone feed**: on or off, strength, interference (how bad the reception is), the readout, and whether it lies over the interface or only over the world.
 - **Window and camera**: full screen, whether the edges of the window move the camera, and how fast it moves.
+- **Performance**: whether it shows what takes the time of every frame, and whether it writes that down for every run.
 
 ## Weather
 Clouds, rain and wind move across the map. They decide how fire spreads (see "Fire"), and otherwise only change how the map looks.
@@ -168,6 +169,7 @@ The controls are those of Warcraft 3, with its default keys. **A letter presses 
 | Right-drag | Moves the camera too, while nothing that takes a right click is selected |
 | F1 | Handbook |
 | F3 | The drone feed on or off |
+| F4 | What takes how much of the time of every frame, on or off |
 | F2 | Policies and orders. Its letters only work in its window |
 
 - Other units, technologies and decrees use a letter of their name, as in Warcraft 3.

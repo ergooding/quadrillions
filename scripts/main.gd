@@ -97,7 +97,9 @@ func _ready() -> void:
 	_setup = GameRun.setup
 	if _setup.run_seed > 0:
 		Terrain.next_seed = _setup.run_seed
+	var at := Telemetry.now()
 	Terrain.begin(_setup.world_type.map_recipe, _setup.civilization)
+	at = Telemetry.note("start: map", at)
 	_map = Terrain.map
 	if _has_fog():
 		for settlement: Settlement in _map.settlements:
@@ -108,10 +110,14 @@ func _ready() -> void:
 	_build_lighting()
 	_build_camera()
 	_build_nav_region()
+	at = Telemetry.note("start: open ground for the navmesh", at)
 	_build_ground()
+	at = Telemetry.note("start: ground", at)
 	_build_weather()
+	at = Telemetry.note("start: weather", at)
 	_start_economy()
 	_build_scenery()
+	at = Telemetry.note("start: scenery", at)
 	_load_building_data()
 	# Everything from here on may ask where the Town Hall is.
 	var landing: LandingScreen = null
@@ -125,10 +131,13 @@ func _ready() -> void:
 		set_process(false)
 		set_process_unhandled_input(false)
 		Terrain.land_at(await landing.landed)
+	at = Telemetry.now()
 	_build_buildings_parent()
 	_build_hud()
 	_build_placer()
+	at = Telemetry.note("start: interface", at)
 	_build_horde_manager()
+	at = Telemetry.note("start: natives and their ground", at)
 	_build_tower_system()
 	_build_units()
 	_build_vision(known_before)
@@ -165,6 +174,20 @@ func _ready() -> void:
 
 	# Initial navmesh bake after town hall is placed.
 	NavManager.request_bake()
+	Telemetry.note("start: all else", at)
+	_watch_performance()
+
+
+## Have Telemetry measure every system that is a child of this node by now.
+func _watch_performance() -> void:
+	Telemetry.watch(self, {
+		"map": MAP_SIZE, "seed": _map.run_seed, "world": _setup.title, "debug": GameRun.is_debug,
+	}, func() -> Dictionary: return {
+		"natives": _horde_manager.units.size(),
+		"units": _unit_manager.units.size(),
+		"buildings": BuildGrid.standing_buildings().size(),
+		"zoom": roundi(_camera_rig.get_camera().global_position.distance_to(_camera_rig.position)),
+	})
 
 
 # ---------------------------------------------------------------------------

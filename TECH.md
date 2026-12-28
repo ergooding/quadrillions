@@ -85,6 +85,13 @@ Rationale:
 - Tasks in the `WorkerThreadPool` that Godot itself has to wait for are high priority. If low-priority ones fill the pool, baking the navmesh waits for them.
 - Combat/AI logic operates on the data layer; only a lightweight logical object exists per unit, no heavy per-unit scene nodes.
 
+### Telemetry
+- `Telemetry` (`scripts/telemetry/`) puts a `TelemetryMark` behind every system, and the time between two marks belongs to the system between them. `TelemetryView` (F4) shows it, and `telemetry/*.jsonl` has every second of the last 20 runs. How to read those is in [its rules](scripts/telemetry/CLAUDE.md).
+- `scenes/benchmark.tscn` plays the same scenes every time and prints what they cost.
+- On 2026-12-28, on a slow cloud machine, scripts took about 1 ms per frame without natives, 20 to 30 ms with 2,000 on their way, and 30 ms with 2,000 in a fight. Three quarters or more of that is `HordeManager`: about half of all for moving and fighting, and a fifth to a quarter for handing them to the graphics card.
+- The picture had 3 to 4 million triangles. With its shadows, the ground made about half of them or more, and half or more of all were drawn for shadows. The interface made about 1,500 of the 3,800 draw calls. How long a real graphics card takes for it was not measured.
+- **A larger map** (`BuildGrid.GRID_SIZE`, tried with the same number of natives) barely changes the time of a frame in the scripts. What grows with its area: making a flow field, in the background (about 0.3 s at 192 cells, 0.65 s at 288, 1.2 s at 384, for each type of native), the navmesh, starting a run (4, 6 and 10 s), and the ground in view when zoomed out (2.0, 4.1 and 6.4 million triangles). `WeatherMaps` covers only 288 cells.
+
 ### Building placement
 - Grid-snapped placement — simplest to reason about, fastest "is this navmesh-legal" checks.
 - `BuildArea` keeps which cells are in the building area: the union of the `TerritoryAbility` of all buildings that stand. `BuildingPlacer` asks it, and `BuildAreaPreview` hands the same cells to `ground.gdshader`, one pixel per cell, as does the minimap. The three values of a pixel are in both `BuildAreaPreview` and the shader's `area_at`.
