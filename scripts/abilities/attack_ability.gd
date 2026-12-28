@@ -63,7 +63,8 @@ func longest_reach(height: float) -> float:
 	return reach_down(height)
 
 
-## True if an attacker standing at a height can hit something at another spot.
+## True if an attacker standing at a height can hit something at another spot. Buildings in
+## between never matter, by design; only cliffs do.
 func can_reach(from: Vector3, height: float, to: Vector3) -> bool:
 	var distance := from.distance_to(to)
 	if distance > longest_reach(height) or distance < least_reach:

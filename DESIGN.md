@@ -44,7 +44,7 @@ Every run gets a new map of 192 by 192 cells, made from a number. The number is 
 - The shape only depends on which buildings stand, not on their order. Removing a building brings the ground back. The ground is prepared as soon as a site is marked, and a planned building already shows it.
 - Flattening never changes cliffs and lakes, so it can't open a way through.
 - **High ground reaches further.** Shots go 10% further for every unit of height the target is lower, so 25% for each level of the map. What counts is the height of the ground under both, not of the building. Higher targets are reached as on level ground, and hand-to-hand attacks don't change. The range outline shows the real area, bulging out over lower ground. `height_bonus` in an attack sets how much.
-- **Cliffs stop direct shots** from below and above. Only what flies in a high arc, such as the shells of a Mortar or a Lobber, gets over them. Walls and buildings still stop no shots.
+- **Cliffs stop direct shots** from below and above. Only what flies in a high arc, such as the shells of a Mortar or a Lobber, gets over them. **Buildings never stop a shot**, walls included: towers shoot over and through them, so a tower can stand behind other buildings or be closed in by walls.
 - **Climbing tires.** Natives that fight hand to hand hit 12% less hard for every unit of height they climbed to what they attack, so 30% for each level of the map.
 
 ## The handbook

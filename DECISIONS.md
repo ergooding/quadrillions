@@ -12,6 +12,12 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 Evan asked for all open issues to be worked out and built on one branch, `issues-autonomy`, without anybody to ask, and to review the result afterwards. Evan's direction for it: a hybrid of 4X and roguelike, whose levels combine unit-based RTS and tower defense in the way of They Are Billions. Unless an entry says that Evan decided it, **everything in this section is Claude's pick and Unconfirmed**, the numbers included. [docs/ISSUE_REVIEW.md](docs/ISSUE_REVIEW.md) goes through it issue by issue. Evan had the branch merged into `main` later that day. The merge confirms none of the picks.
 
+### Towers shoot over and through buildings
+A building between a tower and its target never stops the shot. The rest of the model for shots stays as it is.
+- **Why:** Evan requires it. No reason recorded.
+- **Result:** in `main`. It already worked like this, so only the rule was written down.
+- **Status:** cliffs still stop direct shots, see "Cliffs stop direct shots, and climbing weakens hand-to-hand attacks".
+
 ### The Juggernaut is a walking piece of Town Hall
 - **Why:** Evan wants it more in line with the Town Hall progression and its grotesque nature.
 - **Result:** in `main`. Speed, damage, health and cost stay the same.
