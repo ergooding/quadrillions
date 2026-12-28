@@ -42,6 +42,8 @@ const PICTURES: Dictionary = {
 	"mender": "9 7 8 9 teal; 10 3 6 5 white; 11 5 1 1 black!; 14 5 1 1 black!; 9 16 2 3 dark; 15 16 2 3 dark; 20 5 2 8 red!; 17 8 8 2 red!",
 	"stalker": "8 6 9 5 blue; 14 2 5 5 blue; 17 4 1 1 gold!; 6 10 2 9 dark; 10 11 2 8 dark; 15 11 2 8 dark; 19 7 5 1 white!; 18 9 6 1 white!; 17 11 6 1 white!",
 	"martyr": "8 7 10 9 orange; 10 3 6 5 pink; 11 5 1 1 black!; 14 5 1 1 black!; 10 9 6 5 yellow!; 9 16 3 3 dark; 14 16 3 3 dark; 4 5 2 2 red!; 20 4 2 2 red!; 3 11 2 2 red!; 21 12 2 2 red!",
+	# How long something takes
+	"time": "8 2 10 2 gold; 5 4 16 14 gold; 8 18 10 2 gold; 7 5 12 12 white!; 12 7 2 5 black!; 12 11 5 2 black!; 11 0 4 2 gold",
 	# What buildings can be told
 	"repair": "4 14 4 4 steel; 7 11 4 4 steel; 10 8 4 4 steel; 13 5 4 4 steel; 15 1 4 5 steel; 19 5 4 4 steel; 17 3 4 3 black!; 3 3 2 6 green!; 1 5 6 2 green!",
 	"rally": "7 2 2 17 white; 9 3 11 7 green; 20 5 2 3 green; 4 18 8 2 stone",

@@ -1,4 +1,4 @@
-## FramedPanel — a metal plate, optionally with dark screens sunk into it.
+## FramedPanel — a stone plate, optionally with dark screens sunk into it.
 ## Blocks the mouse, so clicks on the interface never reach the map behind it.
 class_name FramedPanel
 extends Control
@@ -11,7 +11,7 @@ var rivets: bool = true
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	texture_filter = UiArt.FILTER
 	resized.connect(queue_redraw)
 
 

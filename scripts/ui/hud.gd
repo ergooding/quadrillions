@@ -31,25 +31,27 @@ signal idle_worker_requested
 ## The player wants to see the policies and orders.
 signal government_requested
 
-const TOP_HEIGHT: float = 34.0
-const MINIMAP_SIZE: float = 192.0
+const TOP_HEIGHT: float = 40.0
+const MINIMAP_SIZE: float = 224.0
 const MARGIN: float = 14.0
 const SIDE_HEIGHT: float = MINIMAP_SIZE + MARGIN * 2.0
-const CENTER_HEIGHT: float = 160.0
-const BUTTON_SIZE := Vector2(58.0, 60.0)
+const CENTER_HEIGHT: float = 176.0
+const BUTTON_SIZE := Vector2(72.0, 72.0)
 const BUTTON_GAP: float = 4.0
 const COLUMNS: int = 4
 const ROWS: int = 3
 ## Command slots the build menu fills. The last row is for other commands.
 const BUILD_SLOTS: int = COLUMNS * (ROWS - 1)
 const CARD_WIDTH: float = BUTTON_SIZE.x * COLUMNS + BUTTON_GAP * (COLUMNS - 1) + MARGIN * 2.0
-const PORTRAIT_SIZE := Vector2(120.0, 132.0)
+const PORTRAIT_SIZE := Vector2(120.0, 148.0)
 const RESOURCE_WIDTH: float = 90.0
 ## Buttons for the units a building is training.
 const QUEUE_BUTTON_SIZE := Vector2(60.0, 48.0)
-const TOOLTIP_SIZE := Vector2(360.0, 196.0)
+const TOOLTIP_WIDTH: float = 380.0
 ## Seconds for which F1 opens what a message told about.
 const SUGGESTION_TIME: float = 15.0
+## Height of a line of what a selected thing can do.
+const STATS_LINE: float = 22.0
 const TRACKER_WIDTH: float = 330.0
 
 ## Pages of the build menu, in button order: [category, icon, name, what is on it, key]. The
@@ -146,6 +148,9 @@ var _minimap: Minimap = null
 var _portrait: Portrait = null
 
 var _resource_labels: Dictionary = {}   # resource id -> Label
+## Below each amount: what the thing pointed at or being placed would take, or else the upkeep.
+var _drain_labels: Dictionary = {}      # resource id -> Label
+var _icon_studio: IconStudio = null
 var _wave_label: Label = null
 var _map_panel: MapPanel = null
 var _enemies_label: Label = null
@@ -157,6 +162,7 @@ var _name_label: Label = null
 var _health_bar: Control = null
 var _health_label: Label = null
 var _stats_label: Label = null
+var _placing_price: PriceRow = null
 var _description_label: Label = null
 var _help: Control = null
 var _queue_row: Control = null
@@ -190,8 +196,10 @@ var _tooltip: FramedPanel = null
 var _tooltip_title: Label = null
 var _tooltip_key: Label = null
 var _tooltip_body: Label = null
+var _tooltip_price: PriceRow = null
+## The price in the tooltip, or null.
+var _pointed_price: Price = null
 var _tooltip_owner: Control = null
-var _tooltip_explain: Callable = Callable()
 var _tracker: FramedPanel = null
 var _tracker_label: Label = null
 
@@ -220,6 +228,8 @@ func _ready() -> void:
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_root)
 
+	_icon_studio = IconStudio.new()
+	add_child(_icon_studio)
 	_build_top_bar()
 	_build_minimap_panel()
 	_build_info_panel()
@@ -263,6 +273,8 @@ static func shows_map_in(area: Rect2, window: Vector2) -> bool:
 ## Fill the build menu: a button for each category, and behind it a page with
 ## the buildings of that category the player can place.
 func setup_buttons(types: Array[BuildingData]) -> void:
+	for data: BuildingData in types:
+		_take_pictures(data)
 	for i: int in range(CATEGORIES.size()):
 		var category: int = CATEGORIES[i][0]
 		var on_page := types.filter(func(data: BuildingData) -> bool: return data.category == category)
@@ -286,11 +298,21 @@ func setup_buttons(types: Array[BuildingData]) -> void:
 	_refresh_commands()
 
 
+## Use pictures of the models as icons, for a building and what it trains.
+func _take_pictures(data: BuildingData) -> void:
+	_icon_studio.add(data)
+	var training := TrainAbility.of(data)
+	if training != null:
+		for unit: UnitData in training.units:
+			_icon_studio.add(unit)
+
+
 func _add_build_button(slot: int, data: BuildingData) -> void:
 	var button := _add_command(slot, UiArt.icon(data.id, data.color), data.hotkey)
 	button.pressed.connect(func() -> void: build_requested.emit(data))
 	_attach_tooltip(button, "Build %s" % data.display_name, "[%s]" % data.hotkey, func() -> String:
-		return "%s%s%s" % [_price_text(data), data.description, _upkeep_text(data)])
+		return _problem_text(data) + data.description, func() -> Price: return Price.of(data))
+	button.price = Price.of(data)
 	_build_buttons[data] = button
 
 
@@ -344,30 +366,53 @@ func _add_action_buttons() -> void:
 		button.pressed.connect(func() -> void: press_build_slot(slot))
 		_attach_tooltip_from(button, func() -> PackedStringArray:
 			var actions := open_actions()
-			return _explain(actions[slot]) if slot < actions.size() else PackedStringArray(["", "", ""]))
+			return _explain(actions[slot]) if slot < actions.size() else PackedStringArray(["", "", ""]),
+			func() -> Price:
+				var actions := open_actions()
+				return _price_of(actions[slot]) if slot < actions.size() else null)
 		_action_buttons.append(button)
 
 
-## What it costs to keep, as a sentence for a tooltip, or "".
-func _upkeep_text(data: EntityData) -> String:
-	var upkeep := UpkeepAbility.of(data)
-	return "" if upkeep == null else " Upkeep: %s a minute." % Economy.describe(upkeep.per_minute)
+## What an action asks for now, or null if nothing.
+func _price_of(action: EntityData) -> Price:
+	if action is BuildingData:
+		if _is_all_upgrading():
+			return null
+		var price := Price.of(action)
+		price.time = (action as BuildingData).build_time
+		return price
+	if action is ImprovementData:
+		var what := action as ImprovementData
+		var level := _level_of(what)
+		if _is_active(what) or level == what.steps.size():
+			return null
+		return Price.create(what.steps[level].cost, what.steps[level].time)
+	if action is TechData and _is_researched_here(action):
+		return null
+	if action is ShipmentData:
+		var ability := OrbitAbility.of(_selection.building.get_meta("building_data"))
+		return Price.create(Orbit.cost_of(ability, action), ability.interval)
+	if action is CommandData:
+		if (action as CommandData).kind != CommandData.Kind.REPAIR:
+			return null
+		var cost: Dictionary = {}
+		for building: Node3D in _selection.buildings:
+			if _repairs.is_damaged(building):
+				cost = Economy.sum(cost, _repairs.cost_left(building))
+		return Price.create(cost)
+	return Price.of(action)
 
 
 ## The title, keys and text of the tooltip of an action.
 func _explain(action: EntityData) -> PackedStringArray:
 	var title := action.display_name
-	var text := "%s%s" % [_price_text(action), action.description]
+	var text := _problem_text(action) + action.description
 	if action is UnitData:
 		var unit := action as UnitData
 		title = "Train %s" % title
-		text = "%sNeeds supplies for %d and takes %ss. %s" % [
-			_price_text(unit), unit.population, _number(unit.train_time), unit.description
-		]
 		var block := BlockAbility.of(unit)
 		if block != null:
 			text += " Mobile obstacle: closes up to %d cells." % block.line_length
-		text += _upkeep_text(unit)
 	elif action is BuildingData:
 		var next := action as BuildingData
 		if _is_all_upgrading():
@@ -375,9 +420,9 @@ func _explain(action: EntityData) -> PackedStringArray:
 			text = "Stop the upgrade and get its full cost back."
 		else:
 			title = "Upgrade: %s" % title
-			text = "%s%s. Takes %ss. %s" % [
-				_price_text(next), _describe_level(next),
-				_number(next.build_time), next.description if next.icon != "" else ""
+			text = "%s%s. %s" % [
+				_problem_text(next), _capital(_describe_level(next)),
+				next.description if next.icon != "" else ""
 			]
 	elif action is ImprovementData:
 		var what := action as ImprovementData
@@ -393,9 +438,9 @@ func _explain(action: EntityData) -> PackedStringArray:
 			var problem := Progress.tech_problem(step.needs_tech)
 			var count := _improvements.next_in(_selection.leading_buildings(), what).size()
 			title = "Upgrade: %s" % what.level_name(level + 1)
-			text = "%sCosts %s%s and takes %ss. %s%s. %s" % [
-				problem + " " if problem != "" else "", Economy.describe(step.cost),
-				" for each of %d" % count if count > 1 else "", _number(step.time),
+			text = "%s%s%s%s. %s" % [
+				problem + " " if problem != "" else "",
+				"This is for each of %d. " % count if count > 1 else "",
 				_capital(step.describe()),
 				" in all, up from %s" % what.steps[level - 1].describe() if level > 0 else "",
 				what.description
@@ -407,25 +452,17 @@ func _explain(action: EntityData) -> PackedStringArray:
 			text = "Stop this and get its full cost back."
 		else:
 			var problem := _research.problem(tech)
-			text = "%sCosts %s and takes %ss. %s%s%s" % [
-				problem + " " if problem != "" else "", Economy.describe(tech.cost),
-				_number(tech.research_time), tech.description,
+			text = "%s%s%s%s" % [
+				problem + " " if problem != "" else "", tech.description,
 				" %s." % StatBonus.describe_all(tech.bonuses) if not tech.bonuses.is_empty() else "",
 				" Starting it brings on the final assault!" if tech.is_project else "",
 			]
 	elif action is ShipmentData:
 		var shipment := action as ShipmentData
-		var ability := OrbitAbility.of(_selection.building.get_meta("building_data"))
-		text = "In orbit: %d. A launch costs %s and takes %ss." % [
-			_orbit.amount(shipment.resource), Economy.describe(ability.fee), _number(ability.interval)
-		]
+		text = "In orbit: %d." % _orbit.amount(shipment.resource)
 	elif action is CommandData and (action as CommandData).kind == CommandData.Kind.REPAIR:
-		var cost: Dictionary = {}
-		for building: Node3D in _selection.buildings:
-			if _repairs.is_damaged(building):
-				cost = Economy.sum(cost, _repairs.cost_left(building))
 		text = "%s%s" % [
-			"Nothing is damaged. " if cost.is_empty() else "Costs about %s. " % Economy.describe(cost),
+			"" if _selection.buildings.any(_repairs.is_damaged) else "Nothing is damaged. ",
 			action.description
 		]
 	elif action is CommandData and (action as CommandData).kind == CommandData.Kind.AIM:
@@ -447,11 +484,10 @@ func _capital(text: String) -> String:
 	return text.left(1).to_upper() + text.substr(1)
 
 
-## What stands in the way of something, and what it costs.
-func _price_text(data: EntityData) -> String:
+## What stands in the way of something, as a sentence before the rest, or "".
+func _problem_text(data: EntityData) -> String:
 	var problem := Progress.problem(data)
-	var price := "Costs %s. " % Economy.describe(data.cost) if not data.cost.is_empty() else ""
-	return (problem + " " if problem != "" else "") + price
+	return problem + " " if problem != "" else ""
 
 
 ## Buttons for the orders of units, shown while any are selected.
@@ -657,6 +693,7 @@ func setup(
 	_unit_orders = unit_orders
 	_wave_spawner = horde_manager.get_wave_spawner()
 	_town_hall = town_hall
+	_take_pictures(town_hall.get_meta("building_data"))
 	_horde_manager.unit_killed.connect(func() -> void: _kill_count += 1)
 	_unit_manager.unit_lost.connect(_on_unit_lost)
 	_minimap.camera = camera_rig.get_camera()
@@ -773,6 +810,10 @@ func _build_top_bar() -> void:
 	var bar := FramedPanel.new()
 	bar.rivets = false
 	bar.anchor_right = 1.0
+	# Only the lower edge of its frame shows.
+	bar.offset_left = -UiArt.FRAME
+	bar.offset_right = UiArt.FRAME
+	bar.offset_top = -UiArt.FRAME
 	bar.offset_bottom = TOP_HEIGHT
 	_root.add_child(bar)
 
@@ -784,8 +825,8 @@ func _build_top_bar() -> void:
 	_enemies_label.anchor_left = 1.0
 	_enemies_label.anchor_right = 1.0
 	_enemies_label.offset_left = -420.0
-	_enemies_label.offset_right = -16.0
-	_enemies_label.offset_top = 7.0
+	_enemies_label.offset_right = -16.0 - UiArt.FRAME
+	_enemies_label.offset_top = 6.0 + UiArt.FRAME
 	bar.add_child(_enemies_label)
 
 	# Hanging plate with the wave timer and the Town Hall's health.
@@ -794,19 +835,19 @@ func _build_top_bar() -> void:
 	plate.anchor_right = 0.5
 	plate.offset_left = -170.0
 	plate.offset_right = 170.0
-	plate.offset_bottom = 66.0
+	plate.offset_bottom = 72.0
 	plate.screens = [Rect2(MARGIN, MARGIN, -MARGIN, -MARGIN)]
 	_root.add_child(plate)
 	_wave_label = UiArt.label("", UiArt.GOLD)
 	_wave_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_wave_label.anchor_right = 1.0
-	_wave_label.offset_top = 14.0
+	_wave_label.offset_top = 16.0
 	plate.add_child(_wave_label)
 	var bar_label := UiArt.label("Town Hall", UiArt.TEXT_DIM)
-	bar_label.position = Vector2(22.0, 32.0)
+	bar_label.position = Vector2(24.0, 36.0)
 	plate.add_child(bar_label)
 	_town_hall_bar = _make_health_bar(func() -> float: return _town_hall_health)
-	_town_hall_bar.position = Vector2(132.0, 36.0)
+	_town_hall_bar.position = Vector2(132.0, 40.0)
 	_town_hall_bar.size = Vector2(186.0, 12.0)
 	plate.add_child(_town_hall_bar)
 
@@ -829,20 +870,25 @@ func _build_top_bar() -> void:
 ## An icon and an amount in the top bar, explained when pointed at.
 func _add_resource(bar: Control, type: String) -> void:
 	var cell := Control.new()
-	cell.position = Vector2(12.0 + _resource_labels.size() * RESOURCE_WIDTH, 5.0)
-	cell.size = Vector2(RESOURCE_WIDTH, 24.0)
+	cell.position = Vector2(10.0 + _resource_labels.size() * RESOURCE_WIDTH, 0.0) + Vector2.ONE * UiArt.FRAME
+	cell.size = Vector2(RESOURCE_WIDTH, 30.0)
 	bar.add_child(cell)
 	var icon := TextureRect.new()
 	icon.texture = UiArt.icon(type)
-	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	icon.texture_filter = UiArt.FILTER
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.size = UiArt.ICON_SIZE
+	icon.position.y = 4.0
 	cell.add_child(icon)
 	var label := UiArt.label("", UiArt.TEXT)
-	label.position = Vector2(30.0, 2.0)
+	label.position = Vector2(30.0, 0.0)
 	cell.add_child(label)
 	_resource_labels[type] = label
+	var drain := UiArt.label("", UiArt.YELLOW, 1.25)
+	drain.position = Vector2(30.0, 18.0)
+	cell.add_child(drain)
+	_drain_labels[type] = drain
 	_attach_tooltip(cell, Economy.display_name(type), "", func() -> String:
 		var upkeep: int = Economy.upkeep().get(type, 0)
 		return RESOURCE_HELP[type] + (
@@ -911,10 +957,19 @@ func _build_info_panel() -> void:
 	_health_label = UiArt.label()
 	_health_label.position = Vector2(194.0, 32.0)
 	screen.add_child(_health_label)
+	_placing_price = PriceRow.new()
+	_placing_price.position = Vector2(8.0, 29.0)
+	screen.add_child(_placing_price)
 	_stats_label = UiArt.label("", UiArt.GOLD)
-	_stats_label.position = Vector2(14.0, 56.0)
+	_stats_label.add_theme_constant_override("line_spacing", 0)
+	_stats_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_stats_label.anchor_right = 1.0
+	_stats_label.offset_left = 14.0
+	_stats_label.offset_right = -6.0
+	_stats_label.offset_top = 57.0
 	screen.add_child(_stats_label)
 	_description_label = UiArt.label("", UiArt.TEXT_DIM)
+	_description_label.add_theme_constant_override("line_spacing", 0)
 	_description_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_description_label.anchor_right = 1.0
 	_description_label.offset_left = 14.0
@@ -927,14 +982,14 @@ func _build_info_panel() -> void:
 	_help.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	screen.add_child(_help)
 	var controls: Array[PackedStringArray] = [
-		["Left", "select"], ["Right", "order"], ["Ctrl+1", "keep group"], ["1", "its group"],
-		["F8", "idle worker"], ["Backsp.", "Town Hall"], ["Enter", "last alert"], ["Arrows", "look around"],
-		["Space", "pause"], ["Ctrl+Z", "undo"], ["Alt", "health"], ["F1", "handbook"],
+		["Left", "select"], ["Right", "order"], ["Ctrl+1", "set group"], ["1", "its group"],
+		["F8", "idle worker"], ["Backsp.", "Town Hall"], ["Enter", "last alert"], ["Arrows", "camera"],
+		["Space", "pause"], ["Ctrl+Z", "undo"], ["Alt", "health"], ["F1", "help"],
 	]
 	# Where each column starts, and how much room its keys take.
-	var columns: Array[Vector2] = [Vector2(14.0, 72.0), Vector2(208.0, 80.0), Vector2(428.0, 72.0)]
+	var columns: Array[Vector2] = [Vector2(10.0, 74.0), Vector2(198.0, 80.0), Vector2(408.0, 74.0)]
 	for i: int in range(controls.size()):
-		var at := Vector2(columns[i / 4].x, 14.0 + (i % 4) * 27.0)
+		var at := Vector2(columns[i / 4].x, 20.0 + (i % 4) * 28.0)
 		var key := UiArt.label(controls[i][0], UiArt.GOLD)
 		key.position = at
 		_help.add_child(key)
@@ -1086,7 +1141,7 @@ func _build_tooltip() -> void:
 	_tooltip = FramedPanel.new()
 	_tooltip.rivets = false
 	_tooltip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_tooltip.size = TOOLTIP_SIZE
+	_tooltip.size = Vector2(TOOLTIP_WIDTH, 100.0)
 	_tooltip.screens = [Rect2(MARGIN, MARGIN, -MARGIN, -MARGIN)]
 	_tooltip.visible = false
 	_root.add_child(_tooltip)
@@ -1100,12 +1155,13 @@ func _build_tooltip() -> void:
 	_tooltip_key.offset_right = -22.0
 	_tooltip_key.offset_top = 18.0
 	_tooltip.add_child(_tooltip_key)
+	_tooltip_price = PriceRow.new()
+	_tooltip_price.position = Vector2(22.0, 44.0)
+	_tooltip.add_child(_tooltip_price)
 	_tooltip_body = UiArt.label("", UiArt.TEXT_DIM)
 	_tooltip_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_tooltip_body.anchor_right = 1.0
-	_tooltip_body.offset_left = 22.0
-	_tooltip_body.offset_right = -20.0
-	_tooltip_body.offset_top = 42.0
+	_tooltip_body.position = Vector2(22.0, 42.0)
+	_tooltip_body.size.x = TOOLTIP_WIDTH - 42.0
 	_tooltip.add_child(_tooltip_body)
 
 
@@ -1133,29 +1189,43 @@ func _add_command(slot: int, icon: Texture2D, hotkey: String) -> ConsoleButton:
 
 
 ## Explain a control while the cursor is on it: below the top bar for anything
-## in it, and above the command buttons for the rest.
-func _attach_tooltip(control: Control, title: String, key: String, body: Callable) -> void:
+## in it, and above the command buttons for the rest. price returns a Price, or null.
+func _attach_tooltip(
+	control: Control, title: String, key: String, body: Callable, price: Callable = Callable()
+) -> void:
 	_attach_tooltip_from(control, func() -> PackedStringArray:
-		return PackedStringArray([title, key, body.call()]))
+		return PackedStringArray([title, key, body.call()]), price)
 
 
 ## The same with a function that returns the title, the keys and the text.
-func _attach_tooltip_from(control: Control, explain: Callable) -> void:
+func _attach_tooltip_from(control: Control, explain: Callable, price: Callable = Callable()) -> void:
 	control.mouse_entered.connect(func() -> void:
-		var parts: PackedStringArray = explain.call()
 		_tooltip_owner = control
-		_tooltip_explain = explain
-		_tooltip_title.text = parts[0]
-		_tooltip_key.text = parts[1]
-		_tooltip_body.text = parts[2]
-		if control.global_position.y < TOP_HEIGHT:
-			_tooltip.position = Vector2(control.global_position.x, TOP_HEIGHT + 4.0)
-		else:
-			_tooltip.position = _root.size - TOOLTIP_SIZE - Vector2(4.0, SIDE_HEIGHT + 4.0)
-		_tooltip.visible = true)
+		_show_tooltip(explain.call(), price.call() if price.is_valid() else null))
 	control.mouse_exited.connect(func() -> void:
 		if _tooltip_owner == control:
 			_tooltip.visible = false)
+
+
+## The tooltip is as high as what it says.
+func _show_tooltip(parts: PackedStringArray, price: Price) -> void:
+	_tooltip_title.text = parts[0]
+	_tooltip_key.text = parts[1]
+	_tooltip_body.text = parts[2]
+	_pointed_price = price
+	_tooltip_price.show_price(price)
+	var y := 42.0
+	if _tooltip_price.visible:
+		y += _tooltip_price.size.y + 6.0
+	_tooltip_body.position.y = y
+	_tooltip_body.size.y = 0.0
+	_tooltip.size.y = y + _tooltip_body.get_minimum_size().y + 22.0
+	_tooltip.queue_redraw()
+	if _tooltip_owner.global_position.y < TOP_HEIGHT:
+		_tooltip.position = Vector2(_tooltip_owner.global_position.x, TOP_HEIGHT + 4.0)
+	else:
+		_tooltip.position = _root.size - _tooltip.size - Vector2(4.0, SIDE_HEIGHT + 4.0)
+	_tooltip.visible = true
 
 
 func _make_health_bar(fraction: Callable) -> Control:
@@ -1223,6 +1293,7 @@ func refresh() -> void:
 
 	_refresh_info()
 	_refresh_commands()
+	_refresh_drains()
 	_refresh_tracker()
 	_suggest_news()
 	_idle_button.visible = not _construction.idle_workers().is_empty()
@@ -1232,6 +1303,34 @@ func refresh() -> void:
 			_government.policies().size(),
 			GovernAbility.of(_town_hall.get_meta("building_data")).policy_slots
 		)
+
+
+## What the thing under the cursor or about to be placed would take, below what there is of it.
+## Otherwise what upkeep takes.
+func _refresh_drains() -> void:
+	var price := _pointed_price if _tooltip.visible else null
+	var cost: Dictionary = price.cost if price != null else {}
+	if price == null and _placer.get_active_data() != null:
+		cost = _placer.plan_cost()
+	var upkeep := Economy.upkeep()
+	for type: String in _drain_labels:
+		var text := ""
+		var color := UiArt.YELLOW
+		if cost.get(type, 0) > 0:
+			text = "-%d" % cost[type]
+			color = UiArt.RED if cost[type] > Economy.amount(type) else UiArt.TEXT
+		elif type == Economy.SUPPLIES and price != null and price.population > 0:
+			text = "+%d" % price.population
+			color = UiArt.RED if price.is_short_of(type) else UiArt.TEXT
+		elif price == null and cost.is_empty() and upkeep.get(type, 0) > 0:
+			text = "-%d/min" % upkeep[type]
+			color = UiArt.RED if Economy.is_unpaid else UiArt.YELLOW
+		var label: Label = _drain_labels[type]
+		if label.text != text:
+			label.text = text
+		label.add_theme_color_override("font_color", color)
+		# The amount is in the middle while there is nothing below it.
+		(_resource_labels[type] as Label).position.y = 4.0 if text == "" else 0.0
 
 
 ## Tell about the types of natives and troubles that are new in this run, one at a time.
@@ -1272,10 +1371,8 @@ func _refresh_info() -> void:
 	var training := false
 	if placing != null:
 		_show_building_type(placing, _placer.get_ghost_extraction(), AttackAbility.of(placing))
-		_health_label.text = "Costs %s    Health %s" % [
-			Economy.describe(placing.cost), _number(placing.full_health())
-		]
-		_health_label.position.x = 14.0
+		var stats := "Health %s" % _number(placing.full_health())
+		_show_stats(stats + ("    " + _stats_label.text if _stats_label.text != "" else ""))
 		_health_bar.visible = false
 	elif _selection.all().size() > 1:
 		_show_group(_selection.all())
@@ -1372,6 +1469,10 @@ func _refresh_info() -> void:
 	_help.visible = not has_subject
 	for part: Control in [_name_label, _health_label, _stats_label, _description_label]:
 		part.visible = has_subject
+	_health_label.visible = has_subject and placing == null
+	# Upkeep is among the stats.
+	if _placing_price.visible != (placing != null):
+		_placing_price.show_price(Price.create(placing.cost) if placing != null else null)
 	_queue_row.visible = training
 	if training:
 		_description_label.visible = false
@@ -1571,10 +1672,11 @@ func _show_building_type(data: BuildingData, extracted: Dictionary, attack: Atta
 	_show_stats("    ".join(stats))
 
 
-## The description moves up when there are no stats.
+## The description starts right below the stats, which can take two lines.
 func _show_stats(text: String) -> void:
 	_stats_label.text = text
-	_description_label.offset_top = 56.0 if text == "" else 80.0
+	_description_label.offset_top = 57.0 + (
+		0.0 if text == "" else _stats_label.get_line_count() * STATS_LINE)
 
 
 func _show_health(hp: float, max_hp: float) -> void:
@@ -1587,7 +1689,7 @@ func _show_health(hp: float, max_hp: float) -> void:
 
 ## 4.0 as "4" and 0.8 as "0.8".
 func _number(value: float) -> String:
-	return str(snappedf(value, 0.1)).trim_suffix(".0")
+	return UiArt.number(value)
 
 
 ## True while something is selected that can be demolished.
@@ -1652,6 +1754,7 @@ func _refresh_actions() -> void:
 		var key := key_of(action)
 		var active := _is_active(action)
 		var dimmed := _is_dimmed(action)
+		button.price = _price_of(action)
 		if action is ImprovementData:
 			button.show_level(_level_of(action), (action as ImprovementData).steps.size())
 		else:
@@ -1769,6 +1872,7 @@ func _refresh_resources() -> void:
 func _refresh_affordability() -> void:
 	for data: BuildingData in _build_buttons:
 		var dimmed := not Economy.can_afford(data.cost) or Progress.problem(data) != ""
+		_build_buttons[data].price = Price.of(data)
 		if _build_buttons[data].dimmed != dimmed:
 			_build_buttons[data].dimmed = dimmed
 

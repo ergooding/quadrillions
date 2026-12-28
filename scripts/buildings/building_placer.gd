@@ -121,6 +121,17 @@ func get_active_data() -> BuildingData:
 	return _active_data
 
 
+## What the next click would cost: all of a line or circle, also what there isn't enough for.
+func plan_cost() -> Dictionary:
+	if _active_data == null:
+		return {}
+	var count := 0
+	for planned: PlannedBuilding in plan:
+		if planned.status in [PlannedBuilding.Status.OK, PlannedBuilding.Status.TOO_EXPENSIVE]:
+			count += 1
+	return Economy.multiply(_active_data.cost, maxi(count, 1))
+
+
 ## Cancel active placement without placing anything.
 func cancel_placement() -> void:
 	var was_active := _active_data != null

@@ -1,42 +1,77 @@
 ## UiArt — colors, fonts, icons and frames for the interface.
-## Everything is drawn in code as chunky pixel art: one drawn pixel covers
-## PIXEL x PIXEL interface units.
+## Everything is drawn in code: carved stone and worn bronze, lit from the top left, with
+## details as small as one interface unit.
 class_name UiArt
 extends RefCounted
 
-const PIXEL: int = 2
-
 const TEXT := Color(0.86, 0.88, 0.80)
-const TEXT_DIM := Color(0.56, 0.60, 0.54)
+const TEXT_DIM := Color(0.66, 0.68, 0.61)
 const GOLD := Color(1.0, 0.82, 0.30)
 const GREEN := Color(0.36, 0.90, 0.32)
 const YELLOW := Color(0.95, 0.85, 0.25)
 const RED := Color(0.95, 0.27, 0.20)
 const SCREEN := Color(0.035, 0.05, 0.045)
 
-const METAL := Color(0.27, 0.265, 0.255)
-const METAL_LIGHT := Color(0.52, 0.50, 0.46)
-const METAL_DARK := Color(0.115, 0.11, 0.105)
-const BRASS := Color(0.62, 0.45, 0.18)
-const BRASS_LIGHT := Color(0.90, 0.72, 0.36)
-const BRASS_DARK := Color(0.30, 0.20, 0.08)
-const OUTLINE := Color(0.02, 0.02, 0.02)
+const METAL := Color(0.205, 0.195, 0.180)
+const METAL_LIGHT := Color(0.46, 0.43, 0.38)
+const METAL_DARK := Color(0.075, 0.068, 0.062)
+const BRASS := Color(0.56, 0.40, 0.17)
+const BRASS_LIGHT := Color(0.93, 0.76, 0.42)
+const BRASS_DARK := Color(0.24, 0.15, 0.06)
+const OUTLINE := Color(0.02, 0.018, 0.015)
 
+## Width of the frame around a plate, in interface units.
+const FRAME: int = 10
+## The rod of bronze in that frame, from the outside in.
+const ROD: Array[Color] = [
+	OUTLINE, BRASS_DARK, BRASS, BRASS_LIGHT, BRASS, Color(0.40, 0.27, 0.11), BRASS_DARK, OUTLINE,
+]
+const STUD_SIZE: int = 18
+
+## Icons are written down on a grid of this size, and shown at twice that.
 const ICON_SIZE := Vector2i(26, 22)
+const ICON_SHOWN := Vector2i(52, 44)
+## Hard pixels everywhere: Evan doesn't want anything smoothed.
+const FILTER := CanvasItem.TEXTURE_FILTER_NEAREST
 
 static var _fonts: Dictionary = {}     # scale -> FontFile
+static var _filled_for: float = 0.0    # the scale of the window that they were drawn for
 static var _icons: Dictionary = {}     # name -> ImageTexture
 static var _metal: ImageTexture = null
+static var _stud: ImageTexture = null
+static var _sheen: Image = null
+static var _shade_down: GradientTexture2D = null
 
 
-static func font(scale: int = 2) -> FontFile:
+static func font(scale: float = 2.0) -> FontFile:
 	if not _fonts.has(scale):
-		_fonts[scale] = PixelFont.build(scale)
+		if _fonts.is_empty():
+			_window().size_changed.connect(_refill_fonts)
+		_fonts[scale] = FontFile.new()
+		PixelFont.fill(_fonts[scale], scale, _window_scale())
 	return _fonts[scale]
 
 
-## A label in the interface font with a hard one-pixel shadow.
-static func label(text: String = "", color: Color = TEXT, scale: int = 2) -> Label:
+## The letters are drawn for the pixels of the window, so they change with it.
+static func _refill_fonts() -> void:
+	if is_equal_approx(_filled_for, _window_scale()):
+		return
+	for scale: float in _fonts:
+		PixelFont.fill(_fonts[scale], scale, _window_scale())
+	_filled_for = _window_scale()
+
+
+static func _window() -> Window:
+	return (Engine.get_main_loop() as SceneTree).root
+
+
+## Pixels of the window per interface unit.
+static func _window_scale() -> float:
+	return _window().get_final_transform().get_scale().x
+
+
+## A label in the interface font with a shadow.
+static func label(text: String = "", color: Color = TEXT, scale: float = 2.0) -> Label:
 	var result := Label.new()
 	result.text = text
 	style_label(result, color, scale)
@@ -44,16 +79,45 @@ static func label(text: String = "", color: Color = TEXT, scale: int = 2) -> Lab
 
 
 ## Give a label the interface font and shadow.
-static func style_label(result: Label, color: Color, scale: int = 2) -> void:
+static func style_label(result: Label, color: Color, scale: float = 2.0) -> void:
 	result.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	result.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	result.texture_filter = FILTER
 	result.add_theme_font_override("font", font(scale))
 	result.add_theme_font_size_override("font_size", font(scale).fixed_size)
 	result.add_theme_color_override("font_color", color)
 	result.add_theme_color_override("font_shadow_color", OUTLINE)
-	result.add_theme_constant_override("shadow_offset_x", scale)
-	result.add_theme_constant_override("shadow_offset_y", scale)
+	result.add_theme_constant_override("shadow_offset_x", maxi(roundi(scale * 0.6), 1))
+	result.add_theme_constant_override("shadow_offset_y", maxi(roundi(scale * 0.6), 1))
 	result.add_theme_constant_override("line_spacing", 2)
+
+
+## Write a line of text with a dark edge, from a Control's _draw(). Returns how wide it is.
+static func draw_text(
+	item: CanvasItem, text: String, at: Vector2, color: Color, scale: float = 2.0
+) -> float:
+	var letters := font(scale)
+	for offset: Vector2 in [
+		Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1), Vector2(1, 1), Vector2(2, 2)
+	]:
+		item.draw_string(letters, at + offset, text, HORIZONTAL_ALIGNMENT_LEFT, -1,
+			letters.fixed_size, Color(OUTLINE, 0.8))
+	item.draw_string(letters, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, letters.fixed_size, color)
+	return text_width(text, scale)
+
+
+static func text_width(text: String, scale: float = 2.0) -> float:
+	var letters := font(scale)
+	return letters.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, letters.fixed_size).x
+
+
+## How high a capital really is, in interface units.
+static func cap_height(scale: float) -> float:
+	return PixelFont.unit_of(scale, _window_scale()) * PixelFont.CAP_HEIGHT
+
+
+## 4.0 as "4" and 0.8 as "0.8".
+static func number(value: float) -> String:
+	return str(snappedf(value, 0.1)).trim_suffix(".0")
 
 
 static func health_color(fraction: float) -> Color:
@@ -67,87 +131,177 @@ static func health_color(fraction: float) -> Color:
 # ---------------------------------------------------------------------------
 
 ## Outline a rectangle with separate top-left and bottom-right colors.
-static func draw_bevel(item: CanvasItem, rect: Rect2, light: Color, dark: Color) -> void:
-	var p := float(PIXEL)
-	item.draw_rect(Rect2(rect.position, Vector2(rect.size.x, p)), light)
-	item.draw_rect(Rect2(rect.position, Vector2(p, rect.size.y)), light)
-	item.draw_rect(Rect2(rect.position.x, rect.end.y - p, rect.size.x, p), dark)
-	item.draw_rect(Rect2(rect.end.x - p, rect.position.y, p, rect.size.y), dark)
+static func draw_bevel(
+	item: CanvasItem, rect: Rect2, light: Color, dark: Color, width: float = 1.0
+) -> void:
+	item.draw_rect(Rect2(rect.position, Vector2(rect.size.x, width)), light)
+	item.draw_rect(Rect2(rect.position, Vector2(width, rect.size.y)), light)
+	item.draw_rect(Rect2(rect.position.x, rect.end.y - width, rect.size.x, width), dark)
+	item.draw_rect(Rect2(rect.end.x - width, rect.position.y, width, rect.size.y), dark)
 
 
-## A riveted metal plate with brass trim.
-static func draw_plate(item: CanvasItem, rect: Rect2, rivets: bool = true) -> void:
-	var p := float(PIXEL)
+## Worn stone, lighter at the top.
+static func draw_stone(item: CanvasItem, rect: Rect2) -> void:
 	item.draw_texture_rect(metal(), rect, true)
-	draw_bevel(item, rect, OUTLINE, OUTLINE)
-	draw_bevel(item, rect.grow(-p), METAL_LIGHT, METAL_DARK)
-	draw_bevel(item, rect.grow(-p * 2.0), BRASS_LIGHT, BRASS_DARK)
-	draw_bevel(item, rect.grow(-p * 3.0), BRASS, BRASS)
-	draw_bevel(item, rect.grow(-p * 4.0), METAL_DARK, METAL_LIGHT)
+	draw_shade(item, rect, Color(1.0, 1.0, 1.0, 0.9))
+
+
+## Light that fades from the top and shadow that gathers at the bottom.
+static func draw_shade(item: CanvasItem, rect: Rect2, strength: Color = Color.WHITE) -> void:
+	if _shade_down == null:
+		var gradient := Gradient.new()
+		gradient.offsets = PackedFloat32Array([0.0, 0.35, 1.0])
+		gradient.colors = PackedColorArray([
+			Color(1.0, 0.95, 0.85, 0.13), Color(0.5, 0.45, 0.4, 0.0), Color(0.0, 0.0, 0.0, 0.42)
+		])
+		_shade_down = GradientTexture2D.new()
+		_shade_down.gradient = gradient
+		_shade_down.width = 4
+		_shade_down.height = 64
+		_shade_down.fill_to = Vector2(0.0, 1.0)
+	item.draw_texture_rect(_shade_down, rect, false, strength)
+
+
+## A stone plate in a frame of bronze.
+static func draw_plate(item: CanvasItem, rect: Rect2, rivets: bool = true) -> void:
+	draw_stone(item, rect)
+	for i: int in range(ROD.size()):
+		# The far side of the rod lies in its own shadow.
+		draw_bevel(item, rect.grow(-i), ROD[i], ROD[i].darkened(0.28))
+	draw_bevel(item, rect.grow(-ROD.size()), METAL_DARK, METAL_LIGHT.darkened(0.3))
+	draw_bevel(item, rect.grow(-ROD.size() - 1.0), Color(METAL_DARK, 0.5), Color(METAL_LIGHT, 0.25))
 	if not rivets:
 		return
+	var reach := float(STUD_SIZE) - 2.0
 	for corner: Vector2 in [
-		rect.position,
-		Vector2(rect.end.x - p * 5.0, rect.position.y),
-		Vector2(rect.position.x, rect.end.y - p * 5.0),
-		rect.end - Vector2.ONE * p * 5.0,
+		rect.position - Vector2.ONE * 2.0,
+		Vector2(rect.end.x - reach, rect.position.y - 2.0),
+		Vector2(rect.position.x - 2.0, rect.end.y - reach),
+		rect.end - Vector2.ONE * reach,
 	]:
-		var stud := Rect2(corner, Vector2.ONE * p * 5.0)
-		item.draw_rect(stud, OUTLINE)
-		item.draw_rect(stud.grow(-p), BRASS)
-		draw_bevel(item, stud.grow(-p), BRASS_LIGHT, BRASS_DARK)
+		item.draw_texture_rect(stud(), Rect2(corner, Vector2.ONE * STUD_SIZE), false)
 
 
 ## A dark screen sunk into a plate. rect is the visible screen itself; the rim
 ## is drawn around it.
 static func draw_screen(item: CanvasItem, rect: Rect2) -> void:
-	var p := float(PIXEL)
-	draw_bevel(item, rect.grow(p * 2.0), METAL_DARK, METAL_LIGHT)
-	draw_bevel(item, rect.grow(p), OUTLINE, OUTLINE)
+	draw_bevel(item, rect.grow(4.0), Color(METAL_DARK, 0.5), Color(METAL_LIGHT, 0.35))
+	draw_bevel(item, rect.grow(3.0), METAL_DARK, METAL_LIGHT.darkened(0.15))
+	draw_bevel(item, rect.grow(2.0), OUTLINE, BRASS_DARK)
+	draw_bevel(item, rect.grow(1.0), OUTLINE, OUTLINE)
 	item.draw_rect(rect, SCREEN)
+	# The rim throws a shadow into it.
+	for i: int in range(6):
+		draw_bevel(item, rect.grow(-i), Color(0.0, 0.0, 0.0, 0.5 - i * 0.08), Color(0.0, 0.0, 0.0, 0.0))
 
 
-## A segmented health bar.
+## A health bar.
 static func draw_health(item: CanvasItem, rect: Rect2, fraction: float) -> void:
 	draw_bar(item, rect, fraction, health_color(fraction))
 
 
-## A segmented bar.
+## A bar like a glass tube, with a mark at every tenth.
 static func draw_bar(item: CanvasItem, rect: Rect2, fraction: float, color: Color) -> void:
-	var p := float(PIXEL)
 	item.draw_rect(rect, OUTLINE)
-	var inner := rect.grow(-p)
-	item.draw_rect(inner, Color(0.12, 0.13, 0.12))
-	var step := p * 4.0
-	var filled := inner.size.x * clampf(fraction, 0.0, 1.0)
-	var x := 0.0
-	while x < filled:
-		var width := minf(step - p, inner.size.x - x)
-		item.draw_rect(Rect2(inner.position + Vector2(x, 0.0), Vector2(width, inner.size.y)), color)
-		item.draw_rect(Rect2(inner.position + Vector2(x, 0.0), Vector2(width, p)), color.lightened(0.4))
-		x += step
+	draw_bevel(item, rect, BRASS_DARK, BRASS_DARK.lightened(0.12))
+	var inner := rect.grow(-2.0)
+	item.draw_rect(inner, Color(0.09, 0.085, 0.08))
+	var filled := Rect2(
+		inner.position, Vector2(inner.size.x * clampf(fraction, 0.0, 1.0), inner.size.y))
+	if filled.size.x > 0.0:
+		for y: int in range(int(inner.size.y)):
+			var depth := y / maxf(inner.size.y - 1.0, 1.0)
+			# Brightest a little below the top.
+			var glow := 1.0 - absf(depth - 0.28) * 1.15
+			item.draw_rect(
+				Rect2(filled.position + Vector2(0.0, y), Vector2(filled.size.x, 1.0)),
+				color.darkened(0.55).lerp(color.lightened(0.22), clampf(glow, 0.0, 1.0))
+			)
+	if inner.size.x > 100.0:
+		for i: int in range(1, 10):
+			item.draw_rect(Rect2(
+				roundf(inner.position.x + inner.size.x * i / 10.0), inner.position.y, 1.0, inner.size.y
+			), Color(0.0, 0.0, 0.0, 0.45))
 
 
-## Brushed, scuffed metal that tiles.
+## Weathered stone that tiles, with cracks and pits.
 static func metal() -> ImageTexture:
 	if _metal != null:
 		return _metal
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 7
-	var image := Image.create(64, 64, false, Image.FORMAT_RGBA8)
-	for y: int in range(64):
-		var row := rng.randf_range(-0.02, 0.02)
-		for x: int in range(64):
-			var shade := row + rng.randf_range(-0.018, 0.018)
-			image.set_pixel(x, y, METAL.lightened(shade) if shade > 0.0 else METAL.darkened(-shade * 2.0))
-	for i: int in range(14):   # scratches
-		var start := Vector2i(rng.randi_range(0, 63), rng.randi_range(0, 63))
-		for step: int in range(rng.randi_range(3, 9)):
-			var at := Vector2i((start.x + step) % 64, (start.y + step / 3) % 64)
-			image.set_pixelv(at, image.get_pixelv(at).lightened(0.09))
-	image.resize(64 * PIXEL, 64 * PIXEL, Image.INTERPOLATE_NEAREST)
-	_metal = ImageTexture.create_from_image(image)
+	const SIZE: int = 192
+	var clouds := _noise_image(SIZE, 3, 0.018, FastNoiseLite.TYPE_SIMPLEX_SMOOTH)
+	var grain := _noise_image(SIZE, 8, 0.32, FastNoiseLite.TYPE_VALUE)
+	var cracks := FastNoiseLite.new()
+	cracks.seed = 21
+	cracks.noise_type = FastNoiseLite.TYPE_CELLULAR
+	cracks.cellular_return_type = FastNoiseLite.RETURN_DISTANCE2_SUB
+	cracks.frequency = 0.028
+	cracks.domain_warp_enabled = true
+	cracks.domain_warp_amplitude = 14.0
+	cracks.domain_warp_frequency = 0.05
+	var seams := cracks.get_seamless_image(SIZE, SIZE, false, false, 0.2, false)
+	seams.convert(Image.FORMAT_L8)
+	var cloud_data := clouds.get_data()
+	var grain_data := grain.get_data()
+	var seam_data := seams.get_data()
+	var pixels := PackedByteArray()
+	pixels.resize(SIZE * SIZE * 3)
+	var lowest := 255
+	for value: int in seam_data:
+		lowest = mini(lowest, value)
+	for i: int in range(SIZE * SIZE):
+		var shade := 0.80 + cloud_data[i] / 255.0 * 0.30 + (grain_data[i] / 255.0 - 0.5) * 0.30
+		var depth := (seam_data[i] - lowest) / 255.0
+		if depth < 0.05:
+			shade *= 0.62 + depth * 7.0
+		pixels[i * 3] = clampi(int(METAL.r * shade * 255.0), 0, 255)
+		pixels[i * 3 + 1] = clampi(int(METAL.g * shade * 255.0), 0, 255)
+		pixels[i * 3 + 2] = clampi(int(METAL.b * shade * 255.0), 0, 255)
+	_metal = ImageTexture.create_from_image(
+		Image.create_from_data(SIZE, SIZE, false, Image.FORMAT_RGB8, pixels))
 	return _metal
+
+
+static func _noise_image(size: int, noise_seed: int, frequency: float, type: FastNoiseLite.NoiseType) -> Image:
+	var noise := FastNoiseLite.new()
+	noise.seed = noise_seed
+	noise.noise_type = type
+	noise.frequency = frequency
+	var image := noise.get_seamless_image(size, size)
+	image.convert(Image.FORMAT_L8)
+	return image
+
+
+## A bronze boss for the corner of a frame: a square block with a dome on it.
+static func stud() -> ImageTexture:
+	if _stud != null:
+		return _stud
+	var size := STUD_SIZE
+	var image := Image.create(size, size, false, Image.FORMAT_RGBA8)
+	var light := Vector3(-0.5, -0.6, 0.62).normalized()
+	for y: int in range(size):
+		for x: int in range(size):
+			var at := (Vector2(x, y) + Vector2.ONE * 0.5) / size * 2.0 - Vector2.ONE
+			var edge := maxf(absf(at.x), absf(at.y))
+			if edge > 0.94:
+				continue
+			var normal := Vector3(0.0, 0.0, 1.0)
+			var color := BRASS.darkened(0.15)
+			if edge > 0.86:
+				color = OUTLINE
+			elif edge > 0.72:   # the sloping edge of the block
+				normal = Vector3(at.x if absf(at.x) > absf(at.y) else 0.0,
+					at.y if absf(at.y) >= absf(at.x) else 0.0, 0.7).normalized()
+			var out := at.length()
+			if out < 0.50:
+				normal = Vector3(at.x, at.y, sqrt(maxf(0.30 - out * out, 0.02))).normalized()
+				color = BRASS.lightened(0.08)
+			elif out < 0.58:
+				color = OUTLINE
+			var lit := maxf(normal.dot(light), 0.0)
+			image.set_pixel(x, y, color.darkened(0.7).lerp(color.lightened(0.45), lit * lit * 1.05))
+	_stud = ImageTexture.create_from_image(image)
+	return _stud
 
 
 # ---------------------------------------------------------------------------
@@ -155,14 +309,66 @@ static func metal() -> ImageTexture:
 # ---------------------------------------------------------------------------
 
 ## The picture for a command, building or unit id. A type without its own picture
-## gets a block in its color.
+## gets a block in its color. IconStudio replaces those of buildings and units by a picture
+## of their model.
 static func icon(id: String, color: Color = Color.GRAY) -> ImageTexture:
 	if not _icons.has(id):
 		var image := Image.create(ICON_SIZE.x, ICON_SIZE.y, false, Image.FORMAT_RGBA8)
 		_paint_icon(image, id, color)
-		image.resize(ICON_SIZE.x * PIXEL, ICON_SIZE.y * PIXEL, Image.INTERPOLATE_NEAREST)
-		_icons[id] = ImageTexture.create_from_image(image)
+		_icons[id] = ImageTexture.create_from_image(_refine(image))
 	return _icons[id]
+
+
+## Show another picture for an id, everywhere at once. It must be as big as the others.
+static func set_icon(id: String, picture: Image) -> void:
+	icon(id).set_image(picture)
+
+
+## The dusk that buildings and units stand in, as big as an icon.
+static func scenery() -> Image:
+	var image := Image.create(ICON_SIZE.x, ICON_SIZE.y, false, Image.FORMAT_RGBA8)
+	_paint_scenery(image)
+	image.resize(ICON_SHOWN.x, ICON_SHOWN.y, Image.INTERPOLATE_NEAREST)
+	return image
+
+
+## Turn a picture on the grid into a finer one: round off its steps, and give it light, shadow
+## and some grain.
+static func _refine(image: Image) -> Image:
+	var fine := _round_steps(image)
+	var size := ICON_SHOWN
+	if _sheen == null:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 5
+		_sheen = Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
+		for y: int in range(size.y):
+			for x: int in range(size.x):
+				var light := 0.16 - 0.40 * y / size.y - 0.10 * x / size.x + rng.randf_range(-0.07, 0.07)
+				_sheen.set_pixel(x, y, Color(1.0, 0.95, 0.85, light) if light > 0.0 else Color(0.02, 0.0, 0.04, -light))
+	fine.blend_rect_mask(_sheen, fine, Rect2i(Vector2i.ZERO, size), Vector2i.ZERO)
+	return fine
+
+
+## Twice as fine, with every step of a slanted edge cut in two (the Scale2x method).
+static func _round_steps(image: Image) -> Image:
+	var size := image.get_size()
+	var result := Image.create(size.x * 2, size.y * 2, false, Image.FORMAT_RGBA8)
+	for y: int in range(size.y):
+		for x: int in range(size.x):
+			var here := image.get_pixel(x, y)
+			var up := image.get_pixel(x, maxi(y - 1, 0))
+			var down := image.get_pixel(x, mini(y + 1, size.y - 1))
+			var left := image.get_pixel(maxi(x - 1, 0), y)
+			var right := image.get_pixel(mini(x + 1, size.x - 1), y)
+			var parts: Array[Color] = [here, here, here, here]
+			if up != down and left != right:
+				parts = [
+					left if left == up else here, right if up == right else here,
+					left if left == down else here, right if down == right else here,
+				]
+			for i: int in range(4):
+				result.set_pixel(x * 2 + i % 2, y * 2 + i / 2, parts[i])
+	return result
 
 
 static func _paint_icon(image: Image, id: String, color: Color) -> void:

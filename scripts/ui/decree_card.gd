@@ -25,7 +25,7 @@ static func create(p_decree: DecreeData, card_size: Vector2) -> DecreeCard:
 func _init() -> void:
 	# With focus, Space would press it.
 	focus_mode = Control.FOCUS_NONE
-	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	texture_filter = UiArt.FILTER
 	mouse_entered.connect(queue_redraw)
 	mouse_exited.connect(queue_redraw)
 
@@ -42,7 +42,11 @@ func _ready() -> void:
 	for effect: EffectLine in decree.effects():
 		y += _add_line(effect.text, effect.color(), y)
 	if not decree.cost.is_empty():
-		y += _add_line("costs %s" % Economy.describe(decree.cost), UiArt.YELLOW, y)
+		var price := PriceRow.new()
+		price.position = Vector2(PAD + 2.0, y + 4.0)
+		price.show_price(Price.create(decree.cost))
+		add_child(price)
+		y += 4.0 + price.size.y
 	if y > size.y - STRIP:
 		push_warning("decree_card.gd: %s does too much for its card" % decree.display_name)
 
@@ -84,18 +88,16 @@ func _status_color() -> Color:
 
 
 func _draw() -> void:
-	var p := float(UiArt.PIXEL)
 	var rect := Rect2(Vector2.ZERO, size)
 	var in_force := _state == Government.State.IN_FORCE
 	draw_rect(rect, UiArt.OUTLINE)
-	draw_texture_rect(UiArt.metal(), rect.grow(-p), true)
-	draw_rect(rect.grow(-p * 3.0), Color(UiArt.SCREEN, 0.82))
+	UiArt.draw_stone(self, rect.grow(-1.0))
+	draw_rect(rect.grow(-5.0), Color(UiArt.SCREEN, 0.82))
 	if is_hovered():
-		draw_rect(rect.grow(-p), Color(1.0, 1.0, 1.0, 0.07))
-	UiArt.draw_bevel(self, rect.grow(-p), UiArt.METAL_LIGHT, UiArt.METAL_DARK)
+		draw_rect(rect.grow(-1.0), Color(1.0, 1.0, 1.0, 0.07))
+	UiArt.draw_bevel(self, rect.grow(-1.0), UiArt.METAL_LIGHT, UiArt.METAL_DARK)
 	if in_force:
-		for width: float in [p, p * 2.0]:
-			UiArt.draw_bevel(self, rect.grow(-width), UiArt.GOLD, UiArt.GOLD)
+		UiArt.draw_bevel(self, rect.grow(-1.0), UiArt.GOLD, UiArt.GOLD, 3.0)
 
 	var tint := Color.WHITE if _is_open() else Color(0.42, 0.42, 0.46)
 	draw_texture(UiArt.icon(decree.id, decree.color), Vector2(PAD, PAD), tint)
@@ -105,7 +107,7 @@ func _draw() -> void:
 		size.x - PAD, font.fixed_size, UiArt.GOLD
 	)
 	var color := _status_color()
-	var strip := Rect2(p * 3.0, size.y - STRIP - p * 3.0, size.x - p * 6.0, STRIP)
+	var strip := Rect2(6.0, size.y - STRIP - 6.0, size.x - 12.0, STRIP)
 	draw_rect(strip, Color(color, 0.22))
 	draw_string(
 		font, strip.position + Vector2(PAD, 18.0), _status, HORIZONTAL_ALIGNMENT_LEFT, -1,
