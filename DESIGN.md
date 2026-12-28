@@ -81,13 +81,13 @@ Debug mode is a normal run with extra buttons, for trying out defenses:
 The game looks like a comic: light in hard steps, cool shade, strong colors and dark outlines around everything that stands on the ground. The ground itself is drawn in hard pixels. Smoke, fire and clouds are flat shapes with hard edges, and smoke stays see-through, so it doesn't hide the fight.
 
 ### The drone feed
-The game can look as if a drone sent it by antenna to a television of the 1980s: tape with bleeding colors, snow, echoes and torn lines, on a tube with visible lines and dark, rounded corners. A readout in the picture shows whether it records or is paused, the time, and the heading and height of the camera.
+The game can look as if a drone sent it by antenna to a television of the 1980s: tape with bleeding colors, snow, echoes and torn lines, on a tube with visible lines and dark, rounded corners. Bright things glow, what moves leaves a short afterimage, the picture is a little soft, and the tube has a bowed rim with a reflection. A readout in the picture shows whether it records or is paused, the time, and the heading and height of the camera.
 - **F3 turns it on and off**, and its strength fades it in and out.
 - It changes nothing about the game. The picture isn't bent, so clicks land on what is under the cursor.
 
 ## Settings
 F10, the button at the top left, or the menu open the settings, which pause the game. They take effect at once, and are kept for the next time.
-- **Drone feed**: on or off, strength, interference (how bad the reception is), the readout, and whether it lies over the interface or only over the world.
+- **Drone feed**: on or off, strength, interference (how bad the reception is), glow, afterimage, softness, glass, the readout, and whether it lies over the interface or only over the world.
 - **Window and camera**: full screen, whether the edges of the window move the camera, and how fast it moves.
 - **Performance**: whether it shows what takes the time of every frame, and whether it writes that down for every run.
 

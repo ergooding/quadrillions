@@ -11,8 +11,12 @@ const SECTION: String = "settings"
 ## Everything there is, with what it is for somebody who never changed it.
 const DEFAULTS: Dictionary = {
 	&"feed_on": true,          ## see DroneFeed
-	&"feed_strength": 0.6,     ## from 0 to 1
-	&"feed_interference": 0.4, ## from 0 to 1
+	&"feed_strength": 0.2,     ## from 0 to 1, like the next five
+	&"feed_interference": 0.15,
+	&"feed_glow": 0.5,
+	&"feed_afterimage": 0.4,
+	&"feed_softness": 0.2,
+	&"feed_glass": 0.5,
 	&"feed_readout": true,     ## the recording lamp, clock and heading in the picture
 	&"feed_over_interface": true,
 	&"full_screen": false,
@@ -68,8 +72,10 @@ func save() -> void:
 	if _is_saved:
 		return
 	var file := ConfigFile.new()
+	# Only what the player changed, so that better defaults reach everybody else.
 	for id: StringName in _values:
-		file.set_value(SECTION, id, _values[id])
+		if _values[id] != DEFAULTS[id]:
+			file.set_value(SECTION, id, _values[id])
 	var problem := file.save(PATH)
 	if problem == OK:
 		_is_saved = true

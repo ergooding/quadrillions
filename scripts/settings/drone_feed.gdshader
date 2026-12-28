@@ -3,11 +3,20 @@
 shader_type canvas_item;
 render_mode unshaded, blend_disabled;
 
-uniform sampler2D screen : hint_screen_texture, repeat_disable, filter_linear;
+uniform sampler2D screen : hint_screen_texture, repeat_disable, filter_linear_mipmap;
+uniform sampler2D last_frame : repeat_disable, filter_linear, hint_default_black;
 // How much of everything there is. At 0 the picture is as it was.
-uniform float strength : hint_range(0.0, 1.0) = 0.6;
+uniform float strength : hint_range(0.0, 1.0) = 0.2;
 // How bad the reception is: snow, tearing lines and echoes.
-uniform float interference : hint_range(0.0, 1.0) = 0.4;
+uniform float interference : hint_range(0.0, 1.0) = 0.15;
+// How far bright things shine.
+uniform float glow : hint_range(0.0, 1.0) = 0.5;
+// How much detail the tape lost.
+uniform float softness : hint_range(0.0, 1.0) = 0.2;
+// The rim of the tube and the reflection on it.
+uniform float glass : hint_range(0.0, 1.0) = 0.5;
+// The share of the frame before that the tube still shows.
+uniform float kept : hint_range(0.0, 1.0) = 0.0;
 
 // Lines of the picture, at most. Every line is a whole number of pixels, or they would
 // form patterns.
@@ -38,8 +47,14 @@ vec3 to_color(vec3 s) {
 		dot(s, vec3(1.0, -0.272, -0.647)), dot(s, vec3(1.0, -1.106, 1.703)));
 }
 
+// Glow, afterimage, softness and glass have settings of their own, so they are there in full
+// at a low strength already. They only fade out right before 0.
+float present() {
+	return smoothstep(0.0, 0.12, strength);
+}
+
 vec3 receive(vec2 uv) {
-	return to_signal(textureLod(screen, uv, 0.0).rgb);
+	return to_signal(textureLod(screen, uv, softness * present() * 1.4).rgb);
 }
 
 void fragment() {
@@ -60,7 +75,7 @@ void fragment() {
 	uv.x += (shiver * (0.4 + interference) + tear) * unit * strength;
 
 	// Brightness is a little soft, and color far softer and late.
-	float reach = 0.0018 * unit * strength;
+	float reach = (0.0018 * strength + 0.0022 * softness * present()) * unit;
 	vec3 got = receive(uv);
 	float light = got.x * 0.5
 		+ (receive(uv + vec2(reach, 0.0)).x + receive(uv - vec2(reach, 0.0)).x) * 0.25;
@@ -87,6 +102,13 @@ void fragment() {
 	vec3 color = to_color(vec3(light, tint));
 	color *= mix(vec3(1.0), vec3(1.0, 1.02, 0.94), strength);
 
+	// Light scatters in the glass. The blurred copies of the picture get larger and fainter.
+	vec3 shine = vec3(0.0);
+	for (int i = 0; i < 3; i++) {
+		shine += max(textureLod(screen, SCREEN_UV, 3.0 + float(i)).rgb - 0.22, 0.0) * (0.5 - 0.12 * float(i));
+	}
+	color += shine * vec3(1.0, 0.94, 0.86) * glow * 0.75 * present();
+
 	// The tube: dark gaps between lines, less so where it is bright, and stripes of phosphor.
 	float across = abs((mod(FRAGCOORD.y, pitch) + 0.5) / pitch - 0.5) * 2.0;
 	color *= 1.0 - across * mix(0.62, 0.24, clamp(light, 0.0, 1.0)) * strength;
@@ -104,6 +126,17 @@ void fragment() {
 	vec2 side = abs(off) * vec2(1.0 / unit, 1.0);
 	vec2 past = max(side - vec2(1.0 / unit, 1.0) + 0.07, 0.0);
 	color *= mix(1.0, smoothstep(0.075, 0.065, length(past)), smoothstep(0.0, 0.3, strength));
+
+	// Its rim is bowed. In the middle of each side it touches the window.
+	vec2 bowed = abs(off) * (1.0 + 0.024 * glass * present() * off.yx * off.yx);
+	vec2 inside = smoothstep(vec2(0.0), vec2(0.006 * unit, 0.006), 1.0 - bowed);
+	color *= mix(1.0, inside.x * inside.y, step(0.001, glass) * present());
+	// A lamp somewhere behind the player, in the upper left of the glass.
+	vec2 lamp = (off - vec2(-0.55, -0.62)) * vec2(0.75, 1.25);
+	color += vec3(0.80, 0.95, 1.0) * 0.075 * glass * present() * pow(max(1.0 - dot(lamp, lamp), 0.0), 2.0);
+
+	// The phosphor still shines from the frame before.
+	color = max(color, (textureLod(last_frame, SCREEN_UV, 0.0).rgb - 0.004) * kept * present());
 
 	COLOR = vec4(max(color, 0.0), 1.0);
 }
