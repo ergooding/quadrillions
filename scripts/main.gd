@@ -571,6 +571,7 @@ func _build_horde_manager() -> void:
 		_setup.world_type.waves, _map.civilization, _map.run_seed, _setup.danger,
 		_setup.mission.wave_count()
 	)
+	_horde_manager.wave_plan.least_assault = _setup.mission.least_assault
 	_horde_manager.map = _map
 	_shots = Shots.new()
 	_shots.name = "Shots"

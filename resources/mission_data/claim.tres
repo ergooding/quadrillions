@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/missions/mission_data.gd" id="mission_data"]
 [ext_resource type="Script" path="res://scripts/missions/project_goal.gd" id="project_goal"]
 [ext_resource type="Script" path="res://scripts/missions/mission_goal.gd" id="mission_goal"]
-[ext_resource type="Resource" path="res://resources/game_modes/waves.tres" id="waves"]
+[ext_resource type="Resource" path="res://resources/game_modes/exploration.tres" id="exploration"]
 
 [sub_resource type="Resource" id="ProjectGoal"]
 script = ExtResource("project_goal")
@@ -12,6 +12,7 @@ script = ExtResource("project_goal")
 script = ExtResource("mission_data")
 id = "claim"
 display_name = "Claim"
-mode = ExtResource("waves")
+mode = ExtResource("exploration")
 goals = Array[ExtResource("mission_goal")]([SubResource("ProjectGoal")])
+least_assault = 6
 reward = {"money": 200, "organic": 100}

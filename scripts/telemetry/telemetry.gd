@@ -293,7 +293,9 @@ func _open() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder))
 	_remove_old_files(folder)
 	var stamp := Time.get_datetime_string_from_system().replace(":", "-")
-	_file = FileAccess.open("%s/%s.jsonl" % [folder, stamp], FileAccess.WRITE)
+	# With a second number, because recording can start twice in a second.
+	_file = FileAccess.open(
+		"%s/%s-%d.jsonl" % [folder, stamp, Time.get_ticks_msec()], FileAccess.WRITE)
 	if _file == null:
 		push_warning("Telemetry can't be written: %s" % error_string(FileAccess.get_open_error()))
 		return

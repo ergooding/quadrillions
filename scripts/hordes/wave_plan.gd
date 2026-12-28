@@ -10,6 +10,8 @@ const ALL_SETTLEMENTS: int = 99
 ## Number of waves, of which the last is the final assault. 0 goes on forever, until
 ## something calls the assault.
 var count: int = 0
+## See MissionData.least_assault.
+var least_assault: int = 0
 
 var _schedule: WaveSchedule = null
 var _civilization: Civilization = null
@@ -75,6 +77,8 @@ func _make_wave(index: int) -> WaveData:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([_seed, "wave", index])
 	var assault := is_assault(index)
+	if assault:
+		index = maxi(index, least_assault)
 	var threat := _danger * _strength * _civilization.numbers * (
 		_schedule.first_threat + _schedule.more_each_wave * index
 		+ _schedule.more_squared * index * index

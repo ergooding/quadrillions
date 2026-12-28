@@ -6,6 +6,6 @@
 script = ExtResource("game_mode")
 id = "exploration"
 display_name = "Exploration"
-description = "The natives are hidden in the dark, and no wave comes until you find their first settlement. Destroy every building of theirs to win."
+description = "The natives are hidden in the dark, and no wave comes until you find their first settlement or start a project."
 has_fog = true
 waits_for_contact = true

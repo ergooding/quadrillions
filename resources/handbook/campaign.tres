@@ -6,12 +6,16 @@
 script = ExtResource("handbook_page")
 title = "The campaign"
 order = 180
-words = PackedStringArray("campaign", "sector", "expedition", "expeditions", "charter", "charters")
+words = PackedStringArray("campaign", "sector", "expedition", "expeditions", "charter", "charters", "uprising", "uprisings")
 text = "A campaign is a sector of worlds around The Cradle, the oldest and most advanced world of the natives. Take it to win. The main menu continues your campaign or starts a new one, which replaces it.
 
 - Send an expedition to a world in the outer ring, or next to one you hold, and give it cargo from the stockpile in orbit.
 - A captured world brings in resources every cycle, and has room for one piece of infrastructure.
 - After each capture you pick one of three doctrines.
-- A lost expedition costs its cargo and a charter. Without charters the campaign is over.
+- A lost expedition to a new world costs its cargo and a charter. Without charters the campaign is over.
 
-Three civilizations share the sector: city-states on the outer worlds, then kingdoms, and industrial nations around The Cradle. Worlds further in are more dangerous, and every cycle makes all of them a little more so."
+New worlds are always played as Exploration. You drive the natives out, finish a project or ship resources home.
+
+After an expedition the natives of a world you hold may rise up. You know that world, so defending it is played as Waves, and pays a reward. But it has to be your very next expedition: if you go elsewhere, or fail, you lose the world and what is built on it. That costs no charter, and you can capture it again.
+
+Three civilizations share the sector: city-states on the outer worlds, industrial nations on The Cradle, and all of them in between. Worlds further in are more dangerous, and every cycle makes all of them a little more so."

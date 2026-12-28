@@ -7,11 +7,11 @@ script = ExtResource("handbook_page")
 title = "Missions"
 order = 170
 words = PackedStringArray("mission", "missions")
-text = "What wins a world depends on its mission. There are four kinds:
+text = "What wins a world depends on its mission, which asks for one of these or two together:
 
 - Hold out for a number of waves.
 - Finish a project.
 - Send resources to orbit with a Launch Pad.
-- Destroy every native building. This is the mission of Exploration.
+- Destroy one settlement of the natives, or all of them.
 
 Where a mission has no last wave, they keep coming and growing. Losing the Town Hall loses the world in any mission."

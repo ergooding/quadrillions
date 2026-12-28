@@ -45,8 +45,12 @@ static func create(data: Resource, types: Dictionary) -> HandbookArticle:
 		result.add("Mode", "%s. %s" % [mission.mode.display_name, mission.mode.description])
 		if not mission.reward.is_empty():
 			result.add("Reward", "%s, for the stockpile in orbit." % _amounts(mission.reward))
-		result.add("Found on", _names(types.world_types.filter(
-			func(world: WorldType) -> bool: return mission in world.missions)))
+		var worlds: Array = types.world_types.filter(
+			func(world: WorldType) -> bool: return mission in world.missions)
+		if not worlds.is_empty():
+			result.add("Found on", _names(worlds))
+		elif mission in (load(Campaign.RECIPE) as CampaignRecipe).uprisings:
+			result.add("Found on", "Worlds you hold, when their natives rise up.")
 	elif data is WorldType:
 		_add_world(result, data)
 	elif data is FactionAsset:

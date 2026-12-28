@@ -7,16 +7,16 @@ script = ExtResource("handbook_page")
 title = "Waves and Exploration"
 order = 15
 words = PackedStringArray("exploration", "exploration mode", "waves mode", "fog", "first contact")
-text = "There are two ways to play a world. The main menu has a button for each, and on a campaign the mission decides.
+text = "There are two ways to play a world. The main menu has a button for each, and on a campaign new worlds are explored and held ones defended.
 
 Waves: you see the whole map and where the natives live. A countdown to the first wave starts at once.
 
-Exploration: you only see the land where somebody of yours has been, and what showed before you landed. Everything else is black. You win by destroying every native building on the map.
+Exploration: you only see the land where somebody of yours has been, and what showed before you landed. Everything else is black. On its own, you win by destroying every native building on the map. On a campaign, the mission says what to do.
 
-- No wave comes before first contact, which is when you first see a native settlement. Until then you have as long as you like to build up.
+- No wave comes before first contact, which is when you first see a native settlement. Starting a project counts too. Until then you have as long as you like to build up.
 - After first contact the first wave sets out after a minute, from the settlement you found. Later waves also come from settlements that you haven't found.
 - The preview only shows natives from settlements you have found, and says so when there are others.
 - Everything of yours sees some way around itself. Stalkers see furthest and cost little, so send them ahead.
 - What you have seen once stays on the map, but dark, and you don't see natives move there.
 
-The mission at the top right shows how many settlements are left."
+The mission at the top right shows how far along you are."
