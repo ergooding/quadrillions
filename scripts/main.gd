@@ -66,6 +66,7 @@ var _weather: Weather = null
 var _crowd_shade: CrowdShade = null
 var _shots: Shots = null
 var _vision: Vision = null
+var _finds: Finds = null
 
 # How far the build grid has faded in, from 0 to 1.
 var _grid_shown: float = 0.0
@@ -131,6 +132,7 @@ func _ready() -> void:
 	_build_tower_system()
 	_build_units()
 	_build_vision(known_before)
+	_build_finds()
 	_build_settlements()
 	_build_progress()
 	_build_fire()
@@ -354,6 +356,22 @@ func _make_fog(texture: Texture2D) -> FogLook:
 	look.name = "FogLook"
 	look.texture = texture
 	return look
+
+
+func _build_finds() -> void:
+	_finds = Finds.new()
+	_finds.name = "Finds"
+	_finds.process_mode = Node.PROCESS_MODE_PAUSABLE
+	_finds.map = _map
+	_finds.unit_manager = _unit_manager
+	_finds.vision = _vision
+	add_child(_finds)
+	_finds.taken.connect(func(cell: Vector2i, thing: SceneryData) -> void:
+		var yields := FindAbility.of(thing).yields
+		_popups.show_loot(BuildGrid.cell_to_world_center(cell, Vector2i.ONE), yields)
+		_tell("%s: %s." % [thing.display_name, Economy.describe(yields)]))
+	_finds.discovered.connect(func(_cell: Vector2i, thing: SceneryData) -> void:
+		_tell("Found: %s. Send a unit to take it." % thing.display_name.to_lower()))
 
 
 func _build_territories() -> void:
@@ -782,6 +800,7 @@ func _build_previews() -> void:
 	amounts.selection = _selection
 	amounts.placer = _placer
 	amounts.vision = _vision
+	amounts.finds = _finds
 	add_child(amounts)
 
 	var area_preview := BuildAreaPreview.new()

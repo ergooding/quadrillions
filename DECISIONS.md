@@ -10,6 +10,12 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-28
 
+### Units can find resources on the map
+Things lie around on the map that units can find and take. Each gives resources once.
+- **Decided by Evan:** all of that, and to start with one-time amounts.
+- **Result:** in `main`, in both modes.
+- **Unconfirmed:** the three kinds and what they hold: Supply Pods (60 money, 30 stone, 30 timber) and Fresh Carcasses (60 organic material) lie free, about nine on a map, and every territory of natives has a Wrecked Hauler (200 money, 80 stone, 80 timber, 60 organic material). That any unit can take one, workers too, by staying beside it for 4 or 6 seconds. That none lies where the Town Hall can land, and that nothing can be built on one before it is taken.
+
 ### Natives attack units that close the way before they go around
 Each unit that closes the way holds a small number of natives of a wave. Once it does, the others follow their path around it as before. This changes "Natives don't leave their route for units".
 - **Decided by Evan:** all of that. Evan calls them "wall units".

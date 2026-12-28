@@ -125,6 +125,9 @@ func problem(footprint: Rect2i) -> String:
 					_closed_by(cell).to_lower(),
 					" Woodcutters can clear it." if is_fellable(cell) else ""
 				]
+			var thing := map.scenery_at(cell)
+			if thing != null and FindAbility.of(thing) != null:
+				return "Send a unit to take what is in the %s first." % thing.display_name.to_lower()
 			if map.is_known_settled(cell):
 				return "Natives live there."
 			out_of_reach = out_of_reach or map.reachable[y * SIZE + x] == 0

@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="SceneryData" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/map/scenery_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/map/scenery_part.gd" id="part"]
+[ext_resource type="Resource" path="res://resources/materials/metal.tres" id="material"]
+[ext_resource type="PackedScene" path="res://resources/models/wreck.glb" id="model"]
+[ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+[ext_resource type="Script" path="res://scripts/abilities/find_ability.gd" id="find"]
+[ext_resource type="Resource" path="res://resources/scenery/remains_scrap.tres" id="remains"]
+
+[sub_resource type="Resource" id="Part"]
+script = ExtResource("part")
+model = ExtResource("model")
+
+[sub_resource type="Resource" id="FindAbility"]
+script = ExtResource("find")
+yields = {"money": 200, "stone": 80, "timber": 80, "organic": 60}
+take_time = 6.0
+
+[resource]
+script = ExtResource("1")
+id = "wreck"
+display_name = "Wrecked Hauler"
+description = "A hauler that natives brought down. They have not found out how to open the hold."
+material = ExtResource("material")
+color = Color(1.0, 0.86, 0.35, 1)
+parts = Array[ExtResource("part")]([SubResource("Part")])
+remains = ExtResource("remains")
+min_size = 1.7
+max_size = 1.7
+abilities = Array[ExtResource("ability")]([SubResource("FindAbility")])

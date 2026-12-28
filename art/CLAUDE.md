@@ -14,6 +14,7 @@ bash art/export.sh             # all of them, or name scripts: bash art/export.s
 | `defenses.py` | The wall and the three towers |
 | `juggernaut.py` | All levels of the Juggernaut, whose legs the game puts together |
 | `landscape.py` | Trees, rocks, their stumps and rubble, crags, pebbles, grass and reeds |
+| `finds.py` | What units can take from the map, and what is left of it |
 | `placeholder.py` | The stand-in for buildings without a model, one per footprint |
 | `motion.py` | Joints, steps and poses, shared by everything that moves |
 | `worker.py` | The worker, the woodcutter and the quarrier |

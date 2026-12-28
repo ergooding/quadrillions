@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="MapRecipe" load_steps=22 format=3]
+[gd_resource type="Resource" script_class="MapRecipe" load_steps=26 format=3]
 
 [ext_resource type="Script" path="res://scripts/map/map_recipe.gd" id="map_recipe"]
 [ext_resource type="Script" path="res://scripts/progress/stat_bonus.gd" id="stat_bonus"]
@@ -17,6 +17,10 @@
 [ext_resource type="Resource" path="res://resources/wildlife/hulk_circle.tres" id="hulk_circle"]
 [ext_resource type="Resource" path="res://resources/wildlife/slinger_nest.tres" id="slinger_nest"]
 [ext_resource type="Resource" path="res://resources/wildlife/matriarch_court.tres" id="matriarch_court"]
+[ext_resource type="Script" path="res://scripts/map/scenery_data.gd" id="scenery_data"]
+[ext_resource type="Resource" path="res://resources/scenery/supply_pod.tres" id="supply_pod"]
+[ext_resource type="Resource" path="res://resources/scenery/carcass.tres" id="carcass"]
+[ext_resource type="Resource" path="res://resources/scenery/wreck.tres" id="wreck"]
 
 [sub_resource type="Resource" id="Bonus"]
 script = ExtResource("stat_bonus")
@@ -52,3 +56,5 @@ rich_deposits = 125
 least_worth = 0.25
 native_buildings = Array[ExtResource("native_building_data")]([ExtResource("brood_pit"), ExtResource("thorn_spire"), ExtResource("blood_well"), ExtResource("warren"), ExtResource("hide_hut")])
 wildlife = Array[ExtResource("wildlife_group")]([ExtResource("lone_hulk"), ExtResource("forager_pack"), ExtResource("skitter_nest"), ExtResource("hulk_circle"), ExtResource("slinger_nest"), ExtResource("matriarch_court")])
+loose_finds = Array[ExtResource("scenery_data")]([ExtResource("supply_pod"), ExtResource("carcass")])
+guarded_finds = Array[ExtResource("scenery_data")]([ExtResource("wreck")])

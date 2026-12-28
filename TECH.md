@@ -46,6 +46,9 @@ Rationale:
 - `Terrain.clear` takes away what stands on a cell, the only thing that changes the map during a run. Whatever keeps its own copy must listen: to `Terrain.cleared` for what stands there (deposits, drawing, minimap), and to `Terrain.opened` for where one can walk (the navmesh and `FlowGround`). `opened` only comes if the cell was closed, and `BuildGrid.buildings_changed` follows right after. `FlowGround` is replaced by a changed copy, because fields are made from it in the background.
 - The current shape always follows from the natural heights and the buildings that stand (`Terrain.heights_with` for a planned layout), so the preview can be exact.
 
+### Finds
+- What units can take is a type of scenery with a `FindAbility`. `MapGenerator._make_finds` places them, `Finds` watches who is beside them, and `Terrain.clear` takes them away, which also shows what they leave behind. `DepositLabels` draws their texts.
+
 ### Weather
 - `WeatherMaps` works out clouds, rain and wind on 72 by 72 tiles of 4 cells, from a `WeatherRecipe`, the map and its seed. Each step moves clouds and rain by looking up what was upwind (semi-Lagrangian advection), then lets the terrain and the fronts change them.
 - `Weather` makes a step every half second of game time in the background (about 5 ms), and shaders blend between the last two.
