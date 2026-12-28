@@ -18,6 +18,12 @@ Evan asked for all open issues to be worked out and built on one branch, `issues
 - **Result:** in `main`. Nothing about speed, damage, reach or routes changed.
 - **Unconfirmed:** the wall as the measure: common natives and the player's small units are about half as tall as one, Skitters a fifth, and Hulks, Behemoths and Matriarchs look over it. All sizes (`size` in the data files), and that natives of a type differ by up to 12%. That the shade is darker the lower and deeper in a crowd one is, with the strength it has. That a blow is a quick strike right before it lands, instead of a swing that fills the wait between two.
 
+### Maps have distinct levels, with ramps as the only ways between them
+Steep slopes are impassable, and there are more distinct levels to build on, with clear areas of transition.
+- **Why:** Evan's request. No reason recorded. It fits the mazing below.
+- **Result:** in `main`, on every kind of world. Plateaus are completely level, borders between levels are cliffs, and brown ramps lead up one level. Scree slopes are gone. A map number gives a different map than before.
+- **Unconfirmed:** plateaus of roughly 26 cells (32 on barrens, 22 on highlands), and more where neighbors are at the same level. Ramps of 7 by 8 cells, on about half of the borders where one is possible. That ground rising more than 0.6 within a cell is a cliff, while a ramp rises 0.3 to 0.45. That two levels at once is always a cliff. That ramps can be built on. That slopes which buildings make by flattening the ground never close the way. That there are fewer lakes on low ground than its height alone would give.
+
 ### Resources are denser and stand in the way of the swarms
 - **Why:** Evan's request. It fits the mazing below.
 - **Result:** in `main`, on every kind of world. It changes "Deposits don't block anybody, except dense forest", and brings dense forest closer than the 18 cells under "Dense forests block movement".
