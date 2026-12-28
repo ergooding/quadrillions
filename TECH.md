@@ -180,7 +180,7 @@ billions-clone/
       tower.tscn
     units/
       horde_unit.tscn       # logical unit, multimesh-driven visual
-  art/                      # Blender scripts that make the models
+  art/                      # scripts that make the models (Blender) and the textures
   scripts/
     abilities/              # what buildings and units can do
     progress/               # technologies, decrees and bonuses
@@ -197,6 +197,7 @@ billions-clone/
     ui/
   resources/
     models/                 # written by art/, don't edit
+    textures/               # the same
     building_data/          # .tres resource files: cost, footprint, abilities
     improvement_data/       # what can be upgraded about a building, step by step
     enemy_data/             # stats and loot
@@ -217,6 +218,7 @@ billions-clone/
 - Trees, rocks and the clutter of the ground, the Town Hall, walls, towers, all units and the stand-in for other buildings are models. Blender scripts in `art/` write them to `resources/models/`; see [art/CLAUDE.md](art/CLAUDE.md). Godot must import them once (`--import`), which `play.ps1` does.
 - All of them share `building.gdshader`. It also cuts a building off at the height it has been built to, which is the whole build animation.
 - **The comic look** is in `scripts/effects/cel.gdshaderinc`, which gives a shader its `light()` in hard steps. The shaders of models, plants, the ground and the clods of explosions include it, and a new lit shader should too. `Outlines` is one sheet over the window, and over each portrait, that finds lines from depth and normals, about 0.25 ms per frame at 1600 by 900 however many units there are. It tells models by their `ROUGHNESS`: at most `OUTLINED` for what gets lines, and 1 for what gets none, such as grass. Portraits have the light but no lines.
+- **Textures** are two small files, which `art/textures.py` paints: `skins.png` for models and plants, and `ground.png`. Each is a `Texture2DArray` with a tile per kind of surface, about 2 and 6 MB on the graphics card, so all models still share one material and are drawn at once. A tile says what to multiply a color with, 128 being 1, and its alpha is light. A model stores its tile in the alpha of its colors and the spot on it in `CUSTOM0`. Code that builds a mesh out of a model must copy both, as `Pieces` does. `BuildingLook.SKINS` is the texture to give to a material with `building.gdshader` or `swaying.gdshader`. In the cloud, without a graphics card, a frame took about as long as before; it wasn't measured on a real one.
 - **The drone feed** is one pass over the finished picture, `scripts/settings/drone_feed.gdshader`, so it costs the same however much is in view, and nothing while it is off. The afterimage needs a copy of the window at half its size, in a `SubViewport` that holds the frame before. `DroneFeed` moves it between a layer below the interface and one above it.
 - Damage is drawn by `building.gdshader`. Buildings get it from `BuildGrid.health_changed` through `BuildingLook.show_harm`, in steps, so that all with the same color, step and pattern share a material. Units and enemies get it from `PoseModel.put`, as numbers of each one. Anything new that changes the health of a building must emit `health_changed`.
 - Units and enemies are flipbooks: a mesh per pose, and one `MultiMesh` per pose in `PoseModel`. No skeletons and no nodes per unit, so 2000 cost no more than the capsules before.

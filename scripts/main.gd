@@ -211,6 +211,7 @@ func _build_environment() -> void:
 func _build_ground() -> void:
 	_ground_material = ShaderMaterial.new()
 	_ground_material.shader = preload("res://scripts/map/ground.gdshader")
+	_ground_material.set_shader_parameter("painted", preload("res://resources/textures/ground.png"))
 	Terrain.drape(_ground_material)
 	_paint_terrain()
 	# Flat tiles that the shader lifts to the height of the ground, so that only what is

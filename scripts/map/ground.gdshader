@@ -35,6 +35,14 @@ uniform float map_size = 64.0;
 uniform float water_drop = 0.30;
 // How far down the sides of the map go.
 uniform float side_depth = 8.0;
+// What to multiply the colors of the ground with, half being 1. See GROUNDS in art/textures.py.
+uniform sampler2DArray painted : filter_nearest_mipmap, repeat_enable;
+const float GRASS = 0.0;
+const float DRY = 1.0;
+const float SOIL = 2.0;
+const float CLIFF = 3.0;
+// Cells that a tile covers.
+const float TILE = 16.0;
 
 #include "res://scripts/map/ground_heights.gdshaderinc"
 #include "res://scripts/weather/weather.gdshaderinc"
@@ -160,7 +168,14 @@ float area_line(vec2 at) {
 	return max(line, step(1.0 - part.y, width) * step(0.5, here - area_at(at + vec2(0.0, 1.0))));
 }
 
+// The gradients come from the smooth position, as the one in pixels jumps.
+vec3 paint(float which, vec2 at, vec2 across, vec2 down) {
+	return textureGrad(painted, vec3(at / TILE, which), across / TILE, down / TILE).rgb * 2.0;
+}
+
 void fragment() {
+	vec2 across = dFdx(cell);
+	vec2 down = dFdy(cell);
 	vec2 pixel = floor(cell * PIXELS);
 	vec2 fine = (pixel + 0.5) / PIXELS;
 	// Take the kind of ground from a little beside, so that its edges are ragged. It
@@ -194,16 +209,18 @@ void fragment() {
 	lush = stepped(smoothstep(0.25, 0.75, lush), 5.0, grain);
 	vec3 ground = color * ground_tint * mix(vec3(0.72, 0.86, 0.90), vec3(1.55, 1.22, 0.95), lush);
 	ground = mix(ground, vec3(0.092, 0.066, 0.040) * ground_tint, worn * 0.65);
-	// Blades, as short strokes.
-	float blades = random(floor(cell * vec2(PIXELS, PIXELS * 0.4) + vec2(0.0, random(vec2(pixel.x, 3.0)) * 9.0)));
-	ground *= 1.0 + (blades - 0.5) * 0.45 * seen * (1.0 - worn);
+	// Every patch has its own part of the tile, so that nobody sees it repeat.
+	vec2 spot = cell + floor(vec2(random(vec2(lush, 1.0)), random(vec2(lush, 2.0))) * 512.0) / 32.0;
+	vec3 soil = paint(SOIL, cell, across, down);
+	ground *= worn > 0.5 ? soil : paint(lush > 0.5 ? DRY : GRASS, spot, across, down);
 	// Higher ground is lighter, which tells the levels apart from above.
 	float higher = 0.80 + 0.075 * clamp(height, 0.0, 12.0);
 	ground *= higher * mix(1.0, 1.24, checker);
 
 	// The other kinds of ground, with grain and larger patches.
 	vec3 other = tint.rgb * mix(1.0, 1.10, checker);
-	other *= 1.0 + (random(pixel) - 0.5) * 0.30 * seen + (stepped((noise(fine * 0.45) + noise(fine * 1.7) * 0.6) / 1.6, 6.0, grain) * 1.6 - 0.8) * 0.45;
+	other *= soil;
+	other *= 1.0 + (stepped((noise(fine * 0.45) + noise(fine * 1.7) * 0.6) / 1.6, 6.0, grain) * 1.6 - 0.8) * 0.30;
 	ground = mix(ground, other, tint.a);
 
 	// Loose stones, in two sizes.
@@ -227,11 +244,12 @@ void fragment() {
 		float level = tall * 1.5 + noise(fine * 0.7) * 1.1;
 		float layer = fract(level);
 		float which = random(vec2(floor(level), 4.0));
-		vec3 rock = mix(vec3(0.070, 0.058, 0.054), vec3(0.165, 0.140, 0.120), which);
-		rock *= 0.65 + 0.55 * stepped(smoothstep(0.0, 0.25, layer), 3.0, 0.5) - 0.30 * step(0.90, layer);
-		float crack = abs(noise(fine * 2.1 + floor(level) * 5.0) - 0.5);
-		rock *= mix(0.55, 1.0, step(0.03, crack));
-		rock *= 0.85 + 0.30 * stepped(noise(fine * 6.0 + tall * 4.0), 4.0, grain);
+		vec3 rock = mix(vec3(0.090, 0.075, 0.069), vec3(0.135, 0.115, 0.099), which);
+		// Laid on from the side that it faces.
+		vec3 faces = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz;
+		bool is_side = abs(faces.x) > abs(faces.z);
+		rock *= paint(CLIFF, vec2(is_side ? cell.y : cell.x, -height),
+			vec2(is_side ? across.y : across.x, dFdx(height)), vec2(is_side ? down.y : down.x, dFdy(height)));
 		ground = mix(ground, rock * mix(1.0, higher, 0.5), rocky);
 		bump.y += (smoothstep(0.75, 1.0, layer) * 1.4 - smoothstep(0.25, 0.0, layer) * 0.5) * rocky;
 	}

@@ -10,6 +10,13 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-28
 
+### Everything has textures made for it
+Steel has plates, vents and rust, chrome has circuits, flesh has strands and veins, and the ground has tufts, cracks and layered cliffs.
+- **Why:** Evan thinks that the visuals would be much nicer with textures made for a purpose.
+- **Decided by Evan:** the strong version. A fainter one and the look without textures were the other choices.
+- **Result:** in `main`, for all models, plants and the ground. This replaces the mottling in squares and the blades of grass in "The game looks cel shaded, like a comic". The hard light, outlines and strong colors stay.
+- **Unconfirmed:** what each surface looks like. That what natives make is clean, with brick, cut stone, shingles and riveted iron, and that their faces stay plain. That the pixels on models are 64 per cell, and on the ground 32.
+
 ### The game measures its own performance
 F4 shows how long each system takes per frame, and every run writes it to a file.
 - **Decided by Evan:** telemetry comes before a bigger map, because a bigger map has enough implications that the current state should be known first.

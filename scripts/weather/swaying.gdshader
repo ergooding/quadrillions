@@ -14,6 +14,11 @@ uniform float middle_height = 0.0;
 // How far a point one unit up moves, for each cell per second of wind.
 uniform float bend = 0.018;
 
+// The same as in building.gdshader.
+uniform sampler2DArray skins : filter_nearest_mipmap, repeat_enable;
+
+varying vec2 tile;
+varying flat float skin_of;
 varying float shade;
 varying float is_ground;
 
@@ -29,6 +34,8 @@ void vertex() {
 	// No two plants have quite the same color.
 	shade = 0.80 + 0.40 * rhythm / TAU;
 	is_ground = UV2.x;
+	tile = CUSTOM0.xy;
+	skin_of = floor(COLOR.a * 255.0 + 0.5);
 	float height = max(VERTEX.y + middle_height, 0.0);
 	vec2 offset = push * bend * height * height;
 	// From the world to the mesh. It is only turned and scaled evenly.
@@ -41,6 +48,9 @@ void vertex() {
 
 void fragment() {
 	ALBEDO = color.rgb * COLOR.rgb * COLOR.rgb * shade * mix(vec3(1.0), ground_tint, is_ground);
+	if (skin_of < 250.0) {
+		ALBEDO *= texture(skins, vec3(tile, skin_of)).rgb * 2.0;
+	}
 	// Blades of grass are lit like the ground they stand on.
 	NORMAL = normalize(mix(NORMAL, (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz, is_ground));
 	ALBEDO = vivid(ALBEDO, 1.15) * 1.1;
