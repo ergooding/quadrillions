@@ -112,6 +112,10 @@ const RESOURCE_HELP: Dictionary = {
 
 ## Seconds a message stays before fading out.
 const MESSAGE_TIME: float = 5.0
+## Large words flash this often, take this many seconds to come or go, and then stay for a while.
+const FLASHES: int = 3
+const FLASH_TIME: float = 0.35
+const FLASH_STAYS: float = 3.0
 ## Seconds in which a second press of Demolish does it.
 const DEMOLISH_CONFIRM_TIME: float = 4.0
 ## Shortest time between two warnings that a building is under attack.
@@ -160,6 +164,7 @@ var _enemies_label: Label = null
 var _town_hall_bar: Control = null
 var _paused_label: Label = null
 var _message_label: Label = null
+var _flash_label: Label = null
 
 var _name_label: Label = null
 var _health_bar: Control = null
@@ -809,6 +814,22 @@ func handbook_topic() -> String:
 	return Handbook.START
 
 
+## Flash large words across the view, for what happens once in a run. They let clicks through.
+func flash(text: String, color: Color = UiArt.RED) -> void:
+	_flash_label.text = text
+	_flash_label.add_theme_color_override("font_color", color)
+	_flash_label.modulate.a = 0.0
+	_flash_label.visible = true
+	var fade := _flash_label.create_tween()
+	for i: int in range(FLASHES):
+		fade.tween_property(_flash_label, "modulate:a", 1.0, FLASH_TIME)
+		if i < FLASHES - 1:
+			fade.tween_property(_flash_label, "modulate:a", 0.35, FLASH_TIME)
+	fade.tween_interval(FLASH_STAYS)
+	fade.tween_property(_flash_label, "modulate:a", 0.0, 1.0)
+	fade.tween_callback(_flash_label.hide)
+
+
 func clear_message() -> void:
 	_message_left = 0.0
 
@@ -1077,6 +1098,18 @@ func _build_command_panel() -> void:
 
 
 func _build_messages() -> void:
+	_flash_label = UiArt.label("", UiArt.RED, 4.0)
+	_flash_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_flash_label.autowrap_mode = TextServer.AUTOWRAP_WORD
+	_flash_label.anchor_right = 1.0
+	_flash_label.offset_left = TRACKER_WIDTH + MARGIN   # as much on both sides
+	_flash_label.offset_right = -TRACKER_WIDTH - MARGIN
+	_flash_label.anchor_top = 0.22
+	_flash_label.anchor_bottom = 0.22
+	_flash_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_flash_label.visible = false
+	_root.add_child(_flash_label)
+
 	_message_label = UiArt.label("", UiArt.GOLD)
 	_message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_message_label.anchor_right = 1.0

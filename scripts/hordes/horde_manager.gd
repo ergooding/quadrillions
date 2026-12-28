@@ -366,7 +366,7 @@ static func _make_field(
 
 func _update_units(delta: float) -> void:
 	var turns := 1 + units.size() / MOVED_AT_ONCE
-	_holding.count(units)
+	_holding.count(units, unit_manager.units, delta)
 	for i: int in range(units.size()):
 		var u := units[i]
 		if u.flight != null:
@@ -535,13 +535,27 @@ func _shoot_from_way(u: HordeUnit) -> void:
 		shots.fire(_muzzle_of(u, spot), spot, attack)
 		unit_manager.damage(target, attack.damage, spot)
 		return
-	var building := BuildGrid.nearest_building(from, attack.reach)
-	if building != null and attack.can_reach(from, height, BuildGrid.closest_spot(building, from)):
+	var building := building_in_reach(attack, from, height)
+	if building != null:
 		u.weapon.use()
 		shots.fire(_muzzle_of(u, building.position), building.position, attack)
-		_hit_building(building, attack.damage)
+		hit_building(building, attack.damage)
 	else:
 		u.weapon.cooldown = 0.25   # look again soon
+
+
+## The nearest of the player's buildings that an attack from a spot can hit, or null.
+func building_in_reach(attack: AttackAbility, from: Vector3, height: float) -> Node3D:
+	var nearest: Node3D = null
+	var nearest_distance := INF
+	for building: Node3D in BuildGrid.buildings_around(from, attack.longest_reach(height)):
+		var distance := BuildGrid.distance_to_building(building, from)
+		if distance < nearest_distance and attack.can_reach(
+			from, height, BuildGrid.closest_spot(building, from)
+		):
+			nearest = building
+			nearest_distance = distance
+	return nearest
 
 
 ## Where a shot at a spot leaves an enemy.
@@ -566,6 +580,12 @@ func _update_attacking(u: HordeUnit, delta: float) -> void:
 	):
 		_stop_attacking(u)   # it walked away
 		return
+	if not BuildGrid.is_walking(u.attack_target) and (
+		BuildGrid.distance_to_building(u.attack_target, u.position)
+		> u.weapon.ability.reach * LET_GO_FACTOR + 0.5
+	):
+		_stop_attacking(u)   # something moved it off
+		return
 
 	u.weapon.tick(delta)
 	if u.weapon.is_ready():
@@ -576,14 +596,14 @@ func _update_attacking(u: HordeUnit, delta: float) -> void:
 		var attack := u.weapon.ability
 		if attack.is_ranged():
 			shots.fire(_muzzle_of(u, u.attack_target.position), u.attack_target.position, attack)
-		_hit_building(
+		hit_building(
 			u.attack_target, attack.damage * attack.climb_force(_climb_to(u, u.attack_target))
 		)
-		# _hit_building may have freed the node; guard below catches it next tick.
+		# hit_building may have freed the node; guard below catches it next tick.
 
 
 ## Take health from a building, less what its armor stops.
-func _hit_building(building: Node3D, damage: float) -> void:
+func hit_building(building: Node3D, damage: float) -> void:
 	BuildGrid.damage_building(
 		building, AttackAbility.damage_to(building.get_meta("building_data"), damage))
 
@@ -980,7 +1000,7 @@ func _die(unit: HordeUnit, looted: bool, way: Vector3 = Vector3.ZERO) -> void:
 ## An enemy bursts, and hurts what the player has around it.
 func _go_off(at: Vector3, ability: BurstAbility) -> void:
 	for building: Node3D in BuildGrid.buildings_around(at, ability.radius):
-		_hit_building(building, ability.damage)
+		hit_building(building, ability.damage)
 	if ability.push != null:
 		explode(at, ability.push, ability.color)
 	else:

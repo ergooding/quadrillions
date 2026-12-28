@@ -59,6 +59,11 @@ func follow(path: PackedVector3Array) -> void:
 		lift = null
 
 
+## Where its path ends, or INF without one.
+func goal() -> Vector3:
+	return Vector3.INF if _path.is_empty() else _path[-1]
+
+
 func is_walking() -> bool:
 	return _next < _path.size() or lift != null
 

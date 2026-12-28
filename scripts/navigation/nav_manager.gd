@@ -152,7 +152,11 @@ func find_path(from: Vector3, to: Vector3, travel: Travel = null) -> PackedVecto
 	return _with_lifts(from, to, travel, direct)
 
 
-## The same without elevators.
+## The same without elevators, for natives, who can't use them.
+func find_path_on_foot(from: Vector3, to: Vector3) -> PackedVector3Array:
+	return _find_walk(from, to, null)
+
+
 func _find_walk(from: Vector3, to: Vector3, travel: Travel) -> PackedVector3Array:
 	if nav_region == null:
 		return PackedVector3Array()

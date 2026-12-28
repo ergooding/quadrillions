@@ -18,6 +18,10 @@ extends EntityData
 ## does so on its way.
 @export var guard_range: float = 8.0
 
+## So many natives of a wave leave their way at once to go after one that doesn't close the way.
+## For one that does, BlockAbility.holds counts. See Holding.
+@export var draws: int = 2
+
 ## Radius of its body, and of the capsule it is without a model.
 @export var radius: float = 0.35
 

@@ -94,14 +94,20 @@ func _shoot(building: NativeBuilding) -> void:
 	var attack := building.weapon.ability
 	var target := horde_manager.unit_manager.nearest_in_reach(
 		attack, from, Terrain.ground_height(from))
-	if target == null:
+	var muzzle := Terrain.lift(from) + Vector3.UP * building.data.height * 0.9
+	if target != null:
+		building.weapon.use()
+		var spot := target.nearest_spot(from)
+		horde_manager.shots.fire(muzzle, spot, attack)
+		horde_manager.unit_manager.damage(target, attack.damage, spot)
+		return
+	var other := horde_manager.building_in_reach(attack, from, Terrain.ground_height(from))
+	if other == null:
 		building.weapon.cooldown = LOOK_INTERVAL
 		return
 	building.weapon.use()
-	var spot := target.nearest_spot(from)
-	var muzzle := Terrain.lift(from) + Vector3.UP * building.data.height * 0.9
-	horde_manager.shots.fire(muzzle, spot, attack)
-	horde_manager.unit_manager.damage(target, attack.damage, spot)
+	horde_manager.shots.fire(muzzle, other.position, attack)
+	horde_manager.hit_building(other, attack.damage)
 
 
 ## Heal the natives and buildings around it.

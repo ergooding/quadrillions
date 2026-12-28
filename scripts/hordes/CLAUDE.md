@@ -15,7 +15,8 @@ This needs no code if the parts exist: armor, shooting, mending, bursting and br
 - **Pass the way of a hit** to `damage_unit`, because the dead fall that way. Set `splats` in the data of a type that is too small to fall over.
 - An enemy with a `flight` is being thrown and does nothing else. Whatever gives enemies something to do must skip it.
 - **What enemies go for** is decided by the flow alone: the Town Hall, and other buildings by their `target_distance`. Don't pick targets per enemy, or the preview would be wrong.
-- **Enemies of a wave don't leave their way** to fight the player's units. They fight what comes within `unit_reach` and go on. Otherwise the preview would be wrong. The one exception is `Holding`: a unit that closes the way draws a few of them, as many as it `holds`. Start a fight only through `engage`, which keeps to that number.
+- **Enemies of a wave don't leave their way** to fight the player's units. They fight what comes within `unit_reach` and go on. Otherwise the preview would be wrong. The one exception is `Holding`: a unit near the way draws a few of them, as many as it `holds` if it closes the way, or else as it `draws`. Start a fight only through `engage`, which keeps to that number.
+- **Every native must be able to attack every unit and building**, and to look for another target when it can't get to one. Test a new type of native, unit or building for it, wide and climbing ones too.
 - Add enemies only with `HordeManager.spawn`, as the waves and debug mode do.
 - `PoseModel` draws them, with one `MultiMesh` per type and pose. Keep a pose near 1,000 triangles, because 2,000 enemies can be on screen.
 - `CrowdShade` darkens the ground and the bodies in a crowd. A new material that should show it includes `crowd_shade.gdshaderinc` and is passed to `CrowdShade.follow`.

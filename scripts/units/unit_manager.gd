@@ -52,6 +52,8 @@ const SEPARATION_SPEED: float = 1.5
 ## The room a thrown unit keeps to walls. A little less than on the navmesh, on whose very
 ## edge it may stand.
 const FLIGHT_MARGIN: float = 0.2
+## Natives this close may touch a unit that climbs a cliff.
+const CLIMBER_TOUCH: float = 4.0
 
 # Injected by main.gd before add_child.
 var horde_manager: HordeManager = null
@@ -325,11 +327,16 @@ func damage(unit: PlayerUnit, amount: float, at: Vector3 = unit.position) -> voi
 ## Hurt every unit around a spot, and everybody of a squad that is in it.
 func blast(at: Vector3, radius: float, amount: float) -> void:
 	for unit: PlayerUnit in units:
+		if unit.squad == null:
+			var spot := unit.nearest_spot(at)
+			if spot.distance_to(at) <= radius:
+				damage(unit, amount, spot)
+			continue
 		# Nobody can lose more than their own share of the health.
 		var most := unit.max_health() / unit.data.members
 		for spot: Vector3 in unit.bodies():
 			if spot.distance_to(at) <= radius:
-				damage(unit, amount if unit.squad == null else minf(amount, most), spot)
+				damage(unit, minf(amount, most), spot)
 
 
 ## Throw the units around a spot, or for a sweep those in front of whoever strikes there. In a
@@ -739,6 +746,9 @@ func _find_way(unit: PlayerUnit, goal: Vector3) -> PackedVector3Array:
 ## Enemies it is touching fight back, also if it can't fight itself.
 func _choose_target(unit: PlayerUnit) -> HordeUnit:
 	if unit.is_climbing():
+		for enemy: HordeUnit in horde_manager.index.around(unit.position, CLIMBER_TOUCH):
+			if unit.distance_to(enemy.drawn_position()) <= enemy.data.unit_reach:
+				horde_manager.engage(enemy, unit)
 		return null
 	var guard_sq := unit.data.guard_range * unit.data.guard_range
 	var is_passing := unit.is_under_way and unit.order == PlayerUnit.Order.MOVE

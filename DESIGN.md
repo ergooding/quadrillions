@@ -258,7 +258,7 @@ A Laboratory works out one technology at a time, for money and other resources. 
 | Branch | Technologies | Project |
 |---|---|---|
 | Arms | Siegecraft (Mortar), Ballistics (level III of tower upgrades), then Rangefinding and Incendiaries (Fire for Scatter Towers) | Orbital Lance |
-| Flesh | Grafting (Lobber, Strider, Behemoth), then Musculature, Symbiosis (Mender, Martyr) and Quickening | The Progenitor |
+| Flesh | Grafting (Breaker, Lobber, Strider, Behemoth), then Musculature, Symbiosis (Mender, Martyr) and Quickening | The Progenitor |
 | Colony | Supply Lines (Launch Pad), then Prefabrication, Deep Extraction and Commerce | Planetary Charter |
 
 - **Walls are upgraded at the Stone Cutter**: Dressed Stone, Buttresses and Steel Core, one after the other, make all walls and towers stronger, up to two and a half times. The Laboratory isn't needed for them.
@@ -370,7 +370,8 @@ The shells of a Mortar, a Martyr and a Bloat explode. That throws everybody arou
 - Up to five units wait in a building's queue. They are paid for when ordered, also while paused, and taking one out or demolishing the building gives the full cost back. If natives destroy the building, its queue is lost.
 - **Flag**: a building's units gather around its flag and guard that spot. Moving the flag moves all of them, and ends whatever they were ordered to do.
 - **Guarding**: units go after natives that come near their post, but not by a long way around walls, and then walk back. Units obey the same walls and gaps as natives. A squad that closes the way stays in its line, and its members only fight what is next to it or in range.
-- **Natives of a wave attack units that close the way** before they go around. Each such unit holds a few at a time (`holds` in its data file: 8 for Maulers, 3 for a Lobber), from up to 16 cells away. The others follow the path around it, which is what the route preview shows, and once one falls, the next comes. For units that stand alone they don't leave their route, and only fight those within arm's reach.
+- **Natives of a wave attack units that close the way** before they go around. Each such unit holds a few at a time (`holds` in its data file: 8 for Maulers, 3 for a Lobber), from up to 16 cells away. The others follow the path around it, which is what the route preview shows, and once one falls, the next comes. Units that don't close the way draw two at a time (`draws`), Workers included. Whoever touches a unit fights it.
+- **Every native can attack every unit and building.** Once its target is dead, out of reach, or behind walls or cliffs, it takes the nearest one that it can get to. If walls shut everybody in, it goes for the walls. Natives can't use elevators, so a ride shakes them off.
 - **Two groups**: mobile obstacles close the way and are an investment. Units that stand alone don't close it, and are cheap enough to be sent ahead through the territories and lost.
 - **Each group has its building**: a Factory for everything that closes the way, and a Barracks for individual units. Both can be built from the start. What a Factory can build grows with research.
 - **The abominations** are what the settlers make of the organic material:
@@ -378,7 +379,7 @@ The shells of a Mortar, a Martyr and a Bloat explode. That throws everybody arou
 | Building | Unit | What it is for |
 |---|---|---|
 | Barracks | Marksman | Stands alone behind the line and shoots far. Frail. Needs no research |
-| | Breaker | Stands alone. Its maul goes through armor and wrecks native buildings |
+| | Breaker | Stands alone. Its maul goes through armor and wrecks native buildings. Needs Grafting |
 | | Stalker | Stands alone. The cheapest and fastest, sees far, for exploring. The base unit: it costs only money, so it can be trained before any native was killed |
 | Factory | Bulwark | Four shields that close four cells. The toughest squad, holds twelve natives, and costs no organic material, but hardly hits back |
 | | Mauler | A squad of eight that closes four cells and fights hand to hand |

@@ -13,6 +13,17 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 ### Portraits have the comic look too
 The turning models beside the description and in the handbook are drawn like the game: the same light, shadows and dark lines.
 - **Unconfirmed:** a grey-blue background, because dark lines don't show on black. They are as sharp as the window, not as coarse as the interface. The icons on the buttons are made the same way.
+### Every native can attack every unit and building
+All natives can attack all of the player's units and buildings, and look for another target once they can't get to theirs any more.
+- **Decided by Evan:** all of that.
+- **Result:** in `main`. Natives of a wave now leave their way for any unit near it, not only for those that close it. Natives of a territory try the next nearest unit, and then buildings, if walls or cliffs are between. Thorn Spires hit buildings as well. Bloats reach wide units. This replaces the part of "Natives attack units that close the way before they go around" that left out units that stand alone.
+- **Unconfirmed:** that a unit that doesn't close the way draws only two natives of a wave at a time, from up to 16 cells, so that the rest stay on the route that the preview shows. That building sites aren't targets, and nobody is while riding an elevator.
+
+### A warning when the first wave starts
+"The locals have been alerted to your presence" flashes across the view when the first wave sets out, and never again in that run.
+- **Decided by Evan:** the words, roughly, and that it comes only once.
+- **Result:** in `main`.
+- **Unconfirmed:** how it looks. That in Exploration it comes with the first wave too, and not at first contact, which has a message of its own.
 
 ### The natives are civilizations, and the player is the monster
 The player is the sci-fi monster species that consumes the universe. The natives are civilizations that don't travel through space, with varying degrees of technology, and they look civilized. This will replace the flesh, hide and bone they have now, and that natives never wear metal.
@@ -336,7 +347,8 @@ The expected way to play is to lead enemies through a maze, so features and numb
 ### Walls can be drawn at any angle in steps of 5 degrees
 - **Why:** Evan's request. No reason recorded. It replaces the eight directions that lines snapped to.
 - **Result:** in `main`.
-- **Unconfirmed:** that walls still stand on the cells of the grid, so a slanted line is a row of small steps; that the angle shows beside the price, from 0 to 175 degrees as it lies on the map; and that a corner with Shift still follows the grid.
+- **Decided by Evan:** walls still stand on the cells of the grid, so a slanted line is a row of small steps.
+- **Unconfirmed:** that the angle shows beside the price, from 0 to 175 degrees as it lies on the map; and that a corner with Shift still follows the grid.
 
 ### Distances are only shown between walls and towers
 The help that shows how what is being placed relates to buildings is limited to walls and towers.

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="UnitData" load_steps=16 format=3]
+[gd_resource type="Resource" script_class="UnitData" load_steps=17 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/breaker.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="unit_data"]
@@ -12,6 +12,7 @@
 [ext_resource type="Resource" path="res://resources/unit_upgrades/breaker_bone_plates.tres" id="breaker_bone_plates"]
 [ext_resource type="Resource" path="res://resources/unit_upgrades/breaker_heavy_maul.tres" id="breaker_heavy_maul"]
 [ext_resource type="Script" path="res://scripts/progress/unit_upgrade_data.gd" id="unit_upgrade_data"]
+[ext_resource type="Resource" path="res://resources/tech_data/grafting.tres" id="grafting"]
 
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move_ability")
@@ -40,6 +41,7 @@ description = "Stands alone. Its maul goes through armor, and does twice the dam
 hotkey = "B"
 cost = {"money": 60, "organic": 25}
 train_time = 12.0
+needs_tech = ExtResource("grafting")
 max_health = 70.0
 population = 2
 guard_range = 8.0

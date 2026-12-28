@@ -1344,6 +1344,8 @@ func _on_placement_refused(reason: String) -> void:
 
 
 func _on_wave_started(index: int, size: int) -> void:
+	if index == 0:
+		_hud.flash("The locals have been alerted to your presence")
 	if not _placer.is_placing():
 		_hud.show_message("%s %d natives approaching!" % [
 			"The final assault!" if _horde_manager.get_wave_spawner().is_assault()

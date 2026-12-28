@@ -7,7 +7,7 @@ script = ExtResource("handbook_page")
 title = "Abominations"
 order = 80
 words = PackedStringArray("abomination", "abominations")
-text = "Creatures that the settlers build from organic material to guard the settlement. The Factory puts together those that close the way, and the Barracks trains those that stand alone. Stalkers, Marksmen and Bulwarks take no organic material, so train those first: it comes from killed natives. Those three, Breakers, Maulers and Spitters need no research; the others need Grafting or Symbiosis.
+text = "Creatures that the settlers build from organic material to guard the settlement. The Factory puts together those that close the way, and the Barracks trains those that stand alone. Stalkers, Marksmen and Bulwarks take no organic material, so train those first: it comes from killed natives. Those three, Maulers and Spitters need no research; the others need Grafting or Symbiosis.
 
 They gather around the flag of the building they come from and guard that spot. Select the building and right-click to move the flag. Selected units take orders of their own; see Controls.
 
