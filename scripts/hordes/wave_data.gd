@@ -42,7 +42,7 @@ func enemy_types() -> Array[EnemyData]:
 	return result
 
 
-## What is in it, such as "20 x Forager, 5 x Hulk".
+## What is in it, such as "20 x Archer, 5 x Knight".
 func describe() -> String:
 	var parts := PackedStringArray()
 	for entry: WaveEntry in entries:

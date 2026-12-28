@@ -8,6 +8,6 @@
 script = ExtResource("faction_asset")
 id = "war_college"
 display_name = "War College"
-description = "Trained maulers land with the settlers."
+description = "Trained maulers land with every expedition."
 cost = {"money": 150, "organic": 80}
 units = Array[ExtResource("unit_data")]([ExtResource("mauler")])

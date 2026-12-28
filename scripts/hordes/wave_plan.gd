@@ -12,6 +12,7 @@ const ALL_SETTLEMENTS: int = 99
 var count: int = 0
 
 var _schedule: WaveSchedule = null
+var _civilization: Civilization = null
 var _seed: int = 0
 var _danger: float = 1.0
 ## From 0 to 1, how much is left of the natives.
@@ -20,9 +21,12 @@ var _waves: Dictionary = {}   # index -> WaveData
 var _assault_at: int = -1
 
 
-static func create(schedule: WaveSchedule, run_seed: int, danger: float, wave_count: int) -> WavePlan:
+static func create(
+		schedule: WaveSchedule, civilization: Civilization, run_seed: int, danger: float,
+		wave_count: int) -> WavePlan:
 	var result := WavePlan.new()
 	result._schedule = schedule
+	result._civilization = civilization
 	result._seed = run_seed
 	result._danger = danger
 	result.count = wave_count
@@ -55,15 +59,15 @@ func set_strength(strength: float, from: int) -> void:
 			_waves.erase(index)
 
 
-## Every enemy type that can appear, also as the brood of another.
+## Every enemy type that can appear, also as the crew of another.
 func enemy_types() -> Array[EnemyData]:
-	var result: Array[EnemyData] = [_schedule.plain.enemy]
+	var result: Array[EnemyData] = [_civilization.who(_schedule.plain.role)]
 	for option: WaveOption in _schedule.options:
-		result.append(option.enemy)
+		result.append(_civilization.who(option.role))
 	for data: EnemyData in result.duplicate():
-		var brood := BroodAbility.of(data)
-		if brood != null and brood.enemy not in result:
-			result.append(brood.enemy)
+		var crew := CrewAbility.of(data)
+		if crew != null and crew.enemy not in result:
+			result.append(crew.enemy)
 	return result
 
 
@@ -120,7 +124,7 @@ func _add(result: WaveData, option: WaveOption, how_many: int) -> float:
 	if how_many <= 0:
 		return 0.0
 	var entry := WaveEntry.new()
-	entry.enemy = option.enemy
+	entry.enemy = _civilization.who(option.role)
 	entry.count = how_many
 	result.entries.append(entry)
 	return how_many * option.threat

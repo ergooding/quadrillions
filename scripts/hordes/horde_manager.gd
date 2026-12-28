@@ -292,8 +292,8 @@ func _make_grounds() -> void:
 
 func _need_types_of(wave: WaveData) -> void:
 	for data: EnemyData in wave.enemy_types():
-		var brood := BroodAbility.of(data)
-		for needed: EnemyData in [data, brood.enemy if brood != null else data]:
+		var crew := CrewAbility.of(data)
+		for needed: EnemyData in [data, crew.enemy if crew != null else data]:
 			if not _needed.has(needed):
 				_needed[needed] = true
 				_fields_outdated = true
@@ -984,10 +984,10 @@ func _die(unit: HordeUnit, looted: bool, way: Vector3 = Vector3.ZERO) -> void:
 	var at := unit.drawn_position()
 	if looted:
 		_yield(unit)
-	var brood := BroodAbility.of(unit.data)
-	if brood != null:
-		for i: int in range(brood.count):
-			if spawn(brood.enemy, unit.position, unit.territory):
+	var crew := CrewAbility.of(unit.data)
+	if crew != null:
+		for i: int in range(crew.count):
+			if spawn(crew.enemy, unit.position, unit.territory):
 				units.back().is_of_assault = unit.is_of_assault
 	var ability := BurstAbility.of(unit.data)
 	if ability != null:

@@ -21,8 +21,12 @@ static func create(data: Resource, types: Dictionary) -> HandbookArticle:
 	elif data is EnemyData:
 		result.subject = data
 		_add_enemy(result, data, types)
-	elif data is WildlifeGroup:
-		_add_wildlife(result, data)
+	elif data is Civilization:
+		var civilization := data as Civilization
+		result.add("Who fights for it", _names(civilization.people))
+		result.add("What it builds", _names(civilization.buildings))
+	elif data is NativeGroup:
+		_add_native_group(result, data)
 	elif data is TechData:
 		_add_tech(result, data, types)
 	elif data is DecreeData:
@@ -128,23 +132,28 @@ static func _add_unit(result: HandbookArticle, data: UnitData, types: Dictionary
 
 static func _add_enemy(result: HandbookArticle, data: EnemyData, types: Dictionary) -> void:
 	result.add("Numbers", _numbers(data))
-	var brood := BroodAbility.of(data)
-	if brood != null:
-		result.add("Brood", "%d x %s" % [brood.count, brood.enemy.display_name])
+	for civilization: Civilization in types.civilizations:
+		if data in civilization.people:
+			result.add("Fights for", "%s. %s." % [
+				civilization.display_name, Civilization.ROLE_NAMES[civilization.people.find(data)]])
+		elif data is NativeBuildingData and data in civilization.buildings:
+			result.add("Built by", civilization.display_name)
+	var crew := CrewAbility.of(data)
+	if crew != null:
+		result.add("Crew", "%d x %s, who get out when it is destroyed" % [
+			crew.count, crew.enemy.display_name])
 	var choices := PackedStringArray()
 	for choice: LootChoice in data.loot_choices:
 		choices.append(_amounts(choice.amounts))
 	result.add("Yields", "%s%s." % [
 		_amounts(data.loot), ", and one of: %s" % ", ".join(choices) if not choices.is_empty() else ""
 	])
-	result.add("Found on", _names(types.world_types.filter(
-		func(world: WorldType) -> bool: return _enemies_of(world).has(data))))
 
 
-static func _add_wildlife(result: HandbookArticle, data: WildlifeGroup) -> void:
-	result.summary = data.description + " Natives like these live out in the world. They guard their territory, which has an orange outline once you have found it, and never join a wave."
-	result.add("Natives", ", ".join(data.entries.map(func(entry: WaveEntry) -> String:
-		return "%d x %s" % [entry.count, entry.enemy.display_name])))
+static func _add_native_group(result: HandbookArticle, data: NativeGroup) -> void:
+	result.summary = data.description + " Natives like these hold a post out in the world. They guard their territory, which has an orange outline once you have found it, and never join a wave."
+	result.add("Natives", ", ".join(data.members.map(func(member: GroupMember) -> String:
+		return "%d x %s" % [member.count, Civilization.ROLE_NAMES[member.role].to_lower()])))
 
 
 static func _add_tech(result: HandbookArticle, data: TechData, types: Dictionary) -> void:
@@ -165,17 +174,17 @@ static func _add_tech(result: HandbookArticle, data: TechData, types: Dictionary
 
 
 static func _add_world(result: HandbookArticle, data: WorldType) -> void:
-	result.add("Natives", _names(_enemies_of(data).keys()))
+	result.add("Its waves", ", ".join(_roles_of(data)))
 	result.add("Missions", _names(data.missions))
 	if not data.yields.is_empty():
 		result.add("Yields", "%s every cycle, once it is held." % _amounts(data.yields))
 
 
-## The types of natives on a kind of world, as the keys.
-static func _enemies_of(world: WorldType) -> Dictionary:
-	var result := {world.waves.plain.enemy: true}
+## Which roles natives have in the waves of a kind of world.
+static func _roles_of(world: WorldType) -> PackedStringArray:
+	var result := PackedStringArray([Civilization.ROLE_NAMES[world.waves.plain.role]])
 	for option: WaveOption in world.waves.options:
-		result[option.enemy] = true
+		result.append(Civilization.ROLE_NAMES[option.role].to_lower())
 	return result
 
 

@@ -1,0 +1,236 @@
+"""The kingdoms: castles, steel and timber, banners and heraldry."""
+from peoples import *
+
+
+def helmet(h, m, brim=0.0):
+    ball(m, h.x, h.y + .01, h.z + .02, .165, (1, 1.05, 1.1), seg=10, cut=.12)
+    if brim: cyl(m, h.x, h.y, h.z + .04, .25, .04, .17, n=12, bevel=0, smooth=False)
+
+
+def soldier(p):
+    h, b, d = person(p, iron2, iron, cloth, leather, iron)
+    box(cloth, 0, -.03 + d * .5, .56 + b, .24, .36, .32, 0, top=.85); box(linen, 0, -.215 + d * .5, .62 + b, .11, .03, .11, 0, (0, T / 8, 0))
+    helmet(h, iron); box(iron, 0, h.y - .155, h.z - .06, .035, .03, .20, 0)
+    for s in (-1, 1): ball(iron, s * .20, d, .88 + b, .10, (1, 1, .8), seg=8)
+    feather(h + V((0, .03, .16)), h + V((0, .30, .34)), .07, cloth); feather(h + V((0, .0, .16)), h + V((0, .16, .42)), .06, cloth)
+    hand = p.reach((.30, .10, 1.1), (.29, -.18 + .06 * p.sway(), .70 + b), (.12, -.46, .80)); arm(iron2, 1, hand, b, d)
+    tilt = V((.05, -.12, 1)).normalized() if p.hit <= 0 else V((0, -1, .15)).normalized()
+    rod(wood2, hand - tilt * .60, hand + tilt * .80, .02, n=6); spike(iron, hand + tilt * .78, hand + tilt * 1.08, .035)
+    e = hand + tilt * .74; mesh("axe", [e + V((.02, 0, .10)), e + V((.22, -.02, .16)), e + V((.24, -.02, -.12)), e + V((.02, 0, -.06)), e + V((.10, .025, .0))], [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4), (3, 2, 1, 0)], iron)
+    hand = V((-.24, -.25 + d, .66 + b)); arm(iron2, -1, hand, b, d)
+    pts = [(-.19, .27), (.19, .27), (.19, -.02), (0, -.34), (-.19, -.02)]
+    for k, m, o in ((1.1, iron, 0), (1.0, cloth, .018)):
+        c = hand + V((-.03, -.05 - o, .02)); v = [c + V((x * k, abs(x) * .25, z * k)) for x, z in pts] + [c + V((x * k, abs(x) * .25 + .03, z * k)) for x, z in pts]
+        mesh("shield", v, [(0, 1, 2, 3, 4), (9, 8, 7, 6, 5)] + [(i, (i + 1) % 5, 5 + (i + 1) % 5, 5 + i) for i in range(5)], m)
+    for z in (.14, .0, -.14):
+        for q in (-1, 1): rod(linen, hand + V((-.03, -.085, z + .07)), hand + V((-.03 + q * .12, -.055, z)), .02, n=5)
+
+
+def shooter(p):
+    h, b, d = person(p, leather, leather, cloth, leather, linen)
+    helmet(h, iron, 1)
+    box(cloth, 0, 0 + d * .5, .60 + b, .30, .30, .24, 0, top=.9)
+    box(leather, .12, .20, .52 + b, .12, .10, .28, 0, (0, -.2, 0))
+    for i in range(4): rod(wood, (.08 + i * .03, .20, .78 + b), (.08 + i * .03, .20, .92 + b), .012, n=5)
+    c = V((.02, -.34 + d - .02 * p.hit, .84 + b)); kick = V((0, .06 * max(0, p.hit), 0)); c += kick
+    rod(wood, c + V((0, .30, -.02)), c + V((0, -.22, .02)), .035, n=6); box(iron, c.x, c.y - .20, c.z - .02, .08, .06, .08, 0)
+    tube(iron, [c + V((-.34, -.04, .03)), c + V((-.18, -.17, .03)), c + V((0, -.21, .03)), c + V((.18, -.17, .03)), c + V((.34, -.04, .03))], [.012, .025, .03, .025, .012], 6)
+    for s in (-1, 1): rod(linen, c + V((s * .34, -.04, .03)), c + V((0, .06, .04)), .008, n=4)
+    if p.hit < .5: rod(wood2, c + V((0, .06, .05)), c + V((0, -.30, .05)), .012, n=5); spike(iron, c + V((0, -.28, .05)), c + V((0, -.38, .05)), .025)
+    arm(cloth2, 1, c + V((.03, .16, -.06)), b, d); arm(cloth2, -1, c + V((-.03, -.08, -.05)), b, d)
+
+
+def leader(p):
+    """A ram under a roof on wheels, which its crew pushes from inside."""
+    t = 0 if p.walk is None else -p.walk * T / 3 * 1
+    for s in (-1, 1):
+        for y in (-.52, .52): wheel(s * .42, y, .30, .30, iron2, t)
+    for s in (-1, 1): box(wood2, s * .38, 0, .34, .10, 1.62, .13, .0)
+    for y in (-.70, 0, .70):
+        for s in (-1, 1): rod(wood, (s * .38, y, .42), (s * .34, y, 1.22), .05, n=6)
+    for s in (-1, 1):
+        for i in range(4):                    # shingles
+            t0 = i / 4; x0, z0 = .62 - .60 * t0, 1.02 + .66 * t0
+            box(cloth if i == 1 else slate, s * (x0 - .08), 0, z0, .22, 1.86 - .02 * i, .05, 0, (0, s * .83, 0))
+        for i in range(3): box(iron, s * .30, -.62 + i * .62, 1.30, .60, .05, .06, 0, (0, s * .83, 0))
+    rod(wood2, (0, -.95, 1.70), (0, .95, 1.70), .05, n=6); 
+    for s in (-1, 1): box(wood, s * .43, .1, .52, .05, 1.35, .36, 0); 
+    for i in range(3): ring(cloth if i % 2 else linen, (.46, -.35 + i * .45, .72), (1, 0, .1), .17, .03, 10); ring(cloth if i % 2 else linen, (-.46, -.35 + i * .45, .72), (-1, 0, .1), .17, .03, 10)
+    o = .34 * -p.hit; c = -1.12 + o
+    rod(wood, (0, c, .84), (0, .75 + o, .84), .13, n=9)
+    for y in (.05, .5): rod(iron2, (0, c + y, .84), (0, c + y + .07, .84), .15, n=9)
+    rod(iron, (0, c + .05, .84), (0, c - .20, .84), .19, .16, n=8); rod(iron, (0, c - .20, .84), (0, c - .36, .84), .16, .05, n=8); rod(brass, (0, c - .16, .84), (0, c - .20, .84), .19, n=8)
+    for y in (-.4, .3): rod(leather, (0, y, .9), (0, y, 1.6), .02, n=5)
+    rod(wood, (0, .85, 1.6), (0, .85, 2.35), .025, n=6); flag(cloth, 0, .85, 2.33, .52, .36); flag(linen, 0.02, .845, 2.22, .47, .10)
+
+
+def battlements(x, y, z, w, d, m, n=4):
+    for i in range(n):
+        k = -.5 + (i + .5) / n
+        for s in (-1, 1): box(m, x + k * w, y + s * (d / 2 - .04), z, w / n * .55, .09, .15, 0); box(m, x + s * (w / 2 - .04), y + k * d, z, .09, d / n * .55, .15, 0)
+
+
+def turret(x, y, r, h, roof=True):
+    cyl(stone, x, y, 0, r * 1.12, .2, r, n=10, bevel=0); cyl(stone, x, y, .2, r, h - .2, r * .94, n=10, bevel=0, smooth=False); cyl(stone2, x, y, h, r * 1.16, .16, n=10, bevel=0, smooth=False)
+    for i in range(3): box(window, x + math.cos(-1.57 + (i - 1) * .9) * r * .93, y + math.sin(-1.57 + (i - 1) * .9) * r * .93, h * .62, .07, .07, .17, 0, (0, 0, (i - 1) * .9))
+    if roof: cyl(cloth, x, y, h + .16, r * 1.28, r * 2.3, .01, n=10, bevel=0, smooth=False); rod(wood, (x, y, h + r * 2.2), (x, y, h + r * 2.2 + .45), .018, n=5); flag(linen, x, y, h + r * 2.2 + .43, .28, .16)
+    else:
+        for i in range(6): box(stone, *(V((x, y, h + .16)) + around(r * 1.04, i * T / 6)), .13, .10, .14, 0, (0, 0, i * T / 6 + math.pi / 2))
+
+
+def hall():
+    """A small castle: a keep, a wall with a gate, and round towers with pointed roofs."""
+    box(stone2, 0, .05, 0, 2.60, 2.40, .10, 0, top=.98)
+    for y in (-1.10, 1.18): box(stone, 0, y, 0, 2.3, .22, .74, 0); 
+    for x in (-1.16, 1.16): box(stone, x, .04, 0, .22, 2.2, .74, 0)
+    battlements(0, .04, .74, 2.52, 2.46, stone, 9)
+    for x, y in ((-1.14, -1.08), (1.14, -1.08), (-1.14, 1.14), (1.14, 1.14)): turret(x, y, .25, 1.20)
+    box(stone, 0, .30, 0, 1.16, 1.06, 1.75, 0, top=.96); box(stone2, 0, .30, 1.70, 1.24, 1.14, .10, 0); battlements(0, .30, 1.80, 1.22, 1.12, stone, 5)
+    for x in (-.32, 0, .32): box(window, x, -.235, 1.15, .11, .06, .26, 0, top=.6)
+    cyl(cloth, .0, .34, 1.80, .52, .78, .01, n=4, bevel=0, smooth=False, turn=T / 8); rod(wood, (0, .34, 2.5), (0, .34, 3.05), .022, n=5); flag(cloth, 0, .34, 3.02, .46, .28)
+    for s in (-1, 1): box(stone, s * .34, -1.16, 0, .26, .36, 1.05, 0); battlements(s * .34, -1.16, 1.05, .28, .38, stone, 2); box(cloth, s * .34, -1.355, .30, .15, .02, .56, 0); box(linen, s * .34, -1.365, .56, .08, .02, .08, 0, (0, T / 8, 0))
+    box(wood2, 0, -1.20, 0, .44, .12, .62, 0)
+    for i in range(4): rod(iron, (-.16 + i * .107, -1.28, 0), (-.16 + i * .107, -1.28, .62), .018, n=5)
+    for i in range(2): rod(iron, (-.2, -1.285, .2 + i * .24), (.2, -1.285, .2 + i * .24), .018, n=5)
+
+
+def runner(p):
+    h, b, d = person(p, leather, leather, cloth, leather, linen, .12)
+    box(cloth, 0, .0 + d * .5, .58 + b, .27, .33, .26, 0, top=.85)
+    ball(cloth2, h.x, h.y + .025, h.z + .02, .16, (1, 1.05, 1.05), seg=9, cut=-.1); tube(cloth2, [h + V((0, .10, .12)), h + V((0, .26, .10 + .03 * p.sway(0, 2))), h + V((0, .38, -.02))], [.07, .045, .01], 6)
+    hand = p.reach((.28, .14, 1.05), (.25, -.16 + .16 * p.sway(), .62 + b), (.10, -.52, .80)); arm(cloth2, 1, hand, b, d)
+    blade(iron, leather, hand, (0, -.8, .5) if p.hit <= 0 else (-.1, -1, .05), .44)
+    hand = V((-.22, -.28 + d * .5 - .10 * p.sway(), .66 + b)); arm(cloth2, -1, hand, b, d)
+    ring(wood, hand + V((-.02, -.04, 0)), (-.3, -1, .1), .15, .03, 9); ring(iron, hand + V((-.03, -.065, 0)), (-.3, -1, .1), .06, .03, 8)
+
+
+def bomber(p):
+    """Pushes a barrow with kegs of powder."""
+    h, b, d = person(p, leather, leather, cloth2, leather, cloth)
+    helmet(h, leather, 1)
+    t = 0 if p.walk is None else -p.walk * T / 3; y = -.62 + d * 1.5
+    cyl(iron2, .05, y - .24, .19, .19, .08, n=12, bevel=0, rot=(0, -math.pi / 2, 0), smooth=False)
+    for i in range(3): q = V((0, math.cos(t + i * T / 6), math.sin(t + i * T / 6))) * .18; c = V((0, y - .24, .19)); [rod(wood, c - q + V((s * .05, 0, 0)), c + q + V((s * .05, 0, 0)), .02, n=4) for s in (-1, 1)]
+    box(wood, 0, y, .30, .46, .62, .07, 0); box(wood2, 0, y - .30, .34, .46, .05, .20, 0)
+    for s in (-1, 1): rod(wood2, (s * .19, y - .24, .22), (s * .19, -.24, .56 + b), .025, n=5); arm(cloth, s, V((s * .19, -.26, .55 + b)), b, d); rod(wood2, (s * .19, y + .20, .30), (s * .19, y + .22, .06), .02, n=5)
+    for x, yy, z in ((-.12, -.12, .37), (.12, -.12, .37), (0, .12, .37), (0, -.04, .70)):
+        cyl(wood, x, y + yy, z, .115, .17, .14, n=9, bevel=0, smooth=False); cyl(wood, x, y + yy, z + .16, .14, .16, .115, n=9, bevel=0, smooth=False); cyl(iron2, x, y + yy, z + .13, .147, .06, n=9, bevel=0, smooth=False)
+    tube(linen, [(0, y - .04, 1.02), (.03, y - .02, 1.12), (-.02, y, 1.20)], [.018] * 3, 5); ball(fire, -.02, y, 1.24, .07 + .015 * p.sway(0, 3), seg=7)
+
+
+def medic(p):
+    """A surgeon in a pale gown, with a lantern that shows where to find one."""
+    h, b, d = person(p, leather, leather, linen, leather, linen)
+    cyl(linen, 0, .02, .10 + b, .25, .48, .14, n=10, bevel=0, smooth=False); sling(leather, b, d)
+    ball(cloth, h.x, h.y + .03, h.z + .05, .17, (1.05, 1.05, .6), seg=9); tube(cloth, [h + V((.08, .06, .12)), h + V((.19, .10, .07)), h + V((.20, .10, -.06))], [.06, .05, .02], 6)
+    box(wood, .22, .06, .42 + b, .12, .26, .20, 0); box(iron, .22, .06, .56 + b, .13, .05, .04, 0)
+    hand = p.reach((-.24, -.26, 1.0), (-.26, -.24 + .04 * p.sway(), .78 + b), (-.10, -.46, .90)); arm(linen, -1, hand, b, d)
+    rod(wood2, (hand.x, hand.y, .04 + b), (hand.x, hand.y, 1.56 + b), .02, n=6); rod(iron, (hand.x, hand.y, 1.55 + b), (hand.x, hand.y - .20, 1.55 + b), .015, n=5)
+    cyl(iron, hand.x, hand.y - .18, 1.26 + b, .08, .03, n=6, bevel=0); cyl(cure, hand.x, hand.y - .18, 1.29 + b, .07, .15, n=6, bevel=0, smooth=False); cyl(iron, hand.x, hand.y - .18, 1.44 + b, .10, .09, .01, n=6, bevel=0, smooth=False)
+    arm(linen, 1, V((.20, -.24 + d, .62 + b)), b, d)
+
+
+def heavy(p):
+    """A knight with a lance, on a horse in armor."""
+    b = .03 * p.sway(0, 2); d = -.14 * max(0, p.hit)
+    for i, (x, y) in enumerate(((-.17, -.42), (.17, -.42), (.17, .48), (-.17, .48))):
+        f, up = p.foot(i * .25 if i != 1 else .5); f, up = p.foot((0, .5, 0, .5)[i])
+        limb(iron2, (x, y, .74 + b), (x, y + f, .08 + up), .38, .36, (0, -1 if y < 0 else 1, 0), .085, .055, n=7); cyl(iron, x, y + f, .0 + up, .085, .10, .06, n=8, bevel=0)
+    tube(leather, [(0, .62 + d, .84 + b), (0, .30 + d, .90 + b), (0, -.20 + d, .88 + b), (0, -.52 + d, .92 + b)], [.20, .27, .27, .20], 11)
+    for y, w, l in ((.36, .60, .56), (-.34, .56, .46)): box(cloth, 0, y + d, .56 + b, w * 1.08, l, .52, 0, top=.72)          # its cloth and plates
+    for y in (.36, -.34): box(linen, 0, y + d, .60 + b, .64, .05, .10, 0)
+    box(iron, 0, -.60 + d, .72 + b, .36, .10, .34, 0, (.15, 0, 0), top=.8)
+    n0, n1 = V((0, -.52 + d, 1.00 + b)), V((0, -.80 + d, 1.36 + b)); rod(iron, n0, n1, .17, .11, n=9)
+    rod(leather, n1 + V((0, .06, .02)), n1 + V((0, -.32, -.16)), .115, .075, n=8); mesh("face", [n1 + V(q) for q in ((-.10, -.02, .12), (.10, -.02, .12), (.07, -.34, -.07), (-.07, -.34, -.07), (0, -.16, .08))], [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)], iron)
+    for s in (-1, 1): spike(leather, n1 + V((s * .06, .04, .08)), n1 + V((s * .08, .05, .25)), .035); ball(black, s * .095, n1.y - .10, n1.z + .02, .025, seg=6)
+    tube(black, [(0, .72 + d, .94 + b), (0, .92 + d, .80 + b), (.04 * p.sway(), .94 + d, .42 + b)], [.05, .07, .02], 6)
+    o = V((0, .10 + d, 1.10 + b))             # the rider
+    box(leather, 0, o.y + .04, o.z - .04, .34, .44, .10, 0)
+    for s in (-1, 1): limb(iron, o + V((s * .12, 0, .02)), o + V((s * .34, -.12, -.44)), .30, .28, (s, -1, 0), .085, .06, n=7); ball(iron, s * .34, o.y - .16, o.z - .46, .07, (.8, 1.6, .7), seg=7)
+    cyl(iron, 0, o.y, o.z + .02, .15, .40, .19, n=10, bevel=0, smooth=False); box(cloth, 0, o.y - .02, o.z + .02, .25, .37, .36, 0, top=1.05); box(linen, 0, o.y - .22, o.z + .14, .10, .03, .10, 0, (0, T / 8, 0))
+    c = o + V((0, -.02, .60)); ball(iron, *c, .165, (1, 1.05, 1.15), seg=10); box(black, 0, c.y - .165, c.z - .0, .20, .04, .035, 0)
+    for s in (-1, 1): ball(iron, s * .23, o.y, o.z + .38, .115, (1, 1, .8), seg=8); ball(eye, s * .055, c.y - .17, c.z + .018, .022, seg=6)
+    feather(c + V((0, .02, .16)), c + V((0, .38, .36)), .10, cloth); feather(c + V((0, -.02, .17)), c + V((0, .18, .50)), .08, cloth)
+    w = V((0, -1, .55)).normalized() if p.hit <= 0 else V((0, -1, -.10)).normalized(); hand = o + V((.28, -.12 - .34 * p.hit if p.hit > 0 else -.12 - .20 * p.hit, .12))
+    limb(iron, o + V((.23, 0, .36)), hand, .24, .24, (1, .5, -.4), .06, .045, 6); rod(cloth, hand - w * .40, hand + w * 1.0, .045, .03, n=7); rod(linen, hand + w * .30, hand + w * .42, .046, n=7); rod(iron, hand + w * .10, hand + w * .02, .05, .13, n=9); spike(iron, hand + w * .98, hand + w * 1.24, .035)
+    hand = o + V((-.32, -.20, .10)); limb(iron, o + V((-.23, 0, .36)), hand, .24, .24, (-1, .5, -.4), .06, .045, 6)
+    pts = [(-.19, .24), (.19, .24), (.19, -.02), (0, -.32), (-.19, -.02)]
+    for k, m, q in ((1.1, iron, 0), (1.0, cloth, .02)):
+        a = hand + V((-.06 - q, -.02, .02)); v = [a + V((-abs(x) * -.2, x * k, z * k)) for x, z in pts] + [a + V((.04 + abs(x) * .2, x * k, z * k)) for x, z in pts]
+        mesh("shield", v, [(4, 3, 2, 1, 0), (5, 6, 7, 8, 9)] + [(i, 5 + i, 5 + (i + 1) % 5, (i + 1) % 5)[::-1] for i in range(5)], m)
+
+
+# --- buildings ---------------------------------------------------------------------
+
+def gable(m, x, y, z, w, d, h, over=.08):
+    """A roof with two slopes; its ridge runs along Y."""
+    a, b, t = w / 2 + over, d / 2 + over, .06
+    v = [(x + p, y + q, z + r) for q in (-b, b) for p, r in ((-a, -over * .8), (0, h), (a, -over * .8), (a, -over * .8 + t), (0, h + t * 1.3), (-a, -over * .8 + t))]
+    mesh("gable", v, [(5, 4, 1, 0), (4, 3, 2, 1), (6, 7, 10, 11), (7, 8, 9, 10), (4, 5, 11, 10), (3, 4, 10, 9), (0, 1, 7, 6), (1, 2, 8, 7), (0, 6, 11, 5), (2, 3, 9, 8)], m)
+    mesh("front", [(x - w / 2, y - d / 2, z), (x + w / 2, y - d / 2, z), (x, y - d / 2, z + h - .02), (x - w / 2, y + d / 2, z), (x + w / 2, y + d / 2, z), (x, y + d / 2, z + h - .02)], [(0, 1, 2), (5, 4, 3)], linen)
+
+
+def beams(x, y, z, w, h, n):
+    """Timbers on a wall that faces the front."""
+    for i in range(n): box(wood2, x - w / 2 + w * i / (n - 1), y, z, .055, .05, h, 0)
+    for k in (0, h - .05): box(wood2, x, y, z + k, w, .05, .055, 0)
+
+
+def tower():
+    """The Archer Tower: round, with a wooden gallery under a pointed roof."""
+    cyl(stone, 0, 0, 0, .62, .24, .54, n=12, bevel=0, smooth=False); cyl(stone, 0, 0, .24, .52, 1.62, .46, n=12, bevel=0, smooth=False)
+    box(wood2, 0, -.50, .10, .26, .12, .44, 0, top=.8); box(window, 0, -.475, .84, .09, .07, .28, 0); box(window, 0, -.46, 1.36, .09, .07, .28, 0)
+    for i in range(10): a = i * T / 10; c = around(.52, a); rod(wood2, around(.44, a, 1.62), around(.62, a, 1.88), .035, n=5)
+    cyl(wood, 0, 0, 1.86, .66, .36, n=12, bevel=0, smooth=False); cyl(wood2, 0, 0, 1.84, .69, .06, n=12, bevel=0, smooth=False); cyl(wood2, 0, 0, 2.18, .69, .06, n=12, bevel=0, smooth=False)
+    for i in range(10): a = (i + .5) * T / 10; c = around(.60, a); rod(wood2, (c.x, c.y, 2.2), (c.x, c.y, 2.50), .03, n=5)
+    cyl(black, 0, 0, 2.22, .50, .26, n=12, bevel=0, smooth=False)
+    for a in (-1.9, -1.2): c = around(.50, a, 2.34); ball(iron, *c, .10, seg=8); ball(eye, c.x * 1.18, c.y * 1.18, c.z - .02, .025, seg=6)
+    cyl(cloth, 0, 0, 2.48, .76, .74, .01, n=12, bevel=0, smooth=False); rod(wood, (0, 0, 3.1), (0, 0, 3.60), .02, n=5); flag(linen, 0, 0, 3.58, .34, .20)
+    box(cloth, .0, -.52, 1.06, .20, .03, .24, 0)
+
+
+def healer():
+    """An infirmary: a stone hall with a herb garden and a green lantern."""
+    box(stone2, 0, 0, 0, 1.56, 1.50, .08, 0); box(stone, .10, .14, .08, .94, 1.10, .62, 0); gable(cloth2, .10, .14, .70, .94, 1.10, .56)
+    for y in (-.20, .14, .48): box(stone, .60, y, .08, .10, .12, .50, 0); box(stone, -.40, y, .08, .10, .12, .50, 0)
+    box(wood2, .10, -.43, .08, .26, .05, .42, 0, top=.85); ring(stone, (.10, -.41, .92), (0, -1, 0), .15, .05, 12); ring(cure, (.10, -.44, .92), (0, -1, 0), .11, .04, 12)
+    for s in (-1, 1): box(window, .10 + s * .30, -.43, .28, .12, .05, .26, 0, top=.7)
+    rod(wood2, (-.52, -.56, 0), (-.52, -.56, 1.0), .03, n=6); rod(iron, (-.52, -.56, .96), (-.52, -.74, .96), .018, n=5); cyl(cure, -.52, -.72, .72, .07, .15, n=6, bevel=0, smooth=False); cyl(iron, -.52, -.72, .87, .10, .09, .01, n=6, bevel=0, smooth=False)
+    for i in range(3): box(wood2, -.64, -.20 + i * .30, .06, .20, .24, .06, 0); ball(leaf, -.64, -.20 + i * .30, .16, .09, (1, 1.2, .8), lump=.3, seg=8)
+    box(stone, .42, .52, .7, .16, .16, .62, 0)
+
+
+def guard():
+    """A gatehouse: two round towers with a gate between them."""
+    box(stone2, 0, .06, 0, 2.10, 1.70, .08, 0); box(stone, 0, .24, .08, 1.30, 1.00, .92, 0); battlements(0, .24, 1.0, 1.36, 1.04, stone, 5)
+    for s in (-1, 1): turret(s * .66, -.30, .32, 1.10, False)
+    box(wood2, 0, -.30, .08, .52, .10, .62, 0, top=.9)
+    for i in range(4): rod(iron, (-.18 + i * .12, -.37, .08), (-.18 + i * .12, -.37, .66), .02, n=5)
+    for z in (.26, .46): rod(iron, (-.24, -.375, z), (.24, -.375, z), .02, n=5)
+    for s in (-1, 1): box(cloth, s * .66, -.635, .42, .20, .03, .46, 0); box(linen, s * .66, -.65, .60, .09, .03, .09, 0, (0, T / 8, 0))
+    rod(wood, (0, .3, 1.0), (0, .3, 1.80), .022, n=5); flag(cloth, 0, .3, 1.78, .40, .26)
+    for x in (-.32, .32): box(window, x * .5, -.27, .80, .07, .04, .14, 0)
+
+
+def house():
+    """A town house with a timber frame."""
+    box(stone, 0, .02, 0, 1.0, 1.10, .34, 0); box(linen, 0, .0, .34, 1.08, 1.16, .46, 0); beams(0, -.59, .34, 1.06, .46, 5); gable(cloth, 0, .0, .80, 1.08, 1.16, .62)
+    box(wood2, -.16, -.545, 0, .24, .05, .30, 0, top=.9); box(window, .22, -.545, .10, .18, .05, .15, 0)
+    for s in (-1, 1): box(window, s * .27, -.60, .50, .15, .05, .18, 0)
+    box(window, 0, -.595, .94, .13, .05, .16, 0); box(stone, .36, .34, .8, .17, .17, .72, 0); box(stone2, .36, .34, 1.50, .21, .21, .06, 0)
+    for s in (-1, 1): box(leaf, s * .27, -.65, .45, .20, .08, .06, 0)
+
+
+def square():
+    """A well under a small roof."""
+    cyl(stone2, 0, 0, 0, .70, .06, n=10, bevel=0, smooth=False); cyl(stone, 0, 0, .05, .36, .30, n=10, bevel=0, smooth=False); cyl(water, 0, 0, .33, .28, .03, n=10, bevel=0, smooth=False)
+    for s in (-1, 1): rod(wood2, (s * .33, 0, .3), (s * .33, 0, .95), .035, n=6)
+    rod(wood, (-.36, 0, .74), (.36, 0, .74), .04, n=6); rod(linen, (0, 0, .74), (0, 0, .46), .012, n=4); cyl(wood, 0, 0, .38, .07, .11, .09, n=8, bevel=0)
+    for s in (-1, 1): box(cloth, 0, s * .17, .98, .92, .44, .05, 0, (-s * .65, 0, 0))
+
+
+civilization("kingdom", {
+    "runner": (runner, RUN_GAIT), "soldier": (soldier, WALK_GAIT), "shooter": (shooter, WALK_GAIT),
+    "bomber": (bomber, WALK_GAIT), "medic": (medic, WALK_GAIT), "heavy": (heavy, (.24, .60, .12)),
+    "leader": (leader, ROLL),
+}, [hall, tower, healer, guard, house, square])

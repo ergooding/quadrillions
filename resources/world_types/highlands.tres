@@ -14,7 +14,7 @@
 script = ExtResource("world_type")
 id = "highlands"
 display_name = "Highlands"
-description = "Cliffs and narrow passes. Hulks live here, and stone is everywhere."
+description = "Cliffs and narrow passes. Heavy troops hold the passes, and stone is everywhere."
 color = Color(0.62, 0.6, 0.66, 1)
 map_recipe = ExtResource("highlands")
 weather = ExtResource("standard")

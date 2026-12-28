@@ -24,7 +24,7 @@ const ROCKS: int = 1
 const TREES: int = 2
 const DENSE_TREES: int = 3
 const DENSE_ROCKS: int = 4
-const CAMPFIRE: int = 5
+const SQUARE: int = 5
 
 ## Plateaus count as connected if their border has at least this many corners.
 const OPEN_BORDER: int = 5
@@ -56,26 +56,27 @@ var _wetness: PackedFloat32Array = PackedFloat32Array()
 var _steps: PackedInt32Array = PackedInt32Array()
 
 
-static func generate(recipe: MapRecipe, run_seed: int) -> MapData:
+static func generate(recipe: MapRecipe, civilization: Civilization, run_seed: int) -> MapData:
 	var generator := MapGenerator.new()
 	for attempt: int in range(TRIES):
-		if generator._try(recipe, run_seed, attempt):
+		if generator._try(recipe, civilization, run_seed, attempt):
 			return generator._map
 	push_warning("MapGenerator: no good map for seed %d" % run_seed)
 	return generator._map
 
 
 ## Make a map. Returns whether it is good enough to play on.
-func _try(recipe: MapRecipe, run_seed: int, attempt: int) -> bool:
+func _try(recipe: MapRecipe, civilization: Civilization, run_seed: int, attempt: int) -> bool:
 	_recipe = recipe
 	_noise_seed = hash([run_seed, attempt])
 	_map = MapData.new()
 	_map.recipe = recipe
+	_map.civilization = civilization
 	_map.run_seed = run_seed
 	for id: String in ["plain", "mire", "ramp", "cliff", "lake"]:
 		_map.types.append(load("res://resources/terrain/%s.tres" % id))
 	_map.scenery_types.append(null)
-	for id: String in ["rocks", "trees", "dense_trees", "dense_rocks", "campfire"]:
+	for id: String in ["rocks", "trees", "dense_trees", "dense_rocks", "square"]:
 		_map.scenery_types.append(load("res://resources/scenery/%s.tres" % id))
 	_make_plateaus()
 	_make_ramps()
@@ -607,7 +608,7 @@ func _settle(spot: Settlement, closed_sums: PackedInt32Array) -> void:
 			var cell := Vector2i(x, y)
 			spot.cover[cell] = _map.scenery[y * SIZE + x]
 			_put(NOTHING, cell)
-	_put(CAMPFIRE, Vector2i(spot.center().floor()))
+	_put(SQUARE, Vector2i(spot.center().floor()))
 	var count := roundi(lerpf(_recipe.fewest_buildings, _recipe.most_buildings, richness))
 	for type: NativeBuildingData in _pick_buildings(count, rng):
 		_place_building(spot, type, rng)
@@ -618,13 +619,13 @@ func _settle(spot: Settlement, closed_sums: PackedInt32Array) -> void:
 func _pick_buildings(count: int, rng: RandomNumberGenerator) -> Array[NativeBuildingData]:
 	var result: Array[NativeBuildingData] = []
 	var total := 0.0
-	for type: NativeBuildingData in _recipe.native_buildings:
+	for type: NativeBuildingData in _map.civilization.buildings:
 		total += type.frequency
 		for i: int in range(type.least):
 			result.append(type)
 	while result.size() < count and total > 0.0:
 		var roll := rng.randf() * total
-		for type: NativeBuildingData in _recipe.native_buildings:
+		for type: NativeBuildingData in _map.civilization.buildings:
 			roll -= type.frequency
 			if roll < 0.0:
 				result.append(type)
@@ -632,7 +633,7 @@ func _pick_buildings(count: int, rng: RandomNumberGenerator) -> Array[NativeBuil
 	return result
 
 
-## Put a building where there is room around the fire. If there is none, it is left out.
+## Put a building where there is room around the square. If there is none, it is left out.
 func _place_building(spot: Settlement, type: NativeBuildingData, rng: RandomNumberGenerator) -> void:
 	var margin := type.radius + 0.1
 	for i: int in range(PLACE_TRIES):
@@ -710,15 +711,15 @@ func _make_territories() -> void:
 	var sums := _sum_up(worth)
 	for settlement: Settlement in _map.settlements:
 		if rng.randf() < _recipe.guarded_settlements:
-			_add_territory(WildlifeGroup.Zone.SETTLEMENT, settlement, sums, rng)
+			_add_territory(NativeGroup.Zone.SETTLEMENT, settlement, sums, rng)
 	for i: int in range(_recipe.most_territories):
 		_add_territory(
-			WildlifeGroup.Zone.NEAR if i % 2 == 0 else WildlifeGroup.Zone.FAR, null, sums, rng)
+			NativeGroup.Zone.NEAR if i % 2 == 0 else NativeGroup.Zone.FAR, null, sums, rng)
 
 
 ## Put a group on the best of a few spots in a zone, or nowhere if none will do.
 func _add_territory(
-		zone: WildlifeGroup.Zone, beside: Settlement, sums: PackedInt32Array,
+		zone: NativeGroup.Zone, beside: Settlement, sums: PackedInt32Array,
 		rng: RandomNumberGenerator) -> void:
 	var group := _pick_group(zone, rng)
 	if group == null:
@@ -743,14 +744,14 @@ func _add_territory(
 	_map.territories.append(territory)
 
 
-func _pick_group(zone: WildlifeGroup.Zone, rng: RandomNumberGenerator) -> WildlifeGroup:
-	var groups := _recipe.wildlife.filter(func(group: WildlifeGroup) -> bool:
+func _pick_group(zone: NativeGroup.Zone, rng: RandomNumberGenerator) -> NativeGroup:
+	var groups := _recipe.native_groups.filter(func(group: NativeGroup) -> bool:
 		return group.zone == zone)
 	var total := 0.0
-	for group: WildlifeGroup in groups:
+	for group: NativeGroup in groups:
 		total += group.frequency
 	var roll := rng.randf() * total
-	for group: WildlifeGroup in groups:
+	for group: NativeGroup in groups:
 		roll -= group.frequency
 		if roll < 0.0:
 			return group
@@ -758,7 +759,7 @@ func _pick_group(zone: WildlifeGroup.Zone, rng: RandomNumberGenerator) -> Wildli
 
 
 ## True if there is a way to a cell, room around it, and nobody else close by.
-func _can_live(cell: Vector2i, zone: WildlifeGroup.Zone) -> bool:
+func _can_live(cell: Vector2i, zone: NativeGroup.Zone) -> bool:
 	if not Rect2i(2, 2, SIZE - 4, SIZE - 4).has_point(cell):
 		return false
 	for x: int in range(cell.x - 1, cell.x + 2):
@@ -768,8 +769,8 @@ func _can_live(cell: Vector2i, zone: WildlifeGroup.Zone) -> bool:
 	var away := _from_middle(cell.x, cell.y)
 	if away < _recipe.landing_radius:
 		return false
-	if zone != WildlifeGroup.Zone.SETTLEMENT:
-		if (away >= _recipe.far_distance) != (zone == WildlifeGroup.Zone.FAR):
+	if zone != NativeGroup.Zone.SETTLEMENT:
+		if (away >= _recipe.far_distance) != (zone == NativeGroup.Zone.FAR):
 			return false
 		var too_close := _map.settlements.any(func(settlement: Settlement) -> bool:
 			return settlement.area.grow(8).has_point(cell))

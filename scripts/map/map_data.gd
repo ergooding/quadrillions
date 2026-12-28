@@ -6,6 +6,8 @@ class_name MapData
 extends RefCounted
 
 var recipe: MapRecipe = null
+## Whose settlements are on it.
+var civilization: Civilization = null
 var run_seed: int = 0
 
 ## The cell in the middle of the Town Hall: the middle of the map, until it lands elsewhere.

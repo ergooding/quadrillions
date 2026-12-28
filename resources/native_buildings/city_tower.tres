@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="NativeBuildingData" load_steps=10 format=3]
+
+[ext_resource type="PackedScene" path="res://resources/models/city_tower.glb" id="model"]
+[ext_resource type="Script" path="res://scripts/hordes/native_building_data.gd" id="native_building_data"]
+[ext_resource type="Resource" path="res://resources/materials/rock.tres" id="rock"]
+[ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+[ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack_ability"]
+[ext_resource type="Script" path="res://scripts/hordes/loot_choice.gd" id="loot_choice"]
+[ext_resource type="Resource" path="res://resources/shot_looks/bolt.tres" id="look"]
+
+[sub_resource type="Resource" id="AttackAbility"]
+script = ExtResource("attack_ability")
+damage = 8.0
+interval = 1.6
+reach = 8.0
+shot_color = Color(1.0, 0.85, 0.4, 1)
+look = ExtResource("look")
+
+[sub_resource type="Resource" id="LootChoice"]
+script = ExtResource("loot_choice")
+amounts = {"timber": 25}
+
+[resource]
+script = ExtResource("native_building_data")
+id = "city_tower"
+display_name = "Lens Tower"
+description = "Throws focused sunlight at whoever comes close."
+material = ExtResource("rock")
+max_health = 300.0
+least = 1
+frequency = 1.0
+variety = 0.0
+radius = 0.7
+model = ExtResource("model")
+height = 3.2
+color = Color(0.95, 0.42, 0.1, 1)
+loot = {"organic": 30}
+loot_choices = Array[ExtResource("loot_choice")]([SubResource("LootChoice")])
+abilities = Array[ExtResource("ability")]([SubResource("AttackAbility")])

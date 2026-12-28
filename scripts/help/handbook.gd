@@ -12,8 +12,9 @@ const HOW_TO_PLAY: String = "How to play"
 ## Folders with a data file for each type, and the chapter they make. In the order of the
 ## table of contents, after the written articles.
 const FOLDERS: Array[Array] = [
-	["building_data", "Buildings"], ["unit_data", "Units"], ["enemy_data", "Natives"],
-	["native_buildings", "Native buildings"], ["wildlife", "Territories"],
+	["building_data", "Buildings"], ["unit_data", "Units"], ["civilizations", "Civilizations"],
+	["enemy_data", "Natives"], ["native_buildings", "Native buildings"],
+	["native_groups", "Territories"],
 	["tech_data", "Technologies"], ["decree_data", "Decrees"], ["mission_data", "Missions"],
 	["world_types", "Worlds"], ["infrastructure", "Infrastructure"], ["doctrines", "Doctrines"],
 ]

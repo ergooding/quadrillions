@@ -46,7 +46,7 @@ func _ready() -> void:
 ## Put the natives of a territory in their places, the largest in the middle.
 func _settle(territory: Territory) -> void:
 	var place := 0
-	for entry: WaveEntry in territory.group.entries:
+	for entry: GroupMember in territory.group.members:
 		var count := entry.count if entry.count == 1 else maxi(roundi(entry.count * danger), 1)
 		for i: int in range(count):
 			var out := SPACING * sqrt(place)
@@ -54,7 +54,7 @@ func _settle(territory: Territory) -> void:
 			var cell := BuildGrid.world_to_cell(at)
 			if not BuildGrid.contains(cell) or map.is_closed(cell):
 				at = territory.center
-			horde_manager.spawn(entry.enemy, at, territory)
+			horde_manager.spawn(map.civilization.who(entry.role), at, territory)
 			place += 1
 
 

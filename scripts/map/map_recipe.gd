@@ -69,8 +69,7 @@ extends Resource
 @export var settlement_size: int = 9
 ## The best ones reach this many cells further to every side, where there is room.
 @export var settlement_growth: int = 2
-## What they are made of, and how many buildings the poorest and the best one have.
-@export var native_buildings: Array[NativeBuildingData] = []
+## How many buildings the poorest and the best one have.
 @export var fewest_buildings: int = 5
 @export var most_buildings: int = 13
 ## How far around a settlement the natives look for things to collect and water.
@@ -91,9 +90,9 @@ extends Resource
 @export var settlement_distance: float = 75.0
 @export var settlement_spacing: float = 42.0
 
-@export_group("Wildlife")
-## The groups of natives that live out in the world, each in a territory of its own.
-@export var wildlife: Array[WildlifeGroup] = []
+@export_group("Territories")
+## The groups of natives that hold a post out in the world, each in a territory of its own.
+@export var native_groups: Array[NativeGroup] = []
 ## About how many territories there are, besides those beside settlements.
 @export var most_territories: int = 8
 ## The share of the settlements that have one beside them.

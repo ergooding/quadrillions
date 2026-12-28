@@ -7,7 +7,7 @@ script = ExtResource("handbook_page")
 title = "First steps"
 order = 10
 words = PackedStringArray()
-text = "You lead a settlement on a rim world. The natives come in waves and walk to your Town Hall. In Waves mode they come from the start, and in Exploration mode only after you have found them. If it falls, the world is lost. What you have to do to win is at the top right: your mission.
+text = "You lead a settlement of a species that takes one world after another. The natives of this one defend it: they come in waves and walk to your Town Hall. In Waves mode they come from the start, and in Exploration mode only after you have found them. If it falls, the world is lost. What you have to do to win is at the top right: your mission.
 
 The first minutes:
 

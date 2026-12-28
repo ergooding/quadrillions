@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="SceneryData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/map/scenery_data.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/materials/rock.tres" id="material"]
+
+[resource]
+script = ExtResource("1")
+id = "square"
+display_name = "Square"
+material = ExtResource("material")
+color = Color(1.0, 0.45, 0.12, 1)
+pieces = 0

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="CampaignRecipe" load_steps=22 format=3]
+[gd_resource type="Resource" script_class="CampaignRecipe" load_steps=26 format=3]
 
 [ext_resource type="Script" path="res://scripts/campaign/campaign_recipe.gd" id="campaign_recipe"]
 [ext_resource type="Resource" path="res://resources/world_types/verdant.tres" id="verdant"]
@@ -21,11 +21,16 @@
 [ext_resource type="Resource" path="res://resources/doctrines/exodus.tres" id="exodus"]
 [ext_resource type="Resource" path="res://resources/doctrines/gunboats.tres" id="gunboats"]
 [ext_resource type="Resource" path="res://resources/doctrines/appeasement.tres" id="appeasement"]
+[ext_resource type="Script" path="res://scripts/hordes/civilization.gd" id="civilization"]
+[ext_resource type="Resource" path="res://resources/civilizations/city_states.tres" id="city_states"]
+[ext_resource type="Resource" path="res://resources/civilizations/kingdoms.tres" id="kingdoms"]
+[ext_resource type="Resource" path="res://resources/civilizations/industry.tres" id="industry"]
 
 [resource]
 script = ExtResource("campaign_recipe")
 world_types = Array[ExtResource("world_type")]([ExtResource("verdant"), ExtResource("highlands"), ExtResource("fenland"), ExtResource("barrens")])
 last_world = ExtResource("cradle")
+civilizations = Array[ExtResource("civilization")]([ExtResource("city_states"), ExtResource("kingdoms"), ExtResource("kingdoms"), ExtResource("industry"), ExtResource("industry")])
 danger_per_ring = 0.26
 starting_stock = {"money": 150, "stone": 50, "timber": 50}
 infrastructure = Array[ExtResource("faction_asset")]([ExtResource("orbital_dock"), ExtResource("refinery"), ExtResource("war_college"), ExtResource("gene_archive"), ExtResource("garrison")])

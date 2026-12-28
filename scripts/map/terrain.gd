@@ -62,11 +62,13 @@ func _ready() -> void:
 	)
 
 
-## Start a run on a new map.
-func begin(recipe: MapRecipe) -> void:
+## Start a run on a new map. Without a civilization, the seed picks one.
+func begin(recipe: MapRecipe, civilization: Civilization = null) -> void:
 	while next_seed == 0:
 		next_seed = randi_range(1, 999999)
-	map = MapGenerator.generate(recipe, next_seed)
+	if civilization == null:
+		civilization = Civilization.of_seed(next_seed)
+	map = MapGenerator.generate(recipe, civilization, next_seed)
 	next_seed = 0
 	BuildGrid.closed_ground = map.closed_cells()
 	_planes = {}

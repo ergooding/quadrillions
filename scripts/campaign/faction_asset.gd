@@ -12,7 +12,7 @@ extends Resource
 
 @export_group("On expeditions")
 @export var bonuses: Array[StatBonus] = []
-## They land with the settlers.
+## They land with every expedition.
 @export var units: Array[UnitData] = []
 ## Known from the start.
 @export var techs: Array[TechData] = []

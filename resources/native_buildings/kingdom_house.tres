@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="NativeBuildingData" load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://resources/models/kingdom_house.glb" id="model"]
+[ext_resource type="Script" path="res://scripts/hordes/native_building_data.gd" id="native_building_data"]
+[ext_resource type="Resource" path="res://resources/materials/rock.tres" id="rock"]
+[ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+
+[resource]
+script = ExtResource("native_building_data")
+id = "kingdom_house"
+display_name = "Townhouse"
+description = "A workshop below and a family above, with the savings of both."
+material = ExtResource("rock")
+max_health = 200.0
+least = 1
+frequency = 1.5
+variety = 0.0
+radius = 0.75
+model = ExtResource("model")
+height = 1.5
+color = Color(0.62, 0.07, 0.09, 1)
+loot = {"organic": 10, "money": 25}

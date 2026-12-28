@@ -33,10 +33,12 @@ All natives can attack all of the player's units and buildings, and look for ano
 - **Unconfirmed:** how it looks. That in Exploration it comes with the first wave too, and not at first contact, which has a message of its own.
 
 ### The natives are civilizations, and the player is the monster
-The player is the sci-fi monster species that consumes the universe. The natives are civilizations that don't travel through space, with varying degrees of technology, and they look civilized. This will replace the flesh, hide and bone they have now, and that natives never wear metal.
+The player is the sci-fi monster species that consumes the universe. The natives are civilizations that don't travel through space, with varying degrees of technology, and they look civilized. This replaces the flesh, hide and bone they had, and that natives never wear metal.
 - **Why:** Evan wants to avoid anything that equates "natives" with "savages".
 - **Applies to** looks, names and text. Nothing about natives may show them as tribal, animal or lesser, at any level of technology.
-- **Result:** not in the game yet. Samples of three civilizations wait for Evan's pick.
+- **Decided by Evan:** to keep all three civilizations from the samples, as different enemies: city-states, kingdoms and industrial nations.
+- **Result:** in `main`. Each has seven kinds of soldiers and machines, five kinds of buildings, and names of its own.
+- **Unconfirmed:** the names and texts. That a world has one civilization: city-states in the outer ring of the campaign, then two rings of kingdoms, then industrial nations up to The Cradle, and elsewhere by the number of the map. That all three have the same roles with the same numbers for now. That the player's species is not called settlers any more. That large natives out in the world became posts that somebody holds.
 
 ### Units get upgrade paths, and more kinds
 Fourteen kinds of units in three power steps, each with a path of three upgrades. They are built in this order: first the Marksman, Bulwark and Breaker with upgrades 1 and 2 for everybody, then the Lure and the Impaler, then the Revenant and upgrade 3.

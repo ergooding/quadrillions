@@ -1,52 +1,46 @@
-[gd_resource type="Resource" script_class="WaveSchedule" load_steps=15 format=3]
+[gd_resource type="Resource" script_class="WaveSchedule" load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/hordes/wave_schedule.gd" id="wave_schedule"]
-[ext_resource type="Resource" path="res://resources/enemy_data/zombie.tres" id="zombie"]
 [ext_resource type="Script" path="res://scripts/hordes/wave_option.gd" id="wave_option"]
-[ext_resource type="Resource" path="res://resources/enemy_data/hulk.tres" id="hulk"]
-[ext_resource type="Resource" path="res://resources/enemy_data/slinger.tres" id="slinger"]
-[ext_resource type="Resource" path="res://resources/enemy_data/shaman.tres" id="shaman"]
-[ext_resource type="Resource" path="res://resources/enemy_data/skitter.tres" id="skitter"]
-[ext_resource type="Resource" path="res://resources/enemy_data/matriarch.tres" id="matriarch"]
 
-[sub_resource type="Resource" id="Zombie"]
+[sub_resource type="Resource" id="Soldier"]
 script = ExtResource("wave_option")
-enemy = ExtResource("zombie")
+role = 1
 threat = 1.0
 from_wave = 1
 weight = 2.0
 
-[sub_resource type="Resource" id="Hulk"]
+[sub_resource type="Resource" id="Heavy"]
 script = ExtResource("wave_option")
-enemy = ExtResource("hulk")
+role = 5
 threat = 5.0
 from_wave = 5
 weight = 3.0
 
-[sub_resource type="Resource" id="Slinger"]
+[sub_resource type="Resource" id="Shooter"]
 script = ExtResource("wave_option")
-enemy = ExtResource("slinger")
+role = 2
 threat = 1.8
 from_wave = 3
 weight = 2.0
 
-[sub_resource type="Resource" id="Shaman"]
+[sub_resource type="Resource" id="Medic"]
 script = ExtResource("wave_option")
-enemy = ExtResource("shaman")
+role = 4
 threat = 2.5
 from_wave = 4
 weight = 1.0
 
-[sub_resource type="Resource" id="Skitter"]
+[sub_resource type="Resource" id="Runner"]
 script = ExtResource("wave_option")
-enemy = ExtResource("skitter")
+role = 0
 threat = 0.33
 from_wave = 1
 weight = 1.0
 
-[sub_resource type="Resource" id="Matriarch"]
+[sub_resource type="Resource" id="Leader"]
 script = ExtResource("wave_option")
-enemy = ExtResource("matriarch")
+role = 6
 threat = 25.0
 from_wave = 5
 weight = 1.0
@@ -54,6 +48,6 @@ leads_every = 5
 
 [resource]
 script = ExtResource("wave_schedule")
-plain = SubResource("Skitter")
+plain = SubResource("Runner")
 plain_share = 0.45
-options = Array[ExtResource("wave_option")]([SubResource("Hulk"), SubResource("Slinger"), SubResource("Shaman"), SubResource("Zombie"), SubResource("Matriarch")])
+options = Array[ExtResource("wave_option")]([SubResource("Heavy"), SubResource("Shooter"), SubResource("Medic"), SubResource("Soldier"), SubResource("Leader")])

@@ -9,6 +9,8 @@ extends Resource
 @export var world_types: Array[WorldType] = []
 ## The world in the middle. Capturing it wins the campaign.
 @export var last_world: WorldType = null
+## Who lives in each ring, from the outermost to the last world.
+@export var civilizations: Array[Civilization] = []
 
 @export_group("Danger")
 ## Strength of the natives in the first ring, and how much each further ring and each cycle

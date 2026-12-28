@@ -6,6 +6,8 @@ enum Status { NATIVE, HELD }
 
 var name: String = ""
 var type: WorldType = null
+## Who the natives are.
+var civilization: Civilization = null
 ## 0 is the outermost, where a campaign starts.
 var ring: int = 0
 ## Its place within the ring.

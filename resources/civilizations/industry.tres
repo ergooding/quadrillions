@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="Civilization" load_steps=17 format=3]
+
+[ext_resource type="Script" path="res://scripts/hordes/civilization.gd" id="civilization"]
+[ext_resource type="Script" path="res://scripts/hordes/enemy_data.gd" id="enemy_data"]
+[ext_resource type="Script" path="res://scripts/hordes/native_building_data.gd" id="native_building_data"]
+[ext_resource type="Resource" path="res://resources/enemy_data/industry_runner.tres" id="runner"]
+[ext_resource type="Resource" path="res://resources/enemy_data/industry_soldier.tres" id="soldier"]
+[ext_resource type="Resource" path="res://resources/enemy_data/industry_shooter.tres" id="shooter"]
+[ext_resource type="Resource" path="res://resources/enemy_data/industry_bomber.tres" id="bomber"]
+[ext_resource type="Resource" path="res://resources/enemy_data/industry_medic.tres" id="medic"]
+[ext_resource type="Resource" path="res://resources/enemy_data/industry_heavy.tres" id="heavy"]
+[ext_resource type="Resource" path="res://resources/enemy_data/industry_leader.tres" id="leader"]
+[ext_resource type="Resource" path="res://resources/native_buildings/industry_hall.tres" id="hall"]
+[ext_resource type="Resource" path="res://resources/native_buildings/industry_tower.tres" id="tower"]
+[ext_resource type="Resource" path="res://resources/native_buildings/industry_healer.tres" id="healer"]
+[ext_resource type="Resource" path="res://resources/native_buildings/industry_guard.tres" id="guard"]
+[ext_resource type="Resource" path="res://resources/native_buildings/industry_house.tres" id="house"]
+[ext_resource type="PackedScene" path="res://resources/models/industry_square.glb" id="square"]
+
+[resource]
+script = ExtResource("civilization")
+id = "industry"
+display_name = "Industrial nations"
+description = "Republics of steam, steel and newspapers. They build faster than anybody else in the sector, and they have seen pictures of what is coming."
+color = Color(0.5, 0.42, 0.16, 1)
+people = Array[ExtResource("enemy_data")]([ExtResource("runner"), ExtResource("soldier"), ExtResource("shooter"), ExtResource("bomber"), ExtResource("medic"), ExtResource("heavy"), ExtResource("leader")])
+buildings = Array[ExtResource("native_building_data")]([ExtResource("hall"), ExtResource("tower"), ExtResource("healer"), ExtResource("guard"), ExtResource("house")])
+square = ExtResource("square")

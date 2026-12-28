@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="Civilization" load_steps=17 format=3]
+
+[ext_resource type="Script" path="res://scripts/hordes/civilization.gd" id="civilization"]
+[ext_resource type="Script" path="res://scripts/hordes/enemy_data.gd" id="enemy_data"]
+[ext_resource type="Script" path="res://scripts/hordes/native_building_data.gd" id="native_building_data"]
+[ext_resource type="Resource" path="res://resources/enemy_data/city_runner.tres" id="runner"]
+[ext_resource type="Resource" path="res://resources/enemy_data/city_soldier.tres" id="soldier"]
+[ext_resource type="Resource" path="res://resources/enemy_data/city_shooter.tres" id="shooter"]
+[ext_resource type="Resource" path="res://resources/enemy_data/city_bomber.tres" id="bomber"]
+[ext_resource type="Resource" path="res://resources/enemy_data/city_medic.tres" id="medic"]
+[ext_resource type="Resource" path="res://resources/enemy_data/city_heavy.tres" id="heavy"]
+[ext_resource type="Resource" path="res://resources/enemy_data/city_leader.tres" id="leader"]
+[ext_resource type="Resource" path="res://resources/native_buildings/city_hall.tres" id="hall"]
+[ext_resource type="Resource" path="res://resources/native_buildings/city_tower.tres" id="tower"]
+[ext_resource type="Resource" path="res://resources/native_buildings/city_healer.tres" id="healer"]
+[ext_resource type="Resource" path="res://resources/native_buildings/city_guard.tres" id="guard"]
+[ext_resource type="Resource" path="res://resources/native_buildings/city_house.tres" id="house"]
+[ext_resource type="PackedScene" path="res://resources/models/city_square.glb" id="square"]
+
+[resource]
+script = ExtResource("civilization")
+id = "city_states"
+display_name = "City-states"
+description = "Cities of pale stone and blue tile that share one sky and argue about everything else. They reckon the paths of the stars, and turn sunlight and clockwork into weapons."
+color = Color(0.95, 0.42, 0.1, 1)
+people = Array[ExtResource("enemy_data")]([ExtResource("runner"), ExtResource("soldier"), ExtResource("shooter"), ExtResource("bomber"), ExtResource("medic"), ExtResource("heavy"), ExtResource("leader")])
+buildings = Array[ExtResource("native_building_data")]([ExtResource("hall"), ExtResource("tower"), ExtResource("healer"), ExtResource("guard"), ExtResource("house")])
+square = ExtResource("square")

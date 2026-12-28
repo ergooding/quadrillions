@@ -14,7 +14,7 @@
 script = ExtResource("world_type")
 id = "verdant"
 display_name = "Verdant"
-description = "Mild, wooded and crowded with natives."
+description = "Mild, wooded and full of settlements."
 color = Color(0.35, 0.7, 0.35, 1)
 map_recipe = ExtResource("standard")
 weather = ExtResource("standard_")

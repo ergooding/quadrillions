@@ -1,18 +1,18 @@
-## SettlementField — draws the settlements that the player has found: their buildings, fires, the
-## outline around them, and what is left when a building collapses. NativeBuildings runs them.
+## SettlementField — draws the settlements that the player has found: their buildings, the
+## square in the middle, the outline around them, and what is left when a building collapses. NativeBuildings runs them.
 class_name SettlementField
 extends Node3D
 
-const CAMPFIRE: String = "res://resources/scenery/campfire.tres"
 ## Seconds that a building takes to sink into the ground.
 const COLLAPSE_TIME: float = 1.4
 
 # Set by main.gd before add_child.
 var settlements: Array[Settlement] = []
 var native_buildings: NativeBuildings = null
+var civilization: Civilization = null
 
-## The fire and outline of each, at y = 0 of the ground they stand on.
-var _fires: Dictionary = {}   # Settlement -> Node3D
+## The square and outline of each, at y = 0 of the ground they stand on.
+var _squares: Dictionary = {}   # Settlement -> Node3D
 var _outlines: Dictionary = {}   # Settlement -> Node3D
 var _models: Dictionary = {}   # NativeBuildingData -> PoseModel
 ## Those that are sinking: NativeBuilding -> seconds left.
@@ -20,12 +20,8 @@ var _falling: Dictionary = {}
 
 
 func _ready() -> void:
-	var materials: Dictionary = {}   # SceneryPart -> Material
-	var fire := load(CAMPFIRE) as SceneryData
-	for part: SceneryPart in fire.parts:
-		materials[part] = part.make_material()
 	for settlement: Settlement in settlements:
-		_fires[settlement] = _add_fire(settlement.middle(), fire, materials)
+		_squares[settlement] = _add_square(settlement.middle())
 		var outline := Selection.make_outline(settlement.area.size, Selection.ENEMY_COLOR)
 		outline.position = settlement.middle()
 		add_child(outline)
@@ -44,7 +40,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	for settlement: Settlement in settlements:
 		var shows := settlement.is_revealed and not settlement.is_destroyed
-		_fires[settlement].visible = shows
+		_squares[settlement].visible = shows
 		_outlines[settlement].visible = shows
 	if not get_tree().paused:
 		for building: NativeBuilding in _falling.keys():
@@ -78,19 +74,15 @@ func _draw_buildings() -> void:
 		model.finish()
 
 
-func _add_fire(at: Vector3, type: SceneryData, materials: Dictionary) -> Node3D:
-	var fire := Node3D.new()
-	fire.position = at
-	for part: SceneryPart in type.parts:
-		var node := MeshInstance3D.new()
-		node.mesh = part.get_mesh()
-		node.material_override = materials[part]
-		node.position.y = part.middle
-		fire.add_child(node)
-	add_child(fire)
-	return fire
+func _add_square(at: Vector3) -> Node3D:
+	var model := civilization.square.instantiate() as Node3D
+	model.position = at
+	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		part.material_override = BuildingLook.finished_material(civilization.color)
+	add_child(model)
+	return model
 
 
 func _stand_on_ground() -> void:
-	for fire: Node3D in _fires.values():
-		fire.position = Terrain.lift(Vector3(fire.position.x, 0.0, fire.position.z))
+	for square: Node3D in _squares.values():
+		square.position = Terrain.lift(Vector3(square.position.x, 0.0, square.position.z))

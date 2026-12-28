@@ -6,15 +6,15 @@
 script = ExtResource("handbook_page")
 title = "Native settlements"
 order = 135
-words = PackedStringArray("settlement of natives", "native settlement", "native settlements", "native building", "native buildings")
-text = "Natives live in settlements, each made of several buildings. All of them can be destroyed, and drop resources.
+words = PackedStringArray("settlement of natives", "native settlement", "native settlements", "native building", "native buildings", "main hall", "main halls")
+text = "The natives of a world live in settlements, each made of several buildings. How they look depends on their civilization, but every one has the same kinds. All of them can be destroyed, and drop resources.
 
-- Waves set out from Brood Pits. The fewer are left, the smaller the waves are. With none left there are no more waves.
-- Thorn Spires shoot at whoever comes close.
-- Blood Wells heal the natives around them.
-- Warrens let out Foragers when the settlement is attacked.
-- Hide Huts only hold loot.
+- Waves set out from the main halls: Assembly Hall, Castle or Arms Works. The fewer are left, the smaller the waves are. With none left there are no more waves.
+- Their towers shoot at whoever comes close: Lens Tower, Archer Tower or Machine Gun Post.
+- Houses of healing look after the natives around them: Bath House, Infirmary or Field Hospital.
+- Guards come out of a Guard House, Gatehouse or Drill Hall when the settlement is attacked.
+- Homes only hold loot.
 
 Your units fight natives first and buildings after that. To choose a building, right-click it. A settlement takes a real army, with Lobbers to shoot from afar and Menders to keep it standing.
 
-Out in the world large natives also live by themselves. Each group guards its territory, which has an orange outline while you plan, once you have found it. They leave you alone as long as you stay out. If you go in or shoot at them, they chase your units, also out of their territory, until they lose sight of them for a while. Use a fast unit to pull them to your towers. They never join a wave, and don't come back once they are dead."
+Natives also hold posts out in the world, some of them with heavy troops or a war machine. Each group guards its territory, which has an orange outline while you plan, once you have found it. They leave you alone as long as you stay out. If you go in or shoot at them, they chase your units, also out of their territory, until they lose sight of them for a while. Use a fast unit to pull them to your towers. They never join a wave, and don't come back once they are dead."

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="NativeGroup" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/hordes/native_group.gd" id="native_group"]
+[ext_resource type="Script" path="res://scripts/hordes/group_member.gd" id="group_member"]
+
+[sub_resource type="Resource" id="Leader"]
+script = ExtResource("group_member")
+role = 6
+count = 1
+
+[sub_resource type="Resource" id="Heavy"]
+script = ExtResource("group_member")
+role = 5
+count = 2
+
+[resource]
+script = ExtResource("native_group")
+display_name = "Siege camp"
+description = "A war machine beside a settlement, with heavy troops around it."
+zone = 2
+members = Array[ExtResource("group_member")]([SubResource("Leader"), SubResource("Heavy")])
+radius = 10.0
+home_distance = 45.0
+frequency = 1.0

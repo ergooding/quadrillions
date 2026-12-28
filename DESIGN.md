@@ -6,7 +6,9 @@
 - **The original hook**: your city's building placement *is* the maze. There are no dedicated TD lanes — chokepoints emerge from where you build (or don't). WAB already does a version of this with walls; this game leans harder into it as the central mechanic, not a side effect.
 
 ## Setting
-Rim worlds at the edge of an expanding sci-fi society. The settlers take organic parts from the native populations and build grotesque abominations out of them to protect the new settlements.
+The player leads a sci-fi species of monsters that takes one world after another. It turns whoever lives there into organic material, and that into grotesque abominations which protect the new settlements.
+
+The natives are civilizations at different levels of technology, none of which travels through space: city-states, kingdoms and industrial nations. They defend their worlds.
 
 ## Resources
 | Resource | Used for | Comes from |
@@ -220,7 +222,7 @@ Selecting a building puts its own actions in place of the build menu. They follo
 - If there is more than fits, some buttons open a page of their own, and Cancel leads back.
 - **Damage shows.** Buildings get soot, scratches and holes as they lose health, their lights go out, and from half of their health on they smoke (walls don't). Units and natives get wounds. Repairing or healing takes it away.
 - **Repair** restores a damaged building bit by bit, for up to half of what it cost. It takes at least one worker beside the building, and more are faster. Free workers come by themselves; a right click on a damaged building sends the selected ones. It stops if resources run out.
-- **Target**: a tower shoots at the nearest native, the toughest, the weakest, or the one closest to the Town Hall. Pick off Shamans and Matriarchs with it.
+- **Target**: a tower shoots at the nearest native, the toughest, the weakest, or the one closest to the Town Hall. Pick off medics and war machines with it.
 
 ## Towers
 Three kinds, each bad at what another is good at. All are on the Defensive page and take one cell.
@@ -233,7 +235,7 @@ Three kinds, each bad at what another is good at. All are on the Defensive page 
 
 - **Damage, speed and range are separate upgrades**, three levels each. Every tower gets its own, in any order, and can have all of them. Several can be worked on at once, and the tower goes on shooting. Level III needs Ballistics.
 - **Each has its own shot**: the Gun Tower fires its barrels in turn, the Scatter Tower a cone of pellets, and the Mortar a shell that can be seen flying. The shell follows its target and hurts only when it lands. Lobbers work the same way. All other shots hit at once.
-- **The dead fall away from the shot** that killed them. Skitters are too small for that and burst into a splat.
+- **The dead fall away from the shot** that killed them. Light troops are too small for that and burst into a splat.
 - **Fire** is a fourth upgrade for the Scatter Tower, with one level, and needs Incendiaries.
 - More range doesn't change a Mortar's least range.
 - **Upgrades show on the tower**, one part per level: bone around the barrels for damage, flesh for speed, and a mast, an antenna and an eye for range.
@@ -301,41 +303,47 @@ Enemies flow to the Town Hall like water down a drain. Every cell has a height, 
 - **Terrain**: climbing takes longer, and mire is slow to cross, so streams bend around both if that is quicker. Ramps push enemies downhill. Because buildings flatten the ground, they change this too. The player's units don't feel any of it. Each enemy type can feel terrain more or less.
 - **Lanes**: every enemy keeps to a lane of its own and swings from side to side, so that a stream is several cells wide instead of a line. `spread` in an enemy's data file decides how wide. After running into something, it goes straight on for a second. The route preview shows seven of the lanes.
 - **Seeds**: every run has a new seed, which bends the ways of each enemy type differently. The same seed and layout always give the same streams.
-- **Waves come from the Brood Pits of the native settlements**, which are outlined in red and shown on the minimap once they are known. The first two waves come from the one nearest to the Town Hall by foot, the next two from the nearest two and so on, and the final assault from all of them. Nothing can be built on a settlement. When some of its Brood Pits are destroyed, waves get smaller by their share, and without any left, no more waves come.
+- **Waves come from the main halls of the native settlements**, which are outlined in red and shown on the minimap once they are known. The first two waves come from the one nearest to the Town Hall by foot, the next two from the nearest two and so on, and the final assault from all of them. Nothing can be built on a settlement. When some of its main halls are destroyed, waves get smaller by their share, and without any left, no more waves come.
 - **Time to prepare**: 60 seconds before the first wave (in Exploration, counted from finding the first settlement), 120 before each of the next and 180 before the final assault, counted from when the last enemy of a wave has set out.
-- **What is in a wave** follows from rules rather than a list. Every wave has an amount of threat that grows with its number and with the danger of the world. The first is small, and from the second on they are hordes that keep the towers firing: about 200 natives, then 350, then 500 and more. They set out over 40 seconds. About half of it is Skitters, by far the most numerous. The rest is divided over up to three other types, picked by the seed of the run. The files in `resources/wave_data/` have the rules for each kind of world.
+- **What is in a wave** follows from rules rather than a list. Every wave has an amount of threat that grows with its number and with the danger of the world. The first is small, and from the second on they are hordes that keep the towers firing: about 200 natives, then 350, then 500 and more. They set out over 40 seconds. About half of it is light troops, by far the most numerous. The rest is divided over up to three other types, picked by the seed of the run. The files in `resources/wave_data/` have the rules for each kind of world.
 - **Crowds spill over.** If more of a wave comes to a gap than can get through, those who would have to wait take another way in, as long as that is quicker than waiting and at most half as long again. Small and fast natives take up less room. Who goes where depends on their lane and on how large the wave is, not on who happens to stand there, so the route preview shows it.
 
 ## The natives
-The enemies are the native creatures of the rim worlds. All of them drop organic material and something else, more for the larger ones.
+Each world is home to one of three civilizations:
 
-| Type | What it does | Also drops |
-|---|---|---|
-| Skitter | The swarm: small, fast and weak, spread wide, and most of every wave | Very little money, stone or timber |
-| Forager | Bigger than a Skitter. Walks up and tears at what closes its way | A little money, stone, timber or supplies |
-| Hulk | Its armor takes something off every hit, so light shots hardly count | A lot of stone or money |
-| Slinger | Throws at buildings and units beside its way, without stopping | Timber or money |
-| Bloat | Bursts when it dies or gets to a building, and sets fire to what burns | Money, or more organic material |
-| Shaman | Mends those around it | Money or supplies |
-| Matriarch | Leads the largest swarms, and lets out a brood when it falls | Money, and a lot of stone, timber or supplies |
+- **City-states**: bronze, blue tile, sunlight and clockwork. On the outer worlds of the campaign.
+- **Kingdoms**: castles, plate armor and the first powder. On the worlds in between.
+- **Industrial nations**: brick, steam and steel. On the worlds around The Cradle, and on The Cradle itself.
+
+A run outside the campaign gets one by its map number. Their soldiers fill the same roles with the same numbers, and all of them drop organic material and something else, more for the larger ones.
+
+| Role | City-states, kingdoms, industrial nations | What it does | Also drops |
+|---|---|---|---|
+| Light troops | Runner, Skirmisher, Scout | The swarm: small, fast and weak, spread wide, and most of every wave | Very little money, stone or timber |
+| Foot soldiers | Spear Guard, Man-at-Arms, Fusilier | Tougher than light troops. Attack what closes their way | A little money, stone, timber or supplies |
+| Heavy troops | Bronze Automaton, Knight, Steam Walker | Armor takes something off every hit, so light shots hardly count | A lot of stone or money |
+| Shooters | Archer, Crossbowman, Machine Gunner | Shoot at buildings and units beside their way, without stopping | Timber or money |
+| Fire carriers | Oil Bearer, Powder Carter, Gas Carrier | Burst when they die or get to a building, and set fire to what burns | Money, or more organic material |
+| Medics | Physician, Surgeon, Field Medic | Heal those around them | Money or supplies |
+| War machines | Sun Mirror, Covered Ram, Steam Tank | Lead the largest armies, and a crew of light troops gets out when they are destroyed | Money, and a lot of stone, timber or supplies |
 
 - None of them leaves its way for anything, so the route preview stays true for all of them.
-- The mix differs by world: Hulks in the Highlands, even more Skitters in the Barrens, Bloats in the Fenland.
+- The mix differs by world: heavy troops in the Highlands, even more light troops in the Barrens, fire carriers in the Fenland.
 - Up to 2000 can be on the map at once. If there are more in a wave, the rest sets out as soon as there is room.
 
 ## Native buildings
 A settlement is a group of buildings that can be destroyed. Units and towers shoot at one when no native is in reach.
 
-| Building | What it does |
+| City-states, kingdoms, industrial nations | What it does |
 |---|---|
-| Brood Pit | Sends out the waves |
-| Warren | Lets out Foragers when the settlement is attacked, up to eight at a time |
-| Thorn Spire | Shoots at units in reach |
-| Blood Well | Heals the natives and buildings around it |
-| Hide Hut | Nothing, but it holds the most loot |
+| Assembly Hall, Castle, Arms Works: the main hall | Sends out the waves |
+| Guard House, Gatehouse, Drill Hall | Sends out foot soldiers when the settlement is attacked, up to eight at a time |
+| Lens Tower, Archer Tower, Machine Gun Post | Shoots at units in reach |
+| Bath House, Infirmary, Field Hospital | Heals the natives and buildings around it |
+| Courtyard House, Townhouse, Row House | Nothing, but it holds the most loot |
 
-## Large natives and their territories
-Hulks, Matriarchs and others also live in the wild, alone or in small groups. Those with Hulks live at least 45 cells from the Town Hall, the others at least 20. They attack whoever enters their territory, and once killed they don't come back. While planning, an orange line runs around the territories that were seen. They are no part of the waves.
+## Posts and their territories
+Natives also hold posts out in the world, alone or in small groups. Those with heavy troops are at least 45 cells from the Town Hall, the others at least 20. They attack whoever enters their territory, and once killed they don't come back. While planning, an orange line runs around the territories that were seen. They are no part of the waves.
 
 **They chase.** Once somebody enters the territory or hurts one of them, the whole group goes after the player, also beyond the territory. They follow whoever is within 16 cells, attack buildings on the way, and go back 12 seconds after they lost sight of everybody. So a fast unit can pull them to the towers, if it doesn't get too far ahead. Guards of settlements do the same. `pursuit_range` and `pursuit_time` in the enemy's data file set this.
 
@@ -348,7 +356,7 @@ In Exploration, everything beyond what the player's buildings and units see is i
 - `SightAbility` sets how far something sees. Stalkers and Striders see furthest of the units.
 
 ## Fire
-- **It starts** where a Bloat bursts, or where a Scatter Tower with the Fire upgrade hits. The tower never sets fire to a building itself, but a forest it lights can.
+- **It starts** where a fire carrier bursts, or where a Scatter Tower with the Fire upgrade hits. The tower never sets fire to a building itself, but a forest it lights can.
 - **It spreads** from cell to cell between trees and to buildings made of wood. How well something burns depends on its material. Rock, water, metal and bare soil never burn, so a strip of open ground or a row of stone walls holds it.
 - **Wind drives it**, and strong wind carries sparks over a gap of one cell. **Rain** slows it down and puts it out.
 - **Everybody in it is hurt**, natives and the player's units alike. A burning building loses health, and goes out sooner while it is repaired.
@@ -356,11 +364,11 @@ In Exploration, everything beyond what the player's buildings and units see is i
 - Natives don't avoid fire, because the route preview couldn't predict that.
 
 ## Explosions
-The shells of a Mortar, a Martyr and a Bloat explode. That throws everybody around through the air, natives and the player's units alike.
+The shells of a Mortar, a Martyr and a fire carrier explode. That throws everybody around through the air, natives and the player's units alike.
 
 - **Being thrown hurts nobody.** The explosion hurts whom it did before, within a smaller circle than it throws. Whoever it kills flies as well, and lies there for a moment.
 - **Nobody gets past a wall or a cliff.** They bounce off, so everybody stays in the part of a maze they were in, and natives go on by the same way from where they land.
-- **Weight counts.** Skitters fly furthest, Hulks only slide a little, and Matriarchs and Behemoths don't move. A sweep of a Behemoth or a Strider throws natives the same way.
+- **Weight counts.** Light troops fly furthest, heavy troops only slide a little, and war machines and Behemoths don't move. A sweep of a Behemoth or a Strider throws natives the same way.
 - **A thrown native loses time**: it flies, lies there, gets up and starts again. For two seconds after that it can't be thrown, so Mortars can't hold a swarm in place forever.
 - **A standing squad goes on closing the way** while its members are thrown, and they walk back into line.
 - The route preview doesn't show explosions, as it doesn't show fights.
@@ -374,7 +382,7 @@ The shells of a Mortar, a Martyr and a Bloat explode. That throws everybody arou
 - **Every native can attack every unit and building.** Once its target is dead, out of reach, or behind walls or cliffs, it takes the nearest one that it can get to. If walls shut everybody in, it goes for the walls. Natives can't use elevators, so a ride shakes them off.
 - **Two groups**: mobile obstacles close the way and are an investment. Units that stand alone don't close it, and are cheap enough to be sent ahead through the territories and lost.
 - **Each group has its building**: a Factory for everything that closes the way, and a Barracks for individual units. Both can be built from the start. What a Factory can build grows with research.
-- **The abominations** are what the settlers make of the organic material:
+- **The abominations** are what the player's species makes of the organic material:
 
 | Building | Unit | What it is for |
 |---|---|---|

@@ -97,7 +97,7 @@ func _ready() -> void:
 	_setup = GameRun.setup
 	if _setup.run_seed > 0:
 		Terrain.next_seed = _setup.run_seed
-	Terrain.begin(_setup.world_type.map_recipe)
+	Terrain.begin(_setup.world_type.map_recipe, _setup.civilization)
 	_map = Terrain.map
 	if _has_fog():
 		for settlement: Settlement in _map.settlements:
@@ -327,6 +327,7 @@ func _build_settlements() -> void:
 	field.name = "Settlements"
 	field.settlements = _map.settlements
 	field.native_buildings = _horde_manager.native_buildings
+	field.civilization = _map.civilization
 	add_child(field)
 
 
@@ -544,7 +545,8 @@ func _build_horde_manager() -> void:
 	_horde_manager.name = "HordeManager"
 	_horde_manager.process_mode = Node.PROCESS_MODE_PAUSABLE
 	_horde_manager.wave_plan = WavePlan.create(
-		_setup.world_type.waves, _map.run_seed, _setup.danger, _setup.mission.wave_count()
+		_setup.world_type.waves, _map.civilization, _map.run_seed, _setup.danger,
+		_setup.mission.wave_count()
 	)
 	_horde_manager.map = _map
 	_shots = Shots.new()

@@ -14,7 +14,7 @@
 script = ExtResource("world_type")
 id = "barrens"
 display_name = "Barrens"
-description = "Dry, open and windy. Skitters come from every side, and trees are precious."
+description = "Dry, open and windy. Light troops come from every side, and trees are precious."
 color = Color(0.8, 0.62, 0.38, 1)
 map_recipe = ExtResource("barrens")
 weather = ExtResource("dry")

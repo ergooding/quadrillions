@@ -18,16 +18,17 @@ bash art/export.sh             # all of them, or name scripts: bash art/export.s
 | `placeholder.py` | The stand-in for buildings without a model, one per footprint |
 | `motion.py` | Joints, steps and poses, shared by everything that moves |
 | `worker.py` | The worker, the woodcutter and the quarrier |
-| `natives.py` | The enemies |
-| `settlements.py` | The buildings of the natives |
+| `peoples.py` | People, their gear and materials, shared by the three below |
+| `city.py`, `kingdom.py`, `industry.py` | The soldiers, machines and buildings of a civilization. `ONLY="runner hall" bash art/export.sh city` makes just those |
 | `elevator.py` | The Elevator |
 | `abominations.py` | The player's fighting units, vehicles included |
 
 ## Style
 
-Clean colony machines, onto which bone and flesh of the natives are grafted as they get better. Why: "Buildings look like colony machines that get grafted with native parts" and "An upgrade keeps what was there" in [DECISIONS.md](../DECISIONS.md).
+Clean colony machines, onto which bone and flesh are grafted as they get better. Why: "Buildings look like colony machines that get grafted with native parts" and "An upgrade keeps what was there" in [DECISIONS.md](../DECISIONS.md).
 
-- **Natives never wear metal**: flesh in the `color` of the type, bone, and warm eyes (`ember`). The player's abominations are the same flesh with steel, chrome and hoses bolted on, and cold, cyan eyes. So one can tell friend from foe.
+- **Natives are civilizations, and the player is the monster.** Natives are people with tools, uniforms and buildings that somebody takes care of. Never make them look tribal, animal or lesser, and borrow no symbols or dress of a real people. Everything soft and gross belongs to the player, with steel bolted on. So one can tell friend from foe.
+- Each civilization has its own shapes, materials and one color of cloth (`cloth`, the `color` in the data file). Roles should be recognizable across all three: the bomber carries something that burns, the medic has a green light.
 - Use the materials in `kit.py`: grey `hull`, `pale` plates, yellow `paint`, warm windows (`glow`) and cyan lights. `tint` takes the `color` in the data file.
 - What moves by power shows `chrome` rods, hoses and `fluid`.
 - `bone`, `flesh`, eyes and `core` only come with upgrades.

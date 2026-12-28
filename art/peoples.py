@@ -1,0 +1,135 @@
+"""What the natives have in common, whichever civilization they belong to: their bodies, their
+materials, and a few parts. The civilizations are city.py, kingdom.py and industry.py."""
+from motion import *
+
+folk = mat("folk", (0.27, 0.36, 0.55), 0.6)
+folk2 = mat("folk2", (0.17, 0.23, 0.40), 0.6)
+eye = mat("eye", (1.0, 0.62, 0.12), light=1.0)
+cloth = mat("cloth", (1.0, 1.0, 1.0), 0.85, tinted=True)
+cloth2 = mat("cloth2", (0.42, 0.40, 0.44), 0.85, tinted=True)
+linen = mat("linen", (0.62, 0.54, 0.38), 0.85)
+leather = mat("leather", (0.20, 0.10, 0.045), 0.8)
+wood = mat("wood", (0.30, 0.17, 0.07), 0.8)
+wood2 = mat("wood2", (0.17, 0.09, 0.04), 0.8)
+stone = mat("stone", (0.36, 0.34, 0.31), 0.85)
+stone2 = mat("stone2", (0.22, 0.21, 0.20), 0.85)
+slate = mat("slate", (0.12, 0.13, 0.17), 0.8)
+iron = mat("iron", (0.30, 0.31, 0.33), 0.45)
+iron2 = mat("iron2", (0.10, 0.10, 0.11), 0.5)
+brass = mat("brass", (0.62, 0.38, 0.10), 0.35)
+brick = mat("brick", (0.34, 0.12, 0.07), 0.85)
+brick2 = mat("brick2", (0.22, 0.08, 0.05), 0.85)
+fire = mat("fire", (1.0, 0.45, 0.08), light=1.0)
+window = mat("window", (1.0, 0.70, 0.28), light=0.9)
+tile = mat("tile", (0.05, 0.17, 0.30), 0.3)
+leaf = mat("leaf", (0.10, 0.26, 0.10), 0.9)
+water = mat("water", (0.10, 0.45, 0.55), 0.1)
+cure = mat("cure", (0.30, 1.0, 0.45), light=0.8)
+warn = mat("warn", (0.55, 0.08, 0.05), 0.5)
+T = math.tau
+V = Vector
+
+
+def around(r, a, z=0.0):
+    return V((math.cos(a) * r, math.sin(a) * r, z))
+
+
+def person(p, legs, boots, coat, belt, chest, lean=0.0):
+    """One of the natives, who are upright and have blue skin and large, warm eyes. Returns where
+    the head is, how far the body is up, and how far it leans forward."""
+    b = .025 * p.sway(0, 2) - lean * .3; d = -.09 * max(0, p.hit) - lean
+    for s in (-1, 1):
+        f, up = p.foot(0 if s < 0 else .5)
+        limb(legs, (s * .085, .03, .48 + b), (s * .11, f + .02, .06 + up), .24, .24, (0, -1, .1), .075, .05)
+        ball(boots, s * .11, f - .035, .045 + up, .078, (.8, 1.5, .65), seg=8)
+    cyl(coat, 0, .02, .30 + b, .21, .30, .135, n=9, bevel=0, smooth=False)
+    cyl(belt, 0, .02, .57 + b, .145, .05, n=9, bevel=0, smooth=False)
+    tube(chest, [(0, .02, .58 + b), (0, .02 + d * .5, .76 + b), (0, .0 + d, .90 + b)], [.14, .175, .10], 9)
+    h = V((0, -.05 + d, 1.05 + b))
+    ball(folk, *h, .135, (.95, 1.0, 1.05), seg=10)
+    ball(folk2, h.x, h.y + .09, h.z + .02, .115, (.85, 1.1, .85), seg=9)
+    ball(folk, h.x, h.y - .09, h.z - .045, .07, (1, .9, .8), seg=8)
+    for s in (-1, 1):
+        ball(eye, s * .064, h.y - .108, h.z + .025, .038, (.85, .7, 1.15), seg=8)
+    return h, b, d
+
+
+def arm(m, s, hand, b, d, r=.05):
+    limb(m, (s * .165, .0 + d, .85 + b), hand, .22, .22, (s, .5, -.4), r, .035, 6)
+    ball(folk, *hand, .048, seg=7)
+
+
+def ring(m, c, out, r, h, n=12, r2=None):
+    out = V(out)
+    c = V(c)
+    cyl(m, *c, r, h, r2, n=n, bevel=0, rot=out.to_track_quat("Z", "Y").to_euler(), smooth=False)
+
+
+def feather(c, tip, w, m):
+    c, tip = V(c), V(tip); s = (tip - c).cross(V((0, 1, .2))).normalized() * w
+    k = c.lerp(tip, .6)
+    mesh("f", [c, k + s, tip, k - s, k + V((0, .015, 0))], [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)], m)
+
+
+def flag(m, x, y, z, w, h, fly=0.1):
+    """A cloth that hangs from a pole along X."""
+    v, f = [], []
+    for i in range(5):
+        for zz in (0, -h):
+            v.append((x + w * i / 4, y + fly * math.sin(i * 1.6), z + zz - (.25 * h if zz and i % 4 == 2 else 0)))
+    for i in range(4):
+        f += [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2)]
+    n = len(v); v += [(x, y + .015, z) for x, y, z in v]; f += [tuple(n + i for i in reversed(q)) for q in f]
+    f += [(2 * i, 2 * i + 2, n + 2 * i + 2, n + 2 * i) for i in range(4)] + [(2 * i + 1, n + 2 * i + 1, n + 2 * i + 3, 2 * i + 3) for i in range(4)] + [(0, n, n + 1, 1), (8, 9, n + 9, n + 8)]
+    mesh("flag", v, f, m)
+
+
+def head(h):
+    """One more head, for who sits or stands in something."""
+    ball(folk, *h, .135, (.95, 1.0, 1.05), seg=9); ball(folk2, h.x, h.y + .09, h.z + .02, .115, (.85, 1.1, .85), seg=8)
+    for s in (-1, 1):
+        ball(eye, h.x + s * .064, h.y - .108, h.z + .025, .038, (.85, .7, 1.15), seg=8)
+
+
+def sling(m, b, d):
+    """A strap across the chest."""
+    tube(m, [(-.17, .06 + d, .92 + b), (-.05, -.17 + d, .80 + b), (.13, -.15 + d * .7, .60 + b)], [.022] * 3, 5)
+
+
+def blade(m, grip, hand, way, length, w=.045):
+    """A short sword, held in a hand."""
+    way = V(way).normalized(); side = way.cross(V((1, 0, 0)))
+    side = (side if side.length > .1 else way.cross(V((0, 0, 1)))).normalized() * w
+    rod(grip, hand - way * .07, hand + way * .06, .022, n=5); rod(grip, hand + way * .06 - side * 2, hand + way * .06 + side * 2, .018, n=5)
+    a, k, e = hand + way * .07, hand + way * length * .8, hand + way * length; o = way.cross(side).normalized() * .012
+    mesh("blade", [a + side, k + side, e, k - side, a - side, a + o, k + o, a - o, k - o], [(0, 1, 6, 5), (1, 2, 6), (2, 3, 6), (3, 4, 5, 6), (1, 0, 7, 8), (2, 1, 8), (3, 2, 8), (4, 3, 8, 7)], m)
+
+
+def wheel(x, y, z, r, m, turn, w=.09):
+    s = 1 if x > 0 else -1
+    cyl(m, x, y, z, r, w, n=14, bevel=0, rot=(0, s * math.pi / 2, 0), smooth=False); cyl(wood, x + s * .02, y, z, r * .78, w, n=14, bevel=0, rot=(0, s * math.pi / 2, 0), smooth=False)
+    for i in range(3):
+        a = turn + i * math.pi / 3; q = V((0, math.cos(a), math.sin(a))) * r * .95; c = V((x + s * (w + .02), y, z)); rod(m, c - q, c + q, .03, n=5)
+    cyl(iron, x + s * w, y, z, r * .22, .06, n=8, bevel=0, rot=(0, s * math.pi / 2, 0))
+
+
+# How far a foot reaches, the share of a stride it is down, and its height
+WALK_GAIT, RUN_GAIT = (.30, .45, .11), (.34, .36, .14)
+ROLL = (.1, .9, 0)                            # wheels say themselves how far they roll
+
+
+def civilization(name, members, buildings):
+    """Write all models of one: members is role -> (function, gait), buildings a list of functions."""
+    import os
+    only = os.environ.get("ONLY", "").split()
+    for role, (build, gait) in members.items():
+        if not only or role in only:
+            creature(name + "_" + role, build, gait, .55)
+    for build in buildings:
+        role = build.__name__
+        if not only or role in only:
+            reset(.75, worn=False)
+            kit.RNG.seed(name + role)
+            with part("idle"):
+                build()
+            export(name + "_" + role, scale=.9 if role == "hall" else 1.0)

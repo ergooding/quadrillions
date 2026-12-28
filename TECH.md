@@ -62,6 +62,10 @@ Rationale:
 - `HordeUnit.is_seen` says whether a native shows. The simulation doesn't use it.
 - `Vision.settlement_found` tells `WaveSpawner` about the first contact, and `RoutePreview` leaves out streams from settlements that aren't revealed.
 
+### Civilizations
+- A `Civilization` lists who fills each `Role`, its buildings and what stands in its square. Wave schedules (`WaveOption.role`) and groups (`GroupMember.role`) only name roles, and `WavePlan` and `Territories` look up who that is. So every world type works with every civilization.
+- `MapData.civilization` is the one of the run. It comes from `RunSetup.civilization`, which `Campaign` sets by the ring of the world, or from the seed of the map (`Civilization.of_seed`). Which one it is changes nothing else about the map.
+
 ### Native buildings and territories
 - A `Settlement` has a list of `NativeBuilding`s, which `HordeManager` keeps among its units, so that towers and units hit them like natives. `NativeBuildings` does what their parts say, and `SettlementField` draws them.
 - `Territories` moves the natives with a `territory` instead of the flow. `HordeUnit.chase_left` says how long one goes on after the player. They count towards the 2000, but not as raiders (`HordeManager.raider_count`).
@@ -178,7 +182,8 @@ billions-clone/
     building_data/          # .tres resource files: cost, footprint, abilities
     improvement_data/       # what can be upgraded about a building, step by step
     enemy_data/             # stats and loot
-    native_buildings/, wildlife/
+    civilizations/          # who the natives of a world are: people, buildings, names
+    native_buildings/, native_groups/
     travel/                 # ways to move
     map_data/               # starting resources, and how maps are made
     materials/              # wood, rock and so on, with their properties

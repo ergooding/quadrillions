@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=13 format=3]
+
+[ext_resource type="PackedScene" path="res://resources/models/industry_shooter.glb" id="model"]
+[ext_resource type="Script" path="res://scripts/hordes/enemy_data.gd" id="enemy_data"]
+[ext_resource type="Script" path="res://scripts/abilities/move_ability.gd" id="move_ability"]
+[ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack_ability"]
+[ext_resource type="Script" path="res://scripts/hordes/loot_choice.gd" id="loot_choice"]
+[ext_resource type="Resource" path="res://resources/materials/flesh.tres" id="flesh"]
+[ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+[ext_resource type="Resource" path="res://resources/shot_looks/rifle.tres" id="look"]
+
+[sub_resource type="Resource" id="MoveAbility"]
+script = ExtResource("move_ability")
+speed = 2.7
+variation = 0.3
+weight = 0.8
+
+[sub_resource type="Resource" id="AttackAbility"]
+script = ExtResource("attack_ability")
+damage = 5.0
+interval = 2.2
+reach = 5.0
+shot_color = Color(1.0, 0.8, 0.45, 1)
+look = ExtResource("look")
+
+[sub_resource type="Resource" id="LootChoice"]
+script = ExtResource("loot_choice")
+amounts = {"timber": 8}
+weight = 5.0
+
+[sub_resource type="Resource" id="LootChoice2"]
+script = ExtResource("loot_choice")
+amounts = {"money": 5}
+weight = 2.0
+
+[resource]
+script = ExtResource("enemy_data")
+id = "industry_shooter"
+display_name = "Machine Gunner"
+description = "Shoots at buildings and units beside the way, without stopping."
+material = ExtResource("flesh")
+max_health = 14.0
+unit_reach = 1.2
+momentum = 0.35
+spread = 3.0
+terrain_sensitivity = 1.0
+wander = 0.6
+radius = 0.169
+model = ExtResource("model")
+height = 0.85
+size = 0.65
+stride = 0.867
+route_color = Color(0.85, 0.55, 0.95, 1)
+loot = {"organic": 6}
+loot_choices = Array[ExtResource("loot_choice")]([SubResource("LootChoice"), SubResource("LootChoice2")])
+color = Color(0.5, 0.42, 0.16, 1)
+abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("AttackAbility")])

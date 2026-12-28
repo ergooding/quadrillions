@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="NativeBuildingData" load_steps=10 format=3]
+
+[ext_resource type="PackedScene" path="res://resources/models/city_guard.glb" id="model"]
+[ext_resource type="Script" path="res://scripts/hordes/native_building_data.gd" id="native_building_data"]
+[ext_resource type="Resource" path="res://resources/materials/rock.tres" id="rock"]
+[ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+[ext_resource type="Script" path="res://scripts/abilities/guard_ability.gd" id="guard_ability"]
+[ext_resource type="Resource" path="res://resources/enemy_data/city_soldier.tres" id="soldier"]
+[ext_resource type="Script" path="res://scripts/hordes/loot_choice.gd" id="loot_choice"]
+
+[sub_resource type="Resource" id="GuardAbility"]
+script = ExtResource("guard_ability")
+enemy = ExtResource("soldier")
+count = 4
+interval = 18.0
+most = 8
+
+[sub_resource type="Resource" id="LootChoice"]
+script = ExtResource("loot_choice")
+amounts = {"stone": 20}
+
+[resource]
+script = ExtResource("native_building_data")
+id = "city_guard"
+display_name = "Guard House"
+description = "Spear Guards come out of it when the settlement is attacked."
+material = ExtResource("rock")
+max_health = 400.0
+least = 1
+frequency = 0.9
+variety = 0.0
+radius = 1.2
+model = ExtResource("model")
+height = 1.6
+color = Color(0.95, 0.42, 0.1, 1)
+loot = {"organic": 40}
+loot_choices = Array[ExtResource("loot_choice")]([SubResource("LootChoice")])
+abilities = Array[ExtResource("ability")]([SubResource("GuardAbility")])

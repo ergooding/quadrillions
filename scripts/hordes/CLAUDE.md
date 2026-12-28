@@ -4,12 +4,16 @@
 
 1. Copy a file in `resources/enemy_data/` with a new `id`, material, parts, stats and loot. It needs a `MoveAbility` and an `AttackAbility`: see [the building blocks](../abilities/CLAUDE.md).
 2. Give it a `model` and its `stride`: see [art](../../art/CLAUDE.md). Without a model it is a capsule in its `color`.
-3. Use it as a `WaveOption` in the files in `resources/wave_data/`: how much threat one is worth, from which wave on it comes, and how often.
+3. Put it in the place of its role in a file in `resources/civilizations/`. A new role goes into `Civilization.Role` and needs somebody in every civilization, and a `WaveOption` in the files in `resources/wave_data/`: how much threat one is worth, from which wave on it comes, and how often.
 
-This needs no code if the parts exist: armor, shooting, mending, bursting and broods do. Other behavior must become a part or setting that any type can use, not a class or an id check for one type.
+**A new civilization** is a file in `resources/civilizations/`, listed in `Civilization.ALL` and in the rings of `resources/campaign_data/`. It needs somebody for each role, its buildings and a model for its square.
+
+This needs no code if the parts exist: armor, shooting, mending, bursting and crews do. Other behavior must become a part or setting that any type can use, not a class or an id check for one type.
 
 ## Rules
 
+- **Natives are civilizations**, never "savages": not tribal, animal or lesser in looks, names or text, at any level of technology. The player is the monster. Why: "The natives are civilizations, and the player is the monster" in [DECISIONS.md](../../DECISIONS.md).
+- **Waves and groups name roles**, not types, so that they work for every civilization. Texts that are about all natives do so too: "heavy troops", "main hall".
 - `EnemyData` holds what a type shares besides its parts, `HordeUnit` what one enemy is doing, and `HordeManager` does the rest.
 - **Movement is not here.** Enemies move with `FlowField.step`, and `RoutePreview` runs the same code. See [navigation](../navigation/CLAUDE.md).
 - **Pass the way of a hit** to `damage_unit`, because the dead fall that way. Set `splats` in the data of a type that is too small to fall over.
@@ -23,13 +27,13 @@ This needs no code if the parts exist: armor, shooting, mending, bursting and br
 - `HordeUnit.size` and `radius` are only looks. Where an enemy goes and what it reaches must not depend on them.
 - **Waves come from rules**, not from lists. `WavePlan` must give the same waves for the same seed and danger. It must not use the global `randf()`.
 - Thousands of enemies are updated every frame. Avoid work that compares all of them with each other, and don't make a node per enemy.
-- **Loot:** base enemies, Skitters included, always give organic material and a little of one other resource. Any resource may drop, and drops grow with the type.
+- **Loot:** base enemies, light troops included, always give organic material and a little of one other resource. Any resource may drop, and drops grow with the type.
 - **Waves are hordes from the second on**, dense, long and mostly weak natives, so that towers get to churn through them. Only the first is small, for a player with two or three towers. When you change `WaveSchedule`, check the number of natives, the seconds they set out over and how many come per settlement and second.
-- **Skitters are the swarm.** They are the `plain` type in every `wave_data` file. No other type may outnumber them.
+- **Light troops are the swarm.** They are the `plain` role in every `wave_data` file. No other type may outnumber them.
 - Waves start from the native buildings with a `SendAbility`, from more settlements as the run goes on, the first one contacted first and then the nearest. The strength of a wave shrinks with the share of senders that still stand.
 - **Without contact there are no waves** in a mode that `waits_for_contact`. Whatever starts waves early, such as a project, counts as contact.
 - **Who lives in a territory has a `territory`** and is no raider: don't count it for waves, wins or crowds (`HordeManager.raider_count`).
-- **A native building** is a `NativeBuilding`, a `HordeUnit` that stands still, so everything can hit it. Targets are picked among natives first and buildings last. A new type is a file in `resources/native_buildings/` with a model and a place in a `MapRecipe`.
-- **Groups of large natives** are files in `resources/wildlife/`. One with a Hulk or anything stronger needs a `home_distance`, so that it doesn't live near the start.
+- **A native building** is a `NativeBuilding`, a `HordeUnit` that stands still, so everything can hit it. Targets are picked among natives first and buildings last. A new type is a file in `resources/native_buildings/` with a model and a place in a `Civilization`.
+- **Groups that hold a post** are files in `resources/native_groups/`. One with heavy troops or a war machine needs a `home_distance`, so that it isn't near the start.
 - **Natives of a territory chase** the player beyond it (`pursuit_range` and `pursuit_time` in `EnemyData`), so that they can be pulled towards defenses. Don't hold them back at its edge.
 - Look up enemies near a spot with `HordeManager`'s buckets.

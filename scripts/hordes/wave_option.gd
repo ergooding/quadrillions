@@ -1,10 +1,11 @@
-## WaveOption — how one enemy type takes part in the waves of a WaveSchedule.
+## WaveOption — how one role takes part in the waves of a WaveSchedule.
 class_name WaveOption
 extends Resource
 
-@export var enemy: EnemyData = null
+## The civilization of the world says who that is.
+@export var role: Civilization.Role = Civilization.Role.RUNNER
 
-## How much of a wave's threat one takes up. A Forager is 1.
+## How much of a wave's threat one takes up. A foot soldier is 1.
 @export var threat: float = 1.0
 
 ## The first wave it can be in, counted from 1.

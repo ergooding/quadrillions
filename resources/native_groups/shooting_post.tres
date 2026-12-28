@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="NativeGroup" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/hordes/native_group.gd" id="native_group"]
+[ext_resource type="Script" path="res://scripts/hordes/group_member.gd" id="group_member"]
+
+[sub_resource type="Resource" id="Shooter"]
+script = ExtResource("group_member")
+role = 2
+count = 6
+
+[resource]
+script = ExtResource("native_group")
+display_name = "Shooting post"
+description = "Shooters who picked their ground with care."
+zone = 1
+members = Array[ExtResource("group_member")]([SubResource("Shooter")])
+radius = 10.0
+frequency = 1.0

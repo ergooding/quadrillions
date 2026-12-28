@@ -180,7 +180,9 @@ func _show_world() -> void:
 	if world.is_held():
 		_show_infrastructure(world)
 		return
-	_add_text("Natives: %d%% of normal strength" % roundi(_campaign.danger_of(world) * 100.0))
+	_add_text("Natives: %s, at %d%% of normal strength" % [
+		world.civilization.display_name, roundi(_campaign.danger_of(world) * 100.0)
+	])
 	_add_text("Mission: %s (%s). %s" % [
 		world.mission.display_name, world.mission.mode.display_name, world.mission.brief()
 	])

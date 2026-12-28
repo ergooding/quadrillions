@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="NativeBuildingData" load_steps=11 format=3]
+
+[ext_resource type="PackedScene" path="res://resources/models/industry_hall.glb" id="model"]
+[ext_resource type="Script" path="res://scripts/hordes/native_building_data.gd" id="native_building_data"]
+[ext_resource type="Resource" path="res://resources/materials/rock.tres" id="rock"]
+[ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+[ext_resource type="Script" path="res://scripts/abilities/armor_ability.gd" id="armor_ability"]
+[ext_resource type="Script" path="res://scripts/abilities/send_ability.gd" id="send_ability"]
+[ext_resource type="Script" path="res://scripts/hordes/loot_choice.gd" id="loot_choice"]
+
+[sub_resource type="Resource" id="ArmorAbility"]
+script = ExtResource("armor_ability")
+amount = 1.0
+
+[sub_resource type="Resource" id="SendAbility"]
+script = ExtResource("send_ability")
+spread = 1.9
+
+[sub_resource type="Resource" id="LootChoice"]
+script = ExtResource("loot_choice")
+amounts = {"stone": 30}
+
+[resource]
+script = ExtResource("native_building_data")
+id = "industry_hall"
+display_name = "Arms Works"
+description = "Arms an army and sends it out. With it gone, fewer set out in each wave."
+material = ExtResource("rock")
+max_health = 500.0
+least = 1
+frequency = 0.9
+variety = 0.0
+radius = 1.5
+model = ExtResource("model")
+height = 2.4
+color = Color(0.5, 0.42, 0.16, 1)
+loot = {"organic": 60}
+loot_choices = Array[ExtResource("loot_choice")]([SubResource("LootChoice")])
+abilities = Array[ExtResource("ability")]([SubResource("ArmorAbility"), SubResource("SendAbility")])

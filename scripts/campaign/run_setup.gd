@@ -9,6 +9,8 @@ const EXPLORATION_MISSION: String = "res://resources/mission_data/exploration.tr
 
 var title: String = "Skirmish"
 var world_type: WorldType = null
+## Who the natives are, or null to let the seed of the map pick.
+var civilization: Civilization = null
 var mission: MissionData = null
 ## 0 for a new map.
 var run_seed: int = 0

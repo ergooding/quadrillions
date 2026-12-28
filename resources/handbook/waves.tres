@@ -7,10 +7,10 @@ script = ExtResource("handbook_page")
 title = "Waves"
 order = 130
 words = PackedStringArray("wave", "waves", "final assault")
-text = "Natives set out in waves from the Brood Pits of their settlements, which have a red outline. The first come from the nearest one, and later ones from more and more. Destroy Brood Pits to make the waves smaller, or to end them.
+text = "Natives set out in waves from the main halls of their settlements, which have a red outline. The first come from the nearest one, and later ones from more and more. Destroy main halls to make the waves smaller, or to end them.
 
 In Exploration no wave comes before you have found a settlement.
 
 Each wave is stronger than the one before, and on dangerous worlds all of them are. The next one is listed at the top right.
 
-The last is the final assault. It comes from every settlement at once, with every kind of native there is on this world. Starting a project brings it on early."
+The last is the final assault. It comes from every settlement at once, with everybody who fights for this world. Starting a project brings it on early."

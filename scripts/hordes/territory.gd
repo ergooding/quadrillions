@@ -8,7 +8,7 @@ var center: Vector3 = Vector3.ZERO
 ## In cells.
 var radius: float = 8.0
 ## Who lives there at the start, or null for the guards of a settlement.
-var group: WildlifeGroup = null
+var group: NativeGroup = null
 ## Everybody who belongs there. Some may be dead.
 var natives: Array[HordeUnit] = []
 ## True once the player has seen a part of it. Only then it is outlined.

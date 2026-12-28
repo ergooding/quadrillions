@@ -12,7 +12,8 @@ Types and numbers live here, so that a new building, unit or enemy needs little 
 | `travel/` | a way to move, such as on wheels | [the player's units](../scripts/units/CLAUDE.md) |
 | `shot_looks/` | what the shots of a weapon look like | [the building blocks](../scripts/abilities/CLAUDE.md) |
 | `enemy_data/` | an enemy | [enemies](../scripts/hordes/CLAUDE.md) |
-| `native_buildings/`, `wildlife/` | a building of the natives, a group of large natives that holds a territory | [enemies](../scripts/hordes/CLAUDE.md) |
+| `civilizations/` | a civilization of natives | [enemies](../scripts/hordes/CLAUDE.md) |
+| `native_buildings/`, `native_groups/` | a building of the natives, a group of them that holds a territory | [enemies](../scripts/hordes/CLAUDE.md) |
 | `wave_data/` | the rules that the waves of a run are made by | [enemies](../scripts/hordes/CLAUDE.md) |
 | `materials/` | a material and its properties, see `scripts/substance.gd` | below |
 | `models/` | a model, written by a script | [art](../art/CLAUDE.md) |

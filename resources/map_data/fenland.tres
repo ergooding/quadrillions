@@ -1,22 +1,16 @@
-[gd_resource type="Resource" script_class="MapRecipe" load_steps=26 format=3]
+[gd_resource type="Resource" script_class="MapRecipe" load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://scripts/map/map_recipe.gd" id="map_recipe"]
 [ext_resource type="Script" path="res://scripts/progress/stat_bonus.gd" id="stat_bonus"]
 [ext_resource type="Resource" path="res://resources/unit_data/worker.tres" id="worker"]
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="unit_data"]
-[ext_resource type="Script" path="res://scripts/hordes/native_building_data.gd" id="native_building_data"]
-[ext_resource type="Script" path="res://scripts/hordes/wildlife_group.gd" id="wildlife_group"]
-[ext_resource type="Resource" path="res://resources/native_buildings/brood_pit.tres" id="brood_pit"]
-[ext_resource type="Resource" path="res://resources/native_buildings/thorn_spire.tres" id="thorn_spire"]
-[ext_resource type="Resource" path="res://resources/native_buildings/blood_well.tres" id="blood_well"]
-[ext_resource type="Resource" path="res://resources/native_buildings/warren.tres" id="warren"]
-[ext_resource type="Resource" path="res://resources/native_buildings/hide_hut.tres" id="hide_hut"]
-[ext_resource type="Resource" path="res://resources/wildlife/lone_hulk.tres" id="lone_hulk"]
-[ext_resource type="Resource" path="res://resources/wildlife/forager_pack.tres" id="forager_pack"]
-[ext_resource type="Resource" path="res://resources/wildlife/skitter_nest.tres" id="skitter_nest"]
-[ext_resource type="Resource" path="res://resources/wildlife/hulk_circle.tres" id="hulk_circle"]
-[ext_resource type="Resource" path="res://resources/wildlife/slinger_nest.tres" id="slinger_nest"]
-[ext_resource type="Resource" path="res://resources/wildlife/matriarch_court.tres" id="matriarch_court"]
+[ext_resource type="Script" path="res://scripts/hordes/native_group.gd" id="native_group"]
+[ext_resource type="Resource" path="res://resources/native_groups/road_guard.tres" id="road_guard"]
+[ext_resource type="Resource" path="res://resources/native_groups/patrol.tres" id="patrol"]
+[ext_resource type="Resource" path="res://resources/native_groups/lookout_post.tres" id="lookout_post"]
+[ext_resource type="Resource" path="res://resources/native_groups/heavy_guard.tres" id="heavy_guard"]
+[ext_resource type="Resource" path="res://resources/native_groups/shooting_post.tres" id="shooting_post"]
+[ext_resource type="Resource" path="res://resources/native_groups/siege_camp.tres" id="siege_camp"]
 [ext_resource type="Script" path="res://scripts/map/scenery_data.gd" id="scenery_data"]
 [ext_resource type="Resource" path="res://resources/scenery/supply_pod.tres" id="supply_pod"]
 [ext_resource type="Resource" path="res://resources/scenery/carcass.tres" id="carcass"]
@@ -54,7 +48,6 @@ mire_wetness = 0.18
 stone_rarity = 0.5
 timber_rarity = 0.28
 least_closed = 0.04
-native_buildings = Array[ExtResource("native_building_data")]([ExtResource("brood_pit"), ExtResource("thorn_spire"), ExtResource("blood_well"), ExtResource("warren"), ExtResource("hide_hut")])
-wildlife = Array[ExtResource("wildlife_group")]([ExtResource("lone_hulk"), ExtResource("forager_pack"), ExtResource("skitter_nest"), ExtResource("hulk_circle"), ExtResource("slinger_nest"), ExtResource("matriarch_court")])
+native_groups = Array[ExtResource("native_group")]([ExtResource("road_guard"), ExtResource("patrol"), ExtResource("lookout_post"), ExtResource("heavy_guard"), ExtResource("shooting_post"), ExtResource("siege_camp")])
 loose_finds = Array[ExtResource("scenery_data")]([ExtResource("supply_pod"), ExtResource("carcass")])
 guarded_finds = Array[ExtResource("scenery_data")]([ExtResource("wreck")])

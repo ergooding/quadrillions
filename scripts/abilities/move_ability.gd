@@ -10,7 +10,7 @@ extends Ability
 ## How much faster or slower than that each one may be. The speed is picked at random.
 @export var variation: float = 0.0
 
-## How heavy it is, next to a Forager with 1. An explosion throws what weighs twice as much
+## How heavy it is, next to a foot soldier with 1. An explosion throws what weighs twice as much
 ## half as fast. See Push. Buildings are never thrown.
 @export var weight: float = 1.0
 

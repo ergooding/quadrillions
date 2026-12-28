@@ -165,6 +165,7 @@ func _make_sector() -> void:
 func _add_world(type: WorldType, ring: int, place: int, rng: RandomNumberGenerator) -> World:
 	var world := World.new()
 	world.type = type
+	world.civilization = recipe.civilizations[ring]
 	world.ring = ring
 	world.place = place
 	world.run_seed = rng.randi_range(1, 999999)
@@ -287,6 +288,7 @@ func launch(world: World, cargo: Dictionary) -> RunSetup:
 	var setup := RunSetup.new()
 	setup.title = world.name
 	setup.world_type = world.type
+	setup.civilization = world.civilization
 	setup.mission = world.mission
 	setup.run_seed = world.run_seed
 	setup.danger = danger_of(world)

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="NativeGroup" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/hordes/native_group.gd" id="native_group"]
+[ext_resource type="Script" path="res://scripts/hordes/group_member.gd" id="group_member"]
+
+[sub_resource type="Resource" id="Soldier"]
+script = ExtResource("group_member")
+role = 1
+count = 5
+
+[resource]
+script = ExtResource("native_group")
+display_name = "Patrol"
+description = "Foot soldiers who watch over the land around them."
+zone = 0
+members = Array[ExtResource("group_member")]([SubResource("Soldier")])
+radius = 8.0
+frequency = 1.0
