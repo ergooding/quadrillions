@@ -16,9 +16,11 @@ static var setup: RunSetup = null
 
 
 ## Start a skirmish on the map with a seed, or on a new one if it is 0.
-static func start(tree: SceneTree, run_seed: int, debug: bool) -> void:
+static func start(
+		tree: SceneTree, run_seed: int, debug: bool,
+		mission_path: String = RunSetup.SKIRMISH_MISSION) -> void:
 	is_debug = debug
-	begin(tree, RunSetup.skirmish(run_seed))
+	begin(tree, RunSetup.skirmish(run_seed, mission_path))
 
 
 static func begin(tree: SceneTree, next: RunSetup) -> void:
@@ -29,7 +31,7 @@ static func begin(tree: SceneTree, next: RunSetup) -> void:
 
 ## Start a skirmish over in the same mode.
 static func restart(tree: SceneTree, run_seed: int) -> void:
-	start(tree, run_seed, is_debug)
+	start(tree, run_seed, is_debug, setup.mission.resource_path)
 
 
 ## Leave for the campaign's sector. An expedition that isn't over can be started again there.

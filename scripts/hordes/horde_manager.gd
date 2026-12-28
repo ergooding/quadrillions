@@ -113,6 +113,12 @@ var crowd_shade: CrowdShade = null
 ## The map being played. Set by main.gd before add_child.
 var map: MapData = null
 
+## The buildings of the natives, a child node.
+var native_buildings: NativeBuildings = null
+
+## Knows what the player sees. Set by main.gd. Nobody shoots or shows where it sees nothing.
+var vision: Vision = null
+
 ## WaveSpawner child node.
 var _spawner: WaveSpawner = null
 
@@ -125,6 +131,11 @@ var _core_dead: bool = false
 # ---------------------------------------------------------------------------
 
 func _ready() -> void:
+	native_buildings = NativeBuildings.new()
+	native_buildings.name = "NativeBuildings"
+	native_buildings.horde_manager = self
+	native_buildings.map = map
+	add_child(native_buildings)
 	_build_spawner()
 	_splats = Splats.new()
 	add_child(_splats)
@@ -157,6 +168,7 @@ func _physics_process(delta: float) -> void:
 		_compact_dead_units()
 	_update_bodies(delta)
 	index.fill(units)
+	index.add(native_buildings.standing)
 	_draw_units()
 
 
@@ -169,9 +181,10 @@ func _build_spawner() -> void:
 	_spawner.name = "WaveSpawner"
 	_spawner.plan = wave_plan
 	_spawner.map = map
+	_spawner.native_buildings = native_buildings
 	_spawner.has_room = func() -> bool: return units.size() < MAX_UNITS
 	add_child(_spawner)
-	_spawner.spawn_unit.connect(spawn)
+	_spawner.spawn_unit.connect(spawn.bind(null))
 	_spawner.wave_started.connect(_on_wave_started)
 	_spawner.all_waves_completed.connect(_on_all_waves_completed)
 
@@ -180,8 +193,9 @@ func _build_spawner() -> void:
 # Unit spawn
 # ---------------------------------------------------------------------------
 
-## Add an enemy of a type that enemy_types lists. Returns false if the map is full.
-func spawn(data: EnemyData, spawn_pos: Vector3) -> bool:
+## Add an enemy of a type that enemy_types lists, or of any type if it lives in a territory.
+## Returns false if the map is full.
+func spawn(data: EnemyData, spawn_pos: Vector3, territory: Territory = null) -> bool:
 	if units.size() >= MAX_UNITS:
 		return false
 	var move := MoveAbility.of(data)
@@ -217,9 +231,16 @@ func spawn(data: EnemyData, spawn_pos: Vector3) -> bool:
 	u.wanted_offset = u.preferred_offset
 	u.mend_left = randf() * 2.0
 	u.floor_height = Terrain.height_at(spawn_pos)
-	u.is_of_assault = _spawner.is_spawning() and _spawner.is_assault()
-
 	units.append(u)
+	if territory != null:
+		u.territory = territory
+		u.post = spawn_pos
+		u.mover = Mover.new(move)
+		u.mover.speed = u.speed
+		u.think_left = randf() * Territories.THINK_INTERVAL
+		territory.natives.append(u)
+		return true
+	u.is_of_assault = _spawner.is_spawning() and _spawner.is_assault()
 	if not _needed.has(data):
 		_needed[data] = true
 		_fields_outdated = true   # it waits until its field is ready
@@ -350,7 +371,7 @@ func _update_units(delta: float) -> void:
 		if u.braced > 0.0:
 			u.braced -= delta
 		if u.state == HordeUnit.State.MOVING:
-			if _fields.has(u.data):
+			if u.territory == null and _fields.has(u.data):
 				u.waited += delta
 				if (_frame + i) % turns == 0:
 					_move(u, _fields[u.data])
@@ -455,6 +476,8 @@ func _leave_body(u: HordeUnit, way: Vector3) -> void:
 
 
 func _splat(u: HordeUnit, way: Vector3) -> void:
+	if not u.is_seen:
+		return
 	var at := u.drawn_position()
 	_splats.add(at, way, u.data.height * u.size, u.data.color.darkened(0.05))
 	shots.spray(at, way, u.data.height * u.size, u.data.color.darkened(0.1))
@@ -635,18 +658,27 @@ func _draw_units() -> void:
 	for model: PoseModel in _models.values():
 		model.begin()
 	for u: HordeUnit in units:
+		u.is_seen = vision.sees(u.position)
+		if not u.is_seen:
+			continue
 		var model: PoseModel = _models[u.data]
 		u.pose = _pose_of(u, model)
 		model.counts[u.pose] += 1
 	for u: HordeUnit in _bodies:
+		u.is_seen = vision.sees(u.position)
+		if not u.is_seen:
+			continue
 		var model: PoseModel = _models[u.data]
 		u.pose = _pose_of(u, model)
 		model.counts[u.pose] += 1
 	for model: PoseModel in _models.values():
 		model.make_room()
 	for u: HordeUnit in _bodies:
-		_put_flying(u)
+		if u.is_seen:
+			_put_flying(u)
 	for u: HordeUnit in units:
+		if not u.is_seen:
+			continue
 		if u.flight != null:
 			_put_flying(u)
 			continue
@@ -732,14 +764,36 @@ func is_core_dead() -> bool:
 	return _core_dead
 
 
-## Returns true if all spawned units are dead (used by post-final-wave win check).
+## True if nobody who came with a wave is alive. Those who stay in a territory don't count.
 func all_units_dead() -> bool:
-	return units.is_empty()
+	return raider_count() == 0
+
+
+## How many natives are on their way to the player.
+func raider_count() -> int:
+	var result := 0
+	for unit: HordeUnit in units:
+		if unit.territory == null:
+			result += 1
+	return result
 
 
 ## True while anyone who came with the final assault is alive.
 func is_assault_alive() -> bool:
 	return units.any(func(u: HordeUnit) -> bool: return u.is_of_assault)
+
+
+## Everybody and everything of the natives that can be hurt, seen or not.
+func all_natives() -> Array[HordeUnit]:
+	var result := units.duplicate()
+	result.append_array(native_buildings.standing)
+	return result
+
+
+## Have an enemy fight a building it has got to by itself. Those of a wave do so where the flow
+## leads them.
+func attack_building(enemy: HordeUnit, building: Node3D) -> void:
+	_enter_attack(enemy, building)
 
 
 ## Returns the WaveSpawner child so external systems (HUD) can read wave state.
@@ -750,7 +804,7 @@ func get_wave_spawner() -> WaveSpawner:
 ## Make an enemy turn on one of the player's units, unless it is already
 ## fighting one.
 func engage(enemy: HordeUnit, unit: PlayerUnit) -> void:
-	if enemy.state == HordeUnit.State.DEAD or enemy.unit_target != null or enemy.flight != null:
+	if enemy.is_building() or enemy.state == HordeUnit.State.DEAD or enemy.unit_target != null or enemy.flight != null:
 		return
 	enemy.unit_target = unit
 	if enemy.state == HordeUnit.State.MOVING:
@@ -783,7 +837,7 @@ func strike(
 		explode(at, attack.push, attack.shot_color)
 	if attack.splash > 0.0:
 		for other: HordeUnit in index.around(at, attack.splash):
-			if other != unit and other.drawn_position().distance_to(at) <= attack.splash:
+			if other != unit and other.spot_towards(at).distance_to(at) <= attack.splash:
 				# What explodes knocks everybody away from it.
 				damage_unit(other, damage, way if attack.push == null else other.drawn_position() - at)
 	if unit != null:
@@ -792,10 +846,20 @@ func strike(
 		ignited.emit(at, attack.splash, attack.ignites, true)
 
 
+## A sweep of somebody at a spot lands: it throws and hurts every enemy in front of them.
+func sweep(from: Vector3, facing: Vector3, damage: float, attack: AttackAbility) -> void:
+	# Before anybody is hurt, so that the dead fly too.
+	if attack.push != null:
+		push(from, attack.push, facing)
+	for unit: HordeUnit in index.around(from, attack.reach):
+		if attack.is_in_sweep(from, facing, unit.spot_towards(from)):
+			damage_unit(unit, damage, unit.drawn_position() - from)
+
+
 ## Hurt every enemy around a spot.
 func blast(at: Vector3, radius: float, damage: float) -> void:
 	for unit: HordeUnit in index.around(at, radius):
-		if unit.drawn_position().distance_to(at) <= radius:
+		if unit.spot_towards(at).distance_to(at) <= radius:
 			damage_unit(unit, damage, unit.drawn_position() - at)
 
 
@@ -810,7 +874,7 @@ func explode(at: Vector3, force: Push, color: Color) -> void:
 ## To throw those it kills as well, call this before hurting them.
 func push(at: Vector3, force: Push, facing: Vector3 = Vector3.ZERO) -> void:
 	for unit: HordeUnit in index.around(at, force.radius):
-		if unit.braced > 0.0:
+		if unit.braced > 0.0 or unit.is_building():
 			continue
 		var velocity := force.velocity_at(at, unit.drawn_position(), unit.data.weight, facing)
 		if velocity == Vector3.ZERO:
@@ -834,8 +898,31 @@ func damage_unit(unit: HordeUnit, amount: float, way: Vector3 = Vector3.ZERO) ->
 	if unit.state == HordeUnit.State.DEAD:
 		return
 	unit.hp -= AttackAbility.damage_to(unit.data, amount)
-	if unit.hp <= 0.0:
+	if unit.is_building():
+		native_buildings.on_hurt(unit)
+		if unit.hp <= 0.0:
+			_tear_down(unit)
+	elif unit.hp <= 0.0:
 		_die(unit, true, way)
+
+
+## A native building has no health left.
+func _tear_down(building: NativeBuilding) -> void:
+	building.state = HordeUnit.State.DEAD
+	_yield(building)
+	burst.emit(building.position, building.data.radius * 2.0, building.data.color)
+	native_buildings.remove(building)
+
+
+## Give the player the loot of one that was killed.
+func _yield(unit: HordeUnit) -> void:
+	var loot := unit.data.roll_loot()
+	if loot.has(Economy.ORGANIC):
+		loot[Economy.ORGANIC] = roundi(
+			loot[Economy.ORGANIC] * Progress.factor(StatBonus.Stat.ORGANIC_LOOT)
+		)
+	Economy.add(loot)
+	unit_looted.emit(unit.drawn_position(), loot)
 
 
 ## looted is false if it did that itself, which yields nothing.
@@ -846,17 +933,11 @@ func _die(unit: HordeUnit, looted: bool, way: Vector3 = Vector3.ZERO) -> void:
 	unit_killed.emit()
 	var at := unit.drawn_position()
 	if looted:
-		var loot := unit.data.roll_loot()
-		if loot.has(Economy.ORGANIC):
-			loot[Economy.ORGANIC] = roundi(
-				loot[Economy.ORGANIC] * Progress.factor(StatBonus.Stat.ORGANIC_LOOT)
-			)
-		Economy.add(loot)
-		unit_looted.emit(at, loot)
+		_yield(unit)
 	var brood := BroodAbility.of(unit.data)
 	if brood != null:
 		for i: int in range(brood.count):
-			if spawn(brood.enemy, unit.position):
+			if spawn(brood.enemy, unit.position, unit.territory):
 				units.back().is_of_assault = unit.is_of_assault
 	var ability := BurstAbility.of(unit.data)
 	if ability != null:
@@ -877,9 +958,3 @@ func _go_off(at: Vector3, ability: BurstAbility) -> void:
 	unit_manager.blast(at, ability.radius, ability.damage)
 	if ability.ignites:
 		ignited.emit(at, ability.radius, 1.0, false)
-
-
-## Returns the number of live (non-DEAD) units currently tracked.
-## Compaction runs each frame so units.size() is accurate enough for a HUD counter.
-func alive_count() -> int:
-	return units.size()

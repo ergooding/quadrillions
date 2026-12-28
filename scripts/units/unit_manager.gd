@@ -15,6 +15,10 @@ extends Node
 signal unit_lost(unit: PlayerUnit)
 ## Emitted when a unit has been given other cells to close, or none. It may not be there yet.
 signal stands_planned
+## Emitted when a unit finds that it can't get close to where the player sent it.
+signal way_missing(unit: PlayerUnit)
+## Emitted when a unit begins a sweep that lands after its wind-up.
+signal sweep_begun(unit: PlayerUnit, attack: AttackAbility, way: Vector3)
 
 ## Hard cap on units alive at once, across all types.
 const MAX_UNITS: int = 200
@@ -30,11 +34,17 @@ const THINK_INTERVAL: float = 0.25
 ## How many of the nearest enemies a unit checks for a way to reach them.
 const TARGETS_TRIED: int = 3
 
+## Natives that move are fought before native buildings that are up to this much closer.
+const BUILDINGS_LAST: float = 100.0
+
 ## Distance between neighbors around a rally flag.
 const POST_SPACING: float = 1.0
 
 ## A unit this close to the middle of its cells has got there.
 const ARRIVED: float = 0.6
+
+## A way that ends further from where a unit was sent than this doesn't get it there.
+const FAR_OFF: float = 3.0
 
 ## How fast units that overlap move apart, in units/second.
 const SEPARATION_SPEED: float = 1.5
@@ -47,6 +57,9 @@ const FLIGHT_MARGIN: float = 0.2
 var horde_manager: HordeManager = null
 ## Draws the shots.
 var shots: Shots = null
+
+## Carries units up and down cliffs. Set right after this is made.
+var elevators: Elevators = null
 
 ## Where the crowd darkens the ground and each other, or null.
 var crowd_shade: CrowdShade = null
@@ -73,6 +86,7 @@ func _exit_tree() -> void:
 	for unit: PlayerUnit in units:
 		unit.target = null
 		unit.prey = null
+		unit.ride = null
 		unit.queued = []
 		if unit.squad != null:
 			unit.squad.forget_targets()
@@ -84,7 +98,7 @@ func spawn(data: UnitData, at: Vector3, trainer: Node3D, rally: Vector3) -> Play
 		_models[data] = PoseModel.new(data, crowd_shade)
 		add_child(_models[data])
 	var unit := PlayerUnit.new(data)
-	unit.put_at(at)
+	unit.put_at(NavManager.standable(at, unit.travel) if unit.width() > 1 else at)
 	unit.trainer_id = trainer.get_instance_id()
 	unit.place = _free_place(unit.trainer_id)
 	unit.think_left = randf() * THINK_INTERVAL
@@ -125,7 +139,7 @@ func order_move(
 ## Have units stand the other way around, on the spot they are on or going to.
 func order_turn(group: Array[PlayerUnit]) -> void:
 	for unit: PlayerUnit in group:
-		if unit.block == null:
+		if unit.block == null or unit.block.is_square:
 			continue
 		var area := StandPlanner.bounds_of(unit.stand)
 		var is_along_x := area.size.x >= area.size.y
@@ -240,7 +254,7 @@ func release(unit: PlayerUnit) -> void:
 
 ## How close a unit could get to a spot: where the way there ends.
 func end_of_way(unit: PlayerUnit, to: Vector3) -> Vector3:
-	var path := _find_path(unit.position, to)
+	var path := NavManager.find_path(unit.position, to, unit.travel)
 	return unit.position if path.is_empty() else path[-1]
 
 
@@ -265,6 +279,10 @@ func _physics_process(delta: float) -> void:
 		_leave_built_up_stands()
 	for unit: PlayerUnit in units:
 		if unit.is_alive():
+			if unit.ride != null and unit.ride.is_aboard:
+				continue   # Elevators moves it
+			if unit.mover.lift == null:
+				unit.ride = null   # it no longer waits for one
 			if unit.flight != null:
 				_fly(unit, delta)
 			else:
@@ -305,7 +323,7 @@ func blast(at: Vector3, radius: float, amount: float) -> void:
 func push(at: Vector3, force: Push, facing: Vector3 = Vector3.ZERO) -> void:
 	for unit: PlayerUnit in units:
 		var move := unit.mover.ability
-		if not unit.is_alive() or move == null:
+		if not unit.is_alive() or move == null or (unit.ride != null and unit.ride.is_aboard):
 			continue
 		if unit.squad != null:
 			for member: Squad.Member in unit.squad.members:
@@ -328,7 +346,7 @@ func push(at: Vector3, force: Push, facing: Vector3 = Vector3.ZERO) -> void:
 		if unit.flight != null:
 			unit.flight.add(velocity)
 			continue
-		unit.flight = Flight.new(velocity, FLIGHT_MARGIN, false)
+		unit.flight = Flight.new(velocity, FLIGHT_MARGIN + (unit.width() - 1) * 0.5, false)
 		unit.target = null
 		unit.mover.follow(PackedVector3Array())
 
@@ -423,6 +441,8 @@ func _begin_order(unit: PlayerUnit, order: PlayerUnit.Order) -> void:
 		unit.pack_left = unit.dig_in.pack_time * minf(unit.dug_for / unit.dig_in.dig_time, 1.0)
 		unit.leave_camp()
 	unit.mover.pace = INF
+	unit.together = null
+	unit.has_checked_way = false
 	unit.order = order
 	unit.prey = null
 	unit.target = null
@@ -463,6 +483,13 @@ func _plan_stand(unit: PlayerUnit, at: Vector3, axis: Vector2i = Vector2i.ZERO) 
 	var taken := _cells_of_others([unit])
 	var length := unit.block.line_length
 	var natives_go := horde_manager.way_at(at)
+	if unit.block.is_square:
+		unit.stand = StandPlanner.find_square(at, length, taken)
+		unit.post = at if unit.stand.is_empty() else _middle_of(unit.stand)
+		if natives_go != Vector2.ZERO:
+			unit.stand_facing = -Vector3(natives_go.x, 0.0, natives_go.y).normalized()
+		stands_planned.emit()
+		return
 	if axis == Vector2i.ZERO:
 		axis = StandPlanner.axis_at(at, length, natives_go)
 	unit.stand = StandPlanner.find(at, length, axis, taken)
@@ -499,7 +526,8 @@ func _leave_built_up_stands() -> void:
 			continue
 		if unit.camp != null and not left.is_empty():
 			unit.stand = left
-			unit.post = BuildGrid.cell_to_world_center(left[left.size() / 2], Vector2i.ONE)
+			if not unit.block.is_square:
+				unit.post = BuildGrid.cell_to_world_center(left[left.size() / 2], Vector2i.ONE)
 			unit.needs_path = true
 			stands_planned.emit()
 		else:
@@ -535,7 +563,9 @@ func _update_unit(unit: PlayerUnit, delta: float) -> void:
 	):
 		BuildGrid.leave_stand(unit)
 	if unit.weapon != null:
-		unit.weapon.tick(delta)
+		_swing(unit, unit.weapon, delta)
+	if unit.close_weapon != null:
+		_swing(unit, unit.close_weapon, delta)
 	unit.think_left -= delta
 	if unit.think_left <= 0.0:
 		unit.think_left += THINK_INTERVAL
@@ -545,7 +575,9 @@ func _update_unit(unit: PlayerUnit, delta: float) -> void:
 	var stops_to_fight := unit.target != null and _is_fightable(unit.target) and _can_hit(
 		unit, unit.target
 	)
-	if stops_to_fight and unit.squad == null:
+	if unit.is_winding_up():
+		pass   # it stays where it is until the blow has landed
+	elif stops_to_fight and unit.squad == null:
 		_attack(unit)
 	elif unit.pack_left > 0.0:
 		unit.show_work()
@@ -553,6 +585,9 @@ func _update_unit(unit: PlayerUnit, delta: float) -> void:
 	elif not stops_to_fight or unit.order in [PlayerUnit.Order.GUARD, PlayerUnit.Order.HOLD]:
 		if unit.squad == null or not unit.squad.is_scattered():
 			unit.position = unit.mover.walk(unit.position, delta)
+			_break_through(unit)
+			if unit.mover.lift != null:
+				elevators.wait(unit, unit.mover.lift)
 		# The end of the way to an enemy is not where it was sent.
 		if (
 			unit.is_under_way and unit.target == null
@@ -579,6 +614,23 @@ func _update_unit(unit: PlayerUnit, delta: float) -> void:
 		else:
 			unit.squad.follow(unit.position)
 		unit.squad.walk(unit.mover.speed_now(), _leash_of(unit), delta)
+
+
+## A weapon goes on for a moment. A sweep that it began may land.
+func _swing(unit: PlayerUnit, weapon: Weapon, delta: float) -> void:
+	weapon.tick(delta)
+	if weapon.has_landed:
+		horde_manager.sweep(unit.position, weapon.aim, weapon.damage(), weapon.ability)
+
+
+## What it walks through breaks down, and leaves the way open for everybody.
+func _break_through(unit: PlayerUnit) -> void:
+	if unit.travel == null or unit.travel.breaks.is_empty() or not unit.mover.is_walking():
+		return
+	var broken := unit.travel.cells_at(unit.position).filter(func(cell: Vector2i) -> bool:
+		return Terrain.map.is_blocked(cell) and unit.travel.breaks.has(Terrain.map.scenery_at(cell).id))
+	if not broken.is_empty():
+		Terrain.clear(broken)
 
 
 ## Whoever is in its place digs in, also while it fights.
@@ -637,7 +689,11 @@ func _think(unit: PlayerUnit) -> void:
 	unit.target = _choose_target(unit)
 	if unit.target == null and (was_busy or unit.needs_path):
 		var goal := unit.task_spot if unit.has_task else unit.post
-		var path := _find_path(unit.position, _standable(goal))
+		var path := _find_way(unit, goal)
+		if not unit.has_checked_way and not path.is_empty():
+			unit.has_checked_way = true
+			if unit.is_under_way and path[-1].distance_to(goal) > FAR_OFF:
+				way_missing.emit(unit)
 		unit.mover.follow(path)
 		# Without any way the navmesh isn't ready yet. Try again, rather than have arrived.
 		unit.needs_path = (
@@ -648,10 +704,27 @@ func _think(unit: PlayerUnit) -> void:
 		unit.needs_path = false
 
 
+## The way of a unit to a spot. Those who march together all take one that each of them can go,
+## unless it doesn't get them there.
+func _find_way(unit: PlayerUnit, goal: Vector3) -> PackedVector3Array:
+	if unit.together != null and unit.is_under_way:
+		var spot := NavManager.standable(goal, unit.together)
+		var shared := NavManager.find_path(unit.position, spot, unit.together)
+		if not shared.is_empty() and shared[-1].distance_to(spot) < ARRIVED:
+			# The last bit to its own place.
+			var own := NavManager.standable(goal, unit.travel)
+			if own != spot:
+				shared.append_array(NavManager.find_path(shared[-1], own, unit.travel))
+			return shared
+	return NavManager.find_path(unit.position, NavManager.standable(goal, unit.travel), unit.travel)
+
+
 ## The enemy it was ordered to attack, or else the nearest one worth fighting: one it
 ## can hit from here, or one near its post that it can get to. Sets the path to it.
 ## Enemies it is touching fight back, also if it can't fight itself.
 func _choose_target(unit: PlayerUnit) -> HordeUnit:
+	if unit.is_climbing():
+		return null
 	var guard_sq := unit.data.guard_range * unit.data.guard_range
 	var is_passing := unit.is_under_way and unit.order == PlayerUnit.Order.MOVE
 	# On its way it looks around itself.
@@ -673,13 +746,16 @@ func _choose_target(unit: PlayerUnit) -> HordeUnit:
 	if unit.squad != null:
 		in_reach = _choose_squad_targets(unit, enemies, is_passing)
 	for enemy: HordeUnit in enemies:
-		var distance := unit.distance_to(enemy.drawn_position())
+		var spot := enemy.spot_towards(unit.position)
+		var distance := unit.distance_to(spot)
 		if distance <= enemy.data.unit_reach:
 			horde_manager.engage(enemy, unit)
 		if unit.weapon == null or is_passing or unit.prey != null:
 			continue
+		if enemy.is_building():
+			distance += BUILDINGS_LAST
 		if unit.squad == null and distance < in_reach_distance and unit.weapon.ability.can_reach(
-			unit.position, height, enemy.drawn_position()
+			unit.position, height, spot
 		):
 			in_reach = enemy
 			in_reach_distance = distance
@@ -691,7 +767,7 @@ func _choose_target(unit: PlayerUnit) -> HordeUnit:
 	var from := unit.position
 	if unit.prey != null:
 		if not _can_hit(unit, unit.prey):
-			unit.mover.follow(_find_path(from, unit.prey.drawn_position()))
+			unit.mover.follow(NavManager.find_path(from, unit.prey.spot_towards(from), unit.travel))
 		return unit.prey
 	if (
 		in_reach != null or not unit.mover.can_move() or unit.order == PlayerUnit.Order.HOLD
@@ -699,10 +775,13 @@ func _choose_target(unit: PlayerUnit) -> HordeUnit:
 		return in_reach
 
 	near_post.sort_custom(func(a: HordeUnit, b: HordeUnit) -> bool:
+		if a.is_building() != b.is_building():
+			return b.is_building()
 		return from.distance_squared_to(a.position) < from.distance_squared_to(b.position))
 	for enemy: HordeUnit in near_post.slice(0, TARGETS_TRIED):
-		var path := _find_path(from, enemy.drawn_position())
-		if _leads_to(path, from, enemy.drawn_position(), unit):
+		var goal := enemy.spot_towards(from)
+		var path := NavManager.find_path(from, goal, unit.travel)
+		if _leads_to(path, from, goal, unit):
 			unit.mover.follow(path)
 			return enemy
 	return null
@@ -739,7 +818,8 @@ func _choose_squad_targets(
 	if not attack.is_ranged():
 		looks += minf(leash, Squad.CHARGES_AT)
 	var near := enemies.filter(func(enemy: HordeUnit) -> bool:
-		return unit.nearest_spot(enemy.drawn_position()).distance_to(enemy.drawn_position()) <= looks)
+		var closest := unit.nearest_spot(enemy.drawn_position())
+		return closest.distance_to(enemy.spot_towards(closest)) <= looks)
 	var dealt: Dictionary = {}   # enemy -> damage it is about to get
 	var found: HordeUnit = null
 	for member: Squad.Member in squad.members:
@@ -748,12 +828,14 @@ func _choose_squad_targets(
 		var best_distance := INF
 		var height := Terrain.ground_height(member.position)
 		for enemy: HordeUnit in near:
-			var at := enemy.drawn_position()
+			var at := enemy.spot_towards(member.position)
 			var distance := member.position.distance_to(at)
+			if enemy.is_building():
+				distance += BUILDINGS_LAST * 0.5
 			if enemy == unit.prey:
-				distance -= 100.0
+				distance -= BUILDINGS_LAST * 2.0
 			elif dealt.get(enemy, 0.0) >= enemy.hp:
-				distance += 100.0   # others will see to it
+				distance += BUILDINGS_LAST   # others will see to it
 			if distance >= best_distance:
 				continue
 			# Hand to hand they may take a step towards it.
@@ -777,7 +859,7 @@ func _attack_as_squad(unit: PlayerUnit) -> void:
 		if not _is_fightable(member.target):
 			member.target = null
 			continue
-		var at := member.target.drawn_position()
+		var at := member.target.spot_towards(member.position)
 		if member.weapon.is_ready() and member.weapon.ability.can_reach(
 			member.position, Terrain.ground_height(member.position), at
 		):
@@ -798,20 +880,30 @@ func _can_hit(unit: PlayerUnit, enemy: HordeUnit) -> bool:
 	if unit.squad != null:
 		return unit.squad.is_fighting()
 	return unit.weapon.ability.can_reach(
-		unit.position, Terrain.ground_height(unit.position), enemy.drawn_position()
+		unit.position, Terrain.ground_height(unit.position), enemy.spot_towards(unit.position)
 	)
 
 
 func _attack(unit: PlayerUnit) -> void:
-	var at := unit.target.drawn_position()
+	var at := unit.target.spot_towards(unit.position)
 	unit.mover.face(at - unit.position)
-	if unit.weapon.is_ready():
+	var weapon := unit.weapon
+	if unit.close_weapon != null and unit.close_weapon.ability.can_reach(
+		unit.position, Terrain.ground_height(unit.position), at
+	):
+		weapon = unit.close_weapon
+	if weapon.is_ready():
+		unit.weapon_shown = weapon
+		if weapon.ability.is_sweep():
+			weapon.begin_sweep(unit.mover.facing)
+			sweep_begun.emit(unit, weapon.ability, unit.mover.facing)
+			return
 		var ability := BurstAbility.of(unit.data)
 		if ability != null and ability.on_contact:
 			unit.hp = 0.0
 			_go_off(unit.position, ability)
 			return
-		unit.weapon.attack(
+		weapon.attack(
 			unit.target, at, horde_manager, shots, _muzzle_of(unit.data, unit.position, at))
 
 
@@ -819,37 +911,13 @@ func _attack(unit: PlayerUnit) -> void:
 # Movement
 # ---------------------------------------------------------------------------
 
-func _find_path(from: Vector3, to: Vector3) -> PackedVector3Array:
-	if NavManager.nav_region == null:
-		return PackedVector3Array()
-	var map := NavManager.nav_region.get_navigation_map()
-	if NavigationServer3D.map_get_iteration_id(map) == 0:
-		return PackedVector3Array()   # the run has only just started
-	# A building may have been placed on top of the unit. Step out of it first.
-	var start := _standable(from)
-	var path := NavigationServer3D.map_get_path(map, start, to, true)
-	for i: int in range(path.size()):
-		path[i].y = 0.0
-	if start != from:
-		path.insert(0, start)
-	return path
-
-
-## A spot, or the middle of the nearest free cell if a building is there.
-func _standable(at: Vector3) -> Vector3:
-	var cell := BuildGrid.world_to_cell(at)
-	if BuildGrid.is_free(cell):
-		return at
-	return BuildGrid.cell_to_world_center(BuildGrid.nearest_free_cell(cell), Vector2i.ONE)
-
-
 ## Push apart units that overlap, so that a squad doesn't look like one unit.
 ## Units standing at their post stay where they are, and so do those holding theirs.
 func _separate(delta: float) -> void:
 	for i: int in range(units.size()):
 		var unit := units[i]
 		# Squads walk in a column, and others may pass through.
-		if unit.squad != null or unit.flight != null:
+		if unit.squad != null or unit.flight != null or unit.ride != null or unit.width() > 1:
 			continue
 		if unit.target == null and not unit.mover.is_walking():
 			continue
@@ -919,7 +987,7 @@ func _update_meshes(delta: float) -> void:
 		var pattern := float(unit.get_instance_id() % 7)
 		if unit.squad != null:
 			for member: Squad.Member in unit.squad.members:
-				var spot := Terrain.lift(member.position)
+				var spot := unit.shown_at(member.position)
 				if member.flight != null:
 					(_models[unit.data] as PoseModel).put_flying(
 						member.pose, spot, member.flight, member.facing, 1.0, harm, pattern)
@@ -927,7 +995,7 @@ func _update_meshes(delta: float) -> void:
 				(_models[unit.data] as PoseModel).put(
 					member.pose, spot.x, spot.y, spot.z, member.facing, 1.0, harm, pattern)
 			continue
-		var at := Terrain.lift(unit.position)
+		var at := unit.shown_at(unit.position)
 		if unit.flight != null:
 			(_models[unit.data] as PoseModel).put_flying(
 				unit.pose, at, unit.flight, unit.mover.facing, 1.0, harm, pattern)
@@ -950,8 +1018,8 @@ func _pose_of(unit: PlayerUnit, model: PoseModel, delta: float) -> int:
 	if unit.work_shown > 0.0:
 		unit.worked += WORK_SPEED * delta
 		return model.pose_of("work", unit.worked)
-	if unit.weapon != null and not unit.weapon.is_ready():
-		return model.pose_of_attack(unit.weapon)
+	if unit.weapon_shown != null and not unit.weapon_shown.is_ready():
+		return model.pose_of_attack(unit.weapon_shown)
 	return model.pose_of("idle", 0.0)
 
 

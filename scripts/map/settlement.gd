@@ -1,36 +1,76 @@
-## Settlement — a place where natives live. Waves of enemies come from it.
+## Settlement — a base of the natives. It is made of native buildings, and waves set out from
+## some of them. MapGenerator decides where it is and what it has. NativeBuildings puts the
+## buildings up at the start of a run and keeps the rest up to date.
 class_name Settlement
 extends RefCounted
 
 ## What made the natives settle here.
 enum Reason { RESOURCES, WATER }
 
-## The cells it covers. Nobody can build on them.
+## How far beyond its edge its guards go, in cells.
+const GUARD_RANGE: float = 9.0
+
+
+## Where a building of it stands from the start.
+class Place:
+	var data: NativeBuildingData = null
+	## In cells from the map's corner.
+	var at: Vector2 = Vector2.ZERO
+
+
+## The cells it covers. Nobody can build on them while it stands.
 var area: Rect2i = Rect2i()
 var reason: Reason = Reason.RESOURCES
-## How good the spot is, from 0 to 1. Better ones have more huts.
+## How good the spot is, from 0 to 1. Better ones have more buildings.
 var worth: float = 0.0
 ## Steps from the Town Hall, going around cliffs and lakes.
 var distance: int = 0
-## Where the huts stand, in cells from the map's corner. The fire is in the middle.
-var huts: PackedVector2Array = PackedVector2Array()
+var places: Array[Place] = []
+## What seems to grow and lie on its cells while the player doesn't know about it, as
+## cell -> place in MapData.scenery_types. Otherwise its clearing would give it away.
+var cover: Dictionary = {}
+
+## The buildings that stand, during a run.
+var buildings: Array[NativeBuilding] = []
+## True once the player has found it. See FirstContact.
+var is_revealed: bool = true
+## True once all of its buildings are gone.
+var is_destroyed: bool = false
+
+var _territory: Territory = null
 
 
 func center() -> Vector2:
 	return Vector2(area.position) + Vector2(area.size) * 0.5
 
 
-func random_position() -> Vector3:
-	var at := Vector2(area.position) + Vector2(area.size) * Vector2(randf(), randf())
-	return Vector3(at.x, 0.0, at.y)
+## The same on flat ground.
+func middle() -> Vector3:
+	return Vector3(center().x, 0.0, center().y)
 
 
-## Spots spread evenly across it, to follow where a wave will go.
-func sample_positions(count: int) -> Array[Vector3]:
+## The buildings that natives of a wave set out from.
+func senders() -> Array[NativeBuilding]:
+	return buildings.filter(func(building: NativeBuilding) -> bool:
+		return SendAbility.of(building.data) != null)
+
+
+## Spots beside a building that sends natives, to follow where a wave will go.
+static func sample_positions(sender: NativeBuilding, count: int) -> Array[Vector3]:
 	var result: Array[Vector3] = []
 	# Across the way to the Town Hall, so that the lines start side by side.
-	var way := (Vector2(Terrain.map.home) + Vector2.ONE * 0.5 - center()).normalized()
+	var home := Vector3(Terrain.map.home.x + 0.5, 0.0, Terrain.map.home.y + 0.5)
+	var across := sender.position.direction_to(home).cross(Vector3.UP)
+	var spread := SendAbility.of(sender.data).spread
 	for i: int in range(count):
-		var at := center() + way.orthogonal() * ((i + 0.5) / count - 0.5) * area.size.x
-		result.append(Vector3(at.x, 0.0, at.y))
+		result.append(sender.position + across * ((i + 0.5) / count - 0.5) * spread * 2.0)
 	return result
+
+
+## Where its guards stay.
+func territory() -> Territory:
+	if _territory == null:
+		_territory = Territory.new()
+		_territory.center = middle()
+		_territory.radius = area.size.x * 0.5 + GUARD_RANGE
+	return _territory

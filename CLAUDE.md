@@ -32,13 +32,14 @@ This file has the rules for everything. How to apply them to units, buildings an
 | What things can do: attack, move, train and so on | [scripts/abilities](scripts/abilities/CLAUDE.md), the building blocks |
 | The player's units, training, forestry | [scripts/units](scripts/units/CLAUDE.md) |
 | Buildings, placing, construction, upgrades, undo | [scripts/buildings](scripts/buildings/CLAUDE.md) |
-| Enemies, waves, the route preview | [scripts/hordes](scripts/hordes/CLAUDE.md) |
-| How enemies and units find their way | [scripts/navigation](scripts/navigation/CLAUDE.md) |
+| Enemies, waves, native buildings and territories, the route preview | [scripts/hordes](scripts/hordes/CLAUDE.md) |
+| How enemies and units find their way, elevators | [scripts/navigation](scripts/navigation/CLAUDE.md) |
+| Fog of war, what the player sees | [scripts/vision](scripts/vision/CLAUDE.md) |
 | Map generation, terrain, trees and rocks | [scripts/map](scripts/map/CLAUDE.md) |
 | Resources and costs | [scripts/economy](scripts/economy/CLAUDE.md) |
 | Fire | [scripts/fire](scripts/fire/CLAUDE.md) |
 | Research, government and bonuses | [scripts/progress](scripts/progress/CLAUDE.md) |
-| Missions and their goals | [scripts/missions](scripts/missions/CLAUDE.md) |
+| Missions, their goals and the game modes | [scripts/missions](scripts/missions/CLAUDE.md) |
 | The campaign, worlds and orbit | [scripts/campaign](scripts/campaign/CLAUDE.md) |
 | The in-game handbook | [scripts/help](scripts/help/CLAUDE.md) |
 | Models of buildings and units | [art](art/CLAUDE.md) |

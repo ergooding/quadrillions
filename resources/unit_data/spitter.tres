@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="UnitData" load_steps=15 format=3]
+[gd_resource type="Resource" script_class="UnitData" load_steps=17 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/spitter.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="1"]
@@ -10,9 +10,12 @@
 [ext_resource type="Resource" path="res://resources/parts/dig_in.tres" id="dig_in"]
 [ext_resource type="Resource" path="res://resources/shot_looks/spit.tres" id="look"]
 [ext_resource type="Script" path="res://scripts/abilities/upkeep_ability.gd" id="upkeep"]
+[ext_resource type="Script" path="res://scripts/abilities/sight_ability.gd" id="sight_ability"]
+[ext_resource type="Resource" path="res://resources/travel/foot.tres" id="travel"]
 
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move")
+travel = ExtResource("travel")
 speed = 3.2
 
 [sub_resource type="Resource" id="AttackAbility"]
@@ -30,6 +33,10 @@ line_length = 3
 [sub_resource type="Resource" id="UpkeepAbility"]
 script = ExtResource("upkeep")
 per_minute = {"money": 15}
+
+[sub_resource type="Resource" id="SightAbility"]
+script = ExtResource("sight_ability")
+radius = 12.0
 
 [resource]
 script = ExtResource("1")
@@ -50,4 +57,4 @@ model = ExtResource("model")
 height = 1.125
 size = 0.75
 stride = 0.812
-abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("AttackAbility"), SubResource("BlockAbility"), ExtResource("dig_in"), SubResource("UpkeepAbility")])
+abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("AttackAbility"), SubResource("BlockAbility"), ExtResource("dig_in"), SubResource("UpkeepAbility"), SubResource("SightAbility")])

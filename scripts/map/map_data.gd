@@ -24,12 +24,18 @@ var types: Array[TerrainType] = []
 ## nothing. A map has tens of thousands of cells, so there is no object for each thing.
 var scenery: PackedByteArray = PackedByteArray()
 var scenery_types: Array[SceneryData] = []
+## What is left to gather in every cell, and which deposit it belongs to, or -1.
+var amounts: PackedInt32Array = PackedInt32Array()
+var deposits: Array[Deposit] = []
+var deposit_of: PackedInt32Array = PackedInt32Array()
 
 ## 1 for every cell that can be reached from the Town Hall if nothing is built.
 var reachable: PackedByteArray = PackedByteArray()
 
 ## Where natives live and waves come from, the nearest to the Town Hall first.
 var settlements: Array[Settlement] = []
+## Where natives live out in the world, who never join a wave.
+var territories: Array[Territory] = []
 
 
 ## The kind of ground of a cell on the map.
@@ -53,6 +59,19 @@ func is_closed(cell: Vector2i) -> bool:
 	return type_at(cell).is_closed or is_blocked(cell)
 
 
+## How high the ground rises over a cell and those around it, by nature: for a cliff, how high
+## it is.
+func drop_at(cell: Vector2i) -> float:
+	var corners := BuildGrid.GRID_SIZE + 1
+	var lowest := INF
+	var highest := -INF
+	for y: int in range(maxi(cell.y - 1, 0), mini(cell.y + 3, corners)):
+		for x: int in range(maxi(cell.x - 1, 0), mini(cell.x + 3, corners)):
+			lowest = minf(lowest, heights[y * corners + x])
+			highest = maxf(highest, heights[y * corners + x])
+	return highest - lowest
+
+
 ## The same for all cells at once, as 1 or 0.
 func closed_cells() -> PackedByteArray:
 	var blocks := scenery_types.map(func(thing: SceneryData) -> bool:
@@ -73,19 +92,60 @@ func resource_at(cell: Vector2i) -> String:
 	return deposit.resource if deposit != null else ""
 
 
+## What is left to gather in a cell on the map.
+func amount_at(cell: Vector2i) -> int:
+	return amounts[cell.y * BuildGrid.GRID_SIZE + cell.x]
+
+
+## The deposit that a cell belongs to, or null if there is nothing left in it.
+func deposit_at(cell: Vector2i) -> Deposit:
+	if not BuildGrid.contains(cell) or amount_at(cell) == 0:
+		return null
+	return deposits[deposit_of[cell.y * BuildGrid.GRID_SIZE + cell.x]]
+
+
+## Take as much as there is from a cell, up to a most. Returns how much that was. Whoever calls
+## it clears the cell once it is empty; see Terrain.
+func take(cell: Vector2i, most: int) -> int:
+	var deposit := deposit_at(cell)
+	if deposit == null:
+		return 0
+	var taken := mini(most, amount_at(cell))
+	amounts[cell.y * BuildGrid.GRID_SIZE + cell.x] -= taken
+	deposit.amount -= taken
+	return taken
+
+
 ## What a cell on the map is made of: what stands there, or else the ground.
 func material_at(cell: Vector2i) -> Substance:
 	var thing := scenery_at(cell)
 	return thing.material if thing != null else type_at(cell).material
 
 
-## The tint of the ground of a cell on the map.
+## The tint of the ground of a cell on the map, as the player sees it.
 func color_at(cell: Vector2i) -> Color:
-	var thing := scenery_at(cell)
+	var thing := shown_scenery_at(cell)
 	return thing.ground_color if thing != null and thing.covers_ground() else type_at(cell).color
 
 
-## True if natives live on a cell.
+## True if natives live on a cell and the player knows it.
+func is_known_settled(cell: Vector2i) -> bool:
+	return settlements.any(func(settlement: Settlement) -> bool:
+		return (
+			settlement.is_revealed and not settlement.is_destroyed
+			and settlement.area.has_point(cell)))
+
+
+## True if natives live on a cell, also where the player doesn't know it.
 func is_settled(cell: Vector2i) -> bool:
 	return settlements.any(func(settlement: Settlement) -> bool:
-		return settlement.area.has_point(cell))
+		return not settlement.is_destroyed and settlement.area.has_point(cell))
+
+
+## What the player sees on a cell on the map, or null. It differs from scenery_at where natives
+## live that weren't found yet.
+func shown_scenery_at(cell: Vector2i) -> SceneryData:
+	for settlement: Settlement in settlements:
+		if not settlement.is_revealed and settlement.cover.has(cell):
+			return scenery_types[settlement.cover[cell]]
+	return scenery_at(cell)

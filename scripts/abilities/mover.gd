@@ -12,6 +12,12 @@ var speed: float = 0.0
 ## It walks no faster than this, to stay with others.
 var pace: float = INF
 
+## What is left of its speed on the ground it is on.
+var ground_pace: float = 1.0
+
+## The elevator it has come to and is to go on with, or null. Elevators takes it from there.
+var lift: Lift = null
+
 var facing: Vector3 = Vector3(0.0, 0.0, 1.0)
 
 var _path: PackedVector3Array = PackedVector3Array()
@@ -35,23 +41,28 @@ func can_move() -> bool:
 
 
 func speed_now() -> float:
-	return minf(speed, pace)
+	return minf(speed, pace) * ground_pace
 
 
 func follow(path: PackedVector3Array) -> void:
 	if can_move():
 		_path = path
 		_next = 0
+		lift = null
 
 
 func is_walking() -> bool:
-	return _next < _path.size()
+	return _next < _path.size() or lift != null
 
 
 ## Go on along the path from a position. Returns the new position.
 func walk(from: Vector3, delta: float) -> Vector3:
 	if not can_move():
 		return from
+	if lift != null:
+		return from
+	if ability.travel != null:
+		ground_pace = ability.travel.pace_at(from)
 	var step := speed_now() * delta
 	while step > 0.0 and is_walking():
 		var offset := _path[_next] - from
@@ -62,6 +73,10 @@ func walk(from: Vector3, delta: float) -> Vector3:
 		from = _path[_next]
 		_next += 1
 		step -= distance
+		if _next < _path.size():
+			lift = NavManager.lift_between(from, _path[_next])
+			if lift != null:
+				return from
 	return from
 
 

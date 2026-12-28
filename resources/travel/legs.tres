@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="Travel" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/navigation/travel.gd" id="travel"]
+
+[resource]
+script = ExtResource("travel")
+id = "legs"
+display_name = "On legs"
+limits = "It climbs cliffs of one level, but needs room for two cells and doesn't cross lakes or dense forest."
+width = 2
+paces = {"cliff": 0.18}
+climbs = 3.2
+breaks = {}

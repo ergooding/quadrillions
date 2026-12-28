@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="HandbookPage" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/help/handbook_page.gd" id="handbook_page"]
+
+[resource]
+script = ExtResource("handbook_page")
+title = "Moving over the land"
+order = 85
+words = PackedStringArray("terrain", "vehicle", "vehicles", "on foot", "on wheels", "on legs")
+text = "What your units can cross depends on how they move.
+
+- On foot, as squads, Stalkers and everybody who works: ramps are no trouble, mire takes twice as long.
+- On wheels, as the Lobber, the Mender and the Martyr: half as fast on ramps, and no way through mire. They need gaps of two cells.
+- On legs, as the Strider: ramps and mire are no trouble, and it climbs cliffs of one level, slowly. While it climbs it can't fight. It needs gaps of two cells.
+- Giants, as the Behemoth: ramps and mire are no trouble, and it tramples a way through dense forest. That way stays open, for the natives too. It needs gaps of three cells.
+
+Nobody crosses lakes, solid rock or cliffs of two levels. An Elevator gets everybody up and down a cliff, if there is room at both ends. Units take it by themselves when that is shorter.
+
+Units that are sent off together only take ways that all of them can. If there is none, each takes its own."

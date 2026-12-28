@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="BuildingData" load_steps=24 format=3]
+[gd_resource type="Resource" script_class="BuildingData" load_steps=26 format=3]
 
 [ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="building_data"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
@@ -15,6 +15,7 @@
 [ext_resource type="Script" path="res://scripts/abilities/upkeep_ability.gd" id="upkeep"]
 [ext_resource type="Resource" path="res://resources/tech_data/symbiosis.tres" id="tech"]
 [ext_resource type="Resource" path="res://resources/building_data/walking_citadel.tres" id="walking_citadel"]
+[ext_resource type="Script" path="res://scripts/abilities/sight_ability.gd" id="sight_ability"]
 
 [sub_resource type="Resource" id="AttackAbility"]
 script = ExtResource("attack")
@@ -59,6 +60,10 @@ radius = 12.0
 script = ExtResource("upkeep")
 per_minute = {"money": 30}
 
+[sub_resource type="Resource" id="SightAbility"]
+script = ExtResource("sight_ability")
+radius = 30.0
+
 [resource]
 script = ExtResource("building_data")
 id = "juggernaut"
@@ -78,4 +83,4 @@ color = Color(0.36, 0.5, 0.6, 1)
 height = 3.4
 model = ExtResource("model")
 max_health = 1500.0
-abilities = Array[ExtResource("ability")]([SubResource("AttackAbility"), SubResource("MoveAbility"), SubResource("ArmorAbility"), SubResource("MendAbility"), SubResource("StompAbility"), SubResource("TerritoryAbility"), SubResource("UpkeepAbility")])
+abilities = Array[ExtResource("ability")]([SubResource("AttackAbility"), SubResource("MoveAbility"), SubResource("ArmorAbility"), SubResource("MendAbility"), SubResource("StompAbility"), SubResource("TerritoryAbility"), SubResource("UpkeepAbility"), SubResource("SightAbility")])

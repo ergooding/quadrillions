@@ -6,6 +6,6 @@
 script = ExtResource("command_data")
 id = "repair"
 display_name = "Repair"
-description = "Restores its health bit by bit for half of what it cost. Needs no workers."
+description = "Restores its health bit by bit for half of what it cost. Takes at least one worker, and more are faster."
 hotkey = "R"
 kind = 0

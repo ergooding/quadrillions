@@ -17,6 +17,7 @@ script = ExtResource("block")
 [sub_resource type="Resource" id="DepositAbility"]
 script = ExtResource("deposit")
 resource = "timber"
+amount = 120
 
 [sub_resource type="Resource" id="FellableAbility"]
 script = ExtResource("fellable")

@@ -17,19 +17,19 @@ Rim worlds at the edge of an expanding sci-fi society. The settlers take organic
 | Supplies | Supporting population (a limit, not spent) | Town Hall and Habitats |
 | Organic material | Training, research | Killed enemies |
 
-- **The player should not easily run dry.** Any resource can drop from enemies, scaled by enemy type. Base enemies always yield organic material plus a small amount of one other resource. Deposits never run out, and extraction buildings and their workers cost only money, which always comes in.
+- **The player should not easily run dry.** Any resource can drop from enemies, scaled by enemy type. Base enemies always yield organic material plus a small amount of one other resource. Extraction buildings and their workers cost only money, which always comes in, and a map holds far more than one base gathers. Still, every deposit runs out, so a base has to reach out in time.
 - Stone and timber are gathered by workers of the extraction buildings; see "Gathering". Building over a deposit covers it.
 - Every unit takes up supplies from the moment it is ordered until it dies; large ones take up more. Without room, no more can be trained.
 - **When supplies fall short**, for example because a Habitat was lost or a policy ended, nobody dies. Units hit less hard, and training, building and extraction slow down, by more the more people go short, up to a floor that is reached when half go without. The supplies turn red, and their tooltip lists what it does. `shortage` in the map data has the numbers.
 - **Prices** stand on the buttons and large in their tooltips, with an icon per resource, and red for what is short. While the player points at something or places it, the top bar shows what it would take under each amount. Otherwise it shows the upkeep per minute there.
-- **Upkeep**: mobile obstacles (the squads and the Juggernaut) take money every minute for as long as they live, so an army is weighed against walls, which cost nothing to keep. It is collected every 5 seconds. If there isn't enough money, nobody dies and nothing stays owed, but they do half of their damage until it is paid again. The money turns red then, and its tooltip says what upkeep takes. Units that stand alone and workers have none.
+- **Upkeep**: mobile obstacles (squads, vehicles, giants and the Juggernaut) take money every minute for as long as they live, so an army is weighed against walls, which cost nothing to keep. It is collected every 5 seconds. If there isn't enough money, nobody dies and nothing stays owed, but they do half of their damage until it is paid again. The money turns red then, and its tooltip says what upkeep takes. Units that stand alone and workers have none.
 - **Markets** bring in money, but every further one brings in a fifth less than the one before, so that income doesn't snowball.
 - Numbers live in data files: costs and income in `resources/building_data/`, drops in `resources/enemy_data/`, starting amounts in `resources/map_data/`.
 
 ## The map
 Every run gets a new map of 192 by 192 cells, made from a number. The number is shown while paused, where the player can also type one in to play that map, or start over on a new one. The same number gives the same map, and with the same landing also the same streams.
 
-- **Landing**: a run starts with a look over the whole map, where the player clicks on the spot for the Town Hall. It can land within 30 cells of the middle of the map (the yellow line), at least 45 cells from every native settlement, and with an open cell on every side. For the spot under the cursor, the screen shows the building area and counts the stone, timber and room in it, and the cells to the nearest natives. After the click, the Town Hall comes down from orbit, and time starts. `landing_radius`, `landing_distance` and `landing_room` in the map's recipe set the limits.
+- **Landing**: a run starts with a look over the whole map, where the player clicks on the spot for the Town Hall. It can land within 30 cells of the middle of the map (the yellow line), and with an open cell on every side. For the spot under the cursor, the screen shows the building area and counts the stone, timber and room in it, and, unless there is fog, the cells to the nearest natives. After the click, the Town Hall comes down from orbit, and time starts. `landing_radius` and `landing_room` in the map's recipe set the limits.
 
 - **Layers**: the map is made in layers, and each reads the ones before it, so that they fit together. `resources/map_data/standard.tres` has the settings.
   1. **Plateaus**: large, completely level areas on five levels, of which the middle of the map has one of its own. Every border between two levels is a cliff.
@@ -37,12 +37,13 @@ Every run gets a new map of 192 by 192 cells, made from a number. The number is 
   3. **Ground**: cliffs where it is steep, lakes and mire where it is low and wet.
   4. **Forests**: on damp ground, with loose trees at the edge and dense forest inside.
   5. **Rock outcrops**: beside cliffs and here and there in the open, with loose rocks at the edge and solid rock inside. There is always a solid deposit of both stone and timber near the middle.
-  6. **Native settlements**: three to five, on level ground with many deposits around it, or on flat, firm land by a lake. They clear the ground they settle on, and keep their distance from the middle and each other, and there is always a way between them and the Town Hall. The better the spot, the more huts. Every hut is a stand-in for now, because single buildings that do something will replace the settlements ([#28](https://github.com/ergooding/quadrillions/issues/28)).
-- **Ramps are the only ways up and down.** Any slope steeper than a ramp is a cliff. Ramps are brown and stony, and can be built on, so they are good places to close or to guard.
-- **Cliffs, lakes, dense forests and rock outcrops are closed** to everybody, the player's units and enemies alike, and nothing can be built on them. So they split the swarms, and can be part of a maze.
+  6. **Native settlements**: three to five, on level ground with many deposits around it, or on flat, firm land by a lake. They clear the ground they settle on, lie at least 75 cells from the middle and keep their distance from each other, and there is always a way between them and the Town Hall. The better the spot, the more buildings; see "Native buildings".
+  7. **Territories** of large natives, eight in the wild and one beside about half of the settlements.
+- **Ramps are the only ways up and down**, except for elevators and units that climb. Any slope steeper than a ramp is a cliff. Ramps are brown and stony, and can be built on, so they are good places to close or to guard.
+- **Cliffs, lakes, dense forests and rock outcrops are closed** to natives and to almost all units (see "Ways to move"), and nothing can be built on them. So they split the swarms, and can be part of a maze.
 - **Kinds of trees**: loose trees are broad with flat caps, and dense forests are tall spires. So one can tell from above what blocks the way.
-- **Loose trees and rocks** don't stop anybody and can be built over. Dense forest can be gathered from at its edge. Gathering never uses trees up. Within 14 cells of the middle only the starting deposits are in the way.
-- **Dense forest can be cleared** by woodcutters; see below. That opens it for good, for enemies too. Rock outcrops can't be cleared.
+- **Loose trees and rocks** don't stop anybody and can be built over. Dense forest and solid rock are gathered from at their edge. Within 14 cells of the middle only the starting deposits are in the way.
+- **Dense forest can be cleared** by woodcutters; see below. That opens it for good, for enemies too. Rock outcrops can't be cleared, only used up.
 - **The ground looks finer than its cells**: colors have sixteen hard pixels per cell and ragged edges, without soft blends, and hills are smooth curves. While planning, the exact cells and the grid show.
 - **Buildings flatten the ground.** A building stands on a level plane, at the median height of the cells under it before anything was built. Over three cells around it, the ground slopes back to its natural height. A line of walls steps down a hill, because each wall has its own plane.
 - The shape only depends on which buildings stand, not on their order. Removing a building brings the ground back. The ground is prepared as soon as a site is marked, and a planned building already shows it.
@@ -61,12 +62,13 @@ The game explains itself in a handbook of articles that link to each other, in a
 - Time stands still while it is open, and goes on afterwards if it did before.
 
 ## Main menu and debug mode
-The game opens on a menu: continue the campaign, a new campaign, a skirmish (one run on its own), debug mode, or quit. A map number can be typed in for a skirmish or a debug run. While paused, and at the end of a run, there is a way back to the menu.
+The game opens on a menu: continue the campaign, a new campaign, a single run of Exploration or of Waves, debug mode, or quit. A map number can be typed in for a single or a debug run. While paused, and at the end of a run, there is a way back to the menu.
 
 Debug mode is a normal run with extra buttons, for trying out defenses:
 - **Emitters** are placed on the map and send out enemies at a steady rate, from one every two seconds to 20 a second. Clicking one removes it. Nothing comes out while a building stands on it.
 - **Batches** of 10 to 2000 enemies set out at once, divided over the emitters. Without emitters they come from the native settlements of the next wave. Sent while paused, they wait until time goes on.
 - **Building is instant**: buildings, upgrades, units and research are done as soon as they are ordered, also while paused, and no workers are needed. Costs, supplies and what must be researched first stay the same. A button turns it off, for trying things at their normal speed.
+- **Fog of war** can be turned on and off.
 - **The waves are off** until they are turned on, and the timer stands still meanwhile.
 - **The Town Hall can't fall**, and there is no victory, so a test can go on. All enemies can be cleared at once.
 - The route preview shows the streams from the emitters.
@@ -172,13 +174,23 @@ The controls are those of Warcraft 3, with its default keys. **A letter presses 
 - If a node is gone, its workers bring what they gather to the nearest other one. A new node takes in one of them instead of bringing another. Undo gives a node its workers back.
 - `resources/unit_data/` has the size of a batch and the time it takes.
 
+## Deposits
+- **Every cell of rocks or trees holds an amount**, solid rock and dense forest the most. Each batch is taken out of it, and it shrinks as it empties. An empty cell is bare ground for good, so using up dense forest or solid rock opens a way, for natives too.
+- **What is left**: pointing at a deposit shows it for that cell and for the whole deposit. Holding Alt shows it for every deposit in view, and so does placing or selecting something that gathers it. A selected node says how much is left within 18 cells.
+- `resources/scenery/` has the amounts.
+
+## Elevators
+- **An Elevator stands at the foot of a cliff** and reaches the top, up to two levels higher. While placing it, the panel says why a spot doesn't work, and marks show the two cells where units get on and off. Those must stay free.
+- **Units use it by themselves** whenever it is the shorter way, gatherers included. So one node can live off deposits on several levels. It takes up to 12 people at a time, or one wide unit.
+- **Natives can't use it**, but they attack it like any building. If it is destroyed or removed, whoever is on it gets off at the nearer end.
+
 ## Clearing forest
 - Woodcutters can also clear dense forest. That comes before gathering.
 - **They only clear what the player points at**, because a forest can be part of the defenses. With the station selected, a right click on a dense forest puts its flag there, and all its woodcutters clear the dense forest within 4.5 cells of the flag. A right click anywhere else stops them, and they gather again.
 - **Woodcutters can also be sent themselves.** A right click on a dense forest has the selected ones clear it within 4.5 cells, apart from their station's flag. A right click anywhere else moves them there, and then they go on with the forest at the flag, if any, or gather.
 - They start at the edges they can get to and work their way in. Several work on different cells side by side.
 - Each cell takes one woodcutter 4 seconds and yields 2 timber, once. The trees are gone after that, for gathering too. `resources/scenery/dense_trees.tres` has the numbers.
-- A cleared cell is ordinary ground: units and enemies can cross it, and it can be built on. Loose trees are left standing. Enemies change their ways as soon as a new one is quicker, and the route preview shows it.
+- A cleared or used up cell is ordinary ground: units and enemies can cross it, and it can be built on. Loose trees are left standing. Enemies change their ways as soon as a new one is quicker, and the route preview shows it.
 
 ## What buildings can be told to do
 Selecting a building puts its own actions in place of the build menu. They follow from its parts, so every building has the ones that make sense for it, and a group of the same type acts together.
@@ -195,7 +207,7 @@ Selecting a building puts its own actions in place of the build menu. They follo
 
 - If there is more than fits, some buttons open a page of their own, and Cancel leads back.
 - **Damage shows.** Buildings get soot, scratches and holes as they lose health, their lights go out, and from half of their health on they smoke (walls don't). Units and natives get wounds. Repairing or healing takes it away.
-- **Repair** restores a damaged building bit by bit, for up to half of what it cost. It needs no workers, works while paused, and stops if resources run out.
+- **Repair** restores a damaged building bit by bit, for up to half of what it cost. It takes at least one worker beside the building, and more are faster. Free workers come by themselves; a right click on a damaged building sends the selected ones. It stops if resources run out.
 - **Target**: a tower shoots at the nearest native, the toughest, the weakest, or the one closest to the Town Hall. Pick off Shamans and Matriarchs with it.
 
 ## Towers
@@ -253,10 +265,17 @@ The Town Hall issues decrees, and higher levels bring more of them.
 ## Missions
 What wins a run depends on its mission. The tracker at the top right shows how far along it is.
 
+Every mission is played in one of two modes:
+- **Waves**: everything is in view from the start, and waves come on a timer.
+- **Exploration**: the map lies in fog, and nothing comes until the player finds the first settlement. It is won by destroying every native building.
+
+The goals:
+
 - **Survive** a number of waves, of which the last is the final assault. A skirmish asks for eight.
 - **Finish a project**, no matter which. The assault comes within 45 seconds after it is started. On the last world of a campaign the assault has to be beaten too.
 - **Export** resources with a Launch Pad.
 - Where a mission doesn't end by itself, waves keep coming and growing, so that waiting doesn't pay.
+- **Destroy** all native settlements. The tracker counts them, but doesn't say where they are.
 - Losing the Town Hall loses the run in every mission.
 
 ## How enemies move
@@ -269,8 +288,8 @@ Enemies flow to the Town Hall like water down a drain. Every cell has a height, 
 - **Terrain**: climbing takes longer, and mire is slow to cross, so streams bend around both if that is quicker. Ramps push enemies downhill. Because buildings flatten the ground, they change this too. The player's units don't feel any of it. Each enemy type can feel terrain more or less.
 - **Lanes**: every enemy keeps to a lane of its own and swings from side to side, so that a stream is several cells wide instead of a line. `spread` in an enemy's data file decides how wide. After running into something, it goes straight on for a second. The route preview shows seven of the lanes.
 - **Seeds**: every run has a new seed, which bends the ways of each enemy type differently. The same seed and layout always give the same streams.
-- **Waves come from the native settlements**, which are outlined in red and shown on the minimap. The first two waves come from the one nearest to the Town Hall by foot, the next two from the nearest two and so on, and the final assault from all of them. Nothing can be built on a settlement, and nobody can attack one yet.
-- **Time to prepare**: 60 seconds before the first wave, 120 before each of the next and 180 before the final assault, counted from when the last enemy of a wave has set out.
+- **Waves come from the Brood Pits of the native settlements**, which are outlined in red and shown on the minimap once they are known. The first two waves come from the one nearest to the Town Hall by foot, the next two from the nearest two and so on, and the final assault from all of them. Nothing can be built on a settlement. When some of its Brood Pits are destroyed, waves get smaller by their share, and without any left, no more waves come.
+- **Time to prepare**: 60 seconds before the first wave (in Exploration, counted from finding the first settlement), 120 before each of the next and 180 before the final assault, counted from when the last enemy of a wave has set out.
 - **What is in a wave** follows from rules rather than a list. Every wave has an amount of threat that grows with its number and with the danger of the world. The first is small, and from the second on they are hordes that keep the towers firing: about 200 natives, then 350, then 500 and more. They set out over 40 seconds. About half of it is Skitters, by far the most numerous. The rest is divided over up to three other types, picked by the seed of the run. The files in `resources/wave_data/` have the rules for each kind of world.
 - **Crowds spill over.** If more of a wave comes to a gap than can get through, those who would have to wait take another way in, as long as that is quicker than waiting and at most half as long again. Small and fast natives take up less room. Who goes where depends on their lane and on how large the wave is, not on who happens to stand there, so the route preview shows it.
 
@@ -291,6 +310,27 @@ The enemies are the native creatures of the rim worlds. All of them drop organic
 - The mix differs by world: Hulks in the Highlands, even more Skitters in the Barrens, Bloats in the Fenland.
 - Up to 2000 can be on the map at once. If there are more in a wave, the rest sets out as soon as there is room.
 
+## Native buildings
+A settlement is a group of buildings that can be destroyed. Units and towers shoot at one when no native is in reach.
+
+| Building | What it does |
+|---|---|
+| Brood Pit | Sends out the waves |
+| Warren | Lets out Foragers when the settlement is attacked, up to eight at a time |
+| Thorn Spire | Shoots at units in reach |
+| Blood Well | Heals the natives and buildings around it |
+| Hide Hut | Nothing, but it holds the most loot |
+
+## Large natives and their territories
+Hulks, Matriarchs and others also live in the wild, alone or in small groups. They attack whoever enters their territory, and go back when nobody is left there. Once killed they don't come back. While planning, an orange line runs around the territories that were seen. They are no part of the waves.
+
+## Fog of war
+In Exploration, everything beyond what the player's buildings and units see is in fog.
+- **Unexplored land** is dark, but its shape shows: cliffs, lakes, forests and rocks. Explored land out of sight is half dark. Natives only show where somebody sees them, and their buildings once they were found.
+- **The first contact** is the moment a building or unit sees any part of a settlement. It is announced, marked on the minimap, and starts the countdown to the first wave, which comes from there. Until then the player may take as long as they want.
+- **Later waves come from more settlements**, also from ones that weren't found. The route preview only shows the streams of known ones, and says so if there are others.
+- `SightAbility` sets how far something sees. Stalkers and Striders see furthest of the units.
+
 ## Fire
 - **It starts** where a Bloat bursts, or where a Scatter Tower with the Fire upgrade hits. The tower never sets fire to a building itself, but a forest it lights can.
 - **It spreads** from cell to cell between trees and to buildings made of wood. How well something burns depends on its material. Rock, water, metal and bare soil never burn, so a strip of open ground or a row of stone walls holds it.
@@ -304,7 +344,7 @@ The shells of a Mortar, a Martyr and a Bloat explode. That throws everybody arou
 
 - **Being thrown hurts nobody.** The explosion hurts whom it did before, within a smaller circle than it throws. Whoever it kills flies as well, and lies there for a moment.
 - **Nobody gets past a wall or a cliff.** They bounce off, so everybody stays in the part of a maze they were in, and natives go on by the same way from where they land.
-- **Weight counts.** Skitters fly furthest, Hulks only slide a little, and Matriarchs and Behemoths don't move.
+- **Weight counts.** Skitters fly furthest, Hulks only slide a little, and Matriarchs and Behemoths don't move. A sweep of a Behemoth or a Strider throws natives the same way.
 - **A thrown native loses time**: it flies, lies there, gets up and starts again. For two seconds after that it can't be thrown, so Mortars can't hold a swarm in place forever.
 - **A standing squad goes on closing the way** while its members are thrown, and they walk back into line.
 - The route preview doesn't show explosions, as it doesn't show fights.
@@ -322,11 +362,26 @@ The shells of a Mortar, a Martyr and a Bloat explode. That throws everybody arou
 |---|---|---|
 | Barracks | Mauler | A squad of eight that closes four cells and fights hand to hand |
 | | Spitter | A squad of six that closes three cells and shoots over walls, but is frail |
-| | Stalker | Stands alone. The cheapest and fastest, for exploring |
-| Flesh Vat | Behemoth | A living gate: slow, armored and very tough |
-| | Lobber | Stands alone. Throws acid in a high arc at whole groups, but nothing close |
-| Grafting Hall | Mender | Stands alone. Heals the units around it, and doesn't fight |
-| | Martyr | Stands alone. Runs in and bursts |
+| | Stalker | Stands alone. The cheapest and fastest, sees far, for exploring |
+| Flesh Vat | Behemoth | A giant, three cells wide: slow, armored and very tough. Sweeps natives off their feet |
+| | Lobber | A vehicle. Throws acid in a high arc at whole groups, but nothing close |
+| | Strider | A walker that climbs cliffs. Shoots, and sweeps what comes close |
+| Grafting Hall | Mender | A vehicle. Heals the units around it and brings fallen members of squads back, but doesn't fight |
+| | Martyr | A vehicle. Rolls in and bursts |
+
+## Ways to move
+| Way | Who | Mire | Cliffs | Dense forest | Needs a gap of |
+|---|---|---|---|---|---|
+| On foot | Squads, Stalkers, all workers | Half speed | No | No | 1 cell |
+| Wheels | Lobber, Mender, Martyr | No | No, and slow on ramps | No | 2 cells |
+| Legs | Strider | Yes | Climbs one level, slowly and without fighting | No | 2 cells |
+| Giant | Behemoth | Yes | No | Tramples a way that stays open for everybody | 3 cells |
+
+- Units that are sent together take a way that all of them can take, if there is one.
+- If somebody can't get all the way, a message says so and what stops them.
+
+## Sweeps
+A Behemoth, and a Strider up close, hit everything in an arc in front of them. The arc shows on the ground while they wind up, so natives that leave it in time aren't hit. Whoever is hit is thrown, heavy natives less far.
 
 ## Squads
 Units are obstacles that walk, so that the player can rebuild the enemies' way at any time. A squad is one unit with several members.
@@ -337,13 +392,14 @@ Units are obstacles that walk, so that the player can rebuild the enemies' way a
 - **Planning works while paused.** An outline shows the cells a squad will close, and the route preview shows the natives' way as if it had arrived.
 - **Your own units walk past a standing squad**, and buildings can be put where one stands. It then moves aside.
 - **Members fall one by one** as the squad loses health, and hit for themselves, so a hurt squad hits less. It keeps its line until the last one falls. A Mender brings members back.
-- Stalkers, Lobbers, Menders and Martyrs stand alone and never close the way. The Behemoth will, but doesn't yet (#30).
+- **Vehicles and giants** close the way in the same manner, with a square of two by two or three by three cells. Turn does nothing for them.
+- Stalkers stand alone and never close the way.
 
 ## Armies
 An army is whatever is selected, or kept under a number. Units that are ordered to move, attack a spot, patrol or dig in together walk at the pace of the slowest.
 
 - **Dig in** turns an army into a ring that is closed all around. It takes at least one squad that can close the way. Workers, woodcutters and quarriers can't dig in.
-- **The ring** is as wide as the lines of its squads allow. Those who fight hand to hand stand in it, the strongest towards the natives, and the others inside. If there are too few, some who shoot help out, or everybody spreads thinner. Cliffs, lakes, rocks and buildings are part of the ring, so an army closes less ground beside them.
+- **The ring** is as wide as the lines and squares of its squads allow. Those who fight hand to hand stand in it, the strongest towards the natives, and the others inside. If there are too few, some who shoot help out, or everybody spreads thinner. Cliffs, lakes, rocks and buildings are part of the ring, so an army closes less ground beside them.
 - **Before the click** the outline shows every place, and the route preview what the natives will do about it, also without pausing.
 - **Digging in takes 10 seconds** from when a unit is in its place. Then it takes 60% of the damage, and its shots reach 20% further. It still never lasts longer than a wall, so upgraded walls also help armies.
 - **Any other order ends it.** Packing up takes 5 seconds, or less if it wasn't done digging. The ring stays closed for that long.
@@ -371,8 +427,8 @@ Selected units show their orders in place of the build menu. They work while pau
 - **Build**: with workers selected, B opens the build menu.
 
 ## Abilities
-- What a building or unit can do is a list of parts in its data file, such as attack, move, build, gather, income, extract, supplies, upkeep, train, armor, healing, stomping and territory (which lets the player build around it). A wall has none. Any building can have any mix of them, and buildings, units and enemies use the same attack.
-- Enemies have the move and attack parts. What is scattered over the map has parts too: rocks and trees can be gathered from, solid outcrops and dense trees also block the way, and dense trees can be felled.
+- What a building or unit can do is a list of parts in its data file, such as attack, move, build, gather, income, extract, supplies, upkeep, train, armor, healing, stomping, sight, elevator and territory (which lets the player build around it). A wall has none. Any building can have any mix of them, and buildings, units and enemies use the same attack.
+- Enemies have the move and attack parts. Native buildings can also send out waves (send) or guards (guard). What is scattered over the map has parts too: rocks and trees can be gathered from, solid outcrops and dense trees also block the way, and dense trees can be felled.
 - **Everything is made of one material**: wood, rock, soil, water, metal or flesh. Materials have properties, such as how easily they burn. Fire depends on them.
 - The move part makes a building walk. It is not meant for the Town Hall.
 
@@ -405,7 +461,7 @@ It starts as a clean piece of Town Hall on legs. Flesh and bone take it over wit
 Between runs the player looks at a sector of thirteen worlds: four rings of three, and the Cradle in the middle, where the natives come from. A campaign lasts five expeditions at least, so it is a run of its own rather than an endless one, and it is saved after every step. There is one campaign at a time. **New campaign** in the menu replaces it for good, and asks first if an expedition was already sent and the campaign isn't over.
 
 - **Expeditions**: the player picks a world next to one that is held, or in the outer ring, and up to 150 of each resource from the stockpile to take along. Every world shows its kind, its mission, its danger and what it yields before that. Each ring further in is more dangerous, and every expedition makes the whole sector a little more so.
-- **Kinds of world**: Verdant, Highlands, Fenland and Barrens differ in their land, weather, natives and missions.
+- **Kinds of world**: Verdant, Highlands, Fenland and Barrens differ in their land, weather, natives and missions. Each may ask for Purge, an Exploration mission.
 - **A captured world** yields resources to the stockpile after every expedition, and has room for one piece of infrastructure: an Orbital Dock, Refinery, War College, Gene Archive or Garrison.
 - **Doctrines**: after each capture, the player picks one of three. They last for the campaign, and most give something and take something.
 - **Orbit**: the Launch Pad sends resources from a world up to the stockpile and brings them down. What was sent up is safe, even if the world is lost. That is also how a skirmish can save up for an emergency.

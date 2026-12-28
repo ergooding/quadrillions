@@ -20,12 +20,13 @@ const COLORS: Dictionary = {
 ## These stand in the same dusk as the older pictures of buildings and units.
 const OUTSIDE: Array[String] = [
 	"habitat", "market", "laboratory", "launch_pad", "flesh_vat", "grafting_hall", "mortar",
-	"scatter_tower", "forward_base", "citadel", "palace", "behemoth", "lobber", "mender", "stalker", "martyr",
+	"scatter_tower", "elevator", "strider", "forward_base", "citadel", "palace", "behemoth", "lobber", "mender", "stalker", "martyr",
 	"quarrier", "siegebreaker", "worldbreaker", "living_bastion", "walking_citadel", "ravager", "leviathan",
 ]
 
 const PICTURES: Dictionary = {
 	# Buildings
+	"elevator": "14 2 9 21 stone; 14 2 9 2 green; 3 1 2 22 steel; 11 1 2 22 steel; 3 1 10 2 steel; 2 21 12 2 dark; 5 11 6 2 gold!; 5 13 6 1 dark; 7 8 2 3 violet; 7 6 2 2 pink; 7 4 2 1 white!; 6 5 4 1 white!; 7 16 2 3 white!",
 	"habitat": "3 9 9 10 green; 14 9 9 10 green; 4 6 7 3 teal; 15 6 7 3 teal; 5 11 5 3 yellow!; 16 11 5 3 yellow!; 11 13 4 4 steel; 6 15 3 4 black!; 17 15 3 4 black!",
 	"market": "3 10 20 9 wood; 2 5 4 5 red; 6 5 4 5 white; 10 5 4 5 red; 14 5 4 5 white; 18 5 5 5 red; 5 12 7 4 black!; 6 13 2 3 gold; 9 14 2 2 gold; 15 12 5 7 black!",
 	"laboratory": "2 10 22 9 steel; 5 6 9 4 blue; 7 3 5 3 sky; 18 2 2 8 dark; 16 1 6 2 steel; 5 13 4 3 sky!; 11 13 4 3 sky!; 18 13 3 6 black!",
@@ -45,6 +46,7 @@ const PICTURES: Dictionary = {
 	"leviathan": "6 7 16 8 flesh; 1 6 8 7 flesh; 0 10 8 3 sand; 2 7 2 2 sky!; 5 7 2 2 sky!; 4 15 3 4 sand; 11 15 3 4 sand; 18 15 3 4 sand; 8 1 2 7 sand; 12 0 2 8 sand; 16 0 2 8 sand; 20 2 2 6 sand; 12 9 5 3 orange!; 22 9 4 2 flesh",
 	# Units
 	"quarrier": "8 9 8 7 blue; 9 4 6 5 sand; 8 2 8 3 steel; 13 6 1 1 black!; 9 16 2 3 dark; 13 16 2 3 dark; 16 10 3 2 blue; 19 4 1 10 wood; 16 2 7 2 steel; 15 4 2 1 steel!; 22 4 2 1 steel!; 1 13 6 6 stone; 3 11 4 2 stone",
+	"strider": "6 5 12 7 orange; 8 7 8 2 sky!; 17 4 6 3 steel; 21 5 3 1 sky!; 2 6 4 4 flesh; 1 10 3 6 flesh; 0 16 1 3 sand; 2 16 1 3 sand; 4 16 1 3 sand; 7 12 3 4 steel; 5 16 3 6 steel; 15 12 3 4 steel; 17 16 3 6 steel; 4 21 5 2 dark; 16 21 5 2 dark",
 	"behemoth": "4 4 18 11 violet; 2 7 4 10 flesh; 20 7 4 10 flesh; 9 1 8 5 flesh; 10 3 2 1 gold!; 14 3 2 1 gold!; 6 15 5 4 dark; 15 15 5 4 dark; 7 7 12 2 sand; 7 10 12 2 sand",
 	"lobber": "7 8 10 8 green; 9 4 6 5 lime; 10 6 1 1 black!; 13 6 1 1 black!; 6 16 3 3 dark; 15 16 3 3 dark; 18 4 2 6 green; 19 1 5 4 lime",
 	"mender": "9 7 8 9 teal; 10 3 6 5 white; 11 5 1 1 black!; 14 5 1 1 black!; 9 16 2 3 dark; 15 16 2 3 dark; 20 5 2 8 red!; 17 8 8 2 red!",

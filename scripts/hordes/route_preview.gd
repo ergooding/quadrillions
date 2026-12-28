@@ -5,6 +5,9 @@
 ##
 ## It lets a few bodies per enemy type run down a FlowField made for the planned
 ## layout. Enemies move by the same code, so it can't disagree with them.
+##
+## It never shows streams from settlements that the player hasn't found, nor what they would
+## attack. has_hidden_part says that some are missing, and the HUD tells the player.
 class_name RoutePreview
 extends Node3D
 
@@ -14,7 +17,7 @@ const MAX_ARROWS: int = 16384
 ## Lines per place and enemy type, each in another lane. With many places and types there are
 ## fewer of each, for about MOST_LINES together.
 const LINES: int = 7
-const LEAST_LINES: int = 2
+const LEAST_LINES: int = 1
 const MOST_LINES: int = 80
 ## Bodies are moved in steps of this many seconds, for at most so many steps.
 const TIME_STEP: float = 1.0 / 30.0
@@ -29,6 +32,7 @@ var horde_manager: HordeManager = null
 var walking_buildings: WalkingBuildings = null
 var construction: Construction = null
 var unit_manager: UnitManager = null
+var vision: Vision = null
 
 ## The lines of all streams, and the color of each.
 var routes: Array[PackedVector3Array] = []
@@ -75,6 +79,9 @@ func _ready() -> void:
 	add_child(_target_label)
 
 	placer.plan_changed.connect(_request_refresh)
+	horde_manager.native_buildings.destroyed.connect(
+		func(_building: NativeBuilding) -> void: _request_refresh())
+	vision.settlement_found.connect(func(_settlement: Settlement) -> void: _request_refresh())
 	BuildGrid.buildings_changed.connect(_request_refresh)
 	BuildGrid.stands_changed.connect(_request_refresh)
 	Progress.changed.connect(_request_refresh)
@@ -97,6 +104,14 @@ func _exit_tree() -> void:
 ## True while the player is working out what to build.
 func is_planning() -> bool:
 	return placer.is_placing() or get_tree().paused or unit_manager.trial != null
+
+
+## True if a part of the current or next wave sets out from where the player hasn't been.
+func has_hidden_part() -> bool:
+	var spawner := horde_manager.get_wave_spawner()
+	return spawner.enabled and not spawner.waits_for_contact and not spawner.is_done() and (
+		spawner.current_senders().any(func(sender: NativeBuilding) -> bool:
+			return not sender.settlement.is_revealed))
 
 
 ## Show where enemies go from these places too. The streams from the settlements are
@@ -187,14 +202,17 @@ func _start() -> void:
 	var streams: Array[Dictionary] = []
 	var starts_of: Dictionary = {}   # EnemyData -> Array of Vector3, so many for each place
 	var places := _extra_starts.size()
+	var senders: Array[NativeBuilding] = []
 	if spawner.enabled or _extra_starts.is_empty():
-		places += spawner.current_enemy_types().size() * spawner.current_settlements().size()
+		senders = spawner.current_senders().filter(func(sender: NativeBuilding) -> bool:
+			return sender.settlement.is_revealed)
+		places += spawner.current_enemy_types().size() * senders.size()
 	var lines := clampi(MOST_LINES / maxi(places, 1), LEAST_LINES, LINES)
-	if spawner.enabled or _extra_starts.is_empty():
+	if not senders.is_empty():
 		for enemy: EnemyData in spawner.current_enemy_types():
 			starts_of[enemy] = []
-			for settlement: Settlement in spawner.current_settlements():
-				starts_of[enemy].append_array(settlement.sample_positions(lines))
+			for sender: NativeBuilding in senders:
+				starts_of[enemy].append_array(Settlement.sample_positions(sender, lines))
 	for extra: Dictionary in _extra_starts:
 		if not starts_of.has(extra.enemy):
 			starts_of[extra.enemy] = []
@@ -208,6 +226,9 @@ func _start() -> void:
 			"lanes": lines, "lines": [], "ends": [], "targets": [],
 		})
 	_working_on = {"layout": layout, "footprints": footprints, "streams": streams}
+	if streams.is_empty():
+		_clear()
+		return
 	_task = WorkerThreadPool.add_group_task(_follow_stream.bind(
 		layout, streams, spawner.crowds_of(spawner.current_wave())
 	), streams.size(), -1, true)

@@ -14,7 +14,7 @@ const DOUBLE_PRESS_TIME: int = 400
 ## What the player can build, in build menu order, and the Town Hall. Their data files name
 ## what they can be upgraded to.
 const BUILDINGS: Array[String] = [
-	"habitat", "stone_cutter", "forestry_station", "market", "laboratory", "launch_pad",
+	"habitat", "stone_cutter", "forestry_station", "market", "laboratory", "launch_pad", "elevator",
 	"barracks", "flesh_vat", "grafting_hall", "juggernaut", "forward_base",
 	"wall", "tower", "scatter_tower", "mortar",
 	"town_hall",
@@ -44,6 +44,7 @@ var _gathering: Gathering = null
 var _upgrades: Upgrades = null
 var _improvements: Improvements = null
 var _repairs: Repairs = null
+var _elevators: Elevators = null
 var _research: Research = null
 var _government: Government = null
 var _orbit: Orbit = null
@@ -64,6 +65,7 @@ var _sun: DirectionalLight3D = null
 var _weather: Weather = null
 var _crowd_shade: CrowdShade = null
 var _shots: Shots = null
+var _vision: Vision = null
 
 # How far the build grid has faded in, from 0 to 1.
 var _grid_shown: float = 0.0
@@ -96,6 +98,11 @@ func _ready() -> void:
 		Terrain.next_seed = _setup.run_seed
 	Terrain.begin(_setup.world_type.map_recipe)
 	_map = Terrain.map
+	if _has_fog():
+		for settlement: Settlement in _map.settlements:
+			settlement.is_revealed = false
+		for territory: Territory in _map.territories:
+			territory.is_known = false
 	_build_environment()
 	_build_lighting()
 	_build_camera()
@@ -104,7 +111,6 @@ func _ready() -> void:
 	_build_weather()
 	_start_economy()
 	_build_scenery()
-	_build_settlements()
 	_load_building_data()
 	# Everything from here on may ask where the Town Hall is.
 	var landing: LandingScreen = null
@@ -119,6 +125,8 @@ func _ready() -> void:
 	_build_horde_manager()
 	_build_tower_system()
 	_build_units()
+	_build_vision()
+	_build_settlements()
 	_build_progress()
 	_build_fire()
 	# After everything that acts on the abilities of placed buildings.
@@ -130,6 +138,7 @@ func _ready() -> void:
 	_spawn_starting_units()
 	_build_selection()
 	_build_previews()
+	_build_territories()
 	_build_game_over_screen()
 	_wire_signals()
 	_hud.setup(
@@ -138,9 +147,10 @@ func _ready() -> void:
 		BuildGrid.get_unique("town_hall")
 	)
 	_hud.setup_progress(
-		_repairs, _research, _government, _orbit, _tower_system,
+		_repairs, _elevators, _research, _government, _orbit, _tower_system,
 		_mission if not GameRun.is_debug else null
 	)
+	_hud.setup_vision(_vision, _route_preview)
 	if GameRun.is_debug:
 		_build_debug_mode()
 	_update_view_shift()
@@ -308,12 +318,42 @@ func _build_settlements() -> void:
 	var field := SettlementField.new()
 	field.name = "Settlements"
 	field.settlements = _map.settlements
+	field.native_buildings = _horde_manager.native_buildings
 	add_child(field)
-	# Show where enemies come from.
-	for settlement: Settlement in _map.settlements:
-		var marker := Selection.make_outline(settlement.area.size, Selection.ENEMY_COLOR)
-		marker.position = Vector3(settlement.center().x, 0.0, settlement.center().y)
-		add_child(marker)
+
+
+## In debug mode the player turns the fog on.
+func _has_fog() -> bool:
+	return _setup.mission.mode.has_fog and not GameRun.is_debug
+
+
+## What the player sees, and the dark over the rest.
+func _build_vision() -> void:
+	_vision = Vision.new()
+	_vision.name = "Vision"
+	_vision.map = _map
+	_vision.unit_manager = _unit_manager
+	_vision.enabled = _has_fog()
+	add_child(_vision)
+	_horde_manager.vision = _vision
+	_horde_manager.get_wave_spawner().waits_for_contact = (
+		_setup.mission.mode.waits_for_contact and not GameRun.is_debug)
+	var look := FogLook.new()
+	look.name = "FogLook"
+	look.vision = _vision
+	add_child(look)
+
+
+func _build_territories() -> void:
+	var territories := Territories.new()
+	territories.name = "Territories"
+	territories.process_mode = Node.PROCESS_MODE_PAUSABLE
+	territories.horde_manager = _horde_manager
+	territories.unit_manager = _unit_manager
+	territories.map = _map
+	territories.danger = _setup.danger
+	territories.route_preview = _route_preview
+	add_child(territories)
 
 
 ## Let the player pick where the Town Hall lands.
@@ -492,10 +532,16 @@ func _build_horde_manager() -> void:
 	_popups.name = "LootPopups"
 	_popups.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(_popups)
-	_horde_manager.unit_looted.connect(_popups.show_loot)
+	# None of it shows where the player sees nothing.
+	_horde_manager.unit_looted.connect(func(at: Vector3, loot: Dictionary) -> void:
+		if _vision.sees(at):
+			_popups.show_loot(at, loot))
 	_horde_manager.burst.connect(func(at: Vector3, radius: float, color: Color) -> void:
-		BurstRing.fire(self, at, radius, color))
+		if _vision.sees(at):
+			BurstRing.fire(self, at, radius, color))
 	_horde_manager.exploded.connect(func(at: Vector3, push: Push, color: Color) -> void:
+		if not _vision.sees(at):
+			return
 		Explosion.fire(self, at, push.radius, color)
 		_camera_rig.shake(at, push.radius))
 
@@ -527,6 +573,18 @@ func _build_units() -> void:
 	add_child(_unit_manager)
 	_horde_manager.unit_manager = _unit_manager
 
+	_elevators = Elevators.new()
+	_elevators.name = "Elevators"
+	_elevators.process_mode = Node.PROCESS_MODE_PAUSABLE
+	add_child(_elevators)
+	_unit_manager.elevators = _elevators
+	_unit_manager.way_missing.connect(func(unit: PlayerUnit) -> void:
+		_hud.show_message("The %s can't get all the way there. %s" % [
+			unit.data.display_name, unit.travel.limits if unit.travel != null else ""]))
+	_unit_manager.sweep_begun.connect(
+		func(unit: PlayerUnit, attack: AttackAbility, way: Vector3) -> void:
+			SweepMark.show_on(self, unit.position, way, attack))
+
 	_training = Training.new()
 	_training.name = "Training"
 	_training.process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -539,11 +597,18 @@ func _build_units() -> void:
 	_walking_buildings.horde_manager = _horde_manager
 	add_child(_walking_buildings)
 
+	_repairs = Repairs.new()
+	_repairs.name = "Repairs"
+	_repairs.process_mode = Node.PROCESS_MODE_PAUSABLE
+	_repairs.placer = _placer
+	add_child(_repairs)
+
 	_construction = Construction.new()
 	_construction.name = "Construction"
 	_construction.process_mode = Node.PROCESS_MODE_PAUSABLE
 	_construction.unit_manager = _unit_manager
 	_construction.placer = _placer
+	_construction.repairs = _repairs
 	add_child(_construction)
 
 	_forestry = Forestry.new()
@@ -597,14 +662,8 @@ func _build_units() -> void:
 	add_child(_history)
 
 
-## Repairs, and what the player unlocks, decrees, ships and aims for.
+## What the player unlocks, decrees, ships and aims for.
 func _build_progress() -> void:
-	_repairs = Repairs.new()
-	_repairs.name = "Repairs"
-	_repairs.process_mode = Node.PROCESS_MODE_PAUSABLE
-	_repairs.placer = _placer
-	add_child(_repairs)
-
 	_research = Research.new()
 	_research.name = "Research"
 	_research.process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -704,6 +763,14 @@ func _build_previews() -> void:
 	gathering_look.placer = _placer
 	add_child(gathering_look)
 
+	var amounts := DepositLabels.new()
+	amounts.name = "DepositLabels"
+	amounts.camera = _camera_rig.get_camera()
+	amounts.gathering = _gathering
+	amounts.selection = _selection
+	amounts.placer = _placer
+	add_child(amounts)
+
 	var area_preview := BuildAreaPreview.new()
 	area_preview.name = "BuildAreaPreview"
 	area_preview.build_area = _build_area
@@ -719,6 +786,7 @@ func _build_previews() -> void:
 	_route_preview.walking_buildings = _walking_buildings
 	_route_preview.construction = _construction
 	_route_preview.unit_manager = _unit_manager
+	_route_preview.vision = _vision
 	add_child(_route_preview)
 
 	var stand_markers := StandMarkers.new()
@@ -736,6 +804,7 @@ func _build_debug_mode() -> void:
 	_debug_mode.hud = _hud
 	_debug_mode.horde_manager = _horde_manager
 	_debug_mode.route_preview = _route_preview
+	_debug_mode.vision = _vision
 	_debug_mode.makers = [
 		_construction, _upgrades, _improvements, _training, _research, _unit_manager,
 	]
@@ -780,6 +849,12 @@ func _wire_signals() -> void:
 		_hud.ping(at)
 		_tell("Fire!", UiArt.RED)
 		_hud.suggest("Fire", "Fire!", UiArt.RED))
+	_gathering.used_up.connect(func(node: Node3D) -> void:
+		var data: BuildingData = node.get_meta("building_data")
+		_hud.ping(node.position)
+		_tell("There is no %s left near the %s." % [
+			Economy.display_name(ExtractAbility.of(data).resource).to_lower(), data.display_name
+		], UiArt.RED))
 	_mission.completed.connect(_on_mission_completed)
 	_camera_rig.right_clicked.connect(_on_right_clicked)
 	_camera_rig.right_click_orders = _is_right_click_order
@@ -795,12 +870,29 @@ func _wire_signals() -> void:
 	_placer.placement_cancelled.connect(_hud.clear_message)
 	_placer.placement_refused.connect(_on_placement_refused)
 	_horde_manager.wave_started.connect(_on_wave_started)
+	_horde_manager.native_buildings.settlement_destroyed.connect(_on_settlement_destroyed)
+	_vision.settlement_found.connect(_on_settlement_found)
 	_horde_manager.core_destroyed.connect(_on_core_destroyed)
 
 
 # ---------------------------------------------------------------------------
 # Signal handlers
 # ---------------------------------------------------------------------------
+
+## The first one that the player finds wakes the natives up.
+func _on_settlement_found(settlement: Settlement) -> void:
+	var spawner := _horde_manager.get_wave_spawner()
+	_hud.ping(settlement.middle())
+	if spawner.waits_for_contact:
+		spawner.make_contact(settlement)
+		_tell("You have found the natives, and they have seen you. They will come.", UiArt.RED)
+	else:
+		_tell("You have found another settlement of the natives.", UiArt.RED)
+
+
+func _on_settlement_destroyed(_settlement: Settlement) -> void:
+	_tell("The settlement is destroyed.")
+
 
 ## Back to where the run was started from.
 func _leave() -> void:
@@ -925,6 +1017,10 @@ func _repair() -> void:
 	else:
 		for building: Node3D in damaged:
 			_repairs.start(building)
+		if not _construction.has_willing_worker():
+			_hud.show_message("Repairs take a worker. Train one at the Town Hall."
+				if _construction.worker_count() == 0
+				else "Repairs take a worker, and all of yours were told to stay where they are.")
 
 
 ## Have the selected towers go for the next kind of target.

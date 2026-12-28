@@ -2,7 +2,8 @@
 ## they always fit together:
 ##   plateaus -> ramps (read plateaus) -> ground (reads heights and wetness) -> forests -> outcrops (read cliffs) ->
 ##   starting deposits (read what can be reached) -> reach -> settlements (read deposits,
-##   water, how flat it is and reach)
+##   water, how flat it is and reach) -> territories (read all of it) ->
+##   amounts of the deposits
 ## The same recipe and seed always give the same map.
 class_name MapGenerator
 extends RefCounted
@@ -23,8 +24,7 @@ const ROCKS: int = 1
 const TREES: int = 2
 const DENSE_TREES: int = 3
 const DENSE_ROCKS: int = 4
-const HUT: int = 5
-const CAMPFIRE: int = 6
+const CAMPFIRE: int = 5
 
 ## Plateaus count as connected if their border has at least this many corners.
 const OPEN_BORDER: int = 5
@@ -32,6 +32,11 @@ const OPEN_BORDER: int = 5
 ## Spots for settlements are tried this many cells apart, and not so close to the edge.
 const SPOT_STEP: int = 3
 const SPOT_EDGE: int = 4
+## Random spots that are tried for each native building, and the room it keeps to the others.
+const PLACE_TRIES: int = 60
+const PLACE_GAP: float = 0.35
+## Random spots that are compared for each territory.
+const TERRITORY_TRIES: int = 40
 
 var _recipe: MapRecipe = null
 var _map: MapData = null
@@ -68,7 +73,7 @@ func _try(recipe: MapRecipe, run_seed: int, attempt: int) -> bool:
 	for id: String in ["plain", "mire", "ramp", "cliff", "lake"]:
 		_map.types.append(load("res://resources/terrain/%s.tres" % id))
 	_map.scenery_types.append(null)
-	for id: String in ["rocks", "trees", "dense_trees", "dense_rocks", "hut", "campfire"]:
+	for id: String in ["rocks", "trees", "dense_trees", "dense_rocks", "campfire"]:
 		_map.scenery_types.append(load("res://resources/scenery/%s.tres" % id))
 	_make_plateaus()
 	_make_ramps()
@@ -83,6 +88,8 @@ func _try(recipe: MapRecipe, run_seed: int, attempt: int) -> bool:
 	# Those are in the way too.
 	_find_reach()
 	_make_settlements()
+	_make_territories()
+	_fill_deposits()
 	return (
 		share >= recipe.least_closed and share <= recipe.most_closed
 		and _map.reachable.count(1) >= recipe.least_reachable * SIZE * SIZE
@@ -91,13 +98,19 @@ func _try(recipe: MapRecipe, run_seed: int, attempt: int) -> bool:
 
 
 ## Work out again what depends on where the Town Hall stands: how far it is to the
-## settlements, and so which come first. Everything else about a map stays the same.
+## settlements, and so which come first, and who would live too close. Everything else about a
+## map stays the same.
 static func move_home(map: MapData, home: Vector2i) -> void:
 	var generator := MapGenerator.new()
 	generator._map = map
 	map.home = home
 	generator._find_reach()
 	generator._measure_settlements()
+	var town_hall := Vector3(home.x + 0.5, 0.0, home.y + 0.5)
+	map.territories = map.territories.filter(func(territory: Territory) -> bool:
+		return (
+			territory.center.distance_to(town_hall)
+			>= territory.radius + map.recipe.territory_distance))
 
 
 func _noise(layer: int, size: float, octaves: int) -> FastNoiseLite:
@@ -556,7 +569,7 @@ func _make_settlements() -> void:
 		if _map.settlements.all(func(other: Settlement) -> bool:
 			return other.center().distance_to(spot.center()) >= _recipe.settlement_spacing
 		):
-			_settle(spot)
+			_settle(spot, closed_sums)
 	# What they cleared is open now.
 	_find_reach()
 	_measure_settlements()
@@ -571,22 +584,198 @@ func _measure_settlements() -> void:
 		return a.distance < b.distance)
 
 
-func _settle(spot: Settlement) -> void:
+## Clear the ground of a settlement and decide what stands on it. Better spots have larger ones.
+func _settle(spot: Settlement, closed_sums: PackedInt32Array) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([_noise_seed, 7, spot.area])
+	var richness := clampf(inverse_lerp(_recipe.least_worth, 1.0, spot.worth), 0.0, 1.0)
+	var most := roundi(lerpf(0.0, _recipe.settlement_growth, richness))
+	for more: int in range(most, 0, -1):
+		var larger := spot.area.grow(more)
+		if (
+			Rect2i(0, 0, SIZE, SIZE).grow(-SPOT_EDGE).encloses(larger)
+			and _count(closed_sums, larger) == 0
+		):
+			spot.area = larger
+			break
 	for x: int in range(spot.area.position.x, spot.area.end.x):
 		for y: int in range(spot.area.position.y, spot.area.end.y):
-			_put(NOTHING, Vector2i(x, y))
+			var cell := Vector2i(x, y)
+			spot.cover[cell] = _map.scenery[y * SIZE + x]
+			_put(NOTHING, cell)
 	_put(CAMPFIRE, Vector2i(spot.center().floor()))
-	var count := roundi(lerpf(4.0, 8.0, inverse_lerp(_recipe.least_worth, 1.0, spot.worth)))
-	var turn := rng.randf() * TAU
-	for i: int in range(count):
-		var angle := turn + (i + rng.randf_range(-0.15, 0.15)) * TAU / count
-		var away := spot.area.size.x * rng.randf_range(0.34, 0.42)
-		var hut := spot.center() + Vector2.from_angle(angle) * away
-		spot.huts.append(hut)
-		_put(HUT, Vector2i(hut.floor()))
+	var count := roundi(lerpf(_recipe.fewest_buildings, _recipe.most_buildings, richness))
+	for type: NativeBuildingData in _pick_buildings(count, rng):
+		_place_building(spot, type, rng)
 	_map.settlements.append(spot)
+
+
+## What a settlement is made of: the least of every type, and then by chance.
+func _pick_buildings(count: int, rng: RandomNumberGenerator) -> Array[NativeBuildingData]:
+	var result: Array[NativeBuildingData] = []
+	var total := 0.0
+	for type: NativeBuildingData in _recipe.native_buildings:
+		total += type.frequency
+		for i: int in range(type.least):
+			result.append(type)
+	while result.size() < count and total > 0.0:
+		var roll := rng.randf() * total
+		for type: NativeBuildingData in _recipe.native_buildings:
+			roll -= type.frequency
+			if roll < 0.0:
+				result.append(type)
+				break
+	return result
+
+
+## Put a building where there is room around the fire. If there is none, it is left out.
+func _place_building(spot: Settlement, type: NativeBuildingData, rng: RandomNumberGenerator) -> void:
+	var margin := type.radius + 0.1
+	for i: int in range(PLACE_TRIES):
+		var at := Vector2(spot.area.position) + Vector2(
+			rng.randf_range(margin, spot.area.size.x - margin),
+			rng.randf_range(margin, spot.area.size.y - margin)
+		)
+		if at.distance_to(spot.center()) < type.radius + 1.0:
+			continue
+		if spot.places.any(func(other: Settlement.Place) -> bool:
+			return other.at.distance_to(at) < other.data.radius + type.radius + PLACE_GAP
+		):
+			continue
+		var place := Settlement.Place.new()
+		place.data = type
+		place.at = at
+		spot.places.append(place)
+		return
+
+
+## Say how much every cell holds, and which of them make up one deposit.
+func _fill_deposits() -> void:
+	_map.amounts.resize(SIZE * SIZE)
+	_map.deposit_of.resize(SIZE * SIZE)
+	_map.deposit_of.fill(-1)
+	var parts: Array[DepositAbility] = []
+	for type: SceneryData in _map.scenery_types:
+		parts.append(DepositAbility.of(type) if type != null else null)
+	for start: int in range(SIZE * SIZE):
+		var part := parts[_map.scenery[start]]
+		if part == null or _map.deposit_of[start] >= 0:
+			continue
+		var deposit := Deposit.new()
+		deposit.resource = part.resource
+		var number := _map.deposits.size()
+		_map.deposits.append(deposit)
+		_map.deposit_of[start] = number
+		var next: Array[int] = [start]
+		var sum := Vector2i.ZERO
+		while not next.is_empty():
+			var i: int = next.pop_back()
+			var cell := Vector2i(i % SIZE, i / SIZE)
+			_map.amounts[i] = parts[_map.scenery[i]].amount
+			deposit.cells.append(cell)
+			deposit.full += _map.amounts[i]
+			sum += cell
+			for y: int in range(maxi(cell.y - Deposit.GAP, 0), mini(cell.y + Deposit.GAP + 1, SIZE)):
+				for x: int in range(maxi(cell.x - Deposit.GAP, 0), mini(cell.x + Deposit.GAP + 1, SIZE)):
+					var j := y * SIZE + x
+					if _map.deposit_of[j] >= 0:
+						continue
+					var other := parts[_map.scenery[j]]
+					if other != null and other.resource == deposit.resource:
+						_map.deposit_of[j] = number
+						next.append(j)
+		deposit.amount = deposit.full
+		var middle := Vector2(sum) / deposit.cells.size()
+		var nearest := INF
+		for cell: Vector2i in deposit.cells:
+			var away := middle.distance_squared_to(cell)
+			if away < nearest:
+				nearest = away
+				deposit.middle = cell
+
+
+## Large natives and small groups live between the settlements, where there is something worth
+## guarding: deposits and ramps.
+func _make_territories() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([_noise_seed, 12])
+	var worth := PackedByteArray()
+	worth.resize(SIZE * SIZE)
+	for i: int in range(SIZE * SIZE):
+		worth[i] = 1 if _map.scenery[i] != NOTHING or _map.kinds[i] == RAMP else 0
+	var sums := _sum_up(worth)
+	for settlement: Settlement in _map.settlements:
+		if rng.randf() < _recipe.guarded_settlements:
+			_add_territory(WildlifeGroup.Zone.SETTLEMENT, settlement, sums, rng)
+	for i: int in range(_recipe.most_territories):
+		_add_territory(
+			WildlifeGroup.Zone.NEAR if i % 2 == 0 else WildlifeGroup.Zone.FAR, null, sums, rng)
+
+
+## Put a group on the best of a few spots in a zone, or nowhere if none will do.
+func _add_territory(
+		zone: WildlifeGroup.Zone, beside: Settlement, sums: PackedInt32Array,
+		rng: RandomNumberGenerator) -> void:
+	var group := _pick_group(zone, rng)
+	if group == null:
+		return
+	var best := Vector2i(-1, -1)
+	var most := -1
+	for i: int in range(TERRITORY_TRIES):
+		var cell := Vector2i(rng.randi_range(6, SIZE - 7), rng.randi_range(6, SIZE - 7))
+		if beside != null:
+			var out := beside.area.size.x * 0.5 + rng.randf_range(5.0, 10.0)
+			cell = Vector2i((beside.center() + Vector2.RIGHT.rotated(rng.randf() * TAU) * out).floor())
+		var count := _count(sums, Rect2i(cell, Vector2i.ONE).grow(int(group.radius)))
+		if count > most and _can_live(cell, zone):
+			most = count
+			best = cell
+	if best.x < 0:
+		return
+	var territory := Territory.new()
+	territory.center = Vector3(best.x + 0.5, 0.0, best.y + 0.5)
+	territory.radius = group.radius
+	territory.group = group
+	_map.territories.append(territory)
+
+
+func _pick_group(zone: WildlifeGroup.Zone, rng: RandomNumberGenerator) -> WildlifeGroup:
+	var groups := _recipe.wildlife.filter(func(group: WildlifeGroup) -> bool:
+		return group.zone == zone)
+	var total := 0.0
+	for group: WildlifeGroup in groups:
+		total += group.frequency
+	var roll := rng.randf() * total
+	for group: WildlifeGroup in groups:
+		roll -= group.frequency
+		if roll < 0.0:
+			return group
+	return null
+
+
+## True if there is a way to a cell, room around it, and nobody else close by.
+func _can_live(cell: Vector2i, zone: WildlifeGroup.Zone) -> bool:
+	if not Rect2i(2, 2, SIZE - 4, SIZE - 4).has_point(cell):
+		return false
+	for x: int in range(cell.x - 1, cell.x + 2):
+		for y: int in range(cell.y - 1, cell.y + 2):
+			if _map.reachable[y * SIZE + x] == 0:
+				return false
+	var away := _from_middle(cell.x, cell.y)
+	if away < _recipe.landing_radius:
+		return false
+	if zone != WildlifeGroup.Zone.SETTLEMENT:
+		if (away >= _recipe.far_distance) != (zone == WildlifeGroup.Zone.FAR):
+			return false
+		var too_close := _map.settlements.any(func(settlement: Settlement) -> bool:
+			return settlement.area.grow(8).has_point(cell))
+		if too_close:
+			return false
+	elif _map.is_settled(cell):
+		return false
+	var at := Vector3(cell.x + 0.5, 0.0, cell.y + 0.5)
+	return _map.territories.all(func(other: Territory) -> bool:
+		return other.center.distance_to(at) >= _recipe.territory_spacing)
 
 
 ## For every corner, the sum of all cells above and to the left of it. With that,

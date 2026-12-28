@@ -135,6 +135,7 @@ var _upgrades: Upgrades = null
 var _improvements: Improvements = null
 var _unit_orders: UnitOrders = null
 var _repairs: Repairs = null
+var _elevators: Elevators = null
 var _research: Research = null
 var _government: Government = null
 var _orbit: Orbit = null
@@ -146,6 +147,7 @@ var _town_hall: Node3D = null
 
 var _root: Control = null
 var _minimap: Minimap = null
+var _route_preview: RoutePreview = null
 var _portrait: Portrait = null
 
 var _resource_labels: Dictionary = {}   # resource id -> Label
@@ -413,7 +415,7 @@ func _explain(action: EntityData) -> PackedStringArray:
 		title = "Train %s" % title
 		var block := BlockAbility.of(unit)
 		if block != null:
-			text += " Mobile obstacle: closes up to %d cells." % block.line_length
+			text += " Mobile obstacle: closes up to %d cells." % block.cell_count()
 	elif action is BuildingData:
 		var next := action as BuildingData
 		if _is_all_upgrading():
@@ -711,18 +713,26 @@ func setup(
 ## setup. mission is null if there is nothing to win.
 func setup_progress(
 		repairs: Repairs,
+		elevators: Elevators,
 		research: Research,
 		government: Government,
 		orbit: Orbit,
 		tower_system: TowerSystem,
 		mission: Mission) -> void:
 	_repairs = repairs
+	_elevators = elevators
 	_research = research
 	_government = government
 	_orbit = orbit
 	_tower_system = tower_system
 	_mission = mission
 	_tracker.visible = mission != null
+
+
+## Connect what depends on what the player sees. Call right after setup as well.
+func setup_vision(vision: Vision, route_preview: RoutePreview) -> void:
+	_minimap.vision = vision
+	_route_preview = route_preview
 
 
 ## Draw attention to a spot on the minimap.
@@ -987,7 +997,7 @@ func _build_info_panel() -> void:
 	var controls: Array[PackedStringArray] = [
 		["Left", "select"], ["Right", "order"], ["Ctrl+1", "set group"], ["1", "its group"],
 		["F8", "idle worker"], ["Backsp.", "Town Hall"], ["Enter", "last alert"], ["Arrows", "camera"],
-		["Space", "pause"], ["Ctrl+Z", "undo"], ["Alt", "health"], ["F1", "help"],
+		["Space", "pause"], ["Ctrl+Z", "undo"], ["Alt", "counts"], ["F1", "help"],
 	]
 	# Where each column starts, and how much room its keys take.
 	var columns: Array[Vector2] = [Vector2(10.0, 74.0), Vector2(198.0, 80.0), Vector2(408.0, 74.0)]
@@ -1099,11 +1109,15 @@ func _refresh_tracker() -> void:
 		return
 	var lines := PackedStringArray([GameRun.setup.title + ": " + _mission.data.display_name])
 	lines.append_array(_mission.status())
-	if not _wave_spawner.is_done():
+	if _wave_spawner.waits_for_contact:
+		lines.append("The natives don't come until you find them.")
+	elif not _wave_spawner.is_done():
 		lines.append("%s: %s" % [
 			"Now" if _wave_spawner.is_spawning() else "Next",
 			_wave_spawner.current_wave().describe()
 		])
+	if _route_preview.has_hidden_part():
+		lines.append("Some of them come from a settlement you haven't found.")
 	var text := "\n".join(lines)
 	if _tracker_label.text != text:
 		_tracker_label.text = text
@@ -1283,7 +1297,7 @@ func refresh() -> void:
 	_minimap.view_bottom = 1.0 - CENTER_HEIGHT / window_height
 
 	_enemies_label.text = "Units %d    Natives %d    Killed %d" % [
-		_unit_manager.units.size(), _horde_manager.alive_count(), _kill_count
+		_unit_manager.units.size(), _horde_manager.raider_count(), _kill_count
 	]
 	_wave_label.text = _wave_text()
 	_town_hall_health = 0.0
@@ -1346,6 +1360,8 @@ func _suggest_news() -> void:
 		suggest("Upkeep", "There is not enough money for upkeep. Your mobile obstacles hit less hard.", UiArt.RED)
 	if _suggestion_left > 0.0 or not _wave_spawner.enabled or _wave_spawner.is_done():
 		return
+	if _wave_spawner.waits_for_contact:
+		return
 	for entry: WaveEntry in _wave_spawner.current_wave().entries:
 		var native := entry.enemy.display_name
 		if not _suggested.has(native):
@@ -1353,9 +1369,32 @@ func _suggest_news() -> void:
 			return
 
 
+func _show_native(unit: HordeUnit) -> void:
+	var stats := PackedStringArray()
+	if unit.weapon != null:
+		stats.append("Damage %s" % _number(unit.weapon.ability.damage))
+		if unit.weapon.ability.is_ranged():
+			stats.append("Range %s" % _number(unit.weapon.ability.reach))
+	if unit.speed > 0.0 and not unit.is_building():
+		stats.append("Speed %.1f" % unit.speed)
+	_show_stats("    ".join(stats))
+	var doing := "Heading for the Town Hall."
+	if unit.is_building():
+		doing = unit.data.description
+	elif unit.state == HordeUnit.State.ATTACKING:
+		doing = "Attacking."
+	elif unit.territory != null:
+		doing = "Guards its territory."
+	_description_label.text = "%s %s" % [doing, _loot_text(unit.data)]
+
+
 func _wave_text() -> String:
 	if not _wave_spawner.enabled:
 		return "Waves are off"
+	if _wave_spawner.waits_for_contact:
+		return "No natives found"
+	if _wave_spawner.are_natives_beaten():
+		return "No more waves"
 	if _wave_spawner.is_done():
 		return "FINAL ASSAULT"
 	var number := _wave_spawner.current_wave_index() + 1
@@ -1399,11 +1438,7 @@ func _refresh_info() -> void:
 		_portrait.show_type(unit.data)
 		_name_label.text = unit.data.display_name
 		_name_label.add_theme_color_override("font_color", UiArt.RED)
-		_show_stats("Damage %s    Speed %.1f" % [_number(unit.weapon.ability.damage), unit.speed])
-		var attacking := unit.state == HordeUnit.State.ATTACKING
-		_description_label.text = "%s %s" % [
-			"Attacking." if attacking else "Heading for the Town Hall.", _loot_text(unit.data)
-		]
+		_show_native(unit)
 		_show_health(unit.hp, unit.data.max_health)
 	elif _selection.own_unit != null:
 		var unit := _selection.own_unit
@@ -1415,7 +1450,8 @@ func _refresh_info() -> void:
 		if attack != null:
 			stats.append("Damage %s%s" % [
 				_number(attack.damage),
-				"" if unit.squad == null else " x %d" % unit.squad.members.size()
+				" to all in front" if attack.is_sweep()
+				else "" if unit.squad == null else " x %d" % unit.squad.members.size()
 			])
 			stats.append("Range %s" % _number(attack.reach))
 		var move := MoveAbility.of(unit.data)
@@ -1426,7 +1462,12 @@ func _refresh_info() -> void:
 			stats.append("-%s/min" % Economy.describe(upkeep.per_minute))
 		_show_stats("    ".join(stats))
 		var doing := "On guard."
-		if unit.prey != null:
+		if unit.ride != null:
+			doing = (
+				"Riding an elevator." if unit.ride.is_aboard else "Waiting for the elevator.")
+		elif unit.is_climbing():
+			doing = "Climbing. It can't fight here."
+		elif unit.prey != null:
 			doing = "Attacking the %s." % unit.prey.data.display_name
 		elif unit.pack_left > 0.0:
 			doing = "Packing up."
@@ -1444,7 +1485,8 @@ func _refresh_info() -> void:
 			doing = "Holding its ground."
 		elif _construction.job_of(unit) != null:
 			doing = "%s the %s." % [
-				"Heading for" if unit.mover.is_walking() else "Building",
+				"Heading for" if unit.mover.is_walking()
+				else "Repairing" if _construction.is_repairer(unit) else "Building",
 				_construction.job_of(unit).display_name
 			]
 		elif _forestry.has_job(unit):
@@ -1489,8 +1531,17 @@ func _refresh_info() -> void:
 ## What a finished building is busy with, besides training, or "".
 func _work_text(building: Node3D) -> String:
 	var parts := PackedStringArray()
+	if ElevatorAbility.of(building.get_meta("building_data")) != null:
+		var users := _elevators.users_of(building)
+		if not _elevators.is_working(building):
+			parts.append("Out of order: something is in the way at its foot or on top")
+		elif users > 0:
+			parts.append("%d waiting or on board" % users)
 	if _repairs.is_repairing(building):
-		parts.append("Being repaired")
+		parts.append(
+			"Being repaired" if _repairs.is_worked_on(building)
+			else "A worker is coming to repair it" if _construction.workers_on(building) > 0
+			else "Waiting for a worker to repair it")
 	if _upgrades.is_upgrading(building):
 		parts.append("Upgrading to %s: %ds left" % [
 			_upgrades.next_of(building).display_name, ceili(_upgrades.time_left(building))
@@ -1650,6 +1701,20 @@ func _gathered_by(building: Node3D) -> Dictionary:
 	return _gathering.income_of(building)
 
 
+## What there is to gather around the building that is being placed or selected.
+func _left_for(data: BuildingData) -> int:
+	if _placer.get_active_data() == data:
+		if _placer.plan.is_empty():
+			return 0
+		return _gathering.left_around(
+			ExtractAbility.of(data).resource, (_placer.plan.back() as PlannedBuilding).footprint())
+	var building := _selection.building
+	if BuildGrid.is_site(building) or BuildGrid.is_walking(building):
+		return _gathering.left_around(
+			ExtractAbility.of(data).resource, BuildGrid.footprint_of(building))
+	return _gathering.left_near(building)
+
+
 ## gathered is what this building's gatherers bring in a minute, or what the first one would
 ## where it is being placed. attack is what it shoots with, or null.
 func _show_building_type(data: BuildingData, gathered: Dictionary, attack: AttackAbility) -> void:
@@ -1678,12 +1743,18 @@ func _show_building_type(data: BuildingData, gathered: Dictionary, attack: Attac
 		stats.append("Nobody is gathering for it")
 	elif extract != null:
 		stats.append("About +%s a minute" % Economy.describe(gathered))
+	if extract != null:
+		var left := _left_for(data)
+		stats.append("%d left nearby" % left if left > 0 else "Nothing left nearby")
 	var move := MoveAbility.of(data)
 	if move != null:
 		stats.append("Speed %s" % _number(move.speed))
 	var armor := ArmorAbility.of(data)
 	if armor != null:
 		stats.append("Armor %s" % _number(armor.amount))
+	var elevator := ElevatorAbility.of(data)
+	if elevator != null:
+		stats.append("Carries %d at a time" % elevator.room)
 	var stomp := StompAbility.of(data)
 	if stomp != null:
 		stats.append("Stomps for %s" % _number(stomp.damage))

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="Travel" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/navigation/travel.gd" id="travel"]
+
+[resource]
+script = ExtResource("travel")
+id = "giant"
+display_name = "As a giant"
+limits = "It needs room for three cells, and doesn't cross cliffs or lakes."
+width = 3
+paces = {}
+climbs = 0.0
+breaks = {"dense_trees": 0.3}

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="UnitData" load_steps=11 format=3]
+[gd_resource type="Resource" script_class="UnitData" load_steps=13 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/lobber.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="unit_data"]
@@ -8,39 +8,57 @@
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="Resource" path="res://resources/parts/dig_in.tres" id="dig_in"]
 [ext_resource type="Resource" path="res://resources/shot_looks/acid_sac.tres" id="look"]
+[ext_resource type="Script" path="res://scripts/abilities/sight_ability.gd" id="sight_ability"]
+[ext_resource type="Resource" path="res://resources/travel/wheels.tres" id="travel"]
+[ext_resource type="Script" path="res://scripts/abilities/block_ability.gd" id="block"]
+[ext_resource type="Script" path="res://scripts/abilities/upkeep_ability.gd" id="upkeep"]
 
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move_ability")
-speed = 2.4
-weight = 3.0
+travel = ExtResource("travel")
+speed = 2.6
+weight = 6.0
 
 [sub_resource type="Resource" id="AttackAbility"]
 script = ExtResource("attack_ability")
-damage = 7.0
-interval = 2.2
-reach = 8.0
-least_reach = 2.0
-splash = 1.4
+damage = 14.0
+interval = 2.4
+reach = 9.0
+least_reach = 2.5
+splash = 1.7
 is_lobbed = true
 shot_color = Color(0.7, 1.0, 0.3, 1)
 look = ExtResource("look")
+
+[sub_resource type="Resource" id="SightAbility"]
+script = ExtResource("sight_ability")
+radius = 12.0
+
+[sub_resource type="Resource" id="BlockAbility"]
+script = ExtResource("block")
+line_length = 2
+is_square = true
+
+[sub_resource type="Resource" id="UpkeepAbility"]
+script = ExtResource("upkeep")
+per_minute = {"money": 16}
 
 [resource]
 script = ExtResource("unit_data")
 id = "lobber"
 display_name = "Lobber"
 material = ExtResource("flesh")
-description = "Stands alone. Heaves sacs of acid over walls and cliffs that splash on whole groups. Helpless up close."
+description = "A siege gun on wheels. Heaves sacs of acid over walls and cliffs that splash on whole groups. Closes the way where it stands, but is helpless up close, and can't leave dry ground."
 hotkey = "L"
-cost = {"money": 25, "timber": 5, "organic": 20}
-train_time = 9.0
-max_health = 25.0
-population = 2
+cost = {"money": 150, "timber": 40, "organic": 50}
+train_time = 32.0
+max_health = 200.0
+population = 5
 guard_range = 8.0
 color = Color(0.55, 0.75, 0.35, 1)
-radius = 0.517
+radius = 0.95
 model = ExtResource("model")
 height = 1.61
-size = 1.15
+size = 1.0
 stride = 0.92
-abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("AttackAbility"), ExtResource("dig_in")])
+abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("BlockAbility"), SubResource("UpkeepAbility"), SubResource("AttackAbility"), ExtResource("dig_in"), SubResource("SightAbility")])

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="BuildingData" load_steps=27 format=3]
+[gd_resource type="Resource" script_class="BuildingData" load_steps=29 format=3]
 
 [ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="building_data"]
 [ext_resource type="Script" path="res://scripts/abilities/income_ability.gd" id="income_ability"]
@@ -20,6 +20,7 @@
 [ext_resource type="PackedScene" path="res://resources/models/citadel.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/abilities/territory_ability.gd" id="territory_ability"]
 [ext_resource type="Resource" path="res://resources/shot_looks/heavy_bolt.tres" id="look"]
+[ext_resource type="Script" path="res://scripts/abilities/sight_ability.gd" id="sight_ability"]
 
 [sub_resource type="Resource" id="TerritoryAbility"]
 script = ExtResource("territory_ability")
@@ -52,6 +53,10 @@ reach = 12.0
 shot_color = Color(1, 0.85, 0.5, 1)
 look = ExtResource("look")
 
+[sub_resource type="Resource" id="SightAbility"]
+script = ExtResource("sight_ability")
+radius = 30.0
+
 [resource]
 script = ExtResource("building_data")
 id = "town_hall"
@@ -71,4 +76,4 @@ color = Color(0.72, 0.72, 0.8, 1)
 model = ExtResource("model")
 height = 4.4
 max_health = 1300.0
-abilities = Array[ExtResource("ability")]([SubResource("IncomeAbility"), SubResource("SuppliesAbility"), SubResource("TrainAbility"), SubResource("GovernAbility"), SubResource("AttackAbility"), SubResource("TerritoryAbility")])
+abilities = Array[ExtResource("ability")]([SubResource("IncomeAbility"), SubResource("SuppliesAbility"), SubResource("TrainAbility"), SubResource("GovernAbility"), SubResource("AttackAbility"), SubResource("TerritoryAbility"), SubResource("SightAbility")])

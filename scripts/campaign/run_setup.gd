@@ -5,6 +5,7 @@ extends RefCounted
 
 const SKIRMISH_WORLD: String = "res://resources/world_types/verdant.tres"
 const SKIRMISH_MISSION: String = "res://resources/mission_data/skirmish.tres"
+const EXPLORATION_MISSION: String = "res://resources/mission_data/exploration.tres"
 
 var title: String = "Skirmish"
 var world_type: WorldType = null
@@ -25,10 +26,11 @@ var picks_landing: bool = false
 var is_expedition: bool = false
 
 
-## A run on its own.
-static func skirmish(p_seed: int) -> RunSetup:
+## A run on its own, with one of the missions above. That decides the mode.
+static func skirmish(p_seed: int, mission_path: String = SKIRMISH_MISSION) -> RunSetup:
 	var result := RunSetup.new()
 	result.world_type = load(SKIRMISH_WORLD) as WorldType
-	result.mission = load(SKIRMISH_MISSION) as MissionData
+	result.mission = load(mission_path) as MissionData
+	result.title = result.mission.mode.display_name
 	result.run_seed = p_seed
 	return result

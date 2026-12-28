@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="WildlifeGroup" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/hordes/wildlife_group.gd" id="wildlife_group"]
+[ext_resource type="Script" path="res://scripts/hordes/wave_entry.gd" id="wave_entry"]
+[ext_resource type="Resource" path="res://resources/enemy_data/matriarch.tres" id="matriarch"]
+[ext_resource type="Resource" path="res://resources/enemy_data/hulk.tres" id="hulk"]
+
+[sub_resource type="Resource" id="Matriarch"]
+script = ExtResource("wave_entry")
+enemy = ExtResource("matriarch")
+count = 1
+
+[sub_resource type="Resource" id="Hulk"]
+script = ExtResource("wave_entry")
+enemy = ExtResource("hulk")
+count = 2
+
+[resource]
+script = ExtResource("wildlife_group")
+display_name = "Matriarch and her guard"
+description = "A Matriarch who lives beside a settlement, with Hulks around her."
+zone = 2
+entries = Array[ExtResource("wave_entry")]([SubResource("Matriarch"), SubResource("Hulk")])
+radius = 10.0
+frequency = 1.0

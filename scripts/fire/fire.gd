@@ -177,7 +177,7 @@ func _burn_building(building: Node3D, time: float) -> void:
 		for y: int in range(area.position.y, area.end.y):
 			_spread(Vector2i(x, y), data.material, here, time)
 	var quench := lerpf(1.0, recipe.rain_quench, _soaked(here))
-	if repairs.is_repairing(building):
+	if repairs.is_worked_on(building):
 		quench *= recipe.repair_quench
 	_buildings[building] -= time * quench
 	if _buildings[building] <= 0.0:

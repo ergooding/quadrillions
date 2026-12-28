@@ -17,8 +17,10 @@ bash art/export.sh             # all of them, or name scripts: bash art/export.s
 | `placeholder.py` | The stand-in for buildings without a model, one per footprint |
 | `motion.py` | Joints, steps and poses, shared by everything that moves |
 | `worker.py` | The worker, the woodcutter and the quarrier |
-| `natives.py` | The enemies, and the stand-in for native buildings |
-| `abominations.py` | The player's fighting units |
+| `natives.py` | The enemies |
+| `settlements.py` | The buildings of the natives |
+| `elevator.py` | The Elevator |
+| `abominations.py` | The player's fighting units, vehicles included |
 
 ## Style
 

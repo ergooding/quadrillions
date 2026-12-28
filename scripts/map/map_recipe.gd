@@ -67,6 +67,12 @@ extends Resource
 @export_group("Settlements")
 ## Cells along each side of a settlement.
 @export var settlement_size: int = 9
+## The best ones reach this many cells further to every side, where there is room.
+@export var settlement_growth: int = 2
+## What they are made of, and how many buildings the poorest and the best one have.
+@export var native_buildings: Array[NativeBuildingData] = []
+@export var fewest_buildings: int = 5
+@export var most_buildings: int = 13
 ## How far around a settlement the natives look for things to collect and water.
 @export var settlement_reach: int = 7
 ## This many deposit cells in reach are as good as it gets.
@@ -80,15 +86,27 @@ extends Resource
 ## Natives only settle on spots at least this good, from 0 to 1.
 @export var least_worth: float = 0.4
 @export var most_settlements: int = 5
-## Least distances in cells to the middle of the map and to each other.
-@export var settlement_distance: float = 60.0
+## Least distances in cells to the middle of the map and to each other. The first must be larger
+## than landing_radius by as much as the Town Hall sees, or a run could start beside natives.
+@export var settlement_distance: float = 75.0
 @export var settlement_spacing: float = 42.0
+
+@export_group("Wildlife")
+## The groups of natives that live out in the world, each in a territory of its own.
+@export var wildlife: Array[WildlifeGroup] = []
+## About how many territories there are, besides those beside settlements.
+@export var most_territories: int = 8
+## The share of the settlements that have one beside them.
+@export var guarded_settlements: float = 0.5
+## Cells between the middles of two territories, and between the Town Hall and the edge of one.
+@export var territory_spacing: float = 24.0
+@export var territory_distance: float = 20.0
+## Closer to the middle of the map than this is near, and beyond it far.
+@export var far_distance: float = 58.0
 
 @export_group("Landing")
 ## The player picks a spot for the Town Hall within this distance of the middle of the map.
 @export var landing_radius: float = 30.0
-## It can't land closer to a settlement than this.
-@export var landing_distance: float = 45.0
 ## There must be this many open cells on every side of it.
 @export var landing_room: int = 1
 

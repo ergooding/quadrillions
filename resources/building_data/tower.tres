@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="BuildingData" load_steps=12 format=3]
+[gd_resource type="Resource" script_class="BuildingData" load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="building_data"]
 [ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack_ability"]
@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="PackedScene" path="res://resources/models/tower.glb" id="model"]
 [ext_resource type="Resource" path="res://resources/shot_looks/bolt.tres" id="look"]
+[ext_resource type="Script" path="res://scripts/abilities/sight_ability.gd" id="sight_ability"]
 
 [sub_resource type="Resource" id="AttackAbility"]
 script = ExtResource("attack_ability")
@@ -18,6 +19,10 @@ interval = 0.8
 reach = 8.0
 shot_color = Color(1, 0.9, 0.2, 1)
 look = ExtResource("look")
+
+[sub_resource type="Resource" id="SightAbility"]
+script = ExtResource("sight_ability")
+radius = 14.0
 
 [resource]
 script = ExtResource("building_data")
@@ -37,4 +42,4 @@ color = Color(0.9, 0.15, 0.15, 1)
 model = ExtResource("model")
 height = 2.4
 max_health = 1000.0
-abilities = Array[ExtResource("ability")]([SubResource("AttackAbility")])
+abilities = Array[ExtResource("ability")]([SubResource("AttackAbility"), SubResource("SightAbility")])

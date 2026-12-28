@@ -98,6 +98,7 @@ func _refresh() -> void:
 			marks.append([cell, Color(GUIDE_COLOR, 0.45)])
 	for planned: PlannedBuilding in plan:
 		_mark_footprint(planned, marks)
+		_mark_lift(planned, marks)
 	_refresh_guides(plan, marks)
 	_tiles.instance_count = marks.size()
 	for i: int in range(marks.size()):
@@ -105,6 +106,22 @@ func _refresh() -> void:
 		_tiles.set_instance_transform(i, Transform3D(Basis.IDENTITY, at + Vector3(0.0, 0.03, 0.0)))
 		_tiles.set_instance_color(i, marks[i][1])
 	_refresh_summary(plan)
+
+
+## Where one would get on and off an elevator.
+func _mark_lift(planned: PlannedBuilding, marks: Array) -> void:
+	var elevator := ElevatorAbility.of(planned.data)
+	if elevator == null:
+		return
+	var lift := Elevators.lift_at(planned.cell, planned.data.footprint, elevator)
+	if lift == null:
+		return
+	for end: Vector3 in [lift.foot, lift.head]:
+		for cell: Vector2i in StandPlanner.cells_of(BuildGrid.footprint_at(end, Vector2i(2, 2))):
+			if BuildGrid.is_free(cell) and not planned.footprint().has_point(cell) and (
+				BuildGrid.cell_to_world_center(cell, Vector2i.ONE).distance_to(end) < 0.6
+			):
+				marks.append([cell, Color(GUIDE_COLOR, 0.8)])
 
 
 func _refresh_ghosts(plan: Array[PlannedBuilding]) -> void:

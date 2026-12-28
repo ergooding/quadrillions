@@ -12,6 +12,9 @@
 ##   <improvement>_<level>  shows once the building has that level of an improvement
 ##   trunk, thigh_1, shin_1,
 ##   foot_1 ...             a building that walks; see WalkerLegs
+##   platform, mast_1 ...   an elevator: what moves up and down, and what it moves along, as many
+##                          as the cliff is high
+##   bridge                 the way from the platform over the cliff
 ##   screen, roof, legs     only on the stand-ins: the icon, a gun, and legs to walk on
 class_name BuildingLook
 extends Node3D
@@ -36,6 +39,9 @@ const SLAB_COLOR := Color(0.11, 0.115, 0.125)
 
 ## Room under the body of a building that walks.
 const LEG_ROOM: float = 0.4
+
+## Each piece of the mast of an elevator is this high.
+const MAST_HEIGHT: float = 2.5
 
 const TURN_SPEED: float = 14.0      # radians per second
 const SPIN_SPEED: float = 0.5
@@ -65,6 +71,9 @@ var _aim := Vector3.ZERO                # direction in the world, or zero
 var _kick_left: float = 0.0
 var _shot: ShotLook = null
 var _shots_fired: int = 0
+var _platform: Node3D = null
+var _bridge: Node3D = null
+var _masts: Array[Node3D] = []
 var _joints: Dictionary = {}            # which side -> the part that reaches out there
 var _wall_ends: Node3D = null           # pieces of the wall this is part of
 
@@ -113,6 +122,11 @@ func _build() -> void:
 			_barrels[part] = part.position
 		elif part.name.begins_with("spin"):
 			_spinners.append(part)
+		elif part.name.begins_with("mast"):
+			_masts.append(part)
+	_platform = _model.get_node_or_null("platform")
+	_bridge = _model.get_node_or_null("bridge")
+	show_platform(Vector3.ZERO, 0.0)
 	var attack := AttackAbility.of(data)
 	_shot = attack.look if attack != null and attack.look != null else ShotLook.new()
 	_paint(_material())
@@ -120,6 +134,25 @@ func _build() -> void:
 	show_levels({})
 	join_up(0)
 	_rest()
+
+
+## Show the platform of an elevator at a height, and as much of the rest as it takes to get to
+## a place on top of the cliff. top is seen from the middle of the building; zero is nowhere.
+func show_platform(top: Vector3, height: float) -> void:
+	for i: int in range(_masts.size()):
+		_masts[i].visible = i == 0 or top.y > MAST_HEIGHT * i + 0.5
+	if _platform != null:
+		_platform.position.y = height
+	if _bridge != null:
+		_bridge.visible = top != Vector3.ZERO
+		if _bridge.visible:
+			var way := (
+				Vector3(signf(top.x), 0.0, 0.0) if absf(top.x) > absf(top.z)
+				else Vector3(0.0, 0.0, signf(top.z)))
+			var edge := data.footprint.x * 0.5
+			_bridge.position = way * edge + Vector3.UP * top.y
+			_bridge.rotation.y = atan2(way.x, way.z)
+			_bridge.scale.z = maxf(maxf(absf(top.x), absf(top.z)) - edge - 0.5, 1.0)
 
 
 func _build_stand_in() -> void:

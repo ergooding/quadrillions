@@ -169,10 +169,12 @@ func _show_survey(cell: Vector2i) -> void:
 	for resource: String in survey.deposits:
 		var count: int = survey.deposits[resource]
 		lines.append("%s: %s" % [
-			Economy.display_name(resource), "%d cells" % count if count > 0 else "none"
+			Economy.display_name(resource), str(count) if count > 0 else "none"
 		])
 	lines.append("Room to build: %d cells" % survey.room)
-	lines.append("Nearest natives: %d cells away" % survey.natives)
+	lines.append(
+		"Nearest natives: %d cells away" % survey.natives if survey.natives >= 0
+		else "Nearest natives: unknown")
 	_survey_label.text = "\n".join(lines)
 
 

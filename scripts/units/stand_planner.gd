@@ -48,6 +48,50 @@ static func find(
 	return []
 
 
+## The cells of a square near a spot, for something that wide. Empty if there is no room.
+static func find_square(at: Vector3, width: int, taken: Dictionary) -> Array[Vector2i]:
+	var start := BuildGrid.nearest_free_cell(BuildGrid.world_to_cell(at))
+	var next: Array[Vector2i] = [start]
+	var seen := {start: true}
+	var best := Rect2i()
+	var best_distance := INF
+	var tried := 0
+	while tried < next.size() and tried < MOST_TRIED:
+		var cell := next[tried]
+		tried += 1
+		var away := BuildGrid.cell_to_world_center(cell, Vector2i.ONE).distance_to(at)
+		if away > best_distance + width:
+			continue
+		for x: int in range(cell.x - width + 1, cell.x + 1):
+			for y: int in range(cell.y - width + 1, cell.y + 1):
+				var area := Rect2i(x, y, width, width)
+				var distance := BuildGrid.cell_to_world_center(area.position, area.size).distance_to(at)
+				if distance < best_distance and _is_all_free(area, taken):
+					best = area
+					best_distance = distance
+		for side: Vector2i in SIDES:
+			var beside := cell + side
+			if not seen.has(beside) and BuildGrid.is_free(beside):
+				seen[beside] = true
+				next.append(beside)
+	return cells_of(best)
+
+
+static func cells_of(area: Rect2i) -> Array[Vector2i]:
+	var result: Array[Vector2i] = []
+	for y: int in range(area.position.y, area.end.y):
+		for x: int in range(area.position.x, area.end.x):
+			result.append(Vector2i(x, y))
+	return result
+
+
+static func _is_all_free(area: Rect2i, taken: Dictionary) -> bool:
+	for cell: Vector2i in cells_of(area):
+		if taken.has(cell) or not BuildGrid.is_free(cell):
+			return false
+	return true
+
+
 ## A line with a cell in the middle, moved up to a wall if one is close to its end, so that no
 ## small hole is left there.
 static func _line_through(

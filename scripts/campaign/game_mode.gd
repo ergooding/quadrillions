@@ -1,0 +1,14 @@
+## GameMode — resource describing a way to play. Every mission belongs to one, and what differs
+## between them are the settings here, so that no system has to ask which mode it is.
+class_name GameMode
+extends Resource
+
+@export var id: String = ""
+@export var display_name: String = ""
+@export_multiline var description: String = ""
+
+## The player only sees what is near their buildings and units, and has to find the natives.
+@export var has_fog: bool = false
+
+## No wave comes until the player has found the first settlement.
+@export var waits_for_contact: bool = false

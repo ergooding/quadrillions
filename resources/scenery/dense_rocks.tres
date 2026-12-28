@@ -16,6 +16,7 @@ script = ExtResource("block")
 [sub_resource type="Resource" id="DepositAbility"]
 script = ExtResource("deposit")
 resource = "stone"
+amount = 160
 
 [resource]
 script = ExtResource("1")

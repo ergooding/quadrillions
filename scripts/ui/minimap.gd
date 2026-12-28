@@ -13,6 +13,8 @@ const GROUND := Color(0.13, 0.18, 0.10)
 const OUTSIDE_AREA := Color(0.0, 0.0, 0.0, 0.55)
 const OWN_UNIT := Color(0.75, 1.0, 0.95)
 const SETTLEMENT := Color(0.42, 0.13, 0.10)
+## How much of the dark over what isn't in sight shows here.
+const DARKNESS := Color(1.0, 1.0, 1.0, 0.86)
 const REFRESH_INTERVAL: float = 0.1
 const PING_DURATION: float = 2.5
 ## How far ahead the view outline reaches when the horizon is on screen.
@@ -23,6 +25,7 @@ var camera: Camera3D = null
 var buildings_parent: Node3D = null
 var horde_manager: HordeManager = null
 var unit_manager: UnitManager = null
+var vision: Vision = null
 ## Says whether an order waits for a click. Set by the HUD.
 var is_order_waiting: Callable = Callable()
 ## The part of the window not covered by the interface, as fractions.
@@ -120,7 +123,12 @@ func _refresh_image() -> void:
 				if bounds.has_point(cell):
 					_image.set_pixelv(cell, OWN_UNIT)
 	if horde_manager != null:
+		for building: NativeBuilding in horde_manager.native_buildings.standing:
+			if building.is_seen:
+				_image.set_pixelv(BuildGrid.world_to_cell(building.position), UiArt.YELLOW)
 		for unit: HordeUnit in horde_manager.units:
+			if not unit.is_seen:
+				continue
 			var cell := BuildGrid.world_to_cell(unit.position)
 			if bounds.has_point(cell):
 				_image.set_pixelv(cell, UiArt.RED)
@@ -137,14 +145,14 @@ func _paint_ground() -> void:
 	for y: int in range(BuildGrid.GRID_SIZE):
 		for x: int in range(BuildGrid.GRID_SIZE):
 			_paint_cell(Vector2i(x, y))
-	for settlement: Settlement in map.settlements:
-		_ground.fill_rect(settlement.area, SETTLEMENT)
-
 
 ## What stands on a cell, or else the ground.
 func _paint_cell(cell: Vector2i) -> void:
 	var map := horde_manager.map
-	var thing := map.scenery_at(cell)
+	if map.is_known_settled(cell):
+		_ground.set_pixelv(cell, SETTLEMENT)
+		return
+	var thing := map.shown_scenery_at(cell)
 	if thing != null:
 		_ground.set_pixelv(cell, thing.color)
 		return
@@ -167,6 +175,8 @@ func _paint_outside() -> ImageTexture:
 
 func _draw() -> void:
 	draw_texture_rect(_texture, Rect2(Vector2.ZERO, size), false)
+	if vision != null and vision.enabled:
+		draw_texture_rect(vision.texture, Rect2(Vector2.ZERO, size), false, DARKNESS)
 	if _placer != null and _placer.is_placing():
 		if _outside == null:
 			_outside = _paint_outside()

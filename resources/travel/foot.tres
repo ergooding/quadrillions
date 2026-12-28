@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="Travel" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/navigation/travel.gd" id="travel"]
+
+[resource]
+script = ExtResource("travel")
+id = "foot"
+display_name = "On foot"
+limits = "Cliffs, lakes and dense forest stop those on foot."
+width = 1
+paces = {"mire": 0.5}
+climbs = 0.0
+breaks = {}

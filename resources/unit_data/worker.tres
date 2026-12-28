@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="UnitData" load_steps=9 format=3]
+[gd_resource type="Resource" script_class="UnitData" load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
@@ -6,9 +6,12 @@
 [ext_resource type="Script" path="res://scripts/abilities/build_ability.gd" id="build"]
 [ext_resource type="Resource" path="res://resources/materials/flesh.tres" id="material"]
 [ext_resource type="PackedScene" path="res://resources/models/worker.glb" id="model"]
+[ext_resource type="Script" path="res://scripts/abilities/sight_ability.gd" id="sight_ability"]
+[ext_resource type="Resource" path="res://resources/travel/foot.tres" id="travel"]
 
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move")
+travel = ExtResource("travel")
 speed = 4.5
 weight = 1.5
 
@@ -16,6 +19,10 @@ weight = 1.5
 script = ExtResource("build")
 power = 1.0
 reach = 1.5
+
+[sub_resource type="Resource" id="SightAbility"]
+script = ExtResource("sight_ability")
+radius = 8.0
 
 [resource]
 script = ExtResource("1")
@@ -33,4 +40,4 @@ model = ExtResource("model")
 height = 0.75
 size = 0.75
 stride = 0.833
-abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("BuildAbility")])
+abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("BuildAbility"), SubResource("SightAbility")])

@@ -1,4 +1,4 @@
-# Enemies and waves
+# Enemies, waves and native buildings
 
 ## Adding a type of enemy
 
@@ -25,5 +25,9 @@ This needs no code if the parts exist: armor, shooting, mending, bursting and br
 - **Loot:** base enemies, Skitters included, always give organic material and a little of one other resource. Any resource may drop, and drops grow with the type.
 - **Waves are hordes from the second on**, dense, long and mostly weak natives, so that towers get to churn through them. Only the first is small, for a player with two or three towers. When you change `WaveSchedule`, check the number of natives, the seconds they set out over and how many come per settlement and second.
 - **Skitters are the swarm.** They are the `plain` type in every `wave_data` file. No other type may outnumber them.
-- Waves start from the native settlements, more of them as the run goes on, nearest first.
+- Waves start from the native buildings with a `SendAbility`, from more settlements as the run goes on, the first one contacted first and then the nearest. The strength of a wave shrinks with the share of senders that still stand.
+- **Without contact there are no waves** in a mode that `waits_for_contact`. Whatever starts waves early, such as a project, counts as contact.
+- **Who lives in a territory has a `territory`** and is no raider: don't count it for waves, wins or crowds (`HordeManager.raider_count`).
+- **A native building** is a `NativeBuilding`, a `HordeUnit` that stands still, so everything can hit it. Targets are picked among natives first and buildings last. A new type is a file in `resources/native_buildings/` with a model and a place in a `MapRecipe`.
+- **Groups of large natives** are files in `resources/wildlife/`.
 - Look up enemies near a spot with `HordeManager`'s buckets.

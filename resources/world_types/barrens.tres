@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="WorldType" load_steps=9 format=3]
+[gd_resource type="Resource" script_class="WorldType" load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/campaign/world_type.gd" id="world_type"]
 [ext_resource type="Resource" path="res://resources/map_data/barrens.tres" id="barrens"]
@@ -7,6 +7,7 @@
 [ext_resource type="Resource" path="res://resources/mission_data/foothold.tres" id="foothold"]
 [ext_resource type="Resource" path="res://resources/mission_data/flesh_trade.tres" id="flesh_trade"]
 [ext_resource type="Resource" path="res://resources/mission_data/claim.tres" id="claim"]
+[ext_resource type="Resource" path="res://resources/mission_data/purge.tres" id="purge"]
 [ext_resource type="Script" path="res://scripts/missions/mission_data.gd" id="mission_data"]
 
 [resource]
@@ -20,4 +21,4 @@ weather = ExtResource("dry")
 waves = ExtResource("barrens_")
 ground_tint = Color(1.25, 1.05, 0.8, 1)
 yields = {"money": 60}
-missions = Array[ExtResource("mission_data")]([ExtResource("foothold"), ExtResource("flesh_trade"), ExtResource("claim")])
+missions = Array[ExtResource("mission_data")]([ExtResource("foothold"), ExtResource("flesh_trade"), ExtResource("claim"), ExtResource("purge")])

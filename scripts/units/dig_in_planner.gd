@@ -113,7 +113,7 @@ static func _room_for(group: Array[PlayerUnit]) -> int:
 ## How many cells a unit takes up inside the ring.
 static func _cells_for(unit: PlayerUnit) -> int:
 	if unit.block != null:
-		return unit.block.line_length
+		return unit.block.cell_count()
 	return maxi(roundi(4.0 * unit.data.radius * unit.data.radius), 1)
 
 
@@ -149,7 +149,7 @@ static func _arrange(
 			inside.append(unit)   # the ring is so short that nobody else fits in
 			continue
 		result.stands[unit] = part
-		result.posts[unit] = BuildGrid.cell_to_world_center(part[part.size() / 2], Vector2i.ONE)
+		result.posts[unit] = _post_on(part, unit)
 
 	# Row by row, so that a squad stands in a line there too.
 	cells.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
@@ -164,10 +164,23 @@ static func _arrange(
 		for cell: Vector2i in part:
 			spot += BuildGrid.cell_to_world_center(cell, Vector2i.ONE)
 		result.posts[unit] = spot / part.size()
-		if unit.block != null:
+		# What is wide just stands there. It is behind the ring anyway.
+		if unit.block != null and not unit.block.is_square:
 			result.stands[unit] = part
 			result.posts[unit] = BuildGrid.cell_to_world_center(part[part.size() / 2], Vector2i.ONE)
 	return result
+
+
+## Where a unit stands to close some cells of the ring: in the middle of them, or for one wider
+## than a cell the nearest spot with enough room.
+static func _post_on(cells: Array[Vector2i], unit: PlayerUnit) -> Vector3:
+	var middle := BuildGrid.cell_to_world_center(cells[cells.size() / 2], Vector2i.ONE)
+	if not unit.block.is_square:
+		return middle
+	var sum := Vector3.ZERO
+	for cell: Vector2i in cells:
+		sum += BuildGrid.cell_to_world_center(cell, Vector2i.ONE)
+	return NavManager.standable(sum / cells.size(), unit.travel)
 
 
 ## The cells that close an area in and that somebody has to stand on.

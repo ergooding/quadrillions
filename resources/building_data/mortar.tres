@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="BuildingData" load_steps=15 format=3]
+[gd_resource type="Resource" script_class="BuildingData" load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="building_data"]
 [ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack_ability"]
@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" path="res://resources/models/mortar.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/abilities/push.gd" id="push"]
 [ext_resource type="Resource" path="res://resources/shot_looks/shell.tres" id="look"]
+[ext_resource type="Script" path="res://scripts/abilities/sight_ability.gd" id="sight_ability"]
 
 [sub_resource type="Resource" id="Push"]
 script = ExtResource("push")
@@ -32,6 +33,10 @@ push = SubResource("Push")
 look = ExtResource("look")
 air_time = 0.75
 
+[sub_resource type="Resource" id="SightAbility"]
+script = ExtResource("sight_ability")
+radius = 14.0
+
 [resource]
 script = ExtResource("building_data")
 id = "mortar"
@@ -51,4 +56,4 @@ color = Color(0.5, 0.45, 0.4, 1)
 model = ExtResource("model")
 height = 1.5
 max_health = 1000.0
-abilities = Array[ExtResource("ability")]([SubResource("AttackAbility")])
+abilities = Array[ExtResource("ability")]([SubResource("AttackAbility"), SubResource("SightAbility")])

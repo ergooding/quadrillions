@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="HandbookPage" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/help/handbook_page.gd" id="handbook_page"]
+
+[resource]
+script = ExtResource("handbook_page")
+title = "Waves and Exploration"
+order = 15
+words = PackedStringArray("exploration", "exploration mode", "waves mode", "fog", "first contact")
+text = "There are two ways to play a world. The main menu has a button for each, and on a campaign the mission decides.
+
+Waves: you see the whole map and where the natives live. A countdown to the first wave starts at once.
+
+Exploration: the land is under a dark fog. You see its shape, but no natives, no native buildings and no enemy movement, until somebody of yours sees them. You win by destroying every native building on the map.
+
+- No wave comes before first contact, which is when you first see a native settlement. Until then you have as long as you like to build up.
+- After first contact the first wave sets out after a minute, from the settlement you found. Later waves also come from settlements that you haven't found.
+- The preview only shows natives from settlements you have found, and says so when there are others.
+- Everything of yours sees some way around itself. Stalkers see furthest and cost little, so send them ahead.
+- What you have seen once stays on the map, a bit darker, but you don't see natives move there.
+
+The mission at the top right shows how many settlements are left."

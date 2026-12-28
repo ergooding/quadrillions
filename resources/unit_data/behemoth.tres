@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="UnitData" load_steps=12 format=3]
+[gd_resource type="Resource" script_class="UnitData" load_steps=14 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/behemoth.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="unit_data"]
@@ -8,38 +8,67 @@
 [ext_resource type="Resource" path="res://resources/materials/flesh.tres" id="flesh"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="Resource" path="res://resources/parts/dig_in.tres" id="dig_in"]
+[ext_resource type="Script" path="res://scripts/abilities/sight_ability.gd" id="sight_ability"]
+[ext_resource type="Resource" path="res://resources/travel/giant.tres" id="travel"]
+[ext_resource type="Script" path="res://scripts/abilities/block_ability.gd" id="block"]
+[ext_resource type="Script" path="res://scripts/abilities/upkeep_ability.gd" id="upkeep"]
+[ext_resource type="Script" path="res://scripts/abilities/push.gd" id="push"]
 
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move_ability")
-speed = 2.2
-weight = 12.0
+travel = ExtResource("travel")
+speed = 1.7
+weight = 14.0
+
+[sub_resource type="Resource" id="Push"]
+script = ExtResource("push")
+speed = 9.0
+lift = 7.0
+radius = 3.8
+arc = 160.0
 
 [sub_resource type="Resource" id="AttackAbility"]
 script = ExtResource("attack_ability")
-damage = 14.0
-interval = 1.3
-reach = 1.4
+damage = 28.0
+interval = 2.8
+reach = 3.4
+arc = 160.0
+wind_up = 1.0
+push = SubResource("Push")
 
 [sub_resource type="Resource" id="ArmorAbility"]
 script = ExtResource("armor_ability")
 amount = 3.0
+
+[sub_resource type="Resource" id="SightAbility"]
+script = ExtResource("sight_ability")
+radius = 12.0
+
+[sub_resource type="Resource" id="BlockAbility"]
+script = ExtResource("block")
+line_length = 3
+is_square = true
+
+[sub_resource type="Resource" id="UpkeepAbility"]
+script = ExtResource("upkeep")
+per_minute = {"money": 45}
 
 [resource]
 script = ExtResource("unit_data")
 id = "behemoth"
 display_name = "Behemoth"
 material = ExtResource("flesh")
-description = "A gate of bone and hide. Small bites do next to nothing to it."
+description = "A living gate, three cells wide. It sweeps whatever stands before it off its feet, and tramples a way through dense forest that stays open for everybody."
 hotkey = "B"
-cost = {"money": 70, "organic": 80}
-train_time = 22.0
-max_health = 220.0
-population = 3
-guard_range = 8.0
+cost = {"money": 340, "stone": 40, "organic": 200}
+train_time = 70.0
+max_health = 700.0
+population = 10
+guard_range = 10.0
 color = Color(0.48, 0.22, 0.42, 1)
-radius = 0.992
+radius = 1.4
 model = ExtResource("model")
-height = 3.04
-size = 1.6
-stride = 1.006
-abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("AttackAbility"), SubResource("ArmorAbility"), ExtResource("dig_in")])
+height = 4.46
+size = 2.35
+stride = 1.478
+abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("BlockAbility"), SubResource("UpkeepAbility"), SubResource("AttackAbility"), SubResource("ArmorAbility"), ExtResource("dig_in"), SubResource("SightAbility")])

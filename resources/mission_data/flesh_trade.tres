@@ -1,8 +1,9 @@
-[gd_resource type="Resource" script_class="MissionData" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="MissionData" load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/missions/mission_data.gd" id="mission_data"]
 [ext_resource type="Script" path="res://scripts/missions/export_goal.gd" id="export_goal"]
 [ext_resource type="Script" path="res://scripts/missions/mission_goal.gd" id="mission_goal"]
+[ext_resource type="Resource" path="res://resources/game_modes/waves.tres" id="waves"]
 
 [sub_resource type="Resource" id="ExportGoal"]
 script = ExtResource("export_goal")
@@ -12,5 +13,6 @@ amounts = {"organic": 250}
 script = ExtResource("mission_data")
 id = "flesh_trade"
 display_name = "Flesh Trade"
+mode = ExtResource("waves")
 goals = Array[ExtResource("mission_goal")]([SubResource("ExportGoal")])
 reward = {"money": 200}

@@ -44,11 +44,11 @@ func _draw_bars() -> void:
 		)
 	for unit: PlayerUnit in unit_manager.units:
 		_draw_bar(
-			Terrain.lift(unit.position) + Vector3(0.0, unit.data.height, 0.0),
+			unit.shown_at(unit.position) + Vector3(0.0, unit.data.height, 0.0),
 			unit.data.radius * (2.0 if unit.squad == null else 5.0), unit.hp / unit.max_health()
 		)
-	for enemy: HordeUnit in horde_manager.units:
-		if enemy.state != HordeUnit.State.DEAD:
+	for enemy: HordeUnit in horde_manager.all_natives():
+		if enemy.state != HordeUnit.State.DEAD and enemy.is_seen:
 			_draw_bar(
 				Terrain.lift(enemy.drawn_position()) + Vector3(0.0, enemy.data.height, 0.0),
 				maxf(enemy.data.radius * 2.0, 0.4), enemy.hp / enemy.data.max_health

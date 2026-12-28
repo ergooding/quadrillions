@@ -61,7 +61,8 @@ var weight: float = 1.0
 func look_up_parts() -> void:
 	mends = MendAbility.of(self) != null
 	shoots = AttackAbility.of(self) != null and AttackAbility.of(self).is_ranged()
-	weight = MoveAbility.of(self).weight
+	var move := MoveAbility.of(self)
+	weight = move.weight if move != null else 1.0
 
 
 ## How much of the room in a gap one takes up, compared to one with a radius of 0.2 and a

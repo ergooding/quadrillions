@@ -1,8 +1,9 @@
-[gd_resource type="Resource" script_class="MissionData" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="MissionData" load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/missions/mission_data.gd" id="mission_data"]
 [ext_resource type="Script" path="res://scripts/missions/project_goal.gd" id="project_goal"]
 [ext_resource type="Script" path="res://scripts/missions/mission_goal.gd" id="mission_goal"]
+[ext_resource type="Resource" path="res://resources/game_modes/waves.tres" id="waves"]
 
 [sub_resource type="Resource" id="ProjectGoal"]
 script = ExtResource("project_goal")
@@ -12,5 +13,6 @@ beat_assault = true
 script = ExtResource("mission_data")
 id = "last_stand"
 display_name = "The Cradle Falls"
+mode = ExtResource("waves")
 goals = Array[ExtResource("mission_goal")]([SubResource("ProjectGoal")])
 reward = {}

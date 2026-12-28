@@ -7,16 +7,20 @@ script = ExtResource("handbook_page")
 title = "Abominations"
 order = 80
 words = PackedStringArray("abomination", "abominations")
-text = "Creatures that the settlers build from organic material to guard the settlement. The Barracks makes the first ones. The Flesh Vat grows large ones, and the Grafting Hall makes specialists.
+text = "Creatures that the settlers build from organic material to guard the settlement. The Barracks makes the first ones. The Flesh Vat grows large ones and siege guns, and the Grafting Hall makes field surgeries and bombs.
 
 They gather around the flag of the building they come from and guard that spot. Select the building and right-click to move the flag. Selected units take orders of their own; see Controls.
 
 There are two groups: mobile obstacles, which close the way, and those that stand alone, which are cheap enough to lose.
 
-Mobile obstacles are the squads of Maulers and Spitters. A standing squad closes the way like a wall. Natives go around it, and break through only where every way is closed. Walls are stronger, so then they usually go for the squad. As soon as the squad walks, the way is open again. So you can close a gap, open another, and send a swarm the long way around in the middle of a wave.
+Mobile obstacles are squads (Maulers and Spitters), vehicles (Lobber, Mender and Martyr), the Strider that walks on legs, and the Behemoth. A vehicle and a Strider close two by two cells where they stand, and a Behemoth three by three. They need gaps as wide as that to get through. They cost money every minute.
+
+A standing squad closes the way like a wall. Natives go around it, and break through only where every way is closed. Walls are stronger, so then they usually go for the squad. As soon as the squad walks, the way is open again. So you can close a gap, open another, and send a swarm the long way around in the middle of a wave.
 
 A squad sent to a gap fits its line to it, and several squads continue each other's line. The outline shows the cells it will close, and the route preview what the natives will do then, also while paused. Turn (T) turns the line. Members fall one by one, and a Mender brings them back.
 
 An army can dig in (D): click a spot, and the squads close a ring around the others there. After 10 seconds they take less damage and shoot further. Natives that have a much shorter way to them than to the Town Hall go for them first, so a dug-in army draws a swarm away. Packing up takes 5 seconds.
 
-Stalkers, Martyrs, Menders and Lobbers stand alone. They cost little and are trained fast, but each is weak. Send Stalkers from the Barracks ahead to explore the territories, and don't mind losing them. They don't close the way: natives fight those that stand in it, and then go on. The Behemoth doesn't close it yet either."
+Some blows sweep: the ground in front fills with orange, and then everybody on it is hit and thrown. The Behemoth and the arm of the Strider do that. It takes a moment, so fast natives can get out of the way.
+
+Stalkers stand alone. They cost little and are trained fast, but each is weak. Send them ahead to explore, and don't mind losing them. They don't close the way: natives fight those that stand in it, and then go on."

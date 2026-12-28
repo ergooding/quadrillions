@@ -213,26 +213,6 @@ def matriarch(p):
         horn(bone, [tip - w * .1, tip + w * .22 + Vector((0, -.12, -.05)), tip + w * .38 + Vector((0, -.10, -.32))], .06)
 
 
-def stand_in():
-    """For every native building until it gets a model of its own: a hive of hide over ribs."""
-    reset(.7)
-    ball(hide, 0, 0, -.02, .84, (1, 1, .28), lump=.4, seg=16, cut=-.1)
-    ball(skin, 0, .05, .10, .62, (1, 1, 1.25), lump=.25, seg=16, cut=-.1)
-    for i in range(8):
-        a = math.tau * (i + .5) / 8
-        c = Vector((math.cos(a), math.sin(a), 0))
-        horn(bone, [c * .86, c * .80 + Vector((0, 0, .50)), c * .42 + Vector((0, .03, .98)), c * .16 + Vector((0, .05, 1.42 + .1 * (i % 2)))], .075, 9)
-    for z, r in ((.38, .66), (.70, .56)):     # bands of hide that tie the ribs
-        tube(hide, [Vector((math.cos(t * math.tau / 12) * r, .04 + math.sin(t * math.tau / 12) * r, z)) for t in range(3, 23)][:13], [.045] * 13, 7)
-    ball(sac_hot, 0, .05, .98, .17, seg=12)
-    ball(black, 0, -.52, .22, .20, (1, .5, 1.25), seg=12)      # the way in
-    tube(raw, [(-.21, -.60, .02), (-.20, -.62, .32), (0, -.60, .50), (.20, -.62, .32), (.21, -.60, .02)], [.055, .05, .05, .05, .055], 9)
-    for s in (-1, 1):
-        horn(bone, [(s * .24, -.66, 0), (s * .34, -.80, .28), (s * .24, -.86, .56)], .05)
-        ball(raw, s * .52, .34, .16, .17, lump=.3, seg=10)
-    export("native_stand_in")
-
-
 creature("forager", forager, (.30, .45, .13), .5)
 creature("skitter", skitter, (.36, .40, .11), .35)
 creature("slinger", slinger, (.27, .45, .13), .5)
@@ -240,4 +220,3 @@ creature("shaman", shaman, (.22, .5, .08), .5)
 creature("bloat", bloat, (.20, .60, .09), .4)
 creature("hulk", hulk, (.24, .68, .14), .6)
 creature("matriarch", matriarch, (.22, .72, .22), .6)
-stand_in()

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="BuildingData" load_steps=25 format=3]
+[gd_resource type="Resource" script_class="BuildingData" load_steps=27 format=3]
 
 [ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="building_data"]
 [ext_resource type="Script" path="res://scripts/abilities/income_ability.gd" id="income_ability"]
@@ -19,6 +19,7 @@
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="PackedScene" path="res://resources/models/town_hall.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/abilities/territory_ability.gd" id="territory_ability"]
+[ext_resource type="Script" path="res://scripts/abilities/sight_ability.gd" id="sight_ability"]
 
 [sub_resource type="Resource" id="TerritoryAbility"]
 script = ExtResource("territory_ability")
@@ -43,6 +44,10 @@ policy_slots = 1
 level = 1
 decrees = Array[ExtResource("decree_data")]([ExtResource("rationing"), ExtResource("martial_law"), ExtResource("forced_labor"), ExtResource("flesh_tithe"), ExtResource("levy"), ExtResource("militia")])
 
+[sub_resource type="Resource" id="SightAbility"]
+script = ExtResource("sight_ability")
+radius = 30.0
+
 [resource]
 script = ExtResource("building_data")
 id = "town_hall"
@@ -60,4 +65,4 @@ color = Color(1.0, 0.8, 0.0, 1)
 model = ExtResource("model")
 height = 2.5
 max_health = 250.0
-abilities = Array[ExtResource("ability")]([SubResource("IncomeAbility"), SubResource("SuppliesAbility"), SubResource("TrainAbility"), SubResource("GovernAbility"), SubResource("TerritoryAbility")])
+abilities = Array[ExtResource("ability")]([SubResource("IncomeAbility"), SubResource("SuppliesAbility"), SubResource("TrainAbility"), SubResource("GovernAbility"), SubResource("TerritoryAbility"), SubResource("SightAbility")])

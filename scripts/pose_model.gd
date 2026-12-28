@@ -124,6 +124,14 @@ func pose_of(motion: String, rounds: float) -> int:
 ## it lands, the limb comes back, and just before the next one it is drawn back.
 func pose_of_attack(weapon: Weapon) -> int:
 	var since := weapon.since_attack()
+	if weapon.ability.is_sweep():
+		# It swings back while the ground is marked.
+		if weapon.winding > 0.0:
+			return pose_of("attack", lerpf(AT_REST, 0.999, 1.0 - weapon.winding / weapon.ability.wind_up))
+		since -= weapon.ability.wind_up
+		if since < BACK_TIME * _slowness:
+			return pose_of("attack", AT_REST * since / (BACK_TIME * _slowness))
+		return pose_of("idle", 0.0)
 	if since < BACK_TIME * _slowness:
 		return pose_of("attack", AT_REST * since / (BACK_TIME * _slowness))
 	var swing := minf(SWING_TIME * _slowness, weapon.ability.interval * 0.6)

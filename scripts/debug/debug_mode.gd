@@ -15,6 +15,7 @@ var placer: BuildingPlacer = null
 var hud: HUD = null
 var horde_manager: HordeManager = null
 var route_preview: RoutePreview = null
+var vision: Vision = null
 ## The systems that make things over time. Each has a finish_all.
 var makers: Array[Node] = []
 
@@ -49,6 +50,7 @@ func _ready() -> void:
 	_panel.batch_pressed.connect(send_batch)
 	_panel.waves_pressed.connect(_toggle_waves)
 	_panel.instant_pressed.connect(_toggle_instant)
+	_panel.fog_pressed.connect(_toggle_fog)
 	_panel.clear_enemies_pressed.connect(horde_manager.clear_units)
 	hud.add_panel(_panel)
 	_update_preview()
@@ -182,9 +184,9 @@ func _release(count: int) -> int:
 			for spot: Vector3 in emitter.spots(share):
 				sent += int(horde_manager.spawn(emitter.data, spot))
 		return sent
-	var settlements := horde_manager.get_wave_spawner().current_settlements()
-	for i: int in range(count if not settlements.is_empty() else 0):
-		var spot := settlements[i % settlements.size()].random_position()
+	var senders := horde_manager.get_wave_spawner().current_senders()
+	for i: int in range(count if not senders.is_empty() else 0):
+		var spot := senders[i % senders.size()].way_out(randf())
 		sent += int(horde_manager.spawn(_panel.enemy(), spot))
 	return sent
 
@@ -192,7 +194,15 @@ func _release(count: int) -> int:
 func _toggle_waves() -> void:
 	var spawner := horde_manager.get_wave_spawner()
 	spawner.enabled = not spawner.enabled
+	spawner.make_contact(null)   # whoever turns them on wants to see them
 	_panel.set_waves(spawner.enabled)
+	_update_preview()
+
+
+## Settlements that weren't found yet are hidden with it, but their clearings stay.
+func _toggle_fog() -> void:
+	vision.enabled = not vision.enabled
+	_panel.set_fog(vision.enabled)
 	_update_preview()
 
 

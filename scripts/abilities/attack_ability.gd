@@ -44,6 +44,16 @@ const SHOT_RANGE: float = 2.0
 ## hits when it lands.
 @export var air_time: float = 0.6
 
+## Hits everybody within reach in front of it at once, over an angle this wide in degrees, rather
+## than one target. A Push with it throws them. 0 is no sweep. Only for units.
+@export_range(0.0, 360.0) var arc: float = 0.0
+
+## Seconds from the start of a sweep until it lands. The ground it will hit is marked meanwhile.
+@export var wind_up: float = 0.0
+
+## What it fights with instead when something is close enough for that, or null. For units only.
+@export var at_close: AttackAbility = null
+
 ## How much weaker enemies hit for every unit of height they climbed to what they attack, as a
 ## share of damage. For enemies fighting hand to hand only.
 @export var climb_loss: float = 0.12
@@ -61,7 +71,11 @@ static func of(data: EntityData) -> AttackAbility:
 
 
 func is_ranged() -> bool:
-	return reach >= SHOT_RANGE
+	return reach >= SHOT_RANGE and not is_sweep()
+
+
+func is_sweep() -> bool:
+	return arc > 0.0
 
 
 ## The reach to ground that lies this much lower. Higher ground doesn't shorten it.
@@ -83,6 +97,15 @@ func can_reach(from: Vector3, height: float, to: Vector3) -> bool:
 	if not is_ranged():
 		return true
 	return spare_reach(from, height, to, Terrain.ground_height(to)) >= 0.0
+
+
+## True if a sweep from a spot towards a side hits something at another spot.
+func is_in_sweep(from: Vector3, facing: Vector3, spot: Vector3) -> bool:
+	var out := spot - from
+	out.y = 0.0
+	var distance := out.length()
+	return distance <= reach and (
+		distance < 0.01 or out.angle_to(facing) <= deg_to_rad(arc * 0.5))
 
 
 ## How much reach is left over at a spot with a height, or less than 0 if it can't be hit.

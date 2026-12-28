@@ -1,15 +1,20 @@
-[gd_resource type="Resource" script_class="BuildingData" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="BuildingData" load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="building_data"]
 [ext_resource type="Script" path="res://scripts/abilities/income_ability.gd" id="income_ability"]
 [ext_resource type="Resource" path="res://resources/materials/wood.tres" id="wood"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+[ext_resource type="Script" path="res://scripts/abilities/sight_ability.gd" id="sight_ability"]
 
 [sub_resource type="Resource" id="IncomeAbility"]
 script = ExtResource("income_ability")
 amounts = {"money": 6}
 interval = 5.0
 falloff = 0.8
+
+[sub_resource type="Resource" id="SightAbility"]
+script = ExtResource("sight_ability")
+radius = 10.0
 
 [resource]
 script = ExtResource("building_data")
@@ -25,4 +30,4 @@ build_time = 18.0
 color = Color(0.9, 0.75, 0.35, 1)
 height = 1.2
 max_health = 40.0
-abilities = Array[ExtResource("ability")]([SubResource("IncomeAbility")])
+abilities = Array[ExtResource("ability")]([SubResource("IncomeAbility"), SubResource("SightAbility")])

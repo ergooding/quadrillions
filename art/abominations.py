@@ -147,74 +147,151 @@ def stalker(p):
              [(0, 3, 4), (3, 2, 4), (2, 1, 4), (1, 0, 4), (3, 0, 5), (2, 3, 5), (1, 2, 5), (0, 1, 5)], chrome)
 
 
+LUGS = 6
+TREAD = .34                                   # radius of a wheel
+ROLL = 2 * math.tau / LUGS                    # how far wheels turn in one stride
+
+
+def wheel(x, y, z, r, wide, turn, m=dark):
+    """A wheel across, with lugs that show how it turns."""
+    rod(m, (x - wide / 2, y, z), (x + wide / 2, y, z), r * .90, n=14)
+    out = 1 if x > 0 else -1
+    rod(steel, (x + out * wide * .5, y, z), (x + out * wide * .62, y, z), r * .55, n=10); rod(tint, (x + out * wide * .62, y, z), (x + out * wide * .72, y, z), r * .20, n=8)
+    for i in range(LUGS):
+        t = turn + i * math.tau / LUGS
+        box(steel, x, y + math.cos(t) * r * .90, z + math.sin(t) * r * .90 - r * .11, wide * 1.04, r * .22, r * .22, 0, (t, 0, 0))
+
+
+def wagon(p, length=1.70):
+    """What vehicles ride on. Returns how high its bed is."""
+    b = .012 * p.sway(0, 3)
+    turn = (p.walk or 0) * ROLL
+    for s in (-1, 1):
+        for y in (-length * .31, length * .31):
+            wheel(s * .70, y, TREAD, TREAD, .26, turn)
+            ram((s * .52, y * .55, .60 + b), (s * .56, y, TREAD + .04), .05)
+        box(steel, s * .44, 0, .42 + b, .16, length, .16, 0); box(paint, s * .53, 0, .47 + b, .03, length * .5, .06, 0)
+    box(hull2, 0, 0, .46 + b, .80, length * .94, .14, 0)
+    box(steel, 0, -length * .47, .36 + b, 1.10, .12, .26, 0, (-.2, 0, 0), top=.85)
+    for s in (-1, 1):
+        lamp(s * .40, -length * .52, .50 + b, .045)
+    return .60 + b
+
+
 def martyr(p):
-    b = .03 * p.sway(0, 2)
-    k = 1 + .12 * abs(p.hit)
+    r = .70
+    turn = (p.walk or 0) * math.pi / 2
+    k = 1 + .07 * abs(p.hit)
+    way = lambda t: Vector((0, math.cos(t + turn), math.sin(t + turn)))
+    c = Vector((0, 0, r))
+    ball(core, *c, .47 * k, (1.02, 1, 1), lump=.10, seg=14)
+    for s in (-1, 1):                         # it runs on two hoops, bolted through the meat
+        tube(steel, [c + Vector((s * .50, 0, 0)) + way(i * math.tau / 16) * (r - .05) for i in range(17)], [.055] * 17, 6)
+        for i in range(8):
+            q = c + Vector((s * .50, 0, 0)) + way(i * math.tau / 8) * r
+            ball(dark, *q, .05, seg=5)
+        for i in range(4):
+            t = i * math.pi / 2
+            rod(chrome, c + Vector((s * .44, 0, 0)) + way(t) * .16, c + Vector((s * .50, 0, 0)) + way(t) * (r - .06), .028, n=6)
+            tube(skin, [c + Vector((s * .16, 0, 0)) + way(t + .5) * .42 * k, c + Vector((s * .36, 0, 0)) + way(t + .4) * .47, c + Vector((s * .50, 0, 0)) + way(t + .3) * .62], [.10, .06, .04], 6)
+        rod(tint, c + Vector((s * .44, 0, 0)), c + Vector((s * .64, 0, 0)), .15, n=10); rod(red, c + Vector((s * .64, 0, 0)), c + Vector((s * .67, 0, 0)), .07, n=8)
+    for i in range(4):
+        q = c + way(i * math.pi / 2 + .8) * .45 * k
+        rod(hull2, q, q + way(i * math.pi / 2 + .8) * .10, .09, n=8); lamp(*(q + way(i * math.pi / 2 + .8) * .12), .05, red)
+        blister(c + way(i * math.pi / 2 + .2) * .46 * k + Vector((.2, 0, 0)), .07, way(i * math.pi / 2 + .2))
+    # A yoke that doesn't turn, with what is left of a face to steer by
     for s in (-1, 1):
-        f, up = p.foot(0 if s < 0 else .5)
-        limb(skin_low, (s * .11, .04, .42 + b), (s * .13, f, .05 + up), .22, .21, (0, -1, .1), .075, .05, 7)
-        ball(skin_low, s * .13, f - .04, .035 + up, .06, (.9, 1.5, .55), seg=8)
-    ball(skin, 0, 0, .46 + b, .19, (1, 1, .8), seg=10)
-    ball(core, 0, .04, .68 + b, .25 * k, (1, 1, 1.02), lump=.12, seg=12)
-    for w in ((1, 0, 0), (0, 1, 0)):          # steel hoops hold it together, for now
-        w = Vector(w); q = Vector((0, 0, 1)).cross(w)
-        c = Vector((0, .04, .68 + b))
-        tube(steel, [c + (q * math.cos(t) + Vector((0, 0, 1)) * math.sin(t)) * .262 * k for t in [i * math.pi / 6 - .2 for i in range(8)]], [.024] * 8, 5)
-    cyl(hull2, 0, .04, .66 + .26 * k + b, .07, .05, n=8, bevel=0); lamp(0, .04, .74 + .26 * k + b, .035, red)
-    ball(skin, 0, -.24, .50 + b, .10, (1, 1, .9), seg=8); box(visor, 0, -.33, .50 + b, .12, .03, .03, 0)
-    for s in (-1, 1):
-        sw = .12 * p.sway(.5 if s < 0 else 0)
-        hand = (s * .27, -.16 + sw, .40 + b)
-        limb(skin, (s * .18, -.02, .54 + b), hand, .15, .14, (s, .6, -.2), .045, .035, 6); ring(steel, hand, .035, .015, wide=.05)
+        tube(hull2, [c + Vector((s * .70, 0, 0)), c + Vector((s * .68, -.50, .10)), c + Vector((s * .22, -.80, .10))], [.05, .045, .045], 6)
+    ball(skin, 0, -.80, r + .10, .16, (1.2, .8, .9), seg=9); box(steel, 0, -.86, r + .14, .30, .12, .07, 0); box(visor, 0, -.925, r + .115, .22, .02, .04, 0)
 
 
 def mender(p):
-    b = .025 * p.sway(0, 2)
+    z = wagon(p)
+    # The cabin in front, and a table behind it with somebody on it
+    box(pale, 0, -.50, z, .92, .52, .56, 0, top=.86); box(visor, 0, -.755, z + .30, .56, .03, .12, 0, (-.12, 0, 0)); box(tint, 0, -.50, z + .56, .50, .34, .06, 0)
+    box(steel, 0, .32, z, .80, 1.00, .08, 0); box(pale, 0, .32, z + .08, .66, .90, .06, 0)
+    tube(skin, [(0, .02, z + .24), (0, .24, z + .30), (0, .48, z + .25), (0, .70, z + .18)], [.13, .19, .15, .07], 9)
+    seam([(-.08, .12, z + .44), (.02, .26, z + .49), (.08, .42, z + .43)], .04)
     for s in (-1, 1):
-        f, up = p.foot(0 if s < 0 else .5)
-        limb(skin_low, (s * .09, .05, .48 + b), (s * .11, f + .02, .05 + up), .24, .24, (0, -1, .1), .065, .045, 7)
-        box(hull2, s * .11, f - .02, up, .13, .22, .05, 0)
-    tube(skin, [(0, .07, .46 + b), (0, .04, .70 + b), (0, -.03, .90 + b), (0, -.10, 1.0 + b)], [.13, .15, .13, .07], 9)
-    ball(skin, 0, -.14, 1.05 + b, .10, (.9, 1, 1), seg=9)
-    rod(steel, (0, -.18, 1.06 + b), (0, -.26, 1.06 + b), .075, n=10); rod(visor, (0, -.255, 1.06 + b), (0, -.27, 1.06 + b), .055, n=10)
-    box(pale, 0, .22, .58 + b, .28, .14, .40, 0, top=.9)
-    for s in (-1, 1):                         # what it mends with, in glass
-        cyl(tint, s * .16, .24, .60 + b, .065, .04, n=9, bevel=0); cyl(cyan, s * .16, .24, .64 + b, .05, .26, n=9, bevel=0); cyl(tint, s * .16, .24, .90 + b, .065, .04, n=9, bevel=0)
-    rod(steel, (0, .24, .95 + b), (0, .20, 1.25 + b), .022, n=6); ball(cyan, 0, .20, 1.28 + b, .05, seg=8)
+        limb(skin_low, (s * .14, .20, z + .28), (s * .30, .52, z + .16), .22, .20, (s, 0, .4), .06, .04, 6)
+        for y in (.06, .36, .66):             # what it mends with, in glass
+            cyl(tint, s * .50, y, z + .02, .10, .05, n=9, bevel=0); cyl(cyan, s * .50, y, z + .07, .078, .34, n=9, bevel=0); cyl(tint, s * .50, y, z + .41, .10, .05, n=9, bevel=0)
+        tube(hose, [(s * .50, .06, z + .46), (s * .40, -.10, z + .74), (s * .16, -.02, z + .92)], [.03] * 3, 5)
+    # Four arms on a mast lean over the table
+    rod(steel, (0, -.18, z), (0, -.14, z + 1.02), .07, n=8); ball(tint, 0, -.14, z + 1.02, .13, seg=9); lamp(0, -.02, z + 1.10, .07, cyan)
     for s in (-1, 1):
-        for i in range(2):                    # four thin arms with needles
-            e = 1 if i else -1
-            hand = Vector((s * (.26 + .08 * i), -.28 + .05 * i + .03 * p.sway(i * .25 + (0 if s < 0 else .5)), .66 + .26 * i + b)) + Vector((0, -.12 * p.hit, .05 * p.hit * e))
-            limb(skin if i == 0 else steel, (s * .11, -.02, .74 + .12 * i + b), hand, .19, .20, (s, .5, .4), .035, .02, 6)
-            spike(chrome, hand, hand + Vector((-s * .03, -.17, -.05)), .018)
+        for i in range(2):
+            t = p.hit * (1 if i else -1)
+            hand = Vector((s * (.10 + .12 * i), .16 + .30 * i, z + .62 - .12 * t))
+            limb(steel if i else skin, (s * .08, -.12, z + 1.0), hand, .34, .36, (s, 0, .6), .045, .03, 6)
+            spike(chrome, hand, hand + Vector((-s * .04, .02, -.17)), .024)
 
 
 def lobber(p):
-    b = .03 * p.sway(0, 2)
-    for s in (-1, 1):
-        for i in range(2):
-            f, up = p.foot(i * .5 + (0 if s < 0 else .5))
-            y = -.20 + i * .46
-            limb(skin_low, (s * .22, y * .8 + .03, .48 + b), (s * .36, y + f, .06 + up), .26, .26, (s, 0, .5), .105, .075, 8)
-            ring(steel, (s * .36, y + f, .09 + up), .07, .02, wide=.10); cyl(hull2, s * .36, y + f, up, .11, .05, n=8, bevel=0)
-    ball(skin, 0, .04, .56 + b, .32, (1, 1.2, .72), lump=.12, seg=12)
-    ball(skin, 0, -.38, .54 + b, .13, (1.1, 1, .85), seg=9); box(steel, 0, -.42, .57 + b, .22, .16, .07, 0, top=.7); box(visor, 0, -.505, .565 + b, .15, .02, .03, 0)
-    # A throat like a mortar, which jumps back as it heaves
-    a = Vector((0, .20, .66 + b)); way = Vector((0, -.42, .90)).normalized()
-    q = a - way * .10 * max(0, p.hit) + way * .05 * max(0, -p.hit)
+    z = wagon(p)
+    # A throat like a siege mortar, which jumps back as it heaves
+    a = Vector((0, .30, z + .22)); way = Vector((0, -.46, .88)).normalized()
+    q = a - way * .20 * max(0, p.hit) + way * .08 * max(0, -p.hit)
     fat = 1 + .16 * max(0, -p.hit)
-    tube(skin, [q - way * .06, q + way * .16, q + way * .36, q + way * .54], [.20, .225 * fat, .17, .19], 11)
-    ring(steel, q + way * .10, .215, .025, way, .07); ring(tint, q + way * .54, .185, .035, way, .09)
-    rod(acid, q + way * .56, q + way * .595, .165, n=11)
+    ball(skin, 0, .30, z + .22, .40, (1.05, 1.15, .85), lump=.12, seg=13)
+    tube(skin, [q, q + way * .28, q + way * .60, q + way * .92], [.30, .34 * fat, .25, .29], 12)
+    ring(steel, q + way * .18, .32, .03, way, .10); ring(steel, q + way * .55, .255, .03, way, .07); ring(tint, q + way * .92, .285, .05, way, .13)
+    rod(acid, q + way * .94, q + way * .985, .25, n=12)
+    for i in range(5):                        # teeth around its mouth
+        t = i * math.tau / 5
+        o = way.orthogonal().normalized(); o2 = way.cross(o)
+        e = q + way * .97 + (o * math.cos(t) + o2 * math.sin(t)) * .29
+        spike(bone, e, e + way * .17 - (o * math.cos(t) + o2 * math.sin(t)) * .06, .05)
     for s in (-1, 1):
-        ram((s * .24, .14, .62 + b), q + way * .42 + Vector((s * .20, 0, 0)), .045)
-        ball(acid, s * .26, .36, .66 + b, .12, seg=9); ring(steel, (s * .26, .36, .66 + b), .115, .015, wide=.035)
+        ram((s * .42, .02, z + .02), q + way * .56 + Vector((s * .27, 0, 0)), .06)
+        ball(acid, s * .34, .66, z + .20, .19, (1, 1, 1.1), seg=10); ring(steel, (s * .34, .66, z + .20), .185, .02, wide=.05)
+        tube(hose, [(s * .34, .66, z + .40), (s * .30, .54, z + .56), (s * .18, .40, z + .50)], [.035] * 3, 5)
+        box(steel, s * .36, -.44, z, .30, .50, .22, 0, top=.8)
+    # The gunner is part of it from the waist down
+    ball(skin, 0, -.52, z + .10, .19, (1.1, 1, 1), seg=9); ball(skin, 0, -.56, z + .34, .13, seg=9); box(steel, 0, -.60, z + .37, .25, .18, .08, 0); box(visor, 0, -.70, z + .355, .18, .02, .04, 0)
+    drip(tuple(q + way * .86 + Vector((0, -.22, 0))), .22, .03)
+
+
+def strider(p):
+    b = .03 * p.sway(0, 2)
+    lean = -.12 * max(0, p.hit) + .06 * max(0, -p.hit)
+    # Four legs of pistons, with muscle grown around the thighs
+    for s in (-1, 1):
+        for i, y in enumerate((-.42, .42)):
+            f, up = p.foot((0 if s < 0 else .5) + .5 * i)
+            hip = Vector((s * .36, y * .75, 1.22 + b)); foot = Vector((s * .66, y * 1.12 + f * .9, .10 + up))
+            k = bend(hip, foot, .72, .80, (s, y * 1.2, .9))
+            tube(skin_low, [hip, mix(hip, k, .5), k], [.17, .18, .10], 9); ring(steel, mix(hip, k, .84), .115, .03, k - hip, .10)
+            rod(steel, k, mix(k, foot, .55), .085, n=8); rod(chrome, mix(k, foot, .5), foot, .05, n=7); ball(tint, *k, .125, seg=8)
+            ram(hip + Vector((0, 0, .16)), k + Vector((0, 0, .10)), .045)
+            cyl(hull2, foot.x, foot.y, up, .19, .10, r2=.12, n=8, bevel=0)
+            for t in (-.7, .7):
+                spike(steel, foot + Vector((0, -.08, -.02)), foot + Vector((t * .26, -.26, -.07)), .05)
+    # The hull
+    box(steel, 0, .04 + lean, 1.10 + b, .92, 1.30, .36, 0, top=.92); box(hull2, 0, .10 + lean, 1.46 + b, .72, .96, .26, 0, top=.80)
+    box(tint, 0, -.60 + lean, 1.22 + b, .60, .12, .28, 0, (-.35, 0, 0), top=.85); box(visor, 0, -.60 + lean, 1.52 + b, .44, .05, .07, 0, (-.3, 0, 0))
+    for s in (-1, 1):
+        box(paint, s * .455, .10 + lean, 1.26 + b, .03, .70, .07, 0); cyl(steel, s * .20, .66 + lean, 1.40 + b, .09, .50, n=8, bevel=0); cyl(fluid, s * .20, .745 + lean, 1.46 + b, .04, .30, n=6, bevel=0)
+    sheet(skin, [(-.44, -.16 + lean, 1.80 + b), (-.44, .20 + lean, 1.74 + b), (-.40, .52 + lean, 1.62 + b)], [(.10, -.10 + lean, 1.73 + b), (.14, .22 + lean, 1.73 + b), (.10, .54 + lean, 1.70 + b)], .04)
+    # A gun on one shoulder, which kicks
+    kick = .16 * max(0, p.hit)
+    g = Vector((.40, -.02 + lean, 1.86 + b))
+    cyl(steel, .40, -.02 + lean, 1.64 + b, .15, .14, n=9, bevel=0); box(steel, *(g + Vector((0, .06 + kick, -.12))), .30, .56, .28, 0, top=.85)
+    rod(dark, g + Vector((0, -.20 + kick, .02)), g + Vector((0, -.80 + kick, .02)), .065, n=9); rod(tint, g + Vector((0, -.74 + kick, .02)), g + Vector((0, -.92 + kick, .02)), .095, n=9); rod(cyan, g + Vector((0, -.915 + kick, .02)), g + Vector((0, -.93 + kick, .02)), .06, n=8)
+    # And an arm that was grown for something bigger
+    a = Vector((-.46, -.08 + lean, 1.66 + b))
+    hand = p.reach((-1.10, .10, 1.96), (-.74, -.78 - .06 * p.sway(), .98 + b), (.36, -1.12, .92))
+    ball(skin, *a, .27, (1, 1.1, .95), seg=11, lump=.10); ring(steel, a + Vector((-.10, -.06, 0)), .21, .03, (-1, -.6, 0), .09)
+    e = limb(skin, a, hand, .66, .66, (-1, .1, .5), .19, .13, 10); ram(a + Vector((-.06, 0, .20)), e + Vector((0, 0, .16)), .05)
+    ring(steel, mix(e, hand, .55), .145, .025, hand - e, .10); claws(hand, (hand - e) + Vector((0, -.1, -.15)), .38, 4)
+    seam([a + Vector((-.05, -.24, .14)), a + Vector((-.02, -.28, 0)), a + Vector((.02, -.25, -.14))], .05)
 
 
 creature("mauler", mauler, (.28, .5, .11), .5)
 creature("spitter", spitter, (.26, .48, .12), .5)
 creature("behemoth", behemoth, (.22, .70, .11), .55)
 creature("stalker", stalker, (.42, .50, .20), .5)
-creature("martyr", martyr, (.28, .42, .13), .5)
-creature("mender", mender, (.24, .5, .09), .5, "work")
-creature("lobber", lobber, (.20, .5, .09), .5)
+creature("martyr", martyr, (.70 * math.pi / 2 * .25, .5, 0), .5)
+creature("mender", mender, (TREAD * ROLL * .25, .5, 0), .5, "work")
+creature("lobber", lobber, (TREAD * ROLL * .25, .5, 0), .5)
+creature("strider", strider, (.36, .6, .22), .5)

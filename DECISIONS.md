@@ -10,17 +10,74 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-28
 
+### Waves and Exploration are two modes
+**Waves** is the game as it was: waves come on a timer and the last one has to be beaten. **Exploration** starts in fog, and is won by destroying all enemy structures.
+- **Why:** Evan's request. No reason recorded.
+- **Decided by Evan:** the two modes, and that Exploration is won by eliminating all enemy structures. Evan also asked for all the other open issues to be built in the same go, so the steps that were to be played one at a time (#29, #30, #31) are built without that.
+- **Result:** in `main`. The main menu has a button for each.
+- **Unconfirmed:** that the mode belongs to a mission. That the campaign's missions so far stay Waves, and four kinds of world also offer a new Exploration mission, Purge (250 money and 150 organic material as a reward); the Cradle keeps its last stand. An unplayed world in a saved campaign may get another mission by that. That the tracker shows how many settlements are left, but not where. That native buildings can be destroyed in Waves too, which weakens the waves in proportion, and ends them once no building is left to send any.
+
+### Native buildings send the waves, and can be destroyed
+Natives set out from specific buildings, which stand in bases out in the wild. This replaces "Waves come from native settlements" and its huts, and builds "Native villages will become single buildings that do something".
+- **Why:** Evan's request. No reason recorded.
+- **Result:** in `main`, with a model for each.
+- **Unconfirmed:** the five kinds and their numbers: the Brood Pit sends the waves, the Warren lets out Foragers when its base is attacked, the Thorn Spire shoots, the Blood Well heals natives and buildings around it, and the Hide Hut only holds loot. Bases of 5 to 13 buildings, by how good their spot is, at least 75 cells from the middle of the map. That towers and units shoot at native buildings only when no native is in reach. That the limit on landing near natives is gone, because the bases are far out now.
+
+### Large natives hold territories
+Between the waves, large natives stand alone or in small groups in the wild, each with a territory.
+- **Why:** Evan's vision under "The game combines mazed tower defense with commanding armies", as a step of the design Evan agreed to (#31).
+- **Result:** in `main`, in both modes.
+- **Unconfirmed:** five kinds of groups. Eight per map, and one beside about half of the bases. That they attack whoever enters, go back when left alone, never come back once killed, and don't count as part of a wave. The orange outline while planning, once they were seen.
+
+### Units have four ways to move
+On foot, on wheels, on legs, and as a giant. This changes "Resources are denser and stand in the way of the swarms" and "Maps have distinct levels", where cliffs and dense forests are closed to all units.
+- **Why:** Evan wants units that handle a variety of terrain believably. The four ways are in the design Evan agreed to (#31).
+- **Result:** in `main`.
+- **Unconfirmed:** all numbers. On foot, mire halves the speed. Wheels can't cross mire and are slow on ramps. Legs wade through mire and climb cliffs one level high, slowly and without fighting. The giant tramples dense forest, which stays open for everybody. Wheels and legs need gaps of two cells and the giant of three. A group that is sent together takes a way that all of it can take. The natives feel terrain as before.
+
+### Vehicles close the way
+The Lobber, the Mender and the Martyr are vehicles of two by two cells that close the way while they stand (#29). They were single creatures that stood alone.
+- **Why:** the second step of "The player's units are mobile obstacles".
+- **Result:** in `main`, with new models.
+- **Unconfirmed:** all numbers, including their upkeep of 16, 12 and 8 money a minute and higher prices. That only the Stalker is left of the cheap units that stand alone.
+
+### The Behemoth sweeps, and the Strider walks over cliffs
+The Behemoth is a creature of three by three cells that closes the way (#30). It attacks in sweeps with a wind-up of a second, which hit and throw everything in front of it. The Strider is the walker of the design (#31), a pneumatic frame with grafted muscle.
+- **Decided by Evan, earlier:** giants attack in large sweeps, and the sweep must physically move the enemies it hits. Evan's example for a unit was tanks or mechs that use pneumatics and grafted material to move, attack and defend.
+- **Result:** in `main`. The arc of a sweep shows on the ground while the unit winds up.
+- **Unconfirmed:** all numbers and looks. That the Strider comes from the Flesh Vat, has a gun, and sweeps with an arm up close.
+
+### Elevators carry units between levels
+The player can build elevators that take units from one elevation to another.
+- **Why:** Evan: "then the player can leverage different positions to amass resources".
+- **Result:** in `main`.
+- **Unconfirmed:** that an elevator stands at the foot of a cliff and reaches up to two levels. Its price, health and speed. That units, gatherers included, take it by themselves whenever it is the shorter way, 12 people or one wide unit per ride. That natives can't use it. That whoever is riding when it is destroyed ends up unhurt at the nearer end.
+
+### Repairing takes a worker
+Repairing something needs at least one worker beside it. This changes "A building's actions follow from its parts, plus repair and targeting", where a building repaired itself.
+- **Why:** Evan's request. No reason recorded.
+- **Result:** in `main`.
+- **Unconfirmed:** that more workers are faster. That the player still orders each repair, after which free workers come by themselves, or sends workers with a right click on the building. That this puts out a fire sooner only while somebody works on it.
+
+### What is left in a deposit shows
+The player can tell how many resources are still available at every resource node.
+- **Why:** Evan's request. No reason recorded.
+- **Result:** in `main`. Pointing at a deposit shows what is left in that cell and in all of it. Holding Alt shows it for every deposit in view, as does placing or selecting something that gathers it. A selected Stone Cutter or Forestry Station says how much is left nearby.
+- **Unconfirmed:** those ways to show it, and that nearby means within 18 cells of the building.
+
 ### Gatherers use up the deposits
 Every deposit holds an amount of its resource. Gatherers take from it, and once it is empty, it is gone from the map.
 - **Why:** Evan's request. No reason recorded.
 - **Decided by Evan:** dense forest and rock that are used up just open the way, for natives too, so that the player has to stay aware.
-- **Status:** not built yet (#39). Until then deposits never run out.
+- **Result:** in `main` (#39). It replaces that deposits never run out.
+- **Unconfirmed:** 40 stone in a cell of rocks and 160 in solid rock, 36 timber in loose trees and 120 in dense forest. That they shrink as they empty, and nothing grows back. That clearing dense forest still gives only 2 timber.
 
 ### Waves start when the player finds the first enemy base
-Natives come from specific buildings in bases out in the wild. A fog of war hides the bases, so the player has to explore. No wave sets out before the first base is contacted, and where a base's swarm comes from and goes doesn't show until that base is revealed.
+In Exploration, natives come from specific buildings in bases out in the wild. A fog of war hides the bases, so the player has to explore. No wave sets out before the first base is contacted, and where a base's swarm comes from and goes doesn't show until that base is revealed.
 - **Why:** Evan wants the player to have to explore, with time to build up the base meanwhile.
 - **Decided by Evan:** a base is contacted as soon as the player sees it. The player may wait forever before that, and playing will show whether it is too safe. Unexplored land shows its shape under dark fog, and only the natives are hidden.
-- **Status:** not built yet. The parts and what is still open are in #38. Once built, it changes "Waves come from native settlements".
+- **Result:** in `main` (#32 to #38), for the Exploration mode only.
+- **Unconfirmed:** how far everything sees. That what was explored but isn't in sight now is half dark and hides natives, but not buildings that were found. 60 seconds from the contact to the first wave, which comes from the base that was found. That later waves add the nearest bases, also unknown ones; the preview then says that some come from a settlement that wasn't found. That starting a project counts as contact with all bases.
 
 ## 2026-12-27
 
@@ -60,13 +117,13 @@ Every weapon has its own kind of shot instead of a thin line: a flash that light
 Every resource node (Stone Cutter, Forestry Station) comes with a specialized worker once it is built, and more can be built there. They are how resources are gathered. They bring them back to the node in batches, and can roam to any deposit around, but the nearest to their node comes first. This replaces extraction buildings that collect from the cells in reach by themselves.
 - **Why:** Evan's request. No reason recorded.
 - **Result:** in `main`. "Gathering" in [DESIGN.md](DESIGN.md) says how it works.
-- **Unconfirmed:** 6 stone or timber per batch and 8 seconds to gather it, so one worker beside its deposit brings in about 42 a minute, two about 84 and three about 126. A node used to bring in 60 to 90 a minute at a good spot and up to 150 at the best one. That another worker costs 30 money and 8 seconds, and that each takes up 1 of the supplies, the free one too. That nearest means the shortest walk from the node, around walls and cliffs. That a cell has room for one worker, so more of them go farther. That deposits still never run out. That the worker of the Forestry Station is the Woodcutter, who still clears dense forest where told to, and that the one of the Stone Cutter is a new Quarrier, a blue version of the Woodcutter's walker. That a right click sends selected ones to another deposit, until their next order. That workers whose node is gone help the nearest other one, and that a new node takes one of those in instead of bringing another, so that demolishing and rebuilding doesn't make free workers.
+- **Unconfirmed:** 6 stone or timber per batch and 8 seconds to gather it, so one worker beside its deposit brings in about 42 a minute, two about 84 and three about 126. A node used to bring in 60 to 90 a minute at a good spot and up to 150 at the best one. That another worker costs 30 money and 8 seconds, and that each takes up 1 of the supplies, the free one too. That nearest means the shortest walk from the node, around walls and cliffs. That a cell has room for one worker, so more of them go farther. That deposits still never run out (replaced by "Gatherers use up the deposits"). That the worker of the Forestry Station is the Woodcutter, who still clears dense forest where told to, and that the one of the Stone Cutter is a new Quarrier, a blue version of the Woodcutter's walker. That a right click sends selected ones to another deposit, until their next order. That workers whose node is gone help the nearest other one, and that a new node takes one of those in instead of bringing another, so that demolishing and rebuilding doesn't make free workers.
 
 ### Units are mobile obstacles, or stand alone and are cheap
 The player's units are split into two groups: those that serve as mobile obstacles, and those that stand alone. Mobile obstacles take upkeep while they live: some money every minute. Who can't pay has them fight worse, but never die. Cheap units have no upkeep.
 - **Why:** the ones that stand alone should be cannon fodder for exploring through the territories, so they must be significantly cheaper. Evan also wants more cost to manage.
 - **Result:** in `main`, for the split, the prices and the upkeep.
-- **Unconfirmed:** who is in which group. Maulers, Spitters and the Juggernaut are mobile obstacles. Stalkers, Martyrs, Menders and Lobbers stand alone. The Behemoth belongs to the obstacles, but only closes the way once #30 is built. That the Stalker is one creature instead of a squad of four, comes from the Barracks without research, and has the key T there. All prices, training times and the health and damage of the Stalker and the Lobber, which are lower than before so that cheap units don't replace squads. The prices of the mobile obstacles stay as they were. An upkeep of 20 money a minute for Maulers and 15 for Spitters and the Juggernaut, where a new Town Hall brings in 180. Half of the damage while it isn't paid. No upkeep for the Behemoth until it closes the way.
+- **Unconfirmed:** who is in which group. Maulers, Spitters and the Juggernaut are mobile obstacles. Stalkers, Martyrs, Menders and Lobbers stand alone. The Behemoth belongs to the obstacles, but only closes the way once #30 is built. (Since 2026-12-28 it does, and Martyrs, Menders and Lobbers are obstacles too: see "Vehicles close the way".) That the Stalker is one creature instead of a squad of four, comes from the Barracks without research, and has the key T there. All prices, training times and the health and damage of the Stalker and the Lobber, which are lower than before so that cheap units don't replace squads. The prices of the mobile obstacles stay as they were. An upkeep of 20 money a minute for Maulers and 15 for Spitters and the Juggernaut, where a new Town Hall brings in 180. Half of the damage while it isn't paid. No upkeep for the Behemoth until it closes the way.
 
 ### The player chooses where the Town Hall lands
 A run starts with a look over the whole map. The player picks a spot within a certain radius, and the Town Hall comes down there from orbit.
@@ -163,6 +220,8 @@ Steep slopes are impassable, and there are more distinct levels to build on, wit
 - **Unconfirmed:** plateaus of roughly 26 cells (32 on barrens, 22 on highlands), and more where neighbors are at the same level. Ramps of 7 by 8 cells, on about half of the borders where one is possible. That ground rising more than 0.6 within a cell is a cliff, while a ramp rises 0.3 to 0.45. That two levels at once is always a cliff. That ramps can be built on. That slopes which buildings make by flattening the ground never close the way. That there are fewer lakes on low ground than its height alone would give.
 
 ### Resources are denser and stand in the way of the swarms
+**Changed for some units on 2026-12-28:** see "Units have four ways to move". Rock can also be used up now.
+
 - **Why:** Evan's request. It fits the mazing below.
 - **Result:** in `main`, on every kind of world. It changes "Deposits don't block anybody, except dense forest", and brings dense forest closer than the 18 cells under "Dense forests block movement".
 - **Unconfirmed:** that rock outcrops stop the player's units as well, can't be built on and can't be cleared, while dense forest still can. That they also stand in the open instead of only beside cliffs, about three times as many cells as before. That a thin edge of loose rocks and trees stops nobody. That within 14 cells of the Town Hall only the starting deposits are in the way, and that these are solid and have 24 cells instead of 16. That outcrops don't stop shots. That natives clear the ground they settle on.
@@ -215,13 +274,13 @@ A wall must hold longer than any unit that closes the way.
 Units are vehicles and groups of individuals instead of single entities. Only very large ones, such as the Behemoth, are one creature, and they attack in large sweeps. Enemies stay swarms of single natives.
 - **Why:** it lets the player rebuild the enemies' way during play. Enemies come in such large numbers that they can be swarms. This replaces "natives don't leave their route for units, so units don't change it".
 - **Decided by Evan:** units close the way like a wall when they stand and open it when they walk. Squads come first, then vehicles, then the giant, and each step can be played before the next. The Behemoth's sweep must physically move the enemies it hits.
-- **Result so far:** Maulers and Spitters are squads. Stalkers were too, but now stand alone, see "Units are mobile obstacles, or stand alone and are cheap". Vehicles (#29) and the giant (#30) are not built yet, so the other units don't close the way.
+- **Result so far:** Maulers and Spitters are squads. Stalkers were too, but now stand alone, see "Units are mobile obstacles, or stand alone and are cheap". The vehicles (#29) and the giant (#30) followed on 2026-12-28, see "Vehicles close the way" and "The Behemoth sweeps, and the Strider walks over cliffs".
 - **Unconfirmed:** all numbers of the squads: 8 Maulers, 6 Spitters and 4 Stalkers, standing 4, 3 and 2 cells wide, with their costs, health and training time; and that the Militia decree and the War College give one squad of Maulers instead of three Maulers. That a guarding squad has to stand for two seconds before it closes the way again. That a squad stands across the way natives take there, shortens its line to fit a gap, and that further squads continue the line. That your own units walk past a standing squad, and a building can be put where one stands, which moves it aside. That a standing squad doesn't go after natives. That a squad loses members with its health, and Menders bring them back. The Turn order on T.
 
 ### Native villages will become single buildings that do something
 Each will send out units or have a function of its own. This will replace "Waves come from native settlements" and its villages of huts.
 - **Why:** Evan's request. No reason recorded.
-- **Status:** not designed or built yet (#28). Until then every hut is one native stand-in building, as Evan asked.
+- **Result:** in `main` since 2026-12-28, see "Native buildings send the waves, and can be destroyed".
 
 ### Enemies and all units are modeled
 - **Why:** Evan agreed to it as the next step after buildings and landscape.
@@ -344,6 +403,8 @@ A Tower II becomes a Tower III and IV, a Mortar or a Flame Tower, and a Town Hal
 - Tower IV, the Mortar and the Flame Tower must be researched. That changes "Towers can be upgraded up to Tower IV".
 
 ### A building's actions follow from its parts, plus repair and targeting
+**Repairs changed on 2026-12-28:** see "Repairing takes a worker".
+
 There is no separate list of actions in data files. (#13)
 - **Why:** a building that trains can always train, so a list could only disagree with the parts.
 
@@ -460,6 +521,8 @@ Maps of clouds, rain and wind change over time in a believable way: the wind car
 - **Unconfirmed:** how often it is cloudy and rains, how dark clouds make it, that the clouds themselves are not drawn, that weather stands still while paused, and that there is no sound or wet ground.
 
 ### Waves come from native settlements
+**Changed on 2026-12-28** by "Native buildings send the waves, and can be destroyed".
+
 A new map layer looks for places with many resources around them, or flat land close to water, and puts native settlements there. Waves start from them instead of from the edges of the map.
 - **Why:** Evan's request. It also fits the story, in which the natives are where the abominations come from.
 - **Result:** in the game.

@@ -12,6 +12,9 @@ enum Aim { NEAREST, TOUGHEST, WEAKEST, FIRST }
 ## The same in words, for the player.
 const AIM_NAMES: Array[String] = ["nearest", "toughest", "weakest", "closest to the Town Hall"]
 
+## Native buildings are only shot at while no other native is in reach.
+const BUILDINGS_LAST: float = 1.0e9
+
 # Injected by main.gd before add_child.
 var horde_manager: HordeManager = null
 ## Draws the shots.
@@ -29,7 +32,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if horde_manager.units.is_empty():
+	if horde_manager.units.is_empty() and horde_manager.native_buildings.standing.is_empty():
 		return
 
 	for building: Node3D in _weapons:
@@ -43,7 +46,7 @@ func _physics_process(delta: float) -> void:
 			fired.emit(building, enemy.position)
 			var look := BuildingLook.of(building)
 			weapon.attack(
-				enemy, enemy.position, horde_manager, shots, look.muzzle(), look.barrel_side())
+				enemy, enemy.spot_towards(building.position), horde_manager, shots, look.muzzle(), look.barrel_side())
 
 
 func aim_of(building: Node3D) -> Aim:
@@ -64,7 +67,8 @@ func _choose_enemy(building: Node3D, attack: AttackAbility) -> HordeUnit:
 	var best: HordeUnit = null
 	var best_rank := INF
 	for enemy: HordeUnit in horde_manager.index.around(from, attack.longest_reach(height)):
-		var distance := from.distance_to(enemy.position)
+		var spot := enemy.position if not enemy.is_building() else enemy.spot_towards(from)
+		var distance := from.distance_to(spot)
 		var rank := distance
 		match aim:
 			Aim.TOUGHEST:
@@ -74,7 +78,9 @@ func _choose_enemy(building: Node3D, attack: AttackAbility) -> HordeUnit:
 			Aim.FIRST:
 				if goal != null:
 					rank = goal.position.distance_to(enemy.position)
-		if rank < best_rank and attack.can_reach(from, height, enemy.position):
+		if enemy.is_building():
+			rank += BUILDINGS_LAST
+		if rank < best_rank and attack.can_reach(from, height, spot):
 			best_rank = rank
 			best = enemy
 	return best

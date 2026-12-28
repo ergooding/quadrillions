@@ -32,7 +32,7 @@ def mat(name, color, rough=0.6, light=0.0, tinted=False, alive=False, edge=None)
     """light: how much it shines by itself. tinted: takes the color of the building type.
     alive: breathes, or pulses if it shines; 1 also has veins, and slime has a little less. Edges are drawn lighter, like worn paint."""
     m = bpy.data.materials.new(name)
-    MATS[name] = (color, light, rough, tinted, alive)
+    MATS[m.name] = (color, light, rough, tinted, alive)   # Blender adds a number if the name is taken
     if light or alive:
         m["edge"] = ""
         return m

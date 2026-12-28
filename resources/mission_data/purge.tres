@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="MissionData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/missions/mission_data.gd" id="mission_data"]
+[ext_resource type="Script" path="res://scripts/missions/destroy_goal.gd" id="destroy_goal"]
+[ext_resource type="Script" path="res://scripts/missions/mission_goal.gd" id="mission_goal"]
+[ext_resource type="Resource" path="res://resources/game_modes/exploration.tres" id="exploration"]
+
+[sub_resource type="Resource" id="DestroyGoal"]
+script = ExtResource("destroy_goal")
+
+[resource]
+script = ExtResource("mission_data")
+id = "purge"
+display_name = "Purge"
+mode = ExtResource("exploration")
+goals = Array[ExtResource("mission_goal")]([SubResource("DestroyGoal")])
+reward = {"money": 250, "organic": 150}

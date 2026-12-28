@@ -8,8 +8,10 @@ Types and numbers live here, so that a new building, unit or enemy needs little 
 | `improvement_data/` | something about a building that is upgraded in steps, such as damage | [buildings](../scripts/buildings/CLAUDE.md) |
 | `unit_data/` | a unit the player can train | [units](../scripts/units/CLAUDE.md) |
 | `parts/` | a part with the same settings for everything that has it, such as digging in | [the building blocks](../scripts/abilities/CLAUDE.md) |
+| `travel/` | a way to move, such as on wheels | [the player's units](../scripts/units/CLAUDE.md) |
 | `shot_looks/` | what the shots of a weapon look like | [the building blocks](../scripts/abilities/CLAUDE.md) |
 | `enemy_data/` | an enemy | [enemies](../scripts/hordes/CLAUDE.md) |
+| `native_buildings/`, `wildlife/` | a building of the natives, a group of large natives that holds a territory | [enemies](../scripts/hordes/CLAUDE.md) |
 | `wave_data/` | the rules that the waves of a run are made by | [enemies](../scripts/hordes/CLAUDE.md) |
 | `materials/` | a material and its properties, see `scripts/substance.gd` | below |
 | `models/` | a model, written by a script | [art](../art/CLAUDE.md) |
@@ -21,7 +23,7 @@ Types and numbers live here, so that a new building, unit or enemy needs little 
 | `tech_data/`, `decree_data/` | a technology (and the tree), a decree | [progress](../scripts/progress/CLAUDE.md) |
 | `command_data/` | something a building can be told to do | [buildings](../scripts/buildings/CLAUDE.md) |
 | `handbook/` | a written article of the in-game handbook | [the handbook](../scripts/help/CLAUDE.md) |
-| `mission_data/` | a mission and its goals | [missions](../scripts/missions/CLAUDE.md) |
+| `mission_data/`, `game_modes/` | a mission and its goals, a mode such as Exploration | [missions](../scripts/missions/CLAUDE.md) |
 | `world_types/`, `infrastructure/`, `doctrines/`, `campaign_data/` | a kind of world, something the faction can have, and the rules of a campaign | [the campaign](../scripts/campaign/CLAUDE.md) |
 
 - **Everything names one `material`**: buildings, units, enemies, scenery and kinds of ground. For a new behavior, add a property to `Substance` and ask for that.

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="HandbookPage" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/help/handbook_page.gd" id="handbook_page"]
+
+[resource]
+script = ExtResource("handbook_page")
+title = "Native settlements"
+order = 135
+words = PackedStringArray("settlement of natives", "native settlement", "native settlements", "native building", "native buildings")
+text = "Natives live in settlements, each made of several buildings. All of them can be destroyed, and drop resources.
+
+- Waves set out from Brood Pits. The fewer are left, the smaller the waves are. With none left there are no more waves.
+- Thorn Spires shoot at whoever comes close.
+- Blood Wells heal the natives around them.
+- Warrens let out Foragers when the settlement is attacked.
+- Hide Huts only hold loot.
+
+Your units fight natives first and buildings after that. To choose a building, right-click it. A settlement takes a real army, with Lobbers to shoot from afar and Menders to keep it standing.
+
+Out in the world large natives also live by themselves. Each group guards its territory, which has an orange outline while you plan, once you have found it. They leave you alone as long as you stay out. They never join a wave, and don't come back once they are dead."

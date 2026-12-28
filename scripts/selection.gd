@@ -364,7 +364,7 @@ func _select_in_box(area: Rect2, add: bool) -> void:
 func _all_things() -> Array:
 	var result: Array = []
 	result.append_array(unit_manager.units)
-	result.append_array(horde_manager.units)
+	result.append_array(horde_manager.all_natives())
 	for node: Node in placer.buildings_parent.get_children():
 		if node.has_meta("building_data"):
 			result.append(node)
@@ -399,10 +399,10 @@ func enemy_at(screen_pos: Vector2) -> HordeUnit:
 	return found if found is HordeUnit else null
 
 
-## False once something has been killed or removed.
+## False once something has been killed or removed, or is out of sight.
 func _is_there(thing: Variant) -> bool:
 	if thing is HordeUnit:
-		return thing.state != HordeUnit.State.DEAD
+		return thing.state != HordeUnit.State.DEAD and thing.is_seen
 	if thing is PlayerUnit:
 		return thing.is_alive()
 	return true   # buildings say so themselves; see _on_building_gone

@@ -1,5 +1,7 @@
 # Issue review
 
+**Since then**, on 2026-12-28: the Lobber, Mender, Martyr and Behemoth became vehicles and a giant that close the way, the Strider joined the Flesh Vat, deposits run out, repairs need a worker, and a single run is either Waves (called skirmish below) or Exploration. [DESIGN.md](../DESIGN.md) has the current state.
+
 All 20 open issues were worked out and built on the branch `issues-autonomy` on 2026-12-27. The branch was merged into `main` later that day, and no issue is closed by that. For each issue this file says what was recommended, what was built, how it was checked and what to judge.
 
 Evan's direction was a hybrid of 4X and roguelike, whose levels combine unit-based RTS and tower defense in the way of They Are Billions. **All choices below are Claude's and unconfirmed.** The reasons are in [DECISIONS.md](../DECISIONS.md) under 2026-12-27, and how everything plays is in [DESIGN.md](../DESIGN.md).

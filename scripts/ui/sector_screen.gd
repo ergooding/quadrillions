@@ -181,7 +181,9 @@ func _show_world() -> void:
 		_show_infrastructure(world)
 		return
 	_add_text("Natives: %d%% of normal strength" % roundi(_campaign.danger_of(world) * 100.0))
-	_add_text("Mission: %s. %s" % [world.mission.display_name, world.mission.brief()])
+	_add_text("Mission: %s (%s). %s" % [
+		world.mission.display_name, world.mission.mode.display_name, world.mission.brief()
+	])
 	if not world.mission.reward.is_empty():
 		_add_text("Reward: %s." % Economy.describe(world.mission.reward))
 	var problem := _campaign.problem(world)

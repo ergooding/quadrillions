@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="GameMode" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/game_mode.gd" id="game_mode"]
+
+[resource]
+script = ExtResource("game_mode")
+id = "exploration"
+display_name = "Exploration"
+description = "The natives are hidden in the dark, and no wave comes until you find their first settlement. Destroy every building of theirs to win."
+has_fog = true
+waits_for_contact = true

@@ -54,6 +54,19 @@ var target: HordeUnit = null
 ## How it moves, and what it fights with. The weapon is null if it can't fight.
 var mover: Mover = null
 var weapon: Weapon = null
+## What it fights with when something is close enough, or null. See AttackAbility.at_close.
+var close_weapon: Weapon = null
+## The one it used last.
+var weapon_shown: Weapon = null
+
+## What ground it crosses and how, or null.
+var travel: Travel = null
+## The same for the group it was sent with, or null: they only take ways that all of them can.
+var together: Travel = null
+## True once it has looked for the way to where it was sent last.
+var has_checked_way: bool = false
+## Set while it waits for an elevator or is on it.
+var ride: Elevators.Ride = null
 
 ## Its members, or null if it is a single one. Then position is where the leader is, and the
 ## members have weapons of their own.
@@ -106,6 +119,12 @@ func _init(p_data: UnitData) -> void:
 	var attack := AttackAbility.of(data)
 	if attack != null:
 		weapon = Weapon.new(attack, StatBonus.Stat.UNIT_DAMAGE, UpkeepAbility.of(data))
+		weapon_shown = weapon
+		if attack.at_close != null:
+			close_weapon = Weapon.new(
+				attack.at_close, StatBonus.Stat.UNIT_DAMAGE, UpkeepAbility.of(data))
+	if mover.can_move():
+		travel = mover.ability.travel
 	block = BlockAbility.of(data)
 	dig_in = DigInAbility.of(data)
 	if data.members > 1:
@@ -131,7 +150,35 @@ func bodies() -> PackedVector3Array:
 
 ## Whoever of it is closest to a spot. That is where it gets hit.
 func nearest_spot(to: Vector3) -> Vector3:
-	return position if squad == null or squad.members.is_empty() else squad.nearest_spot(to)
+	if squad != null and not squad.members.is_empty():
+		return squad.nearest_spot(to)
+	if width() <= 1:
+		return position
+	var half := Vector3(1.0, 0.0, 1.0) * (width() * 0.5 - 0.25)
+	return position + (to - position).clamp(-half, half)
+
+
+## How many cells it is wide.
+func width() -> int:
+	return 1 if travel == null else travel.width
+
+
+## True while it is on a cliff, where it can't do anything else.
+func is_climbing() -> bool:
+	return travel != null and travel.is_climbing(position)
+
+
+## True while a blow it has begun is on its way.
+func is_winding_up() -> bool:
+	return (weapon != null and weapon.winding > 0.0) or (
+		close_weapon != null and close_weapon.winding > 0.0)
+
+
+## Where it is drawn: on the ground, or on the platform of an elevator.
+func shown_at(spot: Vector3) -> Vector3:
+	if ride != null and ride.is_aboard:
+		return Vector3(spot.x, ride.height, spot.z)
+	return Terrain.lift(spot)
 
 
 ## How far a spot is from it: from the cells it closes, or else from the nearest of it.

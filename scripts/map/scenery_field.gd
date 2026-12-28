@@ -8,6 +8,8 @@ extends Node3D
 const CHUNK: int = 32
 ## Clutter further from the camera than this isn't drawn, because it is too small to see.
 const CLUTTER_SEEN: float = 75.0
+## The size of what has almost been used up, compared with what is untouched.
+const USED_UP: float = 0.45
 
 # Set by main.gd before add_child.
 var map: MapData = null
@@ -35,7 +37,7 @@ func _ready() -> void:
 	for y: int in range(BuildGrid.GRID_SIZE):
 		for x: int in range(BuildGrid.GRID_SIZE):
 			var cell := Vector2i(x, y)
-			var thing := map.scenery_at(cell)
+			var thing := map.shown_scenery_at(cell)
 			if thing == null:
 				thing = _clutter_at(cell)
 			if thing == null or thing.pieces == 0:
@@ -60,6 +62,9 @@ func _ready() -> void:
 		func(_building: Node3D, data: BuildingData, cell: Vector2i) -> void:
 			_on_reshaped(Rect2i(cell, data.footprint)))
 	Terrain.cleared.connect(_on_cleared)
+	Terrain.gathered_from.connect(func(cell: Vector2i) -> void:
+		if _places.has(cell):
+			_place(cell))
 
 
 ## Vary each cell, but the same way every time.
@@ -71,7 +76,7 @@ func _variation(cell: Vector2i) -> RandomNumberGenerator:
 
 func _clutter_at(cell: Vector2i) -> SceneryData:
 	var type := map.type_at(cell)
-	if type.clutter == null or map.is_settled(cell):
+	if type.clutter == null or map.is_known_settled(cell):
 		return null
 	if _variation(cell + Vector2i(1000, 0)).randf() >= type.clutter_share:
 		return null
@@ -149,6 +154,10 @@ func _place(cell: Vector2i) -> void:
 	var variation := _variation(cell + Vector2i(0, 1000))
 	var middle := BuildGrid.cell_to_world_center(cell, Vector2i.ONE)
 	var is_covered := BuildGrid.is_occupied(cell)
+	var deposit := DepositAbility.of(thing)
+	var left := 1.0
+	if deposit != null and map.scenery_at(cell) == thing:
+		left = lerpf(USED_UP, 1.0, float(map.amount_at(cell)) / deposit.amount)
 	var first := variation.randf_range(0.0, TAU)
 	var parts := places.size() / thing.pieces
 	for piece: int in range(thing.pieces):
@@ -157,7 +166,9 @@ func _place(cell: Vector2i) -> void:
 		var way := Vector3.RIGHT.rotated(Vector3.UP, turn)
 		var at := Terrain.lift(middle + way * variation.randf_range(0.2, 0.42))
 		var basis := Basis(Vector3.UP, variation.randf_range(0.0, TAU))
-		var size := 0.0 if is_covered else variation.randf_range(thing.min_size, thing.max_size)
+		var size := variation.randf_range(thing.min_size, thing.max_size) * left
+		if is_covered:
+			size = 0.0
 		basis = basis.scaled(thing.proportions * size)
 		for i: int in range(parts):
 			var place: Array = places[piece * parts + i]

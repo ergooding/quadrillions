@@ -1,9 +1,9 @@
-## MainMenu — the first screen: continue the campaign or begin a new one, start a skirmish or
-## one in debug mode, or quit.
+## MainMenu — the first screen: continue the campaign or begin a new one, start a run on its
+## own in one of the two modes or in debug mode, or quit.
 extends Control
 
-const PLATE_SIZE := Vector2(400.0, 462.0)
-const PLATE_TOP: float = -150.0
+const PLATE_SIZE := Vector2(400.0, 516.0)
+const PLATE_TOP: float = -190.0
 const BUTTON_SIZE := Vector2(320.0, 46.0)
 
 var _number: LineEdit = null
@@ -23,7 +23,7 @@ func _ready() -> void:
 	title.anchor_right = 1.0
 	title.anchor_top = 0.5
 	title.anchor_bottom = 0.5
-	title.offset_top = -290.0
+	title.offset_top = -310.0
 	add_child(title)
 
 	var plate := FramedPanel.new()
@@ -40,26 +40,28 @@ func _ready() -> void:
 	var resume := _add_button(plate, "Continue campaign", 36.0, _continue_campaign)
 	resume.dimmed = _saved == null
 	_add_button(plate, "New campaign", 90.0, _new_campaign)
-	_add_button(plate, "Skirmish", 144.0, _start.bind(false))
-	_add_button(plate, "Debug mode", 198.0, _start.bind(true))
+	_add_button(plate, "Exploration", 144.0, _start.bind(false, RunSetup.EXPLORATION_MISSION))
+	_add_button(plate, "Waves", 198.0, _start.bind(false, RunSetup.SKIRMISH_MISSION))
+	_add_button(plate, "Debug mode", 252.0, _start.bind(true, RunSetup.SKIRMISH_MISSION))
 
 	var label := UiArt.label("Map number", UiArt.TEXT_DIM)
-	label.position = Vector2(44.0, 264.0)
+	label.position = Vector2(44.0, 318.0)
 	plate.add_child(label)
 	_number = LineEdit.new()
 	_number.max_length = 6
-	_number.position = Vector2(260.0, 258.0)
+	_number.position = Vector2(260.0, 312.0)
 	_number.size = Vector2(100.0, 28.0)
 	_number.add_theme_font_override("font", UiArt.font(2))
 	_number.add_theme_font_size_override("font_size", UiArt.font(2).fixed_size)
-	_number.text_submitted.connect(func(_text: String) -> void: _start(false))
+	_number.text_submitted.connect(func(_text: String) -> void:
+		_start(false, RunSetup.EXPLORATION_MISSION))
 	plate.add_child(_number)
 	_note = UiArt.label("Leave empty for a new map.", UiArt.TEXT_DIM)
-	_note.position = Vector2(44.0, 292.0)
+	_note.position = Vector2(44.0, 346.0)
 	plate.add_child(_note)
 
-	_add_button(plate, "Handbook", 330.0, func() -> void: HandbookWindow.open(get_tree()))
-	_add_button(plate, "Quit", 384.0, func() -> void: get_tree().quit())
+	_add_button(plate, "Handbook", 384.0, func() -> void: HandbookWindow.open(get_tree()))
+	_add_button(plate, "Quit", 438.0, func() -> void: get_tree().quit())
 	HandbookWindow.welcome.call_deferred(get_tree())
 
 
@@ -109,9 +111,9 @@ func _say(problem: String) -> void:
 	_note.add_theme_color_override("font_color", UiArt.RED)
 
 
-func _start(debug: bool) -> void:
+func _start(debug: bool, mission_path: String) -> void:
 	var text := _number.text.strip_edges()
 	if text != "" and (not text.is_valid_int() or text.to_int() <= 0):
 		_say("A map number is 1 to 999999.")
 		return
-	GameRun.start(get_tree(), text.to_int(), debug)
+	GameRun.start(get_tree(), text.to_int(), debug, mission_path)

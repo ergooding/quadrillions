@@ -1,21 +1,25 @@
 # Finding the way
 
-Enemies and the player's units find their way differently, but obey the same walls, gaps and cliffs:
+Enemies and the player's units find their way differently, but obey the same walls and gaps, and the same cliffs unless a `Travel` says otherwise:
 
 - **Enemies** follow a `FlowField`, one per type, like water down a drain.
-- **The player's units** use the navmesh that `NavManager` bakes from the grid.
-- Walking buildings use neither, but A* on the grid, because they are wider.
+- **The player's units on foot** use the navmesh that `NavManager` bakes from the grid.
+- **Units on wheels, on legs and giants** use a `WayGrid`, A* on the grid for one kind of `Travel`.
+- **Elevators** join the levels for all of the player's units. `NavManager.find_path` leads over them by itself when that is shorter.
+- Walking buildings use A* on the grid too, because they are wider.
 
 ## Rules
 
 - **All enemy movement belongs in `FlowField.step`.** The route preview runs it too, and planning depends on the preview being exact. So `step` may only use the ground, the layout and the body itself. It must not use chance, the current time or other enemies. Crowds count only by the size of the wave, which the field is made with.
 - The one exception is being thrown by an explosion (`Flight`), which the preview can't know about. It obeys the same walls, stands and cliffs, and afterwards `step` goes on from there.
+- **The only enemies that don't flow** are those who live in a territory or guard a settlement. `Territories` moves them, and they never leave it.
+- **Ask `NavManager.find_path(from, to, travel)`** for a way of the player's units, never the navmesh or a grid. Whatever counts how far units walk must count elevators as well, as `Gathering` does.
 - **Nobody may get stuck.** Heights always lead down to the Town Hall, or through the weakest building if there is no way. A sideways push must stay weaker than the way down (`MAX_SLIDE`), and `steady` frees a body that is held against a wall. After changing any of this, test many seeds and random mazes.
 - The same map, seed, enemy type and buildings must always give the same streams.
 - **Standing units close cells too**, through the stands of `BuildGrid`. Whatever makes a `FlowLayout` must pass them, and the preview the planned ones.
 - **Fields are made in the background.** Never change a `FlowGround` or `FlowLayout` that is in use. Make a changed copy, as `with_changed` does.
 - Many fields can be needed at once, one per type. Start their tasks with high priority, as the navmesh is baked in the same pool.
-- When the terrain opens (`Terrain.opened`), the navmesh and `FlowGround` must both follow.
+- When the terrain opens (`Terrain.opened`), the navmesh, the `WayGrid`s and `FlowGround` must all follow.
 - `NavManager.navmesh_updated` says that new paths can be found. `BuildGrid.buildings_changed` comes too early for that.
 
 How it works is in "Navigation" in [TECH.md](../../TECH.md).

@@ -9,8 +9,16 @@ extends Ability
 ## A unit stands in a line of this many cells, one deep. In a narrower gap the line is shorter.
 @export var line_length: int = 1
 
+## It stands in a square of line_length cells instead, for things as wide as that.
+@export var is_square: bool = false
+
 ## Seconds from its arrival until it closes the way.
 @export var settle_time: float = 2.0
+
+
+## How many cells it closes in the open.
+func cell_count() -> int:
+	return line_length * line_length if is_square else line_length
 
 
 ## The blocking of a type of unit or scattered thing, or null.

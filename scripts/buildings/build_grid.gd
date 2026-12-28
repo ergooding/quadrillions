@@ -133,6 +133,15 @@ func open_ground(cells: Array[Vector2i]) -> void:
 	buildings_changed.emit()
 
 
+## Every building that stands on the grid, and every one that is walking.
+func standing_buildings() -> Array:
+	return _first_cells.keys()
+
+
+func walking_buildings() -> Array:
+	return _walking.keys()
+
+
 ## The cells of every building that stands on the grid.
 func standing_footprints() -> Array[Rect2i]:
 	var result: Array[Rect2i] = []

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="UnitData" load_steps=10 format=3]
+[gd_resource type="Resource" script_class="UnitData" load_steps=12 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/stalker.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="unit_data"]
@@ -7,9 +7,12 @@
 [ext_resource type="Resource" path="res://resources/materials/flesh.tres" id="flesh"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="Resource" path="res://resources/parts/dig_in.tres" id="dig_in"]
+[ext_resource type="Script" path="res://scripts/abilities/sight_ability.gd" id="sight_ability"]
+[ext_resource type="Resource" path="res://resources/travel/foot.tres" id="travel"]
 
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move_ability")
+travel = ExtResource("travel")
 speed = 5.4
 
 [sub_resource type="Resource" id="AttackAbility"]
@@ -17,6 +20,10 @@ script = ExtResource("attack_ability")
 damage = 3.0
 interval = 0.55
 reach = 1.1
+
+[sub_resource type="Resource" id="SightAbility"]
+script = ExtResource("sight_ability")
+radius = 18.0
 
 [resource]
 script = ExtResource("unit_data")
@@ -36,4 +43,4 @@ model = ExtResource("model")
 height = 1.013
 size = 0.75
 stride = 1.26
-abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("AttackAbility"), ExtResource("dig_in")])
+abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("AttackAbility"), ExtResource("dig_in"), SubResource("SightAbility")])

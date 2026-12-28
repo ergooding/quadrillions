@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="UnitData" load_steps=10 format=3]
+[gd_resource type="Resource" script_class="UnitData" load_steps=12 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/mender.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="unit_data"]
@@ -7,33 +7,52 @@
 [ext_resource type="Resource" path="res://resources/materials/flesh.tres" id="flesh"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="Resource" path="res://resources/parts/dig_in.tres" id="dig_in"]
+[ext_resource type="Script" path="res://scripts/abilities/sight_ability.gd" id="sight_ability"]
+[ext_resource type="Resource" path="res://resources/travel/wheels.tres" id="travel"]
+[ext_resource type="Script" path="res://scripts/abilities/block_ability.gd" id="block"]
+[ext_resource type="Script" path="res://scripts/abilities/upkeep_ability.gd" id="upkeep"]
 
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move_ability")
-speed = 3.2
+travel = ExtResource("travel")
+speed = 3.0
+weight = 5.0
 
 [sub_resource type="Resource" id="MendAbility"]
 script = ExtResource("mend_ability")
-amount = 4.0
-radius = 4.0
+amount = 5.0
+radius = 5.0
 interval = 1.5
+
+[sub_resource type="Resource" id="SightAbility"]
+script = ExtResource("sight_ability")
+radius = 12.0
+
+[sub_resource type="Resource" id="BlockAbility"]
+script = ExtResource("block")
+line_length = 2
+is_square = true
+
+[sub_resource type="Resource" id="UpkeepAbility"]
+script = ExtResource("upkeep")
+per_minute = {"money": 12}
 
 [resource]
 script = ExtResource("unit_data")
 id = "mender"
 display_name = "Mender"
 material = ExtResource("flesh")
-description = "Stands alone. Knits the wounds of the abominations around it. Does not fight."
+description = "A field surgery on wheels. Knits the wounds of everybody around it, and puts the fallen of a squad back on their feet. Closes the way where it stands. Does not fight."
 hotkey = "M"
-cost = {"money": 15, "organic": 15}
-train_time = 7.0
-max_health = 35.0
-population = 1
+cost = {"money": 120, "timber": 30, "organic": 50}
+train_time = 28.0
+max_health = 220.0
+population = 4
 guard_range = 8.0
 color = Color(0.35, 0.85, 0.75, 1)
-radius = 0.216
+radius = 0.95
 model = ExtResource("model")
 height = 0.936
-size = 0.72
+size = 1.0
 stride = 0.691
-abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("MendAbility"), ExtResource("dig_in")])
+abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("BlockAbility"), SubResource("UpkeepAbility"), SubResource("MendAbility"), ExtResource("dig_in"), SubResource("SightAbility")])

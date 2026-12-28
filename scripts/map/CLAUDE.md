@@ -8,6 +8,8 @@
 - **The same recipe and seed always give the same map.** Get chance from `_noise`, or from a `RandomNumberGenerator` with a seed made from the map's, never from the global `randf()`.
 - **Ground is level or a ramp, and all else is a cliff.** Heights come only from `_make_plateaus` and `_make_ramps`, which also make sure that every plateau is connected to the middle one. What must stay off ramps asks `_kept_clear`.
 - **Whatever can close a way comes before `_find_reach`.** Settlements clear their ground, so reach is worked out again after them.
+- **Settlements lie far out** (`settlement_distance`), so that exploring takes time. Territories come after them, and both must keep clear of wherever the Town Hall can land.
+- **Deposits hold amounts**, one per cell in `MapData` and added up per `Deposit`. Take from them only with `Terrain.take`, which clears a cell once it is empty. What a type of scenery holds is in its `DepositAbility`.
 - **The Town Hall is at `MapData.home`, not in the middle of the map.** The generator makes the map around the middle, because the player only lands afterwards. Whatever depends on where the Town Hall is belongs in `MapGenerator.move_home`.
 - **Settings go in `MapRecipe`**, with a comment that says what a higher number does.
 - **What a kind of ground does is in its `TerrainType`**, such as `drag`, `slide` and `is_closed`. Rules ask for those, not for the kind.

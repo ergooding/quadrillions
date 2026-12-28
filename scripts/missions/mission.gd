@@ -42,6 +42,9 @@ func _process(_delta: float) -> void:
 	# Later waves may be on the map already, and don't count.
 	if _has_assault_come and not is_assault_coming and not is_assault_beaten:
 		is_assault_beaten = not horde_manager.is_assault_alive()
+	if spawner.are_natives_beaten() and horde_manager.all_units_dead():
+		# Nobody is left who could come.
+		is_assault_beaten = true
 	if data.goals.all(func(goal: MissionGoal) -> bool: return goal.is_done(self)):
 		_is_completed = true
 		completed.emit()

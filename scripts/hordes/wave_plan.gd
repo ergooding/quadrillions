@@ -14,6 +14,8 @@ var count: int = 0
 var _schedule: WaveSchedule = null
 var _seed: int = 0
 var _danger: float = 1.0
+## From 0 to 1, how much is left of the natives.
+var _strength: float = 1.0
 var _waves: Dictionary = {}   # index -> WaveData
 var _assault_at: int = -1
 
@@ -45,6 +47,14 @@ func call_assault(index: int) -> void:
 	_waves.erase(index)
 
 
+## Make the waves from one on weaker, down to nothing with 0.
+func set_strength(strength: float, from: int) -> void:
+	_strength = strength
+	for index: int in _waves.keys():
+		if index >= from:
+			_waves.erase(index)
+
+
 ## Every enemy type that can appear, also as the brood of another.
 func enemy_types() -> Array[EnemyData]:
 	var result: Array[EnemyData] = [_schedule.plain.enemy]
@@ -61,7 +71,7 @@ func _make_wave(index: int) -> WaveData:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([_seed, "wave", index])
 	var assault := is_assault(index)
-	var threat := _danger * (
+	var threat := _danger * _strength * (
 		_schedule.first_threat + _schedule.more_each_wave * index
 		+ _schedule.more_squared * index * index
 	)

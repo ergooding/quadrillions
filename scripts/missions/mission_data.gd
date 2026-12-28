@@ -5,6 +5,9 @@ extends Resource
 @export var id: String = ""
 @export var display_name: String = ""
 
+## How it is played.
+@export var mode: GameMode = null
+
 ## All of them have to be reached.
 @export var goals: Array[MissionGoal] = []
 

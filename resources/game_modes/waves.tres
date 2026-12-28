@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="GameMode" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/game_mode.gd" id="game_mode"]
+
+[resource]
+script = ExtResource("game_mode")
+id = "waves"
+display_name = "Waves"
+description = "You see the whole map from the start, and the natives come in waves by themselves, stronger every time. Hold out."

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="UnitData" load_steps=11 format=3]
+[gd_resource type="Resource" script_class="UnitData" load_steps=13 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/woodcutter.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="1"]
@@ -7,9 +7,12 @@
 [ext_resource type="Script" path="res://scripts/abilities/fell_ability.gd" id="fell"]
 [ext_resource type="Resource" path="res://resources/materials/flesh.tres" id="material"]
 [ext_resource type="Script" path="res://scripts/abilities/gather_ability.gd" id="gather"]
+[ext_resource type="Script" path="res://scripts/abilities/sight_ability.gd" id="sight_ability"]
+[ext_resource type="Resource" path="res://resources/travel/foot.tres" id="travel"]
 
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move")
+travel = ExtResource("travel")
 speed = 4.0
 weight = 1.5
 
@@ -24,6 +27,10 @@ resource = "timber"
 batch = 6
 work_time = 8.0
 reach = 1.0
+
+[sub_resource type="Resource" id="SightAbility"]
+script = ExtResource("sight_ability")
+radius = 8.0
 
 [resource]
 script = ExtResource("1")
@@ -41,4 +48,4 @@ model = ExtResource("model")
 height = 0.84
 size = 0.8
 stride = 0.889
-abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("FellAbility"), SubResource("GatherAbility")])
+abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("FellAbility"), SubResource("GatherAbility"), SubResource("SightAbility")])

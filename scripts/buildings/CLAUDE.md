@@ -53,4 +53,6 @@ A system that acts on buildings listens to `BuildGrid` and keeps its own state p
 - `BuildGrid` is the only record of which cells are taken, and of the stands of units that close the way. `is_free` doesn't count stands: a building may go there, and the unit moves aside.
 - **Undo must keep working.** If a building gets new state that should survive demolishing and undoing, add it to `BuildHistory.Entry`, as the improvements are.
 - **Commands act on the whole selection.** Go through `Selection.buildings`, or `leading_buildings()` for what only fits one type, not just `building`.
+- **Repairs need a worker** beside the building. `Repairs` keeps what is ordered and what it costs, and `Construction` sends the workers.
+- **Give a new type a `SightAbility`**, or it stands in the fog.
 - Demolishing gives back all that was paid, including upgrades and the queue.

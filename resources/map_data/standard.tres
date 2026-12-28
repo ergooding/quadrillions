@@ -1,9 +1,21 @@
-[gd_resource type="Resource" script_class="MapRecipe" load_steps=9 format=3]
+[gd_resource type="Resource" script_class="MapRecipe" load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://scripts/map/map_recipe.gd" id="map_recipe"]
 [ext_resource type="Script" path="res://scripts/progress/stat_bonus.gd" id="stat_bonus"]
 [ext_resource type="Resource" path="res://resources/unit_data/worker.tres" id="worker"]
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="unit_data"]
+[ext_resource type="Script" path="res://scripts/hordes/native_building_data.gd" id="native_building_data"]
+[ext_resource type="Script" path="res://scripts/hordes/wildlife_group.gd" id="wildlife_group"]
+[ext_resource type="Resource" path="res://resources/native_buildings/brood_pit.tres" id="brood_pit"]
+[ext_resource type="Resource" path="res://resources/native_buildings/thorn_spire.tres" id="thorn_spire"]
+[ext_resource type="Resource" path="res://resources/native_buildings/blood_well.tres" id="blood_well"]
+[ext_resource type="Resource" path="res://resources/native_buildings/warren.tres" id="warren"]
+[ext_resource type="Resource" path="res://resources/native_buildings/hide_hut.tres" id="hide_hut"]
+[ext_resource type="Resource" path="res://resources/wildlife/lone_hulk.tres" id="lone_hulk"]
+[ext_resource type="Resource" path="res://resources/wildlife/forager_pack.tres" id="forager_pack"]
+[ext_resource type="Resource" path="res://resources/wildlife/hulk_circle.tres" id="hulk_circle"]
+[ext_resource type="Resource" path="res://resources/wildlife/slinger_nest.tres" id="slinger_nest"]
+[ext_resource type="Resource" path="res://resources/wildlife/matriarch_court.tres" id="matriarch_court"]
 
 [sub_resource type="Resource" id="Bonus"]
 script = ExtResource("stat_bonus")
@@ -30,3 +42,5 @@ script = ExtResource("map_recipe")
 starting_amounts = {"money": 250, "stone": 80, "timber": 80}
 starting_units = Array[ExtResource("unit_data")]([ExtResource("worker"), ExtResource("worker"), ExtResource("worker")])
 shortage = Array[ExtResource("stat_bonus")]([SubResource("Bonus"), SubResource("Bonus2"), SubResource("Bonus3"), SubResource("Bonus4")])
+native_buildings = Array[ExtResource("native_building_data")]([ExtResource("brood_pit"), ExtResource("thorn_spire"), ExtResource("blood_well"), ExtResource("warren"), ExtResource("hide_hut")])
+wildlife = Array[ExtResource("wildlife_group")]([ExtResource("lone_hulk"), ExtResource("forager_pack"), ExtResource("hulk_circle"), ExtResource("slinger_nest"), ExtResource("matriarch_court")])

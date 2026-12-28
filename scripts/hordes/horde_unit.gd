@@ -47,6 +47,16 @@ var waited: float = 0.0
 ## It came with the final assault, or from one that did.
 var is_of_assault: bool = false
 
+## Where it lives, if it isn't part of a wave, or null. It never leaves there; see Territories.
+var territory: Territory = null
+## Where it stands guard there, how it walks, and seconds until it looks around again.
+var post: Vector3 = Vector3.ZERO
+var mover: Mover = null
+var think_left: float = 0.0
+
+## False while the player can't see it. See Vision.
+var is_seen: bool = true
+
 ## The height it is drawn at.
 var floor_height: float = 0.0
 
@@ -69,3 +79,13 @@ func drawn_position() -> Vector3:
 	var result := position + lateral_offset
 	result.y = 0.0
 	return result
+
+
+## The spot of it that somebody at another spot can hit.
+func spot_towards(_from: Vector3) -> Vector3:
+	return drawn_position()
+
+
+## True if it stands still for good. See NativeBuilding.
+func is_building() -> bool:
+	return false

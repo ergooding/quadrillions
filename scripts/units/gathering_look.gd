@@ -54,7 +54,7 @@ func _draw_loads() -> void:
 			continue
 		var ahead := unit.mover.facing
 		var basis := Basis(Vector3(ahead.z, 0.0, -ahead.x), Vector3.UP, ahead)
-		var at := Terrain.lift(unit.position) + (Vector3.UP * UP - ahead * BEHIND) * unit.data.height
+		var at := unit.shown_at(unit.position) + (Vector3.UP * UP - ahead * BEHIND) * unit.data.height
 		_loads.set_instance_transform(
 			count, Transform3D(basis.scaled(Vector3.ONE * SIZE * unit.data.height), at))
 		_loads.set_instance_color(count, COLORS.get(loads[unit].keys()[0], Color.WHITE))

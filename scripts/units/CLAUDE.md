@@ -17,8 +17,11 @@ If a type seems to need code of its own, what it does is probably a part that do
 
 - `UnitData` holds what every unit of a type shares, `PlayerUnit` what one unit is doing. `UnitManager` moves, fights with and draws all of them.
 - Every type is drawn by a `PoseModel`, which has one `MultiMesh` per pose. Enemies use the same. `pose_of_attack` times a blow so that it is quick and shows when it lands. Whoever puts a unit to work calls `show_work` while it works.
-- **A type is a mobile obstacle or stands alone.** One that stands alone has no `BlockAbility` and no `members`, and must stay much cheaper than a squad, so that losing it doesn't matter.
+- **A type is a mobile obstacle or stands alone.** One that stands alone, such as the Stalker, has no `BlockAbility` and no `members`, and must stay much cheaper than a squad, so that losing it doesn't matter.
 - **Mobile obstacles** have an `UpkeepAbility`. A type with a `BlockAbility` closes cells while it stands and must leave them (`BuildGrid.leave_stand`) as soon as it walks or dies. Its place comes from `StandPlanner`, and the outline, the route preview and the unit itself must all use the same one.
+- **Vehicles and giants** have a square `BlockAbility` and a `travel` with a `width` to match. For those, use `PlayerUnit.width()` and `StandPlanner.find_square`.
+- **How a unit gets around is its `Travel`** (`resources/travel/`), a setting of `MoveAbility`. Always pass it to `NavManager.find_path`. Units sent together share one that suits them all (`PlayerUnit.together`).
+- **A unit on an elevator has a `ride`** and is moved by `Elevators` only. Whatever moves units or gives them something to do must skip it, as it does one with a `flight`.
 - **An army that digs in** gets a `DigInPlan` for all of its units at once. Units in one have the same `camp`; call `leave_camp` to take one out. A type that fights or helps those who do has the shared part `resources/parts/dig_in.tres`. Use `PlayerUnit.attack()` for its attack as it is now, because digging in changes it.
 - **A type with `members` is a squad.** Use `PlayerUnit.bodies`, `nearest_spot` and `distance_to` instead of its `position` wherever its real extent counts, such as damage, clicks and range. Members hit through their own `Weapon`.
 - A unit or member with a `flight` is being thrown and does nothing else until it stands again.
@@ -27,7 +30,8 @@ If a type seems to need code of its own, what it does is probably a part that do
 - **Orders come from the player** through `UnitOrders`, which calls `order_move`, `order_attack`, `order_stop`, `order_hold` or `order_turn`. Before a group gets orders, call `make_room_for`, so that its units don't plan around the places they are leaving. An order comes before work, so a system that hands out work needs a `dismiss` that `UnitOrders` calls. For a new order, add it to `UnitOrders.Command` and `HUD.UNIT_ORDERS`, and to `PlayerUnit.Order` if units behave differently under it.
 - Whoever keeps a list of units must drop the dead ones, and use `release` on a unit whose work is done.
 - Units look around and find paths only in `_think`, every quarter of a second. Don't search for paths every frame.
-- Units walk on the navmesh, which has the same walls and gaps as the enemies' flow. Find new paths after `NavManager.navmesh_updated`, not after `BuildGrid.buildings_changed`.
+- Units on foot walk on the navmesh, and all others on a `WayGrid`; see [navigation](../navigation/CLAUDE.md). Both have the same walls and gaps as the enemies' flow. Find new paths after `NavManager.navmesh_updated`, not after `BuildGrid.buildings_changed`.
 - Every unit takes up supplies (`population`). `Training` counts them, including those in a queue.
 - **Gatherers go to the deposit nearest to their node first.** Only an order of the player changes that. Forestry comes before gathering, so `Gathering` lets go of a unit that has a job there.
-- **Dense forest is only cleared where the player asks for it**, because forests are part of the defenses.
+- **Dense forest is only cleared where the player asks for it**, because forests are part of the defenses. Two things open it besides that: gatherers who use up its last timber, and a giant on its way.
+- **Repairing is work** for those who build. `Construction` hands it out like a site, and nothing is repaired without somebody beside it.

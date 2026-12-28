@@ -31,6 +31,8 @@ class Order:
 	var enemy: HordeUnit
 	## The speed of the slowest of those who got it together.
 	var pace: float = INF
+	## What ground all of them can cross.
+	var together: Travel = null
 	## Where everybody goes to dig in, or null.
 	var plan: DigInPlan = null
 
@@ -117,7 +119,7 @@ func able_to(command: Command) -> Array[PlayerUnit]:
 			Command.MOVE, Command.PATROL:
 				return unit.mover.can_move()
 			Command.TURN:
-				return unit.block != null and unit.camp == null
+				return unit.block != null and not unit.block.is_square and unit.camp == null
 			Command.DIG_IN:
 				return unit.dig_in != null and unit.mover.can_move()
 		return true)
@@ -234,6 +236,7 @@ func _order(command: Command, at: Vector3, enemy: HordeUnit = null) -> void:
 	if command != Command.ATTACK or enemy == null:
 		for unit: PlayerUnit in group:
 			pace = minf(pace, unit.mover.speed)
+	var together := _travel_of(group) if pace < INF else null
 	var works: Dictionary = {}   # spot -> true
 	var is_all_work := true
 	if command == Command.MOVE or (command == Command.ATTACK and enemy == null):
@@ -244,6 +247,7 @@ func _order(command: Command, at: Vector3, enemy: HordeUnit = null) -> void:
 		var unit := group[i]
 		var order := Order.new(command, at, i, enemy)
 		order.pace = pace
+		order.together = together
 		order.plan = plan
 		if _is_queueing() and _is_busy(unit):
 			unit.queued.append(order)
@@ -261,6 +265,15 @@ func _order(command: Command, at: Vector3, enemy: HordeUnit = null) -> void:
 			at, Selection.ENEMY_COLOR if command == Command.ATTACK else Selection.OWN_COLOR)
 
 
+## What ground everybody of a group can cross, or null if they all travel alike.
+static func _travel_of(group: Array[PlayerUnit]) -> Travel:
+	var kinds: Array[Travel] = []
+	for unit: PlayerUnit in group:
+		if unit.travel != null and unit.travel not in kinds:
+			kinds.append(unit.travel)
+	return Travel.together(kinds) if kinds.size() > 1 else null
+
+
 ## Returns where the unit goes to work, or null if it doesn't. Workers, woodcutters
 ## and gatherers take the closest work to where they are sent.
 func _carry_out(unit: PlayerUnit, order: Order) -> Variant:
@@ -271,6 +284,7 @@ func _carry_out(unit: PlayerUnit, order: Order) -> Variant:
 	if order.plan != null:
 		unit_manager.order_dig_in(unit, order.plan)
 		unit.mover.pace = order.pace
+		unit.together = order.together
 		return null
 	match order.command:
 		Command.ATTACK:
@@ -279,13 +293,17 @@ func _carry_out(unit: PlayerUnit, order: Order) -> Variant:
 			else:
 				unit_manager.order_move(alone, order.at, true, order.place)
 			unit.mover.pace = order.pace
+			unit.together = order.together
 		Command.PATROL:
 			unit_manager.order_patrol(alone, order.at, order.place)
 			unit.mover.pace = order.pace
+			unit.together = order.together
 		Command.MOVE:
 			unit_manager.order_move(alone, order.at, false, order.place)
 			unit.mover.pace = order.pace
+			unit.together = order.together
 			if BuildAbility.of(unit.data) != null:
+				_repair_at(order.at)
 				var site := construction.order(alone, order.at)
 				if site != null:
 					return site.position
@@ -294,6 +312,13 @@ func _carry_out(unit: PlayerUnit, order: Order) -> Variant:
 			elif GatherAbility.of(unit.data) != null and gathering.order(alone, order.at):
 				return order.at
 	return null
+
+
+## Workers sent to a damaged building repair it.
+func _repair_at(at: Vector3) -> void:
+	var building := BuildGrid.nearest_building(at, 0.5)
+	if building != null and construction.repairs.is_damaged(building):
+		construction.repairs.start(building)
 
 
 ## True until a unit has done what it was told last. A patrol never ends by itself, so the
@@ -313,9 +338,15 @@ func _dismiss(group: Array[PlayerUnit]) -> void:
 	gathering.dismiss(group)
 
 
-## The ground at a screen position, or the site that is drawn there, or null.
+## The ground at a screen position, or the site that is drawn there, or null. For workers also
+## the damaged building there.
 func _spot_at(screen_pos: Vector2) -> Variant:
 	var clicked := placer.building_at_screen(screen_pos)
-	if clicked != null and BuildGrid.is_site(clicked):
+	var is_for_workers := selection.own_units.any(func(unit: PlayerUnit) -> bool:
+		return BuildAbility.of(unit.data) != null)
+	if clicked != null and (
+		BuildGrid.is_site(clicked)
+		or (is_for_workers and construction.repairs.is_damaged(clicked))
+	):
 		return Vector3(clicked.position.x, 0.0, clicked.position.z)
 	return Terrain.pick(camera.project_ray_origin(screen_pos), camera.project_ray_normal(screen_pos))

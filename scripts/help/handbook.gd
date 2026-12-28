@@ -13,6 +13,7 @@ const HOW_TO_PLAY: String = "How to play"
 ## table of contents, after the written articles.
 const FOLDERS: Array[Array] = [
 	["building_data", "Buildings"], ["unit_data", "Units"], ["enemy_data", "Natives"],
+	["native_buildings", "Native buildings"], ["wildlife", "Territories"],
 	["tech_data", "Technologies"], ["decree_data", "Decrees"], ["mission_data", "Missions"],
 	["world_types", "Worlds"], ["infrastructure", "Infrastructure"], ["doctrines", "Doctrines"],
 ]

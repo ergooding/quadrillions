@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="UnitData" load_steps=14 format=3]
+[gd_resource type="Resource" script_class="UnitData" load_steps=16 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/martyr.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="unit_data"]
@@ -9,48 +9,66 @@
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="Script" path="res://scripts/abilities/push.gd" id="push"]
 [ext_resource type="Resource" path="res://resources/parts/dig_in.tres" id="dig_in"]
+[ext_resource type="Script" path="res://scripts/abilities/sight_ability.gd" id="sight_ability"]
+[ext_resource type="Resource" path="res://resources/travel/wheels.tres" id="travel"]
+[ext_resource type="Script" path="res://scripts/abilities/block_ability.gd" id="block"]
+[ext_resource type="Script" path="res://scripts/abilities/upkeep_ability.gd" id="upkeep"]
 
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move_ability")
-speed = 4.4
-weight = 0.8
+travel = ExtResource("travel")
+speed = 3.8
+weight = 4.0
 
 [sub_resource type="Resource" id="AttackAbility"]
 script = ExtResource("attack_ability")
 damage = 1.0
 interval = 1.0
-reach = 1.1
+reach = 1.7
 
 [sub_resource type="Resource" id="Push"]
 script = ExtResource("push")
-speed = 7.5
-lift = 8.0
-radius = 4.2
+speed = 9.0
+lift = 9.0
+radius = 5.5
 
 [sub_resource type="Resource" id="BurstAbility"]
 script = ExtResource("burst_ability")
-damage = 32.0
-radius = 2.2
+damage = 95.0
+radius = 3.2
 on_contact = true
 color = Color(1.0, 0.45, 0.3, 1)
 push = SubResource("Push")
+
+[sub_resource type="Resource" id="SightAbility"]
+script = ExtResource("sight_ability")
+radius = 12.0
+
+[sub_resource type="Resource" id="BlockAbility"]
+script = ExtResource("block")
+line_length = 2
+is_square = true
+
+[sub_resource type="Resource" id="UpkeepAbility"]
+script = ExtResource("upkeep")
+per_minute = {"money": 8}
 
 [resource]
 script = ExtResource("unit_data")
 id = "martyr"
 display_name = "Martyr"
 material = ExtResource("flesh")
-description = "Stands alone. Cheap. Runs at the natives and bursts among them."
+description = "A bomb on rollers. It rolls at the natives and goes off among them, which throws everybody around it."
 hotkey = "T"
-cost = {"money": 10, "organic": 10}
-train_time = 5.0
-max_health = 30.0
-population = 1
+cost = {"money": 70, "timber": 10, "organic": 50}
+train_time = 18.0
+max_health = 140.0
+population = 3
 guard_range = 8.0
 color = Color(1.0, 0.55, 0.35, 1)
-radius = 0.231
+radius = 0.9
 model = ExtResource("model")
 height = 0.7
-size = 0.7
+size = 1.0
 stride = 0.933
-abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("AttackAbility"), SubResource("BurstAbility"), ExtResource("dig_in")])
+abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("BlockAbility"), SubResource("UpkeepAbility"), SubResource("AttackAbility"), SubResource("BurstAbility"), ExtResource("dig_in"), SubResource("SightAbility")])

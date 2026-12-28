@@ -16,7 +16,9 @@ Rationale:
 ## Vertical-slice architecture
 
 ### Navigation / pathing (the core mechanic)
-- The navmesh is for the player's units only. `NavManager` makes it straight from the grid: the map's open ground, with the buildings cut out. It is flat and doesn't read the scene, so buildings have no collision shapes. Baking takes about 0.1 to 0.2 seconds in the background.
+- The navmesh is for the player's units on foot only. `NavManager` makes it straight from the grid: the map's open ground, with the buildings cut out. It is flat and doesn't read the scene, so buildings have no collision shapes. Baking takes about 0.1 to 0.2 seconds in the background.
+- `Travel` (`resources/travel/`) says what ground a unit crosses, how fast, and how wide it is. For all but those on foot, `NavManager` makes a `WayGrid` the first time it is asked (100 to 170 ms on a slow cloud machine), and keeps it up to date. A way takes 5 to 15 ms across the map. Units look for one only every quarter of a second at most.
+- An elevator that works is a `Lift` in `NavManager.lifts`. `find_path` compares the direct way with ways over them and puts the ends of a ride into the path. `Elevators` moves whoever has a `ride`.
 - Enemies use flow fields (`scripts/navigation/flow_*.gd`):
   - `FlowGround`: terrain plus the run's seed, for one enemy type. Made once per run.
   - `FlowLayout`: which cells buildings stand on, or would stand on, how hard they are to break through, and the height of the ground. `tight` marks the cells near something closed; everywhere else `step` can skip looking at the neighbors.
@@ -40,7 +42,7 @@ Rationale:
 - **Positions are flat**: everything is worked out with `y = 0`, and height is added when drawing, with `Terrain.lift` or `height_at`. Buildings stay at `y = 0` too, and only their `Look` child is raised. Markers use `Terrain.marker_material`, whose shader lifts them onto the ground. To find the ground under the cursor, use `Terrain.pick`.
 - The ground is drawn finer than the cells: `ground.gdshader` picks colors per sixteenth of a cell, and the mesh has four points per cell. The curves between corners are worked out twice, in `Terrain._height_in` and `ground_heights.gdshaderinc`, which must stay the same.
 - Lakes are drawn by the ground's shader too. `main.gd` gives it a texture with the distance to the nearest shore, whose zero line is the coast. Lakes lie a little lower than `Terrain` says, which is only a look. Waves, foam and rings of rain use the weather's wind, rain and clock, so they stand still while the game is paused.
-- What is scattered over the map (`SceneryData`: rocks, trees, the dense kinds of both, huts) is stored in `MapData.scenery` as one number per cell, not as objects. `SceneryField` draws it in chunks of 32 cells, so that what is off screen costs nothing, except for the huts, which `SettlementField` draws. Ask `MapData` what is on a cell: `is_closed`, `resource_at`, `material_at`.
+- What is scattered over the map (`SceneryData`: rocks, trees, the dense kinds of both) is stored in `MapData.scenery` as one number per cell, not as objects. `SceneryField` draws it in chunks of 32 cells, so that what is off screen costs nothing. Ask `MapData` what is on a cell: `is_closed`, `resource_at`, `material_at`.
 - `Terrain.clear` takes away what stands on a cell, the only thing that changes the map during a run. Whatever keeps its own copy must listen: to `Terrain.cleared` for what stands there (deposits, drawing, minimap), and to `Terrain.opened` for where one can walk (the navmesh and `FlowGround`). `opened` only comes if the cell was closed, and `BuildGrid.buildings_changed` follows right after. `FlowGround` is replaced by a changed copy, because fields are made from it in the background.
 - The current shape always follows from the natural heights and the buildings that stand (`Terrain.heights_with` for a planned layout), so the preview can be exact.
 
@@ -51,6 +53,16 @@ Rationale:
 - Cloud shade is one see-through sheet over the whole window (`cloud_shade.gdshader`) that finds each pixel's place on the map from the depth. So buildings and units need no special material, and see-through things, which are drawn later, are not dimmed.
 - The clouds seen from above are one box over the map (`clouds.gdshader`), whose shader follows each line of sight through the layer in 28 steps. It uses the same shape as the shade, so the two always match. It fades in by the height of the camera (`Weather.CLOUDS_FROM`) and costs nothing below that. Rain never starts above `WeatherRecipe.cloud_height`.
 - For rules that depend on weather, such as `Fire`, `WeatherMaps.at` gives the numbers at a spot. The steps run in another thread, so read them only between two steps, as `Weather._finish_step` does, or when `Weather.stepped` is sent.
+
+### Fog of war
+- `Vision` (`scripts/vision/`) goes over everything with a `SightAbility` about seven times a second and keeps one pixel per cell: unexplored, explored or in sight. `FogLook` draws that over the whole window like the shade of clouds, and the minimap uses the same texture.
+- `HordeUnit.is_seen` says whether a native shows. The simulation doesn't use it.
+- `Vision.settlement_found` tells `WaveSpawner` about the first contact, and `RoutePreview` leaves out streams from settlements that aren't revealed.
+
+### Native buildings and territories
+- A `Settlement` has a list of `NativeBuilding`s, which `HordeManager` keeps among its units, so that towers and units hit them like natives. `NativeBuildings` does what their parts say, and `SettlementField` draws them.
+- `Territories` moves the natives with a `territory` instead of the flow. They count towards the 2000, but not as raiders (`HordeManager.raider_count`).
+- 1,900 natives with fog on took 20 to 23 ms at worst per physics step on the slow cloud machine once they had set out, and up to about 90 ms in the first moments.
 
 ### Horde rendering/perf
 - Horde units are data (position, health, state) driving `MultiMeshInstance3D` transforms — not one scene-tree node per unit — to keep hundreds/thousands of units cheap.
@@ -67,10 +79,11 @@ Rationale:
 
 ### Abilities
 - `BuildingData`, `UnitData`, `EnemyData` and `SceneryData` all extend `EntityData`, which has a material and a list of `Ability` resources (`scripts/abilities/`). An ability holds only settings, shared by everything of the type.
-- Systems do the work for whatever has the ability: `TowerSystem` (buildings that attack), `WalkingBuildings` (buildings that move), `BuildingPowers` (buildings that heal or stomp), `UnitManager` (units), `Economy` (income, supplies, upkeep), `Construction` (workers), `Gathering` (units that gather, and the nodes they bring it to), `Forestry` (woodcutters), `Training`, `HordeManager` (enemies) and `Terrain` (scattered things that block). State during play is kept there, in `Weapon` and `Mover` objects for attacking and moving.
+- Systems do the work for whatever has the ability: `TowerSystem` (buildings that attack), `WalkingBuildings` (buildings that move), `BuildingPowers` (buildings that heal or stomp), `UnitManager` (units), `Economy` (income, supplies, upkeep), `Construction` (workers, also for `Repairs`), `Vision` (sight), `Elevators`, `NativeBuildings`, `Gathering` (units that gather, and the nodes they bring it to), `Forestry` (woodcutters), `Training`, `HordeManager` (enemies) and `Terrain` (scattered things that block). State during play is kept there, in `Weapon` and `Mover` objects for attacking and moving.
 - Whether a shot reaches its target is decided by `AttackAbility.can_reach`, for buildings and units alike. `RangeOutline` draws the same rule on the ground.
 - A squad is one `PlayerUnit` with a `Squad`, whose members have a position, a place in the line and a `Weapon` each. Only the leader finds paths; members follow the way it took. Twelve squads took about 1 ms per frame on the slow cloud machine, and more in the middle of a crowd of 2000 enemies.
 - The health of a building when nothing is broken is `BuildingData.full_health()`, which counts what has been researched. Don't use `max_health` for a building that is there.
+- A sweep is an `AttackAbility` with an `arc` and a `wind_up`. `Weapon` keeps the time, `HordeManager.sweep` hits and throws everybody in the arc when it lands, and `SweepMark` draws it.
 - To ask a type for an ability, use `AttackAbility.of(data)`, which gives null if it has none. Don't check a type's id.
 - A walking building is lifted off `BuildGrid` and settled again on arrival (`building_lifted`, `building_settled`). In between it keeps its health and stays registered. Walking buildings find their way with A* on the grid, because the navmesh only fits things as small as a native.
 - `Selection` keeps `buildings`, `units` (enemies) and `own_units`, of which only one has anything in it. `building`, `unit` and `own_unit` are the one that leads, whose type decides which commands show; Tab changes it. What only fits one type, such as training and upgrading, goes to `leading_buildings()`, and everything else to the whole list.
@@ -95,6 +108,7 @@ Rationale:
 
 ### Progress, missions and government
 - `Progress` (autoload) knows the technologies of the run and all bonuses that apply. A system that uses a number asks `Progress.factor(stat)`, and never where a bonus comes from. `Research`, `Government`, the supplies shortage and the faction's assets only add and remove `StatBonus` lists.
+- `MissionData.mode` is a `GameMode` with the settings `has_fog` and `waits_for_contact`.
 - `Mission` measures what the goals of a `MissionData` ask for. A goal is a resource with the numbers and the check.
 
 ### Campaign and orbit
@@ -146,7 +160,8 @@ billions-clone/
     fire/
     help/                   # the in-game handbook
     economy/
-    navigation/
+    navigation/             # ways of enemies and units, elevators
+    vision/                 # fog of war
     hordes/
     buildings/
     ui/
@@ -155,12 +170,14 @@ billions-clone/
     building_data/          # .tres resource files: cost, footprint, abilities
     improvement_data/       # what can be upgraded about a building, step by step
     enemy_data/             # stats and loot
+    native_buildings/, wildlife/
+    travel/                 # ways to move
     map_data/               # starting resources, and how maps are made
     materials/              # wood, rock and so on, with their properties
     scenery/                # what is scattered over the map, and its meshes
     terrain/                # kinds of ground
     wave_data/              # rules that waves are made by
-    tech_data/, decree_data/, command_data/, mission_data/
+    tech_data/, decree_data/, command_data/, mission_data/, game_modes/
     campaign_data/, world_types/, infrastructure/, doctrines/, fire_data/
     weather_data/           # wind, clouds and rain
 ```

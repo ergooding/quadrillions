@@ -6,12 +6,12 @@ extends RefCounted
 
 ## What there is around a spot.
 class Survey:
-	## Cells with deposits in the building area, as resource id -> number.
+	## What the deposits in the building area hold, as resource id -> amount.
 	var deposits: Dictionary = {}
 	## Cells in it that can be built on, also over loose rocks and trees.
 	var room: int = 0
-	## Cells to the nearest settlement, as the crow flies.
-	var natives: int = 0
+	## Cells to the edge of the nearest settlement that the player knows of, or -1 for none.
+	var natives: int = -1
 
 
 var data: BuildingData = null
@@ -27,15 +27,13 @@ func _init(map: MapData, town_hall: BuildingData) -> void:
 func has_cell(cell: Vector2i) -> bool:
 	return (
 		_middle_of(cell).distance_to(Vector2.ONE * BuildGrid.GRID_SIZE * 0.5)
-		<= _map.recipe.landing_radius and _distance_to_natives(cell) >= _map.recipe.landing_distance
+		<= _map.recipe.landing_radius
 	)
 
 
 ## Why the Town Hall can't land with its middle on a cell, or "".
 func problem(cell: Vector2i) -> String:
 	if not has_cell(cell):
-		if _distance_to_natives(cell) < _map.recipe.landing_distance:
-			return "That is too close to the natives."
 		return "That is outside the landing zone."
 	var around := footprint_at(cell).grow(_map.recipe.landing_room)
 	for x: int in range(around.position.x, around.end.x):
@@ -61,10 +59,15 @@ func survey(cell: Vector2i) -> Survey:
 	for at: Vector2i in BuildArea.territory_of(data, center_at(cell)):
 		var resource := _map.resource_at(at)
 		if resource != "":
-			result.deposits[resource] = result.deposits.get(resource, 0) + 1
+			result.deposits[resource] = result.deposits.get(resource, 0) + _map.amount_at(at)
 		if not _map.is_closed(at) and _is_reachable(at):
 			result.room += 1
-	result.natives = roundi(_distance_to_natives(cell))
+	for settlement: Settlement in _map.settlements:
+		if settlement.is_revealed:
+			var middle := _middle_of(cell)
+			var edge := middle.clamp(settlement.area.position, settlement.area.end)
+			var away := int(middle.distance_to(edge))
+			result.natives = away if result.natives < 0 else mini(result.natives, away)
 	return result
 
 
@@ -75,9 +78,3 @@ static func _middle_of(cell: Vector2i) -> Vector2:
 func _is_reachable(cell: Vector2i) -> bool:
 	return _map.reachable[cell.y * BuildGrid.GRID_SIZE + cell.x] == 1
 
-
-func _distance_to_natives(cell: Vector2i) -> float:
-	var nearest := INF
-	for settlement: Settlement in _map.settlements:
-		nearest = minf(nearest, settlement.center().distance_to(_middle_of(cell)))
-	return nearest

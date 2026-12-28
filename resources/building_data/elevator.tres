@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="BuildingData" load_steps=9 format=3]
+
+[ext_resource type="PackedScene" path="res://resources/models/elevator.glb" id="model"]
+[ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="building_data"]
+[ext_resource type="Script" path="res://scripts/abilities/elevator_ability.gd" id="elevator_ability"]
+[ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+[ext_resource type="Resource" path="res://resources/materials/metal.tres" id="metal"]
+[ext_resource type="Script" path="res://scripts/abilities/sight_ability.gd" id="sight_ability"]
+
+[sub_resource type="Resource" id="ElevatorAbility"]
+script = ExtResource("elevator_ability")
+
+[sub_resource type="Resource" id="SightAbility"]
+script = ExtResource("sight_ability")
+radius = 10.0
+
+[resource]
+script = ExtResource("building_data")
+id = "elevator"
+display_name = "Elevator"
+description = "Carries your units up and down the cliff it stands at, by themselves whenever that is the shorter way. Natives can't use it."
+material = ExtResource("metal")
+category = 0
+hotkey = "E"
+cost = {"money": 60, "stone": 30, "timber": 20}
+footprint = Vector2i(2, 2)
+build_time = 15.0
+color = Color(0.45, 0.62, 0.68, 1)
+height = 3.2
+model = ExtResource("model")
+max_health = 150.0
+abilities = Array[ExtResource("ability")]([SubResource("ElevatorAbility"), SubResource("SightAbility")])

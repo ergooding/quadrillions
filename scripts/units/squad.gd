@@ -136,6 +136,26 @@ func follow(leader: Vector3) -> void:
 		members[i].place = _trail[back] + (beside if i % 2 == 0 else -beside)
 
 
+## They were somewhere else than behind their leader, and follow it again from here.
+func regroup() -> void:
+	_is_in_line = true
+
+
+## Have the members stand close together around a spot. Each goes at most so far now. Returns
+## true once they are there.
+func crowd(at: Vector3, room: float, step: float) -> bool:
+	var are_there := true
+	for i: int in range(members.size()):
+		var member := members[i]
+		var turn := i * 2.4
+		member.place = at + Vector3(cos(turn), 0.0, sin(turn)) * room * sqrt((i + 0.5) / members.size())
+		_face(member, member.place - member.position)
+		member.position = (
+			member.place if step == INF else member.position.move_toward(member.place, step))
+		are_there = are_there and member.position == member.place
+	return are_there
+
+
 ## Have the members form a line on some cells, which can bend. When they have nothing to fight
 ## they face a direction, or away from the middle of a camp if they are in one.
 func line_up(cells: Array[Vector2i], facing: Vector3, camp: DigInPlan.Camp = null) -> void:
@@ -186,7 +206,7 @@ func walk(speed: float, leash: float, delta: float) -> void:
 			member.weapon.tick(delta)
 		var to := member.place
 		if member.target != null:
-			var at := member.target.drawn_position()
+			var at := member.target.spot_towards(to)
 			if not member.weapon.ability.is_ranged():
 				# Beside the enemy, and those out of the line around it rather than in one spot.
 				# With a big one that is closer than its size, or they wouldn't reach it.

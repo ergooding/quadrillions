@@ -12,6 +12,10 @@ var _squares: Dictionary = {}   # number of a square -> Array of HordeUnit
 
 func fill(units: Array[HordeUnit]) -> void:
 	_squares.clear()
+	add(units)
+
+
+func add(units: Array) -> void:
 	for unit: HordeUnit in units:
 		var square := (
 			clampi(int(unit.position.z) / SQUARE, 0, SQUARES - 1) * SQUARES
@@ -27,8 +31,9 @@ func fill(units: Array[HordeUnit]) -> void:
 ## away: whoever asks still has to check, for example with AttackAbility.can_reach.
 func around(at: Vector3, distance: float) -> Array[HordeUnit]:
 	var result: Array[HordeUnit] = []
-	# Enemies may be drawn, and hit, a little beside where they are sorted.
-	distance += 1.0
+	# Enemies may be drawn, and hit, a little beside where they are sorted. So are the edges of
+	# native buildings.
+	distance += 2.0
 	for y: int in range(
 		maxi(floori((at.z - distance) / SQUARE), 0),
 		mini(floori((at.z + distance) / SQUARE), SQUARES - 1) + 1

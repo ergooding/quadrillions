@@ -7,13 +7,13 @@ script = ExtResource("handbook_page")
 title = "First steps"
 order = 10
 words = PackedStringArray()
-text = "You lead a settlement on a rim world. The natives come in waves and walk to your Town Hall. If it falls, the world is lost. What you have to do to win is at the top right: your mission.
+text = "You lead a settlement on a rim world. The natives come in waves and walk to your Town Hall. In Waves mode they come from the start, and in Exploration mode only after you have found them. If it falls, the world is lost. What you have to do to win is at the top right: your mission.
 
 The first minutes:
 
 - Choose where your Town Hall lands, inside the yellow line. You can only build around it at first, so look at how much stone, timber and room there is.
 - Place a Stone Cutter beside rocks and a Forestry Station beside trees. Workers put them up by themselves, and each comes with a worker of its own that gathers.
-- Place a few Towers between the Town Hall and the red outline, where the natives live.
+- Place a few Towers between the Town Hall and the red outline, where the natives live. In Exploration, first send somebody to find them.
 - Press Space to pause. Time stands still, but you can still build. The arrows show how the next wave will walk, so try out where a Wall sends it.
 - Leave a gap. Natives walk a long way around rather than break through, and all that time your towers shoot. That is the maze.
 - To build farther out, place a Forward Operating Base at the edge of the blue line.

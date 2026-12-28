@@ -4,7 +4,7 @@
 ## A building with an ExtractAbility is a node. Its gatherers go to the deposit with the
 ## shortest way from the node, however far that is, work there until they have a full batch,
 ## and carry it back. Every gatherer takes a cell of its own, so the more there are, the
-## farther they go. Deposits never run out.
+## farther they go. What they take is gone from the deposit, and an empty cell from the map.
 ##
 ## Gatherers without a node, because it is gone, work for the nearest other one. A new node
 ## takes one of them in rather than bring another for free.
@@ -13,8 +13,17 @@
 class_name Gathering
 extends Node
 
+## Emitted when there is nothing left to gather around a node.
+signal used_up(node: Node3D)
+
+## How far around a node its deposits are counted, in cells.
+const NEARBY: int = 18
+
 ## Seconds between two looks for work.
 const THINK_INTERVAL: float = 0.25
+
+## Seconds between two counts of what is left around the nodes.
+const COUNT_INTERVAL: float = 1.0
 
 ## Seconds before a gatherer that found no way tries again.
 const WAIT: float = 2.0
@@ -22,6 +31,8 @@ const WAIT: float = 2.0
 ## What a step to the next cell counts for in _search, straight and diagonal.
 const STRAIGHT: int = 2
 const DIAGONAL: int = 3
+## And a ride on an elevator, with the wait.
+const RIDE: int = 18
 const SIDES: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
 
 
@@ -57,6 +68,9 @@ var _claimed: Dictionary = {}  # cell -> the PlayerUnit that works there
 var _waits: Dictionary = {}    # PlayerUnit -> seconds until it looks for work again
 var _due: Dictionary = {}      # node that is built in -> UnitData that can't get out yet
 var _found: Dictionary = {}    # what _patch_near was asked -> its answer, while it holds
+var _left_near: Dictionary = {}   # node -> what is left around it, counted a moment ago
+var _told: Dictionary = {}     # node with nothing left around it -> true
+var _count_left: float = 0.0
 var _think_left: float = 0.0
 
 
@@ -78,6 +92,10 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	for unit: PlayerUnit in _jobs.keys():
 		_work(unit, delta)
+	_count_left -= delta
+	if _count_left <= 0.0:
+		_count_left = COUNT_INTERVAL
+		_count_what_is_left()
 	_think_left -= delta
 	if _think_left <= 0.0:
 		_think_left = THINK_INTERVAL
@@ -89,6 +107,33 @@ func _physics_process(delta: float) -> void:
 # ---------------------------------------------------------------------------
 # Public queries
 # ---------------------------------------------------------------------------
+
+## Every building with gatherers that stands.
+func nodes() -> Array:
+	return _nodes.keys()
+
+
+## How much of its resource is left around a node.
+func left_near(node: Node3D) -> int:
+	if not _left_near.has(node):
+		_left_near[node] = left_around(
+			(_nodes[node] as ExtractAbility).resource, BuildGrid.footprint_of(node))
+	return _left_near[node]
+
+
+## How much of a resource is left around some cells.
+func left_around(resource: String, cells: Rect2i) -> int:
+	var result := 0
+	var map := Terrain.map
+	var around := cells.grow(NEARBY).intersection(
+		Rect2i(0, 0, BuildGrid.GRID_SIZE, BuildGrid.GRID_SIZE))
+	for y: int in range(around.position.y, around.end.y):
+		for x: int in range(around.position.x, around.end.x):
+			var i := y * BuildGrid.GRID_SIZE + x
+			if map.amounts[i] > 0 and map.deposits[map.deposit_of[i]].resource == resource:
+				result += map.amounts[i]
+	return result
+
 
 ## Where the first gatherer of a building placed at a cell would work, or null if none
 ## could get to a deposit from there.
@@ -198,7 +243,8 @@ func _work(unit: PlayerUnit, delta: float) -> void:
 		unit.show_work()
 		job.done += delta
 		if job.done >= skill.work_time:
-			_loads[unit] = {skill.resource: skill.batch}
+			# The last batch of a cell may be smaller.
+			_loads[unit] = {skill.resource: Terrain.gather(job.patch.cell, skill.batch)}
 			if not _bring_back(unit, job):
 				_give_up(unit)
 	elif _is_stuck(unit):
@@ -314,6 +360,16 @@ func _can_get_to(unit: PlayerUnit, patch: Patch) -> bool:
 	)
 
 
+func _count_what_is_left() -> void:
+	_left_near.clear()
+	for node: Node3D in _nodes:
+		if left_near(node) > 0:
+			_told.erase(node)
+		elif not _told.has(node):
+			_told[node] = true
+			used_up.emit(node)
+
+
 func _forget_dead() -> void:
 	for about: Dictionary in [_loads, _spots, _waits]:
 		for unit: PlayerUnit in about.keys():
@@ -368,6 +424,8 @@ func _on_building_upgraded(building: Node3D, _old: BuildingData, data: BuildingD
 
 func _on_building_unregistered(building: Node3D, _data: BuildingData) -> void:
 	_nodes.erase(building)
+	_left_near.erase(building)
+	_told.erase(building)
 	_due.erase(building)
 
 
@@ -431,7 +489,15 @@ func _patch_near(resource: String, area: Rect2i, is_open: bool = false) -> Patch
 func _search(resource: String, area: Rect2i, is_open: bool) -> Patch:
 	var seen: Dictionary = {}
 	# The cells to look at next, by how far they are, in turns.
-	var rounds: Array[Array] = [[], [], [], []]
+	var rounds: Array[Array] = []
+	for i: int in range(RIDE + 1):
+		rounds.append([])
+	var rides: Dictionary = {}   # cell at one end of an elevator -> cell at the other
+	for lift: Lift in NavManager.lifts:
+		var foot := BuildGrid.world_to_cell(lift.foot)
+		var head := BuildGrid.world_to_cell(lift.head)
+		rides[foot] = head
+		rides[head] = foot
 	if is_open:
 		var first := area.position
 		if _is_deposit(first, resource) and not _claimed.has(first):
@@ -456,6 +522,8 @@ func _search(resource: String, area: Rect2i, is_open: bool) -> Patch:
 			if seen.has(cell) or not BuildGrid.is_free(cell) or (not is_open and area.has_point(cell)):
 				continue
 			seen[cell] = true
+			if rides.has(cell):
+				rounds[(walked + RIDE) % rounds.size()].append(rides[cell])
 			var open: Array[bool] = [false, false, false, false]
 			for i: int in range(SIDES.size()):
 				var next := cell + SIDES[i]

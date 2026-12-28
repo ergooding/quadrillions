@@ -21,6 +21,8 @@ static func create(data: Resource, types: Dictionary) -> HandbookArticle:
 	elif data is EnemyData:
 		result.subject = data
 		_add_enemy(result, data, types)
+	elif data is WildlifeGroup:
+		_add_wildlife(result, data)
 	elif data is TechData:
 		_add_tech(result, data, types)
 	elif data is DecreeData:
@@ -34,6 +36,7 @@ static func create(data: Resource, types: Dictionary) -> HandbookArticle:
 	elif data is MissionData:
 		var mission := data as MissionData
 		result.summary = mission.brief()
+		result.add("Mode", "%s. %s" % [mission.mode.display_name, mission.mode.description])
 		if not mission.reward.is_empty():
 			result.add("Reward", "%s, for the stockpile in orbit." % _amounts(mission.reward))
 		result.add("Found on", _names(types.world_types.filter(
@@ -127,6 +130,12 @@ static func _add_enemy(result: HandbookArticle, data: EnemyData, types: Dictiona
 		func(world: WorldType) -> bool: return _enemies_of(world).has(data))))
 
 
+static func _add_wildlife(result: HandbookArticle, data: WildlifeGroup) -> void:
+	result.summary = data.description + " Natives like these live out in the world. They guard their territory, which has an orange outline once you have found it, and never join a wave."
+	result.add("Natives", ", ".join(data.entries.map(func(entry: WaveEntry) -> String:
+		return "%d x %s" % [entry.count, entry.enemy.display_name])))
+
+
 static func _add_tech(result: HandbookArticle, data: TechData, types: Dictionary) -> void:
 	if not data.bonuses.is_empty():
 		result.add("Effect", _sentence(StatBonus.describe_all(data.bonuses)))
@@ -161,7 +170,37 @@ static func _enemies_of(world: WorldType) -> Dictionary:
 
 ## What a building, unit or native does, in numbers.
 static func _push_line(push: Push) -> String:
+	if push.arc < 360.0:
+		return "Throws whom it hits, unless they are too heavy"
 	return "Throws everybody within %s who isn't too heavy, on both sides" % _number(push.radius)
+
+
+static func _attack_line(attack: AttackAbility) -> String:
+	return "%s %s every %s seconds, at a range of %s%s%s" % [
+		"Sweeps everybody in front of it for" if attack.is_sweep() else "Damage",
+		_number(attack.damage), _number(attack.interval), _number(attack.reach),
+		", but not closer than %s" % _number(attack.least_reach) if attack.least_reach > 0.0 else "",
+		", after winding up for %s seconds" % _number(attack.wind_up) if attack.wind_up > 0.0 else ""
+	]
+
+
+## What ground somebody crosses, and how fast.
+static func _travel_line(travel: Travel) -> String:
+	var parts := PackedStringArray()
+	for id: String in travel.paces:
+		var share: float = travel.paces[id]
+		var ground := (load("res://resources/terrain/%s.tres" % id) as TerrainType).display_name.to_lower()
+		parts.append("not over %s" % ground if share == 0.0 else "over %s at %d%% of its speed%s" % [
+			ground, roundi(share * 100.0),
+			", up to one level high" if travel.climbs > 0.0 and share < 1.0 and ground == "cliff" else ""])
+	for id: String in travel.breaks:
+		var thing := (load("res://resources/scenery/%s.tres" % id) as SceneryData).display_name.to_lower()
+		parts.append("through %s at %d%%, which it tramples down for good" % [
+			thing, roundi(travel.breaks[id] * 100.0)])
+	return "Moves %s%s%s" % [
+		travel.display_name.to_lower(),
+		", and needs a gap of %d cells" % travel.width if travel.width > 1 else "",
+		": %s" % ", ".join(parts) if not parts.is_empty() else ""]
 
 
 static func _numbers(data: EntityData) -> String:
@@ -171,14 +210,13 @@ static func _numbers(data: EntityData) -> String:
 	var block := BlockAbility.of(data)
 	if block != null and data is UnitData:
 		lines.append("Closes up to %d cells to natives: at once where you send it, and after %s seconds where it stops by itself" % [
-			block.line_length, _number(block.settle_time)
+			block.cell_count(), _number(block.settle_time)
 		])
 	var attack := AttackAbility.of(data)
 	if attack != null:
-		lines.append("Damage %s every %s seconds, at a range of %s%s" % [
-			_number(attack.damage), _number(attack.interval), _number(attack.reach),
-			", but not closer than %s" % _number(attack.least_reach) if attack.least_reach > 0.0 else ""
-		])
+		lines.append(_attack_line(attack))
+		if attack.at_close != null:
+			lines.append("Up close: %s" % _attack_line(attack.at_close).to_lower())
 		if attack.splash > 0.0:
 			lines.append("Hits everything within %s of its target" % _number(attack.splash))
 		if attack.push != null:
@@ -211,6 +249,22 @@ static func _numbers(data: EntityData) -> String:
 	var move := MoveAbility.of(data)
 	if move != null:
 		lines.append("Speed %s" % _number(move.speed))
+		if move.travel != null:
+			lines.append(_travel_line(move.travel))
+	var sight := SightAbility.of(data)
+	if sight != null:
+		lines.append("Sees %s cells far" % _number(sight.radius))
+	var elevator := ElevatorAbility.of(data)
+	if elevator != null:
+		lines.append("Carries up to %d of your people up or down a cliff at a time, or one thing wider than a cell. It climbs up to %s, and one level is 2.5" % [
+			elevator.room, _number(elevator.highest)])
+	var send := SendAbility.of(data)
+	if send != null:
+		lines.append("Waves come from it")
+	var guard := GuardAbility.of(data)
+	if guard != null:
+		lines.append("Lets out %d x %s every %s seconds, up to %d at a time" % [
+			guard.count, guard.enemy.display_name, _number(guard.interval), guard.most])
 	var income := IncomeAbility.of(data)
 	if income != null:
 		lines.append("Brings in %s every %s seconds%s" % [

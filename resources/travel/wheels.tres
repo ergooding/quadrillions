@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="Travel" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/navigation/travel.gd" id="travel"]
+
+[resource]
+script = ExtResource("travel")
+id = "wheels"
+display_name = "On wheels"
+limits = "Wheels need room for two cells and don't cross mire."
+width = 2
+paces = {"mire": 0.0, "ramp": 0.5}
+climbs = 0.0
+breaks = {}

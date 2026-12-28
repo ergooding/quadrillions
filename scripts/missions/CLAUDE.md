@@ -1,6 +1,8 @@
 # Missions
 
 - **A mission** is a file in `resources/mission_data/` with a list of goals. All of them must be reached.
+- **Its `mode`** is a `GameMode` (`resources/game_modes/`): whether there is fog, and whether waves wait for the first contact. Ask for those settings, never for which mode it is.
 - **A new kind of goal** extends `MissionGoal`, holds its numbers, and gets what it measures from `Mission`. It says in words how far along it is, for the tracker.
-- **Waiting must not pay**: where a mission doesn't end by itself, the waves go on and grow.
+- **Waiting must not pay**: where a mission doesn't end by itself, the waves go on and grow. The time before the first contact in Exploration is an exception, by Evan's decision.
+- **Every mission must stay winnable when the player destroys all settlements**, because then no more waves come.
 - Missions are offered by the kinds of world in `resources/world_types/`. Check that the world has what the mission asks for.

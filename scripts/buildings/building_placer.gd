@@ -416,6 +416,9 @@ func _site_problem(data: BuildingData, cell: Vector2i) -> String:
 	var extract := ExtractAbility.of(data)
 	if extract != null and gathering.first_patch(data, cell) == null:
 		return "No free %s can be reached from there." % Economy.display_name(extract.resource).to_lower()
+	var elevator := ElevatorAbility.of(data)
+	if elevator != null and Elevators.lift_at(cell, data.footprint, elevator) == null:
+		return "An elevator must stand right at the foot of a cliff, with open ground on top."
 	return ""
 
 

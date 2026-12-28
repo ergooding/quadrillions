@@ -15,6 +15,10 @@ extends Ability
 @export var weight: float = 1.0
 
 
+## What ground it can cross and how fast, for units. Null is everywhere alike.
+@export var travel: Travel = null
+
+
 ## The speed of a new one.
 func pick_speed() -> float:
 	return randf_range(speed - variation, speed + variation) if variation > 0.0 else speed

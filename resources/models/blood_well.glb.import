@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://daifmjxa3auqu"
-path="res://.godot/imported/native_stand_in.glb-75f2b4a6eb19f5689ea7cb5104ee5adc.scn"
+uid="uid://deo5k65pan2rk"
+path="res://.godot/imported/blood_well.glb-9f72e195c76c21cc3b718a57bbb2dd87.scn"
 
 [deps]
 
-source_file="res://resources/models/native_stand_in.glb"
-dest_files=["res://.godot/imported/native_stand_in.glb-75f2b4a6eb19f5689ea7cb5104ee5adc.scn"]
+source_file="res://resources/models/blood_well.glb"
+dest_files=["res://.godot/imported/blood_well.glb-9f72e195c76c21cc3b718a57bbb2dd87.scn"]
 
 [params]
 

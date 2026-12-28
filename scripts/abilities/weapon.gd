@@ -8,6 +8,12 @@ var ability: AttackAbility = null
 ## Seconds until it can attack again.
 var cooldown: float = 0.0
 
+## Seconds until a sweep that has begun lands, and which way it goes. has_landed is true for the
+## one tick in which it does: then its owner calls HordeManager.sweep.
+var winding: float = 0.0
+var aim: Vector3 = Vector3.ZERO
+var has_landed: bool = false
+
 ## The bonus that counts for it: a StatBonus.Stat, or -1 for none.
 var stat: int = -1
 
@@ -29,6 +35,8 @@ func damage() -> float:
 
 func tick(delta: float) -> void:
 	cooldown = maxf(cooldown - delta, 0.0)
+	has_landed = winding > 0.0 and winding <= delta
+	winding = maxf(winding - delta, 0.0)
 
 
 func is_ready() -> bool:
@@ -43,6 +51,13 @@ func since_attack() -> float:
 ## Start the wait until the next attack. Whoever owns it deals the damage.
 func use() -> void:
 	cooldown = ability.interval
+
+
+## Begin a sweep towards a side. It can't be stopped or turned any more.
+func begin_sweep(way: Vector3) -> void:
+	use()
+	aim = way
+	winding = maxf(ability.wind_up, 0.001)
 
 
 ## Shoot at an enemy that is at a spot, or hit it by hand. A shot is drawn from the muzzle,

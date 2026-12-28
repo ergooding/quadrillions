@@ -1,4 +1,5 @@
-## Construction — has workers put up the buildings the player has placed.
+## Construction — has workers put up the buildings the player has placed, and repair those that
+## Repairs says are to be repaired.
 ## Created by main.gd and added as a scene child (NOT an autoload).
 ##
 ## A placed building starts out as a site: paid for and reserved on BuildGrid, but
@@ -22,23 +23,27 @@ const SKIP_TIME: float = 2.0
 const NEARBY: float = 8.0
 
 
-## A building that is not finished.
+## A building that is not finished, or is to be repaired.
 class Site:
 	var building: Node3D
 	var data: BuildingData
 	var cell: Vector2i
 	## Seconds of work done so far.
 	var done: float = 0.0
+	## Then Repairs says when it is done, and takes it off the list.
+	var is_repair: bool = false
 
 	func is_done() -> bool:
-		return done >= data.build_time
+		return not is_repair and done >= data.build_time
 
 
 # Injected by main.gd before add_child.
 var unit_manager: UnitManager = null
 var placer: BuildingPlacer = null
+var repairs: Repairs = null
 
 var _sites: Dictionary = {}   # building node -> Site, oldest first
+var _repairs: Dictionary = {} # the same for buildings that are to be repaired
 var _jobs: Dictionary = {}    # PlayerUnit -> Site
 var _skipped: Dictionary = {} # PlayerUnit -> {Site: seconds left}
 var _think_left: float = 0.0
@@ -49,6 +54,8 @@ func _ready() -> void:
 	BuildGrid.site_removed.connect(_on_site_removed)
 	BuildGrid.site_changed.connect(_on_site_changed)
 	NavManager.navmesh_updated.connect(func() -> void: _skipped.clear())
+	repairs.started.connect(_on_repair_started)
+	repairs.ended.connect(_on_repair_ended)
 
 
 func _physics_process(delta: float) -> void:
@@ -99,6 +106,12 @@ func job_of(worker: PlayerUnit) -> BuildingData:
 	return null if site == null else site.data
 
 
+## True if a worker repairs, or is on its way to.
+func is_repairer(worker: PlayerUnit) -> bool:
+	var site: Site = _jobs.get(worker)
+	return site != null and site.is_repair
+
+
 ## How far along a site is, from 0 to 1.
 func progress_of(building: Node3D) -> float:
 	var site: Site = _sites.get(building)
@@ -123,7 +136,7 @@ func finish_all() -> void:
 
 ## How many workers are at a site or on their way there.
 func workers_on(building: Node3D) -> int:
-	return _jobs.values().count(_sites.get(building))
+	return _jobs.values().count(_sites.get(building, _repairs.get(building)))
 
 
 ## The sites, as the buildings they will be.
@@ -139,7 +152,7 @@ func planned() -> Array[PlannedBuilding]:
 ## Returns the site of the first one that got work, or null.
 func order(workers: Array[PlayerUnit], at: Vector3) -> Node3D:
 	var nearby: Array[Site] = []
-	for site: Site in _sites.values():
+	for site: Site in _sites.values() + _repairs.values():
 		if not site.is_done() and _is_nearby(site, at):
 			nearby.append(site)
 	nearby.sort_custom(func(a: Site, b: Site) -> bool:
@@ -174,10 +187,11 @@ func _work(worker: PlayerUnit, delta: float) -> void:
 		unit_manager.hold(worker)
 		worker.mover.face(site.building.position - worker.position)
 		worker.show_work()
-		site.done = minf(
-			site.done + skill.power * Progress.factor(StatBonus.Stat.BUILD_SPEED) * delta,
-			site.data.build_time
-		)
+		var done := skill.power * Progress.factor(StatBonus.Stat.BUILD_SPEED) * delta
+		if site.is_repair:
+			repairs.work(site.building, done)
+			return
+		site.done = minf(site.done + done, site.data.build_time)
 		placer.show_progress(site.building, progress_of(site.building))
 		if site.is_done() and not BuildGrid.is_site_clear(site.building):
 			_give_up(worker)   # something stands there; it is finished once that is gone
@@ -209,7 +223,7 @@ func _hand_out_work() -> void:
 				skips.erase(site)
 		if skips.is_empty() or not worker.is_alive():
 			_skipped.erase(worker)
-	if _sites.is_empty():
+	if _sites.is_empty() and _repairs.is_empty():
 		return
 	for worker: PlayerUnit in unit_manager.units:
 		if (
@@ -225,7 +239,7 @@ func _find_job(worker: PlayerUnit) -> void:
 	for site: Site in _jobs.values():
 		crowds[site] = crowds.get(site, 0) + 1
 	var open: Array[Site] = []
-	for site: Site in _sites.values():
+	for site: Site in _sites.values() + _repairs.values():
 		if not site.is_done() and not skips.has(site):
 			open.append(site)
 	open.sort_custom(func(a: Site, b: Site) -> bool:
@@ -299,7 +313,25 @@ func _on_site_changed(building: Node3D, data: BuildingData) -> void:
 func _on_site_removed(building: Node3D) -> void:
 	var site: Site = _sites.get(building)
 	_sites.erase(building)
+	_end_jobs(site)
+
+
+func _end_jobs(site: Site) -> void:
 	for worker: PlayerUnit in _jobs.keys():
 		if _jobs[worker] == site:
 			_jobs.erase(worker)
 			unit_manager.release(worker)
+
+
+func _on_repair_started(building: Node3D) -> void:
+	var site := Site.new()
+	site.building = building
+	site.data = building.get_meta("building_data")
+	site.is_repair = true
+	_repairs[building] = site
+
+
+func _on_repair_ended(building: Node3D) -> void:
+	var site: Site = _repairs.get(building)
+	_repairs.erase(building)
+	_end_jobs(site)

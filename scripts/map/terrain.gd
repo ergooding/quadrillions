@@ -14,12 +14,16 @@ extends Node
 ## Emitted when buildings have changed the shape of an area, in cells.
 signal reshaped(area: Rect2i)
 
-## Emitted when what stood on some cells is gone. The map is already up to date.
+## Emitted when what stood on some cells is gone, or never was there. The map is already up to
+## date.
 signal cleared(cells: Array[Vector2i])
 
 ## Emitted after that with those that nobody could pass before, if any. BuildGrid reports a
 ## changed layout right after this.
 signal opened(cells: Array[Vector2i])
+
+## Emitted when something was gathered from a cell and there is some left.
+signal gathered_from(cell: Vector2i)
 
 const SIZE: int = BuildGrid.GRID_SIZE
 ## Corners along each side.
@@ -118,7 +122,7 @@ func problem(footprint: Rect2i) -> String:
 					_closed_by(cell).to_lower(),
 					" Woodcutters can clear it." if is_fellable(cell) else ""
 				]
-			if map.is_settled(cell):
+			if map.is_known_settled(cell):
 				return "Natives live there."
 			out_of_reach = out_of_reach or map.reachable[y * SIZE + x] == 0
 	return "There is no way there." if out_of_reach else ""
@@ -194,12 +198,30 @@ func heights_with(added: Array[Rect2i], removed: Array[Rect2i]) -> PackedFloat32
 # Clearing
 # ---------------------------------------------------------------------------
 
+## Have everybody draw some cells again, because the player sees now what they are like.
+func show_again(cells: Array) -> void:
+	var changed: Array[Vector2i] = []
+	changed.assign(cells)
+	cleared.emit(changed)
+
+
+## Gather from a cell, up to a most. Returns how much there was. An empty cell is cleared.
+func gather(cell: Vector2i, most: int) -> int:
+	var taken := map.take(cell, most)
+	if taken > 0 and map.amount_at(cell) == 0:
+		clear([cell])
+	elif taken > 0:
+		gathered_from.emit(cell)
+	return taken
+
+
 ## Take away what stands on some cells. Where it was in the way, everybody can pass from now
 ## on. Clear many at once in one call, because the ways are worked out again after each.
 func clear(cells: Array[Vector2i]) -> void:
 	var now_open: Array[Vector2i] = []
 	for cell: Vector2i in cells:
 		var was_closed := map.is_closed(cell)
+		map.take(cell, map.amount_at(cell))   # what was left is gone too
 		map.scenery[cell.y * SIZE + cell.x] = 0
 		if was_closed and not map.is_closed(cell):
 			now_open.append(cell)
