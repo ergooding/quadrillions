@@ -16,7 +16,7 @@ weight = 3.0
 
 [sub_resource type="Resource" id="AttackAbility"]
 script = ExtResource("attack_ability")
-damage = 11.0
+damage = 7.0
 interval = 2.2
 reach = 8.0
 least_reach = 2.0
@@ -30,11 +30,11 @@ script = ExtResource("unit_data")
 id = "lobber"
 display_name = "Lobber"
 material = ExtResource("flesh")
-description = "Heaves sacs of acid over walls and cliffs that splash on whole groups. Helpless up close."
+description = "Stands alone. Heaves sacs of acid over walls and cliffs that splash on whole groups. Helpless up close."
 hotkey = "L"
-cost = {"money": 60, "timber": 20, "organic": 50}
-train_time = 18.0
-max_health = 40.0
+cost = {"money": 25, "timber": 5, "organic": 20}
+train_time = 9.0
+max_health = 25.0
 population = 2
 guard_range = 8.0
 color = Color(0.55, 0.75, 0.35, 1)

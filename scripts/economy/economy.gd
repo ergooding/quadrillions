@@ -15,6 +15,9 @@ const TIMBER := "timber"
 const SUPPLIES := "supplies"
 const ORGANIC := "organic"
 
+## Seconds between payments of upkeep.
+const UPKEEP_INTERVAL: float = 5.0
+
 ## Every resource, in the order shown to the player.
 const NAMES: Dictionary = {
 	MONEY: "Money",
@@ -39,10 +42,17 @@ class Producer:
 ## How much of the supplies the population takes up.
 var supplies_used: int = 0
 
+## True if there wasn't enough for the last upkeep. Weapon makes those who need it hit less hard.
+var is_unpaid: bool = false
+
 var _map: MapData = null
 var _amounts: Dictionary = {}
 var _supplies_total: int = 0
 var _felt_shortage: float = 0.0
+var _unit_upkeep: Dictionary = {}      # resource id -> amount per minute
+var _building_upkeep: Dictionary = {}
+var _upkeep_left: float = UPKEEP_INTERVAL
+var _upkeep_rest: Dictionary = {}      # resource id -> fraction that wasn't collected yet
 var _producers: Dictionary = {}   # building node -> Producer, oldest first
 ## Fractions of what was gathered that weren't added yet, as resource id -> amount.
 var _delivery_rest: Dictionary = {}
@@ -70,12 +80,21 @@ func reset() -> void:
 	_amounts.clear()
 	_supplies_total = 0
 	_felt_shortage = 0.0
+	is_unpaid = false
+	_unit_upkeep = {}
+	_building_upkeep = {}
+	_upkeep_left = UPKEEP_INTERVAL
+	_upkeep_rest = {}
 	_producers.clear()
 	_delivery_rest.clear()
 	changed.emit()
 
 
 func _process(delta: float) -> void:
+	_upkeep_left -= delta
+	if _upkeep_left <= 0.0:
+		_upkeep_left += UPKEEP_INTERVAL
+		_collect_upkeep()
 	for producer: Producer in _producers.values():
 		if producer.income != null:
 			producer.income_left -= delta
@@ -199,6 +218,40 @@ func describe(amounts: Dictionary) -> String:
 
 
 # ---------------------------------------------------------------------------
+# Upkeep
+# ---------------------------------------------------------------------------
+
+## What all units and buildings cost to keep, per minute.
+func upkeep() -> Dictionary:
+	return sum(_unit_upkeep, _building_upkeep)
+
+
+## Say what all units cost to keep, per minute.
+func set_unit_upkeep(per_minute: Dictionary) -> void:
+	if per_minute != _unit_upkeep:
+		_unit_upkeep = per_minute
+		changed.emit()
+
+
+## Take the upkeep since the last time, or as much of it as there is. Nothing stays owed.
+func _collect_upkeep() -> void:
+	var due := upkeep()
+	var is_short := false
+	var has_paid := false
+	for type: String in due:
+		var exact: float = due[type] * UPKEEP_INTERVAL / 60.0 + _upkeep_rest.get(type, 0.0)
+		var whole := floori(exact + 0.0001)
+		var paid := mini(whole, _amounts.get(type, 0))
+		_upkeep_rest[type] = exact - whole
+		_amounts[type] = _amounts.get(type, 0) - paid
+		is_short = is_short or paid < whole
+		has_paid = has_paid or paid > 0
+	if has_paid or is_short != is_unpaid:
+		is_unpaid = is_short
+		changed.emit()
+
+
+# ---------------------------------------------------------------------------
 # Income
 # ---------------------------------------------------------------------------
 
@@ -236,7 +289,15 @@ func _pay(amounts: Dictionary, stat: StatBonus.Stat, rest: Dictionary) -> void:
 	add(whole)
 
 
+## A building came, went or changed: add up the upkeep of those that stand or walk.
+func _change_upkeep(data: BuildingData, count: int) -> void:
+	var ability := UpkeepAbility.of(data)
+	if ability != null:
+		_building_upkeep = sum(_building_upkeep, multiply(ability.per_minute, count))
+
+
 func _on_building_registered(building: Node3D, data: BuildingData, _cell: Vector2i) -> void:
+	_change_upkeep(data, 1)
 	var supplies := SuppliesAbility.of(data)
 	if supplies != null:
 		_supplies_total += supplies.amount
@@ -252,6 +313,8 @@ func _on_building_registered(building: Node3D, data: BuildingData, _cell: Vector
 
 
 func _on_building_upgraded(building: Node3D, old_data: BuildingData, data: BuildingData) -> void:
+	_change_upkeep(old_data, -1)
+	_change_upkeep(data, 1)
 	var old_supplies := SuppliesAbility.of(old_data)
 	var supplies := SuppliesAbility.of(data)
 	_supplies_total += (
@@ -267,6 +330,7 @@ func _on_building_upgraded(building: Node3D, old_data: BuildingData, data: Build
 
 
 func _on_building_unregistered(building: Node3D, data: BuildingData) -> void:
+	_change_upkeep(data, -1)
 	var supplies := SuppliesAbility.of(data)
 	if supplies != null:
 		_supplies_total -= supplies.amount

@@ -105,7 +105,7 @@ func _init(p_data: UnitData) -> void:
 	mover = Mover.new(MoveAbility.of(data))
 	var attack := AttackAbility.of(data)
 	if attack != null:
-		weapon = Weapon.new(attack, StatBonus.Stat.UNIT_DAMAGE)
+		weapon = Weapon.new(attack, StatBonus.Stat.UNIT_DAMAGE, UpkeepAbility.of(data))
 	block = BlockAbility.of(data)
 	dig_in = DigInAbility.of(data)
 	if data.members > 1:

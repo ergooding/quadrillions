@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="UnitData" load_steps=12 format=3]
+[gd_resource type="Resource" script_class="UnitData" load_steps=10 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/stalker.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="unit_data"]
@@ -6,7 +6,6 @@
 [ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack_ability"]
 [ext_resource type="Resource" path="res://resources/materials/flesh.tres" id="flesh"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
-[ext_resource type="Script" path="res://scripts/abilities/block_ability.gd" id="block"]
 [ext_resource type="Resource" path="res://resources/parts/dig_in.tres" id="dig_in"]
 
 [sub_resource type="Resource" id="MoveAbility"]
@@ -15,26 +14,21 @@ speed = 5.4
 
 [sub_resource type="Resource" id="AttackAbility"]
 script = ExtResource("attack_ability")
-damage = 7.0
+damage = 3.0
 interval = 0.55
 reach = 1.1
-
-[sub_resource type="Resource" id="BlockAbility"]
-script = ExtResource("block")
-line_length = 2
 
 [resource]
 script = ExtResource("unit_data")
 id = "stalker"
 display_name = "Stalker"
 material = ExtResource("flesh")
-description = "Four pairs of long claws. Quick to close a gap that just opened."
-hotkey = "S"
-cost = {"money": 120, "timber": 30, "organic": 120}
-train_time = 32.0
-members = 4
-max_health = 180.0
-population = 4
+description = "Stands alone. Fast, frail and cheap enough to lose: send it to see what is out there."
+hotkey = "T"
+cost = {"money": 10, "organic": 5}
+train_time = 4.0
+max_health = 20.0
+population = 1
 guard_range = 13.0
 color = Color(0.42, 0.38, 0.88, 1)
 radius = 0.225
@@ -42,4 +36,4 @@ model = ExtResource("model")
 height = 1.013
 size = 0.75
 stride = 1.26
-abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("AttackAbility"), SubResource("BlockAbility"), ExtResource("dig_in")])
+abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("AttackAbility"), ExtResource("dig_in")])

@@ -32,6 +32,7 @@ A building, unit, enemy or scattered thing (rocks, trees) is what its parts make
 | `IncomeAbility`, `SuppliesAbility` | `Economy` | – | – | – |
 | `ExtractAbility` | `Gathering` | – | – | – |
 | `GatherAbility` | – | `Gathering` | – | – |
+| `UpkeepAbility` | `Economy` | `Economy`, added up by `Training` | – | – |
 | `TrainAbility` | `Training` | – | – | – |
 | `ResearchAbility` | `Research` | – | – | – |
 | `GovernAbility` | `Government` | – | – | – |

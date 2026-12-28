@@ -291,7 +291,7 @@ func _add_build_button(slot: int, data: BuildingData) -> void:
 	var button := _add_command(slot, UiArt.icon(data.id, data.color), data.hotkey)
 	button.pressed.connect(func() -> void: build_requested.emit(data))
 	_attach_tooltip(button, "Build %s" % data.display_name, "[%s]" % data.hotkey, func() -> String:
-		return "%s%s" % [_price_text(data), data.description])
+		return "%s%s%s" % [_price_text(data), data.description, _upkeep_text(data)])
 	_build_buttons[data] = button
 
 
@@ -349,6 +349,12 @@ func _add_action_buttons() -> void:
 		_action_buttons.append(button)
 
 
+## What it costs to keep, as a sentence for a tooltip, or "".
+func _upkeep_text(data: EntityData) -> String:
+	var upkeep := UpkeepAbility.of(data)
+	return "" if upkeep == null else " Upkeep: %s a minute." % Economy.describe(upkeep.per_minute)
+
+
 ## The title, keys and text of the tooltip of an action.
 func _explain(action: EntityData) -> PackedStringArray:
 	var title := action.display_name
@@ -359,6 +365,10 @@ func _explain(action: EntityData) -> PackedStringArray:
 		text = "%sNeeds supplies for %d and takes %ss. %s" % [
 			_price_text(unit), unit.population, _number(unit.train_time), unit.description
 		]
+		var block := BlockAbility.of(unit)
+		if block != null:
+			text += " Mobile obstacle: closes up to %d cells." % block.line_length
+		text += _upkeep_text(unit)
 	elif action is BuildingData:
 		var next := action as BuildingData
 		if _is_all_upgrading():
@@ -837,7 +847,13 @@ func _add_resource(bar: Control, type: String) -> void:
 	cell.add_child(label)
 	_resource_labels[type] = label
 	_attach_tooltip(cell, Economy.display_name(type), "", func() -> String:
-		return RESOURCE_HELP[type])
+		var upkeep: int = Economy.upkeep().get(type, 0)
+		return RESOURCE_HELP[type] + (
+			" Upkeep takes %d a minute.%s" % [
+				upkeep, " There is not enough for it, so those who need it hit less hard."
+				if Economy.is_unpaid else ""
+			] if upkeep > 0 else ""
+		))
 
 
 func _build_minimap_panel() -> void:
@@ -1227,6 +1243,8 @@ func _suggest_news() -> void:
 		return
 	if Economy.shortage() > 0.0:
 		suggest("Supplies", "There are not enough supplies for everybody.", UiArt.RED)
+	elif Economy.is_unpaid:
+		suggest("Upkeep", "There is not enough money for upkeep. Your mobile obstacles hit less hard.", UiArt.RED)
 	if _suggestion_left > 0.0 or not _wave_spawner.enabled or _wave_spawner.is_done():
 		return
 	for entry: WaveEntry in _wave_spawner.current_wave().entries:
@@ -1306,6 +1324,9 @@ func _refresh_info() -> void:
 		var move := MoveAbility.of(unit.data)
 		if move != null:
 			stats.append("Speed %s" % _number(move.speed))
+		var upkeep := UpkeepAbility.of(unit.data)
+		if upkeep != null:
+			stats.append("-%s/min" % Economy.describe(upkeep.per_minute))
 		_show_stats("    ".join(stats))
 		var doing := "On guard."
 		if unit.prey != null:
@@ -1562,6 +1583,9 @@ func _show_building_type(data: BuildingData, gathered: Dictionary, attack: Attac
 	var supplies := SuppliesAbility.of(data)
 	if supplies != null:
 		stats.append("Provides %d supplies" % supplies.amount)
+	var upkeep := UpkeepAbility.of(data)
+	if upkeep != null:
+		stats.append("-%s/min" % Economy.describe(upkeep.per_minute))
 	var territory := TerritoryAbility.of(data)
 	if territory != null:
 		stats.append("Build radius %s" % _number(territory.radius))
@@ -1759,6 +1783,9 @@ func _refresh_resources() -> void:
 			text = "%d/%s" % [Economy.supplies_used, text]
 			_resource_labels[type].add_theme_color_override(
 				"font_color", UiArt.RED if Economy.shortage() > 0.0 else UiArt.TEXT)
+		elif type == Economy.MONEY:
+			_resource_labels[type].add_theme_color_override(
+				"font_color", UiArt.RED if Economy.is_unpaid else UiArt.TEXT)
 		_resource_labels[type].text = text
 	_refresh_affordability()
 

@@ -12,6 +12,12 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 Evan asked for all open issues to be worked out and built on one branch, `issues-autonomy`, without anybody to ask, and to review the result afterwards. Evan's direction for it: a hybrid of 4X and roguelike, whose levels combine unit-based RTS and tower defense in the way of They Are Billions. Unless an entry says that Evan decided it, **everything in this section is Claude's pick and Unconfirmed**, the numbers included. [docs/ISSUE_REVIEW.md](docs/ISSUE_REVIEW.md) goes through it issue by issue. Evan had the branch merged into `main` later that day. The merge confirms none of the picks.
 
+### Natives fall the way they were shot, and the smallest splat
+A native that is killed falls over in the direction of the shot. The smallest ones burst into a splat instead.
+- **Why:** Evan's request. No reason recorded.
+- **Result:** in `main`. It is only a look.
+- **Unconfirmed:** that they fall away from whoever hit them, not towards them. That of all types only the Skitter splats. That tall ones fall slower, bodies lie for 1.6 seconds and then sink, with at most 250 at once, and splats dry up within 9 seconds. That one killed by fire falls forwards. That a Skitter thrown by an explosion splats where it lands.
+
 ### Weapons have visible punch, above all towers
 Every weapon has its own kind of shot instead of a thin line: a flash that lights up the ground, smoke, tracers or a shell, recoil, and a hit that throws up sparks and dirt.
 - **Why:** Evan found that firing felt like Asteroids, and wants more visual punch from the towers.
@@ -23,6 +29,12 @@ Every resource node (Stone Cutter, Forestry Station) comes with a specialized wo
 - **Why:** Evan's request. No reason recorded.
 - **Result:** in `main`. "Gathering" in [DESIGN.md](DESIGN.md) says how it works.
 - **Unconfirmed:** 6 stone or timber per batch and 8 seconds to gather it, so one worker beside its deposit brings in about 42 a minute, two about 84 and three about 126. A node used to bring in 60 to 90 a minute at a good spot and up to 150 at the best one. That another worker costs 30 money and 8 seconds, and that each takes up 1 of the supplies, the free one too. That nearest means the shortest walk from the node, around walls and cliffs. That a cell has room for one worker, so more of them go farther. That deposits still never run out. That the worker of the Forestry Station is the Woodcutter, who still clears dense forest where told to, and that the one of the Stone Cutter is a new Quarrier, a blue version of the Woodcutter's walker. That a right click sends selected ones to another deposit, until their next order. That workers whose node is gone help the nearest other one, and that a new node takes one of those in instead of bringing another, so that demolishing and rebuilding doesn't make free workers.
+
+### Units are mobile obstacles, or stand alone and are cheap
+The player's units are split into two groups: those that serve as mobile obstacles, and those that stand alone. Mobile obstacles take upkeep while they live: some money every minute. Who can't pay has them fight worse, but never die. Cheap units have no upkeep.
+- **Why:** the ones that stand alone should be cannon fodder for exploring through the territories, so they must be significantly cheaper. Evan also wants more cost to manage.
+- **Result:** in `main`, for the split, the prices and the upkeep.
+- **Unconfirmed:** who is in which group. Maulers, Spitters and the Juggernaut are mobile obstacles. Stalkers, Martyrs, Menders and Lobbers stand alone. The Behemoth belongs to the obstacles, but only closes the way once #30 is built. That the Stalker is one creature instead of a squad of four, comes from the Barracks without research, and has the key T there. All prices, training times and the health and damage of the Stalker and the Lobber, which are lower than before so that cheap units don't replace squads. The prices of the mobile obstacles stay as they were. An upkeep of 20 money a minute for Maulers and 15 for Spitters and the Juggernaut, where a new Town Hall brings in 180. Half of the damage while it isn't paid. No upkeep for the Behemoth until it closes the way.
 
 ### The player chooses where the Town Hall lands
 A run starts with a look over the whole map. The player picks a spot within a certain radius, and the Town Hall comes down there from orbit.
@@ -147,7 +159,7 @@ A wall must hold longer than any unit that closes the way.
 Units are vehicles and groups of individuals instead of single entities. Only very large ones, such as the Behemoth, are one creature, and they attack in large sweeps. Enemies stay swarms of single natives.
 - **Why:** it lets the player rebuild the enemies' way during play. Enemies come in such large numbers that they can be swarms. This replaces "natives don't leave their route for units, so units don't change it".
 - **Decided by Evan:** units close the way like a wall when they stand and open it when they walk. Squads come first, then vehicles, then the giant, and each step can be played before the next. The Behemoth's sweep must physically move the enemies it hits.
-- **Result so far:** Maulers, Spitters and Stalkers are squads. Vehicles (#29) and the giant (#30) are not built yet, so the other units don't close the way.
+- **Result so far:** Maulers and Spitters are squads. Stalkers were too, but now stand alone, see "Units are mobile obstacles, or stand alone and are cheap". Vehicles (#29) and the giant (#30) are not built yet, so the other units don't close the way.
 - **Unconfirmed:** all numbers of the squads: 8 Maulers, 6 Spitters and 4 Stalkers, standing 4, 3 and 2 cells wide, with their costs, health and training time; and that the Militia decree and the War College give one squad of Maulers instead of three Maulers. That a guarding squad has to stand for two seconds before it closes the way again. That a squad stands across the way natives take there, shortens its line to fit a gap, and that further squads continue the line. That your own units walk past a standing squad, and a building can be put where one stands, which moves it aside. That a standing squad doesn't go after natives. That a squad loses members with its health, and Menders bring them back. The Turn order on T.
 
 ### Native villages will become single buildings that do something

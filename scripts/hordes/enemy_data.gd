@@ -45,6 +45,10 @@ extends EntityData
 ## Radius of its body, and of the capsule it is without a model.
 @export var radius: float = 0.3
 
+## It bursts into a splat when it dies, instead of falling over. For the smallest, who come
+## in such numbers that their bodies would cover the ground.
+@export var splats: bool = false
+
 
 ## True if it has these parts. See HordeManager, which sets them before the first one comes,
 ## because every enemy needs to know in every frame.

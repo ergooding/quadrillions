@@ -67,7 +67,7 @@ Rationale:
 
 ### Abilities
 - `BuildingData`, `UnitData`, `EnemyData` and `SceneryData` all extend `EntityData`, which has a material and a list of `Ability` resources (`scripts/abilities/`). An ability holds only settings, shared by everything of the type.
-- Systems do the work for whatever has the ability: `TowerSystem` (buildings that attack), `WalkingBuildings` (buildings that move), `UnitManager` (units), `Economy` (income, supplies), `Construction` (workers), `Gathering` (units that gather, and the nodes they bring it to), `Forestry` (woodcutters), `Training`, `HordeManager` (enemies) and `Terrain` (scattered things that block). State during play is kept there, in `Weapon` and `Mover` objects for attacking and moving.
+- Systems do the work for whatever has the ability: `TowerSystem` (buildings that attack), `WalkingBuildings` (buildings that move), `UnitManager` (units), `Economy` (income, supplies, upkeep), `Construction` (workers), `Gathering` (units that gather, and the nodes they bring it to), `Forestry` (woodcutters), `Training`, `HordeManager` (enemies) and `Terrain` (scattered things that block). State during play is kept there, in `Weapon` and `Mover` objects for attacking and moving.
 - Whether a shot reaches its target is decided by `AttackAbility.can_reach`, for buildings and units alike. `RangeOutline` draws the same rule on the ground.
 - A squad is one `PlayerUnit` with a `Squad`, whose members have a position, a place in the line and a `Weapon` each. Only the leader finds paths; members follow the way it took. Twelve squads took about 1 ms per frame on the slow cloud machine, and more in the middle of a crowd of 2000 enemies.
 - The health of a building when nothing is broken is `BuildingData.full_health()`, which counts what has been researched. Don't use `max_health` for a building that is there.
@@ -108,6 +108,10 @@ Rationale:
 - What a shot looks like is a `ShotLook`, the `look` of an `AttackAbility`. The files are in `resources/shot_looks/`. It decides nothing.
 - Flashes, streaks, smoke and chunks are instances of one MultiMesh. `shot_bit.gdshader` moves them from when they were made, so they cost nothing after that. The columns of their transforms hold speed, sizes and times, not a real transform. Only eight lights are shared by all flashes.
 - `TowerSystem` sends `fired` before it shoots, so that `BuildingLook` turns the turret first and `muzzle` is where the barrel really ends.
+
+### Deaths
+- `HordeManager.damage_unit` takes the way of the hit, and `strike` passes on that of the attack. Whatever hurts natives should give one, or they fall forwards.
+- One who dies on its feet gets a `Flight.fall` and joins `_bodies`, which are only drawn. A type with `splats` in its data goes to `Splats` instead: one MultiMesh of spots that a shader draws by their age. 700 deaths at once spend 5 ms on this, and 250 bodies cost up to 1.8 ms per step.
 
 ### Explosions
 - `Push` is a setting of `AttackAbility` and `BurstAbility`: how fast, how far, and how wide. With an `arc` below 360 it is a blow that sweeps to the front, for `HordeManager.push(at, push, facing)`.
