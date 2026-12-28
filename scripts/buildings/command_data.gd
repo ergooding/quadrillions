@@ -8,6 +8,7 @@ enum Kind {
 	AIM,      ## go for another kind of target; see TowerSystem
 	RALLY,    ## wait for a click that says where its units gather
 	WALK,     ## wait for a click that says where it walks to
+	GOVERN,   ## open the GovernmentWindow
 }
 
 @export var kind: Kind = Kind.REPAIR

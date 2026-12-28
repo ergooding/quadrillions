@@ -4,6 +4,17 @@
 class_name Government
 extends Node
 
+## How things stand with a decree.
+enum State {
+	AVAILABLE,
+	IN_FORCE,       ## a policy that can be taken back
+	LOCKED,         ## needs a higher level of the Town Hall
+	WAITING,        ## was issued a short while ago
+	NO_ROOM,        ## too many policies are in force
+	NO_SUPPLIES,
+	TOO_EXPENSIVE,
+}
+
 # Injected by main.gd before add_child.
 var unit_manager: UnitManager = null
 var training: Training = null
@@ -28,18 +39,14 @@ func _process(delta: float) -> void:
 ## Issue a decree, or take back a policy that is in force. Returns why that is not possible,
 ## or "".
 func order(building: Node3D, decree: DecreeData) -> String:
-	if is_in_force(decree) and decree.is_policy:
+	if decree in _policies:
 		_policies.erase(decree)
 		Progress.set_bonuses(decree, [])
 		return ""
 	var refusal := problem(building.get_meta("building_data"), decree)
 	if refusal != "":
 		return refusal
-	var missing := Economy.missing(decree.cost)
-	if not Economy.try_spend(decree.cost):
-		return "Not enough %s. %s costs %s." % [
-			" or ".join(missing), decree.display_name, Economy.describe(decree.cost)
-		]
+	Economy.try_spend(decree.cost)
 	_cooldowns[decree] = decree.cooldown
 	Economy.add(decree.yields)
 	var rally := training.rally_of(building)
@@ -55,27 +62,53 @@ func order(building: Node3D, decree: DecreeData) -> String:
 	return ""
 
 
-## Why a decree can't be issued, leaving the cost aside, or "".
-func problem(data: BuildingData, decree: DecreeData) -> String:
+func state_of(data: BuildingData, decree: DecreeData) -> State:
 	var govern := GovernAbility.of(data)
+	if decree in _policies:
+		return State.IN_FORCE
 	if govern.level < decree.needs_level:
-		return "Upgrade the Town Hall to level %d first." % decree.needs_level
+		return State.LOCKED
 	if _cooldowns.has(decree):
-		return "That can be decreed again in %d seconds." % ceili(_cooldowns[decree])
+		return State.WAITING
 	if decree.is_policy and _policies.size() >= govern.policy_slots:
-		return "Only %d %s can be in force. Take one back first." % [
-			govern.policy_slots, "policy" if govern.policy_slots == 1 else "policies"
-		]
-	var population := 0
-	for unit: UnitData in decree.units:
-		population += unit.population
-	if population > 0 and not Economy.can_support(population):
-		return "Not enough supplies for that many units."
+		return State.NO_ROOM
+	if decree.population() > 0 and not Economy.can_support(decree.population()):
+		return State.NO_SUPPLIES
+	if not Economy.can_afford(decree.cost):
+		return State.TOO_EXPENSIVE
+	return State.AVAILABLE
+
+
+## Why a decree can't be issued, or "".
+func problem(data: BuildingData, decree: DecreeData) -> String:
+	match state_of(data, decree):
+		State.LOCKED:
+			return "Upgrade the Town Hall to level %d first." % decree.needs_level
+		State.WAITING:
+			return "That can be decreed again in %d seconds." % cooldown_of(decree)
+		State.NO_ROOM:
+			var slots := GovernAbility.of(data).policy_slots
+			return "Only %d %s can be in force. Take one back first." % [
+				slots, "policy" if slots == 1 else "policies"
+			]
+		State.NO_SUPPLIES:
+			return "Not enough supplies for that many units."
+		State.TOO_EXPENSIVE:
+			return "Not enough %s. %s costs %s." % [
+				" or ".join(Economy.missing(decree.cost)), decree.display_name,
+				Economy.describe(decree.cost)
+			]
 	return ""
 
 
-func is_in_force(decree: DecreeData) -> bool:
-	return decree in _policies or _lasting.has(decree)
+## Seconds before it can be issued again.
+func cooldown_of(decree: DecreeData) -> int:
+	return ceili(_cooldowns.get(decree, 0.0))
+
+
+## Seconds that the bonuses of an order still last.
+func time_left(decree: DecreeData) -> int:
+	return ceili(_lasting.get(decree, 0.0))
 
 
 func policies() -> Array[DecreeData]:

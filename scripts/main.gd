@@ -692,6 +692,7 @@ func _wire_signals() -> void:
 	_unit_orders.building_spot_picked.connect(_send_buildings)
 	_hud.spot_ordered.connect(_on_spot_ordered)
 	_hud.idle_worker_requested.connect(_select_idle_worker)
+	_hud.government_requested.connect(_open_government)
 	_placer.placement_done.connect(_on_placement_done)
 	_selection.changed.connect(_on_selection_changed)
 	_placer.building_placed.connect(_on_building_placed)
@@ -752,6 +753,8 @@ func _on_action_requested(action: EntityData) -> void:
 				_repair()
 			CommandData.Kind.AIM:
 				_aim()
+			CommandData.Kind.GOVERN:
+				_open_government()
 			CommandData.Kind.RALLY:
 				_unit_orders.wait_for_buildings()
 				_hud.show_message("Click where they should gather. Right-click to stop.", UiArt.GOLD, true)
@@ -762,14 +765,23 @@ func _on_action_requested(action: EntityData) -> void:
 		var refusal := ""
 		if action is TechData:
 			refusal = _order_research(action)
-		elif action is DecreeData:
-			refusal = _government.order(_selection.building, action)
-			if refusal == "":
-				_tell("%s: %s" % [action.display_name, action.description])
 		elif action is ShipmentData:
 			refusal = _order_shipment(action)
 		if refusal != "":
 			_hud.show_message(refusal, UiArt.RED)
+
+
+func _open_government() -> void:
+	var town_hall := BuildGrid.get_unique("town_hall")
+	if town_hall == null:
+		return
+	var window := GovernmentWindow.new()
+	window.government = _government
+	window.town_hall = town_hall
+	window.decree_requested.connect(func(decree: DecreeData) -> void:
+		var refusal := _government.order(town_hall, decree)
+		window.refresh(refusal, UiArt.RED))
+	add_child(window)
 
 
 ## The first laboratory that is free takes it. If one is at it already, stop that.
@@ -1178,6 +1190,8 @@ func _press_general_key(key: InputEventKey) -> bool:
 	match key.keycode:
 		KEY_F1:
 			HandbookWindow.open(get_tree(), _hud.handbook_topic())
+		KEY_F2:
+			_open_government()
 		KEY_F8, KEY_QUOTELEFT:
 			_select_idle_worker()
 		KEY_F9:

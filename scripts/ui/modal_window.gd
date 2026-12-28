@@ -1,0 +1,71 @@
+## ModalWindow — a plate in the middle of the window, over everything else. Time stands still
+## while it is open, and goes on afterwards if it did before. A click beside it closes it.
+class_name ModalWindow
+extends CanvasLayer
+
+const EDGE: float = 14.0
+const HEAD_HEIGHT: float = 52.0
+
+## What everything in it belongs to.
+var plate: FramedPanel = null
+
+var _was_paused: bool = false
+
+
+## Call from _ready. The plate gets smaller if the window of the game is.
+func make_plate(plate_size: Vector2, title: String) -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_was_paused = get_tree().paused
+	get_tree().paused = true
+
+	var shade := ColorRect.new()
+	shade.color = Color(0.0, 0.0, 0.0, 0.6)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			close())
+	add_child(shade)
+
+	plate = FramedPanel.new()
+	plate.set_anchors_preset(Control.PRESET_CENTER)
+	var room := get_viewport().get_visible_rect().size - Vector2.ONE * 40.0
+	var fitting := plate_size.min(room)
+	plate.offset_left = -fitting.x * 0.5
+	plate.offset_right = fitting.x * 0.5
+	plate.offset_top = -fitting.y * 0.5
+	plate.offset_bottom = fitting.y * 0.5
+	add_child(plate)
+
+	var head := UiArt.label(title, UiArt.GOLD)
+	head.position = Vector2(EDGE + 6.0, 20.0)
+	plate.add_child(head)
+	add_right_button("Close", 0.0, close)
+
+
+func _exit_tree() -> void:
+	get_tree().paused = _was_paused
+
+
+func close() -> void:
+	queue_free()
+
+
+## A button in the head, counted from the left edge.
+func add_button(text: String, x: float, action: Callable) -> ConsoleButton:
+	var button := ConsoleButton.new()
+	button.text = text
+	button.position = Vector2(x, 13.0)
+	button.size = Vector2(100.0, 30.0)
+	button.pressed.connect(action)
+	plate.add_child(button)
+	return button
+
+
+## The same, counted from the right edge.
+func add_right_button(text: String, x: float, action: Callable) -> ConsoleButton:
+	var button := add_button(text, 0.0, action)
+	button.anchor_left = 1.0
+	button.anchor_right = 1.0
+	button.offset_left = -EDGE - 100.0 - x
+	button.offset_right = -EDGE - x
+	return button

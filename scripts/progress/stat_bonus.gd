@@ -41,7 +41,17 @@ const NAMES: Dictionary = {
 
 ## Such as "+20% tower damage".
 func describe() -> String:
-	return "%+d%% %s" % [roundi((factor - 1.0) * 100.0), NAMES[stat]]
+	return "%s %s" % [percent(factor), NAMES[stat]]
+
+
+## A factor as text, such as "+20%".
+static func percent(value: float) -> String:
+	return "%+d%%" % roundi((value - 1.0) * 100.0)
+
+
+## Every number here is better when it is higher.
+func is_gain() -> bool:
+	return factor > 1.0
 
 
 ## Several of them in words, or "".

@@ -98,7 +98,8 @@ Rationale:
 
 ### Handbook
 - `Handbook` makes an article for every data file in its `FOLDERS` with `HandbookTexts`, so numbers always match the game, and adds the written ones from `resources/handbook/`. It makes the links itself, by looking for the names of articles in every text.
-- `HandbookWindow` is a layer above any screen. It pauses the game and takes all keys while it is open.
+- `HandbookWindow` and `GovernmentWindow` are `ModalWindow`s: layers above any screen that pause the game and take all keys while they are open. The Handbook can open over the other one.
+- `GovernmentWindow` gets how things stand from `Government.state_of`, which also decides whether an order goes through, and what a decree would change from `Progress.factor_with`. What decrees and doctrines give and take is a list of `EffectLine`s, for cards and for articles.
 
 ### Fire
 - `Fire` keeps the burning cells and buildings, and makes a step with every step of the weather, twice a second. Burnt trees are cleared in batches every two seconds, because each opening makes the ways be worked out again.

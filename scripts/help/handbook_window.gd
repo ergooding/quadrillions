@@ -2,12 +2,10 @@
 ## article on the right, and links from one to the next. Time stands still while it is open.
 ## Open it with HandbookWindow.open, from any screen.
 class_name HandbookWindow
-extends CanvasLayer
+extends ModalWindow
 
 const WINDOW_SIZE := Vector2(1120.0, 720.0)
 const LIST_WIDTH: float = 270.0
-const HEAD_HEIGHT: float = 52.0
-const EDGE: float = 14.0
 const PREVIEW_WIDTH: float = 360.0
 const PICTURE_SIZE := Vector2(120.0, 120.0)
 const LINK_COLOR: Color = Color(0.45, 0.80, 1.0)
@@ -16,13 +14,11 @@ const SEEN_PATH: String = "user://handbook_seen"
 
 static var _open: HandbookWindow = null
 
-var _was_paused: bool = false
 ## Titles, with the place in them.
 var _visited: PackedStringArray = []
 var _at: int = -1
 var _open_chapter: String = ""
 
-var _plate: FramedPanel = null
 var _list: RichTextLabel = null
 var _title: Label = null
 var _text: RichTextLabel = null
@@ -64,42 +60,14 @@ static func open_button(tree: SceneTree) -> ConsoleButton:
 
 func _ready() -> void:
 	layer = 50
-	process_mode = Node.PROCESS_MODE_ALWAYS
-	_was_paused = get_tree().paused
-	get_tree().paused = true
-
-	var shade := ColorRect.new()
-	shade.color = Color(0.0, 0.0, 0.0, 0.6)
-	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	shade.gui_input.connect(func(event: InputEvent) -> void:
-		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-			close())
-	add_child(shade)
-
-	_plate = FramedPanel.new()
-	_plate.set_anchors_preset(Control.PRESET_CENTER)
-	var room := get_viewport().get_visible_rect().size - Vector2.ONE * 40.0
-	var window_size := WINDOW_SIZE.min(room)
-	_plate.offset_left = -window_size.x * 0.5
-	_plate.offset_right = window_size.x * 0.5
-	_plate.offset_top = -window_size.y * 0.5
-	_plate.offset_bottom = window_size.y * 0.5
-	_plate.screens = [
+	make_plate(WINDOW_SIZE, "Handbook")
+	plate.screens = [
 		Rect2(EDGE, HEAD_HEIGHT, LIST_WIDTH, -EDGE),
 		Rect2(EDGE * 2.0 + LIST_WIDTH, HEAD_HEIGHT, -EDGE, -EDGE),
 	]
-	add_child(_plate)
 
-	var head := UiArt.label("Handbook", UiArt.GOLD)
-	head.position = Vector2(EDGE + 6.0, 20.0)
-	_plate.add_child(head)
-	_back = _add_button("Back", EDGE * 2.0 + LIST_WIDTH, func() -> void: _step(-1))
-	_forward = _add_button("Forward", EDGE * 2.0 + LIST_WIDTH + 106.0, func() -> void: _step(1))
-	var leave := _add_button("Close", 0.0, close)
-	leave.anchor_left = 1.0
-	leave.anchor_right = 1.0
-	leave.offset_left = -EDGE - 100.0
-	leave.offset_right = -EDGE
+	_back = add_button("Back", EDGE * 2.0 + LIST_WIDTH, func() -> void: _step(-1))
+	_forward = add_button("Forward", EDGE * 2.0 + LIST_WIDTH + 106.0, func() -> void: _step(1))
 
 	_list = _add_text(Rect2(EDGE + 14.0, HEAD_HEIGHT + 14.0, LIST_WIDTH - 20.0, 0.0))
 	_list.meta_underlined = false
@@ -109,7 +77,7 @@ func _ready() -> void:
 
 	_title = UiArt.label("", UiArt.GOLD, 3)
 	_title.position = Vector2(EDGE * 2.0 + LIST_WIDTH + 20.0, HEAD_HEIGHT + 18.0)
-	_plate.add_child(_title)
+	plate.add_child(_title)
 	_portrait = Portrait.new()
 	_portrait.size = PICTURE_SIZE
 	_portrait.anchor_left = 1.0
@@ -118,7 +86,7 @@ func _ready() -> void:
 	_portrait.offset_right = -EDGE - 16.0
 	_portrait.offset_top = HEAD_HEIGHT + 16.0
 	_portrait.offset_bottom = HEAD_HEIGHT + 16.0 + PICTURE_SIZE.y
-	_plate.add_child(_portrait)
+	plate.add_child(_portrait)
 
 	_text = _add_text(Rect2(EDGE * 2.0 + LIST_WIDTH + 20.0, HEAD_HEIGHT + 58.0, 0.0, 0.0))
 	_text.meta_clicked.connect(func(title: Variant) -> void: show_article(title))
@@ -131,21 +99,13 @@ func _ready() -> void:
 	_preview.screens = [Rect2(8.0, 8.0, -8.0, -8.0)]
 	_preview.visible = false
 	add_child(_preview)
-	_preview_text = _make_text()
+	_preview_text = make_text()
 	_preview_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_preview_text.fit_content = true
 	_preview_text.scroll_active = false
 	_preview_text.position = Vector2(18.0, 16.0)
 	_preview_text.size.x = PREVIEW_WIDTH - 36.0
 	_preview.add_child(_preview_text)
-
-
-func _exit_tree() -> void:
-	get_tree().paused = _was_paused
-
-
-func close() -> void:
-	queue_free()
 
 
 ## Every key belongs to the window while it is open. It is the last in the tree, so it is
@@ -215,7 +175,12 @@ func _marked_up(text: String, title: String, linked: Dictionary) -> String:
 			"[indent]- %s[/indent]" % Handbook.with_links(line.substr(2), title, linked)
 			if line.begins_with("- ") else Handbook.with_links(line, title, linked)
 		)
-	return "\n".join(lines).replace(
+	return color_links("\n".join(lines))
+
+
+## The same text with its links in their color.
+static func color_links(text: String) -> String:
+	return text.replace(
 		"[url=", "[color=#%s][url=" % LINK_COLOR.to_html(false)
 	).replace("[/url]", "[/url][/color]")
 
@@ -260,30 +225,21 @@ func _show_preview(title: Variant) -> void:
 	_preview.visible = true
 
 
-func _add_button(text: String, x: float, action: Callable) -> ConsoleButton:
-	var button := ConsoleButton.new()
-	button.text = text
-	button.position = Vector2(x, 13.0)
-	button.size = Vector2(100.0, 30.0)
-	button.pressed.connect(action)
-	_plate.add_child(button)
-	return button
-
-
 ## Right and bottom edges are those of the window.
 func _add_text(area: Rect2) -> RichTextLabel:
-	var result := _make_text()
+	var result := make_text()
 	result.anchor_right = 1.0
 	result.anchor_bottom = 1.0
 	result.offset_left = area.position.x
 	result.offset_top = area.position.y
 	result.offset_right = -EDGE - 14.0
 	result.offset_bottom = -EDGE - 12.0
-	_plate.add_child(result)
+	plate.add_child(result)
 	return result
 
 
-static func _make_text() -> RichTextLabel:
+## Text with links, in the interface font.
+static func make_text() -> RichTextLabel:
 	var result := RichTextLabel.new()
 	result.bbcode_enabled = true
 	result.focus_mode = Control.FOCUS_NONE

@@ -28,6 +28,12 @@ They are targets like the Town Hall, but at a lower priority.
 - **Result:** in `main`. Towers are as strong as walls, and can be placed on a wall, finished or not. The wall closes up around them.
 - **Unconfirmed:** that all three types can, that a tower next to a wall closes up with it in the same way, and that it costs its full price on top of the wall's. That a wall that stands keeps closing the way while the tower goes up, and that this needs no workers, like an upgrade. That lines of walls pass over towers, and that undo takes the tower off and leaves the wall.
 
+### Policies have a window of their own
+It shows at a glance what every policy does, and what is in force now.
+- **Why:** Evan's request, for a more robust menu than the page of buttons.
+- **Result:** in `main`. "Government" in [DESIGN.md](DESIGN.md) says how it works. It replaces the page of buttons at the Town Hall. The rules and numbers of the policies did not change.
+- **Unconfirmed:** that time stands still while it is open; F2, and the button at the top left; that orders and the faction's doctrines are in the same window; that it adds up all bonuses and previews a choice; and that a full government refuses another policy, instead of swapping one out.
+
 ### The game is geared toward mazing
 The expected way to play is to lead enemies through a maze, so features and numbers are tuned for that.
 - **Why:** Evan's direction. No reason recorded.

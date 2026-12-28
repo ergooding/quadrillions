@@ -70,3 +70,32 @@ func set_bonuses(source: Variant, bonuses: Array[StatBonus]) -> void:
 ## What to multiply a number with.
 func factor(stat: StatBonus.Stat) -> float:
 	return _factors.get(stat, 1.0)
+
+
+## The same if a source gave these bonuses in place of its own, to show what a choice would do.
+func factor_with(stat: StatBonus.Stat, source: Variant, bonuses: Array[StatBonus]) -> float:
+	var result := 1.0
+	for other: Variant in _bonuses:
+		if not is_same(other, source):
+			result *= _factor_in(_bonuses[other], stat)
+	return result * _factor_in(bonuses, stat)
+
+
+## Where the bonuses to a number come from, such as "Rationing +25%".
+func sources_of(stat: StatBonus.Stat) -> PackedStringArray:
+	var result := PackedStringArray()
+	for source: Variant in _bonuses:
+		var share := _factor_in(_bonuses[source], stat)
+		if share != 1.0:
+			# The shortage of supplies has no data file.
+			var title: String = source.get("display_name") if source is Object else str(source).capitalize()
+			result.append("%s %s" % [title, StatBonus.percent(share)])
+	return result
+
+
+static func _factor_in(bonuses: Array, stat: StatBonus.Stat) -> float:
+	var result := 1.0
+	for bonus: StatBonus in bonuses:
+		if bonus.stat == stat:
+			result *= bonus.factor
+	return result

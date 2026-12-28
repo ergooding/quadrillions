@@ -26,6 +26,8 @@ signal location_picked(world_pos: Vector3)
 ## The player gave an order on the minimap, with whether it was a right click.
 signal spot_ordered(world_pos: Vector3, is_right: bool)
 signal idle_worker_requested
+## The player wants to see the policies and orders.
+signal government_requested
 
 const TOP_HEIGHT: float = 34.0
 const MINIMAP_SIZE: float = 192.0
@@ -195,6 +197,7 @@ var _alerts: Array[Vector3] = []
 var _alert_at: int = 0
 var _alert_seen_at: int = -ALERT_STEP_TIME
 var _idle_button: ConsoleButton = null
+var _government_button: ConsoleButton = null
 var _is_tracker_hidden: bool = false
 var _kill_count: int = 0
 var _message_left: float = 0.0
@@ -217,6 +220,7 @@ func _ready() -> void:
 	_build_messages()
 	_build_tracker()
 	_build_handbook_button()
+	_build_government_button()
 	_build_tooltip()
 
 	Economy.changed.connect(_refresh_resources)
@@ -362,17 +366,6 @@ func _explain(action: EntityData) -> PackedStringArray:
 				_number(tech.research_time), tech.description,
 				" %s." % StatBonus.describe_all(tech.bonuses) if not tech.bonuses.is_empty() else "",
 				" Starting it brings on the final assault!" if tech.is_project else "",
-			]
-	elif action is DecreeData:
-		var decree := action as DecreeData
-		if decree.is_policy and _government.is_in_force(decree):
-			text = "In force. Click to take it back."
-		else:
-			var problem := _government.problem(_selection.building.get_meta("building_data"), decree)
-			text = "%s%s%s%s %s" % [
-				problem + " " if problem != "" else "", "Policy. " if decree.is_policy else "",
-				_price_text(decree) if not decree.cost.is_empty() else "", decree.effect_text(),
-				decree.description
 			]
 	elif action is ShipmentData:
 		var shipment := action as ShipmentData
@@ -1018,6 +1011,24 @@ func _build_handbook_button() -> void:
 	_root.add_child(button)
 
 
+## Its lamps are the places for policies, lit for those in force.
+func _build_government_button() -> void:
+	_government_button = ConsoleButton.new()
+	_government_button.text = "Policies"
+	_government_button.position = Vector2(MARGIN + 38.0, TOP_HEIGHT + MARGIN)
+	_government_button.size = Vector2(154.0, 32.0)
+	_government_button.pressed.connect(func() -> void: government_requested.emit())
+	_attach_tooltip(_government_button, "Government", "[F2]", _government_text)
+	_root.add_child(_government_button)
+
+
+func _government_text() -> String:
+	var lines := PackedStringArray()
+	for policy: DecreeData in _government.policies():
+		lines.append("%s: %s." % [policy.display_name, policy.effect_text()])
+	return "\n".join(lines) if not lines.is_empty() else "No policy is in force."
+
+
 func _build_tooltip() -> void:
 	_tooltip = FramedPanel.new()
 	_tooltip.rivets = false
@@ -1162,6 +1173,12 @@ func refresh() -> void:
 	_refresh_tracker()
 	_suggest_news()
 	_idle_button.visible = not _construction.idle_workers().is_empty()
+	_government_button.visible = is_instance_valid(_town_hall)
+	if _government_button.visible:
+		_government_button.show_level(
+			_government.policies().size(),
+			GovernAbility.of(_town_hall.get_meta("building_data")).policy_slots
+		)
 
 
 ## Tell about the types of natives and troubles that are new in this run, one at a time.
@@ -1479,9 +1496,8 @@ func _show_building_type(data: BuildingData, extracted: Dictionary, attack: Atta
 	if supplies != null:
 		stats.append("Provides %d supplies" % supplies.amount)
 	var govern := GovernAbility.of(data)
-	if govern != null and _government != null and not _government.policies().is_empty():
-		stats.append("Policies: %s" % ", ".join(_government.policies().map(
-			func(decree: DecreeData) -> String: return decree.display_name)))
+	if govern != null and _government != null:
+		stats.append("Policies: %d of %d" % [_government.policies().size(), govern.policy_slots])
 	_show_stats("    ".join(stats))
 
 
@@ -1596,8 +1612,6 @@ func _is_active(action: EntityData) -> bool:
 		)
 	if action is TechData:
 		return _research.is_researching(action)
-	if action is DecreeData:
-		return _government.is_in_force(action)
 	if action is ShipmentData:
 		return _orbit.shipment_of(_selection.building) == action
 	if action is CommandData and (action as CommandData).kind == CommandData.Kind.REPAIR:
@@ -1630,10 +1644,6 @@ func _is_dimmed(action: EntityData) -> bool:
 			or Progress.tech_problem(what.steps[level].needs_tech) != ""
 		)
 	if action is TechData and _research.problem(action) != "":
-		return true
-	if action is DecreeData and _government.problem(
-		_selection.building.get_meta("building_data"), action
-	) != "":
 		return true
 	return (
 		not Economy.can_afford(action.cost) or Progress.problem(action) != ""

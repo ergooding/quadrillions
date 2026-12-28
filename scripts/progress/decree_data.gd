@@ -27,16 +27,33 @@ extends EntityData
 @export var cooldown: float = 60.0
 
 
+## Everything it gives and takes, apart from its cost.
+func effects() -> Array[EffectLine]:
+	var result: Array[EffectLine] = []
+	for type: String in yields:
+		result.append(EffectLine.new(
+			"%+d %s" % [yields[type], Economy.display_name(type).to_lower()], yields[type] > 0
+		))
+	if not units.is_empty():
+		result.append(EffectLine.new("%d x %s" % [units.size(), units[0].display_name], true))
+	for bonus: StatBonus in bonuses:
+		result.append(EffectLine.new(
+			bonus.describe() + ("" if is_policy else " for %d seconds" % int(duration)),
+			bonus.is_gain()
+		))
+	if population() > 0:
+		result.append(EffectLine.new("takes up %d supplies" % population(), false))
+	return EffectLine.gains_first(result)
+
+
+## Supplies that its units need.
+func population() -> int:
+	var result := 0
+	for unit: UnitData in units:
+		result += unit.population
+	return result
+
+
 ## What it does, in words.
 func effect_text() -> String:
-	var parts := PackedStringArray()
-	if not yields.is_empty():
-		parts.append("Brings in %s." % Economy.describe(yields))
-	if not units.is_empty():
-		parts.append("Raises %d x %s." % [units.size(), units[0].display_name])
-	if not bonuses.is_empty():
-		parts.append("%s%s." % [
-			StatBonus.describe_all(bonuses),
-			"" if is_policy else " for %d seconds" % int(duration)
-		])
-	return " ".join(parts)
+	return EffectLine.describe_all(effects())

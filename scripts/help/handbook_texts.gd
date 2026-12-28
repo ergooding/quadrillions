@@ -25,7 +25,7 @@ static func create(data: Resource, types: Dictionary) -> HandbookArticle:
 		_add_tech(result, data, types)
 	elif data is DecreeData:
 		var decree := data as DecreeData
-		result.add("Effect", decree.effect_text())
+		result.add("Effect", decree.effect_text() + ".")
 		result.add("Rules", "%s, issued through the government of the Town Hall%s." % [
 			"A policy, which stays in force until you take it back" if decree.is_policy
 			else "Happens at once, and again after %d seconds" % int(decree.cooldown),

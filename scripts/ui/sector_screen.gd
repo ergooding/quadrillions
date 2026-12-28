@@ -166,7 +166,9 @@ func _show_offer() -> void:
 		_add_button(doctrine.display_name, func() -> void:
 			_campaign.pick_doctrine(doctrine)
 			_choose(_first_choice()))
-		_add_text("%s %s." % [doctrine.description, doctrine.effect_text()], UiArt.TEXT_DIM)
+		for effect: EffectLine in doctrine.effects():
+			_add_text(effect.text, effect.color())
+		_add_text(doctrine.description, UiArt.TEXT_DIM)
 
 
 func _show_world() -> void:

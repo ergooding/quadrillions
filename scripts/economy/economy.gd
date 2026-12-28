@@ -113,8 +113,13 @@ func _process(delta: float) -> void:
 ## How much is in store. For supplies, how much population can be supported.
 func amount(type: String) -> int:
 	if type == SUPPLIES:
-		return floori(_supplies_total * Progress.factor(StatBonus.Stat.SUPPLIES))
+		return supplies_with(Progress.factor(StatBonus.Stat.SUPPLIES))
 	return _amounts.get(type, 0)
+
+
+## The supplies there would be with a bonus.
+func supplies_with(factor: float) -> int:
+	return floori(_supplies_total * factor)
 
 
 func add(amounts: Dictionary) -> void:

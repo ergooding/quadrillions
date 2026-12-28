@@ -4,9 +4,9 @@
 ##   BuildingData    upgrade to that
 ##   ImprovementData make one thing about it better
 ##   TechData        research it
-##   DecreeData      decree it
 ##   ShipmentData    launch it
-##   CommandData     repair, choose what to shoot at, or point where to gather or walk
+##   CommandData     repair, choose what to shoot at, or point where to gather or walk,
+##                   or open the government
 ##   ActionPage      open a page with more of these
 ## A page has room for eight (HUD.BUILD_SLOTS), and every letter on it must be different.
 class_name BuildingActions
@@ -16,6 +16,7 @@ const REPAIR: CommandData = preload("res://resources/command_data/repair.tres")
 const AIM: CommandData = preload("res://resources/command_data/aim.tres")
 const RALLY: CommandData = preload("res://resources/command_data/rally.tres")
 const WALK: CommandData = preload("res://resources/command_data/walk.tres")
+const GOVERN: CommandData = preload("res://resources/command_data/govern.tres")
 
 ## Names of the branches of the tech tree, with their letter and what they are about.
 const BRANCHES: Dictionary = {
@@ -58,12 +59,8 @@ static func _make(data: BuildingData) -> Array[EntityData]:
 			result.append(ActionPage.create(
 				about[0], about[1], about[2], about[3], research.tree.in_branch(branch)
 			))
-	var govern := GovernAbility.of(data)
-	if govern != null:
-		result.append(ActionPage.create(
-			"government", "Government", "G", "Policies that stay in force, and orders that help at once.",
-			govern.decrees
-		))
+	if GovernAbility.of(data) != null:
+		result.append(GOVERN)
 	var orbit := OrbitAbility.of(data)
 	if orbit != null:
 		for is_up: bool in [true, false]:

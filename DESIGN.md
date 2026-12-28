@@ -133,6 +133,7 @@ The controls are those of Warcraft 3, with its default keys. **A letter presses 
 | Ctrl+middle-drag | Moves the camera |
 | Right-drag | Moves the camera too, while nothing that takes a right click is selected |
 | F1 | Handbook |
+| F2 | Policies and orders. Its letters only work in its window |
 
 - Other units, technologies and decrees use a letter of their name, as in Warcraft 3.
 - Not taken over: the limit of 12 units in a selection, following a unit with a right click, and formations, apart from the line of a squad.
@@ -216,6 +217,9 @@ The Town Hall issues decrees, and higher levels bring more of them.
 
 - **Policies** stay in force until they are taken back. Each gives something and takes something: Rationing, Martial Law, Forced Labor and Flesh Tithe. There is room for one, for two in Town Hall III and for three in the Governor's Palace.
 - **Orders** happen at once and can be repeated after a while: Levy brings money and slows income for 90 seconds, and Militia calls a squad of Maulers to the flag.
+- **One window shows all of it**: F2, the Policies button at the top left, or G at the Town Hall. Every policy and order is a card with what it gives in green, what it takes in red, what it costs, and whether it can be issued now. Above them are the places for policies, filled, free or still closed, with what opens them.
+- **It shows what a choice would do.** The window adds up all bonuses, technologies and doctrines included, and pointing at a card shows what the click would change. It warns when that would leave too few supplies. Pointing at a total says where it comes from.
+- Time stands still while the window is open. The names in blue open the handbook. The lamps on the Policies button show how many policies are in force, and how many there is room for.
 - They only affect the world they are issued on. What lasts for the whole faction are doctrines, see "Campaign".
 
 ## Missions
