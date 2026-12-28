@@ -11,6 +11,8 @@ extends EntityData
 @export_group("Look")
 ## Every piece is made of all of these.
 @export var parts: Array[SceneryPart] = []
+## Every piece is also one of these, by chance.
+@export var variants: Array[SceneryPart] = []
 
 ## How many pieces stand in a cell. 0 if whoever put it there draws it, like the huts.
 @export var pieces: int = 1

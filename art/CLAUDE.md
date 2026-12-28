@@ -12,6 +12,7 @@ bash art/export.sh             # all of them, or name scripts: bash art/export.s
 | `kit.py` | Materials, shapes and the export, shared by all |
 | `town_hall.py` | The Town Hall and everything it can become |
 | `defenses.py` | The wall and the three towers |
+| `landscape.py` | Trees, rocks, crags, pebbles, grass and reeds |
 | `placeholder.py` | The stand-in for buildings without a model, one per footprint |
 | `worker.py` | The walker, one mesh per pose |
 
@@ -22,12 +23,14 @@ Clean colony machines, onto which bone and flesh of the natives are grafted as t
 - Use the materials in `kit.py`: grey `hull`, `pale` plates, yellow `paint`, warm windows (`glow`) and cyan lights. `tint` takes the `color` in the data file.
 - What moves by power shows `chrome` rods, hoses and `fluid`.
 - `bone`, `flesh`, eyes and `core` only come with upgrades.
+- Nature is dark and muted: teal trees, grey rock, brown soil. Bright colors are for what the player and the natives make.
 - It must be readable from the game's camera, 22 units away at 55 degrees: a clear outline from above, and one bright color per type.
 
 ## Rules
 
 - One unit is one cell. The front faces -Y, towards the player. A building stays within its footprint.
 - What must move or appear by itself is a `part` with a name. `BuildingLook` lists the names and what they do.
-- There is one material in the game, `building.gdshader`. Color, light, gloss and what breathes are stored in the mesh, so a new `mat` needs no work in the game, and thousands of pieces can be drawn at once.
+- There is one material for models, `building.gdshader`, and `swaying.gdshader` for plants, which reads the same data. Color, light, gloss and what breathes are stored in the mesh, so a new `mat` needs no work in the game, and thousands of pieces can be drawn at once.
 - Keep walls near 1,000 triangles, towers near 5,000, and a pose of a unit near 4,000.
-- To use a model, set `model` in the data file.
+- Things of the landscape are one mesh without parts, because thousands are drawn. Keep trees and rocks near 300 triangles, and grass near 30. Broad trees with caps may have 1,000, because there are few.
+- To use a model, set `model` in the data file. For the landscape that is the file of the `SceneryPart`.

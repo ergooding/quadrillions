@@ -1,10 +1,11 @@
-[gd_resource type="Resource" script_class="SceneryData" load_steps=9 format=3]
+[gd_resource type="Resource" script_class="SceneryData" load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/map/scenery_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/map/scenery_part.gd" id="part"]
+[ext_resource type="Resource" path="res://resources/scenery/parts/tree_crown_1.tres" id="tree_crown_1"]
+[ext_resource type="Resource" path="res://resources/scenery/parts/tree_crown_2.tres" id="tree_crown_2"]
+[ext_resource type="Resource" path="res://resources/scenery/parts/tree_spire_2.tres" id="tree_spire_2"]
 [ext_resource type="Resource" path="res://resources/materials/wood.tres" id="material"]
-[ext_resource type="Resource" path="res://resources/scenery/parts/trunk.tres" id="trunk"]
-[ext_resource type="Resource" path="res://resources/scenery/parts/leaves.tres" id="leaves"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="Script" path="res://scripts/abilities/deposit_ability.gd" id="deposit"]
 
@@ -18,7 +19,7 @@ id = "trees"
 display_name = "Trees"
 material = ExtResource("material")
 color = Color(0.12, 0.42, 0.34, 1)
-parts = Array[ExtResource("part")]([ExtResource("trunk"), ExtResource("leaves")])
+variants = Array[ExtResource("part")]([ExtResource("tree_crown_1"), ExtResource("tree_crown_2"), ExtResource("tree_spire_2")])
 pieces = 2
 min_size = 0.6
 max_size = 1.1

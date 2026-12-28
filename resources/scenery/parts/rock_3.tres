@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="SceneryPart" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/map/scenery_part.gd" id="1"]
+[ext_resource type="PackedScene" path="res://resources/models/rock_3.glb" id="model"]
+
+[resource]
+script = ExtResource("1")
+model = ExtResource("model")

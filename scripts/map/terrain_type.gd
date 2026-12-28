@@ -28,3 +28,13 @@ extends Resource
 
 ## Tint on the ground; alpha is how strong it is.
 @export var color: Color = Color(1.0, 1.0, 1.0, 0.0)
+
+@export_group("Look")
+## How much of it is under puddles, from 0 to 1.
+@export_range(0.0, 1.0) var puddles: float = 0.0
+## How much of it is covered in loose stones, from 0 to 1.
+@export_range(0.0, 1.0) var stones: float = 0.0
+## Small things that grow or lie on it where nothing else stands. They are only a look.
+@export var clutter: SceneryData = null
+## The share of its cells that have them.
+@export_range(0.0, 1.0) var clutter_share: float = 0.0

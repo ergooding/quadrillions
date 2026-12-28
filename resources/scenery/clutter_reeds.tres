@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SceneryData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/map/scenery_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/map/scenery_part.gd" id="part"]
+[ext_resource type="Resource" path="res://resources/materials/wood.tres" id="material"]
+[ext_resource type="Resource" path="res://resources/scenery/parts/reeds_1.tres" id="reeds_1"]
+[ext_resource type="Resource" path="res://resources/scenery/parts/reeds_1.tres" id="reeds_1"]
+[ext_resource type="Resource" path="res://resources/scenery/parts/reeds_2.tres" id="reeds_2"]
+
+[resource]
+script = ExtResource("1")
+id = "clutter_reeds"
+display_name = "Reeds"
+material = ExtResource("material")
+variants = Array[ExtResource("part")]([ExtResource("reeds_1"), ExtResource("reeds_1"), ExtResource("reeds_2")])
+pieces = 2
+min_size = 0.6
+max_size = 1.2

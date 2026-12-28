@@ -8,7 +8,7 @@
 - **The same recipe and seed always give the same map.** Get chance from `_noise`, or from a `RandomNumberGenerator` with a seed made from the map's, never from the global `randf()`.
 - **Settings go in `MapRecipe`**, with a comment that says what a higher number does.
 - **What a kind of ground does is in its `TerrainType`**, such as `drag`, `slide` and `is_closed`. Rules ask for those, not for the kind.
-- **What stands on the ground is not a kind of ground.** Rocks, trees and dense trees are types of scenery (`SceneryData`) made of [parts](../abilities/CLAUDE.md), at most one per cell. A new type is a file in `resources/scenery/`, a constant in `MapGenerator` and a place in its list of ids, in the same order. Its look is a list of `SceneryPart`.
+- **What stands on the ground is not a kind of ground.** Rocks, trees and dense trees are types of scenery (`SceneryData`) made of [parts](../abilities/CLAUDE.md), at most one per cell. A new type is a file in `resources/scenery/`, a constant in `MapGenerator` and a place in its list of ids, in the same order. Its look is a list of `SceneryPart`, and `variants` of which each piece gets one.
 - **Ask `MapData` about a cell**, not its arrays: `is_closed` (ground or scenery), `resource_at`, `material_at`.
 - **Everything names a material** (`Substance`). Rules ask for its properties, not for which one it is.
 - A new kind of ground is a file in `resources/terrain/`, a constant in `MapGenerator` and a place in its list of ids, in the same order. The generator decides where it goes.
@@ -25,4 +25,6 @@
 
 - Markers stay at `y = 0` and use `Terrain.marker_material`, which lays them on the ground.
 - Use `Terrain.pick` to find the ground under the cursor.
-- There are thousands of trees and rocks. Keep their meshes simple, and draw them with a `MultiMesh`.
+- There are thousands of trees and rocks. Keep their meshes simple. `SceneryField` draws them with a `MultiMesh` per part and chunk of the map.
+- **Clutter** (grass, reeds, pebbles, crags) is only a look, and is set in the `TerrainType`, as are `puddles` and `stones`. It must not look like something to collect.
+- **The look may round things off, but planning must show the true cells.** The smooth shores in `ground.gdshader` become cells while `planning` is 1. Do the same with whatever you add.

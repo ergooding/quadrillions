@@ -34,6 +34,7 @@ Every run gets a new map of 192 by 192 cells, made from a number. The number is 
   4. **Deposits**: the trees, and stone beside cliffs. There are always some of both near the Town Hall.
   5. **Native settlements**: three to five, on level ground with many deposits around it, or on flat, firm land by a lake. They keep their distance from the Town Hall and each other, and there is always a way between them and the Town Hall. The better the spot, the more huts.
 - **Cliffs, lakes and dense forests are closed** to everybody, the player's units and enemies alike, and nothing can be built on them. So they can be part of a base's defenses.
+- **Kinds of trees**: loose trees are broad with flat caps, and dense forests are tall spires. So one can tell from above what blocks the way.
 - **Loose trees** don't stop anybody and can be built over. A Forestry Station beside a dense forest reaches into it. Harvesting never uses trees up. No forest is dense within 18 cells of the Town Hall.
 - **Dense forest can be cleared** by woodcutters; see below. That opens it for good, for enemies too.
 - **The ground looks finer than its cells**: colors have eight pixels per cell and ragged edges, and hills are smooth curves. While planning, the exact cells and the grid show.

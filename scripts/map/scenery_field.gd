@@ -1,56 +1,125 @@
 ## SceneryField — draws what is scattered over the map, such as rocks and trees, as each
-## type's data file says. Plants sway in the wind.
+## type's data file says, and the clutter of the ground, such as grass. Plants sway in the wind.
 ## Most of it is only scenery to enemies, who walk over and between it.
 class_name SceneryField
 extends Node3D
 
+## Cells along the side of a chunk. Chunks that are off screen aren't drawn.
+const CHUNK: int = 32
+## Clutter further from the camera than this isn't drawn, because it is too small to see.
+const CLUTTER_SEEN: float = 75.0
+
 # Set by main.gd before add_child.
 var map: MapData = null
 var weather: Weather = null
+## Tint of the ground, which grass takes on.
+var ground_tint: Color = Color.WHITE
 
-## One multimesh for every part, shared by the types that have it.
-var _meshes: Dictionary = {}   # SceneryPart -> MultiMesh
+## Vector3i of a chunk and the number of a part -> MultiMesh.
+var _meshes: Dictionary = {}
+var _parts: Array[SceneryPart] = []
+var _part_meshes: Array[Mesh] = []
+var _part_materials: Array[Material] = []
+## Parts of clutter, which throw no shadows.
+var _clutter: Dictionary = {}   # SceneryPart -> true
 
 ## Cell -> what is drawn there.
 var _things: Dictionary = {}
-## Cell -> for every part of what stands there, the place of its first piece in the
-## multimesh.
+## Cell -> the places of what stands there, in the order that _place goes through them: the
+## key of a multimesh, and the number in it.
 var _places: Dictionary = {}
 
 
 func _ready() -> void:
-	var counts: Dictionary = {}   # SceneryPart -> pieces so far
+	var counts: Dictionary = {}   # key of a multimesh -> pieces so far
 	for y: int in range(BuildGrid.GRID_SIZE):
 		for x: int in range(BuildGrid.GRID_SIZE):
-			var thing := map.scenery_at(Vector2i(x, y))
+			var cell := Vector2i(x, y)
+			var thing := map.scenery_at(cell)
+			if thing == null:
+				thing = _clutter_at(cell)
 			if thing == null or thing.pieces == 0:
 				continue
-			var firsts := PackedInt32Array()
-			for part: SceneryPart in thing.parts:
-				var count: int = counts.get(part, 0)
-				firsts.append(count)
-				counts[part] = count + thing.pieces
-			_things[Vector2i(x, y)] = thing
-			_places[Vector2i(x, y)] = firsts
-	for part: SceneryPart in counts:
-		_meshes[part] = _add_multimesh(part, counts[part])
+			var places: Array = []
+			var variation := _variation(cell)
+			for piece: int in range(thing.pieces):
+				for part: SceneryPart in _parts_of(thing, variation):
+					var key := Vector3i(x / CHUNK, y / CHUNK, _number(part))
+					places.append([key, counts.get(key, 0)])
+					counts[key] = counts.get(key, 0) + 1
+			_things[cell] = thing
+			_places[cell] = places
+	for key: Vector3i in counts:
+		_meshes[key] = _add_multimesh(key, counts[key])
 	for cell: Vector2i in _places:
 		_place(cell)
 	# Every building that comes or goes shapes the ground around it.
 	Terrain.reshaped.connect(_on_reshaped)
+	# A site has shaped the ground already, but only a finished building covers it.
+	BuildGrid.building_registered.connect(
+		func(_building: Node3D, data: BuildingData, cell: Vector2i) -> void:
+			_on_reshaped(Rect2i(cell, data.footprint)))
 	Terrain.cleared.connect(_on_cleared)
 
 
-func _add_multimesh(part: SceneryPart, count: int) -> MultiMesh:
+## Vary each cell, but the same way every time.
+func _variation(cell: Vector2i) -> RandomNumberGenerator:
+	var variation := RandomNumberGenerator.new()
+	variation.seed = hash(cell)
+	return variation
+
+
+func _clutter_at(cell: Vector2i) -> SceneryData:
+	var type := map.type_at(cell)
+	if type.clutter == null or map.is_settled(cell):
+		return null
+	if _variation(cell + Vector2i(1000, 0)).randf() >= type.clutter_share:
+		return null
+	for part: SceneryPart in type.clutter.parts + type.clutter.variants:
+		_clutter[part] = true
+	return type.clutter
+
+
+## What one piece is made of.
+func _parts_of(thing: SceneryData, variation: RandomNumberGenerator) -> Array[SceneryPart]:
+	var result: Array[SceneryPart] = thing.parts.duplicate()
+	if not thing.variants.is_empty():
+		result.append(thing.variants[variation.randi_range(0, thing.variants.size() - 1)])
+	return result
+
+
+func _number(part: SceneryPart) -> int:
+	var number := _parts.find(part)
+	if number < 0:
+		number = _parts.size()
+		_parts.append(part)
+		_part_meshes.append(part.get_mesh())
+		var material := part.make_material(weather)
+		if part.sways:
+			(material as ShaderMaterial).set_shader_parameter("ground_tint", ground_tint)
+		_part_materials.append(material)
+	return number
+
+
+func _add_multimesh(key: Vector3i, count: int) -> MultiMesh:
 	var multimesh := MultiMesh.new()
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
-	multimesh.mesh = part.mesh
+	multimesh.mesh = _part_meshes[key.z]
 	multimesh.instance_count = count
 	var node := MultiMeshInstance3D.new()
 	node.multimesh = multimesh
-	node.material_override = part.make_material(weather)
+	node.material_override = _part_materials[key.z]
+	# Around its middle, because that is where its distance is measured from.
+	node.position = _middle(key)
+	if _clutter.has(_parts[key.z]):
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		node.visibility_range_end = CLUTTER_SEEN
 	add_child(node)
 	return multimesh
+
+
+func _middle(key: Vector3i) -> Vector3:
+	return Vector3(key.x + 0.5, 0.0, key.y + 0.5) * CHUNK
 
 
 func _on_reshaped(area: Rect2i) -> void:
@@ -65,12 +134,10 @@ func _on_cleared(cells: Array[Vector2i]) -> void:
 	for cell: Vector2i in cells:
 		if not _places.has(cell):
 			continue
-		var thing: SceneryData = _things[cell]
-		for i: int in range(thing.parts.size()):
-			for piece: int in range(thing.pieces):
-				_meshes[thing.parts[i]].set_instance_transform(
-					_places[cell][i] + piece, Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO)
-				)
+		for place: Array in _places[cell]:
+			_meshes[place[0]].set_instance_transform(
+				place[1], Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO)
+			)
 		_things.erase(cell)
 		_places.erase(cell)
 
@@ -78,12 +145,12 @@ func _on_cleared(cells: Array[Vector2i]) -> void:
 ## Draw what stands on a cell, or nothing if it has been built over.
 func _place(cell: Vector2i) -> void:
 	var thing: SceneryData = _things[cell]
-	# Vary each one, but the same way every time.
-	var variation := RandomNumberGenerator.new()
-	variation.seed = hash(cell)
+	var places: Array = _places[cell]
+	var variation := _variation(cell + Vector2i(0, 1000))
 	var middle := BuildGrid.cell_to_world_center(cell, Vector2i.ONE)
 	var is_covered := BuildGrid.is_occupied(cell)
 	var first := variation.randf_range(0.0, TAU)
+	var parts := places.size() / thing.pieces
 	for piece: int in range(thing.pieces):
 		# Around the middle of the cell, so that they don't stand in each other.
 		var turn := first + (piece + variation.randf_range(-0.2, 0.2)) * TAU / thing.pieces
@@ -92,8 +159,9 @@ func _place(cell: Vector2i) -> void:
 		var basis := Basis(Vector3.UP, variation.randf_range(0.0, TAU))
 		var size := 0.0 if is_covered else variation.randf_range(thing.min_size, thing.max_size)
 		basis = basis.scaled(thing.proportions * size)
-		for i: int in range(thing.parts.size()):
-			var part := thing.parts[i]
-			_meshes[part].set_instance_transform(
-				_places[cell][i] + piece, Transform3D(basis, at + Vector3(0.0, part.middle * size, 0.0))
-			)
+		for i: int in range(parts):
+			var place: Array = places[piece * parts + i]
+			var key: Vector3i = place[0]
+			_meshes[key].set_instance_transform(place[1], Transform3D(
+				basis, at + Vector3(0.0, _parts[key.z].middle * size, 0.0) - _middle(key)
+			))

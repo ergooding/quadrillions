@@ -1,10 +1,10 @@
 // The ground. It is drawn much finer than the cells that the game works with: the mesh
 // has DETAIL points per cell, and the colors PIXELS per cell, with ragged edges between
-// kinds of ground. While the player is planning, the true cells and a grid show.
+// kinds of ground. Water has a smooth shore and moves with the wind. While the player is planning, the true cells and a grid show.
 shader_type spatial;
 
 const float DETAIL = 4.0;
-const float PIXELS = 8.0;
+const float PIXELS = 16.0;
 
 // Linear colors, so they look lighter on screen than the numbers suggest.
 uniform vec3 color = vec3(0.040, 0.073, 0.027);
@@ -15,18 +15,41 @@ uniform float planning = 0.0;
 uniform float major_every = 8.0;
 
 // One pixel per cell: the terrain's tint, and in the second one how strongly it
-// pushes downhill (red), and whether it is water (green).
+// pushes downhill (red), whether it is water (green), and how much of it is puddles
+// (blue) and loose stones (alpha).
 uniform sampler2D terrain_tint : source_color, filter_nearest, hint_default_transparent;
 uniform sampler2D terrain_traits : filter_nearest, hint_default_black;
+// Cells to the nearest shore, above 0 in water.
+uniform sampler2D shore : filter_linear, repeat_disable, hint_default_black;
+// The world's tint of what grows on the ground.
+uniform vec3 ground_tint = vec3(1.0);
 uniform float map_size = 64.0;
+// How far below its shore a lake lies. It is only a look.
+uniform float water_drop = 0.30;
 // How far down the sides of the map go.
 uniform float side_depth = 8.0;
 
 #include "res://scripts/map/ground_heights.gdshaderinc"
+#include "res://scripts/weather/weather.gdshaderinc"
 
 varying vec2 cell;
 varying float height;
 varying float steepness;
+
+float shore_at(vec2 at) {
+	// The average of a few spots rounds off the corners of the cells.
+	float sum = textureLod(shore, at / map_size, 0.0).r * 2.0;
+	sum += textureLod(shore, (at + vec2(0.9, 0.35)) / map_size, 0.0).r;
+	sum += textureLod(shore, (at + vec2(-0.35, 0.9)) / map_size, 0.0).r;
+	sum += textureLod(shore, (at + vec2(-0.9, -0.35)) / map_size, 0.0).r;
+	sum += textureLod(shore, (at + vec2(0.35, -0.9)) / map_size, 0.0).r;
+	return sum / 6.0;
+}
+
+// How far down the bank of a lake the ground is.
+float bank(vec2 at) {
+	return water_drop * smoothstep(-0.15, 0.45, shore_at(at));
+}
 
 void vertex() {
 	// One cell is one world unit. The mesh reaches one cell over each edge of the map;
@@ -35,7 +58,11 @@ void vertex() {
 	vec2 on_map = clamp(at, vec2(0.0), vec2(map_size));
 	vec3 shape = ground_shape(on_map);
 	VERTEX.xz += on_map - at;
-	VERTEX.y = at == on_map ? shape.x : -side_depth;
+	VERTEX.y = at == on_map ? shape.x - bank(on_map) : -side_depth;
+	if (shore_at(on_map) > -1.0) {
+		shape.y -= (bank(on_map + vec2(0.2, 0.0)) - bank(on_map - vec2(0.2, 0.0))) / 0.4;
+		shape.z -= (bank(on_map + vec2(0.0, 0.2)) - bank(on_map - vec2(0.0, 0.2))) / 0.4;
+	}
 	cell = on_map;
 	height = VERTEX.y;
 	steepness = length(shape.yz);
@@ -69,6 +96,36 @@ float noise(vec2 at) {
 	);
 }
 
+// Loose stones: how far a spot is from the edge of its stone, and a number for the stone.
+vec2 stones_at(vec2 at) {
+	vec2 corner = floor(at);
+	float nearest = 9.0;
+	float second = 9.0;
+	float which = 0.0;
+	for (int x = -1; x <= 1; x++) {
+		for (int y = -1; y <= 1; y++) {
+			vec2 other = corner + vec2(float(x), float(y));
+			vec2 middle = other + 0.15 + 0.7 * vec2(random(other), random(other + 31.7));
+			float away = distance(at, middle);
+			if (away < nearest) {
+				second = nearest;
+				nearest = away;
+				which = random(other + 7.3);
+			} else {
+				second = min(second, away);
+			}
+		}
+	}
+	return vec2(second - nearest, which);
+}
+
+// Waves, as how high the water is. They run with the wind.
+float waves(vec2 at) {
+	vec2 run = weather_drift * 0.35 + vec2(0.10, 0.06) * weather_time;
+	return noise((at - run) * 1.3) * 0.5 + noise((at - run * 1.4) * vec2(2.9, 2.3) + 40.0) * 0.3
+		+ noise((at + run * 0.4) * 5.3 + 90.0) * 0.2;
+}
+
 void fragment() {
 	vec2 pixel = floor(cell * PIXELS);
 	vec2 fine = (pixel + 0.5) / PIXELS;
@@ -77,23 +134,77 @@ void fragment() {
 	vec2 beside = vec2(noise(fine * 1.1), noise(fine * 1.1 + 57.0)) - 0.5;
 	beside += (vec2(noise(fine * 3.7 + 11.0), noise(fine * 3.7 + 83.0)) - 0.5) * 0.5;
 	vec2 looked_up = clamp(fine + beside * (1.0 - planning), vec2(0.01), vec2(map_size - 0.01));
+	vec4 tint = texture(terrain_tint, looked_up / map_size);
+	vec4 traits = texture(terrain_traits, looked_up / map_size);
+	// Water has its own, smooth edge. What is ragged into it, or out of it, is its shore.
+	float in_water = shore_at(cell) + (noise(cell * 0.8 + 3.0) - 0.5) * 0.45;
+	float is_water = step(0.14 + 0.06 * noise(cell * 4.0), in_water);
+	is_water = mix(is_water, texture(terrain_traits, clamp(cell, vec2(0.01), vec2(map_size - 0.01)) / map_size).g, step(0.5, planning));
+	float is_shore = smoothstep(-0.75, -0.15, in_water + (noise(fine * 2.6) - 0.5) * 0.7);
+	tint.a *= 1.0 - traits.g;
+	traits.r *= 1.0 - traits.g;
 
 	float checker = mod(floor(cell.x) + floor(cell.y), 2.0) * planning;
-	vec3 ground = color * mix(1.0, 1.24, checker);
-	// Higher ground is lighter, which tells the levels apart from above.
-	ground *= 0.80 + 0.075 * clamp(height, 0.0, 12.0);
-	vec4 tint = texture(terrain_tint, looked_up / map_size);
-	ground = mix(ground, tint.rgb * mix(1.0, 1.10, checker), tint.a);
-	vec4 traits = texture(terrain_traits, looked_up / map_size);
+	// Details fade where they are finer than the screen.
+	float pixels_seen = max(fwidth(cell.x), fwidth(cell.y));
+	float seen = clamp(1.4 - pixels_seen * PIXELS, 0.0, 1.0);
+	float stones_seen = clamp(1.6 - pixels_seen * 5.0, 0.0, 1.0);
+	vec3 bump = vec3(0.0);
+	float gloss = 0.0;
 
-	// Grain and larger patches. The grain fades where it is finer than the screen.
-	float seen = clamp(1.4 - max(fwidth(cell.x), fwidth(cell.y)) * PIXELS, 0.0, 1.0);
-	float grain = (random(pixel) - 0.5) * 0.34 * seen;
-	float patches = (noise(fine * 0.45) + noise(fine * 1.7) * 0.6 - 0.8) * 0.30;
-	ground *= 1.0 + (grain + patches) * mix(1.0, 0.25, traits.g);
-	// Layers of rock where it is steep.
-	float layer = step(0.5, fract(height * 1.6 + noise(fine * 0.8) * 0.8));
-	ground *= mix(1.0, mix(0.78, 1.30, layer), smoothstep(0.9, 1.6, steepness));
+	// Grass: patches that are lush, dry or worn down to the soil.
+	float lush = noise(fine * 0.23) * 0.6 + noise(fine * 0.9 + 19.0) * 0.4;
+	float worn = smoothstep(0.62, 0.80, noise(fine * 0.38 + 71.0) * 0.65 + noise(fine * 2.3 + 5.0) * 0.35);
+	vec3 ground = color * ground_tint * mix(vec3(0.72, 0.86, 0.90), vec3(1.55, 1.22, 0.95), smoothstep(0.25, 0.75, lush));
+	ground = mix(ground, vec3(0.092, 0.066, 0.040) * ground_tint, worn * 0.65);
+	// Blades, as short strokes.
+	float blades = random(floor(cell * vec2(PIXELS, PIXELS * 0.4) + vec2(0.0, random(vec2(pixel.x, 3.0)) * 9.0)));
+	ground *= 1.0 + (blades - 0.5) * 0.45 * seen * (1.0 - worn);
+	// Higher ground is lighter, which tells the levels apart from above.
+	float higher = 0.80 + 0.075 * clamp(height, 0.0, 12.0);
+	ground *= higher * mix(1.0, 1.24, checker);
+
+	// The other kinds of ground, with grain and larger patches.
+	vec3 other = tint.rgb * mix(1.0, 1.10, checker);
+	other *= 1.0 + (random(pixel) - 0.5) * 0.30 * seen + (noise(fine * 0.45) + noise(fine * 1.7) * 0.6 - 0.8) * 0.45;
+	ground = mix(ground, other, tint.a);
+
+	// Loose stones, in two sizes.
+	if (traits.a > 0.0 && stones_seen > 0.0) {
+		vec2 big = stones_at(cell * 2.7);
+		vec2 small = stones_at(cell * 6.1 + 13.0);
+		float has_big = step(1.0 - traits.a * 0.45, big.y) * smoothstep(0.03, 0.12, big.x);
+		float has_small = step(1.0 - traits.a * 0.7, small.y) * smoothstep(0.05, 0.16, small.x);
+		float has = max(has_big, has_small) * stones_seen;
+		float which = mix(small.y, big.y, has_big);
+		ground *= 1.0 - 0.22 * stones_seen * traits.a * (1.0 - has);
+		ground = mix(ground, ground * 1.12 + vec3(0.034, 0.031, 0.028) * (0.3 + fract(which * 17.0)), has);
+		bump += vec3(fract(which * 31.0) - 0.5, 0.0, fract(which * 57.0) - 0.5) * 0.5 * has;
+	}
+
+	// Rock in layers where it is steep, broken by cracks.
+	float rocky = smoothstep(0.9, 1.6, steepness);
+	if (rocky > 0.0) {
+		float level = height * 1.5 + noise(cell * 0.7) * 1.1;
+		float layer = fract(level);
+		float which = random(vec2(floor(level), 4.0));
+		vec3 rock = mix(vec3(0.070, 0.058, 0.054), vec3(0.165, 0.140, 0.120), which);
+		rock *= 0.65 + 0.55 * smoothstep(0.0, 0.25, layer) - 0.30 * smoothstep(0.80, 1.0, layer);
+		float crack = abs(noise(cell * 2.1 + floor(level) * 5.0) - 0.5);
+		rock *= mix(0.55, 1.0, smoothstep(0.0, 0.05, crack));
+		rock *= 0.85 + 0.30 * noise(cell * 6.0 + height * 4.0);
+		ground = mix(ground, rock * mix(1.0, higher, 0.5), rocky);
+		bump.y += (smoothstep(0.75, 1.0, layer) * 1.4 - smoothstep(0.25, 0.0, layer) * 0.5) * rocky;
+	}
+
+	// Puddles, with a dark, wet edge.
+	float puddle = 0.0;
+	if (traits.b > 0.0) {
+		float deep = noise(cell * 0.9 + 33.0) * 0.6 + noise(cell * 2.6 + 9.0) * 0.4;
+		float edge = 1.0 - traits.b;
+		ground *= mix(1.0, 0.55, smoothstep(edge - 0.16, edge, deep));
+		puddle = smoothstep(edge, edge + 0.02, deep);
+	}
 
 	// Chevrons that point downhill where enemies are pushed that way.
 	ivec2 corner = ivec2(floor(cell));
@@ -109,12 +220,56 @@ void fragment() {
 		float stripe = fract(dot(fine, downhill) * 0.6 + across * 0.6);
 		ground *= mix(1.0, 1.18, smoothstep(0.70, 0.78, stripe));
 	}
+	// The shore is sand, which is dark where it is wet.
+	vec3 sand = vec3(0.150, 0.118, 0.075) * (0.85 + 0.3 * noise(fine * 5.0) + (random(pixel) - 0.5) * 0.25 * seen);
+	ground = mix(ground, sand * mix(1.0, 0.50, smoothstep(-0.12, 0.05, in_water)), is_shore * (1.0 - planning));
+
+	// Rain makes everything darker and a little shiny.
+	float rain = weather_at(cell).g;
+	ground *= 1.0 - 0.22 * rain;
+	gloss = 0.25 * rain;
+
+	float water = max(is_water, puddle * (1.0 - is_shore));
+	if (water > 0.0) {
+		float here = waves(cell);
+		vec2 slope = vec2(waves(cell + vec2(0.08, 0.0)), waves(cell + vec2(0.0, 0.08))) - here;
+		float wind = length(weather_at(cell).ba);
+		float strength = mix(0.25, clamp(0.5 + wind * 0.12, 0.5, 1.6), is_water);
+		vec3 depths = texture(terrain_tint, clamp(cell, vec2(0.01), vec2(map_size - 0.01)) / map_size).rgb;
+		// Shallow by the shore, and deep further out.
+		float deep = smoothstep(0.1, 2.6, in_water + (noise(cell * 0.8) - 0.5) * 0.8);
+		vec3 lake = mix(vec3(0.060, 0.170, 0.150), depths, deep);
+		lake *= 0.85 + 0.35 * here;
+		// Crests catch the light.
+		lake += vec3(0.05, 0.09, 0.10) * smoothstep(0.66, 0.80, here) * clamp(wind * 0.25, 0.2, 1.0);
+		// Foam, which washes up and down the shore.
+		float wash = 0.22 + 0.07 * sin(weather_time * 1.1 + noise(cell * 0.6) * 9.0);
+		float foam = smoothstep(wash + 0.12, wash, in_water + (noise(cell * 5.0 + weather_time * 0.2) - 0.5) * 0.18);
+		foam = max(foam, 0.6 * smoothstep(0.05, 0.0, abs(in_water - wash - 0.32 - (noise(cell * 1.7) - 0.5) * 0.35)));
+		lake = mix(lake, vec3(0.42, 0.52, 0.50), foam * 0.7 * (1.0 - planning));
+		vec3 pool = vec3(0.022, 0.040, 0.042) * (0.8 + 0.5 * here);
+		vec3 surface = mix(pool, lake, is_water) * mix(1.0, 1.10, checker);
+		// Rings where drops fall.
+		if (rain > 0.05 && seen > 0.0) {
+			vec2 spot = floor(cell * 3.0);
+			float beat = weather_time * 1.4 + random(spot) * 7.0;
+			vec2 middle = 0.3 + 0.4 * vec2(random(spot + floor(beat)), random(spot + floor(beat) + 5.0));
+			float ring = abs(distance(fract(cell * 3.0), middle) - fract(beat) * 0.3);
+			surface += vec3(0.10, 0.13, 0.13) * smoothstep(0.05, 0.0, ring) * (1.0 - fract(beat)) * rain * seen;
+		}
+		ground = mix(ground, surface, water);
+		bump = mix(bump, vec3(-slope.x, 0.0, -slope.y) * 1.6 * strength, water);
+		gloss = mix(gloss, 0.80, water);
+		// Its surface is level.
+		NORMAL = normalize(mix(NORMAL, (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz, water));
+	}
+	NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(bump, 0.0)).xyz);
 	if (cell.x <= 0.0 || cell.y <= 0.0 || cell.x >= map_size || cell.y >= map_size) {
 		ground = vec3(0.03, 0.028, 0.025);
 	}
 	float line = lines(cell, 0.04) * 0.30;
 	line = max(line, lines(cell / major_every, 0.08 / major_every) * 0.60);
 	ALBEDO = mix(ground, line_color, line * planning);
-	ROUGHNESS = mix(1.0, 0.25, traits.g);
-	SPECULAR = mix(0.1, 0.5, traits.g);
+	ROUGHNESS = 1.0 - gloss;
+	SPECULAR = mix(0.1, 0.5, max(water, gloss));
 }

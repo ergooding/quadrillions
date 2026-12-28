@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SceneryData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/map/scenery_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/map/scenery_part.gd" id="part"]
+[ext_resource type="Resource" path="res://resources/materials/rock.tres" id="material"]
+[ext_resource type="Resource" path="res://resources/scenery/parts/crag_1.tres" id="crag_1"]
+[ext_resource type="Resource" path="res://resources/scenery/parts/crag_2.tres" id="crag_2"]
+
+[resource]
+script = ExtResource("1")
+id = "clutter_crags"
+display_name = "Crags"
+material = ExtResource("material")
+variants = Array[ExtResource("part")]([ExtResource("crag_1"), ExtResource("crag_2")])
+pieces = 1
+min_size = 0.7
+max_size = 1.15

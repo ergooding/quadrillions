@@ -36,8 +36,9 @@ Rationale:
 - `MapGenerator` makes a `MapData` from a `MapRecipe` and a seed (about 0.1 s). A map that fails its checks is made again. A new layer goes after the ones it reads.
 - `Terrain` (autoload) holds the map of the run, and how buildings shape the ground. Heights belong to the corners of cells.
 - **Positions are flat**: everything is worked out with `y = 0`, and height is added when drawing, with `Terrain.lift` or `height_at`. Buildings stay at `y = 0` too, and only their `Look` child is raised. Markers use `Terrain.marker_material`, whose shader lifts them onto the ground. To find the ground under the cursor, use `Terrain.pick`.
-- The ground is drawn finer than the cells: `ground.gdshader` picks colors per eighth of a cell, and the mesh has four points per cell. The curves between corners are worked out twice, in `Terrain._height_in` and `ground_heights.gdshaderinc`, which must stay the same.
-- What is scattered over the map (`SceneryData`: rocks, trees, dense trees, huts) is stored in `MapData.scenery` as one number per cell, not as objects. `SceneryField` draws it, except for the huts, which `SettlementField` draws. Ask `MapData` what is on a cell: `is_closed`, `resource_at`, `material_at`.
+- The ground is drawn finer than the cells: `ground.gdshader` picks colors per sixteenth of a cell, and the mesh has four points per cell. The curves between corners are worked out twice, in `Terrain._height_in` and `ground_heights.gdshaderinc`, which must stay the same.
+- Lakes are drawn by the ground's shader too. `main.gd` gives it a texture with the distance to the nearest shore, whose zero line is the coast. Lakes lie a little lower than `Terrain` says, which is only a look. Waves, foam and rings of rain use the weather's wind, rain and clock, so they stand still while the game is paused.
+- What is scattered over the map (`SceneryData`: rocks, trees, dense trees, huts) is stored in `MapData.scenery` as one number per cell, not as objects. `SceneryField` draws it in chunks of 32 cells, so that what is off screen costs nothing, except for the huts, which `SettlementField` draws. Ask `MapData` what is on a cell: `is_closed`, `resource_at`, `material_at`.
 - `Terrain.clear` takes away what stands on a cell, the only thing that changes the map during a run. Whatever keeps its own copy must listen: to `Terrain.cleared` for what stands there (deposits, drawing, minimap), and to `Terrain.opened` for where one can walk (the navmesh and `FlowGround`). `opened` only comes if the cell was closed, and `BuildGrid.buildings_changed` follows right after. `FlowGround` is replaced by a changed copy, because fields are made from it in the background.
 - The current shape always follows from the natural heights and the buildings that stand (`Terrain.heights_with` for a planned layout), so the preview can be exact.
 
@@ -138,7 +139,7 @@ billions-clone/
 ```
 
 ## Assets
-- The Town Hall, walls, towers, the worker and the stand-in for other buildings are models. Blender scripts in `art/` write them to `resources/models/`; see [art/CLAUDE.md](art/CLAUDE.md). Godot must import them once (`--import`), which `play.ps1` does.
+- Trees, rocks and the clutter of the ground, the Town Hall, walls, towers, the worker and the stand-in for other buildings are models. Blender scripts in `art/` write them to `resources/models/`; see [art/CLAUDE.md](art/CLAUDE.md). Godot must import them once (`--import`), which `play.ps1` does.
 - All of them share `building.gdshader`. It also cuts a building off at the height it has been built to, which is the whole build animation.
 - The other units and the enemies are still Godot's own shapes with flat colors.
 - Deferred: import pipeline, animation, VFX, audio — until the mechanic is proven fun.

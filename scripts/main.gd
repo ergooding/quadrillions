@@ -190,7 +190,7 @@ func _add_ground(size: Vector2, at: Vector2, detail: int) -> MeshInstance3D:
 ## Hand the terrain to the ground's shader, one pixel per cell.
 func _paint_terrain() -> void:
 	_terrain_tint = Image.create(MAP_SIZE, MAP_SIZE, false, Image.FORMAT_RGBA8)
-	_terrain_traits = Image.create(MAP_SIZE, MAP_SIZE, false, Image.FORMAT_RGF)
+	_terrain_traits = Image.create(MAP_SIZE, MAP_SIZE, false, Image.FORMAT_RGBAF)
 	for y: int in range(MAP_SIZE):
 		for x: int in range(MAP_SIZE):
 			_paint_cell(Vector2i(x, y))
@@ -198,6 +198,8 @@ func _paint_terrain() -> void:
 	var traits := ImageTexture.create_from_image(_terrain_traits)
 	_ground_material.set_shader_parameter("terrain_tint", tint)
 	_ground_material.set_shader_parameter("terrain_traits", traits)
+	_ground_material.set_shader_parameter("shore", ImageTexture.create_from_image(_shore_image()))
+	_ground_material.set_shader_parameter("ground_tint", _setup.world_type.ground_tint)
 	_ground_material.set_shader_parameter("map_size", float(MAP_SIZE))
 	Terrain.cleared.connect(func(cells: Array[Vector2i]) -> void:
 		for cell: Vector2i in cells:
@@ -206,12 +208,55 @@ func _paint_terrain() -> void:
 		traits.update(_terrain_traits))
 
 
+## How many cells it is to the nearest shore: above 0 in water, and below it on land.
+func _shore_image() -> Image:
+	var is_water := PackedByteArray()
+	is_water.resize(MAP_SIZE * MAP_SIZE)
+	for i: int in range(is_water.size()):
+		is_water[i] = 1 if _map.types[_map.kinds[i]].material.is_liquid else 0
+	var to_land := _distances(is_water, 0)
+	var to_water := _distances(is_water, 1)
+	var result := Image.create(MAP_SIZE, MAP_SIZE, false, Image.FORMAT_RF)
+	for i: int in range(is_water.size()):
+		var distance := to_land[i] - 0.5 if is_water[i] == 1 else 0.5 - to_water[i]
+		result.set_pixel(i % MAP_SIZE, i / MAP_SIZE, Color(distance, 0.0, 0.0))
+	return result
+
+
+## For every cell, about how far the nearest one with a value is.
+func _distances(cells: PackedByteArray, value: int) -> PackedFloat32Array:
+	var result := PackedFloat32Array()
+	result.resize(cells.size())
+	for i: int in range(cells.size()):
+		result[i] = 0.0 if cells[i] == value else 99.0
+	# There and back again. Each pass looks at the neighbors it has already been to.
+	for back: bool in [false, true]:
+		var way := -1 if back else 1
+		for step: int in range(cells.size()):
+			var i := cells.size() - 1 - step if back else step
+			var x := i % MAP_SIZE
+			var behind := x - way
+			var has_behind := behind >= 0 and behind < MAP_SIZE
+			var above := i - way * MAP_SIZE
+			if has_behind:
+				result[i] = minf(result[i], result[i - way] + 1.0)
+			if above >= 0 and above < cells.size():
+				result[i] = minf(result[i], result[above] + 1.0)
+				if has_behind:
+					result[i] = minf(result[i], result[above - way] + 1.414)
+				if x + way >= 0 and x + way < MAP_SIZE:
+					result[i] = minf(result[i], result[above + way] + 1.414)
+	return result
+
+
 func _paint_cell(cell: Vector2i) -> void:
 	var type := _map.type_at(cell)
 	var thing := _map.scenery_at(cell)
 	var slide := 0.0 if thing != null and thing.covers_ground() else type.slide
 	_terrain_tint.set_pixelv(cell, _map.color_at(cell) * _setup.world_type.ground_tint)
-	_terrain_traits.set_pixelv(cell, Color(slide, 1.0 if type.material.is_liquid else 0.0, 0.0))
+	_terrain_traits.set_pixelv(cell, Color(
+		slide, 1.0 if type.material.is_liquid else 0.0, type.puddles, type.stones
+	))
 
 
 func _build_weather() -> void:
@@ -222,6 +267,8 @@ func _build_weather() -> void:
 	_weather.camera_rig = _camera_rig
 	_weather.sun = _sun
 	add_child(_weather)
+	# Wind and rain show on the water.
+	_weather.follow(_ground_material)
 
 
 func _start_economy() -> void:
@@ -238,6 +285,7 @@ func _build_scenery() -> void:
 	field.name = "Scenery"
 	field.map = _map
 	field.weather = _weather
+	field.ground_tint = _setup.world_type.ground_tint
 	add_child(field)
 
 

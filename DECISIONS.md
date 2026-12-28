@@ -12,6 +12,12 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 Evan asked for all open issues to be worked out and built on one branch, `issues-autonomy`, without anybody to ask, and to review the result afterwards. Evan's direction for it: a hybrid of 4X and roguelike, whose levels combine unit-based RTS and tower defense in the way of They Are Billions. Unless an entry says that Evan decided it, **everything in this section is Claude's pick and Unconfirmed**, the numbers included. [docs/ISSUE_REVIEW.md](docs/ISSUE_REVIEW.md) goes through it issue by issue. Evan had the branch merged into `main` later that day. The merge confirms none of the picks.
 
+### Terrain, trees and water get art of their own
+A first pass into the game, like the buildings.
+- **Why:** Evan's request. No reason recorded.
+- **Result:** in `main`. New trees, rocks, grass, reeds, pebbles and crags. The ground shows soil, loose stones, layers of rock and puddles, and lakes have smooth shores, foam, and waves that follow the wind.
+- **Unconfirmed:** all of the look, such as broad trees for loose ones and spires for dense forest, sandy shores, and lakes in a greener blue. Also that grass takes on the color of its world, which plain ground didn't before, and that colors are now sixteen per cell instead of eight.
+
 ### Walls must link
 The pieces of a wall join up into one wall, whatever its shape.
 - **Why:** Evan's request. No reason recorded.

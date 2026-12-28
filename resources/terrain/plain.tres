@@ -1,7 +1,8 @@
-[gd_resource type="Resource" script_class="TerrainType" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="TerrainType" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/map/terrain_type.gd" id="1"]
 [ext_resource type="Resource" path="res://resources/materials/soil.tres" id="material"]
+[ext_resource type="Resource" path="res://resources/scenery/clutter_grass.tres" id="clutter"]
 
 [resource]
 script = ExtResource("1")
@@ -12,3 +13,5 @@ drag = 1.0
 slide = 1.0
 is_closed = false
 color = Color(1, 1, 1, 0)
+clutter = ExtResource("clutter")
+clutter_share = 0.45

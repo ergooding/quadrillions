@@ -1,7 +1,8 @@
-[gd_resource type="Resource" script_class="TerrainType" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="TerrainType" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/map/terrain_type.gd" id="1"]
 [ext_resource type="Resource" path="res://resources/materials/rock.tres" id="material"]
+[ext_resource type="Resource" path="res://resources/scenery/clutter_crags.tres" id="clutter"]
 
 [resource]
 script = ExtResource("1")
@@ -14,3 +15,6 @@ is_closed = true
 keeps_shape = true
 color = Color(0.20, 0.18, 0.18, 0.92)
 stops_shots = true
+stones = 0.25
+clutter = ExtResource("clutter")
+clutter_share = 0.6

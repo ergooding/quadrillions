@@ -1,4 +1,4 @@
-"""Shared parts for the game's models, and their export. See README.md.
+"""Shared parts for the game's models, and their export. See CLAUDE.md.
 
 One unit is one cell of the game. The front faces -Y, which is towards the player in the game.
 """

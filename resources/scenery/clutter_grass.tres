@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SceneryData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/map/scenery_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/map/scenery_part.gd" id="part"]
+[ext_resource type="Resource" path="res://resources/materials/wood.tres" id="material"]
+[ext_resource type="Resource" path="res://resources/scenery/parts/grass_1.tres" id="grass_1"]
+[ext_resource type="Resource" path="res://resources/scenery/parts/grass_2.tres" id="grass_2"]
+
+[resource]
+script = ExtResource("1")
+id = "clutter_grass"
+display_name = "Grass"
+material = ExtResource("material")
+variants = Array[ExtResource("part")]([ExtResource("grass_1"), ExtResource("grass_2")])
+pieces = 2
+min_size = 0.7
+max_size = 1.3

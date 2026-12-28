@@ -1,9 +1,11 @@
-[gd_resource type="Resource" script_class="SceneryData" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="SceneryData" load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/map/scenery_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/map/scenery_part.gd" id="part"]
+[ext_resource type="Resource" path="res://resources/scenery/parts/rock_1.tres" id="rock_1"]
+[ext_resource type="Resource" path="res://resources/scenery/parts/rock_2.tres" id="rock_2"]
+[ext_resource type="Resource" path="res://resources/scenery/parts/rock_3.tres" id="rock_3"]
 [ext_resource type="Resource" path="res://resources/materials/rock.tres" id="material"]
-[ext_resource type="Resource" path="res://resources/scenery/parts/boulder.tres" id="boulder"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="Script" path="res://scripts/abilities/deposit_ability.gd" id="deposit"]
 
@@ -17,7 +19,7 @@ id = "rocks"
 display_name = "Rocks"
 material = ExtResource("material")
 color = Color(0.50, 0.54, 0.62, 1)
-parts = Array[ExtResource("part")]([ExtResource("boulder")])
+variants = Array[ExtResource("part")]([ExtResource("rock_1"), ExtResource("rock_2"), ExtResource("rock_3")])
 pieces = 2
 min_size = 0.4
 max_size = 0.9
