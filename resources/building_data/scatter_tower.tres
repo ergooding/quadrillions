@@ -12,11 +12,11 @@
 
 [sub_resource type="Resource" id="AttackAbility"]
 script = ExtResource("attack_ability")
-damage = 2.5
+damage = 3.5
 interval = 0.7
-reach = 6.0
+reach = 6.5
 shot_color = Color(1, 0.6, 0.2, 1)
-splash = 1.4
+splash = 1.6
 
 [resource]
 script = ExtResource("building_data")
@@ -26,7 +26,7 @@ description = "Hurts everything around its target a little. Made for crowds, and
 material = ExtResource("rock")
 category = 2
 hotkey = "U"
-cost = {"money": 40, "stone": 25, "timber": 10}
+cost = {"money": 40, "stone": 20, "timber": 10}
 footprint = Vector2i(1, 1)
 build_time = 5.0
 improvements = Array[ExtResource("improvement_data")]([ExtResource("damage"), ExtResource("speed"), ExtResource("range"), ExtResource("fire")])
