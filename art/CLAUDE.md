@@ -38,6 +38,8 @@ Clean colony machines, onto which bone and flesh of the natives are grafted as t
 - There is one material for models, `building.gdshader`, and `swaying.gdshader` for plants, which reads the same data. Color, light, gloss and what breathes are stored in the mesh, so a new `mat` needs no work in the game, and thousands of pieces can be drawn at once.
 - Keep walls near 1,000 triangles, towers near 5,000, and a pose of a unit near 4,000.
 - **What moves is one mesh per pose**: `walk_00` and on, `attack_00` and on, `work_00` and on, and `idle`. Pose 0 of an attack is the moment it lands. Make creatures with `creature` in `motion.py`, which prints the `stride` for the data file. A wrong stride makes feet slide.
+- Models are made whole. Damage comes from the shader, so don't model any wear.
+- A turret is a head on a neck. What an improvement adds has its own place and meaning: damage is teeth and bone, speed is muscle, range is eyes, fire is glands.
 - Legs should look quick: three to five strides a second for small ones, and one and a half to two for big ones. That is speed / (`stride` in the data file). Above six a second they only flicker. For quicker steps, raise the share of a stride that a foot is down.
 - **A wall is 1.5 high and the measure for everything.** Common creatures are about half of that, and only big ones look over it. Set `size` in the data file, and multiply `height`, `radius` and `stride` by it.
 - **A building that walks** has loose legs instead of poses, because few of them are big and seen up close. `WalkerLegs` says which parts it needs and moves them so that feet stay where they stand.

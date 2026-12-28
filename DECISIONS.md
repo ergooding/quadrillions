@@ -72,6 +72,23 @@ Explosions push everything away in a physical simulation, and look much more pro
 - **Result:** in `main`, for Mortars, Martyrs and Bloats. The push is a setting that any attack can have, also as a sweep to the front, for the Behemoth (#30).
 - **Unconfirmed:** that both sides are thrown, but damage and whom it hurts stay the same. That nobody is thrown past a wall, a standing squad or a cliff, because of the mazing below. That they throw about twice as far as they hurt. All weights, and that Matriarchs and Behemoths don't move. That thrown natives lose about a second and a half, which makes Mortars stronger, and can't be thrown again for two seconds after. That the Lobber and the Scatter Tower don't throw anybody. That the ground stays scorched for 14 seconds, and that the camera shakes a little.
 
+### The style leans into gross body horror
+Evan compared the player's side to the monster of an old creature film, and wants more of that: weird, gross body horror in the spirit of David Cronenberg.
+- **Why:** Evan loves that kind of thing.
+- **Result:** the direction for all art from here on, on top of "colony machines that get grafted with native parts". Designs stay original: no creature or scene of a film is copied.
+
+### Damage shows on whatever gets hit
+Everything shows signs of wear as it takes damage. It is not worn from the start.
+- **Why:** none recorded.
+- **Result:** in `main`, for buildings, walls, towers, units, workers and natives. It goes away when they are repaired or healed.
+- **Unconfirmed:** how it looks: soot and scratches first, then holes with glowing edges and lamps that go out, and wounds on what is alive. That buildings, but not walls, smoke from half of their health on. That there are no flames, because fire spreads in this game. That it is drawn in squares.
+
+### The turrets look like the player's species
+A second pass on the Gun, Scatter and Mortar turrets, now that the player's species is more explicit.
+- **Why:** the species is being established more explicitly.
+- **Result:** in `main`. Only looks changed.
+- **Unconfirmed:** the design. A turret is a head with one lens on a neck, and holds on to the ground with claws. Damage gives it teeth, jaws and ribs, speed gives it muscle and a heart, range gives it eyes and horns, and fire gives it glands.
+
 ### The Juggernaut has a mighty upgrade tree
 It branches, and every step looks bigger and more monstrous than the one before.
 - **Why:** Evan needs it. No reason recorded.

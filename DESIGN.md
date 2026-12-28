@@ -194,6 +194,7 @@ Selecting a building puts its own actions in place of the build menu. They follo
 | Everything else | Repair |
 
 - If there is more than fits, some buttons open a page of their own, and Cancel leads back.
+- **Damage shows.** Buildings get soot, scratches and holes as they lose health, their lights go out, and from half of their health on they smoke (walls don't). Units and natives get wounds. Repairing or healing takes it away.
 - **Repair** restores a damaged building bit by bit, for up to half of what it cost. It needs no workers, works while paused, and stops if resources run out.
 - **Target**: a tower shoots at the nearest native, the toughest, the weakest, or the one closest to the Town Hall. Pick off Shamans and Matriarchs with it.
 

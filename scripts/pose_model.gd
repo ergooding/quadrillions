@@ -10,8 +10,8 @@
 class_name PoseModel
 extends Node3D
 
-## Numbers that the graphics card gets for each of them: a transform, how hurt it is and the
-## pattern of its wounds. The last two are for building.gdshader.
+## Numbers that the graphics card gets for each of them: a transform, how hurt it is, the
+## pattern of its wounds and whether it is a native. The last three are for building.gdshader.
 const NUMBERS: int = 16
 ## The same for the spot below each of them.
 const SPOT_NUMBERS: int = 8
@@ -38,6 +38,7 @@ var _size: float = 1.0
 ## How tall and how thick they are.
 var _height: float = 1.0
 var _radius: float = 0.0
+var _native: float = 0.0
 ## Big ones strike slower.
 var _slowness: float = 1.0
 ## Seconds, for breathing.
@@ -60,6 +61,7 @@ func _init(data: EntityData, shade: CrowdShade = null) -> void:
 		plain.albedo_color = data.color
 		_add_pose("idle", capsule, plain)
 	_height = data.height
+	_native = 1.0 if data is EnemyData else 0.0
 	_radius = data.get("radius")
 	_slowness = clampf(sqrt(data.height), 0.7, 2.0)
 	if data.model != null:
@@ -184,6 +186,7 @@ func put(
 	out[i + 11] = z
 	out[i + 12] = harm
 	out[i + 13] = pattern
+	out[i + 14] = _native
 	if _spots != null:
 		var j := _spot_count * SPOT_NUMBERS
 		_spot_count += 1

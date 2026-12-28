@@ -17,7 +17,7 @@ uniform float heat = 0.0;
 uniform float lift = 0.0;
 uniform float stretch = 1.0;
 // How damaged a building is, from 0 to 1, and which pattern the damage has. Units and enemies
-// have the same two in INSTANCE_CUSTOM.
+// have the same two in INSTANCE_CUSTOM, and whether they are natives, who have no metal.
 uniform float harm = 0.0;
 uniform float harm_pattern = 0.0;
 
@@ -38,6 +38,7 @@ varying float alive;
 varying vec3 side;
 // How damaged it is, which pattern, and how large its model is drawn.
 varying flat vec3 hurt;
+varying flat float native;
 
 float grain(vec3 p) {
 	vec3 i = floor(p);
@@ -55,6 +56,7 @@ float grain(vec3 p) {
 void vertex() {
 	alive = UV2.y;
 	side = abs(NORMAL);
+	native = INSTANCE_CUSTOM.b;
 	hurt = vec3(max(harm, INSTANCE_CUSTOM.r), harm_pattern + INSTANCE_CUSTOM.g, length(MODEL_MATRIX[0].xyz));
 	// Flesh breathes.
 	VERTEX += NORMAL * alive * (1.0 - UV.x) * 0.018 * sin(TIME * 2.2 + VERTEX.x * 3.0 + VERTEX.y * 2.0);
@@ -77,6 +79,9 @@ void fragment() {
 	float ember = 0.0;
 	if (hurt.x > 0.01) {
 		vec3 spot = (floor(at * hurt.z * HARM_PIXELS + 0.37) + 0.5) / HARM_PIXELS + hurt.y * 17.0;
+		// Units are small, so what is on them is finer.
+		spot *= harm > 0.0 ? 1.0 : 2.2;
+		bool bleeds = alive > 0.5 || (native > 0.5 && UV2.x > 0.5);
 		float scar = 0.65 * grain(spot * 3.3) + 0.35 * grain(spot * 9.0);
 		float depth = scar - mix(0.78, 0.44, hurt.x);
 		if (UV.x > 0.5) {
@@ -89,7 +94,7 @@ void fragment() {
 				// A hole. What shows is the inside of the shell.
 				discard;
 			}
-			if (alive > 0.5) {
+			if (bleeds) {
 				color = depth > 0.05 ? WOUND : color * 0.5;
 				ROUGHNESS = 0.25;
 			} else {
@@ -97,7 +102,7 @@ void fragment() {
 				ROUGHNESS = 0.95;
 			}
 			ember = harm > 0.0 ? step(0.128, depth) : 0.0;
-		} else if (alive < 0.5 && grain(spot * vec3(5.0, 26.0, 5.0)) > mix(1.0, 0.76, hurt.x)) {
+		} else if (!bleeds && native < 0.5 && grain(spot * vec3(5.0, 26.0, 5.0)) > mix(1.0, 0.76, hurt.x)) {
 			color = mix(color, BARE_METAL, 0.7);
 		}
 	}
