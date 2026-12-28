@@ -16,6 +16,12 @@ Kills no longer show an icon each. A see-through counter such as "+240" with the
 - **Result:** in `main`, for kills, finds and felled trees.
 - **Unconfirmed:** that there is a counter for each fight, over the place where it began, rather than one for the whole map. That gains within 10 cells or close by on screen share one. That it stays until 1.6 seconds after the last gain and then fades, at 60% opacity.
 
+### The screen can look like an 80s drone feed, and there are settings
+An effect of video tape, antenna and tube television lies over the screen, as if the player watched through a drone with the technology of the 1980s. It can be faded and turned off.
+- **Decided by Evan:** the effect, that it can be faded and toggled, and that the game gets some settings.
+- **Result:** in `main`. See "The drone feed" and "Settings" in `DESIGN.md`.
+- **Unconfirmed:** that it is on at first, at 60% with 40% interference, and also lies over the interface. The readout with the clock, heading and height. That the picture isn't bent like a real tube, because clicks would miss. F3 for the effect, and F10 for the settings, which only paused before. Which other settings there are: full screen, moving at the edges, and camera speed.
+
 ### Each civilization fights its own way
 City-states hold together, kingdoms charge and industrial nations shoot, so each asks for another defense. This replaces that all three have the same roles with the same numbers.
 - **Decided by Evan:** the proposal, which has:

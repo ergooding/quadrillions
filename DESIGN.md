@@ -65,7 +65,7 @@ The game explains itself in a handbook of articles that link to each other, in a
 - Time stands still while it is open, and goes on afterwards if it did before.
 
 ## Main menu and debug mode
-The game opens on a menu: continue the campaign, a new campaign, a single run of Exploration or of Waves, debug mode, or quit. A map number can be typed in for a single or a debug run. While paused, and at the end of a run, there is a way back to the menu.
+The game opens on a menu: continue the campaign, a new campaign, a single run of Exploration or of Waves, debug mode, the handbook, settings, or quit. A map number can be typed in for a single or a debug run. While paused, and at the end of a run, there is a way back to the menu.
 
 Debug mode is a normal run with extra buttons, for trying out defenses:
 - **Emitters** are placed on the map and send out enemies at a steady rate, from one every two seconds to 20 a second. Clicking one removes it. Nothing comes out while a building stands on it.
@@ -79,6 +79,16 @@ Debug mode is a normal run with extra buttons, for trying out defenses:
 
 ## The look
 The game looks like a comic: light in hard steps, cool shade, strong colors and dark outlines around everything that stands on the ground. The ground itself is drawn in hard pixels. Smoke, fire and clouds are flat shapes with hard edges, and smoke stays see-through, so it doesn't hide the fight.
+
+### The drone feed
+The game can look as if a drone sent it by antenna to a television of the 1980s: tape with bleeding colors, snow, echoes and torn lines, on a tube with visible lines and dark, rounded corners. A readout in the picture shows whether it records or is paused, the time, and the heading and height of the camera.
+- **F3 turns it on and off**, and its strength fades it in and out.
+- It changes nothing about the game. The picture isn't bent, so clicks land on what is under the cursor.
+
+## Settings
+F10, the button at the top left, or the menu open the settings, which pause the game. They take effect at once, and are kept for the next time.
+- **Drone feed**: on or off, strength, interference (how bad the reception is), the readout, and whether it lies over the interface or only over the world.
+- **Window and camera**: full screen, whether the edges of the window move the camera, and how fast it moves.
 
 ## Weather
 Clouds, rain and wind move across the map. They decide how fire spreads (see "Fire"), and otherwise only change how the map looks.
@@ -136,7 +146,7 @@ The controls are those of Warcraft 3, with its default keys. **A letter presses 
 | Wheel, Page Up, Page Down | Zoom; the wheel goes towards the cursor |
 | Insert, Delete | Turn the camera. It stays turned, instead of springing back |
 | Alt | Health bars over everything, and what is left in deposits |
-| F9, F10 | Mission (quests); menu, which pauses |
+| F9, F10 | Mission (quests); settings, in place of the menu, which pauses |
 
 | Only in this game | |
 |---|---|
@@ -157,6 +167,7 @@ The controls are those of Warcraft 3, with its default keys. **A letter presses 
 | Ctrl+middle-drag | Moves the camera |
 | Right-drag | Moves the camera too, while nothing that takes a right click is selected |
 | F1 | Handbook |
+| F3 | The drone feed on or off |
 | F2 | Policies and orders. Its letters only work in its window |
 
 - Other units, technologies and decrees use a letter of their name, as in Warcraft 3.

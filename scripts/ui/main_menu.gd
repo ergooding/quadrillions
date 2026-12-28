@@ -60,7 +60,13 @@ func _ready() -> void:
 	_note.position = Vector2(44.0, 346.0)
 	plate.add_child(_note)
 
-	_add_button(plate, "Handbook", 384.0, func() -> void: HandbookWindow.open(get_tree()))
+	# These two share a row.
+	var half := Vector2((BUTTON_SIZE.x - 8.0) * 0.5, BUTTON_SIZE.y)
+	_add_button(plate, "Handbook", 384.0, func() -> void: HandbookWindow.open(get_tree())).size = half
+	var settings := _add_button(
+		plate, "Settings", 384.0, func() -> void: SettingsWindow.open(get_tree()))
+	settings.size = half
+	settings.position.x += half.x + 8.0
 	_add_button(plate, "Quit", 438.0, func() -> void: get_tree().quit())
 	HandbookWindow.welcome.call_deferred(get_tree())
 

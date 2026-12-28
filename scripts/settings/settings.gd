@@ -1,0 +1,108 @@
+## Settings — what the player has set about the game itself, rather than about a run. An
+## autoload: it reads the file at startup, applies what is in it, and tells who listens. F3
+## and F10 are read here, so that they work on every screen. SettingsWindow shows it all.
+extends Node
+
+signal changed
+
+const PATH: String = "user://settings.cfg"
+const SECTION: String = "settings"
+
+## Everything there is, with what it is for somebody who never changed it.
+const DEFAULTS: Dictionary = {
+	&"feed_on": true,          ## see DroneFeed
+	&"feed_strength": 0.6,     ## from 0 to 1
+	&"feed_interference": 0.4, ## from 0 to 1
+	&"feed_readout": true,     ## the recording lamp, clock and heading in the picture
+	&"feed_over_interface": true,
+	&"full_screen": false,
+	&"edge_panning": true,
+	&"pan_speed": 1.0,         ## times the speed of the camera
+}
+
+var _values: Dictionary = DEFAULTS.duplicate()
+var _is_saved: bool = true
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_load()
+	# Leave the window alone unless asked, because it may have been started in another way.
+	if is_on(&"full_screen"):
+		_apply_window()
+	add_child(DroneFeed.new())
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_EXIT_TREE:
+		save()
+
+
+func is_on(id: StringName) -> bool:
+	return _values[id]
+
+
+func amount(id: StringName) -> float:
+	return _values[id]
+
+
+## Takes effect at once. Call save when the player is done.
+func change(id: StringName, value: Variant) -> void:
+	if _values[id] == value:
+		return
+	_values[id] = value
+	_is_saved = false
+	if id == &"full_screen":
+		_apply_window()
+	changed.emit()
+
+
+func reset() -> void:
+	for id: StringName in DEFAULTS:
+		change(id, DEFAULTS[id])
+
+
+func save() -> void:
+	if _is_saved:
+		return
+	var file := ConfigFile.new()
+	for id: StringName in _values:
+		file.set_value(SECTION, id, _values[id])
+	var problem := file.save(PATH)
+	if problem == OK:
+		_is_saved = true
+	else:
+		push_warning("The settings could not be saved: %s" % error_string(problem))
+
+
+## What is missing, or not what it should be, stays at its default.
+func _load() -> void:
+	var file := ConfigFile.new()
+	if file.load(PATH) != OK:
+		return
+	for id: StringName in DEFAULTS:
+		var value: Variant = file.get_value(SECTION, id, DEFAULTS[id])
+		if typeof(value) == typeof(DEFAULTS[id]):
+			_values[id] = value
+
+
+func _apply_window() -> void:
+	DisplayServer.window_set_mode(
+		DisplayServer.WINDOW_MODE_FULLSCREEN if is_on(&"full_screen")
+		else DisplayServer.WINDOW_MODE_WINDOWED)
+
+
+## Windows over the game keep their keys to themselves, so this only hears the rest.
+func _unhandled_key_input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if not key.pressed or key.echo:
+		return
+	match key.keycode:
+		KEY_F3:
+			change(&"feed_on", not is_on(&"feed_on"))
+			save()
+		KEY_F10:
+			SettingsWindow.open(get_tree())
+		_:
+			return
+	get_viewport().set_input_as_handled()

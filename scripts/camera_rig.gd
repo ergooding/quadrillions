@@ -202,14 +202,14 @@ func _handle_pan(delta: float) -> void:
 	if dir == Vector2.ZERO:
 		return
 	# Pan relative to where the camera faces.
-	var speed := pan_speed * clampf(_distance / overhead_distance, MIN_PAN_SCALE, MAX_PAN_SCALE)
+	var speed := pan_speed * Settings.amount(&"pan_speed") * clampf(_distance / overhead_distance, MIN_PAN_SCALE, MAX_PAN_SCALE)
 	var move := Vector3(dir.x, 0.0, dir.y).rotated(Vector3.UP, rotation.y)
 	_move_target(move * speed * delta)
 
 
 ## Which edges of the window the cursor is at. Not during a drag, which may end there.
 func _edge_direction() -> Vector2:
-	if not _cursor_inside or Input.get_mouse_button_mask() != 0:
+	if not Settings.is_on(&"edge_panning") or not _cursor_inside or Input.get_mouse_button_mask() != 0:
 		return Vector2.ZERO
 	var at := get_viewport().get_mouse_position()
 	var far := get_viewport().get_visible_rect().size - Vector2.ONE * edge_width
