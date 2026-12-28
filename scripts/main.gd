@@ -449,6 +449,9 @@ func _build_horde_manager() -> void:
 	_horde_manager.unit_looted.connect(_popups.show_loot)
 	_horde_manager.burst.connect(func(at: Vector3, radius: float, color: Color) -> void:
 		BurstRing.fire(self, at, radius, color))
+	_horde_manager.exploded.connect(func(at: Vector3, push: Push, color: Color) -> void:
+		Explosion.fire(self, at, push.radius, color)
+		_camera_rig.shake(at, push.radius))
 
 
 func _build_tower_system() -> void:
@@ -731,7 +734,11 @@ func _wire_signals() -> void:
 func _on_build_requested(data: BuildingData) -> void:
 	_hud.open_category(data.category)
 	_placer.start_placement(data)
-	var hint := _hud.wall_hint() if data.is_drawn else "Click to place the %s, with Shift to place more." % data.display_name
+	var hint := "Click to place the %s, with Shift to place more." % data.display_name
+	if data.is_drawn:
+		hint = _hud.wall_hint()
+	elif data.is_repeated:
+		hint = "Click to place %ss, one after another." % data.display_name
 	var extract := ExtractAbility.of(data)
 	if extract != null:
 		hint = "Place the %s next to %s, with Shift to place more." % [

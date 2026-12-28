@@ -99,7 +99,7 @@ Building relative to other buildings only works if the player can see the rules,
 - Sealing the map is allowed. Enemies then break through the weakest point.
 - **Towers on walls**: a tower can be placed on a wall and becomes part of it, for its usual price. On a wall that stands it goes up without workers, and the wall keeps closing the way meanwhile. On an unfinished wall, workers build the tower instead. Undo takes the tower off again and leaves the wall.
 - **Undo**: Ctrl+Z takes back the last building, whole line or circle of walls or removal, also while paused, and Ctrl+Y (or Ctrl+Shift+Z) does it again. Undoing a placement gives the full cost back, as demolishing does. Undoing a removal costs what the removal returned. The building comes back as it was, damage and flag included, if it was removed less than 10 seconds of game time ago; after that, workers have to build it again. A training queue doesn't come back, because its cost was returned. Buildings the natives destroyed are skipped.
-- **Build menu**: buildings are grouped as Civic (Town Hall, extraction, later economy), Military (Barracks, later factories) and Defensive (walls and towers). `category` in a building's data file decides its page, with up to eight buildings each. It is open while nothing is selected, and B opens it while workers are. A building's own letter works on every page. A click places one building, and with Shift held more can be placed; walls go on until the player stops.
+- **Build menu**: buildings are grouped as Civic (Town Hall, extraction, later economy), Military (Barracks, later factories) and Defensive (walls and towers). `category` in a building's data file decides its page, with up to eight buildings each. It is open while nothing is selected, and B opens it while workers are. A building's own letter works on every page. A click places one building, and with Shift held more can be placed. Towers and walls go on without Shift until the player stops with a right click or Esc, or picks something else (`is_repeated` in the data file).
 - **Groups act together**: an upgrade goes to every selected building of the type that leads the selection, as far as the resources last, a unit is trained where the queue is shortest, and demolishing is undone in one step.
 
 ## Controls
@@ -278,6 +278,16 @@ The enemies are the native creatures of the rim worlds. All of them drop organic
 - **Everybody in it is hurt**, natives and the player's units alike. A burning building loses health, and goes out sooner while it is repaired.
 - **Burnt trees are gone for good.** So a fire can open a dense forest that was part of the defenses, and the natives' ways change with it. Native settlements don't burn.
 - Natives don't avoid fire, because the route preview couldn't predict that.
+
+## Explosions
+The shells of a Mortar, a Martyr and a Bloat explode. That throws everybody around through the air, natives and the player's units alike.
+
+- **Being thrown hurts nobody.** The explosion hurts whom it did before, within a smaller circle than it throws. Whoever it kills flies as well, and lies there for a moment.
+- **Nobody gets past a wall or a cliff.** They bounce off, so everybody stays in the part of a maze they were in, and natives go on by the same way from where they land.
+- **Weight counts.** Skitters fly furthest, Hulks only slide a little, and Matriarchs and Behemoths don't move.
+- **A thrown native loses time**: it flies, lies there, gets up and starts again. For two seconds after that it can't be thrown, so Mortars can't hold a swarm in place forever.
+- **A standing squad goes on closing the way** while its members are thrown, and they walk back into line.
+- The route preview doesn't show explosions, as it doesn't show fights.
 
 ## Training and units
 - A building trains the units listed in the `TrainAbility` in its data file; the units themselves are in `resources/unit_data/`.

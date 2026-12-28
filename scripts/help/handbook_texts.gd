@@ -157,6 +157,10 @@ static func _enemies_of(world: WorldType) -> Dictionary:
 
 
 ## What a building, unit or native does, in numbers.
+static func _push_line(push: Push) -> String:
+	return "Throws everybody within %s who isn't too heavy, on both sides" % _number(push.radius)
+
+
 static func _numbers(data: EntityData) -> String:
 	var lines := PackedStringArray(["Health %s" % _number(data.max_health)])
 	if data is UnitData and data.members > 1:
@@ -174,6 +178,8 @@ static func _numbers(data: EntityData) -> String:
 		])
 		if attack.splash > 0.0:
 			lines.append("Hits everything within %s of its target" % _number(attack.splash))
+		if attack.push != null:
+			lines.append(_push_line(attack.push))
 		if attack.is_lobbed:
 			lines.append("Shoots in a high arc, over cliffs")
 		if attack.ignites > 0.0:
@@ -191,6 +197,8 @@ static func _numbers(data: EntityData) -> String:
 		lines.append("Bursts for %s damage within %s%s" % [
 			_number(burst.damage), _number(burst.radius), ", and starts a fire" if burst.ignites else ""
 		])
+	if burst != null and burst.push != null:
+		lines.append(_push_line(burst.push))
 	var move := MoveAbility.of(data)
 	if move != null:
 		lines.append("Speed %s" % _number(move.speed))

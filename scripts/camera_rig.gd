@@ -51,6 +51,11 @@ const CLEARANCE: float = 0.4
 ## Pan speed stays between these shares of pan_speed.
 const MIN_PAN_SCALE: float = 0.25
 const MAX_PAN_SCALE: float = 2.5
+## An explosion shakes the view by at most this share of its distance, and that is over in
+## about so many seconds.
+const MOST_SHAKE: float = 0.02
+const SHAKE_TIME: float = 0.35
+const SHAKE_SPEED: float = 70.0
 ## How quickly the view follows the height of the ground below it.
 const HEIGHT_SMOOTHING: float = 5.0
 ## How far the cursor may slip during a right click, in interface units.
@@ -83,6 +88,8 @@ var _tilt: float = 0.0
 var _pivot_roof: float = 0.0    # height of the ground or building under the pivot
 var _camera_roof: float = 0.0   # the same under the camera
 var _ground: float = 0.0        # height of the ground under the pivot
+
+var _shake: float = 0.0         # how hard it shakes now, from 0 to 1
 
 var _dragging: bool = false       # middle button went down on the map
 var _pulling: bool = false        # with Ctrl: pulls the ground along instead of looking around
@@ -129,6 +136,11 @@ func _process(delta: float) -> void:
 	_distance = lerpf(_distance, _target_distance, weight)
 	_tilt = lerpf(_tilt, _target_tilt, weight)
 	_place_camera(weight)
+	_shake = maxf(_shake - delta / SHAKE_TIME, 0.0)
+	var swing := _shake * _shake * MOST_SHAKE * _distance
+	var time := Time.get_ticks_msec() * 0.001 * SHAKE_SPEED
+	_camera.h_offset = sin(time) * swing
+	_camera.v_offset = sin(time * 1.3 + 1.0) * swing
 
 
 # Drag movement is read here rather than in _unhandled_input so that a drag
@@ -272,6 +284,13 @@ func _move_target(offset: Vector3) -> void:
 	if bounds.has_area():
 		_target_position.x = clampf(_target_position.x, bounds.position.x, bounds.end.x)
 		_target_position.z = clampf(_target_position.z, bounds.position.y, bounds.end.y)
+
+
+## Shake the view because of an explosion that reaches this far. The further off it is, the
+## less it does.
+func shake(at: Vector3, radius: float) -> void:
+	var away := _camera.global_position.distance_to(Terrain.lift(at))
+	_shake = clampf(_shake + radius * 1.5 / maxf(away, 1.0) - 0.05, _shake, 1.0)
 
 
 ## Change the manual tilt, stopping where the final angle reaches its limits.

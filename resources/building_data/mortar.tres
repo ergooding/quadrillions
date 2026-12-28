@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="BuildingData" load_steps=12 format=3]
+[gd_resource type="Resource" script_class="BuildingData" load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="building_data"]
 [ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack_ability"]
@@ -10,6 +10,13 @@
 [ext_resource type="Resource" path="res://resources/improvement_data/range.tres" id="range"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="PackedScene" path="res://resources/models/mortar.glb" id="model"]
+[ext_resource type="Script" path="res://scripts/abilities/push.gd" id="push"]
+
+[sub_resource type="Resource" id="Push"]
+script = ExtResource("push")
+speed = 7.0
+lift = 9.0
+radius = 4.0
 
 [sub_resource type="Resource" id="AttackAbility"]
 script = ExtResource("attack_ability")
@@ -20,6 +27,7 @@ shot_color = Color(1, 0.7, 0.35, 1)
 least_reach = 4.5
 splash = 2.0
 is_lobbed = true
+push = SubResource("Push")
 
 [resource]
 script = ExtResource("building_data")
@@ -28,6 +36,7 @@ display_name = "Mortar"
 description = "Heavy shells for whole groups, from far away and over cliffs. Helpless against what is close."
 material = ExtResource("rock")
 category = 2
+is_repeated = true
 hotkey = "O"
 needs_tech = ExtResource("siegecraft")
 cost = {"money": 120, "stone": 70, "timber": 30}

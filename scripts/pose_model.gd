@@ -34,6 +34,9 @@ var _motions: Dictionary = {}   # String -> Vector2i
 ## How high above the ground the middle of the mesh is.
 var _middle: float = 0.0
 var _size: float = 1.0
+## How tall and how thick they are.
+var _height: float = 1.0
+var _radius: float = 0.0
 ## Big ones strike slower.
 var _slowness: float = 1.0
 ## Seconds, for breathing.
@@ -55,6 +58,8 @@ func _init(data: EntityData, shade: CrowdShade = null) -> void:
 		var plain := StandardMaterial3D.new()
 		plain.albedo_color = data.color
 		_add_pose("idle", capsule, plain)
+	_height = data.height
+	_radius = data.get("radius")
 	_slowness = clampf(sqrt(data.height), 0.7, 2.0)
 	if data.model != null:
 		_size = data.size
@@ -180,6 +185,30 @@ func put(pose: int, x: float, y: float, z: float, facing: Vector3, size: float =
 		_spot_numbers[j + 3] = x * PIXELS_PER_CELL
 		_spot_numbers[j + 5] = _spot_size * size
 		_spot_numbers[j + 7] = z * PIXELS_PER_CELL
+
+
+## The same for one that an explosion throws: high above the ground, and turned over.
+func put_flying(
+		pose: int, at: Vector3, flight: Flight, facing: Vector3, size: float = 1.0) -> void:
+	var i := counts[pose] * NUMBERS
+	put(pose, at.x, at.y, at.z, facing, size)
+	if flight.tilt == 0.0:
+		_numbers[pose][i + 7] += flight.height
+		return
+	var scaled := _size * size
+	var turn := Basis(Vector3.UP.cross(flight.way).normalized(), flight.tilt)
+	var up := turn.y
+	var ahead := turn * facing
+	var side := turn * Vector3(facing.z, 0.0, -facing.x)
+	# It turns around its middle, which lies lower when it does.
+	var middle := lerpf(_radius, _height * 0.5, absf(up.y)) * size + flight.height
+	var origin := at + Vector3.UP * middle + up * (_middle - _height * 0.5) * size
+	var out := _numbers[pose]
+	for row: int in range(3):
+		out[i + row * 4] = side[row] * scaled
+		out[i + row * 4 + 1] = up[row] * scaled
+		out[i + row * 4 + 2] = ahead[row] * scaled
+		out[i + row * 4 + 3] = origin[row]
 
 
 ## Hand it all to the graphics card in one go, which is much faster than one by one.

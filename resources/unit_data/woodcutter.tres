@@ -10,6 +10,7 @@
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move")
 speed = 4.0
+weight = 1.5
 
 [sub_resource type="Resource" id="FellAbility"]
 script = ExtResource("fell")

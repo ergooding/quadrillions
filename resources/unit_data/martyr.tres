@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="UnitData" load_steps=11 format=3]
+[gd_resource type="Resource" script_class="UnitData" load_steps=13 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/martyr.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="unit_data"]
@@ -7,10 +7,12 @@
 [ext_resource type="Script" path="res://scripts/abilities/burst_ability.gd" id="burst_ability"]
 [ext_resource type="Resource" path="res://resources/materials/flesh.tres" id="flesh"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+[ext_resource type="Script" path="res://scripts/abilities/push.gd" id="push"]
 
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move_ability")
 speed = 4.4
+weight = 0.8
 
 [sub_resource type="Resource" id="AttackAbility"]
 script = ExtResource("attack_ability")
@@ -18,12 +20,19 @@ damage = 1.0
 interval = 1.0
 reach = 1.1
 
+[sub_resource type="Resource" id="Push"]
+script = ExtResource("push")
+speed = 7.5
+lift = 8.0
+radius = 4.2
+
 [sub_resource type="Resource" id="BurstAbility"]
 script = ExtResource("burst_ability")
 damage = 32.0
 radius = 2.2
 on_contact = true
 color = Color(1.0, 0.45, 0.3, 1)
+push = SubResource("Push")
 
 [resource]
 script = ExtResource("unit_data")

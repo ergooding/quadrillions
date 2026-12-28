@@ -1,7 +1,8 @@
 ## BuildingPlacer — attached to the main scene.
 ## Works out what the player is about to build, places it on left-click, and
 ## removes buildings. A click places one building and is done, or goes on with more of
-## them while Shift is held. Walls are drawn as lines and circles, until the player stops.
+## them while Shift is held. Towers always go on (BuildingData.is_repeated) until the player
+## stops, and so do walls, which are drawn as lines and circles.
 ## main.gd calls cancel_step on right-click and Esc. PlacementPreview draws the plan.
 class_name BuildingPlacer
 extends Node
@@ -236,7 +237,7 @@ func press(go_on: bool = false) -> void:
 		_step = Step.STRETCHING
 		_is_held = true
 		_update_plan()
-	elif _build_plan() and not go_on:
+	elif _build_plan() and not go_on and not _active_data.is_repeated:
 		_active_data = null
 		_is_pointing = false
 		_update_plan()

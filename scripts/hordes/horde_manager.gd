@@ -26,6 +26,8 @@ signal ignited(position: Vector3, radius: float, chance: float, spares_buildings
 
 ## Emitted when something has gone off, to be drawn.
 signal burst(position: Vector3, radius: float, color: Color)
+## The same for an explosion that throws things.
+signal exploded(position: Vector3, push: Push, color: Color)
 
 # ---------------------------------------------------------------------------
 # Constants
@@ -52,12 +54,20 @@ const SPREAD_SPEED: float = 2.0
 ## be to start the fight.
 const LET_GO_FACTOR: float = 1.25
 
+## No more of the dead than this fly around and lie there.
+const MOST_BODIES: int = 250
+## How often those who fly kick, in steps per second.
+const KICKS: float = 3.0
+
 # ---------------------------------------------------------------------------
 # Runtime state
 # ---------------------------------------------------------------------------
 
 ## Live unit data array. Dead units are compacted out each frame.
 var units: Array[HordeUnit] = []
+
+## Those an explosion killed, who are still flying or lying there. They are only drawn.
+var _bodies: Array[HordeUnit] = []
 
 ## Where each enemy type flows. Made again in the background once buildings have
 ## changed; until that is done, enemies follow the old field around the new walls.
@@ -140,6 +150,7 @@ func _physics_process(delta: float) -> void:
 	if not units.is_empty():
 		_update_units(delta)
 		_compact_dead_units()
+	_update_bodies(delta)
 	index.fill(units)
 	_draw_units()
 
@@ -215,7 +226,9 @@ func clear_units() -> void:
 	for u: HordeUnit in units:
 		u.state = HordeUnit.State.DEAD
 		u.unit_target = null
+		u.flight = null
 	_compact_dead_units()
+	_bodies.clear()
 	_draw_units()
 
 
@@ -325,6 +338,11 @@ func _update_units(delta: float) -> void:
 	var turns := 1 + units.size() / MOVED_AT_ONCE
 	for i: int in range(units.size()):
 		var u := units[i]
+		if u.flight != null:
+			_fly(u, delta)
+			continue
+		if u.braced > 0.0:
+			u.braced -= delta
 		if u.state == HordeUnit.State.MOVING:
 			if _fields.has(u.data):
 				u.waited += delta
@@ -384,6 +402,33 @@ func _has_room(u: HordeUnit) -> bool:
 			if not field.has_room(at + corner * u.data.radius):
 				return false
 	return true
+
+
+# ---------------------------------------------------------------------------
+# Being thrown. This is the one thing that moves enemies apart from FlowField.step. It can't
+# change their way for good: they go on from where they land, by the same field.
+# ---------------------------------------------------------------------------
+
+func _fly(u: HordeUnit, delta: float) -> void:
+	u.position = u.flight.move(u.position, delta)
+	_follow_flight(u, delta)
+	if not u.flight.is_going_on():
+		u.flight = null
+		u.braced = Flight.BRACED
+
+
+func _update_bodies(delta: float) -> void:
+	if _bodies.is_empty():
+		return
+	for u: HordeUnit in _bodies:
+		u.position = u.flight.move_dead(u.position, delta)
+		_follow_flight(u, delta)
+	_bodies = _bodies.filter(func(u: HordeUnit) -> bool: return u.flight.is_body_there())
+
+
+func _follow_flight(u: HordeUnit, delta: float) -> void:
+	u.lateral_offset = u.lateral_offset.move_toward(Vector3.ZERO, SPREAD_SPEED * delta)
+	u.floor_height = Terrain.height_at(u.position + u.lateral_offset)
 
 
 # ---------------------------------------------------------------------------
@@ -528,6 +573,9 @@ func _enter_attack(u: HordeUnit, target: Node3D) -> void:
 func _compact_dead_units() -> void:
 	var is_dead := func(u: HordeUnit) -> bool: return u.state == HordeUnit.State.DEAD
 	if units.any(is_dead):
+		for u: HordeUnit in units:
+			if u.state == HordeUnit.State.DEAD and u.flight != null and _bodies.size() < MOST_BODIES:
+				_bodies.append(u)
 		units = units.filter(func(u: HordeUnit) -> bool: return u.state != HordeUnit.State.DEAD)
 
 
@@ -542,9 +590,18 @@ func _draw_units() -> void:
 		var model: PoseModel = _models[u.data]
 		u.pose = _pose_of(u, model)
 		model.counts[u.pose] += 1
+	for u: HordeUnit in _bodies:
+		var model: PoseModel = _models[u.data]
+		u.pose = _pose_of(u, model)
+		model.counts[u.pose] += 1
 	for model: PoseModel in _models.values():
 		model.make_room()
+	for u: HordeUnit in _bodies:
+		_put_flying(u)
 	for u: HordeUnit in units:
+		if u.flight != null:
+			_put_flying(u)
+			continue
 		(_models[u.data] as PoseModel).put(
 			u.pose, u.position.x + u.lateral_offset.x + u.velocity.x * u.waited, u.floor_height,
 			u.position.z + u.lateral_offset.z + u.velocity.z * u.waited, u.facing, u.size
@@ -553,7 +610,17 @@ func _draw_units() -> void:
 		model.finish()
 
 
+func _put_flying(u: HordeUnit) -> void:
+	var at := u.drawn_position()
+	at.y = u.floor_height
+	(_models[u.data] as PoseModel).put_flying(u.pose, at, u.flight, u.facing, u.size)
+
+
 func _pose_of(u: HordeUnit, model: PoseModel) -> int:
+	if u.flight != null:
+		if not u.flight.is_flying():
+			return model.pose_of("idle", 0.0)
+		return model.pose_of("walk", Time.get_ticks_msec() * 0.001 * KICKS + u.lane * 7.0)
 	if u.state == HordeUnit.State.ATTACKING:
 		return model.pose_of_attack(u.weapon)
 	var speed := u.velocity.length()
@@ -633,7 +700,7 @@ func get_wave_spawner() -> WaveSpawner:
 ## Make an enemy turn on one of the player's units, unless it is already
 ## fighting one.
 func engage(enemy: HordeUnit, unit: PlayerUnit) -> void:
-	if enemy.state == HordeUnit.State.DEAD or enemy.unit_target != null:
+	if enemy.state == HordeUnit.State.DEAD or enemy.unit_target != null or enemy.flight != null:
 		return
 	enemy.unit_target = unit
 	if enemy.state == HordeUnit.State.MOVING:
@@ -648,7 +715,7 @@ func engage(enemy: HordeUnit, unit: PlayerUnit) -> void:
 func engage_building(building: Node3D) -> void:
 	for enemy: HordeUnit in units:
 		if (
-			enemy.state == HordeUnit.State.MOVING
+			enemy.state == HordeUnit.State.MOVING and enemy.flight == null
 			and BuildGrid.distance_to_building(building, enemy.drawn_position()) <= enemy.data.unit_reach
 		):
 			_enter_attack(enemy, building)
@@ -658,11 +725,15 @@ func engage_building(building: Node3D) -> void:
 ## Let an attack hit an enemy that is at a spot, and those around it if it does that.
 ## TowerSystem and UnitManager do this through Weapon.
 func strike(unit: HordeUnit, at: Vector3, damage: float, attack: AttackAbility) -> void:
+	# Before anybody is hurt, so that the dead fly too.
+	if attack.push != null:
+		explode(at, attack.push, attack.shot_color)
 	if attack.splash > 0.0:
 		for other: HordeUnit in index.around(at, attack.splash):
 			if other != unit and other.drawn_position().distance_to(at) <= attack.splash:
 				damage_unit(other, damage)
-		burst.emit(at, attack.splash, attack.shot_color)
+		if attack.push == null:
+			burst.emit(at, attack.splash, attack.shot_color)
 	damage_unit(unit, damage)
 	if attack.ignites > 0.0:
 		ignited.emit(at, attack.splash, attack.ignites, true)
@@ -673,6 +744,34 @@ func blast(at: Vector3, radius: float, damage: float) -> void:
 	for unit: HordeUnit in index.around(at, radius):
 		if unit.drawn_position().distance_to(at) <= radius:
 			damage_unit(unit, damage)
+
+
+## Throw everybody around a spot, on both sides, and show the explosion. It hurts nobody.
+func explode(at: Vector3, force: Push, color: Color) -> void:
+	push(at, force)
+	unit_manager.push(at, force)
+	exploded.emit(at, force, color)
+
+
+## Throw the enemies around a spot, or for a sweep those in front of whoever strikes there.
+## To throw those it kills as well, call this before hurting them.
+func push(at: Vector3, force: Push, facing: Vector3 = Vector3.ZERO) -> void:
+	for unit: HordeUnit in index.around(at, force.radius):
+		if unit.braced > 0.0:
+			continue
+		var velocity := force.velocity_at(at, unit.drawn_position(), unit.data.weight, facing)
+		if velocity == Vector3.ZERO:
+			continue
+		if unit.flight != null:
+			unit.flight.add(velocity)
+			continue
+		unit.flight = Flight.new(velocity, FlowField.MARGIN, true)
+		# It has to find its way again from where it lands.
+		unit.unit_target = null
+		_stop_attacking(unit)
+		unit.velocity = Vector3.ZERO
+		unit.waited = 0.0
+		unit.wanted_offset = Vector3.ZERO
 
 
 ## Take health from an enemy, less what its armor stops. When none is left it dies and the
@@ -707,6 +806,7 @@ func _die(unit: HordeUnit, looted: bool) -> void:
 				units.back().is_of_assault = unit.is_of_assault
 	var ability := BurstAbility.of(unit.data)
 	if ability != null:
+		unit.flight = null   # nothing is left of it
 		_go_off(at, ability)
 
 
@@ -714,8 +814,11 @@ func _die(unit: HordeUnit, looted: bool) -> void:
 func _go_off(at: Vector3, ability: BurstAbility) -> void:
 	for building: Node3D in BuildGrid.buildings_around(at, ability.radius):
 		BuildGrid.damage_building(building, ability.damage)
+	if ability.push != null:
+		explode(at, ability.push, ability.color)
+	else:
+		burst.emit(at, ability.radius, ability.color)
 	unit_manager.blast(at, ability.radius, ability.damage)
-	burst.emit(at, ability.radius, ability.color)
 	if ability.ignites:
 		ignited.emit(at, ability.radius, 1.0, false)
 

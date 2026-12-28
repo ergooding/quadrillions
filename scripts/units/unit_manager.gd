@@ -39,6 +39,10 @@ const ARRIVED: float = 0.6
 ## How fast units that overlap move apart, in units/second.
 const SEPARATION_SPEED: float = 1.5
 
+## The room a thrown unit keeps to walls. A little less than on the navmesh, on whose very
+## edge it may stand.
+const FLIGHT_MARGIN: float = 0.2
+
 # Injected by main.gd before add_child.
 var horde_manager: HordeManager = null
 ## Parent for the shots.
@@ -211,7 +215,11 @@ func _physics_process(delta: float) -> void:
 		_leave_built_up_stands()
 	for unit: PlayerUnit in units:
 		if unit.is_alive():
-			_update_unit(unit, delta)
+			if unit.flight != null:
+				_fly(unit, delta)
+			else:
+				unit.braced = maxf(unit.braced - delta, 0.0)
+				_update_unit(unit, delta)
 			_mend(unit, delta)
 	_separate(delta)
 	_remove_dead()
@@ -241,6 +249,49 @@ func blast(at: Vector3, radius: float, amount: float) -> void:
 				damage(unit, amount if unit.squad == null else minf(amount, most), spot)
 
 
+## Throw the units around a spot, or for a sweep those in front of whoever strikes there. In a
+## squad everybody flies for themselves and walks back into line. It goes on closing the way.
+## A single one that closes the way stands too firmly.
+func push(at: Vector3, force: Push, facing: Vector3 = Vector3.ZERO) -> void:
+	for unit: PlayerUnit in units:
+		var move := unit.mover.ability
+		if not unit.is_alive() or move == null:
+			continue
+		if unit.squad != null:
+			for member: Squad.Member in unit.squad.members:
+				if member.braced > 0.0:
+					continue
+				var thrown := force.velocity_at(at, member.position, move.weight, facing)
+				if thrown == Vector3.ZERO:
+					continue
+				if member.flight != null:
+					member.flight.add(thrown)
+				else:
+					member.flight = Flight.new(thrown, FLIGHT_MARGIN, false, true)
+					member.target = null
+			continue
+		if unit.braced > 0.0 or BuildGrid.has_stand(unit):
+			continue
+		var velocity := force.velocity_at(at, unit.position, move.weight, facing)
+		if velocity == Vector3.ZERO:
+			continue
+		if unit.flight != null:
+			unit.flight.add(velocity)
+			continue
+		unit.flight = Flight.new(velocity, FLIGHT_MARGIN, false)
+		unit.target = null
+		unit.mover.follow(PackedVector3Array())
+
+
+func _fly(unit: PlayerUnit, delta: float) -> void:
+	unit.position = unit.flight.move(unit.position, delta)
+	if not unit.flight.is_going_on():
+		unit.flight = null
+		unit.braced = Flight.BRACED
+		# On with whatever it was doing.
+		unit.needs_path = true
+
+
 ## Let members of a squad fall, or get up again if it was healed.
 func _count_members(unit: PlayerUnit, at: Vector3) -> void:
 	if unit.squad != null and unit.is_alive():
@@ -264,8 +315,11 @@ func nearest_in_reach(attack: AttackAbility, from: Vector3, height: float) -> Pl
 
 
 func _go_off(at: Vector3, ability: BurstAbility) -> void:
+	if ability.push != null:
+		horde_manager.explode(at, ability.push, ability.color)
+	else:
+		horde_manager.burst.emit(at, ability.radius, ability.color)
 	horde_manager.blast(at, ability.radius, ability.damage * Progress.factor(StatBonus.Stat.UNIT_DAMAGE))
-	horde_manager.burst.emit(at, ability.radius, ability.color)
 	if ability.ignites:
 		horde_manager.ignited.emit(at, ability.radius, 1.0, false)
 
@@ -420,7 +474,8 @@ func _update_unit(unit: PlayerUnit, delta: float) -> void:
 		_attack(unit)
 	# On guard a squad gets to its place first, and fights what is beside its way.
 	elif not stops_to_fight or unit.order in [PlayerUnit.Order.GUARD, PlayerUnit.Order.HOLD]:
-		unit.position = unit.mover.walk(unit.position, delta)
+		if unit.squad == null or not unit.squad.is_scattered():
+			unit.position = unit.mover.walk(unit.position, delta)
 		# The end of the way to an enemy is not where it was sent.
 		if (
 			unit.is_under_way and unit.target == null
@@ -588,6 +643,8 @@ func _choose_squad_targets(
 	var dealt: Dictionary = {}   # enemy -> damage it is about to get
 	var found: HordeUnit = null
 	for member: Squad.Member in squad.members:
+		if member.flight != null:
+			continue
 		var best_distance := INF
 		var height := Terrain.ground_height(member.position)
 		for enemy: HordeUnit in near:
@@ -685,7 +742,7 @@ func _separate(delta: float) -> void:
 	for i: int in range(units.size()):
 		var unit := units[i]
 		# Squads walk in a column, and others may pass through.
-		if unit.squad != null:
+		if unit.squad != null or unit.flight != null:
 			continue
 		if unit.target == null and not unit.mover.is_walking():
 			continue
@@ -754,10 +811,18 @@ func _update_meshes(delta: float) -> void:
 		if unit.squad != null:
 			for member: Squad.Member in unit.squad.members:
 				var spot := Terrain.lift(member.position)
+				if member.flight != null:
+					(_models[unit.data] as PoseModel).put_flying(
+						member.pose, spot, member.flight, member.facing)
+					continue
 				(_models[unit.data] as PoseModel).put(
 					member.pose, spot.x, spot.y, spot.z, member.facing)
 			continue
 		var at := Terrain.lift(unit.position)
+		if unit.flight != null:
+			(_models[unit.data] as PoseModel).put_flying(
+				unit.pose, at, unit.flight, unit.mover.facing)
+			continue
 		(_models[unit.data] as PoseModel).put(unit.pose, at.x, at.y, at.z, unit.mover.facing)
 	for model: PoseModel in _models.values():
 		model.finish()
@@ -767,6 +832,8 @@ func _pose_of(unit: PlayerUnit, model: PoseModel, delta: float) -> int:
 	var moved := 0.0 if unit.drawn_at == Vector3.INF else unit.position.distance_to(unit.drawn_at)
 	unit.drawn_at = unit.position
 	unit.work_shown -= delta
+	if unit.flight != null:
+		return _pose_of_flight(unit.flight, unit.place, model)
 	if moved > STANDING_SPEED * delta:
 		unit.walked += moved
 		return model.pose_of("walk", unit.walked / unit.data.stride)
@@ -784,9 +851,18 @@ func _pose_of_member(
 		0.0 if member.drawn_at == Vector3.INF else member.position.distance_to(member.drawn_at)
 	)
 	member.drawn_at = member.position
+	if member.flight != null:
+		return _pose_of_flight(member.flight, member.get_instance_id(), model)
 	if moved > STANDING_SPEED * delta:
 		member.walked += moved
 		return model.pose_of("walk", member.walked / data.stride)
 	if member.weapon != null and not member.weapon.is_ready():
 		return model.pose_of_attack(member.weapon)
 	return model.pose_of("idle", 0.0)
+
+
+## Those who fly kick, each at a moment of their own.
+static func _pose_of_flight(flight: Flight, who: int, model: PoseModel) -> int:
+	if not flight.is_flying():
+		return model.pose_of("idle", 0.0)
+	return model.pose_of("walk", Time.get_ticks_msec() * 0.001 * HordeManager.KICKS + who % 7 * 0.15)

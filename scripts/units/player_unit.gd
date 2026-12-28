@@ -76,6 +76,11 @@ var worked: float = 0.0
 var pose: int = 0
 var drawn_at: Vector3 = Vector3.INF
 
+## Set while an explosion throws it. In a squad every member has its own instead.
+var flight: Flight = null
+## Seconds in which it can't be thrown again.
+var braced: float = 0.0
+
 ## Set when the way to the post or task must be worked out again.
 var needs_path: bool = false
 

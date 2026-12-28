@@ -50,11 +50,14 @@ extends EntityData
 ## because every enemy needs to know in every frame.
 var mends: bool = false
 var shoots: bool = false
+## From its MoveAbility.
+var weight: float = 1.0
 
 
 func look_up_parts() -> void:
 	mends = MendAbility.of(self) != null
 	shoots = AttackAbility.of(self) != null and AttackAbility.of(self).is_ranged()
+	weight = MoveAbility.of(self).weight
 
 
 ## How much of the room in a gap one takes up, compared to one with a radius of 0.2 and a

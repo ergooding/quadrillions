@@ -41,6 +41,10 @@ enum Category { CIVIC, MILITARY, DEFENSIVE }
 ## (walls). See BuildingPlacer.Tool.
 @export var is_drawn: bool = false
 
+## True if the player goes on placing more of it after a click, until they stop. For what is
+## built in numbers (towers). Otherwise that takes Shift. Doesn't matter with is_drawn.
+@export var is_repeated: bool = false
+
 ## Natives also go for this building, as if it were so much farther away than it is, in cells
 ## of plain ground. So the higher, the longer the way to the Town Hall must be before they turn
 ## to it. Negative if they only attack it when it closes their way, like a wall. The Town Hall

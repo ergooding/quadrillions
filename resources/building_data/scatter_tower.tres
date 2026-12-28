@@ -26,6 +26,7 @@ display_name = "Scatter Tower"
 description = "Hurts everything around its target a little. Made for crowds, and weak against armor."
 material = ExtResource("rock")
 category = 2
+is_repeated = true
 hotkey = "A"
 cost = {"money": 40, "stone": 20, "timber": 10}
 footprint = Vector2i(1, 1)

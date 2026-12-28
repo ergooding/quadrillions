@@ -102,6 +102,12 @@ Rationale:
 - `HandbookWindow` and `GovernmentWindow` are `ModalWindow`s: layers above any screen that pause the game and take all keys while they are open. The Handbook can open over the other one.
 - `GovernmentWindow` gets how things stand from `Government.state_of`, which also decides whether an order goes through, and what a decree would change from `Progress.factor_with`. What decrees and doctrines give and take is a list of `EffectLine`s, for cards and for articles.
 
+### Explosions
+- `Push` is a setting of `AttackAbility` and `BurstAbility`: how fast, how far, and how wide. With an `arc` below 360 it is a blow that sweeps to the front, for `HordeManager.push(at, push, facing)`.
+- `HordeManager.explode` throws both sides and sends `exploded`, which `main.gd` answers with an `Explosion` and by shaking the camera. Call it before dealing the damage, so that the dead fly too.
+- `Flight` moves whoever was thrown, instead of the flow or their path, until they stand again: `HordeUnit.flight`, `PlayerUnit.flight`, or `Squad.Member.flight`. It only looks at the cells when a body gets to a new one. 2000 natives took no longer per step with most of them in the air, and a blast that threw about 100 took 1 ms.
+- `Explosion` is drawn by three shaders that work everything out from its age, the arcs of the clods included. The shapes are shared by all.
+
 ### Fire
 - `Fire` keeps the burning cells and buildings, and makes a step with every step of the weather, twice a second. Burnt trees are cleared in batches every two seconds, because each opening makes the ways be worked out again.
 
