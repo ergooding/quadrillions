@@ -128,6 +128,7 @@ func _advance(walker: Walker, delta: float) -> void:
 			_finish(walker)
 			return
 		BuildGrid.lift_building(building)
+		BuildingLook.of(building).walk(true)
 	building.position = walker.mover.walk(building.position, delta)
 	var look := building.get_node("Look") as Node3D
 	look.position.y = lerpf(
@@ -141,6 +142,7 @@ func _advance(walker: Walker, delta: float) -> void:
 			Rect2i(walker.destination, walker.data.footprint)
 		)
 		BuildGrid.settle_building(building, walker.destination)
+		BuildingLook.of(building).walk(false)
 	else:
 		_outdated = true   # someone else took the spot
 

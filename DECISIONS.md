@@ -18,6 +18,17 @@ Explosions push everything away in a physical simulation, and look much more pro
 - **Result:** in `main`, for Mortars, Martyrs and Bloats. The push is a setting that any attack can have, also as a sweep to the front, for the Behemoth (#30).
 - **Unconfirmed:** that both sides are thrown, but damage and whom it hurts stay the same. That nobody is thrown past a wall, a standing squad or a cliff, because of the mazing below. That they throw about twice as far as they hurt. All weights, and that Matriarchs and Behemoths don't move. That thrown natives lose about a second and a half, which makes Mortars stronger, and can't be thrown again for two seconds after. That the Lobber and the Scatter Tower don't throw anybody. That the ground stays scorched for 14 seconds, and that the camera shakes a little.
 
+### The Juggernaut is a walking piece of Town Hall
+- **Why:** Evan wants it more in line with the Town Hall progression and its grotesque nature.
+- **Result:** in `main`. Speed, damage, health and cost stay the same.
+- **Unconfirmed:** the design. It has the hull, ribs, jaw, glowing heart and gun of a Town Hall III or Citadel, on four legs of bone and muscle. It has no levels of its own. It is 2.6 high instead of 1.9, stands up to walk, turns to where it goes, and sits down to close a gap.
+
+### A new campaign can be started at any time
+The menu offers it beside continuing the saved one.
+- **Why:** Evan's request. No reason recorded.
+- **Result:** in `main`.
+- **Unconfirmed:** that there is one campaign at a time, so a new one replaces the saved one for good. That the game asks first only if an expedition was already sent and the campaign isn't over, or if the saved one can't be read.
+
 ### Building is only possible within a radius
 It starts as a radius around the Town Hall alone. Forward Operating Bases add a radius of their own.
 - **Why:** Evan's request. No reason recorded.

@@ -54,7 +54,7 @@ void vertex() {
 void fragment() {
 	// The edge of the work is a little uneven.
 	float line = built + (built < 1000.0 ? (grain(at * 9.0) - 0.5) * 0.10 : 0.0);
-	if (at.y < gone) {
+	if (place.y < gone) {
 		discard;
 	}
 	vec3 color = COLOR.rgb * COLOR.rgb * mix(vec3(1.0), tint, UV2.x);
@@ -62,7 +62,7 @@ void fragment() {
 	color *= mix(crowd_light(place.xz, place.y), 1.0, UV.x);
 	ROUGHNESS = 1.0 - UV.y;
 	SPECULAR = 0.35;
-	if (at.y > line) {
+	if (place.y > line) {
 		// Not there yet: the lattice it will be fitted to.
 		vec3 cell = abs(fract(at * 3.0) - 0.5);
 		vec3 width = max(vec3(0.03), fwidth(at) * 1.6);
@@ -74,7 +74,7 @@ void fragment() {
 		ALBEDO = vec3(0.0);
 		EMISSION = PLAN * 0.38;
 	} else {
-		float edge = built < 1000.0 ? smoothstep(line - 0.14, line, at.y) : 0.0;
+		float edge = built < 1000.0 ? smoothstep(line - 0.14, line, place.y) : 0.0;
 		float flicker = 0.6 + 0.4 * sin(TIME * 23.0 + grain(at * 6.0) * 20.0);
 		float pulse = mix(1.0, 0.85 + 0.15 * sin(TIME * 2.6), alive);
 		if (FRONT_FACING) {

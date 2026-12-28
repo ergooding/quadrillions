@@ -1,9 +1,10 @@
-[gd_resource type="Resource" script_class="BuildingData" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="BuildingData" load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack"]
 [ext_resource type="Script" path="res://scripts/abilities/move_ability.gd" id="move"]
+[ext_resource type="PackedScene" path="res://resources/models/juggernaut.glb" id="model"]
 [ext_resource type="Resource" path="res://resources/materials/metal.tres" id="material"]
 
 [sub_resource type="Resource" id="AttackAbility"]
@@ -28,7 +29,8 @@ hotkey = "J"
 footprint = Vector2i(2, 2)
 cost = {"money": 100, "stone": 20, "timber": 30, "organic": 40}
 color = Color(0.66, 0.30, 0.36, 1.0)
-height = 1.9
+height = 2.6
+model = ExtResource("model")
 max_health = 120.0
 build_time = 30.0
 abilities = Array[ExtResource("ability")]([SubResource("AttackAbility"), SubResource("MoveAbility")])

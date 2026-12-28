@@ -10,6 +10,7 @@ The style is that of Warcraft 2 and StarCraft 1, but all art is our own.
 - **Everything works while paused**, except leaving time to pass.
 - Buttons must not take focus, or Space would press them instead of pausing. `ConsoleButton` sees to that.
 - **A window over the game** is a `ModalWindow`. Use one for what has to be compared side by side, such as policies, and buttons for the rest. What something gives is `UiArt.GREEN` and what it takes `UiArt.RED`, always with a plus or minus too.
+- **Before something that can't be taken back**, ask with `ConfirmWindow.ask`. Name what is lost, and label the buttons with what they do.
 - **Tooltips are short.** What needs more words goes in the [handbook](../help/CLAUDE.md), which F1 opens at what the cursor is on. The title of a tooltip must name the thing for that.
 - When something isn't possible, say why. Keep the button clickable but `dimmed`.
 - **Icons:** add the `id` to `IconArt.PICTURES`, and also to `OUTSIDE` if it should have the dusk background. Without one, a plain colored block is shown.

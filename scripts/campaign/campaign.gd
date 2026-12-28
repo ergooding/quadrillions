@@ -54,6 +54,13 @@ static func create(new_seed: int) -> Campaign:
 	return result
 
 
+## Make a new campaign the current one. It takes the place of the saved one for good, so ask
+## the player first if that one has_progress.
+static func begin_new() -> void:
+	current = create(randi_range(1, 999999))
+	current.save()
+
+
 static func has_saved(at: String = PATH) -> bool:
 	return FileAccess.file_exists(at)
 
@@ -164,6 +171,27 @@ func _add_world(type: WorldType, ring: int, place: int, rng: RandomNumberGenerat
 	world.mission = type.missions[rng.randi_range(0, type.missions.size() - 1)]
 	worlds.append(world)
 	return world
+
+
+# ---------------------------------------------------------------------------
+# How far it is
+# ---------------------------------------------------------------------------
+
+## True if there is something to lose: an expedition was sent, and the campaign isn't over.
+func has_progress() -> bool:
+	return outcome == Outcome.NONE and (cycle > 1 or expedition >= 0)
+
+
+## How far it is, in a sentence.
+func summary() -> String:
+	var held := worlds.filter(func(world: World) -> bool: return world.is_held()).size()
+	var text := "Your campaign is in cycle %d, with %d %s held and %d %s left" % [
+		cycle, held, "world" if held == 1 else "worlds",
+		charters, "charter" if charters == 1 else "charters",
+	]
+	if expedition >= 0:
+		text += ", and an expedition on %s" % worlds[expedition].name
+	return text + "."
 
 
 # ---------------------------------------------------------------------------

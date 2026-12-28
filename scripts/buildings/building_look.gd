@@ -10,6 +10,8 @@
 ##   post, arm, diagonal,
 ##   straight               a building that joins up with its neighbors, like a wall
 ##   <improvement>_<level>  shows once the building has that level of an improvement
+##   trunk, thigh_1, shin_1,
+##   foot_1 ...             a building that walks; see WalkerLegs
 ##   screen, roof, legs     only on the stand-ins: the icon, a gun, and legs to walk on
 class_name BuildingLook
 extends Node3D
@@ -65,6 +67,7 @@ var _top: float = 1.0
 var _heat: float = 0.0
 var _built: float = 1.0
 var _next: BuildingLook = null
+var _legs: WalkerLegs = null
 
 
 static func create(p_data: BuildingData) -> BuildingLook:
@@ -91,6 +94,7 @@ func _build() -> void:
 		add_child(_model)
 	else:
 		_build_stand_in()
+	_legs = WalkerLegs.of(_model)
 	for part: Node3D in _parts(_model):
 		if part.name.begins_with("turret"):
 			_turrets.append(part)
@@ -306,6 +310,14 @@ func shoot_at(target: Vector3) -> void:
 	_kick_left = KICK_TIME
 
 
+## It sets off, or stands from now on.
+func walk(is_walking: bool) -> void:
+	if _legs != null:
+		_legs.walk(is_walking)
+		# Nothing is closed while it is on its way.
+		get_node("Slab").visible = not is_walking
+
+
 ## How high it is, in world units.
 func top() -> float:
 	return _top
@@ -423,12 +435,14 @@ func _set_line(materials: Array[ShaderMaterial], side: String, fraction: float) 
 
 ## Only looks with moving parts need to do something every frame.
 func _rest() -> void:
-	set_process(not _turrets.is_empty() or not _spinners.is_empty())
+	set_process(not _turrets.is_empty() or not _spinners.is_empty() or _legs != null)
 
 
 func _process(delta: float) -> void:
 	if get_tree().paused:
 		return
+	if _legs != null:
+		_legs.update(delta)
 	for part: Node3D in _spinners:
 		part.rotate_y(SPIN_SPEED * delta)
 	if _aim != Vector3.ZERO:

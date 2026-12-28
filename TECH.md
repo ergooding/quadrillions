@@ -94,7 +94,7 @@ Rationale:
 - `Mission` measures what the goals of a `MissionData` ask for. A goal is a resource with the numbers and the check.
 
 ### Campaign and orbit
-- `Campaign` is plain data with rules, saved as JSON in `user://campaign.json` after every change. `SectorScreen` only shows it.
+- `Campaign` is plain data with rules, saved as JSON in `user://campaign.json` after every change. `SectorScreen` only shows it. `Campaign.begin_new` replaces the saved one.
 - `Orbit` moves resources between a run and `RunSetup.stockpile`, which goes back to the campaign when the run ends.
 
 ### Handbook
