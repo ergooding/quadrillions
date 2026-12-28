@@ -35,16 +35,22 @@ extends Resource
 
 @export_group("Deposits")
 ## Higher means fewer and smaller deposits.
-@export var stone_rarity: float = 0.42
-@export var timber_rarity: float = 0.36
-## Rough size of the forests, in cells.
-@export var forest_size: float = 19.0
-## How wide the edge of loose trees around a dense forest is. Higher means wider.
-@export var forest_edge: float = 0.09
-## Forests aren't dense within this distance of the Town Hall, to leave room for a base.
-@export var forest_distance: float = 18.0
+@export var stone_rarity: float = 0.45
+@export var timber_rarity: float = 0.3
+## Rough size of the outcrops and the forests, in cells.
+@export var outcrop_size: float = 14.0
+@export var forest_size: float = 16.0
+## How much more rock there is beside cliffs than in the open. Higher means more.
+@export var cliff_stone: float = 0.12
+## How wide the edge of loose rocks or trees is, around the inside that nobody gets
+## through. Higher means wider.
+@export var outcrop_edge: float = 0.05
+@export var forest_edge: float = 0.05
+## Within this distance of the Town Hall only the starting deposits are in the way, to
+## leave room for a base.
+@export var dense_distance: float = 14.0
 ## Cells of each kind that there are at least within this distance of the Town Hall.
-@export var starting_deposit: int = 16
+@export var starting_deposit: int = 24
 @export var starting_distance: float = 13.0
 
 @export_group("Settlements")
@@ -53,7 +59,7 @@ extends Resource
 ## How far around a settlement the natives look for things to collect and water.
 @export var settlement_reach: int = 7
 ## This many deposit cells in reach are as good as it gets.
-@export var rich_deposits: int = 145
+@export var rich_deposits: int = 180
 ## A lake counts from this many cells in reach. Then a spot is better the more of the
 ## land in reach is flat, and flat_shore, as a share, is as good as it gets. Flat is
 ## firm ground that rises less than flat_slope within a cell.

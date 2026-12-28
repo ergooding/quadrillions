@@ -18,7 +18,7 @@ Rim worlds at the edge of an expanding sci-fi society. The settlers take organic
 | Organic material | Training, research | Killed enemies |
 
 - **The player should not easily run dry.** Any resource can drop from enemies, scaled by enemy type. Base enemies always yield organic material plus a small amount of one other resource. Deposits never run out, and extraction buildings cost only money, which always comes in.
-- Extraction buildings collect from the deposit cells in reach. Building over a deposit covers it, and two buildings never share a cell. Deposits don't block anybody, except dense forest.
+- Extraction buildings collect from the deposit cells in reach. Building over a deposit covers it, and two buildings never share a cell. The inside of a deposit is in everybody's way, so extraction buildings go beside it and reach in.
 - Every unit takes up supplies from the moment it is ordered until it dies; large ones take up more. Without room, no more can be trained.
 - **When supplies fall short**, for example because a Habitat was lost or a policy ended, nobody dies. Units hit less hard, and training, building and extraction slow down, by more the more people go short, up to a floor that is reached when half go without. The supplies turn red, and their tooltip lists what it does. `shortage` in the map data has the numbers.
 - **Markets** bring in money, but every further one brings in a fifth less than the one before, so that income doesn't snowball.
@@ -31,12 +31,12 @@ Every run gets a new map of 192 by 192 cells, made from a number. The number is 
   1. **Height**: plateaus on five levels, with a cliff or a ramp from one to the next, and level ground around the Town Hall.
   2. **Ground**: cliffs and scree where it is steep, lakes and mire where it is low and wet.
   3. **Forests**: on damp ground, with loose trees at the edge and dense forest inside.
-  4. **Deposits**: the trees, and stone beside cliffs. There are always some of both near the Town Hall.
-  5. **Native settlements**: three to five, on level ground with many deposits around it, or on flat, firm land by a lake. They keep their distance from the Town Hall and each other, and there is always a way between them and the Town Hall. The better the spot, the more huts. Every hut is a stand-in for now, because single buildings that do something will replace the settlements ([#28](https://github.com/ergooding/quadrillions/issues/28)).
-- **Cliffs, lakes and dense forests are closed** to everybody, the player's units and enemies alike, and nothing can be built on them. So they can be part of a base's defenses.
+  4. **Rock outcrops**: beside cliffs and here and there in the open, with loose rocks at the edge and solid rock inside. There is always a solid deposit of both stone and timber near the Town Hall.
+  5. **Native settlements**: three to five, on level ground with many deposits around it, or on flat, firm land by a lake. They clear the ground they settle on, and keep their distance from the Town Hall and each other, and there is always a way between them and the Town Hall. The better the spot, the more huts. Every hut is a stand-in for now, because single buildings that do something will replace the settlements ([#28](https://github.com/ergooding/quadrillions/issues/28)).
+- **Cliffs, lakes, dense forests and rock outcrops are closed** to everybody, the player's units and enemies alike, and nothing can be built on them. So they split the swarms, and can be part of a maze.
 - **Kinds of trees**: loose trees are broad with flat caps, and dense forests are tall spires. So one can tell from above what blocks the way.
-- **Loose trees** don't stop anybody and can be built over. A Forestry Station beside a dense forest reaches into it. Harvesting never uses trees up. No forest is dense within 18 cells of the Town Hall.
-- **Dense forest can be cleared** by woodcutters; see below. That opens it for good, for enemies too.
+- **Loose trees and rocks** don't stop anybody and can be built over. A Forestry Station beside a dense forest reaches into it. Harvesting never uses trees up. Within 14 cells of the Town Hall only the starting deposits are in the way.
+- **Dense forest can be cleared** by woodcutters; see below. That opens it for good, for enemies too. Rock outcrops can't be cleared.
 - **The ground looks finer than its cells**: colors have eight pixels per cell and ragged edges, and hills are smooth curves. While planning, the exact cells and the grid show.
 - **Buildings flatten the ground.** A building stands on a level plane, at the median height of the cells under it before anything was built. Over three cells around it, the ground slopes back to its natural height. A line of walls steps down a hill, because each wall has its own plane.
 - The shape only depends on which buildings stand, not on their order. Removing a building brings the ground back. The ground is prepared as soon as a site is marked, and a planned building already shows it.
@@ -321,7 +321,7 @@ Selected units show their orders in place of the build menu. They work while pau
 
 ## Abilities
 - What a building or unit can do is a list of parts in its data file: attack, move, build, income, extract, supplies and train. A wall has none. Any building can have any mix of them, and buildings, units and enemies use the same attack.
-- Enemies have the move and attack parts. What is scattered over the map has parts too: rocks can be collected from, and dense trees also block the way and can be felled.
+- Enemies have the move and attack parts. What is scattered over the map has parts too: rocks and trees can be collected from, solid outcrops and dense trees also block the way, and dense trees can be felled.
 - **Everything is made of one material**: wood, rock, soil, water, metal or flesh. Materials have properties, such as how easily they burn. Fire depends on them.
 - The move part makes a building walk. It is not meant for the Town Hall.
 

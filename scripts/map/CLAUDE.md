@@ -6,9 +6,10 @@
 
 - **Layers read the ones before them.** Put a new one after those it reads, and add it to the comment on top of `MapGenerator`.
 - **The same recipe and seed always give the same map.** Get chance from `_noise`, or from a `RandomNumberGenerator` with a seed made from the map's, never from the global `randf()`.
+- **Whatever can close a way comes before `_find_reach`.** Settlements clear their ground, so reach is worked out again after them.
 - **Settings go in `MapRecipe`**, with a comment that says what a higher number does.
 - **What a kind of ground does is in its `TerrainType`**, such as `drag`, `slide` and `is_closed`. Rules ask for those, not for the kind.
-- **What stands on the ground is not a kind of ground.** Rocks, trees and dense trees are types of scenery (`SceneryData`) made of [parts](../abilities/CLAUDE.md), at most one per cell. A new type is a file in `resources/scenery/`, a constant in `MapGenerator` and a place in its list of ids, in the same order. Its look is a list of `SceneryPart`, and `variants` of which each piece gets one.
+- **What stands on the ground is not a kind of ground.** Rocks, trees and the dense kinds of both are types of scenery (`SceneryData`) made of [parts](../abilities/CLAUDE.md), at most one per cell. A new type is a file in `resources/scenery/`, a constant in `MapGenerator` and a place in its list of ids, in the same order. Its look is a list of `SceneryPart`, and `variants` of which each piece gets one.
 - **Ask `MapData` about a cell**, not its arrays: `is_closed` (ground or scenery), `resource_at`, `material_at`.
 - **Everything names a material** (`Substance`). Rules ask for its properties, not for which one it is.
 - A new kind of ground is a file in `resources/terrain/`, a constant in `MapGenerator` and a place in its list of ids, in the same order. The generator decides where it goes.

@@ -12,6 +12,11 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 Evan asked for all open issues to be worked out and built on one branch, `issues-autonomy`, without anybody to ask, and to review the result afterwards. Evan's direction for it: a hybrid of 4X and roguelike, whose levels combine unit-based RTS and tower defense in the way of They Are Billions. Unless an entry says that Evan decided it, **everything in this section is Claude's pick and Unconfirmed**, the numbers included. [docs/ISSUE_REVIEW.md](docs/ISSUE_REVIEW.md) goes through it issue by issue. Evan had the branch merged into `main` later that day. The merge confirms none of the picks.
 
+### Resources are denser and stand in the way of the swarms
+- **Why:** Evan's request. It fits the mazing below.
+- **Result:** in `main`, on every kind of world. It changes "Deposits don't block anybody, except dense forest", and brings dense forest closer than the 18 cells under "Dense forests block movement".
+- **Unconfirmed:** that rock outcrops stop the player's units as well, can't be built on and can't be cleared, while dense forest still can. That they also stand in the open instead of only beside cliffs, about three times as many cells as before. That a thin edge of loose rocks and trees stops nobody. That within 14 cells of the Town Hall only the starting deposits are in the way, and that these are solid and have 24 cells instead of 16. That outcrops don't stop shots. That natives clear the ground they settle on.
+
 ### Walls are cheap, and other buildings upgrade them
 - **Why:** Evan found that the resources didn't allow for good mazes. Walls must cost significantly less and be upgradeable through other buildings.
 - **Result:** in `main`.
