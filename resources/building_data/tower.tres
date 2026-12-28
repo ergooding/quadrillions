@@ -33,5 +33,5 @@ repair_time = 10.0
 color = Color(0.9, 0.15, 0.15, 1)
 model = ExtResource("model")
 height = 2.4
-max_health = 60.0
+max_health = 1000.0
 abilities = Array[ExtResource("ability")]([SubResource("AttackAbility")])

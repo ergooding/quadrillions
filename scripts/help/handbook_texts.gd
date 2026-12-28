@@ -89,6 +89,9 @@ static func _add_building(result: HandbookArticle, data: BuildingData, types: Di
 		improvements.append("- %s: %s" % [what.display_name, "; ".join(steps)])
 	result.add("Upgrades", "\n".join(improvements))
 	result.add("Can become", _names(data.upgrades))
+	result.add("Can carry", _names(data.can_carry))
+	result.add("Fits on top of", _names(types.building_data.filter(
+		func(other: BuildingData) -> bool: return data in other.can_carry)))
 	result.add("Upgraded from", _names(types.building_data.filter(
 		func(other: BuildingData) -> bool: return data in other.upgrades)))
 

@@ -69,6 +69,12 @@ static func set_levels(building: Node3D, levels: Dictionary) -> void:
 	BuildGrid.building_improved.emit(building)
 
 
+## Forget the levels of a building that turned into one without improvements.
+static func clear(building: Node3D) -> void:
+	building.remove_meta(LEVELS)
+	building.remove_meta(ATTACK)
+
+
 ## The attack of a building with its improvements, or null. Use this instead of
 ## AttackAbility.of for a building that is there.
 static func attack_of(building: Node3D) -> AttackAbility:

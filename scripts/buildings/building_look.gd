@@ -45,6 +45,7 @@ const HEAT_TIME: float = 0.35
 
 static var _finished: Dictionary = {}   # Color -> the material of all finished ones with that tint
 static var _slab_material: StandardMaterial3D = null
+static var _arms: Dictionary = {}       # BuildingData that joins up -> its meshes for "arm" and "diagonal"
 
 var data: BuildingData = null
 
@@ -55,6 +56,7 @@ var _spinners: Array[Node3D] = []
 var _aim := Vector3.ZERO                # direction in the world, or zero
 var _kick_left: float = 0.0
 var _joints: Dictionary = {}            # which side -> the part that reaches out there
+var _wall_ends: Node3D = null           # pieces of the wall this is part of
 
 # While it goes up, or turns into its next level.
 var _own_materials: Array[ShaderMaterial] = []
@@ -271,6 +273,31 @@ func join_up(sides: int) -> void:
 			_joints[i].visible = shows
 
 
+## Close the gaps to its neighbors with pieces of the wall that it is part of, for a building
+## that doesn't join up by itself. The sides are those of join_up.
+func join_wall(wall: BuildingData, sides: int) -> void:
+	if _wall_ends != null:
+		_wall_ends.queue_free()
+		_wall_ends = null
+	if sides == 0 or wall.model == null:
+		return
+	if not _arms.has(wall):
+		var model := wall.model.instantiate()
+		_arms[wall] = ["arm", "diagonal"].map(func(part: String) -> Mesh:
+			return (model.get_node(part) as MeshInstance3D).mesh)
+		model.free()
+	_wall_ends = Node3D.new()
+	_wall_ends.visible = _own_materials.is_empty()
+	for i: int in range(8):
+		if (sides & (1 << i)) != 0:
+			var end := MeshInstance3D.new()
+			end.mesh = _arms[wall][i % 2]
+			end.material_override = finished_material(wall.color)
+			end.rotation.y = i * PI * 0.25
+			_wall_ends.add_child(end)
+	add_child(_wall_ends)
+
+
 ## Turn towards a spot on the ground and fire.
 func shoot_at(target: Vector3) -> void:
 	_aim = target - global_position
@@ -352,6 +379,8 @@ func _show_scaffold(fraction: float) -> void:
 
 func _begin_work() -> void:
 	_own_materials = _make_own_materials()
+	if _wall_ends != null:
+		_wall_ends.visible = false
 	if has_node("sign"):
 		get_node("sign").visible = false
 	set_process(true)
@@ -361,6 +390,8 @@ func _end_work() -> void:
 	if _own_materials.is_empty():
 		return
 	_own_materials.clear()
+	if _wall_ends != null:
+		_wall_ends.visible = true
 	_paint(finished_material(data.color))
 	if _scaffold != null:
 		_scaffold.fold_up()

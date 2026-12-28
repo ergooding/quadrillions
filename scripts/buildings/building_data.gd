@@ -22,6 +22,11 @@ enum Category { CIVIC, MILITARY, DEFENSIVE }
 ## upgrade.
 @export var upgrades: Array[BuildingData] = []
 
+## Buildings that can be placed on top of it, such as towers on a wall. It turns into that
+## building, and keeps closing the way meanwhile. They must have the same footprint. Unlike the
+## next levels they can also be placed on their own, for the same price.
+@export var can_carry: Array[BuildingData] = []
+
 ## What can be made better about it, each on its own and in steps. Unlike with upgrades, the
 ## player can have all of them. See Improvements.
 @export var improvements: Array[ImprovementData] = []
@@ -49,9 +54,10 @@ func cost_up_to(level: BuildingData) -> Dictionary:
 	return total
 
 
-## The upgrades from this level to a later one, in order. Empty if it doesn't lead there.
+## The upgrades from this level to a later one, or to what it carries, in order. Empty if it
+## doesn't lead there.
 func _way_to(level: BuildingData) -> Array[BuildingData]:
-	for next: BuildingData in upgrades:
+	for next: BuildingData in upgrades + can_carry:
 		var way: Array[BuildingData] = [next]
 		if next == level:
 			return way

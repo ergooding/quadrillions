@@ -53,6 +53,10 @@ class Entry:
 class Step:
 	var entries: Array[Entry] = []
 	var is_removal: bool = false
+	## For a building put on top of another, such as a tower on a wall: what carries it, and
+	## what was put there. Otherwise null.
+	var below: BuildingData = null
+	var mounted: BuildingData = null
 
 
 # Injected by main.gd before add_child.
@@ -75,6 +79,7 @@ var _removal: Step = null
 
 func _ready() -> void:
 	placer.plan_placed.connect(_on_plan_placed)
+	placer.building_mounted.connect(_on_building_mounted)
 	placer.building_removing.connect(_on_building_removing)
 	placer.removal_finished.connect(_on_removal_finished)
 	BuildGrid.building_registered.connect(_on_building_registered)
@@ -103,6 +108,15 @@ func _replay(is_undo: bool) -> Array:
 	var to := _redo if is_undo else _undo
 	while not from.is_empty():
 		var step: Step = from.back()
+		if step.mounted != null:
+			var result := _replay_mount(step, is_undo)
+			if result.is_empty():
+				from.pop_back()   # one of them is gone
+				continue
+			if result[0]:
+				from.pop_back()
+				to.append(step)
+			return result
 		# Undoing removes what was placed. Redoing a placement puts it back.
 		var puts_back := step.is_removal == is_undo
 		if not puts_back:
@@ -130,6 +144,31 @@ func _replay(is_undo: bool) -> Array:
 			"Paid" if puts_back else "Returned", Economy.describe(cost)
 		]]
 	return [false, "Nothing to %s." % ("undo" if is_undo else "redo")]
+
+
+## Take a building off what carries it, or put it there again. Returns the same as undo, or
+## nothing if there is nothing left to do.
+func _replay_mount(step: Step, is_undo: bool) -> Array:
+	var node := step.entries[0].node
+	if node == null:
+		return []
+	if is_undo:
+		var refund := placer.unmount(node, step.below, step.mounted)
+		if refund.is_empty():
+			return []
+		return [true, "Undone: %s taken off the %s. Returned %s." % [
+			step.mounted.display_name, step.below.display_name, Economy.describe(refund)
+		]]
+	if step.mounted not in (node.get_meta("building_data") as BuildingData).can_carry:
+		return []
+	_is_replaying = true
+	var refusal := placer.mount(node, step.mounted)
+	_is_replaying = false
+	if refusal != "":
+		return [false, refusal]
+	return [true, "Redone: %s put on the %s. Paid %s." % [
+		step.mounted.display_name, step.below.display_name, Economy.describe(step.mounted.cost)
+	]]
 
 
 ## Why the buildings of a step can't be put back, or "". It is all or nothing.
@@ -188,6 +227,17 @@ func _on_plan_placed(nodes: Array[Node3D]) -> void:
 		entry.node = node
 		_entries[node] = entry
 		step.entries.append(entry)
+	_record(step)
+
+
+func _on_building_mounted(node: Node3D, below: BuildingData, data: BuildingData) -> void:
+	# What wasn't placed by the player has no entry.
+	if _is_replaying or not _entries.has(node):
+		return
+	var step := Step.new()
+	step.entries.append(_entries[node])
+	step.below = below
+	step.mounted = data
 	_record(step)
 
 

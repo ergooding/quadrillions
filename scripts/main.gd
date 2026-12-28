@@ -451,6 +451,7 @@ func _build_tower_system() -> void:
 	var looks := BuildingLooks.new()
 	looks.name = "BuildingLooks"
 	looks.tower_system = _tower_system
+	looks.building_types = _building_types
 	add_child(looks)
 
 
@@ -497,11 +498,13 @@ func _build_units() -> void:
 	_upgrades.process_mode = Node.PROCESS_MODE_PAUSABLE
 	_upgrades.placer = _placer
 	add_child(_upgrades)
+	_placer.upgrades = _upgrades
 
 	_improvements = Improvements.new()
 	_improvements.name = "Improvements"
 	_improvements.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(_improvements)
+	_placer.improvements = _improvements
 
 	_history = BuildHistory.new()
 	_history.name = "BuildHistory"

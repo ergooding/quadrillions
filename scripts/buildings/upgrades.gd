@@ -50,7 +50,8 @@ func _finish(building: Node3D) -> void:
 ## Pay for one of a building's next levels and start on it. Returns why that is not
 ## possible, or "".
 func order(building: Node3D, next: BuildingData) -> String:
-	if next not in (building.get_meta("building_data") as BuildingData).upgrades:
+	var data: BuildingData = building.get_meta("building_data")
+	if next not in data.upgrades and next not in data.can_carry:
 		return "That building can't be upgraded to that."
 	if is_upgrading(building):
 		return "It is already being upgraded."

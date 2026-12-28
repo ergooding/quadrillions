@@ -78,6 +78,8 @@ func _ready() -> void:
 	BuildGrid.building_upgraded.connect(
 		func(_building: Node3D, _old: BuildingData, _data: BuildingData) -> void: _request_refresh())
 	BuildGrid.site_removed.connect(func(_building: Node3D) -> void: _request_refresh())
+	BuildGrid.site_changed.connect(
+		func(_building: Node3D, _data: BuildingData) -> void: _request_refresh())
 
 
 func _exit_tree() -> void:

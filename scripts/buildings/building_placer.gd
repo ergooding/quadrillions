@@ -10,6 +10,9 @@ extends Node
 signal building_placed(building_node: Node3D, data: BuildingData, cell: Vector2i)
 ## Emitted after a click or a line with everything it placed, if anything.
 signal plan_placed(building_nodes: Array[Node3D])
+## Emitted when a building was put on top of one that can carry it, such as a tower on a wall.
+## The node stays the same.
+signal building_mounted(building_node: Node3D, below: BuildingData, data: BuildingData)
 ## Emitted just before a building is removed, while it is still in place.
 signal building_removing(building_node: Node3D)
 ## Emitted when a building is removed, with what was given back for it.
@@ -45,6 +48,8 @@ const SITE_COLOR := Color(0.95, 0.62, 0.20)
 # Injected by main.gd.
 var camera: Camera3D = null
 var buildings_parent: Node3D = null
+var upgrades: Upgrades = null
+var improvements: Improvements = null
 
 # Active placement state.
 var _active_data: BuildingData = null
@@ -239,15 +244,20 @@ func _center_at(cell: Vector2i) -> Vector2:
 ## Returns true if anything was placed.
 func _build_plan() -> bool:
 	var placed: Array[Node3D] = []
+	var mounted := false
 	# Placing changes the plan, so go through a copy.
 	for planned: PlannedBuilding in plan.duplicate():
 		if planned.status == PlannedBuilding.Status.OK:
+			var below := carrier_at(planned.data, planned.cell)
+			if below != null:
+				mounted = mount(below, planned.data) == "" or mounted
+				continue
 			var node := _do_place(planned.data, planned.cell)
 			if node != null:
 				placed.append(node)
 	if not placed.is_empty():
 		plan_placed.emit(placed)
-	elif not plan.is_empty():
+	elif not mounted and not plan.is_empty():
 		# Say why. For a shape, the first cell with a real problem explains it.
 		for planned: PlannedBuilding in plan:
 			var reason := _refusal(planned.data, planned.cell)
@@ -255,7 +265,7 @@ func _build_plan() -> bool:
 				placement_refused.emit(reason)
 				break
 	_update_plan()
-	return not placed.is_empty()
+	return mounted or not placed.is_empty()
 
 
 # ---------------------------------------------------------------------------
@@ -284,10 +294,7 @@ func _make_plan() -> Array[PlannedBuilding]:
 		var standing := BuildGrid.get_building(cell)
 		if standing == null:
 			standing = BuildGrid.site_at(cell)
-		if (
-			_active_data.is_drawn and standing != null
-			and standing.get_meta("building_id") == _active_data.id
-		):
+		if _active_data.is_drawn and standing != null and _is_part_of_wall(standing):
 			status = PlannedBuilding.Status.ALREADY_BUILT
 		elif _site_problem(_active_data, cell) != "":
 			status = PlannedBuilding.Status.BLOCKED
@@ -324,6 +331,12 @@ func _make_guide() -> Array[Vector2i]:
 	return WallShapes.circle(_center, _radius).filter(BuildGrid.contains)
 
 
+## True for what the wall being placed can pass over: walls, and what they carry.
+func _is_part_of_wall(building: Node3D) -> bool:
+	var data: BuildingData = building.get_meta("building_data")
+	return data == _active_data or data in _active_data.can_carry
+
+
 ## Why a building can't be placed at a cell, or "" if it can.
 func _refusal(data: BuildingData, cell: Vector2i) -> String:
 	if Progress.problem(data) != "":
@@ -341,6 +354,8 @@ func _site_problem(data: BuildingData, cell: Vector2i) -> String:
 	var problem := Terrain.problem(Rect2i(cell, data.footprint))
 	if problem != "":
 		return problem
+	if carrier_at(data, cell) != null:
+		return ""
 	if not BuildGrid.can_place(cell, data.footprint, data):
 		return "Can't build there."
 	var extract := ExtractAbility.of(data)
@@ -432,6 +447,61 @@ func put_site(data: BuildingData, cell: Vector2i, first_level: BuildingData = nu
 	return node
 
 
+## The building or site at a cell that a type can be put on top of, or null.
+func carrier_at(data: BuildingData, cell: Vector2i) -> Node3D:
+	var below := BuildGrid.get_building(cell)
+	if below == null:
+		below = BuildGrid.site_at(cell)
+	if below == null or upgrades.is_upgrading(below):
+		return null
+	return below if data in (below.get_meta("building_data") as BuildingData).can_carry else null
+
+
+## Pay for a building and put it on top of one that can carry it. One that stands goes on
+## closing the way until it is done, and a site just becomes the other building. Returns why
+## that is not possible, or "".
+func mount(below: Node3D, data: BuildingData) -> String:
+	var old: BuildingData = below.get_meta("building_data")
+	if BuildGrid.is_site(below):
+		if Progress.problem(data) != "":
+			return Progress.problem(data)
+		if not Economy.try_spend(data.cost):
+			return "Not enough %s." % " or ".join(Economy.missing(data.cost))
+		_change_site(below, data)
+	else:
+		var refusal := upgrades.order(below, data)
+		if refusal != "":
+			return refusal
+	building_mounted.emit(below, old, data)
+	return ""
+
+
+## Take a building off what carries it, finished or not. Returns what was given back, which is
+## all it cost, or an empty dictionary if it isn't there.
+func unmount(node: Node3D, below: BuildingData, data: BuildingData) -> Dictionary:
+	if upgrades.next_of(node) == data:
+		return upgrades.cancel(node)
+	if node.get_meta("building_data") != data:
+		return {}
+	var refund := improvements.cancel_all(node)
+	var paid := Economy.sum(data.cost, Improvements.price_of(Improvements.levels_of(node)))
+	Economy.add(paid)
+	Improvements.clear(node)
+	if BuildGrid.is_site(node):
+		_change_site(node, below)
+	else:
+		BuildGrid.upgrade_building(node, below)
+		dress(node, below)
+	return Economy.sum(refund, paid)
+
+
+func _change_site(node: Node3D, data: BuildingData) -> void:
+	# The look first, because whoever hears of the change may show something on it.
+	node.set_meta("building_data", data)
+	dress(node, data)
+	BuildGrid.change_site(node, data)
+
+
 ## What was paid for a placed building, upgrades and improvements included.
 func cost_of(node: Node3D) -> Dictionary:
 	var first_level: BuildingData = _placed_data[node]
@@ -496,8 +566,6 @@ func build_node(data: BuildingData, cell: Vector2i) -> Node3D:
 	var body := Node3D.new()
 	body.name = data.id + "_" + str(cell.x) + "_" + str(cell.y)
 
-	# Set metadata so Phase 2 can identify buildings.
-	body.set_meta("building_id", data.id)
 	body.set_meta("building_data", data)
 
 	var center := BuildGrid.cell_to_world_center(cell, data.footprint)

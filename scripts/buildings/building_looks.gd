@@ -12,16 +12,26 @@ const SIDES: Array[Vector2i] = [
 
 # Injected by main.gd before add_child.
 var tower_system: TowerSystem = null
+var building_types: Array[BuildingData] = []
+
+var _walls: Dictionary = {}   # BuildingData -> the type that can carry it, like a wall a tower
 
 ## Set when buildings came or went, so that walls must look at their neighbors again.
 var _outdated: bool = true
 
 
 func _ready() -> void:
+	for data: BuildingData in building_types:
+		for carried: BuildingData in data.can_carry:
+			_walls[carried] = data
 	BuildGrid.buildings_changed.connect(func() -> void: _outdated = true)
 	BuildGrid.site_added.connect(
 		func(_building: Node3D, _data: BuildingData, _cell: Vector2i) -> void: _outdated = true)
 	BuildGrid.site_removed.connect(func(_building: Node3D) -> void: _outdated = true)
+	BuildGrid.site_changed.connect(
+		func(_building: Node3D, _data: BuildingData) -> void: _outdated = true)
+	BuildGrid.building_upgraded.connect(
+		func(_building: Node3D, _old: BuildingData, _data: BuildingData) -> void: _outdated = true)
 	BuildGrid.building_improved.connect(func(building: Node3D) -> void:
 		BuildingLook.of(building).show_levels(Improvements.levels_of(building)))
 	tower_system.fired.connect(func(building: Node3D, at: Vector3) -> void:
@@ -44,7 +54,8 @@ func _process(_delta: float) -> void:
 	for cell: Vector2i in taken:
 		var building: Node3D = taken[cell]
 		var look := BuildingLook.of(building)
-		if not look.joins_up():
+		var wall: BuildingData = _walls.get(look.data)
+		if not look.joins_up() and wall == null:
 			continue
 		var sides := 0
 		for i: int in range(SIDES.size()):
@@ -54,5 +65,11 @@ func _process(_delta: float) -> void:
 				taken.has(cell + Vector2i(side.x, 0)) or taken.has(cell + Vector2i(0, side.y))
 			)
 			if taken.has(cell + side) and not is_linked:
-				sides |= 1 << i
-		look.join_up(sides)
+				# A tower only closes up with the wall and the other towers in it.
+				var other := BuildingLook.of(taken[cell + side]).data
+				if wall == null or other == wall or _walls.get(other) == wall:
+					sides |= 1 << i
+		if wall == null:
+			look.join_up(sides)
+		else:
+			look.join_wall(wall, sides)

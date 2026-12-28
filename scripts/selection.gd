@@ -74,6 +74,10 @@ func _ready() -> void:
 			if buildings.has(node):
 				_unmark(node)
 				_refresh_marks())
+	BuildGrid.site_changed.connect(func(node: Node3D, _data: BuildingData) -> void:
+		if buildings.has(node):
+			_unmark(node)
+			_refresh_marks())
 	BuildGrid.building_improved.connect(func(node: Node3D) -> void:
 		if buildings.has(node):
 			_show_range())

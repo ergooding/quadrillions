@@ -15,6 +15,8 @@ A building is a data file made of parts. Read [the building blocks](../abilities
 
 **An improvement** is a file in `resources/improvement_data/`, listed in `improvements` of every type that can have it. Use it for a single number that gets better while the building stays what it is, and a next level when it becomes something else. Each step names its whole effect, not what it adds to the step before. For the attack of a building that is there, ask `Improvements.attack_of`.
 
+**What can go on top of a building**, such as a tower on a wall, is listed in its `can_carry`. It must have the same footprint, and be as strong as what carries it.
+
 **Actions** follow from the parts of a building, in `BuildingActions.of`. `CommandData` is for what isn't training, upgrading and so on, such as repairing.
 
 If a type needs behavior that no part has, add a part. The id checks for the wall and the Town Hall are old; don't add more.
@@ -25,6 +27,7 @@ A system that acts on buildings listens to `BuildGrid` and keeps its own state p
 
 | Signal | When |
 |---|---|
+| `site_changed` | A site is going to be another building, such as a tower instead of a wall. |
 | `site_added`, `site_removed` | It was placed but isn't built yet, or no longer is a site. A site blocks nobody and does nothing. |
 | `building_registered` | It is finished and stands. Start here. |
 | `building_upgraded` | It got the data of its next level. Read anything you kept from the old data again. |
@@ -37,7 +40,7 @@ A system that acts on buildings listens to `BuildGrid` and keeps its own state p
 
 - `BuildingLook` is the child "Look" of every building: its model, what moves, and how it goes up. It decides nothing. `BuildingLooks` tells it what the systems do.
 - **Every building goes up in the same way**: a lattice shows what is planned, and the building fills it from the ground up inside a `Scaffold`. An upgrade does the same with the next level. This works for any model, so don't make one for a single type.
-- **Walls must link**, to all eight neighbors and also as sites. A model links if it has the parts `post`, `arm`, `diagonal` and `straight`.
+- **Walls must link**, to all eight neighbors and also as sites. A model links if it has the parts `post`, `arm`, `diagonal` and `straight`. What a wall can carry gets the wall's arms (`BuildingLook.join_wall`).
 
 ## Rules
 

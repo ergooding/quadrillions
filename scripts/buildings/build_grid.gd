@@ -28,6 +28,8 @@ signal building_settled(building_node: Node3D, data: BuildingData, cell: Vector2
 ## no longer is one, because it was finished or cancelled.
 signal site_added(building_node: Node3D, data: BuildingData, cell: Vector2i)
 signal site_removed(building_node: Node3D)
+## Emitted when a site is going to be another building than before.
+signal site_changed(building_node: Node3D, data: BuildingData)
 
 ## Emitted when a unit has closed cells by standing on them, or opened them again.
 signal stands_changed
@@ -246,6 +248,12 @@ func finish_site(building: Node3D) -> void:
 	var cell: Vector2i = _sites[building]
 	_drop_site(building)
 	place_building(cell, data.footprint, building, data)
+
+
+## Let a site become another building with the same footprint.
+func change_site(building: Node3D, data: BuildingData) -> void:
+	building.set_meta("building_data", data)
+	site_changed.emit(building, data)
 
 
 ## Give up a site.

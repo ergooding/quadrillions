@@ -47,6 +47,7 @@ var _think_left: float = 0.0
 func _ready() -> void:
 	BuildGrid.site_added.connect(_on_site_added)
 	BuildGrid.site_removed.connect(_on_site_removed)
+	BuildGrid.site_changed.connect(_on_site_changed)
 	NavManager.navmesh_updated.connect(func() -> void: _skipped.clear())
 
 
@@ -284,6 +285,14 @@ func _on_site_added(building: Node3D, data: BuildingData, cell: Vector2i) -> voi
 	site.cell = cell
 	_sites[building] = site
 	placer.show_progress(building, 0.0)
+
+
+## The work done so far counts for the other building too.
+func _on_site_changed(building: Node3D, data: BuildingData) -> void:
+	var site: Site = _sites[building]
+	site.data = data
+	site.done = minf(site.done, data.build_time)
+	placer.show_progress(building, progress_of(building))
 
 
 ## The site was finished or cancelled.
