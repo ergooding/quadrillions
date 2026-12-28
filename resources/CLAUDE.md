@@ -10,6 +10,7 @@ Types and numbers live here, so that a new building, unit or enemy needs little 
 | `unit_upgrades/` | a step of the upgrade path of a unit | [the player's units](../scripts/units/CLAUDE.md) |
 | `parts/` | a part with the same settings for everything that has it, such as digging in | [the building blocks](../scripts/abilities/CLAUDE.md) |
 | `travel/` | a way to move, such as on wheels | [the player's units](../scripts/units/CLAUDE.md) |
+| `death_looks/` | how a unit dies | [the player's units](../scripts/units/CLAUDE.md) |
 | `shot_looks/` | what the shots of a weapon look like | [the building blocks](../scripts/abilities/CLAUDE.md) |
 | `enemy_data/` | an enemy | [enemies](../scripts/hordes/CLAUDE.md) |
 | `civilizations/` | a civilization of natives | [enemies](../scripts/hordes/CLAUDE.md) |

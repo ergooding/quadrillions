@@ -91,8 +91,9 @@ func forget_targets() -> void:
 
 
 ## Let members fall or get up again until there are so many. The one closest to a spot falls
-## first.
-func set_count(count: int, near: Vector3) -> void:
+## first. Returns those who fell.
+func set_count(count: int, near: Vector3) -> Array[Member]:
+	var fallen: Array[Member] = []
 	while members.size() > maxi(count, 0):
 		var closest := members[0]
 		for member: Member in members:
@@ -100,8 +101,10 @@ func set_count(count: int, near: Vector3) -> void:
 				closest = member
 		closest.target = null
 		members.erase(closest)
+		fallen.append(closest)
 	while members.size() < count:
 		_add_member(near if members.is_empty() else members[members.size() / 2].position)
+	return fallen
 
 
 func nearest_spot(to: Vector3) -> Vector3:

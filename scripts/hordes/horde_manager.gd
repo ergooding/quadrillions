@@ -124,8 +124,8 @@ var unit_manager: UnitManager = null
 ## Draws the shots of enemies. Set by main.gd.
 var shots: Shots = null
 
-## The spots that the smallest leave when they die.
-var _splats: Splats = null
+## The spots that the smallest leave when they die, and the player's units.
+var splats: Splats = null
 
 ## Where the crowd darkens the ground and each other, or null.
 var crowd_shade: CrowdShade = null
@@ -157,8 +157,8 @@ func _ready() -> void:
 	native_buildings.map = map
 	add_child(native_buildings)
 	_build_spawner()
-	_splats = Splats.new()
-	add_child(_splats)
+	splats = Splats.new()
+	add_child(splats)
 	_make_grounds()
 	_need_types_of(wave_plan.wave(0))
 	_crowds = _spawner.crowds_of(wave_plan.wave(0))
@@ -278,7 +278,7 @@ func clear_units() -> void:
 		u.flight = null
 	_compact_dead_units()
 	_bodies.clear()
-	_splats.clear()
+	splats.clear()
 	_draw_units()
 
 
@@ -543,7 +543,7 @@ func _splat(u: HordeUnit, way: Vector3) -> void:
 	if not u.is_seen:
 		return
 	var at := u.drawn_position()
-	_splats.add(at, way, u.data.height * u.size, u.data.color.darkened(0.05))
+	splats.add(at, way, u.data.height * u.size, u.data.color.darkened(0.05))
 	shots.spray(at, way, u.data.height * u.size, u.data.color.darkened(0.1))
 
 
@@ -606,7 +606,8 @@ func shoot(shooter: HordeUnit) -> bool:
 		if attack.splash > 0.0:
 			hit_player(spot, shooter.weapon.damage(), attack)
 		else:
-			unit_manager.damage(target, shooter.weapon.damage(), spot)
+			unit_manager.damage(
+				target, shooter.weapon.damage(), spot, Blow.new(Blow.Cause.HIT, spot - from))
 	else:
 		return false
 	return true
@@ -765,7 +766,9 @@ func _update_fighting(u: HordeUnit, delta: float) -> void:
 		if attack.is_ranged():
 			shots.fire(_muzzle_of(u, spot), spot, attack)
 		var force := _charge_force(u)
-		unit_manager.damage(foe, u.weapon.damage() * force * attack.climb_force(rise), spot)
+		unit_manager.damage(
+			foe, u.weapon.damage() * force * attack.climb_force(rise), spot,
+			Blow.new(Blow.Cause.HIT, spot - u.drawn_position()))
 		var thorns := ThornsAbility.of(foe.data)
 		if thorns != null and not attack.is_ranged():
 			damage_unit(

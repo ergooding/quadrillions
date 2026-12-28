@@ -19,6 +19,8 @@ var data: UnitData = null
 
 var position: Vector3 = Vector3.ZERO
 var hp: float = 0.0
+## The last hit on it.
+var blow: Blow = null
 ## The most it could have when that last changed.
 var _full: float = 0.0
 

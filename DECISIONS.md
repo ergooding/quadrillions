@@ -10,6 +10,12 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-28
 
+### The player's units die dramatically
+Units no longer just disappear. How one dies depends on what killed it: it falls over, swells up and bursts, is torn into pieces of its own model, or flails about in flames. Vehicles and giants stagger while parts fly off, and crash down so that the ground shakes.
+- **Decided by Evan:** a more dynamic and dramatic death system for units. No reason recorded.
+- **Result:** in `main`, for every unit, with whatever model and grafts it has. It is only a look: a unit is gone from the game as soon as it has no health, as before.
+- **Unconfirmed:** that "units" means the player's, so that natives still fall or splat as before. All kinds of deaths and their settings: that 45% of those killed by an ordinary hit burst, that a blow of half the health tears one apart, and that explosions tear most apart. The magenta fluid. That bodies lie for 5 seconds, giants for 9, and pieces for up to 6, with at most 120 bodies and 220 pieces at once. That doubles still just disappear.
+
 ### Each civilization fights its own way
 City-states hold together, kingdoms charge and industrial nations shoot, so each asks for another defense. This replaces that all three have the same roles with the same numbers.
 - **Decided by Evan:** the proposal, which has:

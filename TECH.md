@@ -148,6 +148,10 @@ Rationale:
 - `HordeManager.damage_unit` takes the way of the hit, and `strike` passes on that of the attack. Whatever hurts natives should give one, or they fall forwards.
 - One who dies on its feet gets a `Flight.fall` and joins `_bodies`, which are only drawn. A type with `splats` in its data goes to `Splats` instead: one MultiMesh of spots that a shader draws by their age. 700 deaths at once spend 5 ms on this, and 250 bodies cost up to 1.8 ms per step.
 
+- **The player's units** go to `UnitDeaths`, which `UnitManager` owns. The `Blow` passed to `UnitManager.damage` (cause, way, and share of the health) and the `DeathLook` of the type decide what happens. The files are in `resources/death_looks/`; `common` and `giant` are used by themselves, depending on the size, unless a type sets its `death`.
+- `Pieces` cuts a model up when the first unit of a type comes, and again when a graft is added, which takes a few ms. Models from `art/` consist of closed shells, and shells close to each other become a piece, so no model needs anything of its own. 109 bodies and 220 pieces took about 2 ms per step at most, together with everything else that `UnitManager` does.
+- Pictures of units made with the `opengl3` driver have wrong colors. Use Vulkan with `forward_plus`, also in software (`mesa-vulkan-drivers`).
+
 ### Explosions
 - `Push` is a setting of `AttackAbility` and `BurstAbility`: how fast, how far, and how wide. With an `arc` below 360 it is a blow that sweeps to the front, for `HordeManager.push(at, push, facing)`.
 - `HordeManager.explode` throws both sides and sends `exploded`, which `main.gd` answers with an `Explosion` and by shaking the camera. Call it before dealing the damage, so that the dead fly too.

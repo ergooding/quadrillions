@@ -90,7 +90,7 @@ void fragment() {
 		ALBEDO = tint * mix(0.75, 1.1, step(0.5, rough)) * shape;
 		ALPHA = shape;
 	} else {
-		float shape = step(dot(at, at), 0.55 + 0.3 * sin(atan(at.y, at.x) * 3.0 + bit.z * 9.0)) * smoothstep(0.0, 0.2, left);
+		float shape = step(dot(at, at), 0.6 + 0.15 * sin(atan(at.y, at.x) * 3.0 + bit.z * 9.0)) * smoothstep(0.0, 0.2, left);
 		ALBEDO = tint * mix(0.6, 1.0, smoothstep(0.8, -0.8, at.x + at.y)) * shape;
 		ALPHA = shape;
 	}
