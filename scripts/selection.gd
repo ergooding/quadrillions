@@ -635,17 +635,13 @@ static func make_ring(radius: float, thickness: float, color: Color) -> Node3D:
 	return _make_marker(mesh, Vector3(0.0, MARKER_HEIGHT, 0.0), color)
 
 
-## Show the area a building or unit collects from, and how far it can shoot. Returns
-## the outline for the latter, which still has to be told where it is, or null.
+## Show how far a building or unit can shoot. Returns the outline, which still has to be
+## told where it is, or null.
 static func add_ability_marks(marker: Node3D, data: EntityData, attack: AttackAbility) -> RangeOutline:
 	var outline: RangeOutline = null
 	if attack != null and attack.is_ranged():
 		outline = RangeOutline.new(attack, RANGE_COLOR)
 		marker.add_child(outline)
-	var extract := ExtractAbility.of(data)
-	if extract != null and data is BuildingData:
-		var footprint := Vector2((data as BuildingData).footprint)
-		marker.add_child(make_outline(footprint + Vector2.ONE * extract.reach * 2.0, RANGE_COLOR))
 	return outline
 
 

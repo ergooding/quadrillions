@@ -29,16 +29,9 @@ const NAMES: Dictionary = {
 class Producer:
 	var building: Node3D
 	var data: BuildingData
-	var cell: Vector2i
-	## False while it walks. It collects nothing then.
-	var is_standing: bool = true
-	## Null if it has no such ability, and seconds until the next delivery.
 	var income: IncomeAbility
+	## Seconds until the next delivery.
 	var income_left: float = 0.0
-	var extract: ExtractAbility
-	var extract_left: float = 0.0
-	## Deposit cells it collects from.
-	var worked_cells: int = 0
 	## Fractions that weren't paid out yet, as resource id -> amount.
 	var rest: Dictionary = {}
 
@@ -51,8 +44,8 @@ var _amounts: Dictionary = {}
 var _supplies_total: int = 0
 var _felt_shortage: float = 0.0
 var _producers: Dictionary = {}   # building node -> Producer, oldest first
-var _claimed: Dictionary = {}     # deposit cell -> true, if a building works it
-var _site_cells: Dictionary = {}  # unfinished building -> number of cells it will work
+## Fractions of what was gathered that weren't added yet, as resource id -> amount.
+var _delivery_rest: Dictionary = {}
 
 
 func _ready() -> void:
@@ -60,13 +53,7 @@ func _ready() -> void:
 	Progress.changed.connect(func() -> void: changed.emit())
 	BuildGrid.building_registered.connect(_on_building_registered)
 	BuildGrid.building_unregistered.connect(_on_building_unregistered)
-	BuildGrid.building_lifted.connect(_on_building_lifted)
-	BuildGrid.building_settled.connect(_on_building_settled)
 	BuildGrid.building_upgraded.connect(_on_building_upgraded)
-	BuildGrid.site_added.connect(
-		func(_building: Node3D, _data: BuildingData, _cell: Vector2i) -> void: _assign_deposits())
-	BuildGrid.site_removed.connect(func(_building: Node3D) -> void: _assign_deposits())
-	Terrain.cleared.connect(func(_cells: Array[Vector2i]) -> void: _assign_deposits())
 
 
 ## Start a run on a map. Call before anything is placed.
@@ -84,8 +71,7 @@ func reset() -> void:
 	_supplies_total = 0
 	_felt_shortage = 0.0
 	_producers.clear()
-	_claimed.clear()
-	_site_cells.clear()
+	_delivery_rest.clear()
 	changed.emit()
 
 
@@ -95,15 +81,7 @@ func _process(delta: float) -> void:
 			producer.income_left -= delta
 			if producer.income_left <= 0.0:
 				producer.income_left += producer.income.interval
-				_pay(producer, income_of(producer.building), StatBonus.Stat.INCOME)
-		if producer.extract != null:
-			producer.extract_left -= delta
-			if producer.extract_left <= 0.0:
-				producer.extract_left += producer.extract.interval
-				_pay(
-					producer, _yield(producer.extract, producer.worked_cells),
-					StatBonus.Stat.EXTRACTION
-				)
+				_pay(income_of(producer.building), StatBonus.Stat.INCOME, producer.rest)
 
 
 # ---------------------------------------------------------------------------
@@ -242,100 +220,34 @@ func income_of(building: Node3D) -> Dictionary:
 	return result
 
 
-## Pay out amounts with their bonus. What is less than one whole waits for the next time.
-func _pay(producer: Producer, amounts: Dictionary, stat: StatBonus.Stat) -> void:
+## Take in what a unit has gathered, with the bonus on extraction.
+func deliver(amounts: Dictionary) -> void:
+	_pay(amounts, StatBonus.Stat.EXTRACTION, _delivery_rest)
+
+
+## Pay out amounts with their bonus. What is less than one whole waits in rest for the next
+## time.
+func _pay(amounts: Dictionary, stat: StatBonus.Stat, rest: Dictionary) -> void:
 	var whole: Dictionary = {}
 	for type: String in amounts:
-		var due: float = amounts[type] * Progress.factor(stat) + producer.rest.get(type, 0.0)
+		var due: float = amounts[type] * Progress.factor(stat) + rest.get(type, 0.0)
 		whole[type] = floori(due + 0.0001)
-		producer.rest[type] = due - whole[type]
+		rest[type] = due - whole[type]
 	add(whole)
 
 
-## What a placed building collects from deposits at each delivery, or will once it
-## is finished.
-func extracted_by(building: Node3D) -> Dictionary:
-	if BuildGrid.is_site(building):
-		var data: BuildingData = building.get_meta("building_data")
-		return _yield(ExtractAbility.of(data), _site_cells.get(building, 0))
-	var producer: Producer = _producers.get(building)
-	return {} if producer == null else _yield(producer.extract, producer.worked_cells)
-
-
-## What a building would collect from deposits if it were placed at a cell.
-func extracted_at(data: BuildingData, cell: Vector2i) -> Dictionary:
-	var free := _workable_cells(data, cell).filter(func(at: Vector2i) -> bool:
-		return BuildGrid.site_at(at) == null)
-	return _yield(ExtractAbility.of(data), free.size())
-
-
-func _yield(extract: ExtractAbility, worked_cells: int) -> Dictionary:
-	if extract == null or worked_cells == 0:
-		return {}
-	return {extract.resource: worked_cells * extract.per_cell}
-
-
-## Deposit cells a building at a cell could collect from: in reach, not built
-## over, and not already worked by another building.
-func _workable_cells(data: BuildingData, cell: Vector2i) -> Array[Vector2i]:
-	var result: Array[Vector2i] = []
-	var extract := ExtractAbility.of(data)
-	if extract == null or _map == null:
-		return result
-	var footprint := Rect2i(cell, data.footprint)
-	var area := footprint.grow(extract.reach)
-	for x: int in range(area.position.x, area.end.x):
-		for y: int in range(area.position.y, area.end.y):
-			var at := Vector2i(x, y)
-			if (
-				_map.resource_at(at) == extract.resource and not footprint.has_point(at)
-				and not _claimed.has(at) and not BuildGrid.is_occupied(at)
-			):
-				result.append(at)
-	return result
-
-
-## Divide the deposits among the buildings that collect from them. Where two
-## reach the same cell, the older building gets it, and buildings that are not
-## finished come last.
-func _assign_deposits() -> void:
-	_claimed.clear()
-	for producer: Producer in _producers.values():
-		var cells: Array[Vector2i] = []
-		if producer.is_standing:
-			cells = _workable_cells(producer.data, producer.cell)
-		producer.worked_cells = cells.size()
-		for cell: Vector2i in cells:
-			_claimed[cell] = true
-	_site_cells.clear()
-	for building: Node3D in BuildGrid.sites():
-		var data: BuildingData = building.get_meta("building_data")
-		var cells := _workable_cells(data, BuildGrid.sites()[building])
-		_site_cells[building] = cells.size()
-		for cell: Vector2i in cells:
-			_claimed[cell] = true
-
-
-func _on_building_registered(building: Node3D, data: BuildingData, cell: Vector2i) -> void:
+func _on_building_registered(building: Node3D, data: BuildingData, _cell: Vector2i) -> void:
 	var supplies := SuppliesAbility.of(data)
 	if supplies != null:
 		_supplies_total += supplies.amount
 	var income := IncomeAbility.of(data)
-	var extract := ExtractAbility.of(data)
-	if income != null or extract != null:
+	if income != null:
 		var producer := Producer.new()
 		producer.building = building
 		producer.data = data
-		producer.cell = cell
-		if income != null:
-			producer.income = income
-			producer.income_left = income.interval
-		if extract != null:
-			producer.extract = extract
-			producer.extract_left = extract.interval
+		producer.income = income
+		producer.income_left = income.interval
 		_producers[building] = producer
-	# Any building can cover a deposit.
-	_assign_deposits()
 	changed.emit()
 
 
@@ -351,23 +263,6 @@ func _on_building_upgraded(building: Node3D, old_data: BuildingData, data: Build
 		var producer: Producer = _producers[building]
 		producer.data = data
 		producer.income = IncomeAbility.of(data)
-		producer.extract = ExtractAbility.of(data)
-	_assign_deposits()
-	changed.emit()
-
-
-func _on_building_lifted(building: Node3D, _data: BuildingData) -> void:
-	if _producers.has(building):
-		_producers[building].is_standing = false
-	_assign_deposits()
-	changed.emit()
-
-
-func _on_building_settled(building: Node3D, _data: BuildingData, cell: Vector2i) -> void:
-	if _producers.has(building):
-		_producers[building].is_standing = true
-		_producers[building].cell = cell
-	_assign_deposits()
 	changed.emit()
 
 
@@ -376,5 +271,4 @@ func _on_building_unregistered(building: Node3D, data: BuildingData) -> void:
 	if supplies != null:
 		_supplies_total -= supplies.amount
 	_producers.erase(building)
-	_assign_deposits()
 	changed.emit()

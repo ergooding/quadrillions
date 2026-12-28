@@ -1,19 +1,15 @@
-## ExtractAbility — collects a resource from what has a DepositAbility around it. Economy
-## divides the deposits and pays out what they yield.
+## ExtractAbility — a node that units with a GatherAbility for the same resource bring what
+## they gather to. It collects nothing by itself. For buildings only: Gathering sends the
+## units out from here and takes in what they bring.
 class_name ExtractAbility
 extends Ability
 
-## Resource it collects: "stone" or "timber".
+## Resource it takes in: "stone" or "timber".
 @export var resource: String = ""
 
-## How many cells beyond its footprint it can collect from.
-@export var reach: int = 2
-
-## Amount collected per deposit cell every interval.
-@export var per_cell: int = 1
-
-## Seconds between deliveries.
-@export var interval: float = 10.0
+## One of these comes with the building for free, or null. It must also be in the
+## building's TrainAbility, which lets it out and trains more.
+@export var worker: UnitData = null
 
 
 ## The extraction of a type of building, or null.

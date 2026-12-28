@@ -18,6 +18,12 @@ Every weapon has its own kind of shot instead of a thin line: a flash that light
 - **Result:** in `main`, for every building, unit and native that shoots.
 - **Unconfirmed:** all looks. That a shell from a Mortar (0.75 seconds) or a Lobber (0.6 seconds) now takes time to land, follows its target, and hurts only then; if the target dies first, it lands where that was. All other shots still hit at once, and only look as if they fly. That turrets snap to their target when they shoot. That splash damage no longer draws a ring.
 
+### Specialized workers gather the resources
+Every resource node (Stone Cutter, Forestry Station) comes with a specialized worker once it is built, and more can be built there. They are how resources are gathered. They bring them back to the node in batches, and can roam to any deposit around, but the nearest to their node comes first. This replaces extraction buildings that collect from the cells in reach by themselves.
+- **Why:** Evan's request. No reason recorded.
+- **Result:** in `main`. "Gathering" in [DESIGN.md](DESIGN.md) says how it works.
+- **Unconfirmed:** 6 stone or timber per batch and 8 seconds to gather it, so one worker beside its deposit brings in about 42 a minute, two about 84 and three about 126. A node used to bring in 60 to 90 a minute at a good spot and up to 150 at the best one. That another worker costs 30 money and 8 seconds, and that each takes up 1 of the supplies, the free one too. That nearest means the shortest walk from the node, around walls and cliffs. That a cell has room for one worker, so more of them go farther. That deposits still never run out. That the worker of the Forestry Station is the Woodcutter, who still clears dense forest where told to, and that the one of the Stone Cutter is a new Quarrier, a blue version of the Woodcutter's walker. That a right click sends selected ones to another deposit, until their next order. That workers whose node is gone help the nearest other one, and that a new node takes one of those in instead of bringing another, so that demolishing and rebuilding doesn't make free workers.
+
 ### The player chooses where the Town Hall lands
 A run starts with a look over the whole map. The player picks a spot within a certain radius, and the Town Hall comes down there from orbit.
 - **Why:** Evan wants the player to make a choice about which resources to prioritize.

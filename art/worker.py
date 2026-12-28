@@ -1,4 +1,4 @@
-"""The worker and the woodcutter: a walker driven by fluid power. Its motions are a model per pose, which the game
+"""The worker, the woodcutter and the quarrier: a walker driven by fluid power. Its motions are a model per pose, which the game
 flips through: "walk_00" and on for one stride, "work_00" and on for one round of work.
 """
 from motion import *
@@ -104,7 +104,7 @@ def walker(feet=((0, 0), (0, 0)), bob=0.0, arm=REST, claw=1.0, tool="claw", turn
 
 
 def saw(wrist, turn):
-    """The woodcutter's tool: a blade as wide as the machine is, in a guard."""
+    """The tool of woodcutters and quarriers: a blade as wide as the machine is, in a guard."""
     rod(hull2, wrist - Vector((.16, 0, 0)), wrist + Vector((.1, 0, 0)), .13)
     o = wrist + Vector((-.06, -.34, -.12))
     rod(chrome, o - Vector((.025, 0, 0)), o + Vector((.025, 0, 0)), .44, n=20)
@@ -136,3 +136,6 @@ machine("worker")
 for name in ("suit", "paint"):                # the woodcutter is green
     kit.MATS[name] = ((0.13, 0.30, 0.07), 0.0, 0.7, False, False)
 machine("woodcutter", "saw")
+for name in ("suit", "paint"):                # and the quarrier blue
+    kit.MATS[name] = ((0.07, 0.19, 0.42), 0.0, 0.7, False, False)
+machine("quarrier", "saw")

@@ -162,11 +162,28 @@ func _finish(trainer: Trainer) -> void:
 	var exit := _exit_cell(trainer)
 	if not BuildGrid.contains(exit):
 		return   # built in on all sides, so the unit waits inside
-	var data: UnitData = trainer.queue.pop_front()
+	_spawn(trainer, trainer.queue.pop_front(), exit)
+	_start_next(trainer)
+
+
+## Let a unit out of a building that it didn't have to train or pay for. Returns false if
+## there is no way out now.
+func let_out(building: Node3D, data: UnitData) -> bool:
+	var trainer: Trainer = _trainers.get(building)
+	if trainer == null or BuildGrid.is_walking(building):
+		return false
+	var exit := _exit_cell(trainer)
+	if not BuildGrid.contains(exit):
+		return false
+	_spawn(trainer, data, exit)
+	count_population()
+	return true
+
+
+func _spawn(trainer: Trainer, data: UnitData, exit: Vector2i) -> void:
 	unit_manager.spawn(
 		data, BuildGrid.cell_to_world_center(exit, Vector2i.ONE), trainer.building, trainer.rally
 	)
-	_start_next(trainer)
 
 
 func _start_next(trainer: Trainer) -> void:

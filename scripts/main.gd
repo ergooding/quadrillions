@@ -40,6 +40,7 @@ var _training: Training = null
 var _walking_buildings: WalkingBuildings = null
 var _construction: Construction = null
 var _forestry: Forestry = null
+var _gathering: Gathering = null
 var _upgrades: Upgrades = null
 var _improvements: Improvements = null
 var _repairs: Repairs = null
@@ -133,7 +134,7 @@ func _ready() -> void:
 	_wire_signals()
 	_hud.setup(
 		_camera_rig, _placer, _selection, _horde_manager, _unit_manager, _training,
-		_construction, _forestry, _upgrades, _improvements, _unit_orders,
+		_construction, _forestry, _gathering, _upgrades, _improvements, _unit_orders,
 		BuildGrid.get_unique("town_hall")
 	)
 	_hud.setup_progress(
@@ -553,6 +554,15 @@ func _build_units() -> void:
 	add_child(_forestry)
 	_forestry.felled.connect(_popups.show_loot)
 
+	_gathering = Gathering.new()
+	_gathering.name = "Gathering"
+	_gathering.process_mode = Node.PROCESS_MODE_PAUSABLE
+	_gathering.unit_manager = _unit_manager
+	_gathering.training = _training
+	_gathering.forestry = _forestry
+	add_child(_gathering)
+	_placer.gathering = _gathering
+
 	_upgrades = Upgrades.new()
 	_upgrades.name = "Upgrades"
 	_upgrades.process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -661,6 +671,7 @@ func _build_selection() -> void:
 	_unit_orders.unit_manager = _unit_manager
 	_unit_orders.construction = _construction
 	_unit_orders.forestry = _forestry
+	_unit_orders.gathering = _gathering
 	add_child(_unit_orders)
 
 
@@ -675,6 +686,13 @@ func _build_previews() -> void:
 	placement.camera = _camera_rig.get_camera()
 	placement.placer = _placer
 	add_child(placement)
+
+	var gathering_look := GatheringLook.new()
+	gathering_look.name = "GatheringLook"
+	gathering_look.gathering = _gathering
+	gathering_look.selection = _selection
+	gathering_look.placer = _placer
+	add_child(gathering_look)
 
 	var area_preview := BuildAreaPreview.new()
 	area_preview.name = "BuildAreaPreview"
@@ -792,7 +810,7 @@ func _on_build_requested(data: BuildingData) -> void:
 		hint = "Click to place %ss, one after another." % data.display_name
 	var extract := ExtractAbility.of(data)
 	if extract != null:
-		hint = "Place the %s next to %s, with Shift to place more." % [
+		hint = "Place the %s close to %s, with Shift to place more." % [
 			data.display_name, "rocks" if extract.resource == Economy.STONE else "trees"
 		]
 	var missing := Economy.missing(data.cost)

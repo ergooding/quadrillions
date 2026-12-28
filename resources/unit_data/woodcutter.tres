@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="UnitData" load_steps=9 format=3]
+[gd_resource type="Resource" script_class="UnitData" load_steps=11 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/woodcutter.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="1"]
@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/abilities/move_ability.gd" id="move"]
 [ext_resource type="Script" path="res://scripts/abilities/fell_ability.gd" id="fell"]
 [ext_resource type="Resource" path="res://resources/materials/flesh.tres" id="material"]
+[ext_resource type="Script" path="res://scripts/abilities/gather_ability.gd" id="gather"]
 
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move")
@@ -17,14 +18,21 @@ script = ExtResource("fell")
 power = 1.0
 reach = 1.0
 
+[sub_resource type="Resource" id="GatherAbility"]
+script = ExtResource("gather")
+resource = "timber"
+batch = 6
+work_time = 8.0
+reach = 1.0
+
 [resource]
 script = ExtResource("1")
 id = "woodcutter"
 display_name = "Woodcutter"
 material = ExtResource("material")
-description = "Right-click a dense forest to have it cleared. Can't fight."
+description = "Gathers timber. Right-click a dense forest to have it cleared. Can't fight."
 hotkey = "W"
-cost = {"money": 40}
+cost = {"money": 30}
 train_time = 8.0
 max_health = 30.0
 color = Color(0.36, 0.62, 0.30, 1)
@@ -33,4 +41,4 @@ model = ExtResource("model")
 height = 0.84
 size = 0.8
 stride = 0.889
-abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("FellAbility")])
+abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("FellAbility"), SubResource("GatherAbility")])

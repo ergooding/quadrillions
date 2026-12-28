@@ -11,4 +11,4 @@ text = "Placing a building pays for it and marks its site. Free Workers go there
 
 A site blocks nobody and does nothing until it is finished. Walls and towers go up much faster than anything else, so they can still be placed during a wave.
 
-The Town Hall trains more Workers. A Woodcutter can clear dense forest, but only where you point."
+The Town Hall trains more Workers. They don't gather: Quarriers and Woodcutters do that. A Woodcutter can also clear dense forest, but only where you point."
