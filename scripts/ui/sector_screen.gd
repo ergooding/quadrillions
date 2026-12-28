@@ -3,29 +3,43 @@
 ## doctrines. It only shows Campaign.current and calls it; the rules are there.
 extends Control
 
-const SIDE_WIDTH: float = 460.0
+const SIDE_WIDTH: float = 488.0
 const TOP_HEIGHT: float = 44.0
+const BOTTOM_HEIGHT: float = 120.0
 const EDGE: float = 24.0
-## From the edge of what scrolls.
-const INSET: float = 10.0
-const LINE: float = 24.0
+## From the edge of the side panel to what is in it, and how wide that is.
+const INSET: float = 26.0
+const WIDTH: float = SIDE_WIDTH - INSET * 2.0
+## Where the values of facts start, behind their names.
+const VALUE_X: float = 112.0
+const NEWS_LINE: float = 26.0
 const WORLD_RADIUS: float = 17.0
 const HELD_COLOR := Color(0.4, 0.85, 1.0)
 const RISING_COLOR := Color(1.0, 0.35, 0.25)
+## Natives stronger than this count as dangerous, and as very dangerous.
+const HARD: float = 1.2
+const VERY_HARD: float = 1.6
+## The strength that fills the bar.
+const FULL_BAR: float = 2.5
 
 var _campaign: Campaign = null
 var _chosen: World = null
 var _cargo: Dictionary = {}
 var _map: Control = null
-var _top: Label = null
-var _assets: Label = null
+var _news: Control = null
+var _top: Control = null
+var _assets: VBoxContainer = null
+## What the doctrine or infrastructure under the cursor does.
+var _hint: FramedPanel = null
 var _side: FramedPanel = null
+var _scroll: ScrollContainer = null
 ## What is in the side panel. It scrolls if there is more than fits.
 var _page: Control = null
-## Always in sight below it.
+## Always in sight below it: the cargo, warnings and the button to launch.
+var _footer: Control = null
 var _launch: ConsoleButton = null
-var _message: Label = null
-## Where the next thing in the side panel goes.
+## Which of the two the next thing goes in, and how far down.
+var _target: Control = null
 var _next_y: float = 0.0
 
 
@@ -46,18 +60,24 @@ func _ready() -> void:
 	_map.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_map.offset_right = -SIDE_WIDTH
 	_map.offset_top = TOP_HEIGHT
-	_map.offset_bottom = -120.0
+	_map.offset_bottom = -BOTTOM_HEIGHT
 	_map.draw.connect(_draw_map)
 	_map.gui_input.connect(_on_map_input)
 	add_child(_map)
+	_news = Control.new()
+	_news.position = Vector2(EDGE, TOP_HEIGHT + 10.0)
+	_news.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_news)
 
 	var bar := FramedPanel.new()
 	bar.rivets = false
 	bar.anchor_right = 1.0
 	bar.offset_bottom = TOP_HEIGHT
 	add_child(bar)
-	_top = UiArt.label()
-	_top.position = Vector2(EDGE, 12.0)
+	_top = Control.new()
+	_top.texture_filter = UiArt.FILTER
+	_top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_top.draw.connect(_draw_top)
 	bar.add_child(_top)
 
 	var leave := ConsoleButton.new()
@@ -88,11 +108,18 @@ func _ready() -> void:
 	_side.offset_top = TOP_HEIGHT
 	_side.screens = [Rect2(12.0, 12.0, -12.0, -12.0)]
 	add_child(_side)
-	var scroll := ScrollContainer.new()
-	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 14)
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.offset_bottom = -62.0
-	_side.add_child(scroll)
+	_scroll = ScrollContainer.new()
+	_scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 14)
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_side.add_child(_scroll)
+	_page = Control.new()
+	_page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_scroll.add_child(_page)
+	_footer = Control.new()
+	_footer.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	_footer.offset_left = 14.0
+	_footer.offset_right = -14.0
+	_side.add_child(_footer)
 	_launch = ConsoleButton.new()
 	_launch.text = "Launch the expedition"
 	_launch.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
@@ -104,18 +131,15 @@ func _ready() -> void:
 		GameRun.is_debug = false
 		GameRun.begin(get_tree(), _campaign.launch(_chosen, _cargo)))
 	_side.add_child(_launch)
-	_page = Control.new()
-	_page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(_page)
 
-	_assets = UiArt.label("", UiArt.TEXT_DIM)
-	_assets.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_assets = VBoxContainer.new()
 	_assets.anchor_top = 1.0
 	_assets.anchor_bottom = 1.0
 	_assets.anchor_right = 1.0
 	_assets.offset_left = EDGE
 	_assets.offset_right = -SIDE_WIDTH - EDGE
-	_assets.offset_top = -114.0
+	_assets.offset_top = 6.0 - BOTTOM_HEIGHT
+	_assets.add_theme_constant_override("separation", 4)
 	add_child(_assets)
 
 	_choose(_first_choice())
@@ -139,36 +163,147 @@ func _choose(world: World) -> void:
 
 
 func _refresh() -> void:
-	var stock := PackedStringArray()
-	for type: String in BuildingActions.CARGO:
-		stock.append("%s %d" % [Economy.display_name(type), _campaign.stock.get(type, 0)])
-	_top.text = "Cycle %d  Charters %d  Orbit: %s" % [
-		_campaign.cycle, _campaign.charters, ", ".join(stock)
-	]
-	var lines := PackedStringArray()
-	var income := _campaign.income()
-	lines.append("Every cycle: %s." % (
-		Economy.describe(income) if not income.is_empty() else "nothing yet. Held worlds bring in resources"
-	))
-	for asset: FactionAsset in _campaign.assets():
-		lines.append("%s (%s)" % [asset.display_name, asset.effect_text()])
-	_assets.text = "  ".join(lines)
-
-	for child: Node in _page.get_children():
-		child.queue_free()
+	_top.queue_redraw()
+	_show_assets()
+	_show_news()
+	_clear(_page)
+	_clear(_footer)
 	_launch.visible = false
+	_target = _page
 	_next_y = 12.0
 	if _campaign.outcome != Campaign.Outcome.NONE:
 		_show_outcome()
 	elif not _campaign.offer.is_empty():
-		_show_news()
 		_show_offer()
 	else:
-		_show_news()
 		_show_world()
-	_message = _add_text("", UiArt.RED)
-	_page.custom_minimum_size.y = _next_y + LINE
 	_map.queue_redraw()
+
+
+## Put what comes next in the footer.
+func _begin_footer() -> void:
+	_page.custom_minimum_size.y = _next_y
+	_target = _footer
+	_next_y = 6.0
+
+
+## The footer is as high as what is in it, and the page gets the rest.
+func _end_footer() -> void:
+	var below := 62.0 if _launch.visible else 16.0
+	_footer.offset_bottom = -below
+	_footer.offset_top = -below - _next_y
+	_scroll.offset_bottom = -below - _next_y
+
+
+static func _clear(parent: Control) -> void:
+	for child: Node in parent.get_children():
+		parent.remove_child(child)
+		child.queue_free()
+
+
+# ---------------------------------------------------------------------------
+# Around the map
+# ---------------------------------------------------------------------------
+
+## How far the campaign is, and what is in orbit with what comes in every cycle.
+func _draw_top() -> void:
+	var baseline := roundf(TOP_HEIGHT * 0.5 + UiArt.cap_height(2.0) * 0.5)
+	var x := EDGE
+	for part: Array in [
+		["Cycle ", UiArt.TEXT_DIM], ["%d" % _campaign.cycle, UiArt.TEXT],
+		["   Charters ", UiArt.TEXT_DIM],
+		["%d" % _campaign.charters, UiArt.RED if _campaign.charters == 1 else UiArt.TEXT],
+		["   Orbit ", UiArt.TEXT_DIM],
+	]:
+		x += UiArt.draw_text(_top, part[0], Vector2(x, baseline), part[1])
+	var income := _campaign.income()
+	for type: String in BuildingActions.CARGO:
+		x = UiArt.draw_amount(
+			_top, Vector2(x + 8.0, (TOP_HEIGHT - UiArt.ICON_SIZE.y) * 0.5), type,
+			str(_campaign.stock.get(type, 0)), UiArt.TEXT)
+		if income.get(type, 0) > 0:
+			x += 6.0
+			x += UiArt.draw_text(_top, "+%d" % income[type], Vector2(x, baseline), UiArt.GREEN)
+		x += 8.0
+	if not income.is_empty():
+		UiArt.draw_text(_top, "each cycle", Vector2(x, baseline), UiArt.TEXT_DIM)
+
+
+## The names of what helps every expedition. What each does shows when pointing at it.
+func _show_assets() -> void:
+	_hide_hint()
+	_clear(_assets)
+	_add_asset_names("Doctrines", _campaign.doctrines)
+	var built: Array[FactionAsset] = []
+	for world: World in _campaign.worlds:
+		if world.is_held() and world.asset != null:
+			built.append(world.asset)
+	_add_asset_names("Infrastructure", built)
+
+
+func _add_asset_names(title: String, assets: Array[FactionAsset]) -> void:
+	if assets.is_empty():
+		return
+	var row := HFlowContainer.new()
+	row.add_theme_constant_override("h_separation", 16)
+	row.add_theme_constant_override("v_separation", 0)
+	_assets.add_child(row)
+	row.add_child(UiArt.label(title, UiArt.TEXT_DIM))
+	var counts: Dictionary = {}   # asset -> how many of it
+	for asset: FactionAsset in assets:
+		counts[asset] = counts.get(asset, 0) + 1
+	for asset: FactionAsset in counts:
+		var many := " x %d" % counts[asset] if counts[asset] > 1 else ""
+		var label := UiArt.label(asset.display_name + many, UiArt.TEXT)
+		label.mouse_filter = Control.MOUSE_FILTER_STOP
+		label.mouse_entered.connect(func() -> void:
+			label.add_theme_color_override("font_color", UiArt.GOLD)
+			_show_hint(asset, label))
+		label.mouse_exited.connect(func() -> void:
+			label.add_theme_color_override("font_color", UiArt.TEXT)
+			_hide_hint())
+		row.add_child(label)
+
+
+func _show_hint(asset: FactionAsset, at: Control) -> void:
+	_hide_hint()
+	_hint = FramedPanel.new()
+	_hint.rivets = false
+	_hint.screens = [Rect2(8.0, 8.0, -8.0, -8.0)]
+	_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var y := 16.0
+	var width := 0.0
+	var lines: Array[EffectLine] = asset.effects()
+	for i: int in range(-1, lines.size()):
+		var label := UiArt.label(
+			asset.display_name if i < 0 else lines[i].text,
+			UiArt.GOLD if i < 0 else lines[i].color())
+		label.position = Vector2(18.0, y)
+		_hint.add_child(label)
+		y += 24.0
+		width = maxf(width, UiArt.text_width(label.text))
+	_hint.size = Vector2(width + 36.0, y + 14.0)
+	add_child(_hint)
+	_hint.position = Vector2(
+		minf(at.global_position.x, _map.size.x - _hint.size.x - 8.0),
+		at.global_position.y - _hint.size.y - 4.0)
+
+
+func _hide_hint() -> void:
+	if _hint != null:
+		_hint.queue_free()
+		_hint = null
+
+
+## What happened since the last expedition, above the map, which makes room for it.
+func _show_news() -> void:
+	_clear(_news)
+	var news := _campaign.news if _campaign.outcome == Campaign.Outcome.NONE else ([] as Array[String])
+	for i: int in range(news.size()):
+		var label := UiArt.label(news[i], UiArt.RED)
+		label.position.y = i * NEWS_LINE
+		_news.add_child(label)
+	_map.offset_top = TOP_HEIGHT + news.size() * NEWS_LINE
 
 
 # ---------------------------------------------------------------------------
@@ -187,128 +322,233 @@ func _show_outcome() -> void:
 		_campaign = Campaign.current
 		_cargo.clear()
 		_choose(_first_choice()))
-
-
-func _show_news() -> void:
-	for sentence: String in _campaign.news:
-		_add_text(sentence, UiArt.RED)
-	if not _campaign.news.is_empty():
-		_next_y += 8.0
+	_begin_footer()
+	_end_footer()
 
 
 func _show_offer() -> void:
-	_add_text("A new world is yours. Pick a doctrine for the rest of the campaign.", UiArt.GOLD)
+	_add_title("Pick a doctrine")
+	_add_text("The world is captured. What you pick helps for the rest of the campaign.", UiArt.TEXT_DIM)
 	for doctrine: FactionAsset in _campaign.offer:
 		_next_y += 8.0
 		_add_button(doctrine.display_name, func() -> void:
 			_campaign.pick_doctrine(doctrine)
 			_choose(_first_choice()))
-		for effect: EffectLine in doctrine.effects():
-			_add_text(effect.text, effect.color())
+		_add_effects(doctrine)
 		_add_text(doctrine.description, UiArt.TEXT_DIM)
+	_begin_footer()
+	_end_footer()
 
 
 func _show_world() -> void:
 	var world := _chosen
-	_add_text(world.name, UiArt.GOLD)
-	var rising := _campaign.rising_world()
-	if rising != null and _campaign.expedition < 0 and _campaign.problem(world) == "" and rising != world:
-		_add_text("If you go here now, %s falls to its natives." % rising.name, UiArt.RED)
+	var is_target := not world.is_held() or world.is_rising()
+	_add_title(world.name)
+	_show_status(world)
 	if not world.is_held():
-		_add_text("%s. %s" % [world.type.display_name, world.type.description], UiArt.TEXT_DIM)
+		_add_text(world.type.description, UiArt.TEXT_DIM)
+	_next_y += 4.0
 	var yields := _campaign.yields_of(world)
 	if not yields.is_empty():
-		_add_text("Brings in %s every cycle." % Economy.describe(yields))
-	if world.is_rising():
-		_add_text("Its natives have risen up. Defend it with your next expedition, or you lose it%s." % (
-			" and its %s" % world.asset.display_name if world.asset != null else ""
-		), UiArt.RED)
-	elif world.is_held():
+		_add_fact("Each cycle", AmountRow.of(yields, "+"))
+	if not is_target:
 		_show_infrastructure(world)
 		return
-	_add_text("Natives: %s, at %d%% of normal strength" % [
-		world.civilization.display_name, roundi(_campaign.danger_of(world) * 100.0)
-	])
-	_add_text("%s What helps: %s" % [
-		world.civilization.tactics, world.civilization.answer], UiArt.TEXT_DIM)
 	var mission := world.next_mission()
-	_add_text("Mission: %s (%s). %s" % [
-		mission.display_name, mission.mode.display_name, mission.brief()
-	])
 	if not mission.reward.is_empty():
-		_add_text("Reward: %s." % Economy.describe(mission.reward))
+		_add_fact("Reward", AmountRow.of(mission.reward, "+"))
+
+	_add_heading("Mission: %s" % mission.display_name, mission.mode.display_name)
+	for goal: MissionGoal in mission.goals:
+		_add_text(goal.brief())
+
+	_add_heading("Natives: %s" % world.civilization.display_name)
+	_add_strength(_campaign.danger_of(world))
+	_add_text(world.civilization.tactics, UiArt.TEXT_DIM)
+	var answer := world.civilization.answer
+	_add_text("What helps: %s" % answer, UiArt.GREEN)
+	_show_departure(world)
+
+
+## The kind of world on the left, and how it stands on the right.
+func _show_status(world: World) -> void:
+	var status := "Out of reach"
+	var color := UiArt.TEXT_DIM
+	if world.is_rising():
+		status = "Uprising"
+		color = UiArt.RED
+	elif world.is_held():
+		status = "Held"
+		color = HELD_COLOR
+	elif _campaign.is_in_reach(world):
+		status = "In reach"
+		color = UiArt.GREEN
+	if world.type.display_name != world.name:
+		_add_right(status, color)
+		_add_text(world.type.display_name)
+	else:
+		_add_text(status, color)
+
+
+## Cargo and warnings, right above the button to launch.
+func _show_departure(world: World) -> void:
+	_begin_footer()
 	var problem := _campaign.problem(world)
+	var rising := _campaign.rising_world()
+	_launch.visible = problem == ""
 	if problem != "":
 		_add_text(problem, UiArt.RED)
-		return
-	_next_y += 6.0
-	if _campaign.expedition >= 0:
-		_add_text("The expedition was broken off. It starts over as it was sent, with %s." % (
-			Economy.describe(_campaign.expedition_cargo) if not _campaign.expedition_cargo.is_empty()
-			else "no cargo"
-		))
+	elif _campaign.expedition >= 0:
+		_add_text("This expedition was broken off. It starts over as it was sent%s" % (
+			", with:" if not _campaign.expedition_cargo.is_empty() else ", without cargo."))
+		if not _campaign.expedition_cargo.is_empty():
+			_add_row(AmountRow.of(_campaign.expedition_cargo), 0.0)
 	else:
-		_add_text("Cargo, at most %d of each:" % _campaign.cargo_limit())
-		for type: String in BuildingActions.CARGO:
-			_add_cargo_row(type)
-	_launch.visible = true
+		_add_heading("Cargo", "up to %d each" % _campaign.cargo_limit())
+		for i: int in range(BuildingActions.CARGO.size()):
+			_add_cargo(BuildingActions.CARGO[i], Vector2(
+				INSET - 14.0 + (i % 2) * (WIDTH * 0.5 + 8.0), _next_y + (i / 2) * 32.0))
+		_next_y += ceilf(BuildingActions.CARGO.size() * 0.5) * 32.0
+		if rising == world:
+			_add_text("Defend it now, or you lose it%s." % (
+				" and its %s" % world.asset.display_name if world.asset != null else ""), UiArt.RED)
+		elif rising != null:
+			_add_text("If you go here now, you lose %s." % rising.name, UiArt.RED)
+	_end_footer()
 
 
-func _add_cargo_row(type: String) -> void:
+func _add_cargo(type: String, at: Vector2) -> void:
 	var most := mini(_campaign.cargo_limit(), _campaign.stock.get(type, 0))
 	_cargo[type] = mini(_cargo.get(type, 0), most)
-	var row := UiArt.label("%s: %d of %d" % [
-		Economy.display_name(type), _cargo[type], _campaign.stock.get(type, 0)
-	])
-	row.position = Vector2(INSET + 4.0, _next_y + 4.0)
-	_page.add_child(row)
+	var amount := AmountRow.new()
+	amount.add(type, str(_cargo[type]), UiArt.TEXT if _cargo[type] > 0 else UiArt.TEXT_DIM)
+	amount.position = at + Vector2(0.0, 3.0)
+	_target.add_child(amount)
 	for by: int in [-1, 1]:
-		_add_button_at("+" if by > 0 else "-", Vector2(
-			SIDE_WIDTH - EDGE - 14.0 - (32.0 if by > 0 else 68.0), _next_y
+		var button := _add_button_at("+" if by > 0 else "-", Vector2(
+			at.x + WIDTH * 0.5 - (40.0 if by > 0 else 74.0), at.y
 		), 32.0, func() -> void:
 			_cargo[type] = clampi(_cargo[type] + by * _campaign.recipe.cargo_step, 0, most)
 			_refresh())
-	_next_y += 32.0
+		button.dimmed = _cargo[type] >= most if by > 0 else _cargo[type] <= 0
 
 
 func _show_infrastructure(world: World) -> void:
-	_add_text("The faction holds this world.", HELD_COLOR)
 	if world.asset != null:
-		_add_text("%s: %s." % [world.asset.display_name, world.asset.effect_text()])
-		return
-	_add_text("Build one of these here, out of the stockpile:")
-	for asset: FactionAsset in _campaign.recipe.infrastructure:
-		_add_button(asset.display_name, func() -> void:
-			var refusal := _campaign.build(world, asset)
-			_refresh()
-			_message.text = refusal)
-		_add_text("%s. Costs %s." % [
-			asset.effect_text(), Economy.describe(asset.cost)
-		], UiArt.TEXT_DIM)
+		_add_heading("Infrastructure: %s" % world.asset.display_name)
+		_add_effects(world.asset)
+	else:
+		_add_heading("Build one of these", "from orbit")
+		for asset: FactionAsset in _campaign.recipe.infrastructure:
+			var button := _add_button(asset.display_name, func() -> void: _build(world, asset))
+			button.dimmed = asset.cost.keys().any(
+				func(type: String) -> bool: return _campaign.stock.get(type, 0) < asset.cost[type])
+			_add_effects(asset)
+			_add_fact("Costs", AmountRow.of(asset.cost, "", _campaign.stock))
+			_next_y += 4.0
+	_begin_footer()
+	_end_footer()
 
 
-func _add_text(text: String, color: Color = UiArt.TEXT) -> Label:
+func _build(world: World, asset: FactionAsset) -> void:
+	var refusal := _campaign.build(world, asset)
+	_refresh()
+	if refusal != "":
+		_begin_footer()
+		_add_text(refusal, UiArt.RED)
+		_end_footer()
+
+
+func _add_effects(asset: FactionAsset) -> void:
+	for effect: EffectLine in asset.effects():
+		_add_text(effect.text, effect.color())
+
+
+func _add_title(text: String) -> void:
+	_add_text(text, UiArt.GOLD, 3.0)
+
+
+## The name of a part, with a line above it and maybe a note on the right.
+func _add_heading(text: String, note: String = "") -> void:
+	_next_y += 6.0
+	var line := ColorRect.new()
+	line.color = UiArt.BRASS_DARK
+	line.position = Vector2(INSET - 14.0, _next_y)
+	line.size = Vector2(WIDTH, 2.0)
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_target.add_child(line)
+	_next_y += 8.0
+	if note != "":
+		_add_right(note, UiArt.TEXT_DIM)
+	_add_text(text, UiArt.GOLD)
+
+
+## A note at the right end of the next line.
+func _add_right(text: String, color: Color) -> void:
 	var label := UiArt.label(text, color)
+	label.position = Vector2(INSET - 14.0 + WIDTH - UiArt.text_width(text), _next_y)
+	_target.add_child(label)
+
+
+## A name in the left column with icons and amounts behind it.
+func _add_fact(title: String, value: AmountRow) -> void:
+	var label := UiArt.label(title, UiArt.TEXT_DIM)
+	label.position = Vector2(INSET - 14.0, _next_y)
+	_target.add_child(label)
+	_add_row(value, VALUE_X)
+
+
+func _add_row(row: AmountRow, x: float) -> void:
+	row.position = Vector2(INSET - 14.0 + x, _next_y)
+	_target.add_child(row)
+	_next_y += AmountRow.HEIGHT + 4.0
+
+
+## How strong the natives are, as a bar and in percent of normal.
+func _add_strength(danger: float) -> void:
+	var color := _strength_color(danger)
+	_add_right("%d%%" % roundi(danger * 100.0), color)
+	var bar := Control.new()
+	bar.position = Vector2(INSET - 14.0 + VALUE_X, _next_y + 3.0)
+	bar.size = Vector2(WIDTH - VALUE_X - 64.0, 14.0)
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar.draw.connect(func() -> void:
+		UiArt.draw_bar(bar, Rect2(Vector2.ZERO, bar.size), minf(danger / FULL_BAR, 1.0), color))
+	_target.add_child(bar)
+	_add_text("Strength", UiArt.TEXT_DIM)
+
+
+static func _strength_color(danger: float) -> Color:
+	if danger > VERY_HARD:
+		return UiArt.RED
+	return UiArt.YELLOW if danger > HARD else UiArt.GREEN
+
+
+func _add_text(text: String, color: Color = UiArt.TEXT, letters: float = 2.0) -> Label:
+	var label := UiArt.label(text, color, letters)
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.position = Vector2(INSET + 4.0, _next_y)
-	label.size.x = SIDE_WIDTH - EDGE * 2.0 - 8.0
-	_page.add_child(label)
-	_next_y += label.get_minimum_size().y + 6.0
+	label.add_theme_constant_override("line_spacing", 0)
+	label.position = Vector2(INSET - 14.0, _next_y)
+	label.size.x = WIDTH
+	_target.add_child(label)
+	_next_y += label.get_minimum_size().y + 4.0
 	return label
 
 
-func _add_button(text: String, action: Callable) -> void:
-	_add_button_at(text, Vector2(INSET, _next_y), SIDE_WIDTH - EDGE * 2.0, action)
+func _add_button(text: String, action: Callable) -> ConsoleButton:
+	var button := _add_button_at(text, Vector2(INSET - 14.0, _next_y), WIDTH, action)
 	_next_y += 38.0
+	return button
 
 
-func _add_button_at(text: String, at: Vector2, width: float, action: Callable) -> void:
+func _add_button_at(text: String, at: Vector2, width: float, action: Callable) -> ConsoleButton:
 	var button := ConsoleButton.new()
 	button.text = text
 	button.position = at
 	button.size = Vector2(width, 34.0 if width > 40.0 else 28.0)
 	button.pressed.connect(action)
-	_page.add_child(button)
+	_target.add_child(button)
+	return button
 
 
 # ---------------------------------------------------------------------------
@@ -352,22 +592,27 @@ func _draw_map() -> void:
 		var color := world.type.color if can_go or world.is_held() else world.type.color.darkened(0.55)
 		_map.draw_circle(at, radius, color.darkened(0.35))
 		_map.draw_circle(at - Vector2(radius, radius) * 0.18, radius * 0.78, color)
-		var lines: Array[String] = [world.name, world.type.display_name]
-		if world.name == world.type.display_name:
-			lines.pop_back()
+		# Each line with its color.
+		var lines: Array[Array] = [
+			[world.name, UiArt.TEXT if can_go or world.is_held() else UiArt.TEXT_DIM]]
 		if world.asset != null:
-			lines[1] = world.asset.display_name
+			lines.append([world.asset.display_name, UiArt.TEXT_DIM])
+		elif world.name != world.type.display_name:
+			lines.append([world.type.display_name, UiArt.TEXT_DIM])
 		if world.is_rising():
-			lines.append("UPRISING")
+			lines.append(["UPRISING", UiArt.RED])
+		elif can_go:
+			var danger := _campaign.danger_of(world)
+			lines.append(["%d%%" % roundi(danger * 100.0), _strength_color(danger)])
 		for i: int in range(lines.size()):
-			var width := font.get_string_size(lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, font.fixed_size).x
-			var left := clampf(at.x - width * 0.5, 4.0, _map.size.x - width - 4.0)
+			var width := UiArt.text_width(lines[i][0])
+			var left := floorf(clampf(at.x - width * 0.5, 4.0, _map.size.x - width - 4.0))
+			var top := floorf(at.y + radius + 11.0 + i * 20.0)
+			# On a dark patch, so that no line crosses the letters.
+			_map.draw_rect(Rect2(left - 4.0, top, width + 8.0, 20.0), Color(UiArt.SCREEN, 0.85))
 			_map.draw_string(
-				font, Vector2(left, at.y + radius + 24.0 + i * 20.0).floor(), lines[i],
-				HORIZONTAL_ALIGNMENT_LEFT, -1, font.fixed_size,
-				(UiArt.TEXT if can_go or world.is_held() else UiArt.TEXT_DIM) if i == 0 else (
-					UiArt.RED if world.is_rising() and i == lines.size() - 1 else UiArt.TEXT_DIM)
-			)
+				font, Vector2(left, top + 15.0), lines[i][0],
+				HORIZONTAL_ALIGNMENT_LEFT, -1, font.fixed_size, lines[i][1])
 
 
 func _on_map_input(event: InputEvent) -> void:

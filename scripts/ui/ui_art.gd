@@ -105,6 +105,17 @@ static func draw_text(
 	return text_width(text, scale)
 
 
+## An icon with a number behind it. Returns where it ends.
+static func draw_amount(
+	item: CanvasItem, at: Vector2, id: String, text: String, color: Color, scale: float = 2.0
+) -> float:
+	var icon_size := Vector2(ICON_SIZE) * scale * 0.5
+	item.draw_texture_rect(icon(id), Rect2(at, icon_size), false)
+	var x := at.x + icon_size.x + 4.0
+	var baseline := at.y + icon_size.y * 0.5 + cap_height(scale) * 0.5
+	return x + draw_text(item, text, Vector2(x, baseline), color, scale)
+
+
 static func text_width(text: String, scale: float = 2.0) -> float:
 	var letters := font(scale)
 	return letters.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, letters.fixed_size).x

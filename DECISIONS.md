@@ -10,6 +10,12 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-28
 
+### The world selection screen can be read at a glance
+Its text is grouped into labelled facts instead of sentences below each other.
+- **Decided by Evan:** that the text needed to be reorganized to be more readable at a glance. Evan likes the screen otherwise.
+- **Result:** in `main`. Only how it shows; the rules of the campaign are the same.
+- **Unconfirmed:** the layout. What a world brings in and pays shows as icons, the strength of its natives as a bar, and its mission and natives each have a heading. Cargo and warnings always show right above the button to launch. The top bar shows what comes in every cycle. Worlds in reach show the strength of their natives on the map, green up to 120%, yellow up to 160% and red above. Doctrines and infrastructure only show their names, and what they do when pointed at.
+
 ### New worlds are explored, and held worlds can rise up and be lost
 The campaign uses both modes and all civilizations. A new world is always Exploration, The Cradle included, with different goals: drive the natives out, finish a project, or ship resources home. After an expedition the natives of a held world sometimes rise up. The next expedition can defend it, which is played as Waves and pays a reward. If it is ignored or not held, the world and its infrastructure are lost, but no charter.
 - **Why:** Evan wants the campaign to have the potential for exploration and for defense, and the different factions. A defense must never come first, unless a world is already captured.

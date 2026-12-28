@@ -61,8 +61,4 @@ func _draw() -> void:
 
 ## An icon and a number. Returns where the next one goes.
 func _draw_entry(at: Vector2, icon: String, text: String, letters: float, color: Color) -> float:
-	var icon_size := Vector2(UiArt.ICON_SIZE) * letters * 0.5
-	draw_texture_rect(UiArt.icon(icon), Rect2(at, icon_size), false)
-	var x := at.x + icon_size.x + 4.0
-	var baseline := at.y + icon_size.y * 0.5 + UiArt.cap_height(letters) * 0.5
-	return x + UiArt.draw_text(self, text, Vector2(x, baseline), color, letters) + GAP
+	return UiArt.draw_amount(self, at, icon, text, color, letters) + GAP
