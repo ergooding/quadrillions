@@ -34,4 +34,5 @@ Types and numbers live here, so that a new building, unit or enemy needs little 
 - `hotkey` must be free: see the list in [the interface rules](../scripts/ui/CLAUDE.md). It has to differ from the others on the same page.
 - **Walls must be stronger than units.** The health of a unit, times all bonuses to unit health, stays below that of a wall.
 - Costs use the ids in `Economy`, and never supplies.
+- **At least one fighting unit costs no organic material** and needs no research, because a run starts without any.
 - Numbers you picked yourself are **Unconfirmed** in [DECISIONS.md](../DECISIONS.md). Check that `description` still fits after changing them.

@@ -15,7 +15,7 @@ Rim worlds at the edge of an expanding sci-fi society. The settlers take organic
 | Stone | Building, research | Gathered from rocks for a Stone Cutter |
 | Timber | Building, training, research | Gathered from trees for a Forestry Station; clearing dense forest |
 | Supplies | Supporting population (a limit, not spent) | Town Hall and Habitats |
-| Organic material | Training, research | Killed enemies |
+| Organic material | Training everything but the base unit and workers, research | Killed enemies |
 
 - **The player should not easily run dry.** Any resource can drop from enemies, scaled by enemy type. Base enemies always yield organic material plus a small amount of one other resource. Extraction buildings and their workers cost only money, which always comes in, and a map holds far more than one base gathers. Still, every deposit runs out, so a base has to reach out in time.
 - Stone and timber are gathered by workers of the extraction buildings; see "Gathering". Building over a deposit covers it.
@@ -362,7 +362,7 @@ The shells of a Mortar, a Martyr and a Bloat explode. That throws everybody arou
 
 | Building | Unit | What it is for |
 |---|---|---|
-| Barracks | Stalker | Stands alone. The cheapest and fastest, sees far, for exploring |
+| Barracks | Stalker | Stands alone. The cheapest and fastest, sees far, for exploring. The base unit: it costs only money, so it can be trained before any native was killed |
 | Factory | Mauler | A squad of eight that closes four cells and fights hand to hand |
 | | Spitter | A squad of six that closes three cells and shoots over walls, but is frail |
 | | Behemoth | A giant, three cells wide: slow, armored and very tough. Sweeps natives off their feet |

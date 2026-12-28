@@ -10,6 +10,11 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-28
 
+### The base unit needs no organic material
+- **Why:** Evan calls it a critical problem that every unit needed some. A run starts without any, and it only comes from killed natives.
+- **Result:** in `main`, for the Stalker.
+- **Unconfirmed:** that the base unit is the Stalker, which now costs 15 money instead of 10 money and 5 organic material. A proposal for more units will look at this again.
+
 ### The Factory builds obstacles, and the Barracks trains individual units
 Units that close the way are built at a Factory, and individual units stay at the Barracks.
 - **Why:** Evan: part of the balance is that the game needs a more robust unit set.
