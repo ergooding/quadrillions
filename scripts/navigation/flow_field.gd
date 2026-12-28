@@ -8,7 +8,10 @@
 ## and gaps of one cell are open. Climbing takes longer, and nothing crosses cliffs
 ## and lakes.
 ##
-## Where there is no open way, a second set of heights leads through buildings, and
+## Other buildings are drains as well, but higher ones (FlowLayout.targets): bodies go for those
+## that are much closer than the Town Hall.
+##
+## Where there is no open way to the Town Hall, a second set of heights leads through buildings, and
 ## the way through is the one that is weakest.
 ##
 ## Where more enemies are expected than a gap has room for, a part of them takes another way:
@@ -65,6 +68,8 @@ var walls: PackedFloat32Array = PackedFloat32Array()
 var _tight: PackedByteArray = PackedByteArray()
 
 var _open: Surface = null
+## Per cell: 1 if there is an open way to the Town Hall.
+var _reaches: PackedByteArray = PackedByteArray()
 ## Leads through buildings. Made when it is first needed.
 var _breach: Surface = null
 ## Leads around crowded gaps. Null if there are none.
@@ -80,6 +85,7 @@ func _init(p_ground: FlowGround, p_layout: FlowLayout, crowds: Array[Dictionary]
 	layout = p_layout
 	see_walls(layout)
 	_open = _make_surface(false)
+	_reaches = layout.reaches(ground)
 	_plan_detour(crowds)
 
 
@@ -97,11 +103,11 @@ func prepare_breach() -> void:
 
 ## True if there is a way to the Town Hall that no building closes.
 func is_open(at: Vector3) -> bool:
-	return is_finite(_open.height[_index(at)])
+	return _reaches[_index(at)] == 1
 
 
-## The cell of the building that a body here has to attack to get on, which may be
-## the Town Hall, or (-1, -1) if its way goes on.
+## The cell of the building that a body here has to attack, because it closes the way or is
+## where it was going, or (-1, -1) if its way goes on.
 func building_ahead(at: Vector3) -> Vector2i:
 	var i := _index(at)
 	if _tight[i] == 0 or walls[i] > 0.0:
@@ -295,13 +301,13 @@ func _index(at: Vector3) -> int:
 
 ## The heights that a body in a cell follows.
 func _surface_for(body: FlowBody, i: int) -> Surface:
-	if _detour != null and body.spill < detour_share and is_finite(_detour.height[i]):
+	if _detour != null and body.spill < detour_share and _reaches[i] == 1:
 		return _detour
 	return _surface_at(i)
 
 
 func _surface_at(i: int) -> Surface:
-	if is_finite(_open.height[i]):
+	if _reaches[i] == 1:
 		return _open
 	if _breach == null:
 		_breach = _make_surface(true)
@@ -362,6 +368,14 @@ func _make_surface(through_buildings: bool, extra_cost: Dictionary = {}) -> Surf
 		height[padded] = 0.0
 		cost[padded] = 0.0
 		steps[0].append(padded)
+	for i: int in layout.targets:
+		var padded := (i / SIZE + 1) * width + i % SIZE + 1
+		height[padded] = layout.targets[i]
+		cost[padded] = 0.0
+		var slot := int(height[padded] / STEP)
+		while steps.size() <= slot:
+			steps.append(PackedInt32Array())
+		steps[slot].append(padded)
 	var current := 0
 	while current < steps.size():
 		var next := 0
@@ -430,7 +444,7 @@ func _plan_detour(crowds: Array[Dictionary]) -> void:
 	var gaps: Dictionary = {}     # the same cell -> all cells across the gap there
 	for crowd: Dictionary in crowds:
 		var i := _index(crowd.at)
-		while i >= 0 and is_finite(_open.height[i]) and _open.height[i] > NEAR_GOAL:
+		while i >= 0 and _reaches[i] == 1 and _open.height[i] > NEAR_GOAL:
 			if not gaps.has(i):
 				gaps[i] = _across(i)
 			if not gaps[i].is_empty():

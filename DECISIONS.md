@@ -12,6 +12,12 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 Evan asked for all open issues to be worked out and built on one branch, `issues-autonomy`, without anybody to ask, and to review the result afterwards. Evan's direction for it: a hybrid of 4X and roguelike, whose levels combine unit-based RTS and tower defense in the way of They Are Billions. Unless an entry says that Evan decided it, **everything in this section is Claude's pick and Unconfirmed**, the numbers included. [docs/ISSUE_REVIEW.md](docs/ISSUE_REVIEW.md) goes through it issue by issue. Evan had the branch merged into `main` later that day. The merge confirms none of the picks.
 
+### Natives go for all buildings except walls
+They are targets like the Town Hall, but at a lower priority.
+- **Why:** Evan's request. No reason recorded. It replaces "buildings are only attacked where every way is closed".
+- **Result:** in `main`. Natives turn to a building when it is much closer than the Town Hall, counting the way they have to walk. Once it is gone they go on. The route preview shows it and outlines what they attack first.
+- **Unconfirmed:** that "lower priority" means a building seems 30 cells farther away than it is, so a long maze makes the buildings at its start more tempting. That a tower which is part of a wall counts as wall and is no target, because natives would otherwise break open every maze that has turrets; a tower that stands alone is one. That a building all behind walls is only reached by breaking in, like the Town Hall.
+
 ### Towers can be parts of walls, like turrets
 - **Why:** Evan's request, after hearing that towers in a line of walls had become its weak points. It fits the mazing below.
 - **Result:** in `main`. Towers are as strong as walls, and can be placed on a wall, finished or not. The wall closes up around them.

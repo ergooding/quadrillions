@@ -14,5 +14,6 @@ text = "Space stops time, but never you. While paused you can place buildings, g
 - Drag to place a line of walls, straight or diagonal, and hold Shift to turn a corner.
 - For a circle of walls, press E and drag from the middle outward. Start on a building to go evenly around it.
 - For a part of a circle, press P, drag from the middle to where the wall starts and let go. Then go around and click where it ends.
+- Natives also go for buildings that are much closer to them than the Town Hall, so protect what stands outside your maze. The preview outlines what they attack first. Walls, and towers in them, are only attacked if there is no other way.
 - Place a tower on a wall to make it a turret. The wall keeps closing the way while the tower goes up.
 - Demolishing gives everything back that a building cost, its upgrades included."

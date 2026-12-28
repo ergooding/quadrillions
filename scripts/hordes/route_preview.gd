@@ -36,6 +36,8 @@ var route_colors: Array[Color] = []
 ## The building enemies will attack because the way is closed: where it is, or an
 ## empty area if the way is open.
 var breach: Rect2i = Rect2i()
+## The other buildings that enemies go for before the Town Hall.
+var targets: Array[Rect2i] = []
 
 ## The calculation in the background, or -1.
 var _task: int = -1
@@ -49,6 +51,8 @@ var _arrows: MultiMesh = null
 var _phase: float = 0.0
 var _breach_marker: Node3D = null
 var _breach_label: MapLabel = null
+var _target_markers: Array[Node3D] = []
+var _target_label: MapLabel = null
 
 
 func _ready() -> void:
@@ -67,6 +71,8 @@ func _ready() -> void:
 
 	_breach_label = MapLabel.create(camera, UiArt.RED)
 	add_child(_breach_label)
+	_target_label = MapLabel.create(camera, UiArt.RED)
+	add_child(_target_label)
 
 	placer.plan_changed.connect(_request_refresh)
 	BuildGrid.buildings_changed.connect(_request_refresh)
@@ -123,6 +129,7 @@ func _process(delta: float) -> void:
 func _clear() -> void:
 	routes = []
 	_set_breach(Rect2i())
+	_set_targets([])
 
 
 # ---------------------------------------------------------------------------
@@ -190,7 +197,7 @@ func _start() -> void:
 		streams.append({
 			"ground": horde_manager.ground_for(enemy), "starts": starts, "color": enemy.route_color,
 			"speed": MoveAbility.of(enemy).speed, "reach": AttackAbility.of(enemy).reach,
-			"lanes": lines, "lines": [], "ends": [],
+			"lanes": lines, "lines": [], "ends": [], "targets": [],
 		})
 	_working_on = {"layout": layout, "footprints": footprints, "streams": streams}
 	_task = WorkerThreadPool.add_group_task(_follow_stream.bind(
@@ -218,7 +225,9 @@ static func _follow_stream(
 		for moment: int in range(MAX_STEPS):
 			var ahead := field.building_ahead(body.position)
 			if ahead.x >= 0 and _distance_to_cell(body.position, ahead) <= stream.reach:
-				if not field.is_open(body.position):
+				if layout.targets.has(ahead.y * BuildGrid.GRID_SIZE + ahead.x):
+					stream.targets.append(ahead)
+				elif not field.is_open(body.position):
 					stream.ends.append(ahead)
 				break
 			field.step(body, TIME_STEP)
@@ -242,6 +251,7 @@ func _finish() -> void:
 		# Mark the building that most lines end at.
 		var hits: Dictionary = {}
 		var most := Rect2i()
+		var aimed: Dictionary = {}
 		for stream: Dictionary in _working_on.streams:
 			for line: PackedVector3Array in stream.lines:
 				routes.append(line)
@@ -251,7 +261,13 @@ func _finish() -> void:
 				hits[area] = hits.get(area, 0) + 1
 				if hits[area] > hits.get(most, 0):
 					most = area
+			for cell: Vector2i in stream.targets:
+				var area: Rect2i = _working_on.footprints[cell]
+				aimed[area] = aimed.get(area, 0) + 1
 		_set_breach(most)
+		var most_first := aimed.keys()
+		most_first.sort_custom(func(a: Rect2i, b: Rect2i) -> bool: return aimed[a] > aimed[b])
+		_set_targets(most_first)
 	_working_on = {}
 	if _outdated:
 		_start()
@@ -298,6 +314,26 @@ func _set_breach(area: Rect2i) -> void:
 	_breach_label.show_at(
 		Terrain.lift(_breach_marker.position + Vector3(0.0, 0.0, -1.6)), "No way in: they break through here"
 	)
+
+
+## Outline what enemies go for, with a note at the first.
+func _set_targets(areas: Array) -> void:
+	if areas == targets:
+		return
+	targets.assign(areas)
+	for marker: Node3D in _target_markers:
+		marker.queue_free()
+	_target_markers.clear()
+	_target_label.shown_text = ""
+	for area: Rect2i in targets:
+		var marker := Selection.make_outline(Vector2(area.size), Selection.ENEMY_COLOR)
+		marker.position = BuildGrid.cell_to_world_center(area.position, area.size)
+		add_child(marker)
+		_target_markers.append(marker)
+	if not targets.is_empty():
+		_target_label.show_at(
+			Terrain.lift(_target_markers[0].position + Vector3(0.0, 0.0, -1.6)), "They attack this first"
+		)
 
 
 ## A flat arrowhead pointing along -Z.

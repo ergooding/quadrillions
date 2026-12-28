@@ -41,6 +41,12 @@ enum Category { CIVIC, MILITARY, DEFENSIVE }
 ## (walls). See BuildingPlacer.Tool.
 @export var is_drawn: bool = false
 
+## Natives also go for this building, as if it were so much farther away than it is, in cells
+## of plain ground. So the higher, the longer the way to the Town Hall must be before they turn
+## to it. Negative if they only attack it when it closes their way, like a wall. The Town Hall
+## is always their goal.
+@export var target_distance: float = 30.0
+
 ## True if only one may exist at a time (Town Hall).
 @export var unique: bool = false
 

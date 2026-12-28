@@ -22,5 +22,6 @@ model = ExtResource("model")
 height = 1.5
 max_health = 1000.0
 build_time = 1.5
+target_distance = -1.0
 is_drawn = true
 can_carry = Array[ExtResource("1")]([ExtResource("tower"), ExtResource("scatter_tower"), ExtResource("mortar")])

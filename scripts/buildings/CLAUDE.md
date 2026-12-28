@@ -19,6 +19,8 @@ A building is a data file made of parts. Read [the building blocks](../abilities
 
 **Actions** follow from the parts of a building, in `BuildingActions.of`. `CommandData` is for what isn't training, upgrading and so on, such as repairing.
 
+**Natives go for every building** unless its `target_distance` is negative, as for walls.
+
 If a type needs behavior that no part has, add a part. The id checks for the wall and the Town Hall are old; don't add more.
 
 ## The life of a building

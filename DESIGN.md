@@ -229,7 +229,8 @@ What wins a run depends on its mission. The tracker at the top right shows how f
 ## How enemies move
 Enemies flow to the Town Hall like water down a drain. Every cell has a height, which is how long it takes to get to the Town Hall from there, and enemies run downhill.
 
-- **There are no dead ends.** The flow goes around buildings and through gaps, and always leads on. Buildings are only attacked where every way is closed.
+- **There are no dead ends.** The flow goes around buildings and through gaps, and always leads on. Walls are only attacked where every way is closed.
+- **Other buildings are targets too**, at a lower priority than the Town Hall. Natives go for one if the way to it is at least 30 cells shorter than the way to the Town Hall (`target_distance` in a building's data file), and go on once it is gone. So buildings outside a long maze, or along it, need protection. The route preview outlines what they attack first. Walls are never targets, and neither are towers that are part of a wall.
 - **Weakest point**: in a closed base, the way in is the one that costs the least time, counting the full health of what stands in it. Damage doesn't change it, so the preview stays true during an attack. **Walls are stronger than any unit**, and than most buildings, so a gap closed by a squad gives way first unless it is a long way around. Towers are as strong as walls.
 - **Momentum**: enemies take time to turn, so they swing wide around corners. Each type has its own.
 - **Terrain**: climbing takes longer, and mire is slow to cross, so streams bend around both if that is quicker. Slopes push enemies downhill, scree the most. Because buildings flatten the ground, they change this too. The player's units don't feel any of it. Each enemy type can feel terrain more or less.

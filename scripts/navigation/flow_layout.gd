@@ -15,8 +15,15 @@ var walls: PackedFloat32Array = PackedFloat32Array()
 var tight: PackedByteArray = PackedByteArray()
 ## The cells everything flows to.
 var goal: PackedInt32Array = PackedInt32Array()
+## The cells of other buildings that enemies go for, and how high above the goal each lies: see
+## BuildingData.target_distance.
+var targets: Dictionary = {}
 ## The height of the ground at every corner of a cell; see Terrain.
 var corners: PackedFloat32Array = PackedFloat32Array()
+
+var _reaches: PackedByteArray = PackedByteArray()
+## The fields of all types are made at the same time.
+var _lock: Mutex = Mutex.new()
 
 
 ## The buildings that stand now, without some of them, and with planned ones. stands are the
@@ -28,16 +35,22 @@ static func create(
 	result.walls.resize(BuildGrid.GRID_SIZE * BuildGrid.GRID_SIZE)
 	result.tight.resize(result.walls.size())
 	var town_hall := BuildGrid.get_unique("town_hall")
+	var types: Dictionary = {}   # cell -> BuildingData
 	for cell: Vector2i in BuildGrid.occupied_cells():
 		var building := BuildGrid.get_building(cell)
 		if building not in left_out:
-			result._add_cell(cell, building.get_meta("building_data"), building == town_hall)
+			types[cell] = building.get_meta("building_data")
+			result._add_cell(cell, types[cell], building == town_hall)
 	var added: Array[Rect2i] = []
 	for plan: PlannedBuilding in planned:
 		added.append(plan.footprint())
 		for x: int in range(plan.data.footprint.x):
 			for y: int in range(plan.data.footprint.y):
-				result._add_cell(plan.cell + Vector2i(x, y), plan.data, false)
+				var cell := plan.cell + Vector2i(x, y)
+				types[cell] = plan.data
+				result._add_cell(cell, plan.data, false)
+	for cell: Vector2i in _parts_of_walls(types):
+		result.targets.erase(cell.y * BuildGrid.GRID_SIZE + cell.x)
 	for unit: PlayerUnit in stands:
 		var area: Rect2i = stands[unit]
 		for x: int in range(area.position.x, area.end.x):
@@ -56,8 +69,37 @@ static func create(
 ## doesn't change while it is being attacked.
 func _add_cell(cell: Vector2i, data: BuildingData, is_goal: bool) -> void:
 	_close(cell, data.max_health / mini(data.footprint.x, data.footprint.y))
+	var i := cell.y * BuildGrid.GRID_SIZE + cell.x
+	targets.erase(i)   # something else may be planned there
 	if is_goal:
-		goal.append(cell.y * BuildGrid.GRID_SIZE + cell.x)
+		goal.append(i)
+	elif data.target_distance >= 0.0:
+		targets[i] = data.target_distance
+
+
+## The cells of what a wall can carry, such as towers, that touch a wall or others that do.
+## They count as the wall, or every tower in a maze would draw enemies out of it.
+static func _parts_of_walls(types: Dictionary) -> Array[Vector2i]:
+	var carried: Dictionary = {}   # BuildingData -> true
+	var open: Array[Vector2i] = []
+	for cell: Vector2i in types:
+		var data: BuildingData = types[cell]
+		if not data.can_carry.is_empty():
+			open.append(cell)
+			for other: BuildingData in data.can_carry:
+				carried[other] = true
+	var result: Array[Vector2i] = []
+	var found: Dictionary = {}
+	while not open.is_empty():
+		var cell: Vector2i = open.pop_back()
+		for x: int in range(-1, 2):
+			for y: int in range(-1, 2):
+				var next := cell + Vector2i(x, y)
+				if types.has(next) and carried.has(types[next]) and not found.has(next):
+					found[next] = true
+					result.append(next)
+					open.append(next)
+	return result
 
 
 ## health is how much has to be broken through in this cell.
@@ -66,3 +108,35 @@ func _close(cell: Vector2i, health: float) -> void:
 	for x: int in range(maxi(cell.x - 1, 0), mini(cell.x + 2, BuildGrid.GRID_SIZE)):
 		for y: int in range(maxi(cell.y - 1, 0), mini(cell.y + 2, BuildGrid.GRID_SIZE)):
 			tight[y * BuildGrid.GRID_SIZE + x] = 1
+
+
+## Per cell: 1 if it is connected to the Town Hall by open ground. Found once for all enemy
+## types, because the same cells are closed to all of them.
+func reaches(ground: FlowGround) -> PackedByteArray:
+	_lock.lock()
+	if _reaches.is_empty():
+		_reaches = _find_reaches(ground)
+	_lock.unlock()
+	return _reaches
+
+
+func _find_reaches(ground: FlowGround) -> PackedByteArray:
+	const SIZE: int = BuildGrid.GRID_SIZE
+	var result := PackedByteArray()
+	result.resize(SIZE * SIZE)
+	var found := goal.duplicate()
+	for i: int in found:
+		result[i] = 1
+	var at := 0
+	while at < found.size():
+		var i := found[at]
+		at += 1
+		var x := i % SIZE
+		for next: int in [i - 1 if x > 0 else -1, i + 1 if x < SIZE - 1 else -1, i - SIZE, i + SIZE]:
+			if (
+				next >= 0 and next < SIZE * SIZE and result[next] == 0
+				and walls[next] == 0.0 and ground.cost[next] > 0.0
+			):
+				result[next] = 1
+				found.append(next)
+	return result
