@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="UnitUpgradeData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/progress/unit_upgrade_data.gd" id="unit_upgrade_data"]
+[ext_resource type="Resource" path="res://resources/tech_data/symbiosis.tres" id="symbiosis"]
+[ext_resource type="Resource" path="res://resources/unit_upgrades/spitter_long_throat.tres" id="spitter_long_throat"]
+[ext_resource type="Script" path="res://scripts/abilities/hit_effect.gd" id="hit_effect"]
+[ext_resource type="Script" path="res://scripts/progress/tech_data.gd" id="tech_data"]
+
+[sub_resource type="Resource" id="OnHit"]
+script = ExtResource("hit_effect")
+corrodes = 0.34
+
+[resource]
+script = ExtResource("unit_upgrade_data")
+id = "spitter_acid"
+display_name = "Acid"
+description = "Every hit eats away a third of the armor, until none is left."
+icon = "blast"
+hotkey = "A"
+cost = {"money": 260, "stone": 60, "organic": 130}
+branch = 1
+research_time = 75.0
+unit = "spitter"
+level = 3
+graft = "3a"
+requires = Array[ExtResource("tech_data")]([ExtResource("symbiosis"), ExtResource("spitter_long_throat")])
+on_hit = SubResource("OnHit")

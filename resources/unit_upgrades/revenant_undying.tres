@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="UnitUpgradeData" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/progress/unit_upgrade_data.gd" id="unit_upgrade_data"]
+[ext_resource type="Resource" path="res://resources/tech_data/symbiosis.tres" id="symbiosis"]
+[ext_resource type="Resource" path="res://resources/unit_upgrades/revenant_sinew.tres" id="revenant_sinew"]
+[ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+[ext_resource type="Script" path="res://scripts/abilities/rise_ability.gd" id="rise_ability"]
+[ext_resource type="Script" path="res://scripts/progress/tech_data.gd" id="tech_data"]
+
+[sub_resource type="Resource" id="Added1"]
+script = ExtResource("rise_ability")
+share = 0.5
+
+[resource]
+script = ExtResource("unit_upgrade_data")
+id = "revenant_undying"
+display_name = "Undying"
+description = "The first time it is killed it gets up again, with half its health."
+icon = "heart"
+hotkey = "U"
+cost = {"money": 140, "organic": 80}
+branch = 1
+research_time = 60.0
+unit = "revenant"
+level = 3
+graft = "3a"
+requires = Array[ExtResource("tech_data")]([ExtResource("symbiosis"), ExtResource("revenant_sinew")])
+adds = Array[ExtResource("ability")]([SubResource("Added1")])

@@ -1,0 +1,75 @@
+[gd_resource type="Resource" script_class="UnitData" load_steps=24 format=3]
+
+[ext_resource type="PackedScene" path="res://resources/models/impaler.glb" id="model"]
+[ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="unit_data"]
+[ext_resource type="Script" path="res://scripts/abilities/move_ability.gd" id="move_ability"]
+[ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack_ability"]
+[ext_resource type="Resource" path="res://resources/materials/flesh.tres" id="flesh"]
+[ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+[ext_resource type="Resource" path="res://resources/parts/dig_in.tres" id="dig_in"]
+[ext_resource type="Resource" path="res://resources/shot_looks/spike.tres" id="look"]
+[ext_resource type="Script" path="res://scripts/abilities/sight_ability.gd" id="sight_ability"]
+[ext_resource type="Resource" path="res://resources/travel/wheels.tres" id="travel"]
+[ext_resource type="Script" path="res://scripts/abilities/block_ability.gd" id="block"]
+[ext_resource type="Script" path="res://scripts/abilities/upkeep_ability.gd" id="upkeep"]
+[ext_resource type="Resource" path="res://resources/tech_data/grafting.tres" id="grafting"]
+[ext_resource type="Resource" path="res://resources/unit_upgrades/impaler_hardened_tip.tres" id="impaler_hardened_tip"]
+[ext_resource type="Resource" path="res://resources/unit_upgrades/impaler_long_rail.tres" id="impaler_long_rail"]
+[ext_resource type="Resource" path="res://resources/unit_upgrades/impaler_skewer.tres" id="impaler_skewer"]
+[ext_resource type="Resource" path="res://resources/unit_upgrades/impaler_harpoon.tres" id="impaler_harpoon"]
+[ext_resource type="Script" path="res://scripts/progress/unit_upgrade_data.gd" id="unit_upgrade_data"]
+
+[sub_resource type="Resource" id="Move"]
+script = ExtResource("move_ability")
+travel = ExtResource("travel")
+speed = 2.4
+weight = 6.0
+
+
+[sub_resource type="Resource" id="Attack"]
+script = ExtResource("attack_ability")
+damage = 45.0
+interval = 3.0
+reach = 10.0
+shot_color = Color(0.85, 0.95, 1.0, 1)
+look = ExtResource("look")
+
+
+[sub_resource type="Resource" id="Block"]
+script = ExtResource("block")
+line_length = 2
+is_square = true
+holds = 3
+
+
+[sub_resource type="Resource" id="Upkeep"]
+script = ExtResource("upkeep")
+per_minute = {"money": 18}
+
+
+[sub_resource type="Resource" id="Sight"]
+script = ExtResource("sight_ability")
+radius = 13.0
+
+
+[resource]
+script = ExtResource("unit_data")
+id = "impaler"
+display_name = "Impaler"
+material = ExtResource("flesh")
+description = "A rail on wheels that drives a spike through one large target at a time. Slow to load, and wasted on small ones. Closes the way where it stands, and can't leave dry ground."
+hotkey = "I"
+needs_tech = ExtResource("grafting")
+cost = {"money": 180, "stone": 50, "organic": 60}
+train_time = 36.0
+max_health = 180.0
+population = 5
+guard_range = 8.0
+color = Color(0.40, 0.55, 0.78, 1)
+radius = 0.95
+height = 1.5
+size = 1.0
+stride = 0.92
+model = ExtResource("model")
+abilities = Array[ExtResource("ability")]([SubResource("Move"), SubResource("Block"), SubResource("Upkeep"), SubResource("Attack"), ExtResource("dig_in"), SubResource("Sight")])
+upgrades = Array[ExtResource("unit_upgrade_data")]([ExtResource("impaler_hardened_tip"), ExtResource("impaler_long_rail"), ExtResource("impaler_skewer"), ExtResource("impaler_harpoon")])

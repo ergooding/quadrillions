@@ -69,13 +69,15 @@ func _process(_delta: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	for unit: HordeUnit in horde_manager.units:
-		if unit.territory == null or unit.state != HordeUnit.State.MOVING or unit.flight != null:
+		if unit.territory == null or unit.state != HordeUnit.State.MOVING or (
+			unit.flight != null or unit.afraid_for > 0.0 or unit.stunned_for > 0.0
+		):
 			continue
 		unit.think_left -= delta
 		if unit.think_left <= 0.0:
 			unit.think_left += THINK_INTERVAL
 			_think(unit)
-		_walk(unit, delta)
+		_walk(unit, delta * unit.pace())
 
 
 ## Decide where to go: after the player, or back to its place. What it can't get to, because of
@@ -86,10 +88,10 @@ func _think(unit: HordeUnit) -> void:
 	var enemies := _enemies_of(unit)
 	for enemy: PlayerUnit in enemies:
 		var spot := enemy.nearest_spot(unit.position)
-		if unit.territory.has_spot(spot):
+		if unit.territory.has_spot(spot) or enemy.noticed() > 1.0:
 			unit.territory.provoke()
 		if unit.chase_left > 0.0:
-			unit.chase_left = unit.data.pursuit_time
+			unit.chase_left = maxf(unit.chase_left, unit.data.pursuit_time * enemy.chased())
 		else:
 			unit.keeps_in = true
 		if _fight(unit, enemy, spot):
@@ -134,9 +136,12 @@ func _enemies_of(unit: HordeUnit) -> Array[PlayerUnit]:
 			continue
 		var spot := other.nearest_spot(unit.position)
 		var distance := unit.position.distance_to(spot)
+		var sees := unit.data.pursuit_range * other.noticed()
+		if other.noticed() < 1.0 and distance > sees:
+			continue   # it sneaks past
 		if (
-			spot.distance_to(territory.center) <= territory.radius + NOTICES
-			or (unit.chase_left > 0.0 and distance <= unit.data.pursuit_range)
+			spot.distance_to(territory.center) <= territory.radius + NOTICES * other.noticed()
+			or (unit.chase_left > 0.0 and distance <= sees)
 		):
 			away[other] = distance
 	var result: Array[PlayerUnit] = []

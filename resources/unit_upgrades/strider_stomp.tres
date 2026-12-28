@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="UnitUpgradeData" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/progress/unit_upgrade_data.gd" id="unit_upgrade_data"]
+[ext_resource type="Resource" path="res://resources/tech_data/symbiosis.tres" id="symbiosis"]
+[ext_resource type="Resource" path="res://resources/unit_upgrades/strider_heavy_gun.tres" id="strider_heavy_gun"]
+[ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+[ext_resource type="Script" path="res://scripts/abilities/push.gd" id="push"]
+[ext_resource type="Script" path="res://scripts/abilities/landing_ability.gd" id="landing_ability"]
+[ext_resource type="Script" path="res://scripts/progress/tech_data.gd" id="tech_data"]
+
+[sub_resource type="Resource" id="Push"]
+script = ExtResource("push")
+speed = 8.0
+lift = 6.0
+radius = 4.0
+
+[sub_resource type="Resource" id="Added1"]
+script = ExtResource("landing_ability")
+damage = 14.0
+push = SubResource("Push")
+
+[resource]
+script = ExtResource("unit_upgrade_data")
+id = "strider_stomp"
+display_name = "Stomp"
+description = "Whenever it comes off a cliff, it throws the natives around it and does 14 damage."
+icon = "blast"
+hotkey = "S"
+cost = {"money": 260, "stone": 60, "organic": 130}
+branch = 1
+research_time = 75.0
+unit = "strider"
+level = 3
+graft = "3b"
+requires = Array[ExtResource("tech_data")]([ExtResource("symbiosis"), ExtResource("strider_heavy_gun")])
+adds = Array[ExtResource("ability")]([SubResource("Added1")])

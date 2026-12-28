@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="UnitUpgradeData" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/progress/unit_upgrade_data.gd" id="unit_upgrade_data"]
+[ext_resource type="Resource" path="res://resources/tech_data/symbiosis.tres" id="symbiosis"]
+[ext_resource type="Resource" path="res://resources/unit_upgrades/revenant_sinew.tres" id="revenant_sinew"]
+[ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+[ext_resource type="Script" path="res://scripts/abilities/hit_effect.gd" id="hit_effect"]
+[ext_resource type="Script" path="res://scripts/abilities/aura_ability.gd" id="aura_ability"]
+[ext_resource type="Script" path="res://scripts/progress/tech_data.gd" id="tech_data"]
+
+[sub_resource type="Resource" id="Effect"]
+script = ExtResource("hit_effect")
+frightens = 2.5
+frightens_to = 1.0
+
+[sub_resource type="Resource" id="Added1"]
+script = ExtResource("aura_ability")
+radius = 3.0
+effect = SubResource("Effect")
+
+[resource]
+script = ExtResource("unit_upgrade_data")
+id = "revenant_terror"
+display_name = "Terror"
+description = "Small natives within 3 cells run away for a while."
+icon = "spikes"
+hotkey = "T"
+cost = {"money": 140, "organic": 80}
+branch = 1
+research_time = 60.0
+unit = "revenant"
+level = 3
+graft = "3b"
+requires = Array[ExtResource("tech_data")]([ExtResource("symbiosis"), ExtResource("revenant_sinew")])
+adds = Array[ExtResource("ability")]([SubResource("Added1")])

@@ -64,6 +64,8 @@ func count_population() -> void:
 	var population := 0
 	var upkeep: Dictionary = {}
 	for unit: PlayerUnit in unit_manager.units:
+		if unit.is_double:
+			continue
 		population += unit.data.population
 		var ability := UpkeepAbility.of(unit.data)
 		if ability != null:

@@ -21,6 +21,12 @@ var stat: int = -1
 var upkeep: UpkeepAbility = null
 
 
+## How many times its damage it does and how many times as fast it is, from what its owner is
+## going through. See UnitTraits.
+var force: float = 1.0
+var haste: float = 1.0
+
+
 func _init(p_ability: AttackAbility, p_stat: int = -1, p_upkeep: UpkeepAbility = null) -> void:
 	ability = p_ability
 	stat = p_stat
@@ -29,12 +35,12 @@ func _init(p_ability: AttackAbility, p_stat: int = -1, p_upkeep: UpkeepAbility =
 
 ## Damage of one attack, bonuses included.
 func damage() -> float:
-	var result := ability.damage if stat < 0 else ability.damage * Progress.factor(stat)
+	var result := ability.damage * force * (1.0 if stat < 0 else Progress.factor(stat))
 	return result * upkeep.unpaid_damage if upkeep != null and Economy.is_unpaid else result
 
 
 func tick(delta: float) -> void:
-	cooldown = maxf(cooldown - delta, 0.0)
+	cooldown = maxf(cooldown - delta * haste, 0.0)
 	has_landed = winding > 0.0 and winding <= delta
 	winding = maxf(winding - delta, 0.0)
 
@@ -69,6 +75,16 @@ func attack(
 	if ability.is_lobbed:
 		shots.launch(enemy, muzzle, at, damage(), ability)
 		return
+	if ability.line > 0.0:
+		var end := horde.pierce(muzzle, at, damage(), ability)
+		shots.fire(muzzle, end, ability, side)
+		return
+	var others := horde.others_in_reach(muzzle, enemy, ability)
 	horde.strike(enemy, at, damage(), ability, at - muzzle)
 	if ability.is_ranged():
 		shots.fire(muzzle, at, ability, side)
+	for other: HordeUnit in others:
+		var spot := other.spot_towards(muzzle)
+		horde.strike(other, spot, damage(), ability, spot - muzzle)
+		if ability.is_ranged():
+			shots.fire(muzzle, spot, ability, side)

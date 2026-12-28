@@ -54,6 +54,9 @@ const SPREAD_SPEED: float = 2.0
 ## be to start the fight.
 const LET_GO_FACTOR: float = 1.25
 
+## How fast somebody who is dragged is lifted off the ground.
+const PULL_LIFT: float = 4.0
+
 ## No more of the dead than this fly around and lie there. The oldest go first.
 const MOST_BODIES: int = 250
 ## How often those who fly kick, in steps per second.
@@ -65,6 +68,8 @@ const KICKS: float = 3.0
 
 ## Live unit data array. Dead units are compacted out each frame.
 var units: Array[HordeUnit] = []
+## Health, when they were unhurt, of all that were killed so far.
+var felled: float = 0.0
 
 ## The dead who are still flying, falling or lying there. They are only drawn.
 var _bodies: Array[HordeUnit] = []
@@ -374,25 +379,59 @@ func _update_units(delta: float) -> void:
 			continue
 		if u.braced > 0.0:
 			u.braced -= delta
-		if u.state == HordeUnit.State.MOVING:
-			u.stray_wait -= delta
-			if u.goes_for != null:
-				if _holding.walk(u, delta):
-					engage(u, u.goes_for)
-			elif u.territory == null and _fields.has(u.data):
-				if (_frame + i) % FRAMES_PER_LOOK == 0 and not _holding.is_empty():
-					_holding.send(u)
-				u.waited += delta
-				if (_frame + i) % turns == 0:
-					_move(u, _fields[u.data])
-		elif u.state == HordeUnit.State.ATTACKING:
-			_update_attacking(u, delta)
-		if (_frame + i) % FRAMES_PER_LOOK == 0:
-			u.wanted_offset = u.preferred_offset if _has_room(u) else Vector3.ZERO
-			if u.state == HordeUnit.State.ATTACKING:
-				u.floor_height = Terrain.height_at(u.position + u.lateral_offset)
-		if u.data.mends or u.data.shoots:
-			_use_parts(u, delta)
+		if u.is_affected:
+			var time := u.recover(delta)
+			if u.afraid_for > 0.0:
+				_run_off(u, time)
+				continue
+			if time == 0.0:
+				u.velocity = Vector3.ZERO
+				continue
+			_update_one(u, i, turns, time)
+		else:
+			_update_one(u, i, turns, delta)
+
+
+func _update_one(u: HordeUnit, i: int, turns: int, delta: float) -> void:
+	if u.state == HordeUnit.State.MOVING:
+		u.stray_wait -= delta
+		if u.goes_for != null:
+			if _holding.walk(u, delta):
+				engage(u, u.goes_for)
+		elif u.territory == null and _fields.has(u.data):
+			if (_frame + i) % FRAMES_PER_LOOK == 0 and not _holding.is_empty():
+				_holding.send(u)
+			u.waited += delta
+			if (_frame + i) % turns == 0:
+				_move(u, _fields[u.data])
+	elif u.state == HordeUnit.State.ATTACKING:
+		_update_attacking(u, delta)
+	if (_frame + i) % FRAMES_PER_LOOK == 0:
+		u.wanted_offset = u.preferred_offset if _has_room(u) else Vector3.ZERO
+		if u.state == HordeUnit.State.ATTACKING:
+			u.floor_height = Terrain.height_at(u.position + u.lateral_offset)
+	if u.data.mends or u.data.shoots:
+		_use_parts(u, delta)
+
+
+## Away from whatever frightened it, as far as nothing is in its way. Then it goes on by the
+## flow from where it got to.
+func _run_off(u: HordeUnit, delta: float) -> void:
+	var way := u.position - u.afraid_of
+	way.y = 0.0
+	way = way.normalized()
+	var to := u.position + way * u.speed * delta
+	var ahead := BuildGrid.world_to_cell(to + way * FlowField.MARGIN)
+	if not BuildGrid.contains(ahead) or not BuildGrid.is_free(ahead) or (
+		Terrain.map.is_closed(ahead) or BuildGrid.stand_at(ahead) != null
+	):
+		u.velocity = Vector3.ZERO
+		return
+	u.velocity = way * u.speed
+	u.facing = way
+	u.walked += u.speed * delta
+	u.position = to
+	u.floor_height = Terrain.height_at(to + u.lateral_offset)
 
 
 func _move(u: HordeUnit, field: FlowField) -> void:
@@ -841,7 +880,7 @@ func get_wave_spawner() -> WaveSpawner:
 ## fighting one, or enough others fight a unit that closes the way. must_pass is for one that
 ## can't go around.
 func engage(enemy: HordeUnit, unit: PlayerUnit, must_pass: bool = false) -> void:
-	if enemy.is_building() or enemy.state == HordeUnit.State.DEAD or enemy.unit_target != null or enemy.flight != null:
+	if enemy.is_building() or enemy.state == HordeUnit.State.DEAD or enemy.unit_target != null or enemy.flight != null or enemy.afraid_for > 0.0:
 		return
 	if not must_pass and not _holding.may_fight(enemy, unit):
 		return
@@ -888,6 +927,68 @@ func strike(
 		ignited.emit(at, attack.splash, attack.ignites, true)
 
 
+## A shot from a muzzle past a spot hits everybody along its line. Returns where it ends.
+func pierce(muzzle: Vector3, at: Vector3, damage: float, attack: AttackAbility) -> Vector3:
+	var from := Vector3(muzzle.x, 0.0, muzzle.z)
+	var way := Vector3(at.x, 0.0, at.z) - from
+	var end := from + way.normalized() * maxf(attack.reach, way.length())
+	for unit: HordeUnit in index.around(
+		(from + end) * 0.5, from.distance_to(end) * 0.5 + attack.line
+	):
+		var spot := unit.spot_towards(from)
+		var closest := Geometry3D.get_closest_point_to_segment(spot, from, end)
+		if spot.distance_to(closest) <= attack.line and not (
+			Terrain.ground_height(spot) - Terrain.ground_height(from) > AttackAbility.CLIFF_RISE
+			and Terrain.is_cliff_between(from, spot)
+		):
+			strike(unit, spot, damage, attack, way)
+	return Vector3(end.x, Terrain.ground_height(end) + 0.5, end.z)
+
+
+## Whom an attack from a muzzle that hits several at once hits besides its target.
+func others_in_reach(
+		muzzle: Vector3, target: HordeUnit, attack: AttackAbility) -> Array[HordeUnit]:
+	var result: Array[HordeUnit] = []
+	if attack.salvo <= 1:
+		return result
+	var from := Vector3(muzzle.x, 0.0, muzzle.z)
+	var height := Terrain.ground_height(from)
+	for unit: HordeUnit in index.around(from, attack.longest_reach(height)):
+		if unit != target and attack.can_reach(from, height, unit.spot_towards(from)):
+			result.append(unit)
+	result.sort_custom(func(a: HordeUnit, b: HordeUnit) -> bool:
+		return a.position.distance_squared_to(from) < b.position.distance_squared_to(from))
+	return result.slice(0, attack.salvo - 1)
+
+
+## A native feels what a hit or an aura from a spot does to it.
+func affect(unit: HordeUnit, effect: HitEffect, from: Vector3) -> void:
+	if unit.state == HordeUnit.State.DEAD:
+		return
+	unit.suffer(effect, from)
+	if unit.is_building():
+		return
+	if unit.afraid_for > 0.0:
+		_forget_targets(unit)
+	if effect.pulls > 0.0 and unit.flight == null and unit.braced <= 0.0:
+		var way := from - unit.position
+		way.y = 0.0
+		var far := minf(effect.pulls / maxf(unit.data.weight, 1.0), way.length() - 1.0)
+		if far > 0.0:
+			# So fast that it has come this far when it is down again.
+			_throw(unit, way.normalized() * far / (PULL_LIFT * 2.0 / Flight.GRAVITY) + (
+				Vector3.UP * PULL_LIFT))
+
+
+## Have everybody who fights or follows a unit do so with another one.
+func distract(from: PlayerUnit, to: PlayerUnit) -> void:
+	for unit: HordeUnit in units:
+		if unit.unit_target == from:
+			unit.unit_target = to
+		if unit.goes_for == from:
+			unit.goes_for = to
+
+
 ## A sweep of somebody at a spot lands: it throws and hurts every enemy in front of them.
 func sweep(from: Vector3, facing: Vector3, damage: float, attack: AttackAbility) -> void:
 	# Before anybody is hurt, so that the dead fly too.
@@ -924,14 +1025,22 @@ func push(at: Vector3, force: Push, facing: Vector3 = Vector3.ZERO) -> void:
 		if unit.flight != null:
 			unit.flight.add(velocity)
 			continue
-		unit.flight = Flight.new(velocity, FlowField.MARGIN, true)
-		# It has to find its way again from where it lands.
-		unit.goes_for = null
-		unit.unit_target = null
-		_stop_attacking(unit)
-		unit.velocity = Vector3.ZERO
-		unit.waited = 0.0
-		unit.wanted_offset = Vector3.ZERO
+		_throw(unit, velocity)
+
+
+func _throw(unit: HordeUnit, velocity: Vector3) -> void:
+	unit.flight = Flight.new(velocity, FlowField.MARGIN, true)
+	# It has to find its way again from where it lands.
+	_forget_targets(unit)
+	unit.velocity = Vector3.ZERO
+	unit.waited = 0.0
+	unit.wanted_offset = Vector3.ZERO
+
+
+func _forget_targets(unit: HordeUnit) -> void:
+	unit.goes_for = null
+	unit.unit_target = null
+	_stop_attacking(unit)
 
 
 ## Take health from an enemy, less what its armor stops. When none is left it dies and the
@@ -945,7 +1054,14 @@ func damage_unit(
 		return
 	if attack != null and unit.is_building():
 		amount *= attack.against_buildings
-	unit.hp -= AttackAbility.damage_to(unit.data, amount, attack.pierces if attack != null else 0.0)
+	if unit.marked_for > 0.0:
+		amount *= 1.0 + unit.marked_by
+	var pierced := unit.corroded + (attack.pierces if attack != null else 0.0)
+	unit.hp -= AttackAbility.damage_to(unit.data, amount, minf(pierced, 1.0))
+	if unit.hp <= 0.0:
+		felled += unit.data.max_health
+	elif attack != null and attack.on_hit != null:
+		affect(unit, attack.on_hit, unit.position - way)
 	if unit.territory != null:
 		unit.territory.provoke()
 	if unit.is_building():

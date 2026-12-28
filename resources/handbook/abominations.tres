@@ -7,13 +7,15 @@ script = ExtResource("handbook_page")
 title = "Abominations"
 order = 80
 words = PackedStringArray("abomination", "abominations")
-text = "Creatures that your species builds from organic material to guard the settlement. The Factory puts together those that close the way, and the Barracks trains those that stand alone. Stalkers, Marksmen and Bulwarks take no organic material, so train those first: it comes from killed natives. Those three, Maulers and Spitters need no research; the others need Grafting or Symbiosis.
+text = "Creatures that your species builds from organic material to guard the settlement. The Factory puts together those that close the way, and the Barracks trains those that stand alone. Stalkers, Marksmen and Bulwarks take no organic material, so train those first: it comes from killed natives. Those three, Maulers and Spitters need no research; the others need Grafting, Musculature or Symbiosis.
 
 They gather around the flag of the building they come from and guard that spot. Select the building and right-click to move the flag. Selected units take orders of their own; see Controls.
 
+Units that are sent somewhere together arrange themselves: those who fight hand to hand in front, those who shoot behind them, and helpers last.
+
 There are two groups: mobile obstacles, which close the way, and those that stand alone, which are cheap enough to lose.
 
-Mobile obstacles are squads (Bulwarks, Maulers and Spitters), vehicles (Lobber, Mender and Martyr), the Strider that walks on legs, and the Behemoth. A vehicle and a Strider close two by two cells where they stand, and a Behemoth three by three. They need gaps as wide as that to get through. They cost money every minute.
+Mobile obstacles are squads (Bulwarks, Maulers and Spitters), vehicles (Lobber, Impaler, Mender and Martyr), the Strider that walks on legs, and the Behemoth. A vehicle and a Strider close two by two cells where they stand, and a Behemoth three by three. They need gaps as wide as that to get through. They cost money every minute.
 
 A standing squad closes the way like a wall. A few natives attack it, twelve at a time for Bulwarks, eight for Maulers and fewer for smaller ones, and the rest go around it, and break through only where every way is closed. Walls are stronger, so then they usually go for the squad. As soon as the squad walks, the way is open again. So you can close a gap, open another, and send a swarm the long way around in the middle of a wave.
 
@@ -23,6 +25,6 @@ An army can dig in (D): click a spot, and the squads close a ring around the oth
 
 Some blows sweep: the ground in front fills with orange, and then everybody on it is hit and thrown. The Behemoth and the arm of the Strider do that. It takes a moment, so fast natives can get out of the way.
 
-Every type of unit has a path of upgrades. Research them at the building that trains it, under Unit upgrades (U), one after the other. They count for all units of the type at once, also for those that are out there, and you can see them on the unit.
+Every type of unit has a path of upgrades. Research them at the building that trains it, under Unit upgrades (U), one after the other. The second needs Grafting. The third needs Symbiosis, and you can only make one of its two. They count for all units of the type at once, also for those that are out there, and you can see them on the unit.
 
-Stalkers, Marksmen and Breakers stand alone. They cost little and are trained fast, but each is weak. Send Stalkers ahead to explore, keep Marksmen behind a line, and let Breakers go for what has armor and for native buildings. They don't close the way: natives fight those that stand in it, and then go on."
+Stalkers, Marksmen, Breakers, Lures and Revenants stand alone. Most cost little and are trained fast, but are weak. The Revenant is the strong one. Send Stalkers ahead to explore, keep Marksmen behind a line, and let Breakers go for what has armor and for native buildings. A Lure calls natives from afar: walk it past a territory and back to your towers. A Revenant heals from what it kills. They don't close the way: natives fight those that stand in it, and then go on."

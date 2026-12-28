@@ -10,6 +10,12 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-28
 
+### Groups arrange themselves
+Units that are sent somewhere together line up by what they do: those who fight hand to hand in front, those who shoot behind them.
+- **Decided by Evan:** that units organize themselves in sensible ways, such as melee first and ranged at the back.
+- **Result:** in `main`, for Move, Attack and Patrol. See "Armies" in `DESIGN.md`.
+- **Unconfirmed:** the five rows, with those that close the way before the others of their kind, and those that can't fight last. That the front faces the natives' route after a Move, and ahead after an Attack or a Patrol. That units further back slow down, to a quarter of their speed at most, until those in front are ahead of them. That Menders and Lures now come along when the others are sent to attack a spot. Units that gather at a rally point don't arrange themselves yet.
+
 ### Scatter Towers are taller than walls
 Their barrels are above the top of a wall, and the whole tower is about as tall as a Gun Tower.
 - **Decided by Evan:** that they were not tall enough next to walls.
@@ -44,8 +50,8 @@ The player is the sci-fi monster species that consumes the universe. The natives
 Fourteen kinds of units in three power steps, each with a path of three upgrades. They are built in this order: first the Marksman, Bulwark and Breaker with upgrades 1 and 2 for everybody, then the Lure and the Impaler, then the Revenant and upgrade 3.
 - **Why:** Evan wants a more robust set with a clear progression of power and roles.
 - **Decided by Evan:** the proposal ([Unit lineup](https://claude.ai/artifact/M7zmZbe6TtUiDXFamJTsCk)) and its order. That units have upgrade paths of their own, which are made at a building and not on the unit.
-- **Result:** the first part is in `main`. An upgrade counts for all units of its type, also for those in the field, for the rest of the run. Issue #41 has what is left.
-- **Unconfirmed:** all numbers, prices and times. That each building works on one upgrade at a time while it goes on training. That a Bulwark is a squad of four shields of one cell each. That a Breaker does twice the damage to native buildings. That health bonuses can't bring a unit above 95% of a wall, which the game now enforces; before, a Behemoth with every bonus was stronger than a wall. That the Strider and the Behemoth moved to a page of the Factory (G), to make room for upgrades (U).
+- **Result:** all of it is in `main`. An upgrade counts for all units of its type, also for those in the field, for the rest of the run. Behemoths now need Musculature, not Grafting.
+- **Unconfirmed:** all numbers, prices and times. That each building works on one upgrade at a time while it goes on training. That a Bulwark is a squad of four shields of one cell each. That a Breaker does twice the damage to native buildings. That health bonuses can't bring a unit above 95% of a wall, which the game now enforces; before, a Behemoth with every bonus was stronger than a wall. That the Strider and the Behemoth moved to a page of the Factory (G), to make room for upgrades (U). How the third upgrades work in detail, such as that a Decoy lasts 8 seconds, that natives can be stunned or frightened again only after 6 seconds, that Terror is the one other thing besides `Holding` that takes natives of a wave off their way, and that a Mender with Growth heals walls without a worker, although repairs take one.
 
 ### The game looks cel shaded, like a comic
 Light falls in hard steps, models have dark outlines, and colors are strong. The ground keeps its pixels, and surfaces a little texture. This goes on from "Nothing in the pixelated look is smoothed".

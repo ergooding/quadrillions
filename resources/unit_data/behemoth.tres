@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="UnitData" load_steps=25 format=3]
+[gd_resource type="Resource" script_class="UnitData" load_steps=27 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/behemoth.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="unit_data"]
@@ -13,9 +13,11 @@
 [ext_resource type="Script" path="res://scripts/abilities/block_ability.gd" id="block"]
 [ext_resource type="Script" path="res://scripts/abilities/upkeep_ability.gd" id="upkeep"]
 [ext_resource type="Script" path="res://scripts/abilities/push.gd" id="push"]
-[ext_resource type="Resource" path="res://resources/tech_data/grafting.tres" id="grafting"]
+[ext_resource type="Resource" path="res://resources/tech_data/musculature.tres" id="musculature"]
 [ext_resource type="Resource" path="res://resources/unit_upgrades/behemoth_muscle.tres" id="behemoth_muscle"]
 [ext_resource type="Resource" path="res://resources/unit_upgrades/behemoth_plating.tres" id="behemoth_plating"]
+[ext_resource type="Resource" path="res://resources/unit_upgrades/behemoth_quake.tres" id="behemoth_quake"]
+[ext_resource type="Resource" path="res://resources/unit_upgrades/behemoth_devourer.tres" id="behemoth_devourer"]
 [ext_resource type="Script" path="res://scripts/progress/unit_upgrade_data.gd" id="unit_upgrade_data"]
 
 [sub_resource type="Resource" id="MoveAbility"]
@@ -65,7 +67,7 @@ display_name = "Behemoth"
 material = ExtResource("flesh")
 description = "A living gate, three cells wide. It sweeps whatever stands before it off its feet, and tramples a way through dense forest that stays open for everybody."
 hotkey = "B"
-needs_tech = ExtResource("grafting")
+needs_tech = ExtResource("musculature")
 cost = {"money": 340, "stone": 40, "organic": 200}
 train_time = 70.0
 max_health = 700.0
@@ -78,4 +80,4 @@ height = 4.46
 size = 2.35
 stride = 1.478
 abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("BlockAbility"), SubResource("UpkeepAbility"), SubResource("AttackAbility"), SubResource("ArmorAbility"), ExtResource("dig_in"), SubResource("SightAbility")])
-upgrades = Array[ExtResource("unit_upgrade_data")]([ExtResource("behemoth_muscle"), ExtResource("behemoth_plating")])
+upgrades = Array[ExtResource("unit_upgrade_data")]([ExtResource("behemoth_muscle"), ExtResource("behemoth_plating"), ExtResource("behemoth_quake"), ExtResource("behemoth_devourer")])

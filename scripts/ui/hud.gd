@@ -1789,7 +1789,8 @@ func _show_building_type(data: BuildingData, gathered: Dictionary, attack: Attac
 		stats.append("Speed %s" % _number(move.speed))
 	var armor := ArmorAbility.of(data)
 	if armor != null:
-		stats.append("Armor %s" % _number(armor.amount))
+		stats.append("Armor %s" % _number(armor.amount + (
+			armor.standing if _is_standing() else 0.0)))
 	var elevator := ElevatorAbility.of(data)
 	if elevator != null:
 		stats.append("Carries %d at a time" % elevator.room)
@@ -1812,6 +1813,11 @@ func _show_building_type(data: BuildingData, gathered: Dictionary, attack: Attac
 	if govern != null and _government != null:
 		stats.append("Policies: %d of %d" % [_government.policies().size(), govern.policy_slots])
 	_show_stats("    ".join(stats))
+
+
+## True if a unit is selected that closes the way right now.
+func _is_standing() -> bool:
+	return _selection.own_unit != null and BuildGrid.has_stand(_selection.own_unit)
 
 
 ## The description starts right below the stats, which can take two lines.

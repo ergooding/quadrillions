@@ -12,6 +12,9 @@ var speed: float = 0.0
 ## It walks no faster than this, to stay with others.
 var pace: float = INF
 
+## The share of that it goes with while it lets others get ahead. See Formation.March.
+var held: float = 1.0
+
 ## What is left of its speed on the ground it is on.
 var ground_pace: float = 1.0
 
@@ -49,7 +52,7 @@ func can_move() -> bool:
 
 
 func speed_now() -> float:
-	return minf(speed, pace) * ground_pace
+	return minf(speed, pace) * held * ground_pace
 
 
 func follow(path: PackedVector3Array) -> void:
@@ -62,6 +65,15 @@ func follow(path: PackedVector3Array) -> void:
 ## Where its path ends, or INF without one.
 func goal() -> Vector3:
 	return Vector3.INF if _path.is_empty() else _path[-1]
+
+
+## How far it still has to go along its path.
+func distance_left(from: Vector3) -> float:
+	var result := 0.0
+	for i: int in range(_next, _path.size()):
+		result += from.distance_to(_path[i])
+		from = _path[i]
+	return result
 
 
 func is_walking() -> bool:

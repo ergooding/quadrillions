@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="UnitData" load_steps=21 format=3]
+
+[ext_resource type="PackedScene" path="res://resources/models/revenant.glb" id="model"]
+[ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="unit_data"]
+[ext_resource type="Script" path="res://scripts/abilities/move_ability.gd" id="move_ability"]
+[ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack_ability"]
+[ext_resource type="Resource" path="res://resources/materials/flesh.tres" id="flesh"]
+[ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+[ext_resource type="Resource" path="res://resources/parts/dig_in.tres" id="dig_in"]
+[ext_resource type="Script" path="res://scripts/abilities/sight_ability.gd" id="sight_ability"]
+[ext_resource type="Resource" path="res://resources/travel/foot.tres" id="travel"]
+[ext_resource type="Resource" path="res://resources/tech_data/symbiosis.tres" id="symbiosis"]
+[ext_resource type="Script" path="res://scripts/abilities/leech_ability.gd" id="leech"]
+[ext_resource type="Resource" path="res://resources/unit_upgrades/revenant_hunger.tres" id="revenant_hunger"]
+[ext_resource type="Resource" path="res://resources/unit_upgrades/revenant_sinew.tres" id="revenant_sinew"]
+[ext_resource type="Resource" path="res://resources/unit_upgrades/revenant_undying.tres" id="revenant_undying"]
+[ext_resource type="Resource" path="res://resources/unit_upgrades/revenant_terror.tres" id="revenant_terror"]
+[ext_resource type="Script" path="res://scripts/progress/unit_upgrade_data.gd" id="unit_upgrade_data"]
+
+[sub_resource type="Resource" id="Move"]
+script = ExtResource("move_ability")
+travel = ExtResource("travel")
+speed = 4.2
+weight = 2.2
+
+
+[sub_resource type="Resource" id="Attack"]
+script = ExtResource("attack_ability")
+damage = 16.0
+interval = 0.8
+reach = 1.4
+
+
+[sub_resource type="Resource" id="Leech"]
+script = ExtResource("leech")
+share = 0.5
+
+
+[sub_resource type="Resource" id="Sight"]
+script = ExtResource("sight_ability")
+radius = 13.0
+
+
+[resource]
+script = ExtResource("unit_data")
+id = "revenant"
+display_name = "Revenant"
+material = ExtResource("flesh")
+description = "Stands alone, and hunts whatever is strongest. It heals from everything that it kills."
+hotkey = "V"
+needs_tech = ExtResource("symbiosis")
+cost = {"money": 140, "organic": 70}
+train_time = 24.0
+max_health = 160.0
+population = 3
+guard_range = 10.0
+draws = 4
+color = Color(0.62, 0.14, 0.30, 1)
+radius = 0.42
+height = 1.65
+size = 1.0
+stride = 1.35
+model = ExtResource("model")
+abilities = Array[ExtResource("ability")]([SubResource("Move"), SubResource("Attack"), SubResource("Leech"), ExtResource("dig_in"), SubResource("Sight")])
+upgrades = Array[ExtResource("unit_upgrade_data")]([ExtResource("revenant_hunger"), ExtResource("revenant_sinew"), ExtResource("revenant_undying"), ExtResource("revenant_terror")])

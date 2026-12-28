@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="BuildingData" load_steps=23 format=3]
+[gd_resource type="Resource" script_class="BuildingData" load_steps=24 format=3]
 
 [ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="building_data"]
 [ext_resource type="Script" path="res://scripts/buildings/action_page.gd" id="action_page"]
@@ -13,6 +13,7 @@
 [ext_resource type="Resource" path="res://resources/unit_data/lobber.tres" id="lobber"]
 [ext_resource type="Resource" path="res://resources/unit_data/mender.tres" id="mender"]
 [ext_resource type="Resource" path="res://resources/unit_data/martyr.tres" id="martyr"]
+[ext_resource type="Resource" path="res://resources/unit_data/impaler.tres" id="impaler"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="Script" path="res://scripts/abilities/train_ability.gd" id="train_ability"]
 [ext_resource type="Script" path="res://scripts/abilities/sight_ability.gd" id="sight_ability"]
@@ -24,7 +25,7 @@ id = "vehicles"
 display_name = "Vehicles"
 description = "Machines on wheels that close the way: siege guns, field surgeries and rolling bombs."
 hotkey = "V"
-entries = Array[ExtResource("entity_data")]([ExtResource("lobber"), ExtResource("mender"), ExtResource("martyr")])
+entries = Array[ExtResource("entity_data")]([ExtResource("lobber"), ExtResource("impaler"), ExtResource("mender"), ExtResource("martyr")])
 
 [sub_resource type="Resource" id="Giants"]
 script = ExtResource("action_page")
@@ -37,7 +38,7 @@ entries = Array[ExtResource("entity_data")]([ExtResource("strider"), ExtResource
 
 [sub_resource type="Resource" id="TrainAbility"]
 script = ExtResource("train_ability")
-units = Array[ExtResource("unit_data")]([ExtResource("bulwark"), ExtResource("mauler"), ExtResource("spitter"), ExtResource("strider"), ExtResource("behemoth"), ExtResource("lobber"), ExtResource("mender"), ExtResource("martyr")])
+units = Array[ExtResource("unit_data")]([ExtResource("bulwark"), ExtResource("mauler"), ExtResource("spitter"), ExtResource("strider"), ExtResource("behemoth"), ExtResource("lobber"), ExtResource("impaler"), ExtResource("mender"), ExtResource("martyr")])
 pages = Array[ExtResource("action_page")]([SubResource("Vehicles"), SubResource("Giants")])
 
 [sub_resource type="Resource" id="SightAbility"]

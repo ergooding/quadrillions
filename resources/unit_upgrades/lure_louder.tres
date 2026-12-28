@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="UnitUpgradeData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/progress/unit_upgrade_data.gd" id="unit_upgrade_data"]
+[ext_resource type="Resource" path="res://resources/tech_data/grafting.tres" id="grafting"]
+[ext_resource type="Resource" path="res://resources/unit_upgrades/lure_thick_hide.tres" id="lure_thick_hide"]
+[ext_resource type="Script" path="res://scripts/progress/ability_change.gd" id="ability_change"]
+[ext_resource type="Script" path="res://scripts/progress/tech_data.gd" id="tech_data"]
+
+[sub_resource type="Resource" id="Change1"]
+script = ExtResource("ability_change")
+part = "NoticeAbility"
+property = "distance"
+factor = 1.4
+
+[resource]
+script = ExtResource("unit_upgrade_data")
+id = "lure_louder"
+display_name = "Louder"
+description = "A second horn. Natives hear it from further away."
+icon = "rally"
+hotkey = "L"
+cost = {"money": 90, "organic": 40}
+branch = 1
+research_time = 40.0
+unit = "lure"
+level = 2
+graft = "2"
+requires = Array[ExtResource("tech_data")]([ExtResource("grafting"), ExtResource("lure_thick_hide")])
+changes = Array[ExtResource("ability_change")]([SubResource("Change1")])

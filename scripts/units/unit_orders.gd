@@ -33,6 +33,8 @@ class Order:
 	var pace: float = INF
 	## What ground all of them can cross.
 	var together: Travel = null
+	## How they arrange themselves there, and on the way.
+	var formation: Formation = null
 	## Where everybody goes to dig in, or null.
 	var plan: DigInPlan = null
 
@@ -226,6 +228,8 @@ func _order(command: Command, at: Vector3, enemy: HordeUnit = null) -> void:
 	if group.is_empty():
 		refused.emit("They can't fight." if command == Command.ATTACK else "They can't move.")
 		return
+	if command == Command.ATTACK and enemy == null:
+		group.append_array(_followers())
 	var plan: DigInPlan = null
 	if command == Command.DIG_IN:
 		plan = unit_manager.plan_dig_in(group, at)
@@ -243,9 +247,10 @@ func _order(command: Command, at: Vector3, enemy: HordeUnit = null) -> void:
 		var leaving := group.filter(func(unit: PlayerUnit) -> bool:
 			return not (_is_queueing() and _is_busy(unit)))
 		unit_manager.make_room_for(leaving)
-	for i: int in range(group.size()):
-		var unit := group[i]
-		var order := Order.new(command, at, i, enemy)
+	var formation := Formation.new(group, at, _front_of(command, group, at))
+	for unit: PlayerUnit in formation.order:
+		var order := Order.new(command, at, formation.place_of(unit), enemy)
+		order.formation = formation
 		order.pace = pace
 		order.together = together
 		order.plan = plan
@@ -263,6 +268,27 @@ func _order(command: Command, at: Vector3, enemy: HordeUnit = null) -> void:
 	if not is_all_work:
 		selection.show_order(
 			at, Selection.ENEMY_COLOR if command == Command.ATTACK else Selection.OWN_COLOR)
+
+
+## Who goes along behind when the others go to fight: those that can't fight themselves, but
+## have no other work either.
+func _followers() -> Array[PlayerUnit]:
+	return selection.own_units.filter(func(unit: PlayerUnit) -> bool:
+		return (
+			unit.weapon == null and unit.mover.can_move() and BuildAbility.of(unit.data) == null
+			and FellAbility.of(unit.data) == null and GatherAbility.of(unit.data) == null))
+
+
+## Where a group that is sent somewhere is to look: ahead if it goes to fight, or else to where
+## the natives come from.
+func _front_of(command: Command, group: Array[PlayerUnit], at: Vector3) -> Vector3:
+	var natives_go := unit_manager.horde_manager.way_at(at)
+	if command == Command.MOVE and natives_go != Vector2.ZERO:
+		return -Vector3(natives_go.x, 0.0, natives_go.y).normalized()
+	var middle := Vector3.ZERO
+	for unit: PlayerUnit in group:
+		middle += unit.position / group.size()
+	return Vector3.BACK if middle.distance_to(at) < 0.5 else middle.direction_to(at)
 
 
 ## What ground everybody of a group can cross, or null if they all travel alike.
@@ -286,20 +312,22 @@ func _carry_out(unit: PlayerUnit, order: Order) -> Variant:
 		unit.mover.pace = order.pace
 		unit.together = order.together
 		return null
+	var spot := order.formation.spot_of(unit)
+	var front := order.formation.front
 	match order.command:
 		Command.ATTACK:
 			if order.enemy != null:
 				unit_manager.order_attack(alone, order.enemy)
 			else:
-				unit_manager.order_move(alone, order.at, true, order.place)
+				unit_manager.order_move(alone, spot, true, order.place, front)
 			unit.mover.pace = order.pace
 			unit.together = order.together
 		Command.PATROL:
-			unit_manager.order_patrol(alone, order.at, order.place)
+			unit_manager.order_patrol(alone, spot, order.place)
 			unit.mover.pace = order.pace
 			unit.together = order.together
 		Command.MOVE:
-			unit_manager.order_move(alone, order.at, false, order.place)
+			unit_manager.order_move(alone, spot, false, order.place, front)
 			unit.mover.pace = order.pace
 			unit.together = order.together
 			if BuildAbility.of(unit.data) != null:
@@ -311,6 +339,7 @@ func _carry_out(unit: PlayerUnit, order: Order) -> Variant:
 				return order.at
 			elif GatherAbility.of(unit.data) != null and gathering.order(alone, order.at):
 				return order.at
+	unit.march = order.formation.march
 	return null
 
 

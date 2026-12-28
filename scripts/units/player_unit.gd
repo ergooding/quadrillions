@@ -65,6 +65,8 @@ var weapon_shown: Weapon = null
 var travel: Travel = null
 ## The same for the group it was sent with, or null: they only take ways that all of them can.
 var together: Travel = null
+## Who goes ahead of whom there, or null.
+var march: Formation.March = null
 ## True once it has looked for the way to where it was sent last.
 var has_checked_way: bool = false
 ## Set while it waits for an elevator or is on it.
@@ -104,6 +106,18 @@ var flight: Flight = null
 ## Seconds in which it can't be thrown again.
 var braced: float = 0.0
 
+## Null if natives notice it like any other.
+var notice: NoticeAbility = null
+## A double that another one left behind, and seconds until it is gone.
+var is_double: bool = false
+var fades_in: float = 0.0
+## Seconds until it can leave a double, if it does that.
+var decoy_left: float = 0.0
+## True once it got up after it was killed.
+var has_risen: bool = false
+## True if it was on a cliff a moment ago.
+var was_climbing: bool = false
+
 ## Set when the way to the post or task must be worked out again.
 var needs_path: bool = false
 
@@ -130,6 +144,7 @@ func _init(p_data: UnitData) -> void:
 		travel = mover.ability.travel
 	block = BlockAbility.of(data)
 	dig_in = DigInAbility.of(data)
+	notice = NoticeAbility.of(data)
 	if data.members > 1:
 		squad = Squad.new(data, position)
 
@@ -148,6 +163,7 @@ func refresh() -> void:
 		travel = mover.ability.travel
 	block = BlockAbility.of(data)
 	dig_in = DigInAbility.of(data)
+	notice = NoticeAbility.of(data)
 	var attack := AttackAbility.of(data)
 	if attack != null:
 		if close_weapon != null:
@@ -190,6 +206,29 @@ func width() -> int:
 ## How many natives of a wave come after it at a time. See Holding.
 func draws() -> int:
 	return block.holds if BuildGrid.has_stand(self) else data.draws
+
+
+## How many times as far as others natives notice it from, and how long they go on after it.
+func noticed() -> float:
+	return 1.0 if notice == null else notice.distance
+
+
+func chased() -> float:
+	return 1.0 if notice == null else notice.patience
+
+
+## All that it fights with.
+func weapons() -> Array[Weapon]:
+	var result: Array[Weapon] = []
+	if squad != null:
+		for member: Squad.Member in squad.members:
+			if member.weapon != null:
+				result.append(member.weapon)
+	if weapon != null:
+		result.append(weapon)
+	if close_weapon != null:
+		result.append(close_weapon)
+	return result
 
 
 ## True while it is on a cliff, where it can't do anything else.
