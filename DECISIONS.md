@@ -8,6 +8,14 @@ What was decided, when and why, newest first.
 
 Add an entry when a choice is made. If a later choice replaces it, add a new entry and note that on the old one, rather than rewriting it. Entries are Evan's decisions, or suggestions Evan agreed to. Details Claude picked that Evan hasn't confirmed are marked **Unconfirmed**.
 
+## 2026-12-28
+
+### Waves start when the player finds the first enemy base
+Natives come from specific buildings in bases out in the wild. A fog of war hides the bases, so the player has to explore. No wave sets out before the first base is contacted, and where a base's swarm comes from and goes doesn't show until that base is revealed.
+- **Why:** Evan wants the player to have to explore, with time to build up the base meanwhile.
+- **Decided by Evan:** a base is contacted as soon as the player sees it. The player may wait forever before that, and playing will show whether it is too safe. Unexplored land shows its shape under dark fog, and only the natives are hidden.
+- **Status:** not built yet. The parts and what is still open are in #38. Once built, it changes "Waves come from native settlements".
+
 ## 2026-12-27
 
 Evan asked for all open issues to be worked out and built on one branch, `issues-autonomy`, without anybody to ask, and to review the result afterwards. Evan's direction for it: a hybrid of 4X and roguelike, whose levels combine unit-based RTS and tower defense in the way of They Are Billions. Unless an entry says that Evan decided it, **everything in this section is Claude's pick and Unconfirmed**, the numbers included. [docs/ISSUE_REVIEW.md](docs/ISSUE_REVIEW.md) goes through it issue by issue. Evan had the branch merged into `main` later that day. The merge confirms none of the picks.
