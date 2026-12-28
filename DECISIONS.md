@@ -12,6 +12,12 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 Evan asked for all open issues to be worked out and built on one branch, `issues-autonomy`, without anybody to ask, and to review the result afterwards. Evan's direction for it: a hybrid of 4X and roguelike, whose levels combine unit-based RTS and tower defense in the way of They Are Billions. Unless an entry says that Evan decided it, **everything in this section is Claude's pick and Unconfirmed**, the numbers included. [docs/ISSUE_REVIEW.md](docs/ISSUE_REVIEW.md) goes through it issue by issue. Evan had the branch merged into `main` later that day. The merge confirms none of the picks.
 
+### Walls are stronger than units
+A wall must hold longer than any unit that closes the way.
+- **Why:** Evan's request, after natives broke the walls next to a squad instead of the squad. No reason recorded.
+- **Result:** in `main`. In a closed base natives now go for the squad in the gap.
+- **Unconfirmed:** a wall has 1000 health instead of 60, for the same 5 stone. That is just above the strongest squad with every health bonus (Maulers, 994). Towers and other buildings kept their health, so they are now weak points in a line of walls.
+
 ### The player's units are mobile obstacles
 Units are vehicles and groups of individuals instead of single entities. Only very large ones, such as the Behemoth, are one creature, and they attack in large sweeps. Enemies stay swarms of single natives.
 - **Why:** it lets the player rebuild the enemies' way during play. Enemies come in such large numbers that they can be swarms. This replaces "natives don't leave their route for units, so units don't change it".
