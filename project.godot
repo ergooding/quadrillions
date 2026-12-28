@@ -21,6 +21,8 @@ window/stretch/aspect="expand"
 [rendering]
 
 renderer/rendering_method="forward_plus"
+lights_and_shadows/directional_shadow/soft_filter_quality=0
+2d/snap/snap_2d_vertices_to_pixel=true
 environment/defaults/default_clear_color=Color(0.1, 0.1, 0.1, 1)
 
 [input]

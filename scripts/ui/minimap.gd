@@ -43,7 +43,7 @@ var _pings: Array[Dictionary] = []   # {pos: Vector2 in cells, age: float}
 
 func _init() -> void:
 	clip_contents = true
-	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	texture_filter = UiArt.FILTER
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_image = Image.create(BuildGrid.GRID_SIZE, BuildGrid.GRID_SIZE, false, Image.FORMAT_RGB8)
 	_texture = ImageTexture.create_from_image(_image)

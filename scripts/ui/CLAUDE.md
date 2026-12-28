@@ -1,8 +1,10 @@
 # Interface
 
-The style is that of Warcraft 2 and StarCraft 1, but all art is our own.
+The style is that of Warcraft 2 and StarCraft 1, a little finer, towards Diablo 2, but all art is our own.
 
-- **Everything is drawn in code**, in chunky pixels: frames and the older icons in `UiArt`, icons in `IconArt`, letters in `PixelFont`. Don't add image or font files, and copy nothing from other games. Use the colors in `UiArt`.
+- **Everything is drawn in code**, in hard pixels: frames and the older icons in `UiArt`, icons in `IconArt`, letters in `PixelFont`. Things with a model get a picture of it as their icon, from `IconStudio`. Don't add image or font files, and copy nothing from other games. Use the colors in `UiArt`.
+- **Never smooth anything:** no linear filter, antialiasing or soft scaling. Use `UiArt.FILTER`.
+- **What costs something shows a `Price`**, on its button and in its tooltip. Don't write costs in the text.
 - **The HUD only shows and asks.** It sends a signal, and `main.gd` decides what happens.
 - **A selected building offers only its own actions**, and the build menu is hidden. Add actions in `BuildingActions.of`, based on the building's [parts](../abilities/CLAUDE.md), not on its id. If there are more than eight, group them in an `ActionPage`.
 - **Selected units offer their orders**, listed in `HUD.UNIT_ORDERS`, in place of the build menu. Workers have a button to open it.

@@ -84,6 +84,9 @@ Rationale:
 - `Improvements` takes single things about a building further (`BuildingData.improvements`, `building_improved`). The levels are kept on the building's node, together with a copy of its `AttackAbility` that has them worked in. For a building that is there, ask `Improvements.attack_of(building)`, not `AttackAbility.of(data)`.
 - Every enemy type needs a `MoveAbility` and an `AttackAbility`. How it flows and what it drops stays in `EnemyData`.
 - Rules about combat that several kinds share are in the parts: `AttackAbility.can_reach` (range, high ground, cliffs), `damage_to` (armor) and `climb_force`.
+- `Price` is what something costs: resources, supplies, time and upkeep. Buttons, tooltips, decree cards and the top bar all show the same one, drawn by `PriceRow` or `ConsoleButton`.
+- `IconStudio` takes a picture of each model at the start and hands it to `UiArt.set_icon`. What has no model, and headless runs, use the painted icon from `IconArt`.
+- `PixelFont.fill` draws the letters for the pixels of the window, so that all strokes are equally thick at any size. `UiArt` fills the fonts again when the window's scale changes.
 - `BuildingActions.of` works out what a building can be told to do from its parts. The HUD draws a button for each result, and `main.gd` carries it out by its type.
 - A material is a `Substance` (`resources/materials/`), because Godot has a `Material` of its own. Kinds of ground have one too. Rules ask for a property, such as `is_liquid` or `flammability`, not for the material.
 

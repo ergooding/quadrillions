@@ -47,7 +47,7 @@ void fragment() {
 		vec2 middle = vec2(sin(n * 3.1) * 0.6, 0.15 + 0.7 * fract(sin(n) * 91.7));
 		shape = max(shape, drop(middle, 0.04 + 0.08 * fract(sin(n * 1.7) * 57.3)));
 	}
-	float cover = smoothstep(0.0, 0.04, shape);
+	float cover = step(0.02, shape);
 	float dry = smoothstep(0.3, 3.0, bit.x);
 	// Thick in the middle, and wet at first.
 	ALBEDO = tint * mix(1.0, 0.4, dry) * mix(0.55, 1.0, smoothstep(0.0, 0.2, shape));

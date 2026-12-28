@@ -147,7 +147,7 @@ func _add_slots(y: float) -> void:
 		var slot := Control.new()
 		slot.position = Vector2(EDGE + i * (width + GAP), y)
 		slot.size = Vector2(width, SLOT_HEIGHT)
-		slot.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		slot.texture_filter = UiArt.FILTER
 		slot.draw.connect(_draw_slot.bind(slot, i))
 		slot.gui_input.connect(func(event: InputEvent) -> void:
 			if (

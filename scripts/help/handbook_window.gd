@@ -243,7 +243,7 @@ static func make_text() -> RichTextLabel:
 	var result := RichTextLabel.new()
 	result.bbcode_enabled = true
 	result.focus_mode = Control.FOCUS_NONE
-	result.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	result.texture_filter = UiArt.FILTER
 	result.add_theme_font_override("normal_font", UiArt.font(2))
 	result.add_theme_font_size_override("normal_font_size", UiArt.font(2).fixed_size)
 	result.add_theme_color_override("default_color", UiArt.TEXT)
