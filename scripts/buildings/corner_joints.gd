@@ -31,6 +31,8 @@ func _refresh() -> void:
 				not BuildGrid.is_occupied(other)
 				or BuildGrid.is_occupied(cell + Vector2i(side, 0))
 				or BuildGrid.is_occupied(cell + Vector2i(0, 1))
+				# Walls reach out to each other by themselves.
+				or (_joins_up(cell) and _joins_up(other))
 			):
 				continue
 			# From the lower floor to the lower roof.
@@ -45,6 +47,10 @@ func _refresh() -> void:
 	multimesh.instance_count = posts.size()
 	for i: int in range(posts.size()):
 		multimesh.set_instance_transform(i, posts[i])
+
+
+func _joins_up(cell: Vector2i) -> bool:
+	return BuildingLook.of(BuildGrid.get_building(cell)).joins_up()
 
 
 func _height_at(cell: Vector2i) -> float:

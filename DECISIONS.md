@@ -12,23 +12,40 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 Evan asked for all open issues to be worked out and built on one branch, `issues-autonomy`, without anybody to ask, and to review the result afterwards. Evan's direction for it: a hybrid of 4X and roguelike, whose levels combine unit-based RTS and tower defense in the way of They Are Billions. Unless an entry says that Evan decided it, **everything in this section is Claude's pick and Unconfirmed**, the numbers included. [docs/ISSUE_REVIEW.md](docs/ISSUE_REVIEW.md) goes through it issue by issue. Evan had the branch merged into `main` later that day. The merge confirms none of the picks.
 
+### Walls must link
+The pieces of a wall join up into one wall, whatever its shape.
+- **Why:** Evan's request. No reason recorded.
+- **Result:** in `main`. Walls link in all eight directions, already while they are planned.
+- **Unconfirmed:** that they also reach out to towers and other buildings next to them, and that posts only stand at ends, corners and crossings.
+
+### All buildings share one build animation
+One generic animation for constructing any building, instead of one per type.
+- **Why:** Evan's request. No reason recorded.
+- **Result:** in `main`. Sites show a blue lattice of what is planned. Work fills it from the ground up, inside a scaffold with a welding head that only moves while somebody works.
+- **Unconfirmed:** how it looks, and that upgrades use it too. In debug mode it doesn't show, because everything is built at once there.
+
+### First models: walls, towers, a stand-in, the Town Hall and the worker
+Evan asked for a first pass of each in the game, to check later and go on from there.
+- **Result:** in `main`. Towers turn to their target. Each step of an upgrade adds a part to a tower: bone for damage, flesh for speed, and masts and an eye for range.
+- **Unconfirmed:** how all of them look, that one stand-in with an icon on its roof serves every building without a model, and that models are made by scripts in `art/`.
+
 ### An upgrade keeps what was there, or replaces it with something grander
 Each level of a building visibly builds on the one before. If a part is removed, something more visually impressive takes its place.
 - **Why:** Evan found that the upgrades of the Town Hall lacked continuity, above all from Town Hall III to the Citadel.
-- **Result:** Blender drafts of the Town Hall's levels.
+- **Result:** in `main`. Evan approved the levels of the Town Hall.
 - **Unconfirmed:** that this goes for all buildings, and that the Citadel and the Governor's Palace also build on Town Hall III, although they are alternatives to it in the rules.
 
 ### The worker is a walker driven by fluid power
 A small two-legged machine with a driver and a crane, on which the pistons, hoses and fluid tanks show.
 - **Why:** Evan picked it out of three drafts, and asked for it to be more overtly driven by fluid pneumatics.
-- **Result:** Blender drafts only.
+- **Result:** in `main`. Evan approved it.
 - **Unconfirmed:** the green fluid, and the claw of bone.
 
 ### Buildings look like colony machines that get grafted with native parts
 The Town Hall starts as a clean machine, a landed ship turned into a seat of government. As it is upgraded, bone and flesh from the natives are built onto it.
 - **Why:** Evan picked it out of four directions rendered in Blender ("B growing into D is cool"). No further reason recorded.
 - **Not picked:** a painted frontier in the way of Warcraft 2, and a hall that is overgrown from the start.
-- **Result:** Blender drafts only. Nothing in the game looks different yet.
+- **Result:** in `main` for the Town Hall, walls and towers.
 - **Unconfirmed:** that the style goes for all buildings and not only the Town Hall, and how each level looks.
 
 ### Three kinds of tower, with damage, speed and range as separate upgrades

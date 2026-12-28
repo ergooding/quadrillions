@@ -55,6 +55,12 @@ var target: HordeUnit = null
 var mover: Mover = null
 var weapon: Weapon = null
 
+## Seconds that it still shows that it is working.
+var work_shown: float = 0.0
+## How far it has walked, and where it was drawn last. For its steps.
+var walked: float = 0.0
+var drawn_at: Vector3 = Vector3.INF
+
 ## Set when the way to the post or task must be worked out again.
 var needs_path: bool = false
 
@@ -77,6 +83,11 @@ func _init(p_data: UnitData) -> void:
 ## With the bonuses of now.
 func max_health() -> float:
 	return data.max_health * Progress.factor(StatBonus.Stat.UNIT_HEALTH)
+
+
+## Have it look busy for a moment. Whoever gives it work calls this while it works.
+func show_work() -> void:
+	work_shown = 0.2
 
 
 func is_alive() -> bool:

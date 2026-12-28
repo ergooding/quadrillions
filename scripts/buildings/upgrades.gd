@@ -28,6 +28,9 @@ func _process(delta: float) -> void:
 		_time_left[building] -= delta
 		if _time_left[building] <= 0.0:
 			_finish(building)
+		else:
+			var next := next_of(building)
+			BuildingLook.of(building).show_change(next, 1.0 - _time_left[building] / next.build_time)
 
 
 ## Finish every upgrade now, also while paused. For DebugMode.
@@ -69,6 +72,7 @@ func cancel(building: Node3D) -> Dictionary:
 		return {}
 	var refund := next_of(building).cost
 	_forget(building)
+	BuildingLook.of(building).cancel_change()
 	Economy.add(refund)
 	return refund
 

@@ -1,0 +1,33 @@
+# Models
+
+The game's models are made by Blender scripts, so that every agent can change them. Each script here writes `.glb` files to `resources/models/`. Never edit those by hand.
+
+```bash
+bash art/export.sh             # all of them, or name scripts: bash art/export.sh defenses worker
+"$GODOT" --headless --path . --import
+```
+
+| Script | Makes |
+|---|---|
+| `kit.py` | Materials, shapes and the export, shared by all |
+| `town_hall.py` | The Town Hall and everything it can become |
+| `defenses.py` | The wall and the three towers |
+| `placeholder.py` | The stand-in for buildings without a model, one per footprint |
+| `worker.py` | The walker, one mesh per pose |
+
+## Style
+
+Clean colony machines, onto which bone and flesh of the natives are grafted as they get better. Why: "Buildings look like colony machines that get grafted with native parts" and "An upgrade keeps what was there" in [DECISIONS.md](../DECISIONS.md).
+
+- Use the materials in `kit.py`: grey `hull`, `pale` plates, yellow `paint`, warm windows (`glow`) and cyan lights. `tint` takes the `color` in the data file.
+- What moves by power shows `chrome` rods, hoses and `fluid`.
+- `bone`, `flesh`, eyes and `core` only come with upgrades.
+- It must be readable from the game's camera, 22 units away at 55 degrees: a clear outline from above, and one bright color per type.
+
+## Rules
+
+- One unit is one cell. The front faces -Y, towards the player. A building stays within its footprint.
+- What must move or appear by itself is a `part` with a name. `BuildingLook` lists the names and what they do.
+- There is one material in the game, `building.gdshader`. Color, light, gloss and what breathes are stored in the mesh, so a new `mat` needs no work in the game, and thousands of pieces can be drawn at once.
+- Keep walls near 1,000 triangles, towers near 5,000, and a pose of a unit near 4,000.
+- To use a model, set `model` in the data file.

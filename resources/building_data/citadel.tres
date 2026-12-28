@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="BuildingData" load_steps=23 format=3]
+[gd_resource type="Resource" script_class="BuildingData" load_steps=24 format=3]
 
 [ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="building_data"]
 [ext_resource type="Script" path="res://scripts/abilities/income_ability.gd" id="income_ability"]
@@ -17,6 +17,7 @@
 [ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack_ability"]
 [ext_resource type="Resource" path="res://resources/materials/metal.tres" id="metal"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+[ext_resource type="PackedScene" path="res://resources/models/citadel.glb" id="model"]
 
 [sub_resource type="Resource" id="IncomeAbility"]
 script = ExtResource("income_ability")
@@ -60,6 +61,7 @@ repair_cost = {"money": 60, "stone": 30, "timber": 30}
 repair_time = 40.0
 unique = true
 color = Color(0.72, 0.72, 0.8, 1)
+model = ExtResource("model")
 height = 4.4
 max_health = 1300.0
 abilities = Array[ExtResource("ability")]([SubResource("IncomeAbility"), SubResource("SuppliesAbility"), SubResource("TrainAbility"), SubResource("GovernAbility"), SubResource("AttackAbility")])

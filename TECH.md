@@ -109,6 +109,7 @@ billions-clone/
       tower.tscn
     units/
       horde_unit.tscn       # logical unit, multimesh-driven visual
+  art/                      # Blender scripts that make the models
   scripts/
     abilities/              # what buildings and units can do
     progress/               # technologies, decrees and bonuses
@@ -122,6 +123,7 @@ billions-clone/
     buildings/
     ui/
   resources/
+    models/                 # written by art/, don't edit
     building_data/          # .tres resource files: cost, footprint, abilities
     improvement_data/       # what can be upgraded about a building, step by step
     enemy_data/             # stats and loot
@@ -136,5 +138,7 @@ billions-clone/
 ```
 
 ## Assets
-- No modeling/import pipeline needed for M0 — everything is Godot primitive meshes (`BoxMesh`, `CapsuleMesh`, `CylinderMesh`) with flat `StandardMaterial3D` colors.
+- The Town Hall, walls, towers, the worker and the stand-in for other buildings are models. Blender scripts in `art/` write them to `resources/models/`; see [art/CLAUDE.md](art/CLAUDE.md). Godot must import them once (`--import`), which `play.ps1` does.
+- All of them share `building.gdshader`. It also cuts a building off at the height it has been built to, which is the whole build animation.
+- The other units and the enemies are still Godot's own shapes with flat colors.
 - Deferred: import pipeline, animation, VFX, audio — until the mechanic is proven fun.

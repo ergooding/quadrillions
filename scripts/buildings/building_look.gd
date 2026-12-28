@@ -1,0 +1,416 @@
+## BuildingLook — what one building looks like: its model, or a stand-in with its icon on the
+## roof, and how that goes up, aims and grows. Looks only; nothing here decides anything.
+## BuildingPlacer gives every building one, as the child "Look". BuildingLooks and
+## BuildingPlacer tell it what happens. Portrait uses one as well.
+##
+## Parts of a model that do something, by their name:
+##   turret, turret_2 ...   turn towards what the building shoots at
+##   barrel                 kicks back with every shot
+##   spin                   keeps turning
+##   post, arm, diagonal,
+##   straight               a building that joins up with its neighbors, like a wall
+##   <improvement>_<level>  shows once the building has that level of an improvement
+##   screen, roof, legs     only on the stand-ins: the icon, a gun, and legs to walk on
+class_name BuildingLook
+extends Node3D
+
+const SHADER: Shader = preload("res://scripts/buildings/building.gdshader")
+
+## The stand-ins, by footprint, and how high each was modeled.
+const STAND_INS: Dictionary = {
+	Vector2i(1, 1): 1.3, Vector2i(2, 1): 1.3, Vector2i(2, 2): 1.35,
+	Vector2i(3, 2): 1.7, Vector2i(3, 3): 1.8,
+}
+const STAND_IN_PATH: String = "res://resources/models/placeholder_%dx%d.glb"
+## The gun put on a stand-in that can attack.
+const STAND_IN_GUN: String = "res://resources/models/tower.glb"
+
+## A dark slab under every building, so that its cells show, with a base that reaches into
+## the ground for where the ground beside it is lower. In world units.
+const SLAB_HEIGHT: float = 0.06
+const BASE_DEPTH: float = 2.0
+const SEAM: float = 0.06
+const SLAB_COLOR := Color(0.11, 0.115, 0.125)
+
+## Room under the body of a building that walks.
+const LEG_ROOM: float = 0.4
+
+const TURN_SPEED: float = 14.0      # radians per second
+const SPIN_SPEED: float = 0.5
+const KICK: float = 0.14            # world units
+const KICK_TIME: float = 0.25       # seconds
+
+## How long a building still glows after the last work on it, in seconds.
+const HEAT_TIME: float = 0.35
+
+static var _finished: Dictionary = {}   # Color -> the material of all finished ones with that tint
+static var _slab_material: StandardMaterial3D = null
+
+var data: BuildingData = null
+
+var _model: Node3D = null
+var _turrets: Array[Node3D] = []
+var _barrels: Dictionary = {}           # node -> where it rests
+var _spinners: Array[Node3D] = []
+var _aim := Vector3.ZERO                # direction in the world, or zero
+var _kick_left: float = 0.0
+var _joints: Dictionary = {}            # which side -> the part that reaches out there
+
+# While it goes up, or turns into its next level.
+var _own_materials: Array[ShaderMaterial] = []
+var _scaffold: Scaffold = null
+var _top: float = 1.0
+var _heat: float = 0.0
+var _built: float = 1.0
+var _next: BuildingLook = null
+
+
+static func create(p_data: BuildingData) -> BuildingLook:
+	var result := BuildingLook.new()
+	result.name = "Look"
+	result.data = p_data
+	result._build()
+	return result
+
+
+## The look of a building that is there.
+static func of(building: Node3D) -> BuildingLook:
+	return building.get_node("Look") as BuildingLook
+
+
+# ---------------------------------------------------------------------------
+# Making it
+# ---------------------------------------------------------------------------
+
+func _build() -> void:
+	add_child(_make_slab())
+	if data.model != null:
+		_model = data.model.instantiate()
+		add_child(_model)
+	else:
+		_build_stand_in()
+	for part: Node3D in _parts(_model):
+		if part.name.begins_with("turret"):
+			_turrets.append(part)
+		elif part.name.begins_with("barrel"):
+			_barrels[part] = part.position
+		elif part.name.begins_with("spin"):
+			_spinners.append(part)
+	_paint(finished_material(data.color))
+	_top = _height_of(_model)
+	show_levels({})
+	join_up(0)
+	_rest()
+
+
+func _build_stand_in() -> void:
+	var size := data.footprint
+	var turned := size.y > size.x
+	var wanted := Vector2i(size.y, size.x) if turned else size
+	var nearest := Vector2i(1, 1)
+	for made: Vector2i in STAND_INS:
+		if (made - wanted).length_squared() < (nearest - wanted).length_squared():
+			nearest = made
+	_model = (load(STAND_IN_PATH % [nearest.x, nearest.y]) as PackedScene).instantiate()
+	add_child(_model)
+	var walks := MoveAbility.of(data) != null
+	var room := LEG_ROOM if walks else 0.0
+	var stretch := Vector3(
+		float(wanted.x) / nearest.x, (data.height - room) / STAND_INS[nearest],
+		float(wanted.y) / nearest.y
+	)
+	if turned:
+		_model.rotation.y = PI * 0.5
+	for part: Node3D in _model.get_children():
+		if part.name != "legs":
+			part.scale = stretch
+			part.position = part.position * stretch + Vector3(0.0, room, 0.0)
+	_model.get_node("legs").visible = walks
+	var screen := _model.get_node("screen") as MeshInstance3D
+	if AttackAbility.of(data) != null:
+		screen.visible = false
+		var gun := (load(STAND_IN_GUN) as PackedScene).instantiate()
+		var turret := gun.get_node("turret") as Node3D
+		gun.remove_child(turret)
+		_disown(turret)
+		gun.queue_free()
+		turret.position = (_model.get_node("roof") as Node3D).position
+		turret.scale = Vector3.ONE * minf(wanted.x, wanted.y)
+		_model.add_child(turret)
+		return
+	var sign_ := Sprite3D.new()
+	sign_.texture = UiArt.icon(data.id if data.icon == "" else data.icon, data.color)
+	sign_.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	sign_.axis = Vector3.AXIS_Y
+	sign_.pixel_size = screen.get_aabb().size.z * 0.86 / sign_.texture.get_height()
+	sign_.position = screen.position + Vector3(0.0, 0.04, 0.0)
+	sign_.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	sign_.name = "sign"
+	add_child(sign_)
+
+
+static func _disown(node: Node) -> void:
+	node.owner = null
+	for child: Node in node.get_children():
+		_disown(child)
+
+
+func _make_slab() -> MeshInstance3D:
+	if _slab_material == null:
+		_slab_material = StandardMaterial3D.new()
+		_slab_material.albedo_color = SLAB_COLOR
+	var box := BoxMesh.new()
+	box.size = Vector3(
+		data.footprint.x - SEAM, SLAB_HEIGHT + BASE_DEPTH, data.footprint.y - SEAM
+	)
+	var slab := MeshInstance3D.new()
+	slab.name = "Slab"
+	slab.mesh = box
+	slab.material_override = _slab_material
+	slab.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	slab.position.y = (SLAB_HEIGHT - BASE_DEPTH) * 0.5
+	return slab
+
+
+## The material of models that are finished. All with the same tint share one.
+static func finished_material(tint: Color) -> ShaderMaterial:
+	if not _finished.has(tint):
+		var material := ShaderMaterial.new()
+		material.shader = SHADER
+		material.set_shader_parameter("tint", tint)
+		_finished[tint] = material
+	return _finished[tint]
+
+
+## All the parts below a node, near and far, that have a mesh.
+static func _parts(node: Node) -> Array[Node3D]:
+	var result: Array[Node3D] = []
+	for child: Node in node.get_children():
+		if child is MeshInstance3D:
+			result.append(child)
+		result.append_array(_parts(child))
+	return result
+
+
+func _paint(material: ShaderMaterial) -> void:
+	for part: MeshInstance3D in _parts(_model):
+		part.material_override = material
+
+
+## Where the highest part of the model ends that shows from the start.
+func _height_of(model: Node3D) -> float:
+	var top := 0.1
+	for part: MeshInstance3D in _parts(model):
+		if _improvement_of(part.name) == "":
+			top = maxf(top, (_place_in(part) * part.get_aabb()).end.y)
+	return top
+
+
+## A part's place in the space of this node.
+func _place_in(part: Node3D) -> Transform3D:
+	var result := part.transform
+	var parent := part.get_parent()
+	while parent != self:
+		if parent is Node3D:
+			result = (parent as Node3D).transform * result
+		parent = parent.get_parent()
+	return result
+
+
+# ---------------------------------------------------------------------------
+# What happens to it
+# ---------------------------------------------------------------------------
+
+## Show the parts that come with the levels of its improvements, as ImprovementData -> level.
+func show_levels(levels: Dictionary) -> void:
+	var reached: Dictionary = {}
+	for what: ImprovementData in levels:
+		reached[what.id] = levels[what]
+	for part: Node3D in _parts(_model):
+		var id := _improvement_of(part.name)
+		if id != "":
+			part.visible = reached.get(id, 0) >= int(String(part.name).get_slice("_", 1))
+
+
+func _improvement_of(part: String) -> String:
+	for what: ImprovementData in data.improvements:
+		if part.begins_with(what.id + "_"):
+			return what.id
+	# The gun of a stand-in brings the parts of another type.
+	return "none" if data.model == null and part.get_slice("_", 1).is_valid_int() and not part.begins_with("turret") else ""
+
+
+## True if it is made to join up with its neighbors.
+func joins_up() -> bool:
+	return data.model != null and _model.has_node("arm")
+
+
+## Reach out to its neighbors. The sides have a bit each, counterclockwise from +X: 1 for +X,
+## 2 for the corner of +X and -Z, 4 for -Z and so on up to 128.
+func join_up(sides: int) -> void:
+	if not joins_up():
+		return
+	var is_straight := sides == 0b00010001 or sides == 0b01000100
+	var straight := _model.get_node("straight") as MeshInstance3D
+	straight.visible = is_straight
+	straight.rotation.y = PI * 0.5 if sides == 0b01000100 else 0.0
+	(_model.get_node("post") as Node3D).visible = not is_straight
+	(_model.get_node("arm") as Node3D).visible = false
+	(_model.get_node("diagonal") as Node3D).visible = false
+	for i: int in range(8):
+		var shows := not is_straight and (sides & (1 << i)) != 0
+		if shows and not _joints.has(i):
+			var part := _model.get_node("arm" if i % 2 == 0 else "diagonal") as MeshInstance3D
+			var joint := MeshInstance3D.new()
+			joint.mesh = part.mesh
+			joint.material_override = part.material_override
+			joint.rotation.y = i * PI * 0.25
+			_model.add_child(joint)
+			_joints[i] = joint
+		if _joints.has(i):
+			_joints[i].visible = shows
+
+
+## Turn towards a spot on the ground and fire.
+func shoot_at(target: Vector3) -> void:
+	_aim = target - global_position
+	_aim.y = 0.0
+	_kick_left = KICK_TIME
+
+
+## How high it is, in world units.
+func top() -> float:
+	return _top
+
+
+## Where its shots come from, above the ground it stands on.
+func muzzle_height() -> float:
+	return _top * 0.85
+
+
+# ---------------------------------------------------------------------------
+# Going up
+# ---------------------------------------------------------------------------
+
+## Show how far along it is, from 0 to 1. At 1 the scaffold goes away.
+func show_progress(fraction: float) -> void:
+	if fraction > _built:
+		_heat = 1.0
+	_built = fraction
+	if fraction >= 1.0:
+		_end_work()
+		return
+	if _own_materials.is_empty():
+		_begin_work()
+	_set_line(_own_materials, "built", fraction)
+	_show_scaffold(fraction)
+
+
+## Show how far along the change into another level is, from 0 to 1. Below the line the
+## building already is the next level, above it still the old one.
+func show_change(next: BuildingData, fraction: float) -> void:
+	if _next == null:
+		_next = BuildingLook.create(next)
+		_next.name = "Next"
+		_next.get_node("Slab").visible = false
+		add_child(_next)
+		_top = maxf(_top, _next._top)
+		_next._top = _top
+		_next._own_materials = _next._make_own_materials()
+		for material: ShaderMaterial in _next._own_materials:
+			material.set_shader_parameter("has_lattice", 0.0)
+		_begin_work()
+	_heat = 1.0
+	_set_line(_next._own_materials, "built", fraction)
+	_set_line(_own_materials, "gone", fraction)
+	_show_scaffold(fraction)
+
+
+## The change was called off.
+func cancel_change() -> void:
+	if _next == null:
+		return
+	_next.queue_free()
+	_next = null
+	_top = _height_of(_model)
+	_end_work()
+
+
+func _line_at(fraction: float) -> float:
+	return lerpf(SLAB_HEIGHT, _top + 0.08, fraction)
+
+
+## The scaffold only comes with the first work. A site that waits is just a lattice.
+func _show_scaffold(fraction: float) -> void:
+	if fraction <= 0.0:
+		return
+	if _scaffold == null:
+		_scaffold = Scaffold.new(Vector2(data.footprint), _top)
+		add_child(_scaffold)
+	_scaffold.show_at(_line_at(fraction))
+
+
+func _begin_work() -> void:
+	_own_materials = _make_own_materials()
+	if has_node("sign"):
+		get_node("sign").visible = false
+	set_process(true)
+
+
+func _end_work() -> void:
+	if _own_materials.is_empty():
+		return
+	_own_materials.clear()
+	_paint(finished_material(data.color))
+	if _scaffold != null:
+		_scaffold.fold_up()
+		_scaffold = null
+	if has_node("sign"):
+		get_node("sign").visible = true
+	_rest()
+
+
+## Every part gets a material of its own, since each starts at another height.
+func _make_own_materials() -> Array[ShaderMaterial]:
+	var result: Array[ShaderMaterial] = []
+	for part: MeshInstance3D in _parts(_model):
+		var material: ShaderMaterial = finished_material(data.color).duplicate()
+		var place := _place_in(part)
+		material.set_shader_parameter("lift", place.origin.y)
+		material.set_shader_parameter("stretch", place.basis.get_scale().y)
+		part.material_override = material
+		result.append(material)
+	return result
+
+
+func _set_line(materials: Array[ShaderMaterial], side: String, fraction: float) -> void:
+	for material: ShaderMaterial in materials:
+		material.set_shader_parameter(side, _line_at(fraction))
+		material.set_shader_parameter("heat", _heat)
+
+
+## Only looks with moving parts need to do something every frame.
+func _rest() -> void:
+	set_process(not _turrets.is_empty() or not _spinners.is_empty())
+
+
+func _process(delta: float) -> void:
+	if get_tree().paused:
+		return
+	for part: Node3D in _spinners:
+		part.rotate_y(SPIN_SPEED * delta)
+	if _aim != Vector3.ZERO:
+		var angle := atan2(_aim.x, _aim.z)
+		for turret: Node3D in _turrets:
+			var own := angle - (turret.get_parent() as Node3D).global_rotation.y
+			turret.rotation.y = rotate_toward(turret.rotation.y, own, TURN_SPEED * delta)
+	if _kick_left > 0.0:
+		_kick_left = maxf(_kick_left - delta, 0.0)
+		for barrel: Node3D in _barrels:
+			var back := KICK * pow(_kick_left / KICK_TIME, 2.0)
+			barrel.position = _barrels[barrel] - Vector3(0.0, 0.0, back)
+	if _scaffold != null:
+		_heat = maxf(_heat - delta / HEAT_TIME, 0.0)
+		_scaffold.is_working = _heat > 0.0
+		for material: ShaderMaterial in _own_materials:
+			material.set_shader_parameter("heat", _heat)

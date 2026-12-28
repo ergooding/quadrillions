@@ -132,6 +132,7 @@ The controls are those of Warcraft 3, with its default keys. **A letter presses 
 - **Placing a building pays for it and marks its site.** Free workers go there by themselves and build it, also when it was placed while paused. They spread out over the sites, nearest first, and several on one building add up.
 - **A right click sends selected workers** to that spot, also while paused. If there is a site within 8 cells of it, they go straight to the closest one. Otherwise they walk there first and then take the closest work, wherever it is. The spot becomes the place where they wait, and sites near it come first, until the Town Hall's flag is moved.
 - **A site is not there yet.** It reserves its ground, but it blocks nobody, can't be attacked and does nothing until it is finished. The route preview shows the natives' way as if every site were finished.
+- **A site looks like a blue lattice** of the finished building, which fills from the ground up as workers build. Sparks show that somebody is working on it right now. Upgrades look the same.
 - **Walls and towers go up much faster** than Civic and Military buildings, so that defenses can still be changed during a wave. `build_time` in a building's data file is the time one worker needs.
 - Removing a site gives its full cost back.
 - Workers need a way there, but can reach over one wall. They can shut themselves in or out.
@@ -172,6 +173,7 @@ Three kinds, each bad at what another is good at. All are on the Defensive page 
 - **Damage, speed and range are separate upgrades**, three levels each. Every tower gets its own, in any order, and can have all of them. Several can be worked on at once, and the tower goes on shooting. Level III needs Ballistics.
 - **Fire** is a fourth upgrade for the Scatter Tower, with one level, and needs Incendiaries.
 - More range doesn't change a Mortar's least range.
+- **Upgrades show on the tower**, one part per level: bone around the barrels for damage, flesh for speed, and a mast, an antenna and an eye for range.
 - **A group** of the same kind is upgraded together. A click takes the ones that are furthest behind one level further. The lamps on the button show their level.
 - The numbers are in `resources/building_data/` and `resources/improvement_data/`.
 
@@ -334,7 +336,7 @@ Goal: prove the emergent-pathing mechanic is fun before building anything else a
 - **Explicitly out of scope for M0**: tech tree, multiple maps, unit micro/abilities, campaign structure, real art.
 
 ## Placeholder art strategy
-- Buildings: color-coded primitive shapes (box/cylinder), scaled by footprint, not fidelity.
+- Buildings without a model of their own: a colony module in the color of the type, with its icon on the roof.
 - Horde units: capsules or low-poly stand-ins, rendered via `MultiMeshInstance3D` for cheap instancing at scale.
 - Distinguish by silhouette/color, not detail — this forces the mechanic to be readable and fun on shape language alone, which is the actual test of "cheap art works."
 - Every placeholder gets a 1-line note on what it'd become if replaced with licensed/in-house art later — keeps the door open without doing the work now.

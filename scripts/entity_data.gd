@@ -32,7 +32,12 @@ extends Resource
 
 @export var max_health: float = 50.0
 
-## Placeholder look. The height is in world units.
+## Its model, made by the scripts in art/. Without one, a building gets a stand-in with its
+## icon, and everything else a capsule.
+@export var model: PackedScene = null
+
+## The color of its stand-in, and of the parts of a model that take it. The height is in
+## world units.
 @export var color: Color = Color.WHITE
 @export var height: float = 1.0
 

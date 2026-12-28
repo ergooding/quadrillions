@@ -32,8 +32,10 @@ var effects_parent: Node3D = null
 
 var units: Array[PlayerUnit] = []
 
-## One MultiMeshInstance3D per unit type, created when the type first appears.
+## One MultiMeshInstance3D per unit type, created when the type first appears. A type with a
+## model has a UnitModel instead.
 var _meshes: Dictionary = {}   # UnitData -> MultiMeshInstance3D
+var _models: Dictionary = {}   # UnitData -> UnitModel
 
 
 func _ready() -> void:
@@ -51,7 +53,10 @@ func _exit_tree() -> void:
 
 ## Add a unit at a spot on the ground, guarding a place around a rally point.
 func spawn(data: UnitData, at: Vector3, trainer: Node3D, rally: Vector3) -> PlayerUnit:
-	if not _meshes.has(data):
+	if data.model != null and not _models.has(data):
+		_models[data] = UnitModel.new(data)
+		add_child(_models[data])
+	elif data.model == null and not _meshes.has(data):
 		_meshes[data] = _build_mesh(data)
 	var unit := PlayerUnit.new(data)
 	unit.position = at
@@ -156,7 +161,7 @@ func _physics_process(delta: float) -> void:
 			_mend(unit, delta)
 	_separate(delta)
 	_remove_dead()
-	_update_meshes()
+	_update_meshes(delta)
 
 
 ## Take health from a unit, less what its armor stops. Enemies call this.
@@ -497,9 +502,14 @@ func _build_mesh(data: UnitData) -> MultiMeshInstance3D:
 	return result
 
 
-func _update_meshes() -> void:
+func _update_meshes(delta: float) -> void:
 	var counts: Dictionary = {}
+	for model: UnitModel in _models.values():
+		model.begin()
 	for unit: PlayerUnit in units:
+		if unit.data.model != null:
+			(_models[unit.data] as UnitModel).draw(unit, delta)
+			continue
 		var index: int = counts.get(unit.data, 0)
 		var center := Terrain.lift(unit.position) + Vector3(0.0, unit.data.height * 0.5, 0.0)
 		_meshes[unit.data].multimesh.set_instance_transform(
@@ -508,3 +518,5 @@ func _update_meshes() -> void:
 		counts[unit.data] = index + 1
 	for data: UnitData in _meshes:
 		_meshes[data].multimesh.visible_instance_count = counts.get(data, 0)
+	for model: UnitModel in _models.values():
+		model.finish()

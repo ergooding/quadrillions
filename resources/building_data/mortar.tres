@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="BuildingData" load_steps=11 format=3]
+[gd_resource type="Resource" script_class="BuildingData" load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="building_data"]
 [ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack_ability"]
@@ -9,6 +9,7 @@
 [ext_resource type="Resource" path="res://resources/improvement_data/speed.tres" id="speed"]
 [ext_resource type="Resource" path="res://resources/improvement_data/range.tres" id="range"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+[ext_resource type="PackedScene" path="res://resources/models/mortar.glb" id="model"]
 
 [sub_resource type="Resource" id="AttackAbility"]
 script = ExtResource("attack_ability")
@@ -35,6 +36,7 @@ build_time = 10.0
 improvements = Array[ExtResource("improvement_data")]([ExtResource("damage"), ExtResource("speed"), ExtResource("range")])
 repair_time = 12.0
 color = Color(0.5, 0.45, 0.4, 1)
+model = ExtResource("model")
 height = 1.5
 max_health = 90.0
 abilities = Array[ExtResource("ability")]([SubResource("AttackAbility")])

@@ -400,6 +400,11 @@ func _build_tower_system() -> void:
 	_tower_system.effects_parent = self
 	add_child(_tower_system)
 
+	var looks := BuildingLooks.new()
+	looks.name = "BuildingLooks"
+	looks.tower_system = _tower_system
+	add_child(looks)
+
 
 ## The player's units, the buildings that train them and the ones that walk, and
 ## what constructs and upgrades buildings and clears forest.

@@ -15,6 +15,7 @@ If a type seems to need code of its own, what it does is probably a part that do
 ## Rules
 
 - `UnitData` holds what every unit of a type shares, `PlayerUnit` what one unit is doing. `UnitManager` moves, fights with and draws all of them.
+- A type with a `model` is drawn by `UnitModel`, which has one `MultiMesh` per pose. Whoever puts a unit to work calls `show_work` while it works.
 - A weapon can be missing: `PlayerUnit.weapon` is null for a unit that can't attack. A `Mover` is always there, but `can_move` may be false.
 - **Work goes through tasks.** A system that puts units to work uses `UnitManager.send`, `hold` and `release`, as `Construction` and `Forestry` do. Give work only to a unit that `takes_work()`, and respect `was_sent`.
 - **Orders come from the player** through `UnitOrders`, which calls `order_move`, `order_attack`, `order_stop` or `order_hold`. An order comes before work, so a system that hands out work needs a `dismiss` that `UnitOrders` calls. For a new order, add it to `UnitOrders.Command` and `HUD.UNIT_ORDERS`, and to `PlayerUnit.Order` if units behave differently under it.

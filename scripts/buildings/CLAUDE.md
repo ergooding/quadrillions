@@ -8,7 +8,8 @@ A building is a data file made of parts. Read [the building blocks](../abilities
 2. Add its `id` to `BUILDINGS` in `main.gd`. That order is the order in the build menu.
 3. Set `category`, which is its page in the build menu. A page has room for eight.
 4. Draw an icon for its `id` in `IconArt.PICTURES`.
-5. If it must be researched first, set `needs_tech`.
+5. Without a `model`, it gets a stand-in in its `color` with its icon on the roof. To make a model, see [art](../../art/CLAUDE.md).
+6. If it must be researched first, set `needs_tech`.
 
 **A next level** is a file of its own with the same `id` and `footprint`, listed in `upgrades` of the level before. If there are several, the player picks one. Its `cost` is the price of the upgrade. `icon` names a picture of its own if the level is a different kind, such as the Citadel.
 
@@ -31,6 +32,12 @@ A system that acts on buildings listens to `BuildGrid` and keeps its own state p
 | `building_lifted`, `building_settled` | It walks and is off the grid, then stands again. |
 | `building_unregistered` | It is gone, for whatever reason. Clean up here. |
 | `building_destroyed` | Enemies destroyed it. Not sent when the player demolishes it. |
+
+## How it looks
+
+- `BuildingLook` is the child "Look" of every building: its model, what moves, and how it goes up. It decides nothing. `BuildingLooks` tells it what the systems do.
+- **Every building goes up in the same way**: a lattice shows what is planned, and the building fills it from the ground up inside a `Scaffold`. An upgrade does the same with the next level. This works for any model, so don't make one for a single type.
+- **Walls must link**, to all eight neighbors and also as sites. A model links if it has the parts `post`, `arm`, `diagonal` and `straight`.
 
 ## Rules
 

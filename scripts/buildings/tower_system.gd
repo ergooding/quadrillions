@@ -3,6 +3,9 @@
 class_name TowerSystem
 extends Node
 
+## Emitted when a building shoots at a spot on the ground.
+signal fired(building: Node3D, at: Vector3)
+
 ## Which of the enemies in reach a building goes for.
 enum Aim { NEAREST, TOUGHEST, WEAKEST, FIRST }
 
@@ -37,8 +40,10 @@ func _physics_process(delta: float) -> void:
 		var enemy := _choose_enemy(building, weapon.ability)
 		if enemy != null:
 			weapon.attack(
-				enemy, building.global_position, enemy.position, horde_manager, effects_parent
+				enemy, building.global_position, enemy.position, horde_manager, effects_parent,
+				BuildingLook.of(building).muzzle_height()
 			)
+			fired.emit(building, enemy.position)
 
 
 func aim_of(building: Node3D) -> Aim:

@@ -10,6 +10,7 @@ Types and numbers live here, so that a new building, unit or enemy needs little 
 | `enemy_data/` | an enemy | [enemies](../scripts/hordes/CLAUDE.md) |
 | `wave_data/` | the rules that the waves of a run are made by | [enemies](../scripts/hordes/CLAUDE.md) |
 | `materials/` | a material and its properties, see `scripts/substance.gd` | below |
+| `models/` | a model, written by a script | [art](../art/CLAUDE.md) |
 | `scenery/` | a thing scattered over the map; its meshes are in `parts/` | [the map](../scripts/map/CLAUDE.md) |
 | `terrain/` | a kind of ground | [the map](../scripts/map/CLAUDE.md) |
 | `map_data/` | what a run starts with, and how its map is made | [the map](../scripts/map/CLAUDE.md) |

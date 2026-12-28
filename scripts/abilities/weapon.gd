@@ -35,9 +35,12 @@ func use() -> void:
 	cooldown = ability.interval
 
 
-## Hit an enemy that is at a spot, and draw the shot if it is one.
-func attack(enemy: HordeUnit, from: Vector3, at: Vector3, horde: HordeManager, effects_parent: Node3D) -> void:
+## Hit an enemy that is at a spot, and draw the shot if it is one. rise is how far above the
+## ground it is drawn from.
+func attack(
+		enemy: HordeUnit, from: Vector3, at: Vector3, horde: HordeManager, effects_parent: Node3D,
+		rise: float = 0.5) -> void:
 	use()
 	horde.strike(enemy, at, damage(), ability)
 	if ability.is_ranged():
-		ShotBeam.fire(effects_parent, from, at, ability.shot_color)
+		ShotBeam.fire(effects_parent, from, at, ability.shot_color, rise)

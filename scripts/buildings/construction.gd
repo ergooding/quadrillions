@@ -172,6 +172,7 @@ func _work(worker: PlayerUnit, delta: float) -> void:
 	if BuildGrid.distance_to_building(site.building, worker.position) <= skill.reach:
 		unit_manager.hold(worker)
 		worker.mover.face(site.building.position - worker.position)
+		worker.show_work()
 		site.done = minf(
 			site.done + skill.power * Progress.factor(StatBonus.Stat.BUILD_SPEED) * delta,
 			site.data.build_time

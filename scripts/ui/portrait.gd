@@ -52,24 +52,35 @@ func show_type(data: Resource) -> void:
 		_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
 		return
 
-	var model := MeshInstance3D.new()
+	var model: Node3D = MeshInstance3D.new()
 	var material := StandardMaterial3D.new()
 	var extent := Vector3.ONE
 	if data is BuildingData:
 		var building := data as BuildingData
-		extent = Vector3(building.footprint.x, building.height, building.footprint.y)
-		var box := BoxMesh.new()
-		box.size = extent
-		model.mesh = box
-		material.albedo_color = building.color
+		var look := BuildingLook.create(building)
+		look.position.y = -look.top() * 0.5
+		look.get_node("Slab").visible = false
+		extent = Vector3(building.footprint.x, look.top(), building.footprint.y) * 0.85
+		model.free()
+		model = look
+	elif data is UnitData and data.get("model") != null:
+		var unit := data as UnitData
+		var poses := unit.model.instantiate()
+		(model as MeshInstance3D).mesh = (poses.get_node("idle") as MeshInstance3D).mesh
+		poses.free()
+		material = null
+		(model as MeshInstance3D).material_override = BuildingLook.finished_material(unit.color)
+		model.position.y = -unit.height * 0.5
+		extent = Vector3.ONE * unit.height * 0.75
 	elif data is EnemyData or data is UnitData:
 		var capsule := CapsuleMesh.new()
 		capsule.radius = data.get("radius")
 		capsule.height = data.get("height")
 		extent = Vector3(capsule.radius * 2.0, capsule.height, capsule.radius * 2.0)
-		model.mesh = capsule
+		(model as MeshInstance3D).mesh = capsule
 		material.albedo_color = (data.get("color") as Color).lightened(0.15)
-	model.material_override = material
+	if model is MeshInstance3D and material != null:
+		(model as MeshInstance3D).material_override = material
 	_pivot.add_child(model)
 
 	var distance := extent.length() * 2.2

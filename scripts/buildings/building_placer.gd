@@ -26,17 +26,6 @@ signal placement_refused(reason: String)
 ## Emitted when what the next click or release would build has changed.
 signal plan_changed
 
-## Height of the slab under a building, and width of the seam between two, in
-## world units.
-const SLAB_HEIGHT: float = 0.12
-const SEAM: float = 0.1
-## How far a building's base reaches into the ground.
-const BASE_DEPTH: float = 2.0
-
-## Width of the legs of a building that can walk, and the room under its body.
-const LEG_WIDTH: float = 0.4
-const LEG_ROOM: float = 0.45
-
 ## Color of the outline around a building that is not finished.
 const SITE_COLOR := Color(0.95, 0.62, 0.20)
 
@@ -413,9 +402,9 @@ func _on_site_removed(node: Node3D) -> void:
 	show_progress(node, 1.0)
 
 
-## Let a building rise out of the ground as it is constructed, from 0 to 1.
+## Show how far a building has been constructed, from 0 to 1.
 func show_progress(node: Node3D, fraction: float) -> void:
-	(node.get_node("Look") as Node3D).scale.y = lerpf(0.1, 1.0, fraction)
+	BuildingLook.of(node).show_progress(fraction)
 
 
 ## Construct a fully-placed building node.
@@ -441,49 +430,9 @@ func dress(body: Node3D, data: BuildingData) -> void:
 	if old != null:
 		body.remove_child(old)
 		old.queue_free()
-	var look := Node3D.new()
-	look.name = "Look"
+	var look := BuildingLook.create(data)
 	look.position.y = Terrain.plane_height(
 		BuildGrid.footprint_at(body.position, data.footprint)
 	)
 	body.add_child(look)
-
-	# Visuals: a dark slab over the whole footprint, and the building itself a
-	# little smaller, so that the slab shows as a seam between neighbors.
-	var size := Vector3(data.footprint.x, data.height, data.footprint.y)
-	# The slab reaches into the ground, for where the ground beside it is lower.
-	var slab := _make_box(
-		Vector3(size.x, SLAB_HEIGHT + BASE_DEPTH, size.z), data.color.darkened(0.65)
-	)
-	slab.position.y -= BASE_DEPTH
-	look.add_child(slab)
-	if MoveAbility.of(data) == null:
-		look.add_child(_make_box(size - Vector3(SEAM, 0.0, SEAM), data.color))
-	else:
-		_add_legs(look, size, data.color)
-
-
-## A building that can walk: a body held up by a leg at each corner.
-func _add_legs(body: Node3D, size: Vector3, color: Color) -> void:
-	var trunk := _make_box(Vector3(size.x - 0.4, size.y - LEG_ROOM, size.z - 0.4), color)
-	trunk.position.y += LEG_ROOM
-	body.add_child(trunk)
-	var out := Vector2(size.x - SEAM - LEG_WIDTH, size.z - SEAM - LEG_WIDTH) * 0.5
-	for side: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
-		var leg := _make_box(Vector3(LEG_WIDTH, size.y * 0.6, LEG_WIDTH), color.darkened(0.35))
-		leg.position.x = side.x * out.x
-		leg.position.z = side.y * out.y
-		body.add_child(leg)
-
-
-## A box standing on the ground.
-func _make_box(size: Vector3, color: Color) -> MeshInstance3D:
-	var mesh := BoxMesh.new()
-	mesh.size = size
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	var result := MeshInstance3D.new()
-	result.mesh = mesh
-	result.material_override = material
-	result.position.y = size.y * 0.5
-	return result
+	look.show_levels(Improvements.levels_of(body))
