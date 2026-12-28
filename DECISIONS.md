@@ -10,6 +10,12 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-28
 
+### The natives are civilizations, and the player is the monster
+The player is the sci-fi monster species that consumes the universe. The natives are civilizations that don't travel through space, with varying degrees of technology, and they look civilized. This will replace the flesh, hide and bone they have now, and that natives never wear metal.
+- **Why:** Evan wants to avoid anything that equates "natives" with "savages".
+- **Applies to** looks, names and text. Nothing about natives may show them as tribal, animal or lesser, at any level of technology.
+- **Result:** not in the game yet. Samples of three civilizations wait for Evan's pick.
+
 ### Units get upgrade paths, and more kinds
 Fourteen kinds of units in three power steps, each with a path of three upgrades. They are built in this order: first the Marksman, Bulwark and Breaker with upgrades 1 and 2 for everybody, then the Lure and the Impaler, then the Revenant and upgrade 3.
 - **Why:** Evan wants a more robust set with a clear progression of power and roles.
