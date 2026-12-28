@@ -104,6 +104,17 @@ extends Resource
 ## Closer to the middle of the map than this is near, and beyond it far.
 @export var far_distance: float = 58.0
 
+@export_group("Finds")
+## What lies around for the player's units to take, and how many of these there are. Each needs
+## a FindAbility.
+@export var loose_finds: Array[SceneryData] = []
+@export var most_loose_finds: int = 9
+## What lies in the territories of natives, one in each.
+@export var guarded_finds: Array[SceneryData] = []
+## Cells between two of them, and between the area where the Town Hall can land and any of them.
+@export var find_spacing: float = 20.0
+@export var find_distance: float = 5.0
+
 @export_group("Landing")
 ## The player picks a spot for the Town Hall within this distance of the middle of the map.
 @export var landing_radius: float = 30.0

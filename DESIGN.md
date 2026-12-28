@@ -184,6 +184,12 @@ The controls are those of Warcraft 3, with its default keys. **A letter presses 
 - **What is left**: pointing at a deposit shows it for that cell and for the whole deposit. Holding Alt shows it for every deposit in view, and so does placing or selecting something that gathers it. Land that wasn't explored shows nothing. A selected node says how much is left within 18 cells.
 - `resources/scenery/` has the amounts.
 
+## Finds
+Supply Pods, Fresh Carcasses and Wrecked Haulers lie around on the map. A unit that stays beside one for a few seconds takes all that it holds, once, and leaves scrap or bones behind.
+- **What is worth more is guarded.** Pods and carcasses lie free in the wild. Wrecked Haulers lie in the territories of natives.
+- A message says when one comes into sight. The minimap shows them in gold. Pointing at one tells what it holds, and so does holding Alt for all that were found.
+- Nothing can be built on one before it is taken. `resources/scenery/` has the amounts, and the map data which there are and how many.
+
 ## Elevators
 - **An Elevator stands at the foot of a cliff** and reaches the top, up to two levels higher. While placing it, the panel says why a spot doesn't work, and marks show the two cells where units get on and off. Those must stay free.
 - **Units use it by themselves** whenever it is the shorter way, gatherers included. So one node can live off deposits on several levels. It takes up to 12 people at a time, or one wide unit.

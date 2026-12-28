@@ -3,7 +3,7 @@
 ##   plateaus -> ramps (read plateaus) -> ground (reads heights and wetness) -> forests -> outcrops (read cliffs) ->
 ##   starting deposits (read what can be reached) -> reach -> settlements (read deposits,
 ##   water, how flat it is and reach) -> territories (read all of it) ->
-##   amounts of the deposits
+##   finds (read territories) -> amounts of the deposits
 ## The same recipe and seed always give the same map.
 class_name MapGenerator
 extends RefCounted
@@ -37,6 +37,8 @@ const PLACE_TRIES: int = 60
 const PLACE_GAP: float = 0.35
 ## Random spots that are compared for each territory.
 const TERRITORY_TRIES: int = 40
+## Random spots that are tried for all loose finds together.
+const FIND_TRIES: int = 400
 
 var _recipe: MapRecipe = null
 var _map: MapData = null
@@ -89,6 +91,7 @@ func _try(recipe: MapRecipe, run_seed: int, attempt: int) -> bool:
 	_find_reach()
 	_make_settlements()
 	_make_territories()
+	_make_finds()
 	_fill_deposits()
 	return (
 		share >= recipe.least_closed and share <= recipe.most_closed
@@ -777,6 +780,60 @@ func _can_live(cell: Vector2i, zone: WildlifeGroup.Zone) -> bool:
 	var at := Vector3(cell.x + 0.5, 0.0, cell.y + 0.5)
 	return _map.territories.all(func(other: Territory) -> bool:
 		return other.center.distance_to(at) >= _recipe.territory_spacing)
+
+
+## Put what the player's units can take beside the natives of every territory, and more of it
+## anywhere else.
+func _make_finds() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([_noise_seed, 13])
+	var taken: Array[Vector2i] = []
+	if not _recipe.guarded_finds.is_empty():
+		for territory: Territory in _map.territories:
+			var middle := BuildGrid.world_to_cell(territory.center)
+			for i: int in range(FIND_TRIES):
+				var cell := middle + Vector2i(rng.randi_range(-3, 3), rng.randi_range(-3, 3))
+				if cell != middle and _is_bare(cell):
+					_put_find(cell, _recipe.guarded_finds, rng)
+					taken.append(cell)
+					break
+	if _recipe.loose_finds.is_empty():
+		return
+	var count := 0
+	for i: int in range(FIND_TRIES):
+		if count >= _recipe.most_loose_finds:
+			return
+		var cell := Vector2i(rng.randi_range(4, SIZE - 5), rng.randi_range(4, SIZE - 5))
+		var at := Vector3(cell.x + 0.5, 0.0, cell.y + 0.5)
+		if (
+			_is_bare(cell)
+			and _from_middle(cell.x, cell.y) >= _recipe.landing_radius + _recipe.find_distance
+			and not _map.settlements.any(func(settlement: Settlement) -> bool:
+				return settlement.area.grow(8).has_point(cell))
+			and _map.territories.all(func(other: Territory) -> bool: return not other.has_spot(at))
+			and taken.all(func(other: Vector2i) -> bool:
+				return Vector2(other - cell).length() >= _recipe.find_spacing)
+		):
+			_put_find(cell, _recipe.loose_finds, rng)
+			taken.append(cell)
+			count += 1
+
+
+## True if a cell is flat, can be reached and has nothing on it.
+func _is_bare(cell: Vector2i) -> bool:
+	if not Rect2i(0, 0, SIZE, SIZE).has_point(cell):
+		return false
+	var i := cell.y * SIZE + cell.x
+	return (
+		_map.kinds[i] == PLAIN and _map.scenery[i] == NOTHING and _map.reachable[i] == 1
+		and not _map.is_settled(cell))
+
+
+func _put_find(cell: Vector2i, choices: Array[SceneryData], rng: RandomNumberGenerator) -> void:
+	var thing: SceneryData = choices[rng.randi_range(0, choices.size() - 1)]
+	if thing not in _map.scenery_types:
+		_map.scenery_types.append(thing)
+	_map.scenery[cell.y * SIZE + cell.x] = _map.scenery_types.find(thing)
 
 
 ## For every corner, the sum of all cells above and to the left of it. With that,

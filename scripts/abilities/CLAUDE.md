@@ -49,6 +49,7 @@ A building, unit, enemy or scattered thing (rocks, trees) is what its parts make
 | `SightAbility` | `Vision` | `Vision` | – | – |
 | `DepositAbility` | – | – | – | `Gathering` |
 | `FellableAbility` | – | – | – | `Forestry` |
+| `FindAbility` | – | – | – | `Finds` |
 
 **Native buildings** have a data class of their own, `NativeBuildingData`, and `NativeBuildings` does the work for their `SendAbility`, `GuardAbility`, `AttackAbility` and `MendAbility`.
 
