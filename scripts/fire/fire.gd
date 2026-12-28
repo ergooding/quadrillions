@@ -77,13 +77,16 @@ func is_burning(building: Node3D) -> bool:
 
 
 ## Set fire to what can burn within a radius around a spot, each with a chance times how
-## easily it catches fire.
-func ignite(at: Vector3, radius: float, chance: float) -> void:
+## easily it catches fire. The shots of the player's side spare buildings, though fire that
+## spreads from a forest still reaches them.
+func ignite(at: Vector3, radius: float, chance: float, spares_buildings: bool = false) -> void:
 	var middle := BuildGrid.world_to_cell(at)
 	var reach := ceili(radius)
 	for x: int in range(-reach, reach + 1):
 		for y: int in range(-reach, reach + 1):
 			var cell := middle + Vector2i(x, y)
+			if spares_buildings and BuildGrid.get_building(cell) != null:
+				continue
 			if Vector2(x, y).length() <= maxf(radius, 0.5):
 				_try_cell(cell, chance)
 

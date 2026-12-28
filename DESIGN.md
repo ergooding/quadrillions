@@ -129,6 +129,7 @@ Selecting a building puts its own actions in place of the build menu. They follo
   - **The Governor's Palace** has room for the largest population and three policies.
 - **Towers** go to II, and from there one of three ways: **Tower III** and then **Tower IV** (Ballistics), which hit harder, further and faster; a **Mortar** (Siegecraft: shells that hit whole groups from far away, over cliffs, but nothing close); or a **Flame Tower** (Incendiaries: short reach, hits everything in it and sets fire to what burns). The names in brackets are the technologies they need. A line of towers can so be fitted to its place and to the natives that come there.
 - No upgrade changes the footprint, so none changes the enemies' ways.
+- The Demolish button asks for a second click, because it sits right below the upgrades. The Delete key works at once, and Ctrl+Z brings back what was removed.
 - Demolishing gives back everything the building cost, its upgrades and one that is going on included. Undoing that brings back the same level.
 
 ## Research
@@ -191,7 +192,7 @@ The enemies are the native creatures of the rim worlds. All of them drop organic
 - Up to 2000 can be on the map at once. If there are more in a wave, the rest sets out as soon as there is room.
 
 ## Fire
-- **It starts** where a Flame Tower hits or a Bloat bursts.
+- **It starts** where a Flame Tower hits or a Bloat bursts. A Flame Tower never sets fire to a building itself, but a forest it lights can.
 - **It spreads** from cell to cell between trees and to buildings made of wood. How well something burns depends on its material. Rock, water, metal and bare soil never burn, so a strip of open ground or a row of stone walls holds it.
 - **Wind drives it**, and strong wind carries sparks over a gap of one cell. **Rain** slows it down and puts it out.
 - **Everybody in it is hurt**, natives and the player's units alike. A burning building loses health, and goes out sooner while it is repaired.

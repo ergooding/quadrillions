@@ -81,6 +81,8 @@ const RESOURCE_HELP: Dictionary = {
 
 ## Seconds a message stays before fading out.
 const MESSAGE_TIME: float = 5.0
+## Seconds in which a second click on Demolish does it.
+const DEMOLISH_CONFIRM_TIME: float = 4.0
 ## Shortest time between two warnings that a building is under attack.
 const ATTACK_WARNING_INTERVAL: float = 8.0
 
@@ -143,6 +145,9 @@ var _build_menu_button: ConsoleButton = null
 var _build_menu_of_units: bool = false
 var _back_button: ConsoleButton = null
 var _demolish_button: ConsoleButton = null
+## What a second click on Demolish would remove, and the seconds left for it.
+var _to_demolish: Array[Node3D] = []
+var _demolish_left: float = 0.0
 var _cancel_button: ConsoleButton = null
 var _pause_button: ConsoleButton = null
 var _tooltip: FramedPanel = null
@@ -822,9 +827,9 @@ func _build_command_panel() -> void:
 	_attach_tooltip(_pause_button, "Pause", "[Space]", func() -> String:
 		return "Stop time. You can still look around and build.")
 	_demolish_button = _add_command(7, UiArt.icon("demolish"), "")
-	_demolish_button.pressed.connect(func() -> void: demolish_requested.emit())
+	_demolish_button.pressed.connect(_on_demolish_pressed)
 	_attach_tooltip(_demolish_button, "Demolish", "[Delete]", func() -> String:
-		return "Remove what is selected and get its full cost back.")
+		return "Remove what is selected and get its full cost back. The button asks for a second click.")
 	_cancel_button = _add_command(8, UiArt.icon("cancel"), "")
 	_cancel_button.pressed.connect(func() -> void: cancel_requested.emit())
 	_attach_tooltip(_cancel_button, "Cancel", "[Esc]", func() -> String:
@@ -984,7 +989,28 @@ func _make_health_bar(fraction: Callable) -> Control:
 # Updates
 # ---------------------------------------------------------------------------
 
+## The button must be clicked twice, because it sits right below the upgrades. The Delete key
+## works at once.
+func _on_demolish_pressed() -> void:
+	if _is_demolish_armed():
+		_demolish_left = 0.0
+		demolish_requested.emit()
+		return
+	_to_demolish = _selection.buildings.duplicate()
+	_demolish_left = DEMOLISH_CONFIRM_TIME
+	var what := "%d buildings" % _to_demolish.size()
+	if _to_demolish.size() == 1:
+		what = "the %s" % (_to_demolish[0].get_meta("building_data") as BuildingData).display_name
+	show_message("Click again to demolish %s." % what, UiArt.RED)
+
+
+## True while the next click on Demolish removes what is selected.
+func _is_demolish_armed() -> bool:
+	return _demolish_left > 0.0 and _to_demolish == _selection.buildings
+
+
 func _process(delta: float) -> void:
+	_demolish_left -= delta
 	_attack_warning_left -= delta
 	_message_left -= delta
 	_suggestion_left -= delta
@@ -1355,6 +1381,8 @@ func _refresh_commands() -> void:
 	_demolish_button.visible = placing == null and _selection.buildings.any(
 		func(building: Node3D) -> bool:
 			return not (building.get_meta("building_data") as BuildingData).unique)
+	if _demolish_button.active != _is_demolish_armed():
+		_demolish_button.active = _is_demolish_armed()
 	# Both sit in the last slot and go back one step; see main.gd.
 	_back_button.visible = placing == null and (
 		is_category_open() or is_build_menu_of_units() or is_page_open()

@@ -183,7 +183,7 @@ func _go_off(at: Vector3, ability: BurstAbility) -> void:
 	horde_manager.blast(at, ability.radius, ability.damage * Progress.factor(StatBonus.Stat.UNIT_DAMAGE))
 	horde_manager.burst.emit(at, ability.radius, ability.color)
 	if ability.ignites:
-		horde_manager.ignited.emit(at, ability.radius, 1.0)
+		horde_manager.ignited.emit(at, ability.radius, 1.0, false)
 
 
 func _mend(unit: PlayerUnit, delta: float) -> void:

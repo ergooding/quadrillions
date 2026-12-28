@@ -12,6 +12,11 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 Evan asked for all open issues to be worked out and built on one branch, `issues-autonomy`, without anybody to ask, and to review the result afterwards. Evan's direction for it: a hybrid of 4X and roguelike, whose levels combine unit-based RTS and tower defense in the way of They Are Billions. Unless an entry says that Evan decided it, **everything in this section is Claude's pick and Unconfirmed**, the numbers included. [docs/ISSUE_REVIEW.md](docs/ISSUE_REVIEW.md) goes through it issue by issue.
 
+### Upgrading a tower must never cost a tower
+Evan upgraded towers and they were gone. The Demolish button showed a hammer, sat right below the upgrades and worked on the first click, and Flame Towers set the wooden towers beside them on fire.
+- **Result:** Demolish has a different picture and asks for a second click, and the player's own shots no longer light buildings.
+- **Unconfirmed:** both of these answers, and that one of the two is what happened. The upgrade itself never removed a tower in tests.
+
 ### The game teaches with a linked handbook, like Stellaris
 Hyperlinked documentation, shown in a modal window. This is **Evan's request**, with Stellaris as the example for how the game instructs the player.
 - **Why:** Evan finds the way Stellaris does it excellent.

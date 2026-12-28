@@ -22,7 +22,7 @@ signal unit_killed
 signal unit_looted(position: Vector3, loot: Dictionary)
 
 ## Emitted when a hit or an explosion may set fire to the ground. chance is from 0 to 1.
-signal ignited(position: Vector3, radius: float, chance: float)
+signal ignited(position: Vector3, radius: float, chance: float, spares_buildings: bool)
 
 ## Emitted when something has gone off, to be drawn.
 signal burst(position: Vector3, radius: float, color: Color)
@@ -687,7 +687,7 @@ func strike(unit: HordeUnit, at: Vector3, damage: float, attack: AttackAbility) 
 		burst.emit(at, attack.splash, attack.shot_color)
 	damage_unit(unit, damage)
 	if attack.ignites > 0.0:
-		ignited.emit(at, attack.splash, attack.ignites)
+		ignited.emit(at, attack.splash, attack.ignites, true)
 
 
 ## Hurt every enemy around a spot.
@@ -739,7 +739,7 @@ func _go_off(at: Vector3, ability: BurstAbility) -> void:
 	unit_manager.blast(at, ability.radius, ability.damage)
 	burst.emit(at, ability.radius, ability.color)
 	if ability.ignites:
-		ignited.emit(at, ability.radius, 1.0)
+		ignited.emit(at, ability.radius, 1.0, false)
 
 
 ## Returns the number of live (non-DEAD) units currently tracked.

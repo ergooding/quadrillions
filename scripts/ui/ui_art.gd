@@ -302,13 +302,15 @@ static func _paint_icon(image: Image, id: String, color: Color) -> void:
 					fill(image, Rect2i(12 - i, top + i, 3, 3), GREEN.darkened(i * 0.03))
 					fill(image, Rect2i(12 + i, top + i, 3, 3), GREEN.darkened(0.15 + i * 0.03))
 		"demolish":
-			# Hammer over rubble.
-			for i: int in range(11):
-				fill(image, Rect2i(8 + i, 17 - i, 2, 2), Color(0.55, 0.36, 0.17))
-			for i: int in range(8):
-				fill(image, Rect2i(13 + i, 1 + i, 4, 4), Color(0.62, 0.64, 0.68).darkened(i * 0.04))
-			for x: int in [2, 7, 13, 18]:
-				block(image, Rect2i(x, 18, 4, 3), Color(0.50, 0.50, 0.51))
+			# A tower breaking apart under a red bar. No tool, so that nobody takes it for a
+			# way to build or upgrade.
+			var stone := Color(0.52, 0.51, 0.50)
+			block(image, Rect2i(7, 3, 12, 4), stone.lightened(0.08))
+			block(image, Rect2i(9, 7, 8, 7), stone)
+			for x: int in [2, 8, 14, 20]:
+				block(image, Rect2i(x, 17, 4, 4), stone.darkened(0.15))
+			for i: int in range(18):
+				fill(image, Rect2i(3 + i, 18 - i, 4, 3), Color(0.92, 0.20, 0.14))
 		"civic":
 			# A house with a lit door.
 			var wall := Color(0.80, 0.63, 0.25)
