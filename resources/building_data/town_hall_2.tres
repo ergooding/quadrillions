@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="BuildingData" load_steps=25 format=3]
+[gd_resource type="Resource" script_class="BuildingData" load_steps=27 format=3]
 
 [ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="building_data"]
 [ext_resource type="Script" path="res://scripts/abilities/income_ability.gd" id="income_ability"]
@@ -20,6 +20,11 @@
 [ext_resource type="Resource" path="res://resources/building_data/palace.tres" id="palace"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="PackedScene" path="res://resources/models/town_hall_2.glb" id="model"]
+[ext_resource type="Script" path="res://scripts/abilities/territory_ability.gd" id="territory_ability"]
+
+[sub_resource type="Resource" id="TerritoryAbility"]
+script = ExtResource("territory_ability")
+radius = 28.0
 
 [sub_resource type="Resource" id="IncomeAbility"]
 script = ExtResource("income_ability")
@@ -58,4 +63,4 @@ color = Color(1.0, 0.86, 0.3, 1)
 model = ExtResource("model")
 height = 3.2
 max_health = 400.0
-abilities = Array[ExtResource("ability")]([SubResource("IncomeAbility"), SubResource("SuppliesAbility"), SubResource("TrainAbility"), SubResource("GovernAbility")])
+abilities = Array[ExtResource("ability")]([SubResource("IncomeAbility"), SubResource("SuppliesAbility"), SubResource("TrainAbility"), SubResource("GovernAbility"), SubResource("TerritoryAbility")])

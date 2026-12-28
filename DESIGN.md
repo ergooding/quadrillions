@@ -84,6 +84,10 @@ Clouds, rain and wind move across the map. They decide how fire spreads (see "Fi
 Building relative to other buildings only works if the player can see the rules, so what is shown must come from the same code that decides what happens.
 
 - **What closes a gap**: natives fit through any gap of one cell. Buildings that touch only at a corner are closed, and a post is drawn there to show it.
+- **The building area**: everything must be placed within 28 cells of the Town Hall, or within 18 cells of a finished **Forward Operating Base**. That is measured from the middle of the building, and all of what is placed must be inside. A Forward Operating Base must be inside too, so the area grows outward step by step.
+  - While planning, a blue line runs around the area. While placing, the ground outside is dark, on the minimap too, and what a Forward Operating Base would add, or an unfinished one will, is tinted blue.
+  - Natives go for a Forward Operating Base like for other buildings. If it is lost, what was built around it stays and keeps working, but nothing new can be placed there.
+  - Units and buildings that walk can go anywhere. An extraction building must stand inside, but can reach deposits outside.
 - **What you see is what you build**: `BuildingPlacer.plan` lists the buildings the next click or drag will place. The preview draws it and placing builds it.
 - **Walls are drawn as shapes.** While walls are being placed, the Defensive page also has:
   - **Line**: drag from end to end. It snaps to the closest of eight directions, and with Shift held it turns a corner.
@@ -124,7 +128,7 @@ The controls are those of Warcraft 3, with its default keys. **A letter presses 
 | Only in this game | |
 |---|---|
 | Space, Pause | Pause. In Warcraft 3 Space goes to the last alert, which is Enter here |
-| C, W, J, A, O | Stone Cutter, Wall, Juggernaut, Scatter Tower, Mortar |
+| C, W, J, A, O, K | Stone Cutter, Wall, Juggernaut, Scatter Tower, Mortar, Forward Operating Base |
 | D, S, N, F | Upgrade the damage, speed, range or fire of towers |
 | N, E, P | While placing walls: line, circle, part of a circle |
 | Q | While drawing circles: begin at the edge or at the center |
@@ -324,7 +328,7 @@ Selected units show their orders in place of the build menu. They work while pau
 - **Build**: with workers selected, B opens the build menu.
 
 ## Abilities
-- What a building or unit can do is a list of parts in its data file: attack, move, build, income, extract, supplies and train. A wall has none. Any building can have any mix of them, and buildings, units and enemies use the same attack.
+- What a building or unit can do is a list of parts in its data file, such as attack, move, build, income, extract, supplies, train and territory (which lets the player build around it). A wall has none. Any building can have any mix of them, and buildings, units and enemies use the same attack.
 - Enemies have the move and attack parts. What is scattered over the map has parts too: rocks and trees can be collected from, solid outcrops and dense trees also block the way, and dense trees can be felled.
 - **Everything is made of one material**: wood, rock, soil, water, metal or flesh. Materials have properties, such as how easily they burn. Fire depends on them.
 - The move part makes a building walk. It is not meant for the Town Hall.

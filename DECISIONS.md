@@ -17,6 +17,12 @@ Evan asked for all open issues to be worked out and built on one branch, `issues
 - **Result:** in `main`. Speed, damage, health and cost stay the same.
 - **Unconfirmed:** the design. It has the hull, ribs, jaw, glowing heart and gun of a Town Hall III or Citadel, on four legs of bone and muscle. It has no levels of its own. It is 2.6 high instead of 1.9, stands up to walk, turns to where it goes, and sits down to close a gap.
 
+### Building is only possible within a radius
+It starts as a radius around the Town Hall alone. Forward Operating Bases add a radius of their own.
+- **Why:** Evan's request. No reason recorded.
+- **Result:** in `main`. "The building area" in [DESIGN.md](DESIGN.md) says how it works.
+- **Unconfirmed:** 28 cells around the Town Hall, at every level of it. That covers its plateau, the ramps that lead off it and the starting deposits, about 2,000 cells to build on. 18 cells around a Forward Operating Base, which costs 120 money, 40 stone and 40 timber, has 150 health, takes 20 seconds of work and needs no research. That a Forward Operating Base must itself be within the area, so they are built outward one after another, about two to reach the nearest natives. That it only counts once it is finished. That walls, towers and extraction buildings follow the same rule. That buildings outside, after their base was lost, stay and keep working, and that undo can put them back. That units and walking buildings go anywhere. The key K, and that it has no model of its own yet.
+
 ### The game combines mazed tower defense with commanding armies
 Large armies move through the world, and can become their own defensive position when a swarm comes. Between swarms, the world holds larger natives, alone or in small groups. Offensive units handle a variety of terrain in a believable way. An example is a tank or mech that moves, attacks and defends with pneumatics and grafted material.
 - **Why:** the player pushes out to colonize the worlds and extract their resources.
