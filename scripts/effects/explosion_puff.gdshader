@@ -1,5 +1,6 @@
 // The fire, smoke and dust of an Explosion: soft balls that face the camera. Fire adds to
-// what is behind it, and smoke covers it.
+// what is behind it, and smoke covers it, but never so much or so long that the player
+// loses sight of the fight.
 shader_type spatial;
 render_mode unshaded, blend_premul_alpha, cull_disabled, shadows_disabled, depth_draw_never, skip_vertex_transform;
 
@@ -8,7 +9,7 @@ render_mode unshaded, blend_premul_alpha, cull_disabled, shadows_disabled, depth
 uniform float age = 0.0;
 uniform float radius = 1.0;
 uniform float variation = 0.0;
-uniform float smokes = 2.6;
+uniform float smokes = 1.9;
 uniform vec4 tint : source_color = vec4(1.0, 0.6, 0.2, 1.0);
 
 varying flat vec4 puff;   // kind, a random number, how far through its life, opacity
@@ -16,7 +17,7 @@ varying flat vec4 puff;   // kind, a random number, how far through its life, op
 void vertex() {
 	// COLOR: where it goes, and when it starts. INSTANCE_CUSTOM: kind, random number, size.
 	float kind = INSTANCE_CUSTOM.r;
-	float life = kind < 0.5 ? 0.75 : (kind < 1.5 ? smokes : smokes * 0.6);
+	float life = kind < 0.5 ? 0.6 : (kind < 1.5 ? smokes : smokes * 0.6);
 	float begins = kind < 0.5 ? COLOR.a * 0.07 : (kind < 1.5 ? 0.06 + COLOR.a * 0.15 : 0.0);
 	float part = clamp((age - begins) / (life - begins), 0.0, 1.0);
 	// Quick at first, and then slower and slower.
@@ -37,7 +38,7 @@ void vertex() {
 	}
 	size *= INSTANCE_CUSTOM.b * (age < begins ? 0.0 : 1.0);
 	at.y += ground_height(at.xz) + size * 0.4;
-	puff = vec4(kind, fract(INSTANCE_CUSTOM.g + variation), part, 1.0 - smoothstep(0.35, 1.0, part));
+	puff = vec4(kind, fract(INSTANCE_CUSTOM.g + variation), part, 1.0 - smoothstep(kind < 0.5 ? 0.35 : 0.05, 1.0, part));
 	VERTEX = (VIEW_MATRIX * vec4(at, 1.0)).xyz + vec3(VERTEX.xy * size, 0.0);
 }
 
@@ -75,7 +76,7 @@ void fragment() {
 		vec3 smoke = puff.x < 1.5 ? vec3(0.15, 0.135, 0.125) : vec3(0.23, 0.18, 0.125);
 		// The fire shines through at first.
 		smoke += tint.rgb * 0.5 * smoothstep(0.2, 0.0, puff.z) * rough;
-		shape *= puff.x < 1.5 ? 0.8 : 0.6;
+		shape *= puff.x < 1.5 ? 0.55 : 0.5;
 		ALBEDO = smoke * light * 1.5 * shape;
 		ALPHA = shape;
 	}

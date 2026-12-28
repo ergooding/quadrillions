@@ -5,7 +5,7 @@ class_name Explosion
 extends Node3D
 
 ## Seconds that the fire and smoke, the light and the scorched spot last.
-const SMOKES: float = 2.6
+const SMOKES: float = 1.9
 const LIGHTS: float = 0.45
 const SCORCHED: float = 14.0
 ## No more are shown at once, and no more of them light up what is around them.

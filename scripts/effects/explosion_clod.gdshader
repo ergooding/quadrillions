@@ -7,7 +7,7 @@ render_mode skip_vertex_transform, shadows_disabled;
 
 uniform float age = 0.0;
 uniform float radius = 1.0;
-uniform float smokes = 2.6;
+uniform float smokes = 1.9;
 
 const float GRAVITY = 20.0;
 
