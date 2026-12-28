@@ -1,7 +1,7 @@
 """Trees, rocks and the small things on the ground. Every model is one mesh that stands on z = 0,
 because the game draws thousands of them. What is made of a tinted material takes the ground's
 light and color, so that it blends in."""
-import bmesh
+import bpy, bmesh
 from kit import *
 import kit
 
@@ -16,6 +16,9 @@ stone = mat("stone", (0.27, 0.29, 0.33), 0.85, edge=1.45)
 stone_pale = mat("stone_pale", (0.40, 0.42, 0.45), 0.8, edge=1.3)
 crag = mat("crag", (0.115, 0.098, 0.092), 0.9, edge=1.7)
 crag_pale = mat("crag_pale", (0.19, 0.165, 0.145), 0.9, edge=1.4)
+wood = mat("wood", (0.52, 0.34, 0.17), 0.9)
+heart = mat("heart", (0.30, 0.16, 0.08), 0.9)
+chip = mat("chip", (0.50, 0.52, 0.55), 0.85)
 grit = mat("grit", (0.24, 0.20, 0.15), 0.9)
 grass = mat("grass", (0.058, 0.120, 0.034), 0.9, tinted=True)
 grass_tip = mat("grass_tip", (0.105, 0.185, 0.050), 0.9, tinted=True)
@@ -75,6 +78,35 @@ def chunk(m, x, y, z, w, d, h, points=26, bevel=.035, turn=0.0, tilt=0.0):
     return mesh("chunk", [v.co for v in me.vertices], [tuple(f.vertices) for f in me.polygons], m, bevel, (x, y, z), (tilt, 0, turn))
 
 
+def stump(name, trunks):
+    """What is left of a felled tree: a short trunk with a pale cut, its roots, and chips."""
+    reset(worn=False)
+    for x, y, r, h in trunks:
+        tube(bark, [(x, y, -.1), (x, y, h * .4), (x, y, h)], [r * 1.35, r, r * .95], n=6)
+        tube(wood, [(x, y, h - .01), (x, y, h + .015)], [r * .86, r * .84], n=6)
+        tube(heart, [(x, y, h), (x, y, h + .022)], [r * .40, r * .38], n=4)
+        turn = RNG.uniform(0, 6)
+        for i in range(3):
+            a = turn + i * math.pi / 1.5 + RNG.uniform(-.3, .3)
+            tube(bark, [(x + r * .7 * math.cos(a), y + r * .7 * math.sin(a), h * .35),
+                        (x + r * 2.1 * math.cos(a), y + r * 2.1 * math.sin(a), -.02)], [r * .42, r * .16], n=3)
+    for i in range(3):
+        a, out = RNG.uniform(0, 6.28), RNG.uniform(.24, .42)
+        chunk(wood, out * math.cos(a), out * math.sin(a), .012, .09, .05, .03, points=8, bevel=0, turn=RNG.uniform(0, 6))
+    export(name)
+
+
+def rubble(name, count):
+    """What is left of a quarried rock: small, sharp, pale pieces lying flat."""
+    reset(worn=False)
+    for i in range(count):
+        a, out = i * 2.4 + RNG.uniform(-.3, .3), .42 * math.sqrt((i + .4) / count)
+        w = RNG.uniform(.07, .17)
+        chunk(chip if i % 3 else stone, out * math.cos(a), out * math.sin(a), w * .2, w, w * RNG.uniform(.6, .9), w * .6,
+              points=9, bevel=0, turn=RNG.uniform(0, 6), tilt=RNG.uniform(-.3, .3))
+    export(name)
+
+
 def rocks(name, parts):
     reset()
     for p in parts:
@@ -116,3 +148,7 @@ blades(reed, reed, 5, .30, .020, .12, .12)
 for x, y, h, r in ((0, 0, .34, .055), (.12, .06, .24, .042), (-.09, .10, .20, .038)):
     tube(reed, [(x * .6, y * .6, -.03), (x, y, h)], [.014, .010], n=6); ball(bulb, x, y, h + r * .6, r, (1, 1, 1.35), seg=8)
 export("reeds_2", ground=None)
+stump("stump_1", [(0, 0, .11, .20)])
+stump("stump_2", [(-.05, .02, .13, .13), (.17, -.09, .07, .17)])
+rubble("rubble_1", 11)
+rubble("rubble_2", 8)

@@ -76,6 +76,12 @@ The player can tell how many resources are still available at every resource nod
 - **Result:** in `main`. Pointing at a deposit shows what is left in that cell and in all of it. Holding Alt shows it for every deposit in view, as does placing or selecting something that gathers it. A selected Stone Cutter or Forestry Station says how much is left nearby.
 - **Unconfirmed:** those ways to show it, and that nearby means within 18 cells of the building.
 
+### What is removed leaves traces
+Resources that are gone leave evidence of it, such as a tree stump or tiny rocks.
+- **Why:** Evan's request. No reason recorded.
+- **Result:** in `main`.
+- **Unconfirmed:** that it is the same whether something was used up, cleared, burnt or trampled. That the traces stay for the rest of the run, unless something is built on them, and have no effect.
+
 ### Gatherers use up the deposits
 Every deposit holds an amount of its resource. Gatherers take from it, and once it is empty, it is gone from the map.
 - **Why:** Evan's request. No reason recorded.

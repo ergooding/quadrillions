@@ -31,6 +31,7 @@
 - Markers stay at `y = 0` and use `Terrain.marker_material`, which lays them on the ground.
 - Use `Terrain.pick` to find the ground under the cursor.
 - There are thousands of trees and rocks. Keep their meshes simple. `SceneryField` draws them with a `MultiMesh` per part and chunk of the map.
+- **What gets removed leaves something behind**: the `remains` of a `SceneryData`, a type of its own that is only a look. Every type that holds a deposit needs one. `SceneryField` draws it where the thing was.
 - **Clutter** (grass, reeds, pebbles, crags) is only a look, and is set in the `TerrainType`, as are `puddles` and `stones`. It must not look like something to collect.
 - **The ground is made of hard pixels.** In `ground.gdshader`, work with `fine`, not `cell`, and use `step` or `stepped` instead of `smoothstep` between colors.
 - **The look may round things off, but planning must show the true cells.** The ragged shores in `ground.gdshader` become cells while `planning` is 1. Do the same with whatever you add.

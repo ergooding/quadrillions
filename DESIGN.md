@@ -177,6 +177,7 @@ The controls are those of Warcraft 3, with its default keys. **A letter presses 
 
 ## Deposits
 - **Every cell of rocks or trees holds an amount**, solid rock and dense forest the most. Each batch is taken out of it, and it shrinks as it empties. An empty cell is bare ground for good, so using up dense forest or solid rock opens a way, for natives too.
+- **Something stays behind**: stumps where trees were, and small chips where rocks were, also after clearing or a fire. They hold nothing, stop nobody and can be built over.
 - **What is left**: pointing at a deposit shows it for that cell and for the whole deposit. Holding Alt shows it for every deposit in view, and so does placing or selecting something that gathers it. A selected node says how much is left within 18 cells.
 - `resources/scenery/` has the amounts.
 

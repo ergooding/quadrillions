@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="SceneryData" load_steps=10 format=3]
+[gd_resource type="Resource" script_class="SceneryData" load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/map/scenery_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/map/scenery_part.gd" id="part"]
@@ -8,6 +8,7 @@
 [ext_resource type="Resource" path="res://resources/materials/rock.tres" id="material"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="Script" path="res://scripts/abilities/deposit_ability.gd" id="deposit"]
+[ext_resource type="Resource" path="res://resources/scenery/remains_rocks.tres" id="remains"]
 
 [sub_resource type="Resource" id="DepositAbility"]
 script = ExtResource("deposit")
@@ -21,6 +22,7 @@ display_name = "Rocks"
 material = ExtResource("material")
 color = Color(0.50, 0.54, 0.62, 1)
 variants = Array[ExtResource("part")]([ExtResource("rock_1"), ExtResource("rock_2"), ExtResource("rock_3")])
+remains = ExtResource("remains")
 pieces = 2
 min_size = 0.4
 max_size = 0.9

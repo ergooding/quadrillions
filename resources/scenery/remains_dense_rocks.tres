@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SceneryData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/map/scenery_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/map/scenery_part.gd" id="part"]
+[ext_resource type="Resource" path="res://resources/materials/rock.tres" id="material"]
+[ext_resource type="Resource" path="res://resources/scenery/parts/rubble_1.tres" id="rubble_1"]
+[ext_resource type="Resource" path="res://resources/scenery/parts/rubble_2.tres" id="rubble_2"]
+
+[resource]
+script = ExtResource("1")
+id = "remains_dense_rocks"
+display_name = "Rubble"
+material = ExtResource("material")
+variants = Array[ExtResource("part")]([ExtResource("rubble_1"), ExtResource("rubble_2")])
+pieces = 4
+min_size = 0.8
+max_size = 1.3

@@ -14,6 +14,10 @@ extends EntityData
 ## Every piece is also one of these, by chance.
 @export var variants: Array[SceneryPart] = []
 
+## What is left to see once it is used up, felled or burnt. Only a look: it holds nothing and
+## stops nobody.
+@export var remains: SceneryData = null
+
 ## How many pieces stand in a cell. 0 if whoever put it there draws it, like the huts.
 @export var pieces: int = 1
 

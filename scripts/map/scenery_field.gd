@@ -134,7 +134,7 @@ func _on_reshaped(area: Rect2i) -> void:
 				_place(Vector2i(x, y))
 
 
-## What stood there is gone for good.
+## What stood there is gone for good, except for what it leaves behind.
 func _on_cleared(cells: Array[Vector2i]) -> void:
 	for cell: Vector2i in cells:
 		if not _places.has(cell):
@@ -143,8 +143,32 @@ func _on_cleared(cells: Array[Vector2i]) -> void:
 			_meshes[place[0]].set_instance_transform(
 				place[1], Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO)
 			)
+		var remains := (_things[cell] as SceneryData).remains
 		_things.erase(cell)
 		_places.erase(cell)
+		# The natives cleared the ground they live on long ago.
+		if remains != null and not map.is_known_settled(cell):
+			_leave(cell, remains)
+
+
+## Show what is left on a cell. As it goes through the pieces in the same way, a stump comes
+## where the tree was.
+func _leave(cell: Vector2i, remains: SceneryData) -> void:
+	var places: Array = []
+	var variation := _variation(cell)
+	for piece: int in range(remains.pieces):
+		for part: SceneryPart in _parts_of(remains, variation):
+			var key := Vector3i(cell.x / CHUNK, cell.y / CHUNK, _number(part))
+			if not _meshes.has(key):
+				# Room for a chunk full of them, of which only those that are there are drawn.
+				_meshes[key] = _add_multimesh(key, CHUNK * CHUNK * remains.pieces)
+				_meshes[key].visible_instance_count = 0
+			var multimesh: MultiMesh = _meshes[key]
+			places.append([key, multimesh.visible_instance_count])
+			multimesh.visible_instance_count += 1
+	_things[cell] = remains
+	_places[cell] = places
+	_place(cell)
 
 
 ## Draw what stands on a cell, or nothing if it has been built over.

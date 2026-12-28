@@ -13,7 +13,7 @@ bash art/export.sh             # all of them, or name scripts: bash art/export.s
 | `town_hall.py` | The Town Hall and everything it can become |
 | `defenses.py` | The wall and the three towers |
 | `juggernaut.py` | All levels of the Juggernaut, whose legs the game puts together |
-| `landscape.py` | Trees, rocks, crags, pebbles, grass and reeds |
+| `landscape.py` | Trees, rocks, their stumps and rubble, crags, pebbles, grass and reeds |
 | `placeholder.py` | The stand-in for buildings without a model, one per footprint |
 | `motion.py` | Joints, steps and poses, shared by everything that moves |
 | `worker.py` | The worker, the woodcutter and the quarrier |
