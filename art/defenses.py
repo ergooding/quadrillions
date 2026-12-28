@@ -196,12 +196,12 @@ range_(.16, .10, .42)
 export("tower")
 
 reset(.7)
-tower_base(.43, .80)
-neck(.50, 1.04, .30, 2)
+tower_base(.43, .95)
+neck(.58, 1.50, .30, 3)
 for s in SIDES:                                   # what it spits, in tanks on both sides
     cyl(hull2, s * .36, .20, .30, .10, .07, n=12); cyl(amber, s * .36, .20, .37, .078, .30, n=12, bevel=0); cyl(hull2, s * .36, .20, .67, .10, .07, .06, n=12)
-    tube(hose, [(s * .36, .20, .73), (s * .36, .24, .92), (s * .20, .18, 1.0)], [.03] * 3, 7)
-with part("turret", (0, 0, 1.06)):                # a wide, flat head that is all mouth
+    tube(hose, [(s * .36, .20, .73), (s * .40, .24, 1.10), (s * .20, .18, 1.46)], [.03] * 3, 7)
+with part("turret", (0, 0, 1.52)):                # a wide, flat head that is all mouth
     cyl(hull2, 0, 0, 0, .34, .07, n=16)
     box(hull, 0, .12, .06, .70, .48, .38, .09, top=.80); box(tint, 0, .14, .43, .42, .30, .05, .02)
     box(pale, 0, -.16, .45, .66, .30, .08, .03, (.18, 0, 0), top=.85); box(pale, 0, -.18, .02, .60, .26, .07, .03, (-.12, 0, 0))
