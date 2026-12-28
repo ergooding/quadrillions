@@ -22,6 +22,12 @@ All natives can attack all of the player's units and buildings, and look for ano
 - **Result:** in `main`.
 - **Unconfirmed:** how it looks. That in Exploration it comes with the first wave too, and not at first contact, which has a message of its own.
 
+### The natives are civilizations, and the player is the monster
+The player is the sci-fi monster species that consumes the universe. The natives are civilizations that don't travel through space, with varying degrees of technology, and they look civilized. This will replace the flesh, hide and bone they have now, and that natives never wear metal.
+- **Why:** Evan wants to avoid anything that equates "natives" with "savages".
+- **Applies to** looks, names and text. Nothing about natives may show them as tribal, animal or lesser, at any level of technology.
+- **Result:** not in the game yet. Samples of three civilizations wait for Evan's pick.
+
 ### Units get upgrade paths, and more kinds
 Fourteen kinds of units in three power steps, each with a path of three upgrades. They are built in this order: first the Marksman, Bulwark and Breaker with upgrades 1 and 2 for everybody, then the Lure and the Impaler, then the Revenant and upgrade 3.
 - **Why:** Evan wants a more robust set with a clear progression of power and roles.
@@ -338,7 +344,8 @@ The expected way to play is to lead enemies through a maze, so features and numb
 ### Walls can be drawn at any angle in steps of 5 degrees
 - **Why:** Evan's request. No reason recorded. It replaces the eight directions that lines snapped to.
 - **Result:** in `main`.
-- **Unconfirmed:** that walls still stand on the cells of the grid, so a slanted line is a row of small steps; that the angle shows beside the price, from 0 to 175 degrees as it lies on the map; and that a corner with Shift still follows the grid.
+- **Decided by Evan:** walls still stand on the cells of the grid, so a slanted line is a row of small steps.
+- **Unconfirmed:** that the angle shows beside the price, from 0 to 175 degrees as it lies on the map; and that a corner with Shift still follows the grid.
 
 ### Distances are only shown between walls and towers
 The help that shows how what is being placed relates to buildings is limited to walls and towers.
