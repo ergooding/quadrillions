@@ -16,19 +16,29 @@ extends Resource
 ## Plateaus lie at this many levels, so far apart in height.
 @export var levels: int = 5
 @export var level_height: float = 2.5
-## Rough size of the hills, in cells.
-@export var hill_size: float = 58.0
-## How much of the edges between levels are ramps rather than cliffs, from 0 to 1.
-@export var ramps: float = 0.5
-## Around the Town Hall the ground is level up to the first distance, and as hilly as
-## everywhere from the second one on.
-@export var level_ground: float = 14.0
-@export var full_hills: float = 32.0
+## Rough size of a plateau, in cells. Neighbors at the same level are one larger plateau.
+@export var plateau_size: float = 26.0
+## Rough size of the hills that plateaus form together, in cells. Higher means that more
+## neighbors are at the same level.
+@export var hill_size: float = 62.0
+## The Town Hall's plateau reaches at least this far around it.
+@export var level_ground: float = 17.0
+
+@export_group("Ramps")
+## Between plateaus there are cliffs, except where a ramp leads up one level. This many of
+## the borders where there could be one have one, from 0 to 1. Every plateau gets at least
+## the one that connects it to the Town Hall.
+@export var ramps: float = 0.45
+## Cells across a ramp, and along it for one level.
+@export var ramp_width: int = 7
+@export var ramp_length: int = 8
+## Nothing grows and there is no water this many cells before and after a ramp.
+@export var ramp_clearance: int = 3
 
 @export_group("Ground")
-## Ground that rises more than this within a cell is a cliff, or else a scree slope.
-@export var cliff_slope: float = 1.15
-@export var scree_slope: float = 0.42
+## Ground that rises more than this within a cell is a cliff, which nobody can cross.
+## A ramp rises by up to one and a half times level_height / ramp_length.
+@export var cliff_slope: float = 0.6
 ## Low ground wetter than this is under water, and other wet ground is mire.
 @export var lake_wetness: float = 0.42
 @export var mire_wetness: float = 0.33
@@ -79,3 +89,5 @@ extends Resource
 ## A map with more or less closed ground than this, as a share, is thrown away.
 @export var least_closed: float = 0.07
 @export var most_closed: float = 0.32
+## A map of which the Town Hall can be reached from less than this share is thrown away.
+@export var least_reachable: float = 0.6

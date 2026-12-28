@@ -1,6 +1,6 @@
 ## MapGenerator — makes a map in layers. Each layer may read the ones before it, so
 ## they always fit together:
-##   heights -> ground (reads heights and wetness) -> forests -> outcrops (read cliffs) ->
+##   plateaus -> ramps (read plateaus) -> ground (reads heights and wetness) -> forests -> outcrops (read cliffs) ->
 ##   starting deposits (read what can be reached) -> reach -> settlements (read deposits,
 ##   water, how flat it is and reach)
 ## The same recipe and seed always give the same map.
@@ -13,7 +13,7 @@ const TRIES: int = 20
 
 const PLAIN: int = 0
 const MIRE: int = 1
-const SCREE: int = 2
+const RAMP: int = 2
 const CLIFF: int = 3
 const LAKE: int = 4
 
@@ -26,6 +26,9 @@ const DENSE_ROCKS: int = 4
 const HUT: int = 5
 const CAMPFIRE: int = 6
 
+## Plateaus count as connected if their border has at least this many corners.
+const OPEN_BORDER: int = 5
+
 ## Spots for settlements are tried this many cells apart, and not so close to the edge.
 const SPOT_STEP: int = 3
 const SPOT_EDGE: int = 4
@@ -33,6 +36,12 @@ const SPOT_EDGE: int = 4
 var _recipe: MapRecipe = null
 var _map: MapData = null
 var _noise_seed: int = 0
+## Per corner: the plateau it is on, as a place in _levels, and 1 where a ramp is.
+var _plateaus: PackedInt32Array = PackedInt32Array()
+var _on_ramp: PackedByteArray = PackedByteArray()
+var _levels: PackedInt32Array = PackedInt32Array()
+## Per cell: 1 on ramps and just before and after them.
+var _kept_clear: PackedByteArray = PackedByteArray()
 ## Per cell: how much its corners differ in height, and how wet it is.
 var _steepness: PackedFloat32Array = PackedFloat32Array()
 var _wetness: PackedFloat32Array = PackedFloat32Array()
@@ -56,12 +65,13 @@ func _try(recipe: MapRecipe, run_seed: int, attempt: int) -> bool:
 	_map = MapData.new()
 	_map.recipe = recipe
 	_map.run_seed = run_seed
-	for id: String in ["plain", "mire", "scree", "cliff", "lake"]:
+	for id: String in ["plain", "mire", "ramp", "cliff", "lake"]:
 		_map.types.append(load("res://resources/terrain/%s.tres" % id))
 	_map.scenery_types.append(null)
 	for id: String in ["rocks", "trees", "dense_trees", "dense_rocks", "hut", "campfire"]:
 		_map.scenery_types.append(load("res://resources/scenery/%s.tres" % id))
-	_make_heights()
+	_make_plateaus()
+	_make_ramps()
 	_make_ground()
 	var closed := _map.kinds.count(CLIFF) + _map.kinds.count(LAKE)
 	var share := float(closed) / (SIZE * SIZE)
@@ -75,6 +85,7 @@ func _try(recipe: MapRecipe, run_seed: int, attempt: int) -> bool:
 	_make_settlements()
 	return (
 		share >= recipe.least_closed and share <= recipe.most_closed
+		and _map.reachable.count(1) >= recipe.least_reachable * SIZE * SIZE
 		and _map.settlements.size() >= recipe.least_settlements
 	)
 
@@ -95,27 +106,220 @@ static func _from_middle(x: float, y: float) -> float:
 	return Vector2(x - SIZE * 0.5, y - SIZE * 0.5).length()
 
 
-## Plateaus, with a cliff or a ramp from one to the next.
-func _make_heights() -> void:
-	var hills := _noise(0, _recipe.hill_size, 3)
-	var softness := _noise(1, 40.0, 1)
-	var top := _recipe.levels - 1.0
-	_map.heights.resize((SIZE + 1) * (SIZE + 1))
+## Divide the map into plateaus: every corner belongs to the nearest of many spots, with
+## bent borders. So none is too small to build on, and the ground on each is level.
+func _make_plateaus() -> void:
+	var size := _recipe.plateau_size
+	var across := ceili(SIZE / size) + 2
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([_noise_seed, 1])
+	var hills := _noise(0, _recipe.hill_size, 2)
+	var top := _recipe.levels - 1
+	var spots := PackedVector2Array()
+	_levels.clear()
+	for row: int in range(across):
+		for column: int in range(across):
+			var spot := Vector2(
+				column - 0.5 + rng.randf_range(-0.32, 0.32), row - 0.5 + rng.randf_range(-0.32, 0.32)
+			) * size
+			spots.append(spot)
+			var level := hills.get_noise_2dv(spot) * 1.25 + 0.5
+			_levels.append(clampi(roundi(level * top), 0, top))
+	# The last one is the Town Hall's.
+	var home := spots.size()
+	_levels.append(top / 2)
+
+	var bend_x := _noise(1, 22.0, 2)
+	var bend_y := _noise(7, 22.0, 2)
+	_plateaus.resize((SIZE + 1) * (SIZE + 1))
 	for y: int in range(SIZE + 1):
 		for x: int in range(SIZE + 1):
-			var level := clampf(hills.get_noise_2d(x, y) * 0.95 + 0.5, 0.0, 1.0) * top
-			var hilly := smoothstep(_recipe.level_ground, _recipe.full_hills, _from_middle(x, y))
-			level = lerpf(floorf(top * 0.5), level, hilly)
-			# How much of the step to the next level is a slope.
-			var soft := smoothstep(
-				0.5 - _recipe.ramps, 0.95 - _recipe.ramps, softness.get_noise_2d(x, y) + 0.45
+			var at := Vector2(
+				x + bend_x.get_noise_2d(x, y) * size * 0.35, y + bend_y.get_noise_2d(x, y) * size * 0.35
 			)
-			var half := lerpf(0.04, 0.5, soft)
-			var step := smoothstep(0.5 - half, 0.5 + half, level - floorf(level))
-			_map.heights[y * (SIZE + 1) + x] = (floorf(level) + step) * _recipe.level_height
+			var middle := Vector2(SIZE, SIZE) * 0.5
+			# Its border is bent too, but only outwards.
+			var room := _recipe.level_ground + absf(bend_x.get_noise_2d(x, y)) * 8.0
+			var nearest := home
+			if Vector2(x, y).distance_to(middle) > room:
+				var column := clampi(floori(at.x / size) + 1, 0, across - 1)
+				var row := clampi(floori(at.y / size) + 1, 0, across - 1)
+				var least := INF
+				for r: int in range(maxi(row - 1, 0), mini(row + 2, across)):
+					for c: int in range(maxi(column - 1, 0), mini(column + 2, across)):
+						var distance := at.distance_squared_to(spots[r * across + c])
+						if distance < least:
+							least = distance
+							nearest = r * across + c
+			_plateaus[y * (SIZE + 1) + x] = nearest
 
 
-## Cliffs and scree where it is steep, and lakes and mire where it is low and wet.
+## Cut ramps through the borders of plateaus one level apart. First enough of them that
+## every plateau is connected to the Town Hall's, then more by chance.
+func _make_ramps() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([_noise_seed, 10])
+	var borders := _find_borders()
+	var pairs := borders.keys()
+	_shuffle(pairs, rng)
+	_connect_levels(pairs)
+	_map.heights.resize(_plateaus.size())
+	for i: int in range(_plateaus.size()):
+		_map.heights[i] = _levels[_plateaus[i]] * _recipe.level_height
+	_on_ramp.resize(_plateaus.size())
+	_on_ramp.fill(0)
+	_kept_clear.resize(SIZE * SIZE)
+	_kept_clear.fill(0)
+
+	# Grow outwards from the Town Hall. Where plateaus at the same level touch it is open.
+	var connected: Dictionary = {_levels.size() - 1: true}
+	var is_growing := true
+	while is_growing:
+		is_growing = false
+		var longest := Vector2i(-1, -1)
+		for pair: Vector2i in pairs:
+			if connected.has(pair.x) == connected.has(pair.y) or borders[pair].size() < OPEN_BORDER:
+				continue
+			if _levels[pair.x] == _levels[pair.y] or _add_ramp(borders[pair], pair, rng):
+				connected[pair.x] = true
+				connected[pair.y] = true
+				is_growing = true
+			elif longest.x < 0 or borders[pair].size() > borders[longest].size():
+				longest = pair
+		if not is_growing and longest.x >= 0:
+			# No ramp fits anywhere. Bring the plateau to the level of the one beside it.
+			var to := longest.y if connected.has(longest.x) else longest.x
+			_levels[to] = _levels[longest.x if to == longest.y else longest.y]
+			for i: int in range(_plateaus.size()):
+				if _plateaus[i] == to and _on_ramp[i] == 0:
+					_map.heights[i] = _levels[to] * _recipe.level_height
+			connected[to] = true
+			is_growing = true
+	for pair: Vector2i in pairs:
+		if rng.randf() < _recipe.ramps:
+			_add_ramp(borders[pair], pair, rng)
+
+
+## Which corners lie on the border between two plateaus, as Vector2i of both -> corners.
+func _find_borders() -> Dictionary:
+	var result: Dictionary = {}
+	for y: int in range(SIZE):
+		for x: int in range(SIZE):
+			var i := y * (SIZE + 1) + x
+			for j: int in [i + 1, i + SIZE + 1]:
+				var a := _plateaus[i]
+				var b := _plateaus[j]
+				if a != b:
+					var pair := Vector2i(mini(a, b), maxi(a, b))
+					if not result.has(pair):
+						result[pair] = [] as Array[Vector2i]
+					result[pair].append(Vector2i(x, y))
+	return result
+
+
+static func _shuffle(list: Array, rng: RandomNumberGenerator) -> void:
+	for i: int in range(list.size() - 1, 0, -1):
+		var j := rng.randi_range(0, i)
+		var kept: Variant = list[i]
+		list[i] = list[j]
+		list[j] = kept
+
+
+## Move plateaus up or down until each has a neighbor, on a way to the Town Hall, that is at
+## most one level away.
+func _connect_levels(pairs: Array) -> void:
+	var beside: Dictionary = {}
+	for pair: Vector2i in pairs:
+		for way: Vector2i in [pair, Vector2i(pair.y, pair.x)]:
+			if not beside.has(way.x):
+				beside[way.x] = []
+			beside[way.x].append(way.y)
+	var done: Dictionary = {}
+	var next: Array[int] = [_levels.size() - 1]
+	while not next.is_empty():
+		# As far as it goes without changing anything.
+		while not next.is_empty():
+			var at: int = next.pop_back()
+			done[at] = true
+			for other: int in beside.get(at, []):
+				if not done.has(other) and absi(_levels[other] - _levels[at]) <= 1:
+					next.append(other)
+		for pair: Vector2i in pairs:
+			if done.has(pair.x) != done.has(pair.y):
+				var from := pair.x if done.has(pair.x) else pair.y
+				var to := pair.y if from == pair.x else pair.x
+				_levels[to] = _levels[from] + signi(_levels[to] - _levels[from])
+				next.append(to)
+				break
+
+
+## Cut a ramp through a border, where there is room for one. Returns whether there was.
+func _add_ramp(border: Array[Vector2i], pair: Vector2i, rng: RandomNumberGenerator) -> bool:
+	if absi(_levels[pair.x] - _levels[pair.y]) != 1:
+		return false
+	var spots := border.duplicate()
+	_shuffle(spots, rng)
+	for at: Vector2i in spots:
+		var up := _way_up(at)
+		if up != Vector2.ZERO and _has_room(at, up, mini(_levels[pair.x], _levels[pair.y])):
+			_cut_ramp(at, up, mini(_levels[pair.x], _levels[pair.y]))
+			return true
+	return false
+
+
+## The direction in which the ground rises around a corner.
+func _way_up(at: Vector2i) -> Vector2:
+	var result := Vector2.ZERO
+	for x: int in range(-5, 6):
+		for y: int in range(-5, 6):
+			var corner := at + Vector2i(x, y)
+			if not Rect2i(0, 0, SIZE + 1, SIZE + 1).has_point(corner):
+				return Vector2.ZERO
+			result += Vector2(x, y) * _levels[_plateaus[corner.y * (SIZE + 1) + corner.x]]
+	return result.normalized()
+
+
+## True if a ramp leads from the lower plateau to the upper one and touches no other. The
+## border may be crooked in between, because the ramp makes it straight.
+func _has_room(at: Vector2i, up: Vector2, low: int) -> bool:
+	var side := _recipe.ramp_width / 2 + 1
+	var ends := _recipe.ramp_length / 2 + _recipe.ramp_clearance
+	for along: int in range(-ends, ends + 1):
+		for across: int in range(-side, side + 1):
+			var corner := Vector2i((Vector2(at) + up * along + up.orthogonal() * across).round())
+			if not Rect2i(2, 2, SIZE - 3, SIZE - 3).has_point(corner):
+				return false
+			var i := corner.y * (SIZE + 1) + corner.x
+			var level := _levels[_plateaus[i]]
+			if (
+				_on_ramp[i] == 1 or level < low or level > low + 1
+				or (along == -ends and level != low) or (along == ends and level != low + 1)
+			):
+				return false
+	return true
+
+
+func _cut_ramp(at: Vector2i, up: Vector2, low: int) -> void:
+	var side := _recipe.ramp_width * 0.5
+	var ends := _recipe.ramp_length * 0.5 + _recipe.ramp_clearance
+	var around := ceili(ends + side)
+	for x: int in range(at.x - around, at.x + around + 1):
+		for y: int in range(at.y - around, at.y + around + 1):
+			if not Rect2i(0, 0, SIZE + 1, SIZE + 1).has_point(Vector2i(x, y)):
+				continue
+			var along := (Vector2(x, y) - Vector2(at)).dot(up)
+			var across := absf((Vector2(x, y) - Vector2(at)).dot(up.orthogonal()))
+			if across > side or absf(along) > ends:
+				continue
+			_on_ramp[y * (SIZE + 1) + x] = 1
+			if x < SIZE and y < SIZE:
+				_kept_clear[y * SIZE + x] = 1
+			_map.heights[y * (SIZE + 1) + x] = _recipe.level_height * (
+				low + clampf(0.5 + along / _recipe.ramp_length, 0.0, 1.0)
+			)
+
+
+## Cliffs where it is steep, and lakes and mire where it is low and wet.
 func _make_ground() -> void:
 	var damp := _noise(2, 34.0, 2)
 	var heights := _map.heights
@@ -133,14 +337,16 @@ func _make_ground() -> void:
 			var d := heights[corner + SIZE + 2]
 			var low := minf(minf(a, b), minf(c, d))
 			var steep := maxf(maxf(a, b), maxf(c, d)) - low
-			var wet := damp.get_noise_2d(x, y) + (middle_height - low) * 0.09
+			var wet := damp.get_noise_2d(x, y) + (middle_height - low) * 0.05
 			_steepness[i] = steep
 			_wetness[i] = wet
 			var kind := PLAIN
 			if steep > _recipe.cliff_slope:
 				kind = CLIFF
-			elif steep > _recipe.scree_slope:
-				kind = SCREE
+			elif steep > 0.05:
+				kind = RAMP
+			elif _kept_clear[i] == 1:
+				kind = PLAIN
 			elif low < 0.3 and wet > _recipe.lake_wetness:
 				kind = LAKE
 			elif wet > _recipe.mire_wetness and _from_middle(x, y) > _recipe.level_ground:
@@ -182,10 +388,11 @@ func _make_outcrops() -> void:
 
 
 ## Put part of a deposit on a cell: loose at its edge, where density is below 1, and so
-## dense inside that nobody gets through.
+## dense inside that nobody gets through. Ramps stay clear.
 func _grow(loose: int, dense: int, cell: Vector2i, density: float, chance: float) -> void:
 	var away := _from_middle(cell.x, cell.y)
-	if density <= 0.0 or away < 7.0 or _map.kinds[cell.y * SIZE + cell.x] not in [PLAIN, SCREE]:
+	var i := cell.y * SIZE + cell.x
+	if density <= 0.0 or away < 7.0 or _map.kinds[i] != PLAIN or _kept_clear[i] == 1:
 		return
 	if density >= 1.0 and away > _recipe.dense_distance:
 		_put(dense, cell)

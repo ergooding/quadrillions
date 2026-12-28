@@ -12,6 +12,12 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 Evan asked for all open issues to be worked out and built on one branch, `issues-autonomy`, without anybody to ask, and to review the result afterwards. Evan's direction for it: a hybrid of 4X and roguelike, whose levels combine unit-based RTS and tower defense in the way of They Are Billions. Unless an entry says that Evan decided it, **everything in this section is Claude's pick and Unconfirmed**, the numbers included. [docs/ISSUE_REVIEW.md](docs/ISSUE_REVIEW.md) goes through it issue by issue. Evan had the branch merged into `main` later that day. The merge confirms none of the picks.
 
+### Maps have distinct levels, with ramps as the only ways between them
+Steep slopes are impassable, and there are more distinct levels to build on, with clear areas of transition.
+- **Why:** Evan's request. No reason recorded. It fits the mazing below.
+- **Result:** in `main`, on every kind of world. Plateaus are completely level, borders between levels are cliffs, and brown ramps lead up one level. Scree slopes are gone. A map number gives a different map than before.
+- **Unconfirmed:** plateaus of roughly 26 cells (32 on barrens, 22 on highlands), and more where neighbors are at the same level. Ramps of 7 by 8 cells, on about half of the borders where one is possible. That ground rising more than 0.6 within a cell is a cliff, while a ramp rises 0.3 to 0.45. That two levels at once is always a cliff. That ramps can be built on. That slopes which buildings make by flattening the ground never close the way. That there are fewer lakes on low ground than its height alone would give.
+
 ### Resources are denser and stand in the way of the swarms
 - **Why:** Evan's request. It fits the mazing below.
 - **Result:** in `main`, on every kind of world. It changes "Deposits don't block anybody, except dense forest", and brings dense forest closer than the 18 cells under "Dense forests block movement".

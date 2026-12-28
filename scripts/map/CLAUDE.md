@@ -6,6 +6,7 @@
 
 - **Layers read the ones before them.** Put a new one after those it reads, and add it to the comment on top of `MapGenerator`.
 - **The same recipe and seed always give the same map.** Get chance from `_noise`, or from a `RandomNumberGenerator` with a seed made from the map's, never from the global `randf()`.
+- **Ground is level or a ramp, and all else is a cliff.** Heights come only from `_make_plateaus` and `_make_ramps`, which also make sure that every plateau is connected to the Town Hall's. What must stay off ramps asks `_kept_clear`.
 - **Whatever can close a way comes before `_find_reach`.** Settlements clear their ground, so reach is worked out again after them.
 - **Settings go in `MapRecipe`**, with a comment that says what a higher number does.
 - **What a kind of ground does is in its `TerrainType`**, such as `drag`, `slide` and `is_closed`. Rules ask for those, not for the kind.
