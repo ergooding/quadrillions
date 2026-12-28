@@ -118,6 +118,15 @@ static func _copy_surfaces(from: Mesh, to: ArrayMesh) -> void:
 			(from as ArrayMesh).surface_get_format(i))
 
 
+## What it looks like now when it stands still, grafts included, and what draws it.
+func shown_idle_mesh() -> Mesh:
+	return _meshes[pose_of("idle", 0.0)].mesh
+
+
+func material() -> Material:
+	return (get_child(0) as MultiMeshInstance3D).material_override
+
+
 ## The mesh of something that stands still, for pictures of it.
 static func idle_mesh(data: EntityData) -> Mesh:
 	var model := data.model.instantiate()

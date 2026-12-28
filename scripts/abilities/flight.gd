@@ -61,6 +61,8 @@ var _rest: float = 0.0
 var _is_down: bool = false
 var _time: float = 0.0
 var _lies: float = 0.0
+## Seconds that a body lies there.
+var dead_lies: float = DEAD_LIES
 ## For one who tips over with its feet on the ground: how high its middle is. Otherwise 0.
 var _tips_from: float = 0.0
 
@@ -73,8 +75,9 @@ func _init(push: Vector3, margin: float, is_native: bool, keeps_line: bool = fal
 
 
 ## The fall of one who was killed on its feet: it tips over towards a side, tall ones slower.
-static func fall(towards: Vector3, tall: float, weight: float, margin: float) -> Flight:
-	var result := Flight.new(Vector3.ZERO, margin, true)
+static func fall(
+		towards: Vector3, tall: float, weight: float, margin: float, is_native: bool = true) -> Flight:
+	var result := Flight.new(Vector3.ZERO, margin, is_native)
 	var force := 1.0 / sqrt(maxf(weight, 0.3))
 	result.way = towards
 	result.velocity = towards * KNOCK_BACK * force
@@ -116,7 +119,7 @@ func is_going_on() -> bool:
 
 ## False once one who died has disappeared.
 func is_body_there() -> bool:
-	return not _is_down or _time < DEAD_LIES + DEAD_SINKS
+	return not _is_down or _time < dead_lies + DEAD_SINKS
 
 
 ## Go on from a position for a moment. Returns the new position.
@@ -146,7 +149,7 @@ func move_dead(from: Vector3, delta: float) -> Vector3:
 		return move(from, delta)
 	_time += delta
 	tilt = move_toward(tilt, _rest, 10.0 * delta)
-	if _time > DEAD_LIES:
+	if _time > dead_lies:
 		height -= SINK_SPEED * delta
 	return from
 

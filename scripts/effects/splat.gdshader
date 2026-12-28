@@ -35,12 +35,13 @@ float drop(vec2 middle, float size) {
 }
 
 void fragment() {
-	float turn = atan(at.x, at.y);
+	vec2 from = at + vec2(0.0, 0.25);
+	float turn = atan(from.x, from.y);
 	float seed = bit.z * 40.0;
 	// A puddle with uneven arms, longest ahead.
 	float arms = 0.34 + 0.09 * sin(turn * 3.0 + seed) + 0.10 * sin(turn * 7.0 + seed * 2.3)
 		+ 0.05 * sin(turn * 13.0 + seed * 5.1) + 0.14 * max(cos(turn), 0.0);
-	float shape = arms - length(at + vec2(0.0, 0.25));
+	float shape = arms - length(from);
 	// Drops that flew further.
 	for (int i = 0; i < 6; i++) {
 		float n = seed + float(i) * 7.7;

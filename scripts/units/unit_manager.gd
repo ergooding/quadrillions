@@ -73,6 +73,9 @@ var trial: DigInPlan = null
 
 ## Draws each unit type, created when the type first appears.
 var _models: Dictionary = {}   # UnitData -> PoseModel
+
+## Shows how units die.
+var deaths := UnitDeaths.new()
 ## Set when buildings came or went, which may be where units stand.
 var _check_stands: bool = false
 var _traits: UnitTraits = null
@@ -80,6 +83,9 @@ var _traits: UnitTraits = null
 
 func _ready() -> void:
 	_traits = UnitTraits.new(self, horde_manager)
+	deaths.shots = shots
+	deaths.splats = horde_manager.splats
+	add_child(deaths)
 	NavManager.navmesh_updated.connect(_on_navmesh_updated)
 	BuildGrid.buildings_changed.connect(func() -> void: _check_stands = true)
 	Progress.unit_upgraded.connect(_on_unit_upgraded)
@@ -107,6 +113,7 @@ func spawn(data: UnitData, at: Vector3, trainer: Node3D, rally: Vector3) -> Play
 		_models[data] = PoseModel.new(data, crowd_shade)
 		add_child(_models[data])
 		_models[data].show_grafts(Progress.upgrades_of(data.id))
+		deaths.prepare(data, _models[data])
 	var unit := PlayerUnit.new(data)
 	unit.put_at(NavManager.standable(at, unit.travel) if unit.width() > 1 else at)
 	unit.trainer_id = trainer.get_instance_id()
@@ -146,6 +153,7 @@ func _on_unit_upgraded(id: String) -> void:
 	for data: UnitData in _models:
 		if data.id == id:
 			_models[data].show_grafts(Progress.upgrades_of(id))
+			deaths.prepare(data, _models[data])
 
 
 ## Move the post of every unit a building has trained.
@@ -336,16 +344,21 @@ func _physics_process(delta: float) -> void:
 	_traits.update(delta)
 	_separate(delta)
 	_remove_dead()
+	deaths.update(delta)
 	_update_meshes(delta)
 
 
 ## Take health from a unit, less what its armor stops. Enemies call this. at is where it is hit,
-## which says who falls first in a squad.
-func damage(unit: PlayerUnit, amount: float, at: Vector3 = unit.position) -> void:
+## which says who falls first in a squad. blow says how they die if this kills them.
+func damage(
+		unit: PlayerUnit, amount: float, at: Vector3 = unit.position, blow: Blow = null) -> void:
 	if not unit.is_alive():
 		return
-	unit.hp -= unit.damage_share() * AttackAbility.damage_to(
+	var taken := unit.damage_share() * AttackAbility.damage_to(
 		unit.data, amount, 0.0, BuildGrid.has_stand(unit))
+	unit.hp -= taken
+	unit.blow = blow if blow != null else Blow.new()
+	unit.blow.force = taken * unit.data.members / unit.max_health()
 	_traits.on_hurt(unit)
 	_count_members(unit, at)
 	if not unit.is_alive():
@@ -360,13 +373,13 @@ func blast(at: Vector3, radius: float, amount: float) -> void:
 		if unit.squad == null:
 			var spot := unit.nearest_spot(at)
 			if spot.distance_to(at) <= radius:
-				damage(unit, amount, spot)
+				damage(unit, amount, spot, Blow.new(Blow.Cause.BLAST, spot - at))
 			continue
 		# Nobody can lose more than their own share of the health.
 		var most := unit.max_health() / unit.data.members
 		for spot: Vector3 in unit.bodies():
 			if spot.distance_to(at) <= radius:
-				damage(unit, minf(amount, most), spot)
+				damage(unit, minf(amount, most), spot, Blow.new(Blow.Cause.BLAST, spot - at))
 
 
 ## Throw the units around a spot, or for a sweep those in front of whoever strikes there. In a
@@ -415,7 +428,8 @@ func _fly(unit: PlayerUnit, delta: float) -> void:
 ## Let members of a squad fall, or get up again if it was healed.
 func _count_members(unit: PlayerUnit, at: Vector3) -> void:
 	if unit.squad != null and unit.is_alive():
-		unit.squad.set_count(unit.members_left(), at)
+		for fallen: Squad.Member in unit.squad.set_count(unit.members_left(), at):
+			_show_death_of(fallen, unit)
 
 
 ## The nearest unit that an attack can hit from a spot at a height, or null.
@@ -1042,7 +1056,29 @@ func _remove_dead() -> void:
 			if not unit.stand.is_empty():
 				_plan_no_stand(unit)
 			if not unit.is_double:
+				_show_death(unit)
 				unit_lost.emit(unit)
+
+
+## What is left of the player's units. A double just disappears.
+func _show_death(unit: PlayerUnit) -> void:
+	var burst := BurstAbility.of(unit.data)
+	if unit.blow == null or burst != null:
+		unit.blow = Blow.new()
+	if burst != null:
+		unit.blow.force = 1.0   # it blew itself up
+	if unit.squad == null:
+		deaths.add(
+			unit.data, unit.position, unit.mover.facing, unit.pose, unit.blow, unit.flight)
+		return
+	for member: Squad.Member in unit.squad.members:
+		_show_death_of(member, unit)
+
+
+func _show_death_of(member: Squad.Member, unit: PlayerUnit) -> void:
+	var blow := Blow.new(unit.blow.cause, unit.blow.way)
+	blow.force = unit.blow.force
+	deaths.add(unit.data, member.position, member.facing, member.pose, blow, member.flight)
 
 
 # ---------------------------------------------------------------------------
@@ -1061,8 +1097,10 @@ func _update_meshes(delta: float) -> void:
 			continue
 		unit.pose = _pose_of(unit, model, delta)
 		model.counts[unit.pose] += 1
+	deaths.count_in(_models)
 	for model: PoseModel in _models.values():
 		model.make_room()
+	deaths.put_in(_models)
 	for unit: PlayerUnit in units:
 		var harm := clampf(1.0 - unit.hp / unit.max_health(), 0.0, 1.0)
 		var pattern := float(unit.get_instance_id() % 7)

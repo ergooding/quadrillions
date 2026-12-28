@@ -220,7 +220,7 @@ func _burn_those_inside(time: float) -> void:
 	for unit: PlayerUnit in unit_manager.units:
 		for spot: Vector3 in unit.bodies():
 			if _is_on_fire(BuildGrid.world_to_cell(spot)):
-				unit_manager.damage(unit, recipe.damage * time, spot)
+				unit_manager.damage(unit, recipe.damage * time, spot, Blow.new(Blow.Cause.FIRE))
 
 
 func _is_on_fire(cell: Vector2i) -> bool:

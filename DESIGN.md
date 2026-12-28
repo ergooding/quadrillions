@@ -23,6 +23,7 @@ The natives are civilizations at different levels of technology, none of which t
 - Stone and timber are gathered by workers of the extraction buildings; see "Gathering". Building over a deposit covers it.
 - Every unit takes up supplies from the moment it is ordered until it dies; large ones take up more. Without room, no more can be trained.
 - **When supplies fall short**, for example because a Habitat was lost or a policy ended, nobody dies. Units hit less hard, and training, building and extraction slow down, by more the more people go short, up to a floor that is reached when half go without. The supplies turn red, and their tooltip lists what it does. `shortage` in the map data has the numbers.
+- **Gains from kills, finds and felled trees** add up in a faint counter over the spot, one line per resource, which fades once nothing more comes in.
 - **Prices** stand on the buttons and large in their tooltips, with an icon per resource, and red for what is short. While the player points at something or places it, the top bar shows what it would take under each amount. Otherwise it shows the upkeep per minute there.
 - **Upkeep**: mobile obstacles (squads, vehicles, giants and the Juggernaut) take money every minute for as long as they live, so an army is weighed against walls, which cost nothing to keep. It is collected every 5 seconds. If there isn't enough money, nobody dies and nothing stays owed, but they do half of their damage until it is paid again. The money turns red then, and its tooltip says what upkeep takes. Units that stand alone and workers have none.
 - **Markets** bring in money, but every further one brings in a fifth less than the one before, so that income doesn't snowball.
@@ -64,7 +65,7 @@ The game explains itself in a handbook of articles that link to each other, in a
 - Time stands still while it is open, and goes on afterwards if it did before.
 
 ## Main menu and debug mode
-The game opens on a menu: continue the campaign, a new campaign, a single run of Exploration or of Waves, debug mode, or quit. A map number can be typed in for a single or a debug run. While paused, and at the end of a run, there is a way back to the menu.
+The game opens on a menu: continue the campaign, a new campaign, a single run of Exploration or of Waves, debug mode, the handbook, settings, or quit. A map number can be typed in for a single or a debug run. While paused, and at the end of a run, there is a way back to the menu.
 
 Debug mode is a normal run with extra buttons, for trying out defenses:
 - **Emitters** are placed on the map and send out enemies at a steady rate, from one every two seconds to 20 a second. Clicking one removes it. Nothing comes out while a building stands on it.
@@ -78,6 +79,16 @@ Debug mode is a normal run with extra buttons, for trying out defenses:
 
 ## The look
 The game looks like a comic: light in hard steps, cool shade, strong colors and dark outlines around everything that stands on the ground. The ground itself is drawn in hard pixels. Smoke, fire and clouds are flat shapes with hard edges, and smoke stays see-through, so it doesn't hide the fight.
+
+### The drone feed
+The game can look as if a drone sent it by antenna to a television of the 1980s: tape with bleeding colors, snow, echoes and torn lines, on a tube with visible lines and dark, rounded corners. A readout in the picture shows whether it records or is paused, the time, and the heading and height of the camera.
+- **F3 turns it on and off**, and its strength fades it in and out.
+- It changes nothing about the game. The picture isn't bent, so clicks land on what is under the cursor.
+
+## Settings
+F10, the button at the top left, or the menu open the settings, which pause the game. They take effect at once, and are kept for the next time.
+- **Drone feed**: on or off, strength, interference (how bad the reception is), the readout, and whether it lies over the interface or only over the world.
+- **Window and camera**: full screen, whether the edges of the window move the camera, and how fast it moves.
 
 ## Weather
 Clouds, rain and wind move across the map. They decide how fire spreads (see "Fire"), and otherwise only change how the map looks.
@@ -135,7 +146,7 @@ The controls are those of Warcraft 3, with its default keys. **A letter presses 
 | Wheel, Page Up, Page Down | Zoom; the wheel goes towards the cursor |
 | Insert, Delete | Turn the camera. It stays turned, instead of springing back |
 | Alt | Health bars over everything, and what is left in deposits |
-| F9, F10 | Mission (quests); menu, which pauses |
+| F9, F10 | Mission (quests); settings, in place of the menu, which pauses |
 
 | Only in this game | |
 |---|---|
@@ -156,6 +167,7 @@ The controls are those of Warcraft 3, with its default keys. **A letter presses 
 | Ctrl+middle-drag | Moves the camera |
 | Right-drag | Moves the camera too, while nothing that takes a right click is selected |
 | F1 | Handbook |
+| F3 | The drone feed on or off |
 | F2 | Policies and orders. Its letters only work in its window |
 
 - Other units, technologies and decrees use a letter of their name, as in Warcraft 3.
@@ -235,7 +247,8 @@ Three kinds, each bad at what another is good at. All are on the Defensive page 
 
 - **Damage, speed and range are separate upgrades**, three levels each. Every tower gets its own, in any order, and can have all of them. Several can be worked on at once, and the tower goes on shooting. Level III needs Ballistics.
 - **Each has its own shot**: the Gun Tower fires its barrels in turn, the Scatter Tower a cone of pellets, and the Mortar a shell that can be seen flying. The shell follows its target and hurts only when it lands. Lobbers work the same way. All other shots hit at once.
-- **The dead fall away from the shot** that killed them. Light troops are too small for that and burst into a splat.
+- **The player's units die in different ways**: they fall, swell up and burst, are torn to pieces by explosions and heavy blows, or burn. Giants stagger and come crashing down.
+- **Dead natives fall away from the shot** that killed them. Light troops are too small for that and burst into a splat.
 - **Fire** is a fourth upgrade for the Scatter Tower, with one level, and needs Incendiaries.
 - More range doesn't change a Mortar's least range.
 - **Upgrades show on the tower**, one part per level: bone around the barrels for damage, flesh for speed, and a mast, an antenna and an eye for range.

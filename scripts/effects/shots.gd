@@ -289,6 +289,49 @@ func spray(at: Vector3, way: Vector3, height: float, color: Color) -> void:
 			randf_range(0.25, 0.45), color)
 
 
+## The same for the fluid that shoots out of a unit under pressure. from has the height
+## included, and force is how fast it comes. Some of it comes as a jet.
+func gush(
+		from: Vector3, way: Vector3, drops: int, force: float, height: float, color: Color) -> void:
+	var jet := (way + _anywhere(1.0) + Vector3.UP * 0.9).normalized()
+	for i: int in range(drops):
+		var out := (jet if i % 3 != 0 else (_anywhere(1.0) + Vector3.UP * 0.6).normalized())
+		out = (out + _anywhere(0.18)) * randf_range(2.0, 4.8) * force
+		var size := sqrt(height) * randf_range(0.05, 0.13)
+		_add(Bit.CHUNK, from, out, size, size * 0.4, 12.0, randf() * 0.05, randf_range(0.35, 0.65),
+			color.lightened(0.25) if i % 4 == 0 else color)
+
+
+## One drop, from something that flies.
+func drip(from: Vector3, velocity: Vector3, size: float, color: Color) -> void:
+	_add(Bit.CHUNK, from, velocity + _anywhere(0.4), size, size * 0.3, 10.0, 0.0, 0.4, color)
+
+
+## Something bursts open: a cloud of fluid, height included.
+func pop(from: Vector3, size: float, color: Color) -> void:
+	_add(Bit.FLASH, from, Vector3.ZERO, size * 0.9, size * 0.4, 0.0, 0.0, 0.1, color)
+	for i: int in range(4):
+		_add(Bit.SMOKE, from + _anywhere(size * 0.2), _anywhere(size * 1.6) + Vector3.UP * size,
+			size * 0.35, size * randf_range(0.7, 1.1), 0.0, 0.0, randf_range(0.35, 0.6), color.darkened(0.25))
+
+
+## Flames and smoke on somebody who burns.
+func burn(from: Vector3, size: float) -> void:
+	_add(Bit.FLASH, from, Vector3.UP * randf_range(0.8, 1.8), size * 1.4, size * 0.4, 0.0, 0.0, 0.3,
+		Color(1.0, 0.42, 0.08))
+	_add(Bit.SMOKE, from + Vector3.UP * size, Vector3.UP * 1.5, size * 0.6, size * 1.6, -0.4, 0.1,
+		randf_range(0.6, 1.0), Color(0.07, 0.06, 0.06))
+
+
+## A ring of dust around where something heavy came down, at a spot on flat ground.
+func dust(at: Vector3, size: float) -> void:
+	for i: int in range(18):
+		var out := Vector3.RIGHT.rotated(Vector3.UP, i * TAU / 18.0 + randf() * 0.2)
+		_add(Bit.SMOKE, Terrain.lift(at) + out * size * 0.4 + Vector3.UP * 0.15,
+			out * size * randf_range(2.5, 4.5) + Vector3.UP * 0.6, size * 0.2,
+			size * randf_range(0.4, 0.65), 0.0, 0.0, randf_range(0.6, 1.0), EARTH.lightened(0.18))
+
+
 func _anywhere(reach: float) -> Vector3:
 	return Vector3(randf_range(-reach, reach), randf_range(-reach, reach), randf_range(-reach, reach))
 

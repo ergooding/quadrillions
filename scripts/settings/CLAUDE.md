@@ -1,0 +1,9 @@
+# Settings and the drone feed
+
+`Settings` is an autoload with what the player has set about the game itself, kept in `user://settings.cfg`. What belongs to a run or a campaign doesn't go here.
+
+- **A new setting** gets a line in `Settings.DEFAULTS` and one in `SettingsWindow.ROWS`, which makes its switch or slider. Read it with `is_on` or `amount` when it is needed, or listen to `changed`. The type of its default is the type it must have.
+- **Defaults** are for somebody who never opened the settings. The one place for them is `DEFAULTS`.
+- **The drone feed only changes how things look.** Don't bend or move the picture for long: clicks must land on what is under the cursor, and the player must still be able to read numbers at the default strength.
+- **At strength 0 the picture is untouched**, so everything in the shader is multiplied by `strength`.
+- **No flashing.** Changes of the whole picture are slow and faint. What is fast stays small.

@@ -246,6 +246,7 @@ func _ready() -> void:
 	_build_tracker()
 	_build_handbook_button()
 	_build_government_button()
+	_build_settings_button()
 	_build_tooltip()
 
 	Economy.changed.connect(_refresh_resources)
@@ -1183,6 +1184,17 @@ func _build_government_button() -> void:
 	_government_button.pressed.connect(func() -> void: government_requested.emit())
 	_attach_tooltip(_government_button, "Government", "[F2]", _government_text)
 	_root.add_child(_government_button)
+
+
+func _build_settings_button() -> void:
+	var button := ConsoleButton.new()
+	button.text = "Settings"
+	button.position = Vector2(MARGIN + 196.0, TOP_HEIGHT + MARGIN)
+	button.size = Vector2(110.0, 32.0)
+	button.pressed.connect(func() -> void: SettingsWindow.open(get_tree()))
+	_attach_tooltip(button, "Settings", "[F10]", func() -> String:
+		return "The drone feed, the window and the camera. F3 turns the drone feed on and off.")
+	_root.add_child(button)
 
 
 func _government_text() -> String:

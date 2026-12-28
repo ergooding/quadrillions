@@ -3,7 +3,7 @@
 The style is that of Warcraft 2 and StarCraft 1, a little finer, towards Diablo 2, but all art is our own.
 
 - **Everything is drawn in code**, in hard pixels: frames and the older icons in `UiArt`, icons in `IconArt`, letters in `PixelFont`. Things with a model get a picture of it as their icon, from `IconStudio`. Don't add image or font files, and copy nothing from other games. Use the colors in `UiArt`.
-- **Never smooth anything:** no linear filter, antialiasing or soft scaling. Use `UiArt.FILTER`.
+- **Never smooth anything:** no linear filter, antialiasing or soft scaling. Use `UiArt.FILTER`. Only the [drone feed](../settings/CLAUDE.md), which the player can turn off, goes over it.
 - **What costs something shows a `Price`**, on its button and in its tooltip. Don't write costs in the text.
 - **The HUD only shows and asks.** It sends a signal, and `main.gd` decides what happens.
 - **A selected building offers only its own actions**, and the build menu is hidden. Add actions in `BuildingActions.of`, based on the building's [parts](../abilities/CLAUDE.md), not on its id. If there are more than eight, group them in an `ActionPage`.
@@ -19,5 +19,5 @@ The style is that of Warcraft 2 and StarCraft 1, a little finer, towards Diablo 
 - **Icons:** add the `id` to `IconArt.PICTURES`, and also to `OUTSIDE` if it should have the dusk background. Without one, a plain colored block is shown.
 - **Keys follow Warcraft 3.** "Controls" in [DESIGN.md](../../DESIGN.md) lists them. Before picking one, look up what the counterpart in Warcraft 3 uses, and otherwise take a letter of the name. Update that list and `resources/handbook/controls.tres` in the same push.
 - **Every button has a letter, and it only works while the button shows.** So it must differ from the others on its page, and from X (demolish) for buildings. The letters of all buildings in the build menu must differ from each other, from I, M and D (its pages), and from N, E, P and Q (the shapes for drawing walls).
-- **Letters are only for buttons.** What works at any time gets another key. Taken: numbers (groups), arrow keys, Insert, Delete, Home, End, Page Up and Page Down (camera), Space, Pause, F10, Esc, Enter, Tab, Backspace, Alt, F1, F2 (policies), F8, the key left of 1, F9, F12 (navmesh), Ctrl+Z and Ctrl+Y.
+- **Letters are only for buttons.** What works at any time gets another key. Taken: numbers (groups), arrow keys, Insert, Delete, Home, End, Page Up and Page Down (camera), Space, Pause, F10 (settings), Esc, Enter, Tab, Backspace, Alt, F1, F2 (policies), F3 (drone feed), F8, the key left of 1, F9, F12 (navmesh), Ctrl+Z and Ctrl+Y.
 - `PixelFont` only has the characters in `GLYPHS`. Check new text for others.

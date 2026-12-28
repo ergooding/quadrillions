@@ -25,6 +25,9 @@ extends EntityData
 ## Radius of its body, and of the capsule it is without a model.
 @export var radius: float = 0.35
 
+## How it dies, or null for what is usual for its size. See DeathLook.
+@export var death: DeathLook = null
+
 ## Its upgrades, which are researched where it is trained.
 @export var upgrades: Array[UnitUpgradeData] = []
 
@@ -32,6 +35,12 @@ extends EntityData
 const MOST_OF_WALL: float = 0.95
 
 static var _wall: BuildingData = null
+
+
+## True for vehicles and giants, which take up several cells.
+func is_large() -> bool:
+	var move := MoveAbility.of(self)
+	return move != null and move.travel != null and move.travel.width > 1
 
 
 ## With the upgrades of this run.

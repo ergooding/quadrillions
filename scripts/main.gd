@@ -563,7 +563,7 @@ func _build_horde_manager() -> void:
 
 	_popups = LootPopups.new()
 	_popups.name = "LootPopups"
-	_popups.process_mode = Node.PROCESS_MODE_PAUSABLE
+	_popups.process_mode = Node.PROCESS_MODE_ALWAYS   # to stay in place when the camera moves
 	add_child(_popups)
 	# None of it shows where the player sees nothing.
 	_horde_manager.unit_looted.connect(func(at: Vector3, loot: Dictionary) -> void:
@@ -604,6 +604,7 @@ func _build_units() -> void:
 	_unit_manager.shots = _shots
 	_unit_manager.crowd_shade = _crowd_shade
 	add_child(_unit_manager)
+	_unit_manager.deaths.came_down.connect(_camera_rig.shake)
 	_horde_manager.unit_manager = _unit_manager
 
 	_elevators = Elevators.new()

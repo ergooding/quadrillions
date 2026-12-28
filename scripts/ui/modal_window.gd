@@ -8,6 +8,8 @@ const HEAD_HEIGHT: float = 52.0
 
 ## What everything in it belongs to.
 var plate: FramedPanel = null
+## Darkens what is behind it.
+var shade: ColorRect = null
 
 var _was_paused: bool = false
 
@@ -18,7 +20,7 @@ func make_plate(plate_size: Vector2, title: String) -> void:
 	_was_paused = get_tree().paused
 	get_tree().paused = true
 
-	var shade := ColorRect.new()
+	shade = ColorRect.new()
 	shade.color = Color(0.0, 0.0, 0.0, 0.6)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	shade.gui_input.connect(func(event: InputEvent) -> void:

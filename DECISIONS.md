@@ -18,6 +18,24 @@ The player's people are not human, and not even one species. They are adherents 
 - **Result:** in `main`. All fourteen fighting units with what their upgrades add, the worker, the woodcutter and the quarrier. This replaces the looks in "Enemies and all units are modeled" and the worker as a small walker. Buildings and the Juggernaut still have their look from before.
 - **Unconfirmed:** each design. That the round, toothed mouth is the sign of the cult and is on everybody and everything. That members of a unit all look the same, while each kind is another species. That those on wheels are people bolted to their wagons, and that a Martyr is somebody tied around the bomb. That workers wear a helmet and an apron in the color of their trade, and that Maulers are smaller so that eight fit in their line.
 
+### The player's units die dramatically
+Units no longer just disappear. How one dies depends on what killed it: it falls over, swells up and bursts, is torn into pieces of its own model, or flails about in flames. Vehicles and giants stagger while parts fly off, and crash down so that the ground shakes.
+- **Decided by Evan:** a more dynamic and dramatic death system for units. No reason recorded.
+- **Result:** in `main`, for every unit, with whatever model and grafts it has. It is only a look: a unit is gone from the game as soon as it has no health, as before.
+- **Unconfirmed:** that "units" means the player's, so that natives still fall or splat as before. All kinds of deaths and their settings: that 45% of those killed by an ordinary hit burst, that a blow of half the health tears one apart, and that explosions tear most apart. The magenta fluid. That bodies lie for 5 seconds, giants for 9, and pieces for up to 6, with at most 120 bodies and 220 pieces at once. That doubles still just disappear.
+
+### What is gained adds up in faint counters
+Kills no longer show an icon each. A see-through counter such as "+240" with the icon of the resource adds up what is gained.
+- **Decided by Evan:** the icons distracted without telling much. Something should still come up, but less opaque and added up into one counter per resource.
+- **Result:** in `main`, for kills, finds and felled trees.
+- **Unconfirmed:** that there is a counter for each fight, over the place where it began, rather than one for the whole map. That gains within 10 cells or close by on screen share one. That it stays until 1.6 seconds after the last gain and then fades, at 60% opacity.
+
+### The screen can look like an 80s drone feed, and there are settings
+An effect of video tape, antenna and tube television lies over the screen, as if the player watched through a drone with the technology of the 1980s. It can be faded and turned off.
+- **Decided by Evan:** the effect, that it can be faded and toggled, and that the game gets some settings.
+- **Result:** in `main`. See "The drone feed" and "Settings" in `DESIGN.md`.
+- **Unconfirmed:** that it is on at first, at 60% with 40% interference, and also lies over the interface. The readout with the clock, heading and height. That the picture isn't bent like a real tube, because clicks would miss. F3 for the effect, and F10 for the settings, which only paused before. Which other settings there are: full screen, moving at the edges, and camera speed.
+
 ### Each civilization fights its own way
 City-states hold together, kingdoms charge and industrial nations shoot, so each asks for another defense. This replaces that all three have the same roles with the same numbers.
 - **Decided by Evan:** the proposal, which has:
