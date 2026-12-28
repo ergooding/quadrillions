@@ -5,6 +5,8 @@ extends Node3D
 
 ## Turned a little, so that two sides show.
 const ICON_ANGLE: float = 0.5
+## Light enough for the dark lines to show.
+const BACKGROUND := Color(0.17, 0.215, 0.235)
 
 var _pivot: Node3D = null
 var _camera: Camera3D = null
@@ -13,9 +15,9 @@ var _camera: Camera3D = null
 func _init() -> void:
 	var environment := Environment.new()
 	environment.background_mode = Environment.BG_COLOR
-	environment.background_color = Color(0.045, 0.05, 0.055)
+	environment.background_color = BACKGROUND
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color(0.45, 0.50, 0.50)
+	environment.ambient_light_color = Color(0.35, 0.38, 0.38)
 	_camera = Camera3D.new()
 	_camera.environment = environment
 	_camera.fov = 30.0
@@ -24,7 +26,9 @@ func _init() -> void:
 	var light := DirectionalLight3D.new()
 	light.rotation_degrees = Vector3(-40.0, 35.0, 0.0)
 	light.light_energy = 1.3
+	light.shadow_enabled = true
 	add_child(light)
+	add_child(Outlines.new(true))
 
 	_pivot = Node3D.new()
 	add_child(_pivot)

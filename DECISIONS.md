@@ -10,6 +10,16 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-28
 
+### Scatter Towers are taller than walls
+Their barrels are above the top of a wall, and the whole tower is about as tall as a Gun Tower.
+- **Decided by Evan:** that they were not tall enough next to walls.
+- **Result:** in `main`. Only the looks: what they reach and hit is as before.
+- **Unconfirmed:** how much taller. That the Mortar stays low, because it shoots up.
+
+### Portraits have the comic look too
+The turning models beside the description and in the handbook are drawn like the game: the same light, shadows and dark lines.
+- **Unconfirmed:** a grey-blue background, because dark lines don't show on black. They are as sharp as the window, not as coarse as the interface. The icons on the buttons are made the same way.
+
 ### Every native can attack every unit and building
 All natives can attack all of the player's units and buildings, and look for another target once they can't get to theirs any more.
 - **Decided by Evan:** all of that.
