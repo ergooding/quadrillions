@@ -17,6 +17,11 @@ The expected way to play is to lead enemies through a maze, so features and numb
 - **Why:** Evan's direction. No reason recorded.
 - **Follows from it (Unconfirmed):** leading natives a long way around should pay off more than closing the base completely. Stronger walls also make a closed base hold longer, so that has to be watched when balancing (#11).
 
+### Walls can be drawn as diagonals, circles and parts of circles
+- **Why:** Evan's request, to improve the tools for drawing walls. No reason recorded.
+- **Result:** in `main`. "Planning and building" in [DESIGN.md](DESIGN.md) says how each works.
+- **Unconfirmed:** that a part of a circle is drawn from its middle in two steps, and not through three points; that lines snap to eight directions; that placing walls always starts with the line; the keys N, E and P, because L, C and A are buildings; and that the buttons take the last three places of the Defensive page.
+
 ### Walls are stronger than units
 A wall must hold longer than any unit that closes the way.
 - **Why:** Evan's request, after natives broke the walls next to a squad instead of the squad. No reason recorded.

@@ -23,7 +23,7 @@ Orders:
 Buildings:
 
 - With a Worker selected, B opens the build menu, and then a letter picks the building, such as B for the Barracks, F for the Habitat (the Farm) or T for a Gun Tower. With nothing selected the build menu is open already.
-- A click places one building. Hold Shift to place more. Walls go on until you stop.
+- A click places one building. Hold Shift to place more. Walls go on until you stop, and have N for a line, E for a circle and P for a part of a circle.
 - U upgrades, and towers have D for damage, S for speed and N for range. R repairs, Y sets the rally point, and X pressed twice demolishes. Esc takes back the last unit in training, an upgrade or research.
 
 Looking around:

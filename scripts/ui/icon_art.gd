@@ -53,6 +53,10 @@ const PICTURES: Dictionary = {
 	"government": "3 17 20 3 stone; 5 8 3 9 white; 10 8 3 9 white; 14 8 3 9 white; 19 8 3 9 white; 4 6 18 2 stone; 8 4 10 2 stone; 11 2 4 2 gold",
 	"orbit_up": "11 4 5 11 white; 12 1 3 3 red; 9 11 2 4 red; 16 11 2 4 red; 12 15 3 5 orange!; 4 5 2 9 green!; 2 7 6 2 green!; 3 6 4 1 green!",
 	"orbit_down": "10 9 7 7 wood; 8 2 11 3 red; 6 5 3 2 red; 18 5 3 2 red; 8 7 2 2 white!; 17 7 2 2 white!; 22 6 2 9 gold!; 20 11 6 2 gold!; 21 13 4 1 gold!",
+	# The shapes to draw walls in
+	"line": "3 16 4 4 stone; 7 13 4 4 stone; 11 10 4 4 stone; 15 7 4 4 stone; 19 4 4 4 stone",
+	"circle": "10 1 6 4 stone; 5 3 5 4 stone; 16 3 5 4 stone; 3 7 4 8 stone; 19 7 4 8 stone; 5 15 5 4 stone; 16 15 5 4 stone; 10 17 6 4 stone; 12 10 2 2 gold!",
+	"part_circle": "10 1 6 4 stone; 5 3 5 4 stone; 16 3 5 4 stone; 3 7 4 8 stone; 19 7 4 8 stone; 12 14 2 2 gold!",
 	# Technologies
 	"fortification": "4 6 18 13 stone; 4 3 4 3 stone; 11 3 4 3 stone; 18 3 4 3 stone; 11 12 4 7 black!; 7 9 2 4 black!; 17 9 2 4 black!",
 	"flesh": "6 4 8 7 flesh; 13 4 8 7 flesh; 7 9 13 5 flesh; 9 13 9 3 flesh; 11 16 5 2 flesh; 8 6 3 2 pink!; 13 6 1 9 black!; 11 8 5 1 black!; 11 12 5 1 black!",

@@ -654,6 +654,7 @@ func _wire_signals() -> void:
 	_forestry.clearing_started.connect(_on_clearing_started)
 	_forestry.clearing_finished.connect(_on_clearing_finished)
 	_hud.cancel_training_requested.connect(_on_cancel_training_requested)
+	_hud.wall_tool_requested.connect(_on_wall_tool_requested)
 	_hud.demolish_requested.connect(_on_demolish_requested)
 	_hud.cancel_requested.connect(_on_cancel_requested)
 	_hud.pause_requested.connect(_toggle_pause)
@@ -706,7 +707,7 @@ func _wire_signals() -> void:
 func _on_build_requested(data: BuildingData) -> void:
 	_hud.open_category(data.category)
 	_placer.start_placement(data)
-	var hint := "Drag to place a line of walls. Hold Shift to turn a corner." if data.id == "wall" else "Click to place the %s, with Shift to place more." % data.display_name
+	var hint := HUD.WALL_TOOLS[0][5] if data.is_drawn else "Click to place the %s, with Shift to place more." % data.display_name
 	var extract := ExtractAbility.of(data)
 	if extract != null:
 		hint = "Place the %s next to %s, with Shift to place more." % [
@@ -716,6 +717,13 @@ func _on_build_requested(data: BuildingData) -> void:
 	if not missing.is_empty():
 		hint = "Not enough %s for a %s yet." % [" or ".join(missing), data.display_name]
 	_hud.show_message(hint + " Right-click to stop.", UiArt.GOLD, true)
+
+
+func _on_wall_tool_requested(tool: BuildingPlacer.Tool) -> void:
+	_placer.set_tool(tool)
+	for entry: Array in HUD.WALL_TOOLS:
+		if entry[0] == tool:
+			_hud.show_message(entry[5] + " Right-click to stop.", UiArt.GOLD, true)
 
 
 func _on_selection_changed() -> void:
@@ -905,17 +913,17 @@ func _on_demolish_requested() -> void:
 	_placer.remove(_selection.buildings)
 
 
-## Take back the last building, line of walls or removal, or do it again. A line that
-## is still being dragged is only given up.
+## Take back the last building, line or circle of walls or removal, or do it again. A shape
+## that is still being drawn is only given up.
 func _on_undo_requested(redo: bool) -> void:
-	if _placer.is_drawing_line():
+	if _placer.is_drawing():
 		_placer.cancel_step()
 		return
 	var result := _history.redo() if redo else _history.undo()
 	_hud.show_message(result[1], UiArt.GOLD if result[0] else UiArt.RED)
 
 
-## Go back one step: the wall line or box being dragged, an order waiting for a click,
+## Go back one step: the walls being drawn, the box being dragged, an order waiting for a click,
 ## placing, the build menu's page, the build menu of selected workers, what the selected
 ## buildings are making, and finally the selection.
 func _on_cancel_requested() -> void:
@@ -1248,6 +1256,11 @@ func _press_button_key(key: InputEventKey) -> void:
 		if _is_hotkey(key, HUD.BUILD_KEY):
 			_hud.open_build_menu()
 			return
+	if _hud.are_wall_tools_open():
+		for entry: Array in HUD.WALL_TOOLS:
+			if _is_hotkey(key, entry[2]):
+				_on_wall_tool_requested(entry[0])
+				return
 	# A building's letter works on every page of the build menu.
 	if _hud.is_build_menu_open():
 		for data: BuildingData in _placeable_types():

@@ -11,6 +11,8 @@ signal action_requested(action: EntityData)
 ## The player took a unit out of the selected building's queue.
 signal cancel_training_requested(index: int)
 signal demolish_requested
+## A shape to draw walls in was picked.
+signal wall_tool_requested(tool: BuildingPlacer.Tool)
 ## The player pressed one of the orders for the selected units.
 signal order_requested(command: UnitOrders.Command)
 signal cancel_requested
@@ -76,6 +78,15 @@ const DEMOLISH_KEY: String = "X"
 
 ## Open page when the menu shows the categories themselves.
 const NO_CATEGORY: int = -1
+
+## The shapes to draw walls in: tool, icon, key, name, what it does
+## and what to do. They show in the last
+## slots of the page while something that is drawn is being placed.
+const WALL_TOOLS: Array[Array] = [
+	[BuildingPlacer.Tool.LINE, "line", "N", "Line", "A straight or diagonal line. Hold Shift to turn a corner.", "Drag a line, also diagonal. Shift turns a corner."],
+	[BuildingPlacer.Tool.CIRCLE, "circle", "E", "Circle", "Drag from the middle outward. On a building, it goes evenly around that.", "Drag a circle from its middle outward."],
+	[BuildingPlacer.Tool.PART_CIRCLE, "part_circle", "P", "Part of a circle", "Drag from the middle to where the wall starts and let go. Then go around to where it ends, and click.", "Drag from the middle to one end, then click at the other."],
+]
 
 ## Letter that upgrades the selected building.
 const UPGRADE_KEY: String = "U"
@@ -158,6 +169,7 @@ var _order_buttons: Dictionary = {}      # UnitOrders.Command -> ConsoleButton
 var _build_menu_button: ConsoleButton = null
 ## True while the build menu takes the place of the selected units' orders.
 var _build_menu_of_units: bool = false
+var _wall_tool_buttons: Dictionary = {}  # BuildingPlacer.Tool -> ConsoleButton
 var _back_button: ConsoleButton = null
 var _demolish_button: ConsoleButton = null
 ## What a second click on Demolish would remove, and the seconds left for it.
@@ -251,10 +263,12 @@ func setup_buttons(types: Array[BuildingData]) -> void:
 		_attach_tooltip(button, "%s buildings" % CATEGORIES[i][2], "[%s]" % CATEGORIES[i][4], func() -> String:
 			return help)
 		_category_buttons[category] = button
-		if on_page.size() > BUILD_SLOTS:
+		var is_any_drawn := on_page.any(func(data: BuildingData) -> bool: return data.is_drawn)
+		if on_page.size() > BUILD_SLOTS - (WALL_TOOLS.size() if is_any_drawn else 0):
 			push_warning("hud.gd: too many %s buildings for one page" % CATEGORIES[i][2])
 		for slot: int in range(on_page.size()):
 			_add_build_button(slot, on_page[slot])
+	_add_wall_tool_buttons()
 	_add_action_buttons()
 	_add_order_buttons()
 	_refresh_affordability()
@@ -267,6 +281,21 @@ func _add_build_button(slot: int, data: BuildingData) -> void:
 	_attach_tooltip(button, "Build %s" % data.display_name, "[%s]" % data.hotkey, func() -> String:
 		return "%s%s" % [_price_text(data), data.description])
 	_build_buttons[data] = button
+
+
+func _add_wall_tool_buttons() -> void:
+	for i: int in range(WALL_TOOLS.size()):
+		var entry := WALL_TOOLS[i]
+		var button := _add_command(BUILD_SLOTS - WALL_TOOLS.size() + i, UiArt.icon(entry[1]), entry[2])
+		button.pressed.connect(func() -> void: wall_tool_requested.emit(entry[0]))
+		_attach_tooltip(button, entry[3], "[%s]" % entry[2], func() -> String: return entry[4])
+		_wall_tool_buttons[entry[0]] = button
+
+
+## True while the shapes to draw walls in can be picked.
+func are_wall_tools_open() -> bool:
+	var placing := _placer.get_active_data()
+	return placing != null and placing.is_drawn and placing.category == _open_category
 
 
 func _add_action_buttons() -> void:
@@ -1499,6 +1528,11 @@ func _refresh_commands() -> void:
 		var button: ConsoleButton = _build_buttons[data]
 		if button.active != (data == placing):
 			button.active = data == placing
+	for tool: BuildingPlacer.Tool in _wall_tool_buttons:
+		var button: ConsoleButton = _wall_tool_buttons[tool]
+		button.visible = are_wall_tools_open()
+		if button.active != (tool == _placer.tool):
+			button.active = tool == _placer.tool
 	_demolish_button.visible = can_demolish()
 	if _demolish_button.active != _is_demolish_armed():
 		_demolish_button.active = _is_demolish_armed()

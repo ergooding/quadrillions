@@ -5,11 +5,11 @@ extends RefCounted
 
 enum Status {
 	OK,
-	## The same kind of building already stands there. Lines of walls pass over it.
+	## The same kind of building already stands there. Lines and circles of walls go over it.
 	ALREADY_BUILT,
 	## Something is in the way, or the building would do nothing there.
 	BLOCKED,
-	## The buildings before it in the line use up what is in store.
+	## The buildings before it in the shape use up what is in store.
 	TOO_EXPENSIVE,
 }
 

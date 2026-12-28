@@ -9,7 +9,9 @@ order = 40
 words = PackedStringArray("pause", "paused", "undo")
 text = "Space stops time, but never you. While paused you can place buildings, give orders, train, research and look around.
 
-- Ctrl+Z takes back the last building, line of walls or removal. Undoing gives the full cost back.
+- Ctrl+Z takes back the last building, line or circle of walls or removal. Undoing gives the full cost back.
 - A click places one building. Hold Shift to place more of them.
-- Drag to place a line of walls, and hold Shift to turn a corner.
+- Drag to place a line of walls, straight or diagonal, and hold Shift to turn a corner.
+- For a circle of walls, press E and drag from the middle outward. Start on a building to go evenly around it.
+- For a part of a circle, press P, drag from the middle to where the wall starts and let go. Then go around and click where it ends.
 - Demolishing gives everything back that a building cost, its upgrades included."

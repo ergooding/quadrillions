@@ -83,9 +83,14 @@ Building relative to other buildings only works if the player can see the rules,
 
 - **What closes a gap**: natives fit through any gap of one cell. Buildings that touch only at a corner are closed, and a post is drawn there to show it.
 - **What you see is what you build**: `BuildingPlacer.plan` lists the buildings the next click or drag will place. The preview draws it and placing builds it.
+- **Walls are drawn as shapes.** While walls are being placed, the Defensive page also has:
+  - **Line**: drag from end to end. It snaps to the closest of eight directions, and with Shift held it turns a corner.
+  - **Circle**: drag from the middle outward. If it starts on a building, it goes evenly around that.
+  - **Part of a circle**: drag from the middle to where the wall starts and let go. Then go around, either way, and click where it ends. The rest of the circle shows as a guide.
+  - Every shape is closed: each wall touches the next at a side or a corner. Where something is in the way it leaves a hole, and walls that are there already are kept and not paid again. Right click or Esc drops the shape. Placing walls always starts with the line.
 - **Route preview**: while placing or paused, arrows show the streams the next wave will form, in a color per enemy type, as if the planned and unfinished buildings stood. It moves bodies by the same code as the enemies, so it can't disagree with them. If there is no way in, it marks the building they will break through.
 - Sealing the map is allowed. Enemies then break through the weakest point.
-- **Undo**: Ctrl+Z takes back the last building, whole line of walls or removal, also while paused, and Ctrl+Y (or Ctrl+Shift+Z) does it again. Undoing a placement gives the full cost back, as demolishing does. Undoing a removal costs what the removal returned. The building comes back as it was, damage and flag included, if it was removed less than 10 seconds of game time ago; after that, workers have to build it again. A training queue doesn't come back, because its cost was returned. Buildings the natives destroyed are skipped.
+- **Undo**: Ctrl+Z takes back the last building, whole line or circle of walls or removal, also while paused, and Ctrl+Y (or Ctrl+Shift+Z) does it again. Undoing a placement gives the full cost back, as demolishing does. Undoing a removal costs what the removal returned. The building comes back as it was, damage and flag included, if it was removed less than 10 seconds of game time ago; after that, workers have to build it again. A training queue doesn't come back, because its cost was returned. Buildings the natives destroyed are skipped.
 - **Build menu**: buildings are grouped as Civic (Town Hall, extraction, later economy), Military (Barracks, later factories) and Defensive (walls and towers). `category` in a building's data file decides its page, with up to eight buildings each. It is open while nothing is selected, and B opens it while workers are. A building's own letter works on every page. A click places one building, and with Shift held more can be placed; walls go on until the player stops.
 - **Groups act together**: an upgrade goes to every selected building of the type that leads the selection, as far as the resources last, a unit is trained where the queue is shortest, and demolishing is undone in one step.
 
@@ -117,6 +122,7 @@ The controls are those of Warcraft 3, with its default keys. **A letter presses 
 | Space, Pause | Pause. In Warcraft 3 Space goes to the last alert, which is Enter here |
 | C, W, J, A, O | Stone Cutter, Wall, Juggernaut, Scatter Tower, Mortar |
 | D, S, N, F | Upgrade the damage, speed, range or fire of towers |
+| N, E, P | While placing walls: line, circle, part of a circle |
 | I, M, D | Civic, Military and Defensive page |
 | T | Choose a tower's target; turn the line of a squad |
 | X, twice | Demolish |

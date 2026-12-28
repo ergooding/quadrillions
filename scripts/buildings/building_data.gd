@@ -32,6 +32,10 @@ enum Category { CIVIC, MILITARY, DEFENSIVE }
 @export var repair_cost: Dictionary = {}
 @export var repair_time: float = 20.0
 
+## True if it is placed in lines and circles, which go over those that are there already
+## (walls). See BuildingPlacer.Tool.
+@export var is_drawn: bool = false
+
 ## True if only one may exist at a time (Town Hall).
 @export var unique: bool = false
 

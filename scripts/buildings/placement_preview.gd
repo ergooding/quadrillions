@@ -93,6 +93,9 @@ func _refresh() -> void:
 	_refresh_extras(plan)
 	_refresh_ghosts(plan)
 	var marks: Array = []   # [cell, color]
+	for cell: Vector2i in placer.guide:
+		if not _is_planned(cell, plan):
+			marks.append([cell, Color(GUIDE_COLOR, 0.45)])
 	for planned: PlannedBuilding in plan:
 		_mark_footprint(planned, marks)
 	_refresh_guides(plan, marks)
@@ -199,10 +202,10 @@ func _is_planned(cell: Vector2i, plan: Array[PlannedBuilding]) -> bool:
 	return false
 
 
-## Length and price of a line, over the cell under the cursor.
+## Length and price of a line or circle, over the cell under the cursor.
 func _refresh_summary(plan: Array[PlannedBuilding]) -> void:
 	_summary.shown_text = ""
-	if not placer.is_drawing_line() or plan.is_empty():
+	if not placer.is_drawing() or plan.is_empty():
 		return
 	var last: PlannedBuilding = plan.back()
 	var wanted := 0
@@ -220,6 +223,8 @@ func _refresh_summary(plan: Array[PlannedBuilding]) -> void:
 		text = "Nothing to build"
 	elif affordable < wanted:
 		text += " (enough for %d)" % affordable
+	if placer.drawn_radius() > 0:
+		text = "Radius %d, %s" % [placer.drawn_radius(), text]
 	_summary.show_at(_floor_center(last) + Vector3(0.0, last.data.height + 0.9, 0.0), text)
 
 

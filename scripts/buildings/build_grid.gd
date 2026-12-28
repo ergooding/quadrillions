@@ -68,6 +68,8 @@ var _stood_on: Dictionary = {}
 
 # Buildings that are not finished, so on no cell either: building_node -> first cell
 var _sites: Dictionary = {}
+# Map: cell -> the site that has reserved it.
+var _reserved: Dictionary = {}
 
 
 ## Convert a world-space XZ position to grid cell (Vector2i).
@@ -233,6 +235,8 @@ func stands() -> Dictionary:
 ## the scene tree.
 func add_site(building: Node3D, cell: Vector2i) -> void:
 	_sites[building] = cell
+	for reserved: Vector2i in _cells_of_site(building):
+		_reserved[reserved] = building
 	site_added.emit(building, building.get_meta("building_data"), cell)
 
 
@@ -240,15 +244,33 @@ func add_site(building: Node3D, cell: Vector2i) -> void:
 func finish_site(building: Node3D) -> void:
 	var data: BuildingData = building.get_meta("building_data")
 	var cell: Vector2i = _sites[building]
-	_sites.erase(building)
-	site_removed.emit(building)
+	_drop_site(building)
 	place_building(cell, data.footprint, building, data)
 
 
 ## Give up a site.
 func cancel_site(building: Node3D) -> void:
+	_drop_site(building)
+
+
+func _drop_site(building: Node3D) -> void:
+	for reserved: Vector2i in _cells_of_site(building):
+		_reserved.erase(reserved)
 	_sites.erase(building)
 	site_removed.emit(building)
+
+
+func _cells_of_site(building: Node3D) -> Array[Vector2i]:
+	return _cells_in(Rect2i(
+		_sites[building], (building.get_meta("building_data") as BuildingData).footprint))
+
+
+func _cells_in(area: Rect2i) -> Array[Vector2i]:
+	var result: Array[Vector2i] = []
+	for x: int in range(area.position.x, area.end.x):
+		for y: int in range(area.position.y, area.end.y):
+			result.append(Vector2i(x, y))
+	return result
 
 
 func is_site(building: Node3D) -> bool:
@@ -262,20 +284,12 @@ func sites() -> Dictionary:
 
 ## The site that has reserved a cell, or null.
 func site_at(cell: Vector2i) -> Node3D:
-	for building: Node3D in _sites:
-		var data: BuildingData = building.get_meta("building_data")
-		if Rect2i(_sites[building], data.footprint).has_point(cell):
-			return building
-	return null
+	return _reserved.get(cell)
 
 
 ## True if a site has reserved any part of an area.
 func is_reserved(area: Rect2i) -> bool:
-	for building: Node3D in _sites:
-		var data: BuildingData = building.get_meta("building_data")
-		if area.intersects(Rect2i(_sites[building], data.footprint)):
-			return true
-	return false
+	return _cells_in(area).any(func(cell: Vector2i) -> bool: return _reserved.has(cell))
 
 
 ## True if nothing stands on a site. Only a walking building can get there.
@@ -501,5 +515,6 @@ func reset() -> void:
 	_stands.clear()
 	_stood_on.clear()
 	_sites.clear()
+	_reserved.clear()
 	_first_cells.clear()
 	closed_ground = PackedByteArray()

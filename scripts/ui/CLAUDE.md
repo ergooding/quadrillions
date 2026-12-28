@@ -13,6 +13,6 @@ The style is that of Warcraft 2 and StarCraft 1, but all art is our own.
 - When something isn't possible, say why. Keep the button clickable but `dimmed`.
 - **Icons:** add the `id` to `IconArt.PICTURES`, and also to `OUTSIDE` if it should have the dusk background. Without one, a plain colored block is shown.
 - **Keys follow Warcraft 3.** "Controls" in [DESIGN.md](../../DESIGN.md) lists them. Before picking one, look up what the counterpart in Warcraft 3 uses, and otherwise take a letter of the name. Update that list and `resources/handbook/controls.tres` in the same push.
-- **Every button has a letter, and it only works while the button shows.** So it must differ from the others on its page, and from X (demolish) for buildings. The letters of all buildings in the build menu must differ from each other and from I, M and D (its pages).
+- **Every button has a letter, and it only works while the button shows.** So it must differ from the others on its page, and from X (demolish) for buildings. The letters of all buildings in the build menu must differ from each other, from I, M and D (its pages), and from N, E and P (the shapes for drawing walls).
 - **Letters are only for buttons.** What works at any time gets another key. Taken: numbers (groups), arrow keys, Insert, Delete, Home, End, Page Up and Page Down (camera), Space, Pause, F10, Esc, Enter, Tab, Backspace, Alt, F1, F8, the key left of 1, F9, F12 (navmesh), Ctrl+Z and Ctrl+Y.
 - `PixelFont` only has the characters in `GLYPHS`. Check new text for others.
