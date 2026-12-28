@@ -25,8 +25,10 @@ A building, unit, enemy or scattered thing (rocks, trees) is what its parts make
 | Part | For buildings | For units | For enemies | For scenery |
 |---|---|---|---|---|
 | `AttackAbility` | `TowerSystem` | `UnitManager` | `HordeManager` | – |
-| `ArmorAbility` | – | `UnitManager` | `HordeManager` | – |
-| `MendAbility`, `BurstAbility` | – | `UnitManager` | `HordeManager` | – |
+| `ArmorAbility` | `HordeManager` | `UnitManager` | `HordeManager` | – |
+| `MendAbility` | `BuildingPowers` | `UnitManager` | `HordeManager` | – |
+| `StompAbility` | `BuildingPowers` | – | – | – |
+| `BurstAbility` | – | `UnitManager` | `HordeManager` | – |
 | `BroodAbility` | – | – | `HordeManager` | – |
 | `MoveAbility` | `WalkingBuildings` | `UnitManager` | `HordeManager` | – |
 | `IncomeAbility`, `SuppliesAbility` | `Economy` | – | – | – |

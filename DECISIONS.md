@@ -72,10 +72,16 @@ Explosions push everything away in a physical simulation, and look much more pro
 - **Result:** in `main`, for Mortars, Martyrs and Bloats. The push is a setting that any attack can have, also as a sweep to the front, for the Behemoth (#30).
 - **Unconfirmed:** that both sides are thrown, but damage and whom it hurts stay the same. That nobody is thrown past a wall, a standing squad or a cliff, because of the mazing below. That they throw about twice as far as they hurt. All weights, and that Matriarchs and Behemoths don't move. That thrown natives lose about a second and a half, which makes Mortars stronger, and can't be thrown again for two seconds after. That the Lobber and the Scatter Tower don't throw anybody. That the ground stays scorched for 14 seconds, and that the camera shakes a little.
 
+### The Juggernaut has a mighty upgrade tree
+It branches, and every step looks bigger and more monstrous than the one before.
+- **Why:** Evan needs it. No reason recorded.
+- **Result:** in `main`. "The Juggernaut" in [DESIGN.md](DESIGN.md) lists the levels.
+- **Unconfirmed:** the whole tree: that Juggernaut II comes first, that it then becomes a gun, a fortress or a beast, which rules out the others, and that each of those has one more level. All names, numbers, prices, upkeep and needed research. That the first Juggernaut is a clean machine now, and gets its flesh with II. That buildings can have armor, heal those around them and stomp, that a stomp throws only natives, and that it can be upgraded on its way. That the fortress carries a building area along, which counts where it stands. That the last fortress has four times the health of a wall. How all of them look.
+
 ### The Juggernaut is a walking piece of Town Hall
 - **Why:** Evan wants it more in line with the Town Hall progression and its grotesque nature.
-- **Result:** in `main`. Speed, damage, health and cost stay the same.
-- **Unconfirmed:** the design. It has the hull, ribs, jaw, glowing heart and gun of a Town Hall III or Citadel, on four legs of bone and muscle. It has no levels of its own. It is 2.6 high instead of 1.9, stands up to walk, turns to where it goes, and sits down to close a gap.
+- **Result:** in `main`. Speed, damage, health and cost stay the same. This look is now that of Juggernaut II, see "The Juggernaut has a mighty upgrade tree".
+- **Unconfirmed:** the design. It has the hull, ribs, jaw, glowing heart and gun of a Town Hall III or Citadel, on four legs of bone and muscle. It is 2.6 high instead of 1.9, stands up to walk, turns to where it goes, and sits down to close a gap.
 
 ### A new campaign can be started at any time
 The menu offers it beside continuing the saved one.

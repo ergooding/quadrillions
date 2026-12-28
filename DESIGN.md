@@ -370,7 +370,7 @@ Selected units show their orders in place of the build menu. They work while pau
 - **Build**: with workers selected, B opens the build menu.
 
 ## Abilities
-- What a building or unit can do is a list of parts in its data file, such as attack, move, build, gather, income, extract, supplies, upkeep, train and territory (which lets the player build around it). A wall has none. Any building can have any mix of them, and buildings, units and enemies use the same attack.
+- What a building or unit can do is a list of parts in its data file, such as attack, move, build, gather, income, extract, supplies, upkeep, train, armor, healing, stomping and territory (which lets the player build around it). A wall has none. Any building can have any mix of them, and buildings, units and enemies use the same attack.
 - Enemies have the move and attack parts. What is scattered over the map has parts too: rocks and trees can be gathered from, solid outcrops and dense trees also block the way, and dense trees can be felled.
 - **Everything is made of one material**: wood, rock, soil, water, metal or flesh. Materials have properties, such as how easily they burn. Fire depends on them.
 - The move part makes a building walk. It is not meant for the Town Hall.
@@ -382,7 +382,23 @@ Selected units show their orders in place of the build menu. They work while pau
 - **On arrival it is an obstacle again**, lined up with the grid. If something was built there meanwhile, it takes the nearest spot it can reach.
 - Natives fight a walking building that comes within arm's reach, like a unit. Once it stands they only attack it if it closes their way, like any building.
 - While walking it still earns income, but it collects nothing from deposits and no trained units come out.
-- First one: the Juggernaut, a slow gun platform of two by two that can serve as a gate. It looks like a piece of Town Hall on legs of bone and muscle, stands up to walk and sits down to close a gap.
+- First one: the Juggernaut, a slow gun platform of two by two that can serve as a gate. It stands up to walk and sits down to close a gap.
+
+### The Juggernaut
+It starts as a clean piece of Town Hall on legs. Flesh and bone take it over with the second level, and from there it grows in one of three directions, which rules out the other two. It can be upgraded while it walks and fights.
+
+| Level | Needs | What it is |
+|---|---|---|
+| Juggernaut II | | More health and damage, and it stomps |
+| Siegebreaker | Siegecraft | One huge gun, whose shells hurt and throw a group |
+| Worldbreaker | Incendiaries | The longest range and hardest hit of all. Sets fire to forests |
+| Living Bastion | Symbiosis | Armor. Heals buildings and units around it, and the player can build around it |
+| Walking Citadel | Prefabrication | The same, but far stronger, with four times the health of a wall |
+| Ravager | Musculature | A fast beast with six legs that tramples the swarm |
+| Leviathan | Quickening | Faster than most natives. Its stomps kill and throw whole groups |
+
+- **It stomps** when natives come close, which hurts all of them around it and throws them. The player's own units stay on their feet.
+- Armor takes something off every hit, as it does for units. Healing is free, and works on walls and towers too.
 
 ## Campaign
 Between runs the player looks at a sector of thirteen worlds: four rings of three, and the Cradle in the middle, where the natives come from. A campaign lasts five expeditions at least, so it is a run of its own rather than an endless one, and it is saved after every step. There is one campaign at a time. **New campaign** in the menu replaces it for good, and asks first if an expedition was already sent and the campaign isn't over.
