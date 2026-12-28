@@ -12,6 +12,7 @@ bash art/export.sh             # all of them, or name scripts: bash art/export.s
 | `kit.py` | Materials, shapes and the export, shared by all |
 | `town_hall.py` | The Town Hall and everything it can become |
 | `defenses.py` | The wall and the three towers |
+| `juggernaut.py` | The Juggernaut, whose legs the game puts together |
 | `landscape.py` | Trees, rocks, crags, pebbles, grass and reeds |
 | `placeholder.py` | The stand-in for buildings without a model, one per footprint |
 | `motion.py` | Joints, steps and poses, shared by everything that moves |
@@ -39,5 +40,6 @@ Clean colony machines, onto which bone and flesh of the natives are grafted as t
 - **What moves is one mesh per pose**: `walk_00` and on, `attack_00` and on, `work_00` and on, and `idle`. Pose 0 of an attack is the moment it lands. Make creatures with `creature` in `motion.py`, which prints the `stride` for the data file. A wrong stride makes feet slide.
 - Legs should look quick: three to five strides a second for small ones, and one and a half to two for big ones. That is speed / (`stride` in the data file). Above six a second they only flicker. For quicker steps, raise the share of a stride that a foot is down.
 - **A wall is 1.5 high and the measure for everything.** Common creatures are about half of that, and only big ones look over it. Set `size` in the data file, and multiply `height`, `radius` and `stride` by it.
+- **A building that walks** has loose legs instead of poses, because few of them are big and seen up close. `WalkerLegs` says which parts it needs and moves them so that feet stay where they stand.
 - Things of the landscape are one mesh without parts, because thousands are drawn. Keep trees and rocks near 300 triangles, and grass near 30. Broad trees with caps may have 1,000, because there are few.
 - To use a model, set `model` in the data file. For the landscape that is the file of the `SceneryPart`.

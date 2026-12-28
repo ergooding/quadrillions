@@ -336,7 +336,7 @@ Selected units show their orders in place of the build menu. They work while pau
 - **On arrival it is an obstacle again**, lined up with the grid. If something was built there meanwhile, it takes the nearest spot it can reach.
 - Natives fight a walking building that comes within arm's reach, like a unit. Once it stands they only attack it if it closes their way, like any building.
 - While walking it still earns income, but it collects nothing from deposits and no trained units come out.
-- First one, as a placeholder: the Juggernaut, a slow gun platform of two by two that can serve as a gate.
+- First one: the Juggernaut, a slow gun platform of two by two that can serve as a gate. It looks like a piece of Town Hall on legs of bone and muscle, stands up to walk and sits down to close a gap.
 
 ## Campaign
 Between runs the player looks at a sector of thirteen worlds: four rings of three, and the Cradle in the middle, where the natives come from. A campaign lasts five expeditions at least, so it is a run of its own rather than an endless one, and it is saved after every step.

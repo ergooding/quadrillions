@@ -12,6 +12,11 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 Evan asked for all open issues to be worked out and built on one branch, `issues-autonomy`, without anybody to ask, and to review the result afterwards. Evan's direction for it: a hybrid of 4X and roguelike, whose levels combine unit-based RTS and tower defense in the way of They Are Billions. Unless an entry says that Evan decided it, **everything in this section is Claude's pick and Unconfirmed**, the numbers included. [docs/ISSUE_REVIEW.md](docs/ISSUE_REVIEW.md) goes through it issue by issue. Evan had the branch merged into `main` later that day. The merge confirms none of the picks.
 
+### The Juggernaut is a walking piece of Town Hall
+- **Why:** Evan wants it more in line with the Town Hall progression and its grotesque nature.
+- **Result:** in `main`. Speed, damage, health and cost stay the same.
+- **Unconfirmed:** the design. It has the hull, ribs, jaw, glowing heart and gun of a Town Hall III or Citadel, on four legs of bone and muscle. It has no levels of its own. It is 2.6 high instead of 1.9, stands up to walk, turns to where it goes, and sits down to close a gap.
+
 ### The game combines mazed tower defense with commanding armies
 Large armies move through the world, and can become their own defensive position when a swarm comes. Between swarms, the world holds larger natives, alone or in small groups. Offensive units handle a variety of terrain in a believable way. An example is a tank or mech that moves, attacks and defends with pneumatics and grafted material.
 - **Why:** the player pushes out to colonize the worlds and extract their resources.
