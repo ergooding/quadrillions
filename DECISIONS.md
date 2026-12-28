@@ -93,6 +93,12 @@ A tower for single targets, one for crowds with low splash damage, and artillery
 - **Result:** in `main`: Gun Tower, Scatter Tower and Mortar, all in the build menu.
 - **Unconfirmed:** the names; that all three upgrades can be had together, have three levels and can be worked on at the same time; that level III needs Ballistics; that the Mortar still needs Siegecraft, which no longer needs Ballistics; that more range leaves the Mortar's minimum range alone; that the Gun Tower is made of wood and the others of rock; that the Flame Tower became a Fire upgrade of the Scatter Tower; that a group upgrades those furthest behind first; and all numbers.
 
+### The mouse orbits and zooms as before Warcraft 3's controls
+Dragging with the middle button turns and tilts the camera again, and the wheel zooms towards the cursor. This replaces panning with the middle button under "The controls are those of Warcraft 3"; its orders and hotkeys stay.
+- **Why:** Evan liked it, and the new controls went too far there.
+- **Result:** in `main`.
+- **Unconfirmed:** that Ctrl with the middle button now pans, and that the rest of the camera stays as it was with Warcraft 3's controls.
+
 ### The controls are those of Warcraft 3
 **Evan's request**: a system in the style of Warcraft 3 with the same hotkeys. It replaces the keys under "Units take the orders Attack, Move, Stop and Hold", most of "Right-drag pans the camera, and right click is for Move", the number keys of the build menu, and WASD, Q, E, R and F for the camera. "Controls" in [DESIGN.md](DESIGN.md) lists all of them.
 - **Why:** it is what Evan prefers.
@@ -383,7 +389,7 @@ Civic holds buildings like the Town Hall, Military the Barracks and factories, a
 - **Unconfirmed:** the Stone Cutter and Timber Harvester are Civic.
 
 ### Right-drag pans the camera, and right click is for Move
-- **Status:** since 2026-12-27 the middle button pans, and right-drag only while nothing that takes a right click is selected.
+- **Status:** since 2026-12-27 right-drag pans only while nothing that takes a right click is selected.
 
 A right click without dragging is kept for ordering units to move (#3).
 

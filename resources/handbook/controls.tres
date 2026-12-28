@@ -28,8 +28,8 @@ Buildings:
 
 Looking around:
 
-- The arrow keys, the edges of the window or dragging with the middle mouse button move the camera. The wheel, Page Up and Page Down zoom. Insert and Delete turn.
-- Home and End tilt, and dragging with Ctrl and the middle button looks around freely.
+- Dragging with the middle mouse button turns and tilts the camera, and the wheel zooms to where the cursor is.
+- The arrow keys, the edges of the window or dragging with Ctrl and the middle button move the camera. Page Up and Page Down zoom, Insert and Delete turn, and Home and End tilt.
 - Enter goes to the last alert, and again to the one before. Holding Alt shows everybody's health.
 
 Not from Warcraft 3:

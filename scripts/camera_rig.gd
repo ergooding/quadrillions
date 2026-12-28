@@ -1,10 +1,10 @@
 ## CameraRig — RTS camera that goes from an overhead view down to eye level.
 ## The rig is a pivot that follows the height of the ground; the Camera3D child orbits around it.
-## It works like in Warcraft 3: the arrow keys and the edges of the window pan, dragging with
-## the middle mouse button pulls the ground along, Insert and Delete rotate, and the mouse
-## wheel, Page Up and Page Down zoom. On top of that, Home and End tilt, and dragging with
-## Ctrl and the middle button rotates and tilts. While a right click has nothing to order,
-## dragging with the right button pans too.
+## The mouse wheel zooms towards the cursor, and dragging with the middle button rotates and
+## tilts. With Ctrl held, that drag pulls the ground along instead, and so does one with the
+## right button while a right click has nothing to order. The rest works like in Warcraft 3:
+## the arrow keys and the edges of the window pan, Insert and Delete rotate, and Page Up and
+## Page Down zoom. On top of that, Home and End tilt.
 ##
 ## Zooming in also lowers the camera, so scrolling alone ends among the units.
 ## Tilting adds to that automatic angle.
@@ -85,7 +85,7 @@ var _camera_roof: float = 0.0   # the same under the camera
 var _ground: float = 0.0        # height of the ground under the pivot
 
 var _dragging: bool = false       # middle button went down on the map
-var _looking: bool = false        # with Ctrl: looks around instead of panning
+var _pulling: bool = false        # with Ctrl: pulls the ground along instead of looking around
 var _drag_from: Vector2 = Vector2.ZERO
 var _cursor_inside: bool = false  # the cursor is in the window, and has moved there
 var _right_held: bool = false     # right button went down on the map
@@ -140,7 +140,7 @@ func _input(event: InputEvent) -> void:
 		# A button missing from the mask was released outside the window.
 		_dragging = _dragging and motion.button_mask & MOUSE_BUTTON_MASK_MIDDLE != 0
 		_right_held = _right_held and motion.button_mask & MOUSE_BUTTON_MASK_RIGHT != 0
-		if _dragging and not _looking:
+		if _dragging and _pulling:
 			_drag_ground(_drag_from, motion.position)
 			_drag_from = motion.position
 		elif _dragging:
@@ -171,7 +171,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				_target_distance = minf(_target_distance / zoom_factor, zoom_max)
 			MOUSE_BUTTON_MIDDLE:
 				_dragging = true
-				_looking = mb.is_command_or_control_pressed()
+				_pulling = mb.is_command_or_control_pressed()
 				_drag_from = mb.position
 			MOUSE_BUTTON_RIGHT:
 				if right_click_orders.is_valid() and right_click_orders.call():

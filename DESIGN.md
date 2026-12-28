@@ -111,8 +111,8 @@ The controls are those of Warcraft 3, with its default keys. **A letter presses 
 | P, U, R, Y | Train a worker, upgrade, repair, rally point |
 | Esc | One step back; for a building, takes back the last unit in training, the last upgrade or research |
 | F8 or the key left of 1, Backspace | The next idle worker, the Town Hall |
-| Arrow keys, edges of the window, middle-drag | Move the camera |
-| Wheel, Page Up, Page Down | Zoom |
+| Arrow keys, edges of the window | Move the camera |
+| Wheel, Page Up, Page Down | Zoom; the wheel goes towards the cursor |
 | Insert, Delete | Turn the camera. It stays turned, instead of springing back |
 | Alt | Health bars over everything |
 | F9, F10 | Mission (quests); menu, which pauses |
@@ -127,7 +127,9 @@ The controls are those of Warcraft 3, with its default keys. **A letter presses 
 | T | Choose a tower's target; turn the line of a squad |
 | X, twice | Demolish |
 | Ctrl+Z, Ctrl+Y | Undo, redo |
-| Home, End, Ctrl+middle-drag | Tilt; look around freely |
+| Middle-drag | Turns and tilts the camera |
+| Home, End | Tilt |
+| Ctrl+middle-drag | Moves the camera |
 | Right-drag | Moves the camera too, while nothing that takes a right click is selected |
 | F1 | Handbook |
 
