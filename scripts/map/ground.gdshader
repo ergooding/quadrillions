@@ -13,6 +13,12 @@ uniform vec3 line_color = vec3(0.34, 0.57, 0.26);
 uniform float planning = 0.0;
 // Every this many cells, a line is drawn stronger.
 uniform float major_every = 8.0;
+// 0 = nothing is being placed, 1 = something is.
+uniform float placing = 0.0;
+// One pixel per cell: 1 where the player can build, and about a half where it will be possible
+// once planned buildings stand. See BuildAreaPreview.
+uniform sampler2D build_area : filter_nearest, repeat_disable, hint_default_white;
+uniform vec3 area_color = vec3(0.10, 0.62, 0.80);
 
 // One pixel per cell: the terrain's tint, and in the second one how strongly it
 // pushes downhill (red), whether it is water (green), and how much of it is puddles
@@ -125,6 +131,26 @@ float waves(vec2 at) {
 	vec2 run = weather_drift * 0.35 + vec2(0.10, 0.06) * weather_time;
 	return noise((at - run) * 1.3) * 0.5 + noise((at - run * 1.4) * vec2(2.9, 2.3) + 40.0) * 0.3
 		+ noise((at + run * 0.4) * 5.3 + 90.0) * 0.2;
+}
+
+// How far into the building area a cell is: 0 outside, 1 planned, 2 inside. Off the map counts
+// as inside, so that no line runs along the edge.
+float area_at(vec2 at) {
+	if (at.x < 0.0 || at.y < 0.0 || at.x >= map_size || at.y >= map_size) {
+		return 2.0;
+	}
+	return round(texelFetch(build_area, ivec2(floor(at)), 0).r * 2.0);
+}
+
+// The line around the building area, which follows the edges of the cells.
+float area_line(vec2 at) {
+	float here = area_at(at);
+	float width = max(0.10, 1.5 * max(fwidth(at.x), fwidth(at.y)));
+	vec2 part = fract(at);
+	float line = step(part.x, width) * step(0.5, here - area_at(at - vec2(1.0, 0.0)));
+	line = max(line, step(1.0 - part.x, width) * step(0.5, here - area_at(at + vec2(1.0, 0.0))));
+	line = max(line, step(part.y, width) * step(0.5, here - area_at(at - vec2(0.0, 1.0))));
+	return max(line, step(1.0 - part.y, width) * step(0.5, here - area_at(at + vec2(0.0, 1.0))));
 }
 
 void fragment() {
@@ -271,7 +297,15 @@ void fragment() {
 	ground *= crowd_light(cell, 0.0);
 	float line = lines(cell, 0.04) * 0.30;
 	line = max(line, lines(cell / major_every, 0.08 / major_every) * 0.60);
-	ALBEDO = mix(ground, line_color, line * planning);
+	vec3 shown = mix(ground, line_color, line * planning);
+	if (planning > 0.0 || placing > 0.0) {
+		float area = area_at(clamp(cell, vec2(0.01), vec2(map_size - 0.01)));
+		vec3 dimmed = mix(vec3(dot(shown, vec3(0.3, 0.5, 0.2))), shown, 0.35) * 0.38;
+		shown = mix(shown, dimmed, placing * step(area, 0.5));
+		shown = mix(shown, area_color, placing * 0.22 * step(abs(area - 1.0), 0.25));
+		shown = mix(shown, area_color, area_line(cell) * max(planning, placing) * 0.85);
+	}
+	ALBEDO = shown;
 	ROUGHNESS = 1.0 - gloss;
 	SPECULAR = mix(0.1, 0.5, max(water, gloss));
 }

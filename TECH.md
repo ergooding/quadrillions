@@ -62,6 +62,7 @@ Rationale:
 
 ### Building placement
 - Grid-snapped placement — simplest to reason about, fastest "is this navmesh-legal" checks.
+- `BuildArea` keeps which cells are in the building area: the union of the `TerritoryAbility` of all buildings that stand. `BuildingPlacer` asks it, and `BuildAreaPreview` hands the same cells to `ground.gdshader`, one pixel per cell, as does the minimap. The three values of a pixel are in both `BuildAreaPreview` and the shader's `area_at`.
 - Placement validation: decide once the slice is playable whether to reject placements that fully seal the map, or allow "sealing yourself in" as a valid (bad) player choice.
 
 ### Abilities

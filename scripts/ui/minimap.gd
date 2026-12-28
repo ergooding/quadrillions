@@ -10,6 +10,7 @@ signal location_picked(world_pos: Vector3)
 signal order_given(world_pos: Vector3, is_right: bool)
 
 const GROUND := Color(0.13, 0.18, 0.10)
+const OUTSIDE_AREA := Color(0.0, 0.0, 0.0, 0.55)
 const OWN_UNIT := Color(0.75, 1.0, 0.95)
 const SETTLEMENT := Color(0.42, 0.13, 0.10)
 const REFRESH_INTERVAL: float = 0.1
@@ -33,6 +34,9 @@ var _dragging: bool = false
 var _image: Image = null
 var _ground: Image = null
 var _texture: ImageTexture = null
+var _placer: BuildingPlacer = null
+## Darkens where nothing can be built. Null if it has to be made again.
+var _outside: ImageTexture = null
 var _refresh_left: float = 0.0
 var _pings: Array[Dictionary] = []   # {pos: Vector2 in cells, age: float}
 
@@ -47,6 +51,12 @@ func _init() -> void:
 		if _ground != null:
 			for cell: Vector2i in cells:
 				_paint_cell(cell))
+
+
+## Show the building area while the player is placing something.
+func follow_placing(placer: BuildingPlacer) -> void:
+	_placer = placer
+	_placer.build_area.changed.connect(func() -> void: _outside = null)
 
 
 ## Flash a spot, such as where an attack is happening.
@@ -146,8 +156,21 @@ func _paint_cell(cell: Vector2i) -> void:
 	_ground.set_pixelv(cell, Color(color, 1.0))
 
 
+func _paint_outside() -> ImageTexture:
+	var image := Image.create(BuildGrid.GRID_SIZE, BuildGrid.GRID_SIZE, false, Image.FORMAT_RGBA8)
+	for y: int in range(BuildGrid.GRID_SIZE):
+		for x: int in range(BuildGrid.GRID_SIZE):
+			if not _placer.build_area.has_cell(Vector2i(x, y)):
+				image.set_pixel(x, y, OUTSIDE_AREA)
+	return ImageTexture.create_from_image(image)
+
+
 func _draw() -> void:
 	draw_texture_rect(_texture, Rect2(Vector2.ZERO, size), false)
+	if _placer != null and _placer.is_placing():
+		if _outside == null:
+			_outside = _paint_outside()
+		draw_texture_rect(_outside, Rect2(Vector2.ZERO, size), false)
 	var cell_size := size.x / BuildGrid.GRID_SIZE
 
 	for ping_data: Dictionary in _pings:

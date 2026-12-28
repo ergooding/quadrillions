@@ -141,15 +141,20 @@ func _mark_footprint(planned: PlannedBuilding, marks: Array) -> void:
 		for y: int in range(planned.data.footprint.y):
 			var cell := planned.cell + Vector2i(x, y)
 			cells.append(cell)
-			any_in_the_way = any_in_the_way or not BuildGrid.is_free(cell)
+			any_in_the_way = any_in_the_way or _is_in_the_way(cell)
 	for cell: Vector2i in cells:
 		var color := status_color(planned.status)
 		if (
 			planned.status == PlannedBuilding.Status.BLOCKED
-			and any_in_the_way and BuildGrid.is_free(cell)
+			and any_in_the_way and not _is_in_the_way(cell)
 		):
 			color = OK_COLOR
 		marks.append([cell, color])
+
+
+## True if a cell is what keeps a building from going there.
+func _is_in_the_way(cell: Vector2i) -> bool:
+	return not BuildGrid.is_free(cell) or not placer.build_area.has_cell(cell)
 
 
 ## Count the free cells between the building under the cursor and its neighbors

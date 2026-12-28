@@ -15,7 +15,7 @@ const DOUBLE_PRESS_TIME: int = 400
 ## what they can be upgraded to.
 const BUILDINGS: Array[String] = [
 	"habitat", "stone_cutter", "forestry_station", "market", "laboratory", "launch_pad",
-	"barracks", "flesh_vat", "grafting_hall", "juggernaut",
+	"barracks", "flesh_vat", "grafting_hall", "juggernaut", "forward_base",
 	"wall", "tower", "scatter_tower", "mortar",
 	"town_hall",
 ]
@@ -29,6 +29,7 @@ var _building_types: Array[BuildingData] = []
 var _camera_rig: CameraRig = null
 var _buildings_parent: Node3D = null
 var _placer: BuildingPlacer = null
+var _build_area: BuildArea = null
 var _hud: HUD = null
 var _selection: Selection = null
 var _unit_orders: UnitOrders = null
@@ -371,10 +372,15 @@ func _placeable_types() -> Array[BuildingData]:
 
 
 func _build_placer() -> void:
+	_build_area = BuildArea.new()
+	_build_area.name = "BuildArea"
+	add_child(_build_area)
+
 	_placer = BuildingPlacer.new()
 	_placer.name = "BuildingPlacer"
 	_placer.camera = _camera_rig.get_camera()
 	_placer.buildings_parent = _buildings_parent
+	_placer.build_area = _build_area
 	add_child(_placer)
 
 
@@ -621,6 +627,13 @@ func _build_previews() -> void:
 	placement.camera = _camera_rig.get_camera()
 	placement.placer = _placer
 	add_child(placement)
+
+	var area_preview := BuildAreaPreview.new()
+	area_preview.name = "BuildAreaPreview"
+	area_preview.build_area = _build_area
+	area_preview.placer = _placer
+	area_preview.ground_material = _ground_material
+	add_child(area_preview)
 
 	_route_preview = RoutePreview.new()
 	_route_preview.name = "RoutePreview"
