@@ -16,6 +16,11 @@ Fourteen kinds of units in three power steps, each with a path of three upgrades
 - **Decided by Evan:** the proposal ([Unit lineup](https://claude.ai/artifact/M7zmZbe6TtUiDXFamJTsCk)) and its order. That units have upgrade paths of their own, which are made at a building and not on the unit.
 - **Result:** the first part is in `main`. An upgrade counts for all units of its type, also for those in the field, for the rest of the run. Issue #41 has what is left.
 - **Unconfirmed:** all numbers, prices and times. That each building works on one upgrade at a time while it goes on training. That a Bulwark is a squad of four shields of one cell each. That a Breaker does twice the damage to native buildings. That health bonuses can't bring a unit above 95% of a wall, which the game now enforces; before, a Behemoth with every bonus was stronger than a wall. That the Strider and the Behemoth moved to a page of the Factory (G), to make room for upgrades (U).
+### The game looks cel shaded, like a comic
+Light falls in hard steps, models have dark outlines, and colors are strong. The ground keeps its pixels, and surfaces a little texture. This goes on from "Nothing in the pixelated look is smoothed".
+- **Why:** Evan asked for a more cel-shaded approach. Of two trial versions, a restrained one and a full comic look, Evan preferred the full one with some of the texture of the other.
+- **Result:** in `main`, for everything with a model, plants and the ground.
+- **Unconfirmed:** which texture that means: the pixelated ground with its blades of grass as in the restrained version, and faint mottling in squares on buildings and units. That smoke, explosions, flames, flashes, clouds and the shade of clouds have hard edges and flat tones too; until now they stayed soft on purpose. That lines get fainter far away, so a swarm doesn't turn black, and that grass and the edges of the ground have none.
 
 ### Units can find resources on the map
 Things lie around on the map that units can find and take. Each gives resources once.
@@ -151,7 +156,7 @@ The size, length and density that the seventh wave had are there from about the 
 Pixels stay hard, on the ground and in the interface. Evan compared the soft look to an SNES game that is antialiased.
 - **Why:** Evan doesn't like the smoothing.
 - **Result:** in `main`. It was no post-processing: the ground was colored in pixels, but its kinds, shores, puddles and stones blended softly into each other. They now change in hard steps with ragged edges, and the edges of splats and of the sun's shadows are hard too.
-- **Unconfirmed:** that this was what Evan saw. That shade from clouds and crowds still gets darker gradually, though in the ground's pixels, and that smoke, fire and the clouds themselves stay soft.
+- **Unconfirmed:** that this was what Evan saw. That shade from clouds and crowds still gets darker gradually, though in the ground's pixels, and that smoke, fire and the clouds themselves stay soft (both replaced by "The game looks cel shaded, like a comic").
 
 ### Prices are easy to see, and the interface is finer, like Diablo 2
 Costs must be easy to read. The interface moves up slightly in resolution, towards the time of Diablo 2. This builds on "The interface follows Warcraft 2 and StarCraft 1, with original art".
@@ -317,10 +322,21 @@ The expected way to play is to lead enemies through a maze, so features and numb
 - **Why:** Evan's direction. No reason recorded.
 - **Follows from it (Unconfirmed):** leading natives a long way around should pay off more than closing the base completely. Stronger walls also make a closed base hold longer, so that has to be watched when balancing (#11).
 
+### Walls can be drawn at any angle in steps of 5 degrees
+- **Why:** Evan's request. No reason recorded. It replaces the eight directions that lines snapped to.
+- **Result:** in `main`.
+- **Unconfirmed:** that walls still stand on the cells of the grid, so a slanted line is a row of small steps; that the angle shows beside the price, from 0 to 175 degrees as it lies on the map; and that a corner with Shift still follows the grid.
+
+### Distances are only shown between walls and towers
+The help that shows how what is being placed relates to buildings is limited to walls and towers.
+- **Why:** Evan's request, to tighten it. No reason recorded.
+- **Result:** in `main`. It narrows what "Planning shows the grid, the planned walls and the enemies' route" led to.
+- **Unconfirmed:** that this goes both ways, so other buildings show no distances while they are placed, and walls and towers show none to them; and that unbuilt walls and towers count as well, which they did not before.
+
 ### Walls can be drawn as diagonals, circles and parts of circles
 - **Why:** Evan's request, to improve the tools for drawing walls. No reason recorded.
 - **Result:** in `main`. "Planning and building" in [DESIGN.md](DESIGN.md) says how each works.
-- **Unconfirmed:** that a part of a circle is drawn from its middle in two steps, and not through three points; that lines snap to eight directions; that placing walls always starts with the line; the keys N, E and P, because L, C and A are buildings; and that the buttons take the last places of the Defensive page.
+- **Unconfirmed:** that a part of a circle is drawn from its middle in two steps, and not through three points; that lines snap to eight directions (replaced, see "Walls can be drawn at any angle in steps of 5 degrees"); that placing walls always starts with the line; the keys N, E and P, because L, C and A are buildings; and that the buttons take the last places of the Defensive page.
 
 ### Walls are stronger than units
 A wall must hold longer than any unit that closes the way.

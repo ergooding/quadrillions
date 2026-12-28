@@ -90,7 +90,7 @@ const NO_CATEGORY: int = -1
 ## The shapes to draw walls in: tool, icon, key, name and what it does. They show in the last
 ## slots of the page while something that is drawn is being placed.
 const WALL_TOOLS: Array[Array] = [
-	[BuildingPlacer.Tool.LINE, "line", "N", "Line", "A straight or diagonal line. Hold Shift to turn a corner."],
+	[BuildingPlacer.Tool.LINE, "line", "N", "Line", "A straight line at any angle, in steps of %d degrees. Hold Shift to turn a corner." % WallShapes.ANGLE_STEP],
 	[BuildingPlacer.Tool.CIRCLE, "circle", "E", "Circle", "A whole circle. With its center on a building, it goes evenly around that."],
 	[BuildingPlacer.Tool.PART_CIRCLE, "part_circle", "P", "Part of a circle", "Set the center and where the wall starts. Then go around to where it ends, and click."],
 ]
@@ -349,7 +349,7 @@ func wall_hint() -> String:
 		BuildingPlacer.Tool.PART_CIRCLE:
 			return "Click the start, center and end. Q: center first." if is_edge \
 				else "Click the center, start and end. Q: edge first."
-	return "Drag a line, also diagonal. Shift turns a corner."
+	return "Drag a line at any angle. Shift turns a corner."
 
 
 ## True while there is a circle to begin at the edge or the center.

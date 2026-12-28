@@ -23,5 +23,5 @@ void vertex() {
 void fragment() {
 	vec3 low = vec3(1.0, 0.78, 0.25);
 	vec3 high = vec3(0.86, 0.17, 0.04);
-	ALBEDO = mix(low, high, smoothstep(0.1, 0.75, up));
+	ALBEDO = mix(low, high, floor(smoothstep(0.1, 0.75, up) * 2.0 + 0.5) / 2.0);
 }

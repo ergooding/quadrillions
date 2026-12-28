@@ -78,14 +78,16 @@ void fragment() {
 		float turn = atan(at.y, at.x);
 		float rays = 0.55 + 0.25 * sin(turn * 5.0 + bit.z * 40.0) + 0.2 * sin(turn * 9.0 + bit.z * 90.0);
 		float glow = max(1.0 - away, 0.0);
-		float star = smoothstep(rays, rays * 0.2, away) * glow;
-		ALBEDO = (tint * (glow * glow * 1.6 + star * 1.8) + vec3(2.4, 2.1, 1.6) * pow(glow, 4.0)) * left;
+		// A hard star with a hot middle, in a faint glow.
+		float star = step(away, rays * mix(0.35, 0.9, left));
+		float core = step(away, rays * 0.45 * left);
+		ALBEDO = tint * (glow * glow * 0.7 + star * 1.3) * mix(0.5, 1.0, left) + vec3(2.4, 2.1, 1.6) * core;
 		ALPHA = 0.0;
 	} else if (bit.x < 2.5) {
 		float middle = 1.0 - dot(at, at);
 		float rough = noise(at * 2.2 + bit.z * 57.0) * 0.6 + noise(at * 5.0 + bit.z * 31.0) * 0.4;
-		float shape = smoothstep(0.25, 0.9, middle * 0.9 + rough * 0.6 - 0.2) * left * left * 0.5;
-		ALBEDO = tint * (0.7 + 0.5 * rough) * shape;
+		float shape = step(mix(1.3, 0.45, left), middle * 0.9 + rough * 0.6 - 0.2) * 0.35;
+		ALBEDO = tint * mix(0.75, 1.1, step(0.5, rough)) * shape;
 		ALPHA = shape;
 	} else {
 		float shape = step(dot(at, at), 0.55 + 0.3 * sin(atan(at.y, at.x) * 3.0 + bit.z * 9.0)) * smoothstep(0.0, 0.2, left);

@@ -1,4 +1,5 @@
-// The fire, smoke and dust of an Explosion: soft balls that face the camera. Fire adds to
+// The fire, smoke and dust of an Explosion: flat balls with hard edges, like in a
+// comic, that face the camera and are eaten away as they fade. Fire adds to
 // what is behind it, and smoke covers it, but never so much or so long that the player
 // loses sight of the fight.
 shader_type spatial;
@@ -63,20 +64,21 @@ void fragment() {
 	}
 	vec2 spot = at * 1.6 + puff.y * 57.0 + vec2(0.0, puff.z * 1.5);
 	float rough = noise(spot * 1.5) * 0.6 + noise(spot * 3.7) * 0.4;
-	float shape = smoothstep(0.25, 0.75, middle * 0.9 + rough * 0.7 - 0.25) * puff.w;
+	float solid = middle * 0.9 + rough * 0.7 - 0.25;
+	float shape = step(mix(1.05, 0.42, puff.w), solid);
 	// As if the sun lit it from above.
-	float light = 0.65 + 0.35 * clamp(-at.y * 0.7 + rough * 0.6, 0.0, 1.0);
+	float light = mix(0.62, 1.0, step(0.32, -at.y * 0.7 + rough * 0.6));
 	if (puff.x < 0.5) {
 		float heat = clamp(1.25 - puff.z * 1.5 + (rough - 0.5) * 0.9 + middle * 0.25, 0.0, 1.5);
-		vec3 fire = mix(vec3(0.10, 0.035, 0.02), tint.rgb * vec3(1.5, 0.75, 0.4), smoothstep(0.1, 0.6, heat));
-		fire = mix(fire, vec3(3.0, 2.1, 1.0), smoothstep(0.65, 1.2, heat));
+		vec3 fire = mix(vec3(0.10, 0.035, 0.02), tint.rgb * vec3(1.5, 0.75, 0.4), step(0.35, heat));
+		fire = mix(fire, vec3(3.0, 2.1, 1.0), step(0.9, heat));
 		ALBEDO = fire * shape;
-		ALPHA = shape * mix(0.9, 0.35, smoothstep(0.4, 1.2, heat));
+		ALPHA = shape * mix(0.9, 0.5, step(0.9, heat));
 	} else {
 		vec3 smoke = puff.x < 1.5 ? vec3(0.15, 0.135, 0.125) : vec3(0.23, 0.18, 0.125);
 		// The fire shines through at first.
 		smoke += tint.rgb * 0.5 * smoothstep(0.2, 0.0, puff.z) * rough;
-		shape *= puff.x < 1.5 ? 0.55 : 0.5;
+		shape *= puff.x < 1.5 ? 0.30 : 0.32;
 		ALBEDO = smoke * light * 1.5 * shape;
 		ALPHA = shape;
 	}

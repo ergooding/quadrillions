@@ -1,0 +1,27 @@
+// The comic look: light falls in hard steps instead of fading over a surface, shade is cool,
+// and what is glossy has one hard glint. Whatever includes this is lit that way. Outlines draws
+// the lines. They tell models from the ground by ROUGHNESS, so models stay at OUTLINED or
+// below, and the ground and grass above it.
+
+const float OUTLINED = 0.9;
+
+// How much of the light falls on what is turned halfway away from it.
+const float HALF_LIGHT = 0.34;
+const float SUNLIGHT = 0.95;
+const float GLINT = 0.34;
+const vec3 SHADE = vec3(0.03, 0.05, 0.14);
+
+// Stronger colors, by how much.
+vec3 vivid(vec3 plain, float strength) {
+	return max(mix(vec3(dot(plain, vec3(0.30, 0.55, 0.15))), plain, strength), vec3(0.0));
+}
+
+void light() {
+	float facing = dot(NORMAL, LIGHT);
+	// What the sun only grazes counts as turned away, because shadows are speckled there.
+	float lit = step(0.12, facing) * HALF_LIGHT + step(0.42, facing) * (1.0 - HALF_LIGHT);
+	lit *= step(0.5, ATTENUATION);
+	DIFFUSE_LIGHT += lit * SUNLIGHT * LIGHT_COLOR / PI + (1.0 - lit) * SHADE;
+	float glint = pow(max(dot(NORMAL, normalize(LIGHT + VIEW)), 0.0), mix(160.0, 14.0, ROUGHNESS));
+	SPECULAR_LIGHT += step(0.5, glint) * step(ROUGHNESS, 0.8) * step(0.01, lit) * GLINT * LIGHT_COLOR / PI;
+}

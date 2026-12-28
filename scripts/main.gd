@@ -182,6 +182,7 @@ func _build_environment() -> void:
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
+	add_child(Outlines.new())
 
 
 func _build_ground() -> void:
