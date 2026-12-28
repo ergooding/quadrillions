@@ -5,9 +5,9 @@ A real-time strategy game about surviving enormous swarms, where **the walls you
 > [!NOTE]
 > **Early development.** You can play it, but rules, numbers, looks and even the name can still change, and there will be bugs. There is no sound yet and no download, so you run it from the source.
 
-[![Watch the overview video: hundreds of knights and soldiers run into a maze of walls and towers](docs/images/readme_video.jpg)](media/overview.mp4)
+[![Highlights: planning walls, hundreds of natives running into the maze, and monsters tearing down a city](docs/images/readme_preview.webp)](https://github.com/ergooding/quadrillions/raw/main/media/overview.mp4)
 
-**[Watch the overview video](media/overview.mp4)** (85 seconds, no sound). If GitHub doesn't play it, use the download button there.
+**[Get the full overview video](https://github.com/ergooding/quadrillions/raw/main/media/overview.mp4)** (85 seconds, no sound). It downloads as a 17 MB file, because GitHub can't play it on the page.
 
 ## The game
 
@@ -41,4 +41,4 @@ Press **Space** to pause and **F1** for the handbook, which explains everything 
 - [How it is built](TECH.md)
 - [What was decided, and why](DECISIONS.md)
 - [What is planned](https://github.com/ergooding/quadrillions/issues)
-- Another video: [combat combinations](media/combat.mp4), from a slightly older version
+- Another video: [combat combinations](https://github.com/ergooding/quadrillions/raw/main/media/combat.mp4) (12 MB download), from a slightly older version
