@@ -30,7 +30,7 @@ Rationale:
 
 ### Runs and debug mode
 - `GameRun` starts runs and goes to the menu. It resets the autoloads in between, so always change scenes through it. `scenes/main_menu.tscn` opens first; to skip the menu, run `scenes/main.tscn`.
-- `GameRun.setup` is a `RunSetup`: world type, mission, seed, danger, cargo and what the faction adds. `main.gd` reads it, and a run started without one is a skirmish. After an expedition `GameRun` tells `Campaign.current` how it ended.
+- `GameRun.setup` is a `RunSetup`: world type, mission, seed, danger, cargo and what the faction adds. `main.gd` reads it, and a run started without one is a skirmish whose Town Hall stands in the middle of the map at once. With `picks_landing`, which `GameRun.begin` sets, `main.gd` makes the map, the camera and a `LandingScreen`, and waits for the player. `LandingZone` has the rules. `Terrain.land_at` then stores the cell as `MapData.home` and works out again what depends on it: what can be reached, and the order of the settlements. Everything else is made after that, so it may rely on `home`. After an expedition `GameRun` tells `Campaign.current` how it ended.
 - `DebugMode` (`scripts/debug/`) is only added when `GameRun.is_debug` is set. It adds enemies with `HordeManager.spawn`, as the waves do, and tells `RoutePreview` where they come from.
 - For instant building, `DebugMode` calls `finish_all` every frame on its `makers`: `Construction`, `Upgrades`, `Improvements`, `Training` and `Research`. A new system that makes or upgrades buildings or units over time needs a `finish_all` too, and a place in that list in `main.gd`.
 

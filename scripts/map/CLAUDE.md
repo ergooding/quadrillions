@@ -6,15 +6,16 @@
 
 - **Layers read the ones before them.** Put a new one after those it reads, and add it to the comment on top of `MapGenerator`.
 - **The same recipe and seed always give the same map.** Get chance from `_noise`, or from a `RandomNumberGenerator` with a seed made from the map's, never from the global `randf()`.
-- **Ground is level or a ramp, and all else is a cliff.** Heights come only from `_make_plateaus` and `_make_ramps`, which also make sure that every plateau is connected to the Town Hall's. What must stay off ramps asks `_kept_clear`.
+- **Ground is level or a ramp, and all else is a cliff.** Heights come only from `_make_plateaus` and `_make_ramps`, which also make sure that every plateau is connected to the middle one. What must stay off ramps asks `_kept_clear`.
 - **Whatever can close a way comes before `_find_reach`.** Settlements clear their ground, so reach is worked out again after them.
+- **The Town Hall is at `MapData.home`, not in the middle of the map.** The generator makes the map around the middle, because the player only lands afterwards. Whatever depends on where the Town Hall is belongs in `MapGenerator.move_home`.
 - **Settings go in `MapRecipe`**, with a comment that says what a higher number does.
 - **What a kind of ground does is in its `TerrainType`**, such as `drag`, `slide` and `is_closed`. Rules ask for those, not for the kind.
 - **What stands on the ground is not a kind of ground.** Rocks, trees and the dense kinds of both are types of scenery (`SceneryData`) made of [parts](../abilities/CLAUDE.md), at most one per cell. A new type is a file in `resources/scenery/`, a constant in `MapGenerator` and a place in its list of ids, in the same order. Its look is a list of `SceneryPart`, and `variants` of which each piece gets one.
 - **Ask `MapData` about a cell**, not its arrays: `is_closed` (ground or scenery), `resource_at`, `material_at`.
 - **Everything names a material** (`Substance`). Rules ask for its properties, not for which one it is.
 - A new kind of ground is a file in `resources/terrain/`, a constant in `MapGenerator` and a place in its list of ids, in the same order. The generator decides where it goes.
-- After changing the generator **or a recipe**, look at many seeds of every recipe in `resources/map_data/`: most first tries should pass the checks at the end of `MapRecipe`, enemies reach the Town Hall from every settlement, there are deposits near the start, and nobody gets stuck.
+- After changing the generator **or a recipe**, look at many seeds of every recipe in `resources/map_data/`: most first tries should pass the checks at the end of `MapRecipe`, enemies reach the Town Hall from every settlement, there are deposits near the middle, the Town Hall can land there and in many other places, and nobody gets stuck.
 
 ## Must stay in sync
 

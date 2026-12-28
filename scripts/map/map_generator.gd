@@ -90,6 +90,16 @@ func _try(recipe: MapRecipe, run_seed: int, attempt: int) -> bool:
 	)
 
 
+## Work out again what depends on where the Town Hall stands: how far it is to the
+## settlements, and so which come first. Everything else about a map stays the same.
+static func move_home(map: MapData, home: Vector2i) -> void:
+	var generator := MapGenerator.new()
+	generator._map = map
+	map.home = home
+	generator._find_reach()
+	generator._measure_settlements()
+
+
 func _noise(layer: int, size: float, octaves: int) -> FastNoiseLite:
 	var result := FastNoiseLite.new()
 	result.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
@@ -407,7 +417,7 @@ func _find_reach() -> void:
 	_steps.resize(SIZE * SIZE)
 	_steps.fill(0)
 	var closed := _map.closed_cells()
-	var next := PackedInt32Array([SIZE / 2 * SIZE + SIZE / 2])
+	var next := PackedInt32Array([_map.home.y * SIZE + _map.home.x])
 	_map.reachable[next[0]] = 1
 	var at := 0
 	while at < next.size():
@@ -549,6 +559,11 @@ func _make_settlements() -> void:
 			_settle(spot)
 	# What they cleared is open now.
 	_find_reach()
+	_measure_settlements()
+
+
+## Find out how far it is from each settlement to the Town Hall, and put the nearest first.
+func _measure_settlements() -> void:
 	for settlement: Settlement in _map.settlements:
 		var middle := settlement.area.get_center()
 		settlement.distance = _steps[middle.y * SIZE + middle.x]

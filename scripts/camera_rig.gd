@@ -279,6 +279,13 @@ func go_to(point: Vector3) -> void:
 	_move_target(point - _target_position)
 
 
+## Go to a distance from the ground, smoothly or at once.
+func zoom_to(distance: float, at_once: bool = false) -> void:
+	_target_distance = clampf(distance, zoom_min, zoom_max)
+	if at_once:
+		_distance = _target_distance
+
+
 func _move_target(offset: Vector3) -> void:
 	_target_position += offset
 	if bounds.has_area():

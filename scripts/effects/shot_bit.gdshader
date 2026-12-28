@@ -65,8 +65,10 @@ void fragment() {
 	float left = 1.0 - bit.y;
 	if (bit.x < 0.5) {
 		// Hot in the middle and at the front, which is the top of the square.
-		float across = 1.0 - at.x * at.x;
-		float along = smoothstep(1.0, -0.6, at.y) * smoothstep(-1.0, -0.9, at.y);
+		// Pointed at both ends.
+		float thick = max(smoothstep(-1.0, -0.35, at.y) * mix(1.0, 0.35, smoothstep(-0.35, 1.0, at.y)), 0.001);
+		float across = max(1.0 - at.x * at.x / (thick * thick), 0.0);
+		float along = smoothstep(1.0, -0.6, at.y);
 		float light = across * across * along;
 		ALBEDO = (tint * 2.2 * light + vec3(2.0, 1.8, 1.4) * pow(across, 6.0) * along * along) * mix(0.5, 1.0, left);
 		ALPHA = 0.0;

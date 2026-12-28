@@ -18,6 +18,12 @@ Every weapon has its own kind of shot instead of a thin line: a flash that light
 - **Result:** in `main`, for every building, unit and native that shoots.
 - **Unconfirmed:** all looks. That a shell from a Mortar (0.75 seconds) or a Lobber (0.6 seconds) now takes time to land, follows its target, and hurts only then; if the target dies first, it lands where that was. All other shots still hit at once, and only look as if they fly. That turrets snap to their target when they shoot. That splash damage no longer draws a ring.
 
+### The player chooses where the Town Hall lands
+A run starts with a look over the whole map. The player picks a spot within a certain radius, and the Town Hall comes down there from orbit.
+- **Why:** Evan wants the player to make a choice about which resources to prioritize.
+- **Result:** in `main`, for skirmishes, debug mode and expeditions.
+- **Unconfirmed:** that "command center" means the Town Hall. That the radius is 30 cells around the middle of the map, never closer than 45 cells to a native settlement, with one open cell on every side. That the screen counts the stone, timber and room in the building area and the way to the nearest natives. That the middle keeps its deposits, so it is always a safe choice, and other spots can have more of one and less of the other. That time only starts after the landing, and that a landing can't be taken back. That the same number still gives the same map, but how the natives walk also depends on the landing. How the descent looks.
+
 ### Armies march together and can dig in
 An army is what the player selects or keeps under a number. Dig in turns it into a closed ring that the swarm goes for like for a building.
 - **Why:** Evan wants armies to be able to become their own defensive position when a swarm comes, and chose this as the first step of [Armies in the world](https://claude.ai/artifact/XwVa6pQQWZ1KV23wp9amZj).

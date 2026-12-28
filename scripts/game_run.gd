@@ -23,6 +23,7 @@ static func start(tree: SceneTree, run_seed: int, debug: bool) -> void:
 
 static func begin(tree: SceneTree, next: RunSetup) -> void:
 	setup = next
+	setup.picks_landing = true
 	_change_scene(tree, GAME_SCENE)
 
 

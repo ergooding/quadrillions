@@ -74,6 +74,12 @@ func begin(recipe: MapRecipe) -> void:
 	_draw()
 
 
+## The Town Hall is going to stand with its middle on a cell. Call it before anything is built
+## and before anything asks where the natives come from.
+func land_at(cell: Vector2i) -> void:
+	MapGenerator.move_home(map, cell)
+
+
 func _process(_delta: float) -> void:
 	refresh()
 
