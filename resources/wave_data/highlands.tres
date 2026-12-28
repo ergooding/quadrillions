@@ -20,7 +20,7 @@ weight = 2.0
 script = ExtResource("wave_option")
 enemy = ExtResource("hulk")
 threat = 5.0
-from_wave = 3
+from_wave = 5
 weight = 3.0
 
 [sub_resource type="Resource" id="Slinger"]

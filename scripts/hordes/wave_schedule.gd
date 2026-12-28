@@ -14,11 +14,11 @@ extends Resource
 @export_group("Threat")
 ## Threat of the first wave, and how it goes up: with the number of waves before it, and
 ## with the square of that number.
-@export var first_threat: float = 10.0
-@export var more_each_wave: float = 10.0
-@export var more_squared: float = 8.0
+@export var first_threat: float = 12.0
+@export var more_each_wave: float = 90.0
+@export var more_squared: float = 0.5
 ## The final assault is so many times as strong as a wave at that time.
-@export var assault_strength: float = 3.2
+@export var assault_strength: float = 2.2
 
 @export_group("Time")
 ## Seconds before the first wave, the others and the final assault. They count from when the
@@ -26,9 +26,9 @@ extends Resource
 @export var first_delay: float = 60.0
 @export var delay: float = 120.0
 @export var assault_delay: float = 180.0
-## Enemies that set out per second. Large waves go faster, to be on their way within
-## longest_spawn seconds.
-@export var spawn_rate: float = 3.5
+## Enemies that set out per second, at least. Large waves go faster, to be on their way within
+## longest_spawn seconds. This is how dense a stream is, and with the size of a wave how long.
+@export var spawn_rate: float = 4.0
 @export var longest_spawn: float = 40.0
 
 @export_group("Settlements")
