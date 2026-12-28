@@ -17,6 +17,12 @@ Evan asked for all open issues to be worked out and built on one branch, `issues
 - **Result:** in `main`, on every kind of world. It changes "Deposits don't block anybody, except dense forest", and brings dense forest closer than the 18 cells under "Dense forests block movement".
 - **Unconfirmed:** that rock outcrops stop the player's units as well, can't be built on and can't be cleared, while dense forest still can. That they also stand in the open instead of only beside cliffs, about three times as many cells as before. That a thin edge of loose rocks and trees stops nobody. That within 14 cells of the Town Hall only the starting deposits are in the way, and that these are solid and have 24 cells instead of 16. That outcrops don't stop shots. That natives clear the ground they settle on.
 
+### Circles of walls can begin at the edge
+An obvious option for circles and parts of circles, where the first click sets the edge and the second the center.
+- **Why:** Evan's request. No reason recorded.
+- **Result:** in `main`.
+- **Unconfirmed:** that it is a button that swaps the two clicks, with the key Q; that the center still comes first until the player changes it; and that a part of a circle takes a third click for its end.
+
 ### Walls are cheap, and other buildings upgrade them
 - **Why:** Evan found that the resources didn't allow for good mazes. Walls must cost significantly less and be upgradeable through other buildings.
 - **Result:** in `main`.
@@ -47,7 +53,7 @@ The expected way to play is to lead enemies through a maze, so features and numb
 ### Walls can be drawn as diagonals, circles and parts of circles
 - **Why:** Evan's request, to improve the tools for drawing walls. No reason recorded.
 - **Result:** in `main`. "Planning and building" in [DESIGN.md](DESIGN.md) says how each works.
-- **Unconfirmed:** that a part of a circle is drawn from its middle in two steps, and not through three points; that lines snap to eight directions; that placing walls always starts with the line; the keys N, E and P, because L, C and A are buildings; and that the buttons take the last three places of the Defensive page.
+- **Unconfirmed:** that a part of a circle is drawn from its middle in two steps, and not through three points; that lines snap to eight directions; that placing walls always starts with the line; the keys N, E and P, because L, C and A are buildings; and that the buttons take the last places of the Defensive page.
 
 ### Walls are stronger than units
 A wall must hold longer than any unit that closes the way.

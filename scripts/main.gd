@@ -658,6 +658,7 @@ func _wire_signals() -> void:
 	_forestry.clearing_finished.connect(_on_clearing_finished)
 	_hud.cancel_training_requested.connect(_on_cancel_training_requested)
 	_hud.wall_tool_requested.connect(_on_wall_tool_requested)
+	_hud.from_edge_requested.connect(_on_from_edge_requested)
 	_hud.demolish_requested.connect(_on_demolish_requested)
 	_hud.cancel_requested.connect(_on_cancel_requested)
 	_hud.pause_requested.connect(_toggle_pause)
@@ -711,7 +712,7 @@ func _wire_signals() -> void:
 func _on_build_requested(data: BuildingData) -> void:
 	_hud.open_category(data.category)
 	_placer.start_placement(data)
-	var hint := HUD.WALL_TOOLS[0][5] if data.is_drawn else "Click to place the %s, with Shift to place more." % data.display_name
+	var hint := _hud.wall_hint() if data.is_drawn else "Click to place the %s, with Shift to place more." % data.display_name
 	var extract := ExtractAbility.of(data)
 	if extract != null:
 		hint = "Place the %s next to %s, with Shift to place more." % [
@@ -725,9 +726,12 @@ func _on_build_requested(data: BuildingData) -> void:
 
 func _on_wall_tool_requested(tool: BuildingPlacer.Tool) -> void:
 	_placer.set_tool(tool)
-	for entry: Array in HUD.WALL_TOOLS:
-		if entry[0] == tool:
-			_hud.show_message(entry[5] + " Right-click to stop.", UiArt.GOLD, true)
+	_hud.show_message(_hud.wall_hint() + " Right-click to stop.", UiArt.GOLD, true)
+
+
+func _on_from_edge_requested() -> void:
+	_placer.set_from_edge(not _placer.from_edge)
+	_hud.show_message(_hud.wall_hint() + " Right-click to stop.", UiArt.GOLD, true)
 
 
 func _on_selection_changed() -> void:
@@ -1278,6 +1282,9 @@ func _press_button_key(key: InputEventKey) -> void:
 			if _is_hotkey(key, entry[2]):
 				_on_wall_tool_requested(entry[0])
 				return
+	if _hud.is_from_edge_open() and _is_hotkey(key, HUD.FROM_EDGE_KEY):
+		_on_from_edge_requested()
+		return
 	# A building's letter works on every page of the build menu.
 	if _hud.is_build_menu_open():
 		for data: BuildingData in _placeable_types():

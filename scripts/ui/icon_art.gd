@@ -54,6 +54,8 @@ const PICTURES: Dictionary = {
 	"orbit_up": "11 4 5 11 white; 12 1 3 3 red; 9 11 2 4 red; 16 11 2 4 red; 12 15 3 5 orange!; 4 5 2 9 green!; 2 7 6 2 green!; 3 6 4 1 green!",
 	"orbit_down": "10 9 7 7 wood; 8 2 11 3 red; 6 5 3 2 red; 18 5 3 2 red; 8 7 2 2 white!; 17 7 2 2 white!; 22 6 2 9 gold!; 20 11 6 2 gold!; 21 13 4 1 gold!",
 	# The shapes to draw walls in
+	"from_center": "11 16 4 4 gold!; 12 12 2 2 lime!; 12 8 2 2 lime!; 10 7 6 1 lime!; 11 6 4 1 lime!; 12 5 2 1 lime!; 11 1 4 2 white!; 4 2 5 2 stone; 17 2 5 2 stone; 2 5 3 4 stone; 21 5 3 4 stone",
+	"from_edge": "11 1 4 4 gold!; 12 7 2 2 lime!; 12 11 2 2 lime!; 10 13 6 1 lime!; 11 14 4 1 lime!; 12 15 2 1 lime!; 4 2 5 2 stone; 17 2 5 2 stone; 2 5 3 4 stone; 21 5 3 4 stone; 12 18 2 2 white!",
 	"line": "3 16 4 4 stone; 7 13 4 4 stone; 11 10 4 4 stone; 15 7 4 4 stone; 19 4 4 4 stone",
 	"circle": "10 1 6 4 stone; 5 3 5 4 stone; 16 3 5 4 stone; 3 7 4 8 stone; 19 7 4 8 stone; 5 15 5 4 stone; 16 15 5 4 stone; 10 17 6 4 stone; 12 10 2 2 gold!",
 	"part_circle": "10 1 6 4 stone; 5 3 5 4 stone; 16 3 5 4 stone; 3 7 4 8 stone; 19 7 4 8 stone; 12 14 2 2 gold!",

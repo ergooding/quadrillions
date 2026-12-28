@@ -85,8 +85,9 @@ Building relative to other buildings only works if the player can see the rules,
 - **What you see is what you build**: `BuildingPlacer.plan` lists the buildings the next click or drag will place. The preview draws it and placing builds it.
 - **Walls are drawn as shapes.** While walls are being placed, the Defensive page also has:
   - **Line**: drag from end to end. It snaps to the closest of eight directions, and with Shift held it turns a corner.
-  - **Circle**: drag from the middle outward. If it starts on a building, it goes evenly around that.
-  - **Part of a circle**: drag from the middle to where the wall starts and let go. Then go around, either way, and click where it ends. The rest of the circle shows as a guide.
+  - **Circle**: click the center and then the edge, or drag from one to the other. With its center on a building, it goes evenly around that.
+  - **Part of a circle**: the same, with the edge where the wall starts. Then go around, either way, and click where it ends. The rest of the circle shows as a guide.
+  - **Edge first**: a button beside the circles swaps the first two clicks, so that the first sets the edge and the second the center. The circle then goes exactly through the first cell. The choice stays until it is changed.
   - Every shape is closed: each wall touches the next at a side or a corner. Where something is in the way it leaves a hole, and walls that are there already are kept and not paid again. Right click or Esc drops the shape. Placing walls always starts with the line.
 - **Route preview**: while placing or paused, arrows show the streams the next wave will form, in a color per enemy type, as if the planned and unfinished buildings stood. It moves bodies by the same code as the enemies, so it can't disagree with them. If there is no way in, it marks the building they will break through.
 - Sealing the map is allowed. Enemies then break through the weakest point.
@@ -124,6 +125,7 @@ The controls are those of Warcraft 3, with its default keys. **A letter presses 
 | C, W, J, A, O | Stone Cutter, Wall, Juggernaut, Scatter Tower, Mortar |
 | D, S, N, F | Upgrade the damage, speed, range or fire of towers |
 | N, E, P | While placing walls: line, circle, part of a circle |
+| Q | While drawing circles: begin at the edge or at the center |
 | I, M, D | Civic, Military and Defensive page |
 | T | Choose a tower's target; turn the line of a squad |
 | X, twice | Demolish |
