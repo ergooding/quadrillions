@@ -3,6 +3,7 @@ shader_type spatial;
 render_mode cull_disabled;
 
 #include "res://scripts/weather/weather.gdshaderinc"
+#include "res://scripts/effects/cel.gdshaderinc"
 
 // A model from art/ has its own colors, as their square roots; see building.gdshader.
 uniform vec4 color : source_color = vec4(1.0);
@@ -42,6 +43,8 @@ void fragment() {
 	ALBEDO = color.rgb * COLOR.rgb * COLOR.rgb * shade * mix(vec3(1.0), ground_tint, is_ground);
 	// Blades of grass are lit like the ground they stand on.
 	NORMAL = normalize(mix(NORMAL, (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz, is_ground));
-	ROUGHNESS = 1.0;
+	ALBEDO = vivid(ALBEDO, 1.15) * 1.1;
+	// Grass gets no outlines, or a meadow would be all lines.
+	ROUGHNESS = mix(OUTLINED, 1.0, step(0.5, is_ground));
 	SPECULAR = 0.1;
 }

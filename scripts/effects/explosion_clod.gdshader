@@ -4,6 +4,7 @@ shader_type spatial;
 render_mode skip_vertex_transform, shadows_disabled;
 
 #include "res://scripts/map/ground_heights.gdshaderinc"
+#include "res://scripts/effects/cel.gdshaderinc"
 
 uniform float age = 0.0;
 uniform float radius = 1.0;
@@ -32,7 +33,7 @@ void vertex() {
 
 void fragment() {
 	ALBEDO = vec3(0.085, 0.06, 0.04);
-	ROUGHNESS = 1.0;
+	ROUGHNESS = OUTLINED;
 	// Fresh out of the fire they glow.
 	EMISSION = vec3(1.4, 0.45, 0.1) * smoothstep(0.45, 0.0, age);
 }

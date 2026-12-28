@@ -74,6 +74,9 @@ Debug mode is a normal run with extra buttons, for trying out defenses:
 - The route preview shows the streams from the emitters.
 - The map holds 2000 enemies at once.
 
+## The look
+The game looks like a comic: light in hard steps, cool shade, strong colors and dark outlines around everything that stands on the ground. The ground itself is drawn in hard pixels. Smoke, fire and clouds are flat shapes with hard edges, and smoke stays see-through, so it doesn't hide the fight.
+
 ## Weather
 Clouds, rain and wind move across the map. They decide how fire spreads (see "Fire"), and otherwise only change how the map looks.
 

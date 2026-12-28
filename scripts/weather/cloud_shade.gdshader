@@ -13,6 +13,8 @@ uniform vec3 rain_light = vec3(0.74, 0.80, 0.86);
 
 // PIXELS in ground.gdshader.
 const float GROUND_PIXELS = 16.0;
+// It gets darker in hard steps, like all light.
+const float SHADE_STEPS = 3.0;
 
 void vertex() {
 	POSITION = vec4(VERTEX.xy, 1.0, 1.0);
@@ -28,6 +30,7 @@ void fragment() {
 	// In the pixels of the ground, so that the shade doesn't look smooth on top of them.
 	at = (floor(at * GROUND_PIXELS) + 0.5) / GROUND_PIXELS;
 	vec4 weather = weather_at(at);
-	ALBEDO = mix(vec3(1.0), cloud_light, cloud_shade(at, weather.r))
+	float shade = floor(cloud_shade(at, weather.r) * SHADE_STEPS + 0.5) / SHADE_STEPS;
+	ALBEDO = mix(vec3(1.0), cloud_light, shade)
 		* mix(vec3(1.0), rain_light, weather.g);
 }

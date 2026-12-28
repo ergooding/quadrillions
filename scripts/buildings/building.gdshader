@@ -29,8 +29,11 @@ const vec3 EMBER = vec3(1.0, 0.22, 0.02);
 const vec3 WOUND = vec3(0.16, 0.008, 0.006);
 // Damage is drawn in squares, this many per cell.
 const float HARM_PIXELS = 24.0;
+// The same as in ground.gdshader.
+const float PIXELS = 16.0;
 
 #include "res://scripts/effects/crowd_shade.gdshaderinc"
+#include "res://scripts/effects/cel.gdshaderinc"
 
 varying vec3 at;
 // Where it is on the map, and how high above the ground.
@@ -76,19 +79,23 @@ void fragment() {
 		discard;
 	}
 	vec3 color = COLOR.rgb * COLOR.rgb * mix(vec3(1.0), tint, UV2.x);
-	color *= 0.86 + 0.28 * grain(at * 5.0);
-	color *= mix(crowd_light(place.xz, place.y), 1.0, UV.x);
+	// Mottled in squares, like the ground.
+	vec3 square = (floor(at * hurt.z * PIXELS + 0.37) + 0.5) / PIXELS;
+	float mottle = 0.6 * grain(square * 3.1) + 0.4 * grain(square * 11.0);
+	color *= 0.90 + 0.10 * (step(0.42, mottle) + step(0.60, mottle));
+	color *= mix(floor(crowd_light(place.xz, place.y) * 4.0 + 0.5) / 4.0, 1.0, UV.x);
+	color = vivid(color, 1.35) * 1.15;
 	ROUGHNESS = 1.0 - UV.y;
 	if (alive > 0.8 && UV.x < 0.5) {
 		// Wet flesh: blotches, veins, and spots that glisten.
 		vec3 skin = at * hurt.z;
 		float blotch = grain(skin * 6.0 + 31.0);
-		color = mix(color, color * vec3(0.55, 0.45, 1.5) + vec3(0.02, 0.0, 0.02), smoothstep(0.55, 0.8, blotch));
-		color = mix(color, color * vec3(1.25, 1.9, 1.3), smoothstep(0.42, 0.2, blotch));
+		color = mix(color, color * vec3(0.55, 0.45, 1.5) + vec3(0.02, 0.0, 0.02), step(0.66, blotch));
+		color = mix(color, color * vec3(1.25, 1.9, 1.3), step(blotch, 0.32));
 		float vein = abs(grain(skin * 8.0) - 0.5);
 		vein = min(vein, abs(grain(skin * 13.0 + 7.0) - 0.5) * 1.6);
 		color = mix(color, vec3(0.085, 0.012, 0.075), 0.8 * step(vein, 0.032));
-		ROUGHNESS = mix(0.10, 0.34, grain(skin * 14.0));
+		ROUGHNESS = 0.12;
 		SPECULAR = 0.75;
 	}
 	float shine = 1.0;
@@ -123,6 +130,7 @@ void fragment() {
 		}
 	}
 	SPECULAR = 0.35;
+	ROUGHNESS = min(ROUGHNESS, OUTLINED);
 	if (place.y > line) {
 		// Not there yet: the lattice it will be fitted to.
 		vec3 cell = abs(fract(at * 3.0) - 0.5);

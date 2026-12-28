@@ -10,6 +10,12 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-28
 
+### The game looks cel shaded, like a comic
+Light falls in hard steps, models have dark outlines, and colors are strong. The ground keeps its pixels, and surfaces a little texture. This goes on from "Nothing in the pixelated look is smoothed".
+- **Why:** Evan asked for a more cel-shaded approach. Of two trial versions, a restrained one and a full comic look, Evan preferred the full one with some of the texture of the other.
+- **Result:** in `main`, for everything with a model, plants and the ground.
+- **Unconfirmed:** which texture that means: the pixelated ground with its blades of grass as in the restrained version, and faint mottling in squares on buildings and units. That smoke, explosions, flames, flashes, clouds and the shade of clouds have hard edges and flat tones too; until now they stayed soft on purpose. That lines get fainter far away, so a swarm doesn't turn black, and that grass and the edges of the ground have none.
+
 ### Natives attack units that close the way before they go around
 Each unit that closes the way holds a small number of natives of a wave. Once it does, the others follow their path around it as before. This changes "Natives don't leave their route for units".
 - **Decided by Evan:** all of that. Evan calls them "wall units".
@@ -138,7 +144,7 @@ The size, length and density that the seventh wave had are there from about the 
 Pixels stay hard, on the ground and in the interface. Evan compared the soft look to an SNES game that is antialiased.
 - **Why:** Evan doesn't like the smoothing.
 - **Result:** in `main`. It was no post-processing: the ground was colored in pixels, but its kinds, shores, puddles and stones blended softly into each other. They now change in hard steps with ragged edges, and the edges of splats and of the sun's shadows are hard too.
-- **Unconfirmed:** that this was what Evan saw. That shade from clouds and crowds still gets darker gradually, though in the ground's pixels, and that smoke, fire and the clouds themselves stay soft.
+- **Unconfirmed:** that this was what Evan saw. That shade from clouds and crowds still gets darker gradually, though in the ground's pixels, and that smoke, fire and the clouds themselves stay soft (both replaced by "The game looks cel shaded, like a comic").
 
 ### Prices are easy to see, and the interface is finer, like Diablo 2
 Costs must be easy to read. The interface moves up slightly in resolution, towards the time of Diablo 2. This builds on "The interface follows Warcraft 2 and StarCraft 1, with original art".

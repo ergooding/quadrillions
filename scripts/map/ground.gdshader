@@ -39,6 +39,7 @@ uniform float side_depth = 8.0;
 #include "res://scripts/map/ground_heights.gdshaderinc"
 #include "res://scripts/weather/weather.gdshaderinc"
 #include "res://scripts/effects/crowd_shade.gdshaderinc"
+#include "res://scripts/effects/cel.gdshaderinc"
 
 varying vec2 cell;
 varying float height;
@@ -305,7 +306,7 @@ void fragment() {
 	if (cell.x <= 0.0 || cell.y <= 0.0 || cell.x >= map_size || cell.y >= map_size) {
 		ground = vec3(0.03, 0.028, 0.025);
 	}
-	ground *= crowd_light(fine, 0.0);
+	ground *= stepped(crowd_light(fine, 0.0), 6.0, grain);
 	float line = lines(cell, 0.04) * 0.30;
 	line = max(line, lines(cell / major_every, 0.08 / major_every) * 0.60);
 	vec3 shown = mix(ground, line_color, line * planning);
@@ -316,7 +317,7 @@ void fragment() {
 		shown = mix(shown, area_color, placing * 0.22 * step(abs(area - 1.0), 0.25));
 		shown = mix(shown, area_color, area_line(cell) * max(planning, placing) * 0.85);
 	}
-	ALBEDO = shown;
+	ALBEDO = vivid(shown, 1.12) * 1.1;
 	ROUGHNESS = 1.0 - gloss;
 	SPECULAR = mix(0.1, 0.5, max(water, gloss));
 }

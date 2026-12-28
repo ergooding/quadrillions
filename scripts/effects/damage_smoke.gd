@@ -22,7 +22,10 @@ func _init(size: Vector3) -> void:
 		_puff.rings = 3
 		var material := StandardMaterial3D.new()
 		material.vertex_color_use_as_albedo = true
-		material.roughness = 1.0
+		# Lit in one hard step, like everything else.
+		material.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
+		material.roughness = 0.1
+		material.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
 		_puff.material = material
 	draw_pass_1 = _puff
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

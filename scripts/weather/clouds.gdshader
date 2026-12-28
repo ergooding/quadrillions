@@ -56,7 +56,8 @@ void fragment() {
 	// Start each pixel a bit differently, or the steps would show as layers.
 	float start = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
 
-	vec3 color = vec3(0.0);
+	// How lit and how rainy what shows of the cloud is, as shares of what it covers.
+	vec2 seen = vec2(0.0);
 	float open = 1.0;
 	for (int i = 0; i < STEPS; i++) {
 		vec3 at = world + along * stride * (float(i) + start);
@@ -71,16 +72,20 @@ void fragment() {
 		vec3 sunward = at + to_sun * thickness * 0.3;
 		float cover = cloud_at(sunward.xz).x - (sunward.y - bottom) / thickness;
 		float light = (1.0 - smoothstep(-0.5, 0.4, cover)) * mix(0.55, 1.0, height);
-		vec3 dark = mix(shaded_color, shaded_rain_color, cloud.y);
-		vec3 bright = mix(lit_color, lit_rain_color, cloud.y);
 		float passed = exp(-inside * density * stride);
-		color += open * (1.0 - passed) * mix(dark, bright, light);
+		seen += open * (1.0 - passed) * vec2(light, cloud.y);
 		open *= passed;
 		if (open < 0.02) {
 			break;
 		}
 	}
 	float covered = 1.0 - open;
-	ALBEDO = color / max(covered, 0.001);
-	ALPHA = covered * shown;
+	seen /= max(covered, 0.001);
+	// Three flat tones and a hard edge, like in a comic.
+	seen.y = floor(seen.y * 2.0 + 0.5) / 2.0;
+	float light = floor(clamp(seen.x * 1.15, 0.0, 1.0) * 2.0 + 0.5) / 2.0;
+	vec3 dark = mix(shaded_color, shaded_rain_color, seen.y);
+	vec3 bright = mix(lit_color, lit_rain_color, seen.y);
+	ALBEDO = mix(dark, bright, light);
+	ALPHA = step(0.45, covered) * shown;
 }
