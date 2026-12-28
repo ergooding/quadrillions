@@ -10,6 +10,11 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-28
 
+### Gatherers use up the deposits
+Every deposit holds an amount of its resource. Gatherers take from it, and once it is empty, it is gone from the map.
+- **Why:** Evan's request. No reason recorded.
+- **Status:** not built yet (#39). Until then deposits never run out.
+
 ### Waves start when the player finds the first enemy base
 Natives come from specific buildings in bases out in the wild. A fog of war hides the bases, so the player has to explore. No wave sets out before the first base is contacted, and where a base's swarm comes from and goes doesn't show until that base is revealed.
 - **Why:** Evan wants the player to have to explore, with time to build up the base meanwhile.
@@ -579,7 +584,7 @@ The settlers use organic parts from the native populations to build grotesque ab
 ### There are five resources, and enemies can drop all of them
 Money, stone, timber, supplies and organic material. Drops scale with the enemy type. Base enemies always give organic material and a little of one other resource.
 - **Why:** the player should not easily run out.
-- **Unconfirmed:** supplies are a limit on population, not something that is spent (#4). Deposits never run out.
+- **Unconfirmed:** supplies are a limit on population, not something that is spent (#4). Deposits never run out. Evan decided on 2026-12-28 that they will (#39).
 
 ### The interface follows Warcraft 2 and StarCraft 1, with original art
 - **Why:** Evan has always liked that style. All art and the font are our own, with nothing taken from those games.
