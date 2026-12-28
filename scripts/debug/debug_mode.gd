@@ -1,7 +1,8 @@
 ## DebugMode — tools for trying out defenses: place emitters that keep sending
 ## enemies, and send batches on demand. main.gd adds it if GameRun.is_debug.
 ##
-## The waves are off until the player turns them on, and the Town Hall can't fall.
+## The waves are off until the player turns them on, and the Town Hall can't fall. Whatever the
+## player builds, upgrades, trains or researches is done at once, unless they turn that off.
 class_name DebugMode
 extends Node3D
 
@@ -14,6 +15,11 @@ var placer: BuildingPlacer = null
 var hud: HUD = null
 var horde_manager: HordeManager = null
 var route_preview: RoutePreview = null
+## The systems that make things over time. Each has a finish_all.
+var makers: Array[Node] = []
+
+## True if everything ordered is finished at once, also while paused.
+var is_instant: bool = true
 
 var emitters: Array[EnemyEmitter] = []
 
@@ -42,6 +48,7 @@ func _ready() -> void:
 	_panel.clear_emitters_pressed.connect(_clear_emitters)
 	_panel.batch_pressed.connect(send_batch)
 	_panel.waves_pressed.connect(_toggle_waves)
+	_panel.instant_pressed.connect(_toggle_instant)
 	_panel.clear_enemies_pressed.connect(horde_manager.clear_units)
 	hud.add_panel(_panel)
 	_update_preview()
@@ -189,6 +196,11 @@ func _toggle_waves() -> void:
 	_update_preview()
 
 
+func _toggle_instant() -> void:
+	is_instant = not is_instant
+	_panel.set_instant(is_instant)
+
+
 ## Repair the Town Hall after every hit, so that a test can go on.
 func _on_building_damaged(building: Node3D, _hp: float) -> void:
 	if building == BuildGrid.get_unique("town_hall"):
@@ -201,6 +213,9 @@ func _on_building_damaged(building: Node3D, _hp: float) -> void:
 # ---------------------------------------------------------------------------
 
 func _process(_delta: float) -> void:
+	if is_instant:
+		for maker: Node in makers:
+			maker.call(&"finish_all")
 	if _waiting > 0 and not get_tree().paused:
 		var count := _waiting
 		_waiting = 0

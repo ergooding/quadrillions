@@ -49,6 +49,15 @@ func _process(delta: float) -> void:
 	count_population()
 
 
+## Let out every unit in training now, also while paused. For DebugMode. Units wait inside a
+## building that walks or is built in on all sides, as they always do.
+func finish_all() -> void:
+	for trainer: Trainer in _trainers.values():
+		for i: int in range(trainer.queue.size()):
+			trainer.time_left = 0.0
+			_finish(trainer)
+
+
 ## Tell Economy how much of the supplies all units take up.
 func count_population() -> void:
 	var population := 0

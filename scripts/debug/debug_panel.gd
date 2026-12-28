@@ -6,6 +6,7 @@ signal place_pressed
 signal clear_emitters_pressed
 signal batch_pressed(count: int)
 signal waves_pressed
+signal instant_pressed
 signal clear_enemies_pressed
 
 const WIDTH: float = 250.0
@@ -23,6 +24,7 @@ var _batch: int = 2
 var _next_y: float = 18.0
 var _place_button: ConsoleButton = null
 var _waves_button: ConsoleButton = null
+var _instant_button: ConsoleButton = null
 
 
 func _ready() -> void:
@@ -50,6 +52,8 @@ func _ready() -> void:
 	_next_y += 8.0
 	_waves_button = _add_button("", func() -> void: waves_pressed.emit())
 	set_waves(false)
+	_instant_button = _add_button("", func() -> void: instant_pressed.emit())
+	set_instant(true)
 	_add_button("Clear enemies", func() -> void: clear_enemies_pressed.emit())
 
 	anchor_left = 1.0
@@ -77,6 +81,11 @@ func set_placing(placing: bool) -> void:
 func set_waves(on: bool) -> void:
 	_waves_button.text = "Waves: on" if on else "Waves: off"
 	_waves_button.queue_redraw()
+
+
+func set_instant(on: bool) -> void:
+	_instant_button.text = "Instant building: on" if on else "Instant building: off"
+	_instant_button.queue_redraw()
 
 
 func _add_button(text: String, action: Callable) -> ConsoleButton:

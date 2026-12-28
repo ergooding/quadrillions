@@ -201,6 +201,12 @@ The game opens on a menu. Debug mode, entered from there, lets the player place 
 - **Result:** in the game.
 - **Unconfirmed:** the title "Quadrillions" on the menu; that in debug mode the waves start turned off, the Town Hall can't fall, and costs are the same as in a normal run; that batches come from the emitters, or from the settlements if there are none; and the rates and sizes to choose from.
 
+### Debug mode builds instantly
+In debug mode, building and upgrading buildings and units is instant.
+- **Why:** Evan's request. No reason recorded.
+- **Result:** in the game.
+- **Unconfirmed:** that research is instant too, because it holds back upgrades and units; that it also works while paused and without workers; that costs, supplies and needed research stay; and the button that turns it off.
+
 ### Weather moves across the map
 Maps of clouds, rain and wind change over time in a believable way: the wind carries them, and hills and lakes shape them. For now they only change how the game looks. Clouds block light, it rains, and trees sway with the wind.
 - **Why:** Evan's request. "Right now" suggests that weather may affect play later, so the numbers can be read by the game as well as drawn.

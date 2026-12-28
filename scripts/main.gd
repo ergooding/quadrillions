@@ -578,6 +578,7 @@ func _build_debug_mode() -> void:
 	_debug_mode.hud = _hud
 	_debug_mode.horde_manager = _horde_manager
 	_debug_mode.route_preview = _route_preview
+	_debug_mode.makers = [_construction, _upgrades, _improvements, _training, _research]
 	add_child(_debug_mode)
 
 
@@ -979,13 +980,19 @@ func _send_buildings(at: Vector3) -> void:
 ## The one building asked for is placed, so go back to where the build menu was opened.
 func _on_placement_done() -> void:
 	_hud.close_build_menu()
-	if _construction.worker_count() > 0:
+	if not _lacks_workers():
 		_hud.clear_message()
 
 
 func _on_building_placed(_node: Node3D, _data: BuildingData, _cell: Vector2i) -> void:
-	if _construction.worker_count() == 0:
+	if _lacks_workers():
 		_hud.show_message("You have no workers. Train one at the Town Hall.", UiArt.RED, true)
+
+
+## True if nothing gets built because there is nobody to do it.
+func _lacks_workers() -> bool:
+	var is_instant := _debug_mode != null and _debug_mode.is_instant
+	return _construction.worker_count() == 0 and not is_instant
 
 
 func _on_building_removed(node: Node3D, data: BuildingData, refund: Dictionary) -> void:

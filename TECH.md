@@ -30,6 +30,7 @@ Rationale:
 - `GameRun` starts runs and goes to the menu. It resets the autoloads in between, so always change scenes through it. `scenes/main_menu.tscn` opens first; to skip the menu, run `scenes/main.tscn`.
 - `GameRun.setup` is a `RunSetup`: world type, mission, seed, danger, cargo and what the faction adds. `main.gd` reads it, and a run started without one is a skirmish. After an expedition `GameRun` tells `Campaign.current` how it ended.
 - `DebugMode` (`scripts/debug/`) is only added when `GameRun.is_debug` is set. It adds enemies with `HordeManager.spawn`, as the waves do, and tells `RoutePreview` where they come from.
+- For instant building, `DebugMode` calls `finish_all` every frame on its `makers`: `Construction`, `Upgrades`, `Improvements`, `Training` and `Research`. A new system that makes or upgrades buildings or units over time needs a `finish_all` too, and a place in that list in `main.gd`.
 
 ### Map and height
 - `MapGenerator` makes a `MapData` from a `MapRecipe` and a seed (about 0.1 s). A map that fails its checks is made again. A new layer goes after the ones it reads.

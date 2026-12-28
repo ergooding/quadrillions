@@ -27,11 +27,21 @@ func _process(delta: float) -> void:
 	for building: Node3D in _time_left.keys():
 		_time_left[building] -= delta
 		if _time_left[building] <= 0.0:
-			var next := next_of(building)
-			_forget(building)
-			BuildGrid.upgrade_building(building, next)
-			placer.dress(building, next)
-			upgraded.emit(building, next)
+			_finish(building)
+
+
+## Finish every upgrade now, also while paused. For DebugMode.
+func finish_all() -> void:
+	for building: Node3D in _time_left.keys():
+		_finish(building)
+
+
+func _finish(building: Node3D) -> void:
+	var next := next_of(building)
+	_forget(building)
+	BuildGrid.upgrade_building(building, next)
+	placer.dress(building, next)
+	upgraded.emit(building, next)
 
 
 ## Pay for one of a building's next levels and start on it. Returns why that is not

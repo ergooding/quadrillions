@@ -59,6 +59,7 @@ The game opens on a menu: the campaign, a skirmish (one run on its own), debug m
 Debug mode is a normal run with extra buttons, for trying out defenses:
 - **Emitters** are placed on the map and send out enemies at a steady rate, from one every two seconds to 20 a second. Clicking one removes it. Nothing comes out while a building stands on it.
 - **Batches** of 10 to 2000 enemies set out at once, divided over the emitters. Without emitters they come from the native settlements of the next wave. Sent while paused, they wait until time goes on.
+- **Building is instant**: buildings, upgrades, units and research are done as soon as they are ordered, also while paused, and no workers are needed. Costs, supplies and what must be researched first stay the same. A button turns it off, for trying things at their normal speed.
 - **The waves are off** until they are turned on, and the timer stands still meanwhile.
 - **The Town Hall can't fall**, and there is no victory, so a test can go on. All enemies can be cleared at once.
 - The route preview shows the streams from the emitters.

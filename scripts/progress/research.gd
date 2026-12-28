@@ -33,9 +33,20 @@ func _process(delta: float) -> void:
 		var ability := ResearchAbility.of(building.get_meta("building_data"))
 		work.time_left -= delta * ability.power * Progress.factor(StatBonus.Stat.RESEARCH_SPEED)
 		if work.time_left <= 0.0:
-			_works.erase(building)
-			Progress.learn(work.tech)
-			learned.emit(work.tech)
+			_finish(building)
+
+
+## Finish all research now, also while paused. For DebugMode.
+func finish_all() -> void:
+	for building: Node3D in _works.keys():
+		_finish(building)
+
+
+func _finish(building: Node3D) -> void:
+	var tech := tech_of(building)
+	_works.erase(building)
+	Progress.learn(tech)
+	learned.emit(tech)
 
 
 ## Pay for a technology and start on it. Returns why that is not possible, or "".

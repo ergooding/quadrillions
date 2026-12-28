@@ -32,11 +32,22 @@ func _process(delta: float) -> void:
 		for what: ImprovementData in jobs.keys():
 			jobs[what] -= delta
 			if jobs[what] <= 0.0:
-				_end(building, what)
-				var levels := levels_of(building)
-				levels[what] = level_of(building, what) + 1
-				set_levels(building, levels)
-				improved.emit(building, what, levels[what])
+				_finish(building, what)
+
+
+## Finish everything that is being improved now, also while paused. For DebugMode.
+func finish_all() -> void:
+	for building: Node3D in _jobs.keys():
+		for what: ImprovementData in jobs_of(building):
+			_finish(building, what)
+
+
+func _finish(building: Node3D, what: ImprovementData) -> void:
+	_end(building, what)
+	var levels := levels_of(building)
+	levels[what] = level_of(building, what) + 1
+	set_levels(building, levels)
+	improved.emit(building, what, levels[what])
 
 
 # ---------------------------------------------------------------------------

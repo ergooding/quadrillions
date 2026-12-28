@@ -111,6 +111,15 @@ func set_progress(building: Node3D, fraction: float) -> void:
 	placer.show_progress(building, fraction)
 
 
+## Finish every site now, without workers and also while paused. For DebugMode.
+## One that something stands on waits until that is gone.
+func finish_all() -> void:
+	for site: Site in _sites.values():
+		site.done = site.data.build_time
+		if BuildGrid.is_site_clear(site.building):
+			_finish(site)
+
+
 ## How many workers are at a site or on their way there.
 func workers_on(building: Node3D) -> int:
 	return _jobs.values().count(_sites.get(building))
