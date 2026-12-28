@@ -17,6 +17,7 @@ enum Stat {
 	TRAIN_SPEED,
 	RESEARCH_SPEED,
 	ORGANIC_LOOT,
+	WALL_HEALTH,
 }
 
 const NAMES: Dictionary = {
@@ -30,6 +31,7 @@ const NAMES: Dictionary = {
 	Stat.TRAIN_SPEED: "training speed",
 	Stat.RESEARCH_SPEED: "research speed",
 	Stat.ORGANIC_LOOT: "organic material from kills",
+	Stat.WALL_HEALTH: "health of walls and towers",
 }
 
 @export var stat: Stat = Stat.TOWER_DAMAGE

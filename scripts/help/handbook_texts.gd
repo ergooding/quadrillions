@@ -129,6 +129,10 @@ static func _add_tech(result: HandbookArticle, data: TechData, types: Dictionary
 		result.add("Effect", _sentence(StatBonus.describe_all(data.bonuses)))
 	if data.is_project:
 		result.add("Project", "Starting it brings on the final assault, and finishing it wins missions that ask for a project.")
+	result.add("Researched at", _names(types.building_data.filter(
+		func(building: BuildingData) -> bool:
+			var research := ResearchAbility.of(building)
+			return research != null and data in research.tree.techs)))
 	result.add("Needs", _names(data.requires))
 	var unlocked: Array = types.building_data + types.unit_data
 	result.add("Unlocks", _names(unlocked.filter(

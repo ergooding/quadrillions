@@ -51,6 +51,14 @@ enum Category { CIVIC, MILITARY, DEFENSIVE }
 @export var unique: bool = false
 
 
+## The health of a building of this type when nothing is broken, with what the player has
+## unlocked. Use this instead of max_health.
+func full_health() -> float:
+	if category == Category.DEFENSIVE:
+		return max_health * Progress.factor(StatBonus.Stat.WALL_HEALTH)
+	return max_health
+
+
 ## What a building has cost in all that was placed as this type and then upgraded
 ## to a later level.
 func cost_up_to(level: BuildingData) -> Dictionary:

@@ -1201,7 +1201,7 @@ func _refresh_info() -> void:
 	if placing != null:
 		_show_building_type(placing, _placer.get_ghost_extraction(), AttackAbility.of(placing))
 		_health_label.text = "Costs %s    Health %s" % [
-			Economy.describe(placing.cost), _number(placing.max_health)
+			Economy.describe(placing.cost), _number(placing.full_health())
 		]
 		_health_label.position.x = 14.0
 		_health_bar.visible = false
@@ -1216,7 +1216,7 @@ func _refresh_info() -> void:
 		if BuildGrid.is_site(_selection.building):
 			_show_site(_selection.building)
 		else:
-			_show_health(BuildGrid.get_health(_selection.building), data.max_health)
+			_show_health(BuildGrid.get_health(_selection.building), data.full_health())
 			if TrainAbility.of(data) != null:
 				training = _show_queue(_training.queue_of(_selection.building))
 			var note := _work_text(_selection.building)
@@ -1338,7 +1338,7 @@ func _show_group(things: Array) -> void:
 			sites += 1
 			built += _construction.progress_of(thing)
 			continue
-		max_hp += thing.max_health() if thing is PlayerUnit else data.max_health
+		max_hp += thing.max_health() if thing is PlayerUnit else data.full_health()
 		hp += maxf(BuildGrid.get_health(thing) if thing is Node3D else thing.hp, 0.0)
 		if thing is Node3D:
 			upgrading += int(

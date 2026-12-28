@@ -205,7 +205,7 @@ func _toggle_instant() -> void:
 func _on_building_damaged(building: Node3D, _hp: float) -> void:
 	if building == BuildGrid.get_unique("town_hall"):
 		var data: BuildingData = building.get_meta("building_data")
-		BuildGrid.restore_health(building, data.max_health)
+		BuildGrid.restore_health(building, data.full_health())
 
 
 # ---------------------------------------------------------------------------

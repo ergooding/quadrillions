@@ -77,6 +77,7 @@ func _ready() -> void:
 	placer.plan_changed.connect(_request_refresh)
 	BuildGrid.buildings_changed.connect(_request_refresh)
 	BuildGrid.stands_changed.connect(_request_refresh)
+	Progress.changed.connect(_request_refresh)
 	unit_manager.stands_planned.connect(_request_refresh)
 	walking_buildings.destinations_changed.connect(_request_refresh)
 	BuildGrid.site_added.connect(

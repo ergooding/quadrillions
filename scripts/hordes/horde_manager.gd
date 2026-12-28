@@ -117,6 +117,7 @@ func _ready() -> void:
 	BuildGrid.stands_changed.connect(_on_layout_changed)
 	BuildGrid.building_upgraded.connect(
 		func(_building: Node3D, _old: BuildingData, _data: BuildingData) -> void: _on_layout_changed())
+	Progress.changed.connect(_on_layout_changed)   # something may have become stronger
 	Terrain.opened.connect(_on_opened)
 	Terrain.reshaped.connect(func(_area: Rect2i) -> void: _on_layout_changed())
 

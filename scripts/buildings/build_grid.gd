@@ -61,6 +61,9 @@ var _unique_placed: Dictionary = {}
 # Health tracking: building_node -> current_hp (float)
 var _health: Dictionary = {}
 
+# What BuildingData.full_health was when it was last asked: type -> health
+var _full: Dictionary = {}
+
 # Buildings that are walking, so on no cell: building_node -> true
 var _walking: Dictionary = {}
 
@@ -72,6 +75,10 @@ var _stood_on: Dictionary = {}
 var _sites: Dictionary = {}
 # Map: cell -> the site that has reserved it.
 var _reserved: Dictionary = {}
+
+
+func _ready() -> void:
+	Progress.changed.connect(_on_progress_changed)
 
 
 ## Convert a world-space XZ position to grid cell (Vector2i).
@@ -331,9 +338,20 @@ func place_building(cell: Vector2i, footprint: Vector2i, building_node: Node, da
 	_first_cells[building_node] = cell
 	if data.unique:
 		_unique_placed[data.id] = building_node
-	_health[building_node] = data.max_health
+	_full[data] = data.full_health()
+	_health[building_node] = _full[data]
 	building_registered.emit(building_node, data, cell)
 	buildings_changed.emit()
+
+
+## Something may have made buildings stronger or weaker. They keep the share they had left.
+func _on_progress_changed() -> void:
+	for building: Node3D in _health:
+		var data: BuildingData = building.get_meta("building_data")
+		if _full.has(data):
+			_health[building] *= data.full_health() / _full[data]
+	for data: BuildingData in _full:
+		_full[data] = data.full_health()
 
 
 ## Make a building its next level, with the same footprint. It keeps the damage it
@@ -341,7 +359,8 @@ func place_building(cell: Vector2i, footprint: Vector2i, building_node: Node, da
 func upgrade_building(building: Node3D, data: BuildingData) -> void:
 	var old_data: BuildingData = building.get_meta("building_data")
 	building.set_meta("building_data", data)
-	_health[building] += data.max_health - old_data.max_health
+	_full[data] = data.full_health()
+	_health[building] += _full[data] - old_data.full_health()
 	building_upgraded.emit(building, old_data, data)
 
 

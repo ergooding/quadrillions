@@ -183,7 +183,7 @@ func _burn_building(building: Node3D, time: float) -> void:
 	if _buildings[building] <= 0.0:
 		_buildings.erase(building)
 		_flames_outdated = true
-	BuildGrid.damage_building(building, data.max_health * recipe.building_damage * time)
+	BuildGrid.damage_building(building, data.full_health() * recipe.building_damage * time)
 
 
 ## Natives and the player's units alike.

@@ -55,7 +55,7 @@ func order(building: Node3D, tech: TechData) -> String:
 	if refusal != "":
 		return refusal
 	if is_busy(building):
-		return "This laboratory is already working on %s." % tech_of(building).display_name
+		return "This building is already working on %s." % tech_of(building).display_name
 	var missing := Economy.missing(tech.cost)
 	if not Economy.try_spend(tech.cost):
 		return "Not enough %s. %s costs %s." % [

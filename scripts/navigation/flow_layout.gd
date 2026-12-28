@@ -68,7 +68,7 @@ static func create(
 ## Uses full health, not what is left of it, so that the way through a closed base
 ## doesn't change while it is being attacked.
 func _add_cell(cell: Vector2i, data: BuildingData, is_goal: bool) -> void:
-	_close(cell, data.max_health / mini(data.footprint.x, data.footprint.y))
+	_close(cell, data.full_health() / mini(data.footprint.x, data.footprint.y))
 	var i := cell.y * BuildGrid.GRID_SIZE + cell.x
 	targets.erase(i)   # something else may be planned there
 	if is_goal:

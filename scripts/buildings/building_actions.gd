@@ -50,7 +50,9 @@ static func _make(data: BuildingData) -> Array[EntityData]:
 	result.append_array(data.upgrades)
 	result.append_array(data.improvements)
 	var research := ResearchAbility.of(data)
-	if research != null:
+	if research != null and not research.tree.has_pages:
+		result.append_array(research.tree.techs)
+	elif research != null:
 		for branch: TechData.Branch in BRANCHES:
 			var about: Array = BRANCHES[branch]
 			result.append(ActionPage.create(

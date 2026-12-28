@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="TechTree" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/progress/tech_tree.gd" id="tech_tree"]
+[ext_resource type="Script" path="res://scripts/progress/tech_data.gd" id="tech_data"]
+[ext_resource type="Resource" path="res://resources/tech_data/dressed_stone.tres" id="dressed_stone"]
+[ext_resource type="Resource" path="res://resources/tech_data/buttresses.tres" id="buttresses"]
+[ext_resource type="Resource" path="res://resources/tech_data/steel_core.tres" id="steel_core"]
+
+[resource]
+script = ExtResource("tech_tree")
+has_pages = false
+techs = Array[ExtResource("tech_data")]([ExtResource("dressed_stone"), ExtResource("buttresses"), ExtResource("steel_core")])

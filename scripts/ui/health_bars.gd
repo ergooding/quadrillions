@@ -40,7 +40,7 @@ func _draw_bars() -> void:
 		var box := placer.building_box(node)
 		_draw_bar(
 			box.get_center() + Vector3(0.0, box.size.y * 0.5, 0.0), data.footprint.x * 0.8,
-			BuildGrid.get_health(node) / data.max_health
+			BuildGrid.get_health(node) / data.full_health()
 		)
 	for unit: PlayerUnit in unit_manager.units:
 		_draw_bar(

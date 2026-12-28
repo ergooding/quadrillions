@@ -207,6 +207,7 @@ A Laboratory works out one technology at a time, for money and other resources. 
 | Flesh | Grafting (Flesh Vat), then Musculature, Symbiosis (Grafting Hall) and Quickening | The Progenitor |
 | Colony | Supply Lines (Launch Pad), then Prefabrication, Deep Extraction and Commerce | Planetary Charter |
 
+- **Walls are upgraded at the Stone Cutter**: Dressed Stone, Buttresses and Steel Core, one after the other, make all walls and towers stronger, up to two and a half times. The Laboratory isn't needed for them.
 - **The tree is the same on every world**, so that it can be planned, and it starts over on every world. The world, the mission and what the faction brings along make the difference.
 - **A project** needs its whole branch, costs a lot and takes three minutes. Starting one brings on the final assault, and finishing it wins missions that ask for it. So the tree is also a choice of how to win.
 
