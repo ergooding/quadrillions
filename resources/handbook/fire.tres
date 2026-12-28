@@ -7,7 +7,7 @@ script = ExtResource("handbook_page")
 title = "Fire"
 order = 120
 words = PackedStringArray("fire", "fires", "burn", "burns")
-text = "Flame Towers and Bloats set fire to what burns: trees, and buildings made of wood. Fire spreads from there, driven by the wind. Rain puts it out.
+text = "Bloats set fire to what burns: trees, and buildings made of wood. Scatter Towers with the Fire upgrade light trees, but never a building. Fire spreads from there, driven by the wind. Rain puts it out.
 
 - Rock, water, metal and bare ground never burn. A strip without trees or a line of walls holds it.
 - It hurts everybody who stands in it, yours included.

@@ -40,9 +40,14 @@ func known_count() -> int:
 
 ## Why something can't be built, trained or upgraded to yet, or "".
 func problem(data: EntityData) -> String:
-	if data.needs_tech == null or knows(data.needs_tech.id):
+	return tech_problem(data.needs_tech)
+
+
+## The same for what needs a technology, which may be null.
+func tech_problem(tech: TechData) -> String:
+	if tech == null or knows(tech.id):
 		return ""
-	return "Research %s at a Laboratory first." % data.needs_tech.display_name
+	return "Research %s at a Laboratory first." % tech.display_name
 
 
 # ---------------------------------------------------------------------------

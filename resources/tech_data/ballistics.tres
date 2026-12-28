@@ -6,7 +6,7 @@
 script = ExtResource("tech_data")
 id = "ballistics"
 display_name = "Ballistics"
-description = "Unlocks Tower IV."
+description = "Unlocks the third level of the damage, speed and range upgrades of towers."
 cost = {"money": 80, "stone": 40}
 branch = 0
 research_time = 40.0

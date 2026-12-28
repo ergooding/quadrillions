@@ -67,6 +67,9 @@ func _ready() -> void:
 			if buildings.has(node):
 				_unmark(node)
 				_refresh_marks())
+	BuildGrid.building_improved.connect(func(node: Node3D) -> void:
+		if buildings.has(node):
+			_show_range())
 	Terrain.reshaped.connect(func(_area: Rect2i) -> void: _update_range(true))
 
 	# Below the interface.
@@ -454,7 +457,8 @@ func _show_range() -> void:
 		return
 	_range_marks = Node3D.new()
 	_range = add_ability_marks(
-		_range_marks, building.get_meta("building_data") if building != null else own_unit.data
+		_range_marks, building.get_meta("building_data") if building != null else own_unit.data,
+		Improvements.attack_of(building) if building != null else AttackAbility.of(own_unit.data)
 	)
 	_markers[things[0]].add_child(_range_marks)
 	_update_range()
@@ -510,9 +514,8 @@ static func make_ring(radius: float, thickness: float, color: Color) -> Node3D:
 
 ## Show the area a building or unit collects from, and how far it can shoot. Returns
 ## the outline for the latter, which still has to be told where it is, or null.
-static func add_ability_marks(marker: Node3D, data: EntityData) -> RangeOutline:
+static func add_ability_marks(marker: Node3D, data: EntityData, attack: AttackAbility) -> RangeOutline:
 	var outline: RangeOutline = null
-	var attack := AttackAbility.of(data)
 	if attack != null and attack.is_ranged():
 		outline = RangeOutline.new(attack, RANGE_COLOR)
 		marker.add_child(outline)

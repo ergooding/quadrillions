@@ -14,7 +14,7 @@ const GROUND_DETAIL: int = 4
 const BUILDINGS: Array[String] = [
 	"habitat", "stone_cutter", "forestry_station", "market", "laboratory", "launch_pad",
 	"barracks", "flesh_vat", "grafting_hall", "juggernaut",
-	"wall", "tower",
+	"wall", "tower", "scatter_tower", "mortar",
 	"town_hall",
 ]
 
@@ -38,6 +38,7 @@ var _walking_buildings: WalkingBuildings = null
 var _construction: Construction = null
 var _forestry: Forestry = null
 var _upgrades: Upgrades = null
+var _improvements: Improvements = null
 var _repairs: Repairs = null
 var _research: Research = null
 var _government: Government = null
@@ -112,7 +113,8 @@ func _ready() -> void:
 	_wire_signals()
 	_hud.setup(
 		_camera_rig, _placer, _selection, _horde_manager, _unit_manager, _training,
-		_construction, _forestry, _upgrades, _unit_orders, BuildGrid.get_unique("town_hall")
+		_construction, _forestry, _upgrades, _improvements, _unit_orders,
+		BuildGrid.get_unique("town_hall")
 	)
 	_hud.setup_progress(
 		_repairs, _research, _government, _orbit, _tower_system,
@@ -437,6 +439,11 @@ func _build_units() -> void:
 	_upgrades.placer = _placer
 	add_child(_upgrades)
 
+	_improvements = Improvements.new()
+	_improvements.name = "Improvements"
+	_improvements.process_mode = Node.PROCESS_MODE_PAUSABLE
+	add_child(_improvements)
+
 	_history = BuildHistory.new()
 	_history.name = "BuildHistory"
 	_history.process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -568,6 +575,7 @@ func _wire_signals() -> void:
 		func(reason: String) -> void: _hud.show_message(reason, UiArt.RED))
 	_unit_orders.aiming_stopped.connect(_hud.clear_message)
 	_upgrades.upgraded.connect(_on_upgraded)
+	_improvements.improved.connect(_on_improved)
 	_forestry.clearing_started.connect(_on_clearing_started)
 	_forestry.clearing_finished.connect(_on_clearing_finished)
 	_hud.cancel_training_requested.connect(_on_cancel_training_requested)
@@ -646,6 +654,8 @@ func _on_action_requested(action: EntityData) -> void:
 		_train(action)
 	elif action is BuildingData:
 		_upgrade(action)
+	elif action is ImprovementData:
+		_improve(action)
 	elif action is CommandData:
 		if (action as CommandData).kind == CommandData.Kind.REPAIR:
 			_repair()
@@ -751,6 +761,37 @@ func _upgrade(next: BuildingData) -> void:
 		started += 1
 
 
+## Take one thing about the selected buildings a step further, as far as the resources go. If
+## all that can is being done, stop that.
+func _improve(what: ImprovementData) -> void:
+	var waiting := _improvements.next_in(_selection.buildings, what)
+	if waiting.is_empty():
+		var busy := _selection.buildings.filter(_improvements.is_improving.bind(what))
+		if busy.is_empty():
+			_hud.show_message("%s can't get any better." % what.display_name)
+			return
+		var refund: Dictionary = {}
+		for building: Node3D in busy:
+			refund = Economy.sum(refund, _improvements.cancel(building, what))
+		_hud.show_message("Upgrade stopped. Returned %s." % Economy.describe(refund))
+		return
+	var started := 0
+	for building: Node3D in waiting:
+		var refusal := _improvements.order(building, what)
+		if refusal != "":
+			if started > 0:
+				refusal = "Upgrading %d of %d. %s" % [started, waiting.size(), refusal]
+			_hud.show_message(refusal, UiArt.RED)
+			return
+		started += 1
+
+
+func _on_improved(building: Node3D, what: ImprovementData, level: int) -> void:
+	_tell("%s: %s is ready." % [
+		(building.get_meta("building_data") as BuildingData).display_name, what.level_name(level)
+	])
+
+
 func _on_upgraded(_building: Node3D, data: BuildingData) -> void:
 	if not _placer.is_placing():
 		_hud.show_message("%s is ready." % data.display_name)
@@ -846,6 +887,7 @@ func _on_building_placed(_node: Node3D, _data: BuildingData, _cell: Vector2i) ->
 func _on_building_removed(node: Node3D, data: BuildingData, refund: Dictionary) -> void:
 	var returned := Economy.sum(refund, _training.close(node))
 	returned = Economy.sum(returned, _upgrades.cancel(node))
+	returned = Economy.sum(returned, _improvements.cancel_all(node))
 	returned = Economy.sum(returned, _research.cancel(node))
 	_removed_names.append(data.display_name)
 	_removal_refund = Economy.sum(_removal_refund, returned)

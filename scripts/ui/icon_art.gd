@@ -20,7 +20,7 @@ const COLORS: Dictionary = {
 ## These stand in the same dusk as the older pictures of buildings and units.
 const OUTSIDE: Array[String] = [
 	"habitat", "market", "laboratory", "launch_pad", "flesh_vat", "grafting_hall", "mortar",
-	"flame_tower", "citadel", "palace", "behemoth", "lobber", "mender", "stalker", "martyr",
+	"scatter_tower", "citadel", "palace", "behemoth", "lobber", "mender", "stalker", "martyr",
 ]
 
 const PICTURES: Dictionary = {
@@ -32,7 +32,7 @@ const PICTURES: Dictionary = {
 	"flesh_vat": "3 5 9 14 dark; 14 5 9 14 dark; 4 7 7 10 flesh; 15 7 7 10 flesh; 5 9 3 3 pink!; 17 12 3 3 pink!; 6 2 3 3 steel; 17 2 3 3 steel; 9 3 8 1 steel!",
 	"grafting_hall": "2 9 22 10 teal; 4 6 18 3 dark; 11 1 4 5 steel; 10 11 6 8 black!; 12 12 2 6 white!; 11 14 4 2 white!; 4 12 4 3 lime!; 18 12 4 3 lime!",
 	"mortar": "5 14 16 5 stone; 7 11 12 3 dark; 13 8 4 4 steel; 16 5 4 4 steel; 19 2 4 4 steel; 22 0 3 3 orange!; 3 16 2 3 wood",
-	"flame_tower": "9 10 8 9 stone; 7 7 12 3 dark; 8 4 10 3 orange!; 10 2 3 3 orange!; 14 1 2 4 orange!; 10 4 6 3 yellow!; 12 13 2 4 black!",
+	"scatter_tower": "8 11 10 8 stone; 6 8 14 3 dark; 11 5 4 3 steel; 7 6 3 2 steel; 16 6 3 2 steel; 12 1 2 2 yellow!; 4 3 2 2 yellow!; 20 3 2 2 yellow!; 8 1 2 2 orange!; 16 1 2 2 orange!; 12 14 2 5 black!",
 	"citadel": "3 8 20 11 steel; 1 4 6 15 steel; 19 4 6 15 steel; 9 3 8 6 steel; 1 2 2 2 steel; 5 2 2 2 steel; 19 2 2 2 steel; 23 2 2 2 steel; 11 13 4 6 black!; 11 5 4 2 red!; 3 8 2 3 black!; 21 8 2 3 black!",
 	"palace": "2 10 22 9 pink; 4 6 4 4 gold; 18 6 4 4 gold; 9 4 8 6 white; 12 1 2 3 gold; 5 12 2 7 white; 9 12 2 7 white; 15 12 2 7 white; 19 12 2 7 white; 12 13 2 6 black!",
 	# Units
@@ -44,6 +44,9 @@ const PICTURES: Dictionary = {
 	# What buildings can be told
 	"repair": "4 14 4 4 steel; 7 11 4 4 steel; 10 8 4 4 steel; 13 5 4 4 steel; 15 1 4 5 steel; 19 5 4 4 steel; 17 3 4 3 black!; 3 3 2 6 green!; 1 5 6 2 green!",
 	"aim": "12 1 2 6 red!; 12 14 2 6 red!; 3 10 7 2 red!; 16 10 7 2 red!; 8 5 10 1 white!; 8 16 10 1 white!; 7 6 1 10 white!; 18 6 1 10 white!; 12 10 2 2 gold!",
+	"heavy_shot": "4 8 9 9 dark; 6 10 3 3 steel!; 14 11 3 3 orange!; 17 5 3 13 red!; 14 8 9 3 red!; 20 11 3 3 orange!; 16 7 5 5 yellow!",
+	"fast_shot": "3 4 12 3 gold; 14 3 4 5 steel; 6 10 12 3 gold; 17 9 4 5 steel; 3 16 12 3 gold; 14 15 4 5 steel; 1 5 1 1 white!; 3 11 2 1 white!; 1 17 1 1 white!",
+	"far_shot": "2 12 5 7 stone; 1 10 7 2 stone; 8 10 2 2 yellow!; 11 8 2 2 yellow!; 14 7 2 2 yellow!; 17 8 2 2 yellow!; 19 10 6 2 green!; 21 8 2 6 green!; 20 14 4 1 green!",
 	"government": "3 17 20 3 stone; 5 8 3 9 white; 10 8 3 9 white; 14 8 3 9 white; 19 8 3 9 white; 4 6 18 2 stone; 8 4 10 2 stone; 11 2 4 2 gold",
 	"orbit_up": "11 4 5 11 white; 12 1 3 3 red; 9 11 2 4 red; 16 11 2 4 red; 12 15 3 5 orange!; 4 5 2 9 green!; 2 7 6 2 green!; 3 6 4 1 green!",
 	"orbit_down": "10 9 7 7 wood; 8 2 11 3 red; 6 5 3 2 red; 18 5 3 2 red; 8 7 2 2 white!; 17 7 2 2 white!; 22 6 2 9 gold!; 20 11 6 2 gold!; 21 13 4 1 gold!",

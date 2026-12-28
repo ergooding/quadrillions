@@ -22,6 +22,10 @@ enum Category { CIVIC, MILITARY, DEFENSIVE }
 ## upgrade.
 @export var upgrades: Array[BuildingData] = []
 
+## What can be made better about it, each on its own and in steps. Unlike with upgrades, the
+## player can have all of them. See Improvements.
+@export var improvements: Array[ImprovementData] = []
+
 ## Repairing it from nothing costs this share of all that was paid for it, or repair_cost if
 ## that has anything in it, and takes this many seconds.
 @export var repair_share: float = 0.5

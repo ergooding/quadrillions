@@ -78,6 +78,16 @@ static func _add_building(result: HandbookArticle, data: BuildingData, types: Di
 		result.add("Government", "Policies in force at once: %d. All decrees: %s" % [
 			govern.policy_slots, _names(govern.decrees)
 		])
+	var improvements := PackedStringArray()
+	for what: ImprovementData in data.improvements:
+		var steps := PackedStringArray()
+		for step: ImprovementStep in what.steps:
+			steps.append("%s for %s%s" % [
+				step.describe(), _amounts(step.cost),
+				", after %s" % step.needs_tech.display_name if step.needs_tech != null else ""
+			])
+		improvements.append("- %s: %s" % [what.display_name, "; ".join(steps)])
+	result.add("Upgrades", "\n".join(improvements))
 	result.add("Can become", _names(data.upgrades))
 	result.add("Upgraded from", _names(types.building_data.filter(
 		func(other: BuildingData) -> bool: return data in other.upgrades)))

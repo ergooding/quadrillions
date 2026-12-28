@@ -20,6 +20,17 @@ var dimmed: bool = false:
 		dimmed = value
 		queue_redraw()
 
+## Small lamps along the bottom, for something with levels, of which so many are lit.
+var _level: int = 0
+var _levels: int = 0
+
+
+func show_level(level: int, levels: int) -> void:
+	if level != _level or levels != _levels:
+		_level = level
+		_levels = levels
+		queue_redraw()
+
 
 func _init() -> void:
 	# With focus, Space would press the button again instead of pausing.
@@ -56,6 +67,10 @@ func _draw() -> void:
 		_draw_text(text, at, UiArt.GOLD if is_hovered() else UiArt.TEXT)
 	if hotkey != "":
 		_draw_text(hotkey, Vector2(p * 3.0, p * 10.0) + shift, UiArt.TEXT_DIM if dimmed else UiArt.GOLD)
+	for i: int in range(_levels):
+		var lamp := Rect2(size.x - p * 3.0 - (_levels - i) * p * 4.0, size.y - p * 6.0, p * 3.0, p * 3.0)
+		draw_rect(Rect2(lamp.position + shift, lamp.size).grow(p * 0.5), UiArt.OUTLINE)
+		draw_rect(Rect2(lamp.position + shift, lamp.size), UiArt.GOLD if i < _level else UiArt.METAL_DARK)
 	if active:
 		UiArt.draw_bevel(self, rect.grow(-p), UiArt.GOLD, UiArt.GOLD)
 

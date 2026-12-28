@@ -32,6 +32,9 @@ signal site_removed(building_node: Node3D)
 ## Emitted when a building has become its next level. It never left the map.
 signal building_upgraded(building_node: Node3D, old_data: BuildingData, data: BuildingData)
 
+## Emitted when the improvements of a building have changed; see Improvements.
+signal building_improved(building_node: Node3D)
+
 ## Cells along each side of the map.
 const GRID_SIZE: int = 192
 ## One cell = one world unit.

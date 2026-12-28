@@ -117,7 +117,7 @@ static func _files(folder: String) -> Array:
 	return result
 
 
-## Longer names come first, so that "Tower II" is not taken for "Tower".
+## Longer names come first, so that "Gun Tower" is not taken for "Tower".
 static func _make_finder() -> void:
 	for title: String in _articles:
 		_words[title] = title

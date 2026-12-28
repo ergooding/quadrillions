@@ -70,6 +70,7 @@ Rationale:
 - `BuildHistory` keeps the undo and redo steps. It puts a building back as a site with its work already done, so it returns through the same signals as any finished building.
 - A placed building is first a site on `BuildGrid` (`site_added`, `site_removed`), and `Construction` sends workers to it. `building_registered` only fires once it is finished, so systems never see unfinished buildings. Its node stays the same, but is on no collision layer until then, so the navmesh ignores it.
 - `Upgrades` swaps a building's data for that of its next level (`building_upgraded`). A system that keeps something from the data must listen to that.
+- `Improvements` takes single things about a building further (`BuildingData.improvements`, `building_improved`). The levels are kept on the building's node, together with a copy of its `AttackAbility` that has them worked in. For a building that is there, ask `Improvements.attack_of(building)`, not `AttackAbility.of(data)`.
 - Every enemy type needs a `MoveAbility` and an `AttackAbility`. How it flows and what it drops stays in `EnemyData`.
 - Rules about combat that several kinds share are in the parts: `AttackAbility.can_reach` (range, high ground, cliffs), `damage_to` (armor) and `climb_force`.
 - `BuildingActions.of` works out what a building can be told to do from its parts. The HUD draws a button for each result, and `main.gd` carries it out by its type.
@@ -119,6 +120,7 @@ billions-clone/
     ui/
   resources/
     building_data/          # .tres resource files: cost, footprint, abilities
+    improvement_data/       # what can be upgraded about a building, step by step
     enemy_data/             # stats and loot
     map_data/               # starting resources, and how maps are made
     materials/              # wood, rock and so on, with their properties

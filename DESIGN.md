@@ -114,12 +114,27 @@ Selecting a building puts its own actions in place of the build menu. They follo
 | Barracks, Flesh Vat, Grafting Hall | Train units, repair |
 | Laboratory | Research, by branch, and repair |
 | Launch Pad | Send resources up or bring them down, and repair |
-| Towers | Upgrade, choose a target, repair |
+| Towers | Upgrade damage, speed or range, choose a target, repair |
 | Everything else | Repair |
 
 - If there is more than fits, some buttons open a page of their own, and Cancel leads back.
 - **Repair** restores a damaged building bit by bit, for up to half of what it cost. It needs no workers, works while paused, and stops if resources run out.
 - **Target**: a tower shoots at the nearest native, the toughest, the weakest, or the one closest to the Town Hall. Pick off Shamans and Matriarchs with it.
+
+## Towers
+Three kinds, each bad at what another is good at. All are on the Defensive page and take one cell.
+
+| Tower | Hits | Good against | Weak against |
+|---|---|---|---|
+| **Gun Tower** | one native, hard | what is large or armored | crowds |
+| **Scatter Tower** | everything close to its target, a little | crowds | armor, and it has the shortest range |
+| **Mortar** (needs Siegecraft) | a whole group, very hard, over cliffs | crowds far away | what is closer than its least range, and fast natives |
+
+- **Damage, speed and range are separate upgrades**, three levels each. Every tower gets its own, in any order, and can have all of them. Several can be worked on at once, and the tower goes on shooting. Level III needs Ballistics.
+- **Fire** is a fourth upgrade for the Scatter Tower, with one level, and needs Incendiaries.
+- More range doesn't change a Mortar's least range.
+- **A group** of the same kind is upgraded together. A click takes the ones that are furthest behind one level further. The lamps on the button show their level.
+- The numbers are in `resources/building_data/` and `resources/improvement_data/`.
 
 ## Upgrades
 - A building's data file can name its next levels, which are building types of their own with the same `id` and footprint. **If there are several, the player picks one of them**, and the others are out for that building. An upgrade costs resources and time but no workers, and the building keeps working meanwhile. Stopping it gives the full cost back.
@@ -127,7 +142,7 @@ Selecting a building puts its own actions in place of the build menu. They follo
   - **Town Hall III** brings in the most money and gets a second policy.
   - **The Citadel** has by far the most health, and shoots.
   - **The Governor's Palace** has room for the largest population and three policies.
-- **Towers** go to II, and from there one of three ways: **Tower III** and then **Tower IV** (Ballistics), which hit harder, further and faster; a **Mortar** (Siegecraft: shells that hit whole groups from far away, over cliffs, but nothing close); or a **Flame Tower** (Incendiaries: short reach, hits everything in it and sets fire to what burns). The names in brackets are the technologies they need. A line of towers can so be fitted to its place and to the natives that come there.
+- **Towers** have no levels. Damage, speed and range are upgraded one by one; see "Towers".
 - No upgrade changes the footprint, so none changes the enemies' ways.
 - The Demolish button asks for a second click, because it sits right below the upgrades. The Delete key works at once, and Ctrl+Z brings back what was removed.
 - Demolishing gives back everything the building cost, its upgrades and one that is going on included. Undoing that brings back the same level.
@@ -137,7 +152,7 @@ A Laboratory works out one technology at a time, for money and other resources. 
 
 | Branch | Technologies | Project |
 |---|---|---|
-| Arms | Ballistics (Tower IV), then Rangefinding, Siegecraft (Mortar) and Incendiaries (Flame Tower) | Orbital Lance |
+| Arms | Siegecraft (Mortar), Ballistics (level III of tower upgrades), then Rangefinding and Incendiaries (Fire for Scatter Towers) | Orbital Lance |
 | Flesh | Grafting (Flesh Vat), then Musculature, Symbiosis (Grafting Hall) and Quickening | The Progenitor |
 | Colony | Supply Lines (Launch Pad), then Prefabrication, Deep Extraction and Commerce | Planetary Charter |
 
@@ -192,7 +207,7 @@ The enemies are the native creatures of the rim worlds. All of them drop organic
 - Up to 2000 can be on the map at once. If there are more in a wave, the rest sets out as soon as there is room.
 
 ## Fire
-- **It starts** where a Flame Tower hits or a Bloat bursts. A Flame Tower never sets fire to a building itself, but a forest it lights can.
+- **It starts** where a Bloat bursts, or where a Scatter Tower with the Fire upgrade hits. The tower never sets fire to a building itself, but a forest it lights can.
 - **It spreads** from cell to cell between trees and to buildings made of wood. How well something burns depends on its material. Rock, water, metal and bare soil never burn, so a strip of open ground or a row of stone walls holds it.
 - **Wind drives it**, and strong wind carries sparks over a gap of one cell. **Rain** slows it down and puts it out.
 - **Everybody in it is hurt**, natives and the player's units alike. A burning building loses health, and goes out sooner while it is repaired.

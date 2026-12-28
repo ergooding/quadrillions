@@ -373,10 +373,13 @@ func put_site(data: BuildingData, cell: Vector2i, first_level: BuildingData = nu
 	return node
 
 
-## What was paid for a placed building, upgrades included.
+## What was paid for a placed building, upgrades and improvements included.
 func cost_of(node: Node3D) -> Dictionary:
 	var first_level: BuildingData = _placed_data[node]
-	return first_level.cost_up_to(node.get_meta("building_data"))
+	return Economy.sum(
+		first_level.cost_up_to(node.get_meta("building_data")),
+		Improvements.price_of(Improvements.levels_of(node))
+	)
 
 
 ## Remove placed buildings, finished or not — refund full cost, unregister. Leaves out

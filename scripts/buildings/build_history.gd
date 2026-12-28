@@ -23,6 +23,8 @@ class Entry:
 	var first_level: BuildingData
 	## The level it had when it was last removed.
 	var data: BuildingData
+	## The improvements it had then, as Improvements.levels_of gives them.
+	var improvements: Dictionary = {}
 	## The standing node, or null while the building is gone.
 	var node: Node3D = null
 	## What it was like when it was last removed.
@@ -38,6 +40,13 @@ class Entry:
 	## Its level now, or the one it comes back with.
 	func level() -> BuildingData:
 		return data if node == null else node.get_meta("building_data")
+
+	## What it has cost, or costs to put back.
+	func price() -> Dictionary:
+		return Economy.sum(
+			first_level.cost_up_to(level()),
+			Improvements.price_of(improvements if node == null else Improvements.levels_of(node))
+		)
 
 
 ## One thing the player did: a click, a whole line of walls, or a removal.
@@ -137,7 +146,7 @@ func _problem(step: Step) -> String:
 func _cost_of(step: Step) -> Dictionary:
 	var total: Dictionary = {}
 	for entry: Entry in step.entries:
-		total = Economy.sum(total, entry.first_level.cost_up_to(entry.level()))
+		total = Economy.sum(total, entry.price())
 	return total
 
 
@@ -153,6 +162,8 @@ func _describe(step: Step) -> String:
 ## stands again as soon as time goes on.
 func _put_back(entry: Entry) -> void:
 	entry.node = placer.put_site(entry.data, entry.cell, entry.first_level)
+	if not entry.improvements.is_empty():
+		Improvements.set_levels(entry.node, entry.improvements)
 	_entries[entry.node] = entry
 	_returning[entry.node] = entry
 	if _clock - entry.removed_at <= FRESH_TIME:
@@ -186,6 +197,7 @@ func _on_building_removing(node: Node3D) -> void:
 	if entry == null:
 		return
 	entry.data = node.get_meta("building_data")
+	entry.improvements = Improvements.levels_of(node)
 	# A walking building may no longer be where it was placed.
 	entry.cell = BuildGrid.footprint_at(node.position, entry.data.footprint).position
 	entry.progress = construction.progress_of(node)

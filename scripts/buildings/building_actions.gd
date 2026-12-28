@@ -2,6 +2,7 @@
 ## The HUD makes a button of each, and main.gd carries them out, by their type:
 ##   UnitData        train one
 ##   BuildingData    upgrade to that
+##   ImprovementData make one thing about it better
 ##   TechData        research it
 ##   DecreeData      decree it
 ##   ShipmentData    launch it
@@ -16,7 +17,7 @@ const AIM: CommandData = preload("res://resources/command_data/aim.tres")
 
 ## Names of the branches of the tech tree, with what they are about.
 const BRANCHES: Dictionary = {
-	TechData.Branch.FORTIFICATION: ["fortification", "Fortification", "Stronger towers, and new kinds of them."],
+	TechData.Branch.FORTIFICATION: ["fortification", "Fortification", "Better towers, and new kinds of them."],
 	TechData.Branch.FLESH: ["flesh", "Flesh", "New abominations, and better ones."],
 	TechData.Branch.SETTLEMENT: ["settlement", "Settlement", "A richer settlement, and the way to orbit."],
 }
@@ -45,6 +46,7 @@ static func _make(data: BuildingData) -> Array[EntityData]:
 	if train != null:
 		result.append_array(train.units)
 	result.append_array(data.upgrades)
+	result.append_array(data.improvements)
 	var research := ResearchAbility.of(data)
 	if research != null:
 		for branch: TechData.Branch in BRANCHES:

@@ -12,6 +12,12 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 Evan asked for all open issues to be worked out and built on one branch, `issues-autonomy`, without anybody to ask, and to review the result afterwards. Evan's direction for it: a hybrid of 4X and roguelike, whose levels combine unit-based RTS and tower defense in the way of They Are Billions. Unless an entry says that Evan decided it, **everything in this section is Claude's pick and Unconfirmed**, the numbers included. [docs/ISSUE_REVIEW.md](docs/ISSUE_REVIEW.md) goes through it issue by issue.
 
+### Three kinds of tower, with damage, speed and range as separate upgrades
+A tower for single targets, one for crowds with low splash damage, and artillery with high splash damage but a minimum range. Every tower can pick upgrades for damage, speed and range, each on its own. This replaces "Towers can be upgraded up to Tower IV" and the tower part of "Upgrades branch after the second level".
+- **Why:** Evan's request. No reason recorded.
+- **Result:** on the branch `issues-autonomy`: Gun Tower, Scatter Tower and Mortar, all in the build menu.
+- **Unconfirmed:** the names; that all three upgrades can be had together, have three levels and can be worked on at the same time; that level III needs Ballistics; that the Mortar still needs Siegecraft, which no longer needs Ballistics; that more range leaves the Mortar's minimum range alone; that the Gun Tower is made of wood and the others of rock; that the Flame Tower became a Fire upgrade of the Scatter Tower; that a group upgrades those furthest behind first; and all numbers.
+
 ### Upgrading a tower must never cost a tower
 Evan upgraded towers and they were gone. The Demolish button showed a hammer, sat right below the upgrades and worked on the first click, and Flame Towers set the wooden towers beside them on fire.
 - **Result:** Demolish has a different picture and asks for a second click, and the player's own shots no longer light buildings.
@@ -51,7 +57,7 @@ Policies give and take until they are taken back, orders work at once. They stay
 - **Why:** trade-offs that can be switched are choices, while plain bonuses would only be something to buy.
 
 ### Upgrades branch after the second level
-A Tower II becomes a Tower III and IV, a Mortar or a Flame Tower, and a Town Hall II a Town Hall III, a Citadel or a Governor's Palace. (#16, #14)
+A Tower II becomes a Tower III and IV, a Mortar or a Flame Tower, and a Town Hall II a Town Hall III, a Citadel or a Governor's Palace. (#16, #14) For towers this was **replaced** later that day by "Three kinds of tower, with damage, speed and range as separate upgrades".
 - **Why:** the role of a building stays readable, and its footprint and so the enemies' ways don't change. Exclusive ways make a choice of it.
 - Tower IV, the Mortar and the Flame Tower must be researched. That changes "Towers can be upgraded up to Tower IV".
 
@@ -88,7 +94,7 @@ This completes what "Height doesn't affect combat yet" left open. (#24)
 - **Why:** both suggestions in #24 make terrain matter, and both only depend on the map, so they can be shown and planned. Lobbed shots give a way around cliffs.
 
 ### Fire starts from Flame Towers and Bloats, and burnt forest is gone
-It follows materials, wind and rain. Everybody is hurt by it. (#27)
+(Later that day changed to Scatter Towers with the Fire upgrade instead of Flame Towers.) It follows materials, wind and rain. Everybody is hurt by it. (#27)
 - **Why:** fire is a weapon that can turn on its owner. Natives don't avoid it, so that the preview stays true. Forest doesn't grow back, as cleared forest doesn't. A fire jumps one cell at most, so that a firebreak can be planned.
 - Weather now affects the rules, through fire only. That extends "Weather moves across the map", which said it only changes how the game looks.
 
@@ -174,7 +180,7 @@ A new map layer looks for places with many resources around them, or flat land c
 - **Unconfirmed:** the times: 60 seconds before the first wave (was 20), 120 between waves (was 45) and 180 before the final one (was 105).
 
 ### Towers can be upgraded up to Tower IV
-Each level has more damage, range and health.
+Each level has more damage, range and health. **Replaced** on 2026-12-27 by "Three kinds of tower, with damage, speed and range as separate upgrades".
 - **Why:** Evan wants towers to be upgraded, and asked for levels up to Tower IV.
 - **Result:** in the game.
 - **Unconfirmed:** the numbers in `tower_2.tres` to `tower_4.tres`, that Tower IV fires faster, and that every tower is upgraded on its own, with no workers and without needing a Town Hall level.

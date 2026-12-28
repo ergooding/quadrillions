@@ -12,10 +12,10 @@ A **campaign** is a sector of thirteen worlds with three charters to lose. Each 
 
 Check out `issues-autonomy` in a worktree or a second clone, and start the game as usual.
 
-1. **Skirmish** (about 25 minutes): eight waves. Build a Laboratory (Y) and research Siegecraft and Incendiaries. Upgrade a tower to Tower II, and choose a Mortar or a Flame Tower. Pause to see how the preview shows the next wave.
+1. **Skirmish** (about 25 minutes): eight waves. Build Gun and Scatter Towers, and upgrade their damage, speed and range one by one. Build a Laboratory (Y) and research Siegecraft for the Mortar. Pause to see how the preview shows the next wave.
 2. **Campaign**: pick a world in the outer ring, add cargo and launch. After a capture, pick a doctrine and build infrastructure.
 3. **Handbook**: press F1 at any time.
-4. **Debug mode**: send a batch of 2000. Put Flame Towers beside a forest and watch the fire.
+4. **Debug mode**: send a batch of 2000. Give Scatter Towers beside a forest the Fire upgrade and watch it burn.
 
 ## The questions that matter most
 
@@ -74,6 +74,7 @@ Check out `issues-autonomy` in a worktree or a second clone, and start the game 
 - **Checked:** scripted for the Citadel, and a scripted player used the Palace in whole runs. Town Hall III has not been played.
 
 ### #16 Tower upgrades
+**Replaced** later that day by three kinds of tower with separate upgrades for damage, speed and range, as Evan asked. See DECISIONS.md. What was here before:
 - **Recommendation:** branches into other kinds of tower, unlocked by research, and the same footprint so that the enemies' ways don't change.
 - **Built:** Tower II leads to **Tower III and IV**, the **Mortar** (whole groups, far away, over cliffs, nothing close) or the **Flame Tower** (short reach, burns everything in it). Tower IV, the Mortar and the Flame Tower need research.
 - **Checked:** the locks, the branches, and undo after a branched upgrade.
@@ -135,7 +136,7 @@ Check out `issues-autonomy` in a worktree or a second clone, and start the game 
 - **Checked:** scripted; the range outline shows what cliffs cut off.
 
 ### #27 Fire
-- **Answers to the open questions:** Flame Towers and Bloats start it. Buildings of wood, units and natives all suffer from it. Forest doesn't grow back. Strong wind carries it over a gap of one cell, never more.
+- **Answers to the open questions:** Bloats start it, and so do Scatter Towers with the Fire upgrade. Buildings of wood, units and natives all suffer from it. Forest doesn't grow back. Strong wind carries it over a gap of one cell, never more.
 - **Built:** fire that follows materials, wind and rain, burns forests open for good and is held by rock, water and bare ground. Repairing a burning building puts it out sooner.
 - **Checked:** on four maps every fire died out by itself, after 2 to 126 trees.
 - **To judge:** natives don't avoid fire, because the preview couldn't show it.

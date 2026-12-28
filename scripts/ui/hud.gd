@@ -96,6 +96,7 @@ var _training: Training = null
 var _construction: Construction = null
 var _forestry: Forestry = null
 var _upgrades: Upgrades = null
+var _improvements: Improvements = null
 var _unit_orders: UnitOrders = null
 var _repairs: Repairs = null
 var _research: Research = null
@@ -280,6 +281,27 @@ func _explain(action: EntityData, slot: int) -> PackedStringArray:
 				_price_text(next), _describe_level(next),
 				_number(next.build_time), next.description if next.icon != "" else ""
 			]
+	elif action is ImprovementData:
+		var what := action as ImprovementData
+		var level := _level_of(what)
+		if _is_active(what):
+			title = "Stop: %s" % what.display_name
+			text = "Stop this and get its full cost back."
+		elif level == what.steps.size():
+			title = "Upgrade: %s" % what.level_name(level)
+			text = "%s. This is as good as it gets." % _capital(what.steps[level - 1].describe())
+		else:
+			var step := what.steps[level]
+			var problem := Progress.tech_problem(step.needs_tech)
+			var count := _improvements.next_in(_selection.buildings, what).size()
+			title = "Upgrade: %s" % what.level_name(level + 1)
+			text = "%sCosts %s%s and takes %ss. %s%s. %s" % [
+				problem + " " if problem != "" else "", Economy.describe(step.cost),
+				" for each of %d" % count if count > 1 else "", _number(step.time),
+				_capital(step.describe()),
+				" in all, up from %s" % what.steps[level - 1].describe() if level > 0 else "",
+				what.description
+			]
 	elif action is TechData:
 		var tech := action as TechData
 		title = "%s%s" % ["Project: " if tech.is_project else "", title]
@@ -327,6 +349,18 @@ func _explain(action: EntityData, slot: int) -> PackedStringArray:
 	return PackedStringArray([
 		title, "[%s] or [%d]" % [key, slot + 1] if key != "" else "[%d]" % (slot + 1), text
 	])
+
+
+## The level that the next click on an improvement starts from: that of the selected buildings
+## furthest behind.
+func _level_of(what: ImprovementData) -> int:
+	var waiting := _improvements.next_in(_selection.buildings, what)
+	return Improvements.level_of(
+		waiting[0] if not waiting.is_empty() else _selection.building, what)
+
+
+func _capital(text: String) -> String:
+	return text.left(1).to_upper() + text.substr(1)
 
 
 ## What stands in the way of something, and what it costs.
@@ -523,6 +557,7 @@ func setup(
 		construction: Construction,
 		forestry: Forestry,
 		upgrades: Upgrades,
+		improvements: Improvements,
 		unit_orders: UnitOrders,
 		town_hall: Node3D) -> void:
 	_camera_rig = camera_rig
@@ -534,6 +569,7 @@ func setup(
 	_construction = construction
 	_forestry = forestry
 	_upgrades = upgrades
+	_improvements = improvements
 	_unit_orders = unit_orders
 	_wave_spawner = horde_manager.get_wave_spawner()
 	_town_hall = town_hall
@@ -1081,7 +1117,7 @@ func _refresh_info() -> void:
 	var has_subject := true
 	var training := false
 	if placing != null:
-		_show_building_type(placing, _placer.get_ghost_extraction())
+		_show_building_type(placing, _placer.get_ghost_extraction(), AttackAbility.of(placing))
 		_health_label.text = "Costs %s    Health %s" % [
 			Economy.describe(placing.cost), _number(placing.max_health)
 		]
@@ -1091,7 +1127,10 @@ func _refresh_info() -> void:
 		_show_group(_selection.all())
 	elif _selection.building != null:
 		var data: BuildingData = _selection.building.get_meta("building_data")
-		_show_building_type(data, Economy.extracted_by(_selection.building))
+		_show_building_type(
+			data, Economy.extracted_by(_selection.building),
+			Improvements.attack_of(_selection.building)
+		)
 		if BuildGrid.is_site(_selection.building):
 			_show_site(_selection.building)
 		else:
@@ -1177,6 +1216,11 @@ func _work_text(building: Node3D) -> String:
 		parts.append("Upgrading to %s: %ds left" % [
 			_upgrades.next_of(building).display_name, ceili(_upgrades.time_left(building))
 		])
+	var improving := _improvements.jobs_of(building)
+	for what: ImprovementData in improving:
+		parts.append("%s: %ds" % [
+			what.level_name(Improvements.level_of(building, what) + 1), ceili(improving[what])
+		])
 	if _research.is_busy(building):
 		parts.append("Researching %s: %ds left" % [
 			_research.tech_of(building).display_name, ceili(_research.time_left(building))
@@ -1206,7 +1250,9 @@ func _show_group(things: Array) -> void:
 		max_hp += thing.max_health() if thing is PlayerUnit else data.max_health
 		hp += maxf(BuildGrid.get_health(thing) if thing is Node3D else thing.hp, 0.0)
 		if thing is Node3D:
-			upgrading += int(_upgrades.is_upgrading(thing))
+			upgrading += int(
+				_upgrades.is_upgrading(thing) or not _improvements.jobs_of(thing).is_empty()
+			)
 			in_training += _training.queue_of(thing).size()
 
 	var types := counts.keys()
@@ -1309,17 +1355,22 @@ func _loot_text(data: EnemyData) -> String:
 
 
 ## extracted is what this building collects from deposits, or would where it is
-## being placed.
-func _show_building_type(data: BuildingData, extracted: Dictionary) -> void:
+## being placed. attack is what it shoots with, or null.
+func _show_building_type(data: BuildingData, extracted: Dictionary, attack: AttackAbility) -> void:
 	_portrait.show_type(data)
 	_name_label.text = data.display_name
 	_name_label.add_theme_color_override("font_color", UiArt.TEXT)
 	_description_label.text = data.description
 	var stats := PackedStringArray()
-	var attack := AttackAbility.of(data)
 	if attack != null:
-		stats.append("Damage %s" % _number(attack.damage))
-		stats.append("Range %s" % _number(attack.reach))
+		stats.append("Damage %s%s" % [
+			_number(attack.damage),
+			" within %s" % _number(attack.splash) if attack.splash > 0.0 else ""
+		])
+		stats.append("Range %s%s" % [
+			_number(attack.least_reach) + " to " if attack.least_reach > 0.0 else "",
+			_number(attack.reach)
+		])
 		stats.append("Fires every %ss" % _number(attack.interval))
 	var income := IncomeAbility.of(data)
 	if income != null:
@@ -1409,6 +1460,10 @@ func _refresh_actions() -> void:
 		var key := key_of(action) if key_of(action) != "" else str(slot + 1)
 		var active := _is_active(action)
 		var dimmed := _is_dimmed(action)
+		if action is ImprovementData:
+			button.show_level(_level_of(action), (action as ImprovementData).steps.size())
+		else:
+			button.show_level(0, 0)
 		if (
 			button.icon != icon or button.hotkey != key or button.active != active
 			or button.dimmed != dimmed
@@ -1432,6 +1487,11 @@ func _is_active(action: EntityData) -> bool:
 	if action is BuildingData:
 		return _selection.buildings.all(
 			func(building: Node3D) -> bool: return _upgrades.next_of(building) == action)
+	if action is ImprovementData:
+		return (
+			_improvements.next_in(_selection.buildings, action).is_empty()
+			and _selection.buildings.any(_improvements.is_improving.bind(action))
+		)
 	if action is TechData:
 		return _research.is_researching(action)
 	if action is DecreeData:
@@ -1459,6 +1519,13 @@ func _is_dimmed(action: EntityData) -> bool:
 		return (
 			(action as CommandData).kind == CommandData.Kind.REPAIR
 			and not _selection.buildings.any(_repairs.is_damaged)
+		)
+	if action is ImprovementData:
+		var what := action as ImprovementData
+		var level := _level_of(what)
+		return level == what.steps.size() or (
+			not Economy.can_afford(what.steps[level].cost)
+			or Progress.tech_problem(what.steps[level].needs_tech) != ""
 		)
 	if action is TechData and _research.problem(action) != "":
 		return true

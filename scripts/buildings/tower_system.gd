@@ -22,6 +22,7 @@ func _ready() -> void:
 	BuildGrid.building_registered.connect(_on_building_registered)
 	BuildGrid.building_unregistered.connect(_on_building_unregistered)
 	BuildGrid.building_upgraded.connect(_on_building_upgraded)
+	BuildGrid.building_improved.connect(_on_building_improved)
 
 
 func _physics_process(delta: float) -> void:
@@ -74,8 +75,8 @@ func _choose_enemy(building: Node3D, attack: AttackAbility) -> HordeUnit:
 	return best
 
 
-func _on_building_registered(building: Node3D, data: BuildingData, _cell: Vector2i) -> void:
-	var attack := AttackAbility.of(data)
+func _on_building_registered(building: Node3D, _data: BuildingData, _cell: Vector2i) -> void:
+	var attack := Improvements.attack_of(building)
 	if attack != null:
 		_weapons[building] = Weapon.new(attack, StatBonus.Stat.TOWER_DAMAGE)
 
@@ -83,6 +84,11 @@ func _on_building_registered(building: Node3D, data: BuildingData, _cell: Vector
 func _on_building_upgraded(building: Node3D, _old_data: BuildingData, data: BuildingData) -> void:
 	_weapons.erase(building)
 	_on_building_registered(building, data, Vector2i.ZERO)
+
+
+func _on_building_improved(building: Node3D) -> void:
+	if _weapons.has(building):
+		_weapons[building].ability = Improvements.attack_of(building)
 
 
 func _on_building_unregistered(building: Node3D, _data: BuildingData) -> void:
