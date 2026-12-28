@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BuildingData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="building_data"]
+[ext_resource type="Script" path="res://scripts/abilities/territory_ability.gd" id="territory_ability"]
+[ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+[ext_resource type="Resource" path="res://resources/materials/metal.tres" id="metal"]
+
+[sub_resource type="Resource" id="TerritoryAbility"]
+script = ExtResource("territory_ability")
+radius = 18.0
+
+[resource]
+script = ExtResource("building_data")
+id = "forward_base"
+display_name = "Forward Operating Base"
+description = "Lets you build around it. Place it at the edge of your building area to push outward."
+material = ExtResource("metal")
+category = 1
+hotkey = "K"
+cost = {"money": 120, "stone": 40, "timber": 40}
+footprint = Vector2i(2, 2)
+build_time = 20.0
+color = Color(0.36, 0.55, 0.62, 1)
+height = 1.6
+max_health = 150.0
+abilities = Array[ExtResource("ability")]([SubResource("TerritoryAbility")])

@@ -29,7 +29,7 @@ amount = 3.0
 [sub_resource type="Resource" id="BroodAbility"]
 script = ExtResource("brood_ability")
 enemy = ExtResource("skitter")
-count = 10
+count = 20
 
 [sub_resource type="Resource" id="LootChoice"]
 script = ExtResource("loot_choice")

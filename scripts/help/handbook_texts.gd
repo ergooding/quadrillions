@@ -214,6 +214,9 @@ static func _numbers(data: EntityData) -> String:
 	var supplies := SuppliesAbility.of(data)
 	if supplies != null:
 		lines.append("Provides %d supplies" % supplies.amount)
+	var territory := TerritoryAbility.of(data)
+	if territory != null:
+		lines.append("Lets you build within %s cells" % _number(territory.radius))
 	var orbit := OrbitAbility.of(data)
 	if orbit != null:
 		lines.append("Moves %d of a resource every %s seconds, for %s" % [

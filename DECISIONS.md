@@ -18,6 +18,23 @@ Explosions push everything away in a physical simulation, and look much more pro
 - **Result:** in `main`, for Mortars, Martyrs and Bloats. The push is a setting that any attack can have, also as a sweep to the front, for the Behemoth (#30).
 - **Unconfirmed:** that both sides are thrown, but damage and whom it hurts stay the same. That nobody is thrown past a wall, a standing squad or a cliff, because of the mazing below. That they throw about twice as far as they hurt. All weights, and that Matriarchs and Behemoths don't move. That thrown natives lose about a second and a half, which makes Mortars stronger, and can't be thrown again for two seconds after. That the Lobber and the Scatter Tower don't throw anybody. That the ground stays scorched for 14 seconds, and that the camera shakes a little.
 
+### Building is only possible within a radius
+It starts as a radius around the Town Hall alone. Forward Operating Bases add a radius of their own.
+- **Why:** Evan's request. No reason recorded.
+- **Result:** in `main`. "The building area" in [DESIGN.md](DESIGN.md) says how it works.
+- **Unconfirmed:** 28 cells around the Town Hall, at every level of it. That covers its plateau, the ramps that lead off it and the starting deposits, about 2,000 cells to build on. 18 cells around a Forward Operating Base, which costs 120 money, 40 stone and 40 timber, has 150 health, takes 20 seconds of work and needs no research. That a Forward Operating Base must itself be within the area, so they are built outward one after another, about two to reach the nearest natives. That it only counts once it is finished. That walls, towers and extraction buildings follow the same rule. That buildings outside, after their base was lost, stay and keep working, and that undo can put them back. That units and walking buildings go anywhere. The key K, and that it has no model of its own yet.
+
+### The game combines mazed tower defense with commanding armies
+Large armies move through the world, and can become their own defensive position when a swarm comes. Between swarms, the world holds larger natives, alone or in small groups. Offensive units handle a variety of terrain in a believable way. An example is a tank or mech that moves, attacks and defends with pneumatics and grafted material.
+- **Why:** the player pushes out to colonize the worlds and extract their resources.
+- **Status:** not built. How it could work is proposed in [Armies in the world](https://claude.ai/artifact/XwVa6pQQWZ1KV23wp9amZj) and waits for Evan's answer.
+
+### Skitters are the swarm
+They are by far the most numerous natives, much smaller than the others, and a Forager looks big beside them. This replaces Foragers as the common native. Bigger natives belong more to the armies and to exploring, which isn't designed yet.
+- **Why:** Evan agreed to the suggestion. No reason recorded.
+- **Result:** in `main`, on every kind of world. Most of a wave is Skitters: the seventh wave is about 600 natives instead of 300, and the final assault about 1,800 instead of 900. The sizes are under the next entry.
+- **Unconfirmed:** that three Skitters are worth one Forager. For that they have half the health and damage they had, 3 and 1.5, and each gives 1 organic material and 1 money, stone or timber. That Skitters are about half of a wave's threat, and two thirds in the Barrens. That Foragers are now one of the types picked for a wave, and the only one in the first two. That a Matriarch lets out 20 Skitters instead of 10. That small and fast natives count for less in a crowded gap, so that the larger numbers don't spill over to other ways sooner.
+
 ### Sizes differ more, crowds have shade, and limbs move faster
 - **Why:** Evan wants more disparity between the units and simple shadowing that gives the swarm depth. Units felt sluggish, limbs swung very slowly, and it was hard to parse how big anything is next to the world.
 - **Decided by Evan:** the Skitter is the most numerous native.

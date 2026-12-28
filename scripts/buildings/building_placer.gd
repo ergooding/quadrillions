@@ -55,6 +55,7 @@ var camera: Camera3D = null
 var buildings_parent: Node3D = null
 var upgrades: Upgrades = null
 var improvements: Improvements = null
+var build_area: BuildArea = null
 
 # Active placement state.
 var _active_data: BuildingData = null
@@ -393,6 +394,8 @@ func _site_problem(data: BuildingData, cell: Vector2i) -> String:
 	var problem := Terrain.problem(Rect2i(cell, data.footprint))
 	if problem != "":
 		return problem
+	if not build_area.covers(Rect2i(cell, data.footprint)):
+		return "That is outside your building area. A Forward Operating Base extends it."
 	if carrier_at(data, cell) != null:
 		return ""
 	if not BuildGrid.can_place(cell, data.footprint, data):

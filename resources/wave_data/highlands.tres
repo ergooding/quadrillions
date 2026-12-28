@@ -14,7 +14,7 @@ script = ExtResource("wave_option")
 enemy = ExtResource("zombie")
 threat = 1.0
 from_wave = 1
-weight = 1.0
+weight = 2.0
 
 [sub_resource type="Resource" id="Hulk"]
 script = ExtResource("wave_option")
@@ -40,9 +40,9 @@ weight = 1.0
 [sub_resource type="Resource" id="Skitter"]
 script = ExtResource("wave_option")
 enemy = ExtResource("skitter")
-threat = 0.7
-from_wave = 2
-weight = 0.5
+threat = 0.33
+from_wave = 1
+weight = 1.0
 
 [sub_resource type="Resource" id="Matriarch"]
 script = ExtResource("wave_option")
@@ -54,6 +54,6 @@ leads_every = 5
 
 [resource]
 script = ExtResource("wave_schedule")
-plain = SubResource("Zombie")
+plain = SubResource("Skitter")
 plain_share = 0.45
-options = Array[ExtResource("wave_option")]([SubResource("Hulk"), SubResource("Slinger"), SubResource("Shaman"), SubResource("Skitter"), SubResource("Matriarch")])
+options = Array[ExtResource("wave_option")]([SubResource("Hulk"), SubResource("Slinger"), SubResource("Shaman"), SubResource("Zombie"), SubResource("Matriarch")])

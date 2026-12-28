@@ -171,7 +171,8 @@ func _replay_mount(step: Step, is_undo: bool) -> Array:
 	]]
 
 
-## Why the buildings of a step can't be put back, or "". It is all or nothing.
+## Why the buildings of a step can't be put back, or "". It is all or nothing. The building
+## area doesn't matter, because they were in it when they were placed.
 func _problem(step: Step) -> String:
 	for entry: Entry in step.entries:
 		if not BuildGrid.can_place(entry.cell, entry.data.footprint, entry.data):

@@ -649,6 +649,7 @@ func setup(
 	_unit_manager.unit_lost.connect(_on_unit_lost)
 	_minimap.camera = camera_rig.get_camera()
 	_minimap.buildings_parent = placer.buildings_parent
+	_minimap.follow_placing(placer)
 	_minimap.horde_manager = horde_manager
 	_minimap.unit_manager = unit_manager
 	_minimap.is_order_waiting = _unit_orders.is_aiming
@@ -1529,6 +1530,9 @@ func _show_building_type(data: BuildingData, extracted: Dictionary, attack: Atta
 	var supplies := SuppliesAbility.of(data)
 	if supplies != null:
 		stats.append("Provides %d supplies" % supplies.amount)
+	var territory := TerritoryAbility.of(data)
+	if territory != null:
+		stats.append("Build radius %s" % _number(territory.radius))
 	var govern := GovernAbility.of(data)
 	if govern != null and _government != null:
 		stats.append("Policies: %d of %d" % [_government.policies().size(), govern.policy_slots])

@@ -6,9 +6,10 @@
 script = ExtResource("handbook_page")
 title = "Planning"
 order = 40
-words = PackedStringArray("pause", "paused", "undo")
+words = PackedStringArray("pause", "paused", "undo", "building area")
 text = "Space stops time, but never you. While paused you can place buildings, give orders, train, research and look around.
 
+- You can only build near the Town Hall, inside the blue line. A Forward Operating Base at the edge lets you build around it as well. If it is lost, what stands there stays, but you can't add to it.
 - Ctrl+Z takes back the last building, line or circle of walls or removal. Undoing gives the full cost back.
 - A click places one building. Hold Shift to place more of them.
 - Drag to place a line of walls, straight or diagonal, and hold Shift to turn a corner.

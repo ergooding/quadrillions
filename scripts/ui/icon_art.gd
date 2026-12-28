@@ -20,7 +20,7 @@ const COLORS: Dictionary = {
 ## These stand in the same dusk as the older pictures of buildings and units.
 const OUTSIDE: Array[String] = [
 	"habitat", "market", "laboratory", "launch_pad", "flesh_vat", "grafting_hall", "mortar",
-	"scatter_tower", "citadel", "palace", "behemoth", "lobber", "mender", "stalker", "martyr",
+	"scatter_tower", "forward_base", "citadel", "palace", "behemoth", "lobber", "mender", "stalker", "martyr",
 ]
 
 const PICTURES: Dictionary = {
@@ -33,6 +33,7 @@ const PICTURES: Dictionary = {
 	"grafting_hall": "2 9 22 10 teal; 4 6 18 3 dark; 11 1 4 5 steel; 10 11 6 8 black!; 12 12 2 6 white!; 11 14 4 2 white!; 4 12 4 3 lime!; 18 12 4 3 lime!",
 	"mortar": "5 14 16 5 stone; 7 11 12 3 dark; 13 8 4 4 steel; 16 5 4 4 steel; 19 2 4 4 steel; 22 0 3 3 orange!; 3 16 2 3 wood",
 	"scatter_tower": "8 11 10 8 stone; 6 8 14 3 dark; 11 5 4 3 steel; 7 6 3 2 steel; 16 6 3 2 steel; 12 1 2 2 yellow!; 4 3 2 2 yellow!; 20 3 2 2 yellow!; 8 1 2 2 orange!; 16 1 2 2 orange!; 12 14 2 5 black!",
+	"forward_base": "3 11 15 8 steel; 3 9 15 2 dark; 8 13 5 6 black!; 4 13 3 2 sky!; 14 13 3 2 sky!; 20 2 2 17 white; 13 3 7 5 teal; 1 17 4 2 sand; 1 15 3 2 sand",
 	"citadel": "3 8 20 11 steel; 1 4 6 15 steel; 19 4 6 15 steel; 9 3 8 6 steel; 1 2 2 2 steel; 5 2 2 2 steel; 19 2 2 2 steel; 23 2 2 2 steel; 11 13 4 6 black!; 11 5 4 2 red!; 3 8 2 3 black!; 21 8 2 3 black!",
 	"palace": "2 10 22 9 pink; 4 6 4 4 gold; 18 6 4 4 gold; 9 4 8 6 white; 12 1 2 3 gold; 5 12 2 7 white; 9 12 2 7 white; 15 12 2 7 white; 19 12 2 7 white; 12 13 2 6 black!",
 	# Units

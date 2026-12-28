@@ -24,7 +24,7 @@ Rationale:
 - **Units that close the way** take a "stand" on `BuildGrid` (`take_stand`, `leave_stand`, `stands_changed`): a rectangle of cells that `FlowLayout` closes like a building with the unit's health. `is_free` ignores stands, so the player's own units and buildings aren't blocked by them, and the navmesh doesn't change. `StandPlanner` picks the cells. `RoutePreview` uses `UnitManager.planned_stands`, which is where units will be once they have arrived.
 - Buildings that natives go for (`FlowLayout.targets`) are drains too, which start higher than the Town Hall by their `target_distance`. So finite heights no longer mean that there is an open way to the Town Hall; `FlowLayout.reaches` does.
 - Heights spread from the Town Hall like a wave front (eikonal equation), so directions are smooth rather than limited to the grid's eight.
-- **Spillover**: a field is made with the crowds of the wave (`WaveSpawner.crowds_of`). It finds narrow gaps, works out how long the last of a crowd would wait there, and gives a share of the bodies (`FlowBody.spill`) a second set of heights in which the gap costs that much. No body looks at any other.
+- **Spillover**: a field is made with the crowds of the wave (`WaveSpawner.crowds_of`), counted by the room each native takes up (`EnemyData.room_taken`). It finds narrow gaps, works out how long the last of a crowd would wait there, and gives a share of the bodies (`FlowBody.spill`) a second set of heights in which the gap costs that much. No body looks at any other.
 - Anything that changes how enemies move belongs in `FlowField.step`, or the preview stops being true.
 - To repeat a run's map and streams, set `Terrain.next_seed` before the scene loads. For scripted runs that must go exactly the same, also turn off `HordeManager.flows_in_background`.
 
@@ -62,6 +62,7 @@ Rationale:
 
 ### Building placement
 - Grid-snapped placement — simplest to reason about, fastest "is this navmesh-legal" checks.
+- `BuildArea` keeps which cells are in the building area: the union of the `TerritoryAbility` of all buildings that stand. `BuildingPlacer` asks it, and `BuildAreaPreview` hands the same cells to `ground.gdshader`, one pixel per cell, as does the minimap. The three values of a pixel are in both `BuildAreaPreview` and the shader's `area_at`.
 - Placement validation: decide once the slice is playable whether to reject placements that fully seal the map, or allow "sealing yourself in" as a valid (bad) player choice.
 
 ### Abilities

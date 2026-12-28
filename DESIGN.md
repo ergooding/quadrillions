@@ -84,6 +84,10 @@ Clouds, rain and wind move across the map. They decide how fire spreads (see "Fi
 Building relative to other buildings only works if the player can see the rules, so what is shown must come from the same code that decides what happens.
 
 - **What closes a gap**: natives fit through any gap of one cell. Buildings that touch only at a corner are closed, and a post is drawn there to show it.
+- **The building area**: everything must be placed within 28 cells of the Town Hall, or within 18 cells of a finished **Forward Operating Base**. That is measured from the middle of the building, and all of what is placed must be inside. A Forward Operating Base must be inside too, so the area grows outward step by step.
+  - While planning, a blue line runs around the area. While placing, the ground outside is dark, on the minimap too, and what a Forward Operating Base would add, or an unfinished one will, is tinted blue.
+  - Natives go for a Forward Operating Base like for other buildings. If it is lost, what was built around it stays and keeps working, but nothing new can be placed there.
+  - Units and buildings that walk can go anywhere. An extraction building must stand inside, but can reach deposits outside.
 - **What you see is what you build**: `BuildingPlacer.plan` lists the buildings the next click or drag will place. The preview draws it and placing builds it.
 - **Walls are drawn as shapes.** While walls are being placed, the Defensive page also has:
   - **Line**: drag from end to end. It snaps to the closest of eight directions, and with Shift held it turns a corner.
@@ -124,7 +128,7 @@ The controls are those of Warcraft 3, with its default keys. **A letter presses 
 | Only in this game | |
 |---|---|
 | Space, Pause | Pause. In Warcraft 3 Space goes to the last alert, which is Enter here |
-| C, W, J, A, O | Stone Cutter, Wall, Juggernaut, Scatter Tower, Mortar |
+| C, W, J, A, O, K | Stone Cutter, Wall, Juggernaut, Scatter Tower, Mortar, Forward Operating Base |
 | D, S, N, F | Upgrade the damage, speed, range or fire of towers |
 | N, E, P | While placing walls: line, circle, part of a circle |
 | Q | While drawing circles: begin at the edge or at the center |
@@ -247,16 +251,16 @@ Enemies flow to the Town Hall like water down a drain. Every cell has a height, 
 - **Seeds**: every run has a new seed, which bends the ways of each enemy type differently. The same seed and layout always give the same streams.
 - **Waves come from the native settlements**, which are outlined in red and shown on the minimap. The first two waves come from the one nearest to the Town Hall by foot, the next two from the nearest two and so on, and the final assault from all of them. Nothing can be built on a settlement, and nobody can attack one yet.
 - **Time to prepare**: 60 seconds before the first wave, 120 before each of the next and 180 before the final assault, counted from when the last enemy of a wave has set out.
-- **What is in a wave** follows from rules rather than a list. Every wave has an amount of threat that grows with its number and with the danger of the world. It is divided over Foragers and up to three other types, picked by the seed of the run. The files in `resources/wave_data/` have the rules for each kind of world.
-- **Crowds spill over.** If more of a wave comes to a gap than can get through, those who would have to wait take another way in, as long as that is quicker than waiting and at most half as long again. Who goes where depends on their lane and on how large the wave is, not on who happens to stand there, so the route preview shows it.
+- **What is in a wave** follows from rules rather than a list. Every wave has an amount of threat that grows with its number and with the danger of the world. About half of it is Skitters, by far the most numerous. The rest is divided over up to three other types, picked by the seed of the run. The files in `resources/wave_data/` have the rules for each kind of world.
+- **Crowds spill over.** If more of a wave comes to a gap than can get through, those who would have to wait take another way in, as long as that is quicker than waiting and at most half as long again. Small and fast natives take up less room. Who goes where depends on their lane and on how large the wave is, not on who happens to stand there, so the route preview shows it.
 
 ## The natives
 The enemies are the native creatures of the rim worlds. All of them drop organic material and something else, more for the larger ones.
 
 | Type | What it does | Also drops |
 |---|---|---|
-| Forager | The common one. Walks up and tears at what closes its way | A little money, stone, timber or supplies |
-| Skitter | Small and fast, in large numbers, spread wide | A little money or timber |
+| Skitter | The swarm: small, fast and weak, spread wide, and most of every wave | Very little money, stone or timber |
+| Forager | Bigger than a Skitter. Walks up and tears at what closes its way | A little money, stone, timber or supplies |
 | Hulk | Its armor takes something off every hit, so light shots hardly count | A lot of stone or money |
 | Slinger | Throws at buildings and units beside its way, without stopping | Timber or money |
 | Bloat | Bursts when it dies or gets to a building, and sets fire to what burns | Money, or more organic material |
@@ -264,7 +268,7 @@ The enemies are the native creatures of the rim worlds. All of them drop organic
 | Matriarch | Leads the largest swarms, and lets out a brood when it falls | Money, and a lot of stone, timber or supplies |
 
 - None of them leaves its way for anything, so the route preview stays true for all of them.
-- The mix differs by world: Hulks in the Highlands, Skitters in the Barrens, Bloats in the Fenland.
+- The mix differs by world: Hulks in the Highlands, even more Skitters in the Barrens, Bloats in the Fenland.
 - Up to 2000 can be on the map at once. If there are more in a wave, the rest sets out as soon as there is room.
 
 ## Fire
@@ -334,7 +338,7 @@ Selected units show their orders in place of the build menu. They work while pau
 - **Build**: with workers selected, B opens the build menu.
 
 ## Abilities
-- What a building or unit can do is a list of parts in its data file: attack, move, build, income, extract, supplies and train. A wall has none. Any building can have any mix of them, and buildings, units and enemies use the same attack.
+- What a building or unit can do is a list of parts in its data file, such as attack, move, build, income, extract, supplies, train and territory (which lets the player build around it). A wall has none. Any building can have any mix of them, and buildings, units and enemies use the same attack.
 - Enemies have the move and attack parts. What is scattered over the map has parts too: rocks and trees can be collected from, solid outcrops and dense trees also block the way, and dense trees can be felled.
 - **Everything is made of one material**: wood, rock, soil, water, metal or flesh. Materials have properties, such as how easily they burn. Fire depends on them.
 - The move part makes a building walk. It is not meant for the Town Hall.

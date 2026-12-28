@@ -127,7 +127,7 @@ func call_assault(within: float) -> void:
 	_timer = minf(_timer, within)
 
 
-## How many enemies of a wave come from where, as FlowField wants it.
+## How much of a wave comes from where, as FlowField wants it. See EnemyData.room_taken.
 func crowds_of(wave: WaveData) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	var sources := _settlements_of(wave)
@@ -135,7 +135,7 @@ func crowds_of(wave: WaveData) -> Array[Dictionary]:
 		var middle := settlement.center()
 		result.append({
 			"at": Vector3(middle.x, 0.0, middle.y),
-			"count": float(wave.total_count()) / sources.size(),
+			"count": wave.room_taken() / sources.size(),
 		})
 	return result
 
