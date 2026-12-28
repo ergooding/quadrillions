@@ -51,7 +51,7 @@ func _draw_bars() -> void:
 		if enemy.state != HordeUnit.State.DEAD:
 			_draw_bar(
 				Terrain.lift(enemy.drawn_position()) + Vector3(0.0, enemy.data.height, 0.0),
-				enemy.data.radius * 2.0, enemy.hp / enemy.data.max_health
+				maxf(enemy.data.radius * 2.0, 0.4), enemy.hp / enemy.data.max_health
 			)
 
 

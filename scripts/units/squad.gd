@@ -149,7 +149,11 @@ func walk(speed: float, leash: float, delta: float) -> void:
 			var at := member.target.drawn_position()
 			if not member.weapon.ability.is_ranged():
 				# Beside the enemy, and those out of the line around it rather than in one spot.
-				var side := (to - at).normalized() * (data.radius + member.target.data.radius)
+				# With a big one that is closer than its size, or they wouldn't reach it.
+				var beside := minf(
+					data.radius + member.target.data.radius, member.weapon.ability.reach * 0.9
+				)
+				var side := (to - at).normalized() * beside
 				if not _is_in_line:
 					side = side.rotated(Vector3.UP, (i - members.size() * 0.5) * CROWD_ANGLE)
 				var out := (at + side - to).limit_length(leash)

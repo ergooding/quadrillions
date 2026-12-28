@@ -39,6 +39,9 @@ extends EntityData
 ## One of these is picked at random for each kill and added to the loot.
 @export var loot_choices: Array[LootChoice] = []
 
+## How much larger or smaller than others of its type one can be, as a share.
+@export var variety: float = 0.12
+
 ## Radius of its body, and of the capsule it is without a model.
 @export var radius: float = 0.3
 

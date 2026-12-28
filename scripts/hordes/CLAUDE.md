@@ -16,6 +16,8 @@ This needs no code if the parts exist: armor, shooting, mending, bursting and br
 - **Enemies don't leave their way** to fight the player's units. They fight what comes within `unit_reach` and go on. Otherwise the preview would be wrong. A unit that closes the way is attacked like a building, only where the way leads through it.
 - Add enemies only with `HordeManager.spawn`, as the waves and debug mode do.
 - `PoseModel` draws them, with one `MultiMesh` per type and pose. Keep a pose near 1,000 triangles, because 2,000 enemies can be on screen.
+- `CrowdShade` darkens the ground and the bodies in a crowd. A new material that should show it includes `crowd_shade.gdshaderinc` and is passed to `CrowdShade.follow`.
+- `HordeUnit.size` and `radius` are only looks. Where an enemy goes and what it reaches must not depend on them.
 - **Waves come from rules**, not from lists. `WavePlan` must give the same waves for the same seed and danger. It must not use the global `randf()`.
 - Thousands of enemies are updated every frame. Avoid work that compares all of them with each other, and don't make a node per enemy.
 - **Loot:** base enemies always give organic material and a little of one other resource. Any resource may drop, and drops grow with the type.

@@ -41,8 +41,12 @@ extends Resource
 @export var color: Color = Color.WHITE
 @export var height: float = 1.0
 
+## How much larger than its model a unit or enemy is. Its height, radius and stride must fit.
+@export var size: float = 1.0
+
 ## How far a unit or enemy gets with one round of its walk, in world units. It must fit the
-## model, or its feet slide. The script in art/ says how much it is.
+## model, or its feet slide. The script in art/ says how much it is
+## at size 1.
 @export var stride: float = 1.0
 
 ## What it can do, at most one of each kind. Empty = nothing, like a wall.

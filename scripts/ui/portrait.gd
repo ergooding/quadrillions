@@ -68,6 +68,7 @@ func show_type(data: Resource) -> void:
 		(model as MeshInstance3D).mesh = PoseModel.idle_mesh(unit)
 		material = null
 		(model as MeshInstance3D).material_override = BuildingLook.finished_material(unit.color)
+		model.scale = Vector3.ONE * unit.size
 		model.position.y = -unit.height * 0.5
 		extent = Vector3.ONE * unit.height * 0.75
 	elif data is EnemyData or data is UnitData:

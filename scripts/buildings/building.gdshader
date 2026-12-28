@@ -20,7 +20,11 @@ uniform float stretch = 1.0;
 const vec3 PLAN = vec3(0.25, 0.75, 1.0);
 const vec3 WELD = vec3(1.0, 0.55, 0.15);
 
+#include "res://scripts/effects/crowd_shade.gdshaderinc"
+
 varying vec3 at;
+// Where it is on the map, and how high above the ground.
+varying vec3 place;
 varying float alive;
 varying vec3 side;
 
@@ -43,6 +47,8 @@ void vertex() {
 	// Flesh breathes.
 	VERTEX += NORMAL * alive * (1.0 - UV.x) * 0.018 * sin(TIME * 2.2 + VERTEX.x * 3.0 + VERTEX.y * 2.0);
 	at = vec3(VERTEX.x, VERTEX.y * stretch + lift, VERTEX.z);
+	place = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	place.y += lift - MODEL_MATRIX[3].y;
 }
 
 void fragment() {
@@ -53,6 +59,7 @@ void fragment() {
 	}
 	vec3 color = COLOR.rgb * COLOR.rgb * mix(vec3(1.0), tint, UV2.x);
 	color *= 0.86 + 0.28 * grain(at * 5.0);
+	color *= mix(crowd_light(place.xz, place.y), 1.0, UV.x);
 	ROUGHNESS = 1.0 - UV.y;
 	SPECULAR = 0.35;
 	if (at.y > line) {

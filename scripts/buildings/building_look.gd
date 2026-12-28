@@ -180,6 +180,7 @@ static func finished_material(tint: Color) -> ShaderMaterial:
 		var material := ShaderMaterial.new()
 		material.shader = SHADER
 		material.set_shader_parameter("tint", tint)
+		CrowdShade.follow(material)
 		_finished[tint] = material
 	return _finished[tint]
 

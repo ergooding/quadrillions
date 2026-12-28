@@ -12,6 +12,12 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 Evan asked for all open issues to be worked out and built on one branch, `issues-autonomy`, without anybody to ask, and to review the result afterwards. Evan's direction for it: a hybrid of 4X and roguelike, whose levels combine unit-based RTS and tower defense in the way of They Are Billions. Unless an entry says that Evan decided it, **everything in this section is Claude's pick and Unconfirmed**, the numbers included. [docs/ISSUE_REVIEW.md](docs/ISSUE_REVIEW.md) goes through it issue by issue. Evan had the branch merged into `main` later that day. The merge confirms none of the picks.
 
+### Sizes differ more, crowds have shade, and limbs move faster
+- **Why:** Evan wants more disparity between the units and simple shadowing that gives the swarm depth. Units felt sluggish, limbs swung very slowly, and it was hard to parse how big anything is next to the world.
+- **Decided by Evan:** the Skitter is the most numerous native.
+- **Result:** in `main`. Nothing about speed, damage, reach or routes changed.
+- **Unconfirmed:** the wall as the measure: common natives and the player's small units are about half as tall as one, Skitters a fifth, and Hulks, Behemoths and Matriarchs look over it. All sizes (`size` in the data files), and that natives of a type differ by up to 12%. That the shade is darker the lower and deeper in a crowd one is, with the strength it has. That a blow is a quick strike right before it lands, instead of a swing that fills the wait between two.
+
 ### Resources are denser and stand in the way of the swarms
 - **Why:** Evan's request. It fits the mazing below.
 - **Result:** in `main`, on every kind of world. It changes "Deposits don't block anybody, except dense forest", and brings dense forest closer than the 18 cells under "Dense forests block movement".

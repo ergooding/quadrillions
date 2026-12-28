@@ -234,10 +234,10 @@ def stand_in():
 
 
 creature("forager", forager, (.30, .45, .13), .5)
-creature("skitter", skitter, (.25, .42, .11), .35)
+creature("skitter", skitter, (.36, .40, .11), .35)
 creature("slinger", slinger, (.27, .45, .13), .5)
 creature("shaman", shaman, (.22, .5, .08), .5)
-creature("bloat", bloat, (.20, .45, .09), .4)
-creature("hulk", hulk, (.27, .55, .14), .6)
-creature("matriarch", matriarch, (.28, .6, .22), .6)
+creature("bloat", bloat, (.20, .60, .09), .4)
+creature("hulk", hulk, (.24, .68, .14), .6)
+creature("matriarch", matriarch, (.22, .72, .22), .6)
 stand_in()

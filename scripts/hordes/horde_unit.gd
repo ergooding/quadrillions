@@ -52,6 +52,9 @@ var mend_left: float = 0.0
 var walked: float = 0.0
 var pose: int = 0
 
+## How much larger than others of its type it is. It is only a look.
+var size: float = 1.0
+
 ## Facing direction used for multimesh transform basis.
 var facing: Vector3 = Vector3(0.0, 0.0, 1.0)
 

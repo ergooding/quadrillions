@@ -37,6 +37,7 @@ Clean colony machines, onto which bone and flesh of the natives are grafted as t
 - There is one material for models, `building.gdshader`, and `swaying.gdshader` for plants, which reads the same data. Color, light, gloss and what breathes are stored in the mesh, so a new `mat` needs no work in the game, and thousands of pieces can be drawn at once.
 - Keep walls near 1,000 triangles, towers near 5,000, and a pose of a unit near 4,000.
 - **What moves is one mesh per pose**: `walk_00` and on, `attack_00` and on, `work_00` and on, and `idle`. Pose 0 of an attack is the moment it lands. Make creatures with `creature` in `motion.py`, which prints the `stride` for the data file. A wrong stride makes feet slide.
-- For something fast, choose long steps. At more than about four strides a second the legs only flicker.
+- Legs should look quick: three to five strides a second for small ones, and one and a half to two for big ones. That is speed / (`stride` in the data file). Above six a second they only flicker. For quicker steps, raise the share of a stride that a foot is down.
+- **A wall is 1.5 high and the measure for everything.** Common creatures are about half of that, and only big ones look over it. Set `size` in the data file, and multiply `height`, `radius` and `stride` by it.
 - Things of the landscape are one mesh without parts, because thousands are drawn. Keep trees and rocks near 300 triangles, and grass near 30. Broad trees with caps may have 1,000, because there are few.
 - To use a model, set `model` in the data file. For the landscape that is the file of the `SceneryPart`.

@@ -94,6 +94,9 @@ var unit_manager: UnitManager = null
 ## Parent for the shots of enemies. Set by main.gd.
 var effects_parent: Node3D = null
 
+## Where the crowd darkens the ground and each other, or null.
+var crowd_shade: CrowdShade = null
+
 ## The map being played. Set by main.gd before add_child.
 var map: MapData = null
 
@@ -172,7 +175,7 @@ func spawn(data: EnemyData, spawn_pos: Vector3) -> bool:
 		return false
 
 	if not _models.has(data):
-		_models[data] = PoseModel.new(data)
+		_models[data] = PoseModel.new(data, crowd_shade)
 		add_child(_models[data])
 		data.look_up_parts()
 
@@ -181,6 +184,8 @@ func spawn(data: EnemyData, spawn_pos: Vector3) -> bool:
 	u.position = spawn_pos
 	u.lane = randf()
 	u.spill = randf()
+	# Any number that differs between them will do.
+	u.size = 1.0 + data.variety * (fposmod(u.lane * 97.0, 1.0) * 2.0 - 1.0)
 	u.speed = move.pick_speed()
 	u.weapon = Weapon.new(attack)
 	u.hp = data.max_health
@@ -542,7 +547,7 @@ func _draw_units() -> void:
 	for u: HordeUnit in units:
 		(_models[u.data] as PoseModel).put(
 			u.pose, u.position.x + u.lateral_offset.x + u.velocity.x * u.waited, u.floor_height,
-			u.position.z + u.lateral_offset.z + u.velocity.z * u.waited, u.facing
+			u.position.z + u.lateral_offset.z + u.velocity.z * u.waited, u.facing, u.size
 		)
 	for model: PoseModel in _models.values():
 		model.finish()
@@ -550,12 +555,12 @@ func _draw_units() -> void:
 
 func _pose_of(u: HordeUnit, model: PoseModel) -> int:
 	if u.state == HordeUnit.State.ATTACKING:
-		return model.pose_of("attack", u.weapon.progress())
+		return model.pose_of_attack(u.weapon)
 	var speed := u.velocity.length()
 	if speed < STANDING_SPEED:
 		return model.pose_of("idle", 0.0)
 	# Everybody is at another point of their stride.
-	return model.pose_of("walk", (u.walked + speed * u.waited) / u.data.stride + u.lane * 7.0)
+	return model.pose_of("walk", (u.walked + speed * u.waited) / (u.data.stride * u.size) + u.lane * 7.0)
 
 
 # ---------------------------------------------------------------------------

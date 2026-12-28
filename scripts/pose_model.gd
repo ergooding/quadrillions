@@ -12,6 +12,17 @@ extends Node3D
 
 ## Numbers that the graphics card gets for each of them: a transform.
 const NUMBERS: int = 12
+## The same for the spot below each of them.
+const SPOT_NUMBERS: int = 8
+## Seconds that a blow takes to come back and to swing, for something as tall as a person.
+const BACK_TIME: float = 0.16
+const SWING_TIME: float = 0.28
+## How far through the attack poses the limb is back at rest.
+const AT_REST: float = 0.35
+## How much they rise and sink, as a share of their height, and how fast.
+const BOUNCE: float = 0.03
+const BOUNCE_SPEED: float = 9.0
+const PIXELS_PER_CELL: float = float(CrowdShade.PIXELS) / BuildGrid.GRID_SIZE
 
 ## How many are in each pose. Whoever picks a pose adds to it.
 var counts: PackedInt32Array = PackedInt32Array()
@@ -22,9 +33,19 @@ var _numbers: Array[PackedFloat32Array] = []
 var _motions: Dictionary = {}   # String -> Vector2i
 ## How high above the ground the middle of the mesh is.
 var _middle: float = 0.0
+var _size: float = 1.0
+## Big ones strike slower.
+var _slowness: float = 1.0
+## Seconds, for breathing.
+var _clock: float = 0.0
+## The spots below them, if there is a CrowdShade, and half of the width of one in its pixels.
+var _spots: MultiMesh = null
+var _spot_numbers: PackedFloat32Array = PackedFloat32Array()
+var _spot_size: float = 0.0
+var _spot_count: int = 0
 
 
-func _init(data: EntityData) -> void:
+func _init(data: EntityData, shade: CrowdShade = null) -> void:
 	name = "PoseModel_" + data.id
 	if data.model == null:
 		var capsule := CapsuleMesh.new()
@@ -34,7 +55,9 @@ func _init(data: EntityData) -> void:
 		var plain := StandardMaterial3D.new()
 		plain.albedo_color = data.color
 		_add_pose("idle", capsule, plain)
-	else:
+	_slowness = clampf(sqrt(data.height), 0.7, 2.0)
+	if data.model != null:
+		_size = data.size
 		var model := data.model.instantiate()
 		var poses := model.get_children()
 		poses.sort_custom(func(a: Node, b: Node) -> bool: return String(a.name) < String(b.name))
@@ -45,6 +68,10 @@ func _init(data: EntityData) -> void:
 			)
 		model.free()
 	counts.resize(_meshes.size())
+	if shade != null:
+		_spots = shade.add_spots(data.height)
+		_spot_size = (
+			data.get("radius") * CrowdShade.REACH + CrowdShade.FURTHER) * PIXELS_PER_CELL
 
 
 ## The mesh of something that stands still, for pictures of it.
@@ -73,6 +100,7 @@ func _add_pose(motion: String, mesh: Mesh, material: Material) -> void:
 
 
 func begin() -> void:
+	_clock = Time.get_ticks_msec() * 0.001
 	counts.fill(0)
 
 
@@ -81,6 +109,18 @@ func begin() -> void:
 func pose_of(motion: String, rounds: float) -> int:
 	var poses: Vector2i = _motions.get(motion, _motions["idle"])
 	return poses.x + int(fposmod(rounds, 1.0) * poses.y) % poses.y
+
+
+## The pose of somebody who fights. A blow is quick however long the wait for the next one is:
+## it lands, the limb comes back, and just before the next one it is drawn back.
+func pose_of_attack(weapon: Weapon) -> int:
+	var since := weapon.since_attack()
+	if since < BACK_TIME * _slowness:
+		return pose_of("attack", AT_REST * since / (BACK_TIME * _slowness))
+	var swing := minf(SWING_TIME * _slowness, weapon.ability.interval * 0.6)
+	if weapon.cooldown < swing:
+		return pose_of("attack", lerpf(AT_REST, 0.999, 1.0 - weapon.cooldown / swing))
+	return pose_of("idle", 0.0)
 
 
 ## The motion that a pose belongs to.
@@ -93,6 +133,15 @@ func motion_of(pose: int) -> String:
 
 ## Once everybody is counted.
 func make_room() -> void:
+	if _spots != null:
+		var everybody := 0
+		for count: int in counts:
+			everybody += count
+		if everybody > _spots.instance_count:
+			_spots.instance_count = everybody * 2 + 16
+			_spot_numbers.resize(_spots.instance_count * SPOT_NUMBERS)
+		_spots.visible_instance_count = everybody
+		_spot_count = 0
 	for pose: int in range(counts.size()):
 		var multimesh := _meshes[pose]
 		if counts[pose] > multimesh.instance_count:
@@ -106,19 +155,31 @@ func make_room() -> void:
 	counts.fill(0)
 
 
-## Upright, with +Z, the front of a model, in the direction it faces.
-func put(pose: int, x: float, y: float, z: float, facing: Vector3) -> void:
+## Upright, with +Z, the front of a model, in the direction it faces. One can be larger or
+## smaller than others of its type.
+func put(pose: int, x: float, y: float, z: float, facing: Vector3, size: float = 1.0) -> void:
+	var scaled := _size * size
+	var ahead_x := facing.x * scaled
+	var ahead_z := facing.z * scaled
 	var i := counts[pose] * NUMBERS
 	counts[pose] += 1
 	var out := _numbers[pose]
-	out[i] = facing.z
-	out[i + 2] = facing.x
+	out[i] = ahead_z
+	out[i + 2] = ahead_x
 	out[i + 3] = x
-	out[i + 5] = 1.0
-	out[i + 7] = y + _middle
-	out[i + 8] = -facing.x
-	out[i + 10] = facing.z
+	# So that nobody is ever quite still, each at a moment of its own.
+	out[i + 5] = scaled * (1.0 + BOUNCE * sin(_clock * BOUNCE_SPEED / _slowness + (x + z) * 2.0))
+	out[i + 7] = y + _middle * size
+	out[i + 8] = -ahead_x
+	out[i + 10] = ahead_z
 	out[i + 11] = z
+	if _spots != null:
+		var j := _spot_count * SPOT_NUMBERS
+		_spot_count += 1
+		_spot_numbers[j] = _spot_size * size
+		_spot_numbers[j + 3] = x * PIXELS_PER_CELL
+		_spot_numbers[j + 5] = _spot_size * size
+		_spot_numbers[j + 7] = z * PIXELS_PER_CELL
 
 
 ## Hand it all to the graphics card in one go, which is much faster than one by one.
@@ -126,3 +187,5 @@ func finish() -> void:
 	for pose: int in range(counts.size()):
 		if counts[pose] > 0:
 			_meshes[pose].buffer = _numbers[pose]
+	if _spot_count > 0:
+		_spots.buffer = _spot_numbers

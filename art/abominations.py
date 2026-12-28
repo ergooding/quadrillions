@@ -213,8 +213,8 @@ def lobber(p):
 
 creature("mauler", mauler, (.28, .5, .11), .5)
 creature("spitter", spitter, (.26, .48, .12), .5)
-creature("behemoth", behemoth, (.24, .6, .11), .55)
-creature("stalker", stalker, (.42, .40, .20), .5)
+creature("behemoth", behemoth, (.22, .70, .11), .55)
+creature("stalker", stalker, (.42, .50, .20), .5)
 creature("martyr", martyr, (.28, .42, .13), .5)
 creature("mender", mender, (.24, .5, .09), .5, "work")
 creature("lobber", lobber, (.20, .5, .09), .5)

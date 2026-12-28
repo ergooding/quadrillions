@@ -60,6 +60,7 @@ var _terrain_tint: Image = null
 var _terrain_traits: Image = null
 var _sun: DirectionalLight3D = null
 var _weather: Weather = null
+var _crowd_shade: CrowdShade = null
 
 # How far the build grid has faded in, from 0 to 1.
 var _grid_shown: float = 0.0
@@ -423,6 +424,10 @@ func _build_horde_manager() -> void:
 	)
 	_horde_manager.map = _map
 	_horde_manager.effects_parent = self
+	_crowd_shade = CrowdShade.new()
+	add_child(_crowd_shade)
+	_horde_manager.crowd_shade = _crowd_shade
+	CrowdShade.show_in(_ground_material)
 	add_child(_horde_manager)
 
 	# Show where enemies come from.
@@ -463,6 +468,7 @@ func _build_units() -> void:
 	_unit_manager.process_mode = Node.PROCESS_MODE_PAUSABLE
 	_unit_manager.horde_manager = _horde_manager
 	_unit_manager.effects_parent = self
+	_unit_manager.crowd_shade = _crowd_shade
 	add_child(_unit_manager)
 	_horde_manager.unit_manager = _unit_manager
 

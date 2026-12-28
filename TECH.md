@@ -148,4 +148,5 @@ billions-clone/
 - Trees, rocks and the clutter of the ground, the Town Hall, walls, towers, the worker and the stand-in for other buildings are models. Blender scripts in `art/` write them to `resources/models/`; see [art/CLAUDE.md](art/CLAUDE.md). Godot must import them once (`--import`), which `play.ps1` does.
 - All of them share `building.gdshader`. It also cuts a building off at the height it has been built to, which is the whole build animation.
 - Units and enemies are flipbooks: a mesh per pose, and one `MultiMesh` per pose in `PoseModel`. No skeletons and no nodes per unit, so 2000 cost no more than the capsules before.
+- `CrowdShade` draws a soft spot for each of them into a picture of the map from above, and the shaders of the ground and the models look it up. The lower and deeper in a crowd, the darker. It costs about 0.6 ms for 2000.
 - Deferred: import pipeline, animation, VFX, audio — until the mechanic is proven fun.

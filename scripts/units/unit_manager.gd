@@ -20,7 +20,7 @@ signal stands_planned
 const MAX_UNITS: int = 200
 
 ## Rounds of work per second, to draw it.
-const WORK_SPEED: float = 1.1
+const WORK_SPEED: float = 1.8
 ## Slower than this, in world units per second, a unit stands.
 const STANDING_SPEED: float = 0.3
 
@@ -43,6 +43,9 @@ const SEPARATION_SPEED: float = 1.5
 var horde_manager: HordeManager = null
 ## Parent for the shots.
 var effects_parent: Node3D = null
+
+## Where the crowd darkens the ground and each other, or null.
+var crowd_shade: CrowdShade = null
 
 var units: Array[PlayerUnit] = []
 
@@ -71,7 +74,7 @@ func _exit_tree() -> void:
 ## Add a unit at a spot on the ground, guarding a place around a rally point.
 func spawn(data: UnitData, at: Vector3, trainer: Node3D, rally: Vector3) -> PlayerUnit:
 	if not _models.has(data):
-		_models[data] = PoseModel.new(data)
+		_models[data] = PoseModel.new(data, crowd_shade)
 		add_child(_models[data])
 	var unit := PlayerUnit.new(data)
 	unit.put_at(at)
@@ -771,7 +774,7 @@ func _pose_of(unit: PlayerUnit, model: PoseModel, delta: float) -> int:
 		unit.worked += WORK_SPEED * delta
 		return model.pose_of("work", unit.worked)
 	if unit.weapon != null and not unit.weapon.is_ready():
-		return model.pose_of("attack", unit.weapon.progress())
+		return model.pose_of_attack(unit.weapon)
 	return model.pose_of("idle", 0.0)
 
 
@@ -785,5 +788,5 @@ func _pose_of_member(
 		member.walked += moved
 		return model.pose_of("walk", member.walked / data.stride)
 	if member.weapon != null and not member.weapon.is_ready():
-		return model.pose_of("attack", member.weapon.progress())
+		return model.pose_of_attack(member.weapon)
 	return model.pose_of("idle", 0.0)
