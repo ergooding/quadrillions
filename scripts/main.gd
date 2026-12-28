@@ -103,8 +103,15 @@ func _ready() -> void:
 	_start_economy()
 	_build_scenery()
 	_build_settlements()
-	_build_buildings_parent()
 	_load_building_data()
+	# Everything from here on may ask where the Town Hall is.
+	var landing: LandingScreen = null
+	if _setup.picks_landing:
+		landing = _build_landing()
+		set_process(false)
+		set_process_unhandled_input(false)
+		Terrain.land_at(await landing.landed)
+	_build_buildings_parent()
 	_build_hud()
 	_build_placer()
 	_build_horde_manager()
@@ -114,6 +121,10 @@ func _ready() -> void:
 	_build_fire()
 	# After everything that acts on the abilities of placed buildings.
 	_place_town_hall_at_start()
+	if landing != null:
+		landing.queue_free()
+		set_process(true)
+		set_process_unhandled_input(true)
 	_spawn_starting_units()
 	_build_selection()
 	_build_previews()
@@ -296,6 +307,23 @@ func _build_settlements() -> void:
 	field.name = "Settlements"
 	field.settlements = _map.settlements
 	add_child(field)
+	# Show where enemies come from.
+	for settlement: Settlement in _map.settlements:
+		var marker := Selection.make_outline(settlement.area.size, Selection.ENEMY_COLOR)
+		marker.position = Vector3(settlement.center().x, 0.0, settlement.center().y)
+		add_child(marker)
+
+
+## Let the player pick where the Town Hall lands.
+func _build_landing() -> LandingScreen:
+	var screen := LandingScreen.new()
+	screen.name = "Landing"
+	screen.zone = LandingZone.new(_map, _type_of("town_hall"))
+	screen.camera_rig = _camera_rig
+	screen.ground_material = _ground_material
+	screen.leave_requested.connect(_leave)
+	add_child(screen)
+	return screen
 
 
 func _build_lighting() -> void:
@@ -384,41 +412,58 @@ func _build_placer() -> void:
 	add_child(_placer)
 
 
-## Place the Town Hall at map center automatically on start.
-func _place_town_hall_at_start() -> void:
-	if _building_types.is_empty():
-		return
-	var town_hall_data: BuildingData = null
-	for d: BuildingData in _building_types:
-		if d.id == "town_hall":
-			town_hall_data = d
-			break
-	if town_hall_data == null:
-		return
+## A type of building by its id.
+func _type_of(id: String) -> BuildingData:
+	for data: BuildingData in _building_types:
+		if data.id == id:
+			return data
+	push_error("main.gd: there is no building called " + id)
+	return null
 
-	# Center the 3x3 footprint on the map.
-	var center_cell := Vector2i(
-		MAP_SIZE / 2 - town_hall_data.footprint.x / 2,
-		MAP_SIZE / 2 - town_hall_data.footprint.y / 2
-	)
-	# Force-place: no cost, just register directly.
-	var node := _placer.build_node(town_hall_data, center_cell)
+
+## The Town Hall costs nothing and stands from the start, where it landed.
+func _place_town_hall_at_start() -> void:
+	var data := _type_of("town_hall")
+	var cell := _map.home - data.footprint / 2
+	var node := _placer.build_node(data, cell)
 	_buildings_parent.add_child(node)
-	BuildGrid.place_building(center_cell, town_hall_data.footprint, node, town_hall_data)
+	BuildGrid.place_building(cell, data.footprint, node, data)
 
 
 func _spawn_starting_units() -> void:
 	var town_hall := BuildGrid.get_unique("town_hall")
 	if town_hall == null:
 		return
+	# The flag stands in front, where there may be a cliff or a forest.
+	_training.set_rally(town_hall, _nearest_open(_training.rally_of(town_hall)))
 	var rally := _training.rally_of(town_hall)
 	var units := _map.recipe.starting_units.duplicate()
 	for asset: FactionAsset in _setup.assets:
 		units.append_array(asset.units)
 	for data: UnitData in units:
 		var unit := _unit_manager.spawn(data, rally, town_hall, rally)
-		unit.put_at(unit.post)
+		unit.put_at(_nearest_open(unit.post))
 	_training.count_population()
+
+
+## A spot, or if nobody can stand there, the middle of the nearest cell that is open and has a
+## way to the Town Hall.
+func _nearest_open(at: Vector3) -> Vector3:
+	var from := BuildGrid.world_to_cell(at)
+	var best := at
+	var least := INF
+	for x: int in range(from.x - 12, from.x + 13):
+		for y: int in range(from.y - 12, from.y + 13):
+			var cell := Vector2i(x, y)
+			if not BuildGrid.is_free(cell) or _map.reachable[y * MAP_SIZE + x] == 0:
+				continue
+			if cell == from:
+				return at
+			var middle := BuildGrid.cell_to_world_center(cell, Vector2i.ONE)
+			if middle.distance_squared_to(at) < least:
+				least = middle.distance_squared_to(at)
+				best = middle
+	return best
 
 
 func _build_horde_manager() -> void:
@@ -435,12 +480,6 @@ func _build_horde_manager() -> void:
 	_horde_manager.crowd_shade = _crowd_shade
 	CrowdShade.show_in(_ground_material)
 	add_child(_horde_manager)
-
-	# Show where enemies come from.
-	for settlement: Settlement in _map.settlements:
-		var marker := Selection.make_outline(settlement.area.size, Selection.ENEMY_COLOR)
-		marker.position = Vector3(settlement.center().x, 0.0, settlement.center().y)
-		add_child(marker)
 
 	_popups = LootPopups.new()
 	_popups.name = "LootPopups"
@@ -689,11 +728,7 @@ func _wire_signals() -> void:
 	_hud.location_picked.connect(_camera_rig.go_to)
 	_hud.restart_requested.connect(
 		func(run_seed: int) -> void: GameRun.restart(get_tree(), run_seed))
-	_hud.menu_requested.connect(func() -> void:
-		if _setup.is_expedition:
-			GameRun.open_sector(get_tree())
-		else:
-			GameRun.open_menu(get_tree()))
+	_hud.menu_requested.connect(_leave)
 	_repairs.ran_out.connect(func(building: Node3D, missing: PackedStringArray) -> void:
 		_hud.show_message("Not enough %s to repair the %s." % [
 			" or ".join(missing), (building.get_meta("building_data") as BuildingData).display_name
@@ -732,6 +767,14 @@ func _wire_signals() -> void:
 # ---------------------------------------------------------------------------
 # Signal handlers
 # ---------------------------------------------------------------------------
+
+## Back to where the run was started from.
+func _leave() -> void:
+	if _setup.is_expedition:
+		GameRun.open_sector(get_tree())
+	else:
+		GameRun.open_menu(get_tree())
+
 
 func _on_build_requested(data: BuildingData) -> void:
 	_hud.open_category(data.category)

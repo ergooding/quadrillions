@@ -8,6 +8,10 @@ extends RefCounted
 var recipe: MapRecipe = null
 var run_seed: int = 0
 
+## The cell in the middle of the Town Hall: the middle of the map, until it lands elsewhere.
+## See Terrain.land_at.
+var home: Vector2i = Vector2i.ONE * (BuildGrid.GRID_SIZE / 2)
+
 ## Height of every corner of a cell, before anything is built. There is one more
 ## corner than cells along each side.
 var heights: PackedFloat32Array = PackedFloat32Array()

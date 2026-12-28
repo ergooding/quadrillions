@@ -25,19 +25,21 @@ Rim worlds at the edge of an expanding sci-fi society. The settlers take organic
 - Numbers live in data files: costs and income in `resources/building_data/`, drops in `resources/enemy_data/`, starting amounts in `resources/map_data/`.
 
 ## The map
-Every run gets a new map of 192 by 192 cells, made from a number. The number is shown while paused, where the player can also type one in to play that map, or start over on a new one. The same number gives the same map and the same streams.
+Every run gets a new map of 192 by 192 cells, made from a number. The number is shown while paused, where the player can also type one in to play that map, or start over on a new one. The same number gives the same map, and with the same landing also the same streams.
+
+- **Landing**: a run starts with a look over the whole map, where the player clicks on the spot for the Town Hall. It can land within 30 cells of the middle of the map (the yellow line), at least 45 cells from every native settlement, and with an open cell on every side. For the spot under the cursor, the screen shows the building area and counts the stone, timber and room in it, and the cells to the nearest natives. After the click, the Town Hall comes down from orbit, and time starts. `landing_radius`, `landing_distance` and `landing_room` in the map's recipe set the limits.
 
 - **Layers**: the map is made in layers, and each reads the ones before it, so that they fit together. `resources/map_data/standard.tres` has the settings.
-  1. **Plateaus**: large, completely level areas on five levels, of which the Town Hall has one of its own. Every border between two levels is a cliff.
-  2. **Ramps**: straight ways, seven cells wide, up one level. Every plateau is connected to the Town Hall's, and about half of the other borders one level apart have a ramp too. Nothing grows on a ramp or right before and after it.
+  1. **Plateaus**: large, completely level areas on five levels, of which the middle of the map has one of its own. Every border between two levels is a cliff.
+  2. **Ramps**: straight ways, seven cells wide, up one level. Every plateau is connected to the middle one, and about half of the other borders one level apart have a ramp too. Nothing grows on a ramp or right before and after it.
   3. **Ground**: cliffs where it is steep, lakes and mire where it is low and wet.
   4. **Forests**: on damp ground, with loose trees at the edge and dense forest inside.
-  5. **Rock outcrops**: beside cliffs and here and there in the open, with loose rocks at the edge and solid rock inside. There is always a solid deposit of both stone and timber near the Town Hall.
-  6. **Native settlements**: three to five, on level ground with many deposits around it, or on flat, firm land by a lake. They clear the ground they settle on, and keep their distance from the Town Hall and each other, and there is always a way between them and the Town Hall. The better the spot, the more huts. Every hut is a stand-in for now, because single buildings that do something will replace the settlements ([#28](https://github.com/ergooding/quadrillions/issues/28)).
+  5. **Rock outcrops**: beside cliffs and here and there in the open, with loose rocks at the edge and solid rock inside. There is always a solid deposit of both stone and timber near the middle.
+  6. **Native settlements**: three to five, on level ground with many deposits around it, or on flat, firm land by a lake. They clear the ground they settle on, and keep their distance from the middle and each other, and there is always a way between them and the Town Hall. The better the spot, the more huts. Every hut is a stand-in for now, because single buildings that do something will replace the settlements ([#28](https://github.com/ergooding/quadrillions/issues/28)).
 - **Ramps are the only ways up and down.** Any slope steeper than a ramp is a cliff. Ramps are brown and stony, and can be built on, so they are good places to close or to guard.
 - **Cliffs, lakes, dense forests and rock outcrops are closed** to everybody, the player's units and enemies alike, and nothing can be built on them. So they split the swarms, and can be part of a maze.
 - **Kinds of trees**: loose trees are broad with flat caps, and dense forests are tall spires. So one can tell from above what blocks the way.
-- **Loose trees and rocks** don't stop anybody and can be built over. A Forestry Station beside a dense forest reaches into it. Harvesting never uses trees up. Within 14 cells of the Town Hall only the starting deposits are in the way.
+- **Loose trees and rocks** don't stop anybody and can be built over. A Forestry Station beside a dense forest reaches into it. Harvesting never uses trees up. Within 14 cells of the middle only the starting deposits are in the way.
 - **Dense forest can be cleared** by woodcutters; see below. That opens it for good, for enemies too. Rock outcrops can't be cleared.
 - **The ground looks finer than its cells**: colors have eight pixels per cell and ragged edges, and hills are smooth curves. While planning, the exact cells and the grid show.
 - **Buildings flatten the ground.** A building stands on a level plane, at the median height of the cells under it before anything was built. Over three cells around it, the ground slopes back to its natural height. A line of walls steps down a hill, because each wall has its own plane.

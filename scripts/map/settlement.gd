@@ -29,7 +29,7 @@ func random_position() -> Vector3:
 func sample_positions(count: int) -> Array[Vector3]:
 	var result: Array[Vector3] = []
 	# Across the way to the Town Hall, so that the lines start side by side.
-	var way := (Vector2.ONE * BuildGrid.GRID_SIZE * 0.5 - center()).normalized()
+	var way := (Vector2(Terrain.map.home) + Vector2.ONE * 0.5 - center()).normalized()
 	for i: int in range(count):
 		var at := center() + way.orthogonal() * ((i + 0.5) / count - 0.5) * area.size.x
 		result.append(Vector3(at.x, 0.0, at.y))

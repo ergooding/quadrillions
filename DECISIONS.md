@@ -12,6 +12,12 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 Evan asked for all open issues to be worked out and built on one branch, `issues-autonomy`, without anybody to ask, and to review the result afterwards. Evan's direction for it: a hybrid of 4X and roguelike, whose levels combine unit-based RTS and tower defense in the way of They Are Billions. Unless an entry says that Evan decided it, **everything in this section is Claude's pick and Unconfirmed**, the numbers included. [docs/ISSUE_REVIEW.md](docs/ISSUE_REVIEW.md) goes through it issue by issue. Evan had the branch merged into `main` later that day. The merge confirms none of the picks.
 
+### The player chooses where the Town Hall lands
+A run starts with a look over the whole map. The player picks a spot within a certain radius, and the Town Hall comes down there from orbit.
+- **Why:** Evan wants the player to make a choice about which resources to prioritize.
+- **Result:** in `main`, for skirmishes, debug mode and expeditions.
+- **Unconfirmed:** that "command center" means the Town Hall. That the radius is 30 cells around the middle of the map, never closer than 45 cells to a native settlement, with one open cell on every side. That the screen counts the stone, timber and room in the building area and the way to the nearest natives. That the middle keeps its deposits, so it is always a safe choice, and other spots can have more of one and less of the other. That time only starts after the landing, and that a landing can't be taken back. That the same number still gives the same map, but how the natives walk also depends on the landing. How the descent looks.
+
 ### Armies march together and can dig in
 An army is what the player selects or keeps under a number. Dig in turns it into a closed ring that the swarm goes for like for a building.
 - **Why:** Evan wants armies to be able to become their own defensive position when a swarm comes, and chose this as the first step of [Armies in the world](https://claude.ai/artifact/XwVa6pQQWZ1KV23wp9amZj).

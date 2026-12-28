@@ -21,7 +21,8 @@ extends Resource
 ## Rough size of the hills that plateaus form together, in cells. Higher means that more
 ## neighbors are at the same level.
 @export var hill_size: float = 62.0
-## The Town Hall's plateau reaches at least this far around it.
+## The plateau in the middle of the map, where the Town Hall can always land, reaches at least
+## this far.
 @export var level_ground: float = 17.0
 
 @export_group("Ramps")
@@ -56,10 +57,10 @@ extends Resource
 ## through. Higher means wider.
 @export var outcrop_edge: float = 0.05
 @export var forest_edge: float = 0.05
-## Within this distance of the Town Hall only the starting deposits are in the way, to
+## Within this distance of the middle of the map only the starting deposits are in the way, to
 ## leave room for a base.
 @export var dense_distance: float = 14.0
-## Cells of each kind that there are at least within this distance of the Town Hall.
+## Cells of each kind that there are at least within this distance of the middle.
 @export var starting_deposit: int = 24
 @export var starting_distance: float = 13.0
 
@@ -79,9 +80,17 @@ extends Resource
 ## Natives only settle on spots at least this good, from 0 to 1.
 @export var least_worth: float = 0.4
 @export var most_settlements: int = 5
-## Least distances in cells to the Town Hall and to each other.
+## Least distances in cells to the middle of the map and to each other.
 @export var settlement_distance: float = 60.0
 @export var settlement_spacing: float = 42.0
+
+@export_group("Landing")
+## The player picks a spot for the Town Hall within this distance of the middle of the map.
+@export var landing_radius: float = 30.0
+## It can't land closer to a settlement than this.
+@export var landing_distance: float = 45.0
+## There must be this many open cells on every side of it.
+@export var landing_room: int = 1
 
 @export_group("Checks")
 ## A map with fewer settlements than this is thrown away.

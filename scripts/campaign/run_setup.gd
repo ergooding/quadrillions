@@ -18,6 +18,9 @@ var cargo: Dictionary = {}
 ## What is in orbit; see Orbit.
 var stockpile: Dictionary = {}
 var assets: Array[FactionAsset] = []
+## True if the player picks where the Town Hall lands. Otherwise it stands in the middle of the
+## map from the start, as when main.tscn is run on its own, for tests.
+var picks_landing: bool = false
 ## True if it belongs to the campaign, which then hears how it ended.
 var is_expedition: bool = false
 
