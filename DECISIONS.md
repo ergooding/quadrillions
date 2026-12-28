@@ -12,6 +12,18 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 Evan asked for all open issues to be worked out and built on one branch, `issues-autonomy`, without anybody to ask, and to review the result afterwards. Evan's direction for it: a hybrid of 4X and roguelike, whose levels combine unit-based RTS and tower defense in the way of They Are Billions. Unless an entry says that Evan decided it, **everything in this section is Claude's pick and Unconfirmed**, the numbers included. [docs/ISSUE_REVIEW.md](docs/ISSUE_REVIEW.md) goes through it issue by issue. Evan had the branch merged into `main` later that day. The merge confirms none of the picks.
 
+### Nothing in the pixelated look is smoothed
+Pixels stay hard, on the ground and in the interface. Evan compared the soft look to an SNES game that is antialiased.
+- **Why:** Evan doesn't like the smoothing.
+- **Result:** in `main`. It was no post-processing: the ground was colored in pixels, but its kinds, shores, puddles and stones blended softly into each other. They now change in hard steps with ragged edges, and the edges of splats and of the sun's shadows are hard too.
+- **Unconfirmed:** that this was what Evan saw. That shade from clouds and crowds still gets darker gradually, though in the ground's pixels, and that smoke, fire and the clouds themselves stay soft.
+
+### Prices are easy to see, and the interface is finer, like Diablo 2
+Costs must be easy to read. The interface moves up slightly in resolution, towards the time of Diablo 2. This builds on "The interface follows Warcraft 2 and StarCraft 1, with original art".
+- **Why:** it was hard to see how much things cost.
+- **Result:** in `main`. Prices are icons with numbers, on the button itself and large in its tooltip, and red where the player is short. The top bar shows what the thing pointed at or placed would take, for a wall the whole line, and otherwise the upkeep per minute.
+- **Unconfirmed:** the look: dark stone, bronze rods and studs, letters with small feet, and icons that are pictures of the actual models. That tooltips show upkeep and training time next to the price. Larger buttons, and a slightly taller top bar and middle panel.
+
 ### Natives fall the way they were shot, and the smallest splat
 A native that is killed falls over in the direction of the shot. The smallest ones burst into a splat instead.
 - **Why:** Evan's request. No reason recorded.
@@ -175,7 +187,7 @@ Each will send out units or have a function of its own. This will replace "Waves
 ### Terrain, trees and water get art of their own
 A first pass into the game, like the buildings.
 - **Why:** Evan's request. No reason recorded.
-- **Result:** in `main`. New trees, rocks, grass, reeds, pebbles and crags. The ground shows soil, loose stones, layers of rock and puddles, and lakes have smooth shores, foam, and waves that follow the wind.
+- **Result:** in `main`. New trees, rocks, grass, reeds, pebbles and crags. The ground shows soil, loose stones, layers of rock and puddles, and lakes have smooth shores (since replaced, see "Nothing in the pixelated look is smoothed"), foam, and waves that follow the wind.
 - **Unconfirmed:** all of the look, such as broad trees for loose ones and spires for dense forest, sandy shores, and lakes in a greener blue. Also that grass takes on the color of its world, which plain ground didn't before, and that colors are now sixteen per cell instead of eight.
 
 ### Walls must link

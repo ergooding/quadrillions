@@ -30,4 +30,5 @@
 - Use `Terrain.pick` to find the ground under the cursor.
 - There are thousands of trees and rocks. Keep their meshes simple. `SceneryField` draws them with a `MultiMesh` per part and chunk of the map.
 - **Clutter** (grass, reeds, pebbles, crags) is only a look, and is set in the `TerrainType`, as are `puddles` and `stones`. It must not look like something to collect.
-- **The look may round things off, but planning must show the true cells.** The smooth shores in `ground.gdshader` become cells while `planning` is 1. Do the same with whatever you add.
+- **The ground is made of hard pixels.** In `ground.gdshader`, work with `fine`, not `cell`, and use `step` or `stepped` instead of `smoothstep` between colors.
+- **The look may round things off, but planning must show the true cells.** The ragged shores in `ground.gdshader` become cells while `planning` is 1. Do the same with whatever you add.
