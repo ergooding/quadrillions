@@ -26,6 +26,8 @@ var assets: Array[FactionAsset] = []
 var picks_landing: bool = false
 ## True if it belongs to the campaign, which then hears how it ended.
 var is_expedition: bool = false
+## True if the world is held already, and the natives want it back.
+var is_defense: bool = false
 
 
 ## A run on its own, with one of the missions above. That decides the mode.

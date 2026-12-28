@@ -1,25 +1,44 @@
-## DestroyGoal — destroy every building of the natives.
+## DestroyGoal — destroy settlements of the natives, with every building in them.
 class_name DestroyGoal
 extends MissionGoal
 
+## How many. 0 for all of them.
+@export var settlements: int = 0
+
 
 func is_done(mission: Mission) -> bool:
-	return mission.horde_manager.native_buildings.standing.is_empty()
+	if settlements == 0:
+		return mission.horde_manager.native_buildings.standing.is_empty()
+	return _destroyed(mission) >= _needed(mission)
 
 
 ## How many settlements there are is no secret, only where they are.
 func status(mission: Mission) -> String:
-	var settlements := mission.horde_manager.map.settlements
-	var gone := 0
 	var left := 0
-	for settlement: Settlement in settlements:
-		if settlement.is_destroyed:
-			gone += 1
-		elif settlement.is_revealed:
+	for settlement: Settlement in mission.horde_manager.map.settlements:
+		if settlement.is_revealed and not settlement.is_destroyed:
 			left += settlement.buildings.size()
-	var result := "Settlements destroyed: %d/%d" % [gone, settlements.size()]
+	var result := "Settlements destroyed: %d/%d" % [
+		mini(_destroyed(mission), _needed(mission)), _needed(mission)
+	]
 	return result + (" (%d buildings left of those found)" % left if left > 0 else "")
 
 
 func brief() -> String:
-	return "Find every settlement of the natives and destroy all of its buildings."
+	if settlements == 0:
+		return "Find every settlement of the natives and destroy all of its buildings."
+	return "Find %s of the natives and destroy %s." % [
+		"a settlement" if settlements == 1 else "%d settlements" % settlements,
+		"all of its buildings" if settlements == 1 else "all of their buildings"
+	]
+
+
+## A map may have fewer than are asked for.
+func _needed(mission: Mission) -> int:
+	var there := mission.horde_manager.map.settlements.size()
+	return there if settlements == 0 else mini(settlements, there)
+
+
+static func _destroyed(mission: Mission) -> int:
+	return mission.horde_manager.map.settlements.filter(
+		func(settlement: Settlement) -> bool: return settlement.is_destroyed).size()

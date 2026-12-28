@@ -67,7 +67,7 @@ Rationale:
 - A charge is counted in `FlowBody.run` by `FlowField.step`, from the way and distance only, so the route preview charges too.
 - `HordeManager.shoot` is how natives and their buildings shoot. Shells of natives are `Shots.launch_at`, and land in `HordeManager.hit_player`.
 - A `Civilization` lists who fills each `Role`, its buildings and what stands in its square. Wave schedules (`WaveOption.role`) and groups (`GroupMember.role`) only name roles, and `WavePlan` and `Territories` look up who that is. So every world type works with every civilization.
-- `MapData.civilization` is the one of the run. It comes from `RunSetup.civilization`, which `Campaign` sets by the ring of the world, or from the seed of the map (`Civilization.of_seed`). Which one it is changes nothing else about the map.
+- `MapData.civilization` is the one of the run. It comes from `RunSetup.civilization`, which `Campaign` sets for each world, or from the seed of the map (`Civilization.of_seed`). Which one it is changes nothing else about the map.
 
 ### Native buildings and territories
 - A `Settlement` has a list of `NativeBuilding`s, which `HordeManager` keeps among its units, so that towers and units hit them like natives. `NativeBuildings` does what their parts say, and `SettlementField` draws them.
@@ -130,7 +130,7 @@ Rationale:
 - `Mission` measures what the goals of a `MissionData` ask for. A goal is a resource with the numbers and the check.
 
 ### Campaign and orbit
-- `Campaign` is plain data with rules, saved as JSON in `user://campaign.json` after every change. `SectorScreen` only shows it. `Campaign.begin_new` replaces the saved one.
+- `Campaign` is plain data with rules, saved as JSON in `user://campaign.json` after every change. `SectorScreen` only shows it. `Campaign.begin_new` replaces the saved one. Its seed makes the sector, and the file keeps what happened since. `Campaign.finish` settles an uprising first (`World.uprising`, the mission of the defense), then counts income, and then rolls for the next one with dice of its own.
 - `Orbit` moves resources between a run and `RunSetup.stockpile`, which goes back to the campaign when the run ends.
 
 ### Handbook

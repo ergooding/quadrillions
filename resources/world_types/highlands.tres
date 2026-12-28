@@ -1,13 +1,12 @@
-[gd_resource type="Resource" script_class="WorldType" load_steps=10 format=3]
+[gd_resource type="Resource" script_class="WorldType" load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/campaign/world_type.gd" id="world_type"]
+[ext_resource type="Resource" path="res://resources/mission_data/purge.tres" id="purge"]
+[ext_resource type="Resource" path="res://resources/mission_data/quarry.tres" id="quarry"]
+[ext_resource type="Resource" path="res://resources/mission_data/claim.tres" id="claim"]
 [ext_resource type="Resource" path="res://resources/map_data/highlands.tres" id="highlands"]
 [ext_resource type="Resource" path="res://resources/weather_data/standard.tres" id="standard"]
 [ext_resource type="Resource" path="res://resources/wave_data/highlands.tres" id="highlands_"]
-[ext_resource type="Resource" path="res://resources/mission_data/foothold.tres" id="foothold"]
-[ext_resource type="Resource" path="res://resources/mission_data/siege.tres" id="siege"]
-[ext_resource type="Resource" path="res://resources/mission_data/claim.tres" id="claim"]
-[ext_resource type="Resource" path="res://resources/mission_data/purge.tres" id="purge"]
 [ext_resource type="Script" path="res://scripts/missions/mission_data.gd" id="mission_data"]
 
 [resource]
@@ -21,4 +20,4 @@ weather = ExtResource("standard")
 waves = ExtResource("highlands_")
 ground_tint = Color(0.95, 0.97, 1.08, 1)
 yields = {"stone": 60, "money": 20}
-missions = Array[ExtResource("mission_data")]([ExtResource("foothold"), ExtResource("siege"), ExtResource("claim"), ExtResource("purge")])
+missions = Array[ExtResource("mission_data")]([ExtResource("purge"), ExtResource("quarry"), ExtResource("claim")])

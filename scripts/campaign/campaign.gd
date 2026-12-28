@@ -2,7 +2,9 @@
 ## orbit, and which doctrines and infrastructure help the next expedition. It is saved after
 ## every change. SectorScreen shows it, and GameRun starts expeditions from it.
 ##
-## One expedition, won or lost, takes a cycle.
+## One expedition, won or lost, takes a cycle. A new world has to be explored. After an
+## expedition the natives of a held world may rise up: the next expedition can defend it, and
+## otherwise the world is lost.
 class_name Campaign
 extends RefCounted
 
@@ -35,6 +37,8 @@ var outcome: Outcome = Outcome.NONE
 ## The world an expedition is on, or -1, and what it took along.
 var expedition: int = -1
 var expedition_cargo: Dictionary = {}
+## What happened in the sector since the last expedition was sent, in sentences.
+var news: Array[String] = []
 
 ## Tests use another file, so that they leave the player's campaign alone.
 var path: String = PATH
@@ -86,8 +90,17 @@ static func load_saved(at: String = PATH) -> Campaign:
 	result.offer = result._assets(data["offer"])
 	for i: int in range(mini(result.worlds.size(), data["held"].size())):
 		if data["held"][i]:
-			result.worlds[i].status = World.Status.HELD
+			result.worlds[i].capture()
 		result.worlds[i].asset = result.recipe.asset(data["built"][i])
+	# These came later, so older saves don't have them.
+	var rising: Array = data.get("uprisings", [])
+	for i: int in range(mini(result.worlds.size(), rising.size())):
+		if result.worlds[i].is_held():
+			result.worlds[i].uprising = result.recipe.uprising(rising[i])
+	var captured: Array = data.get("captured", [])
+	for i: int in range(mini(result.worlds.size(), captured.size())):
+		result.worlds[i].was_captured = captured[i]
+	result.news.assign(data.get("news", []))
 	return result
 
 
@@ -110,6 +123,10 @@ func save() -> void:
 		"held": worlds.map(func(world: World) -> bool: return world.is_held()),
 		"built": worlds.map(func(world: World) -> String:
 			return world.asset.id if world.asset != null else ""),
+		"uprisings": worlds.map(func(world: World) -> String:
+			return world.uprising.id if world.is_rising() else ""),
+		"captured": worlds.map(func(world: World) -> bool: return world.was_captured),
+		"news": news,
 	}, "\t"))
 
 
@@ -149,6 +166,7 @@ func _make_sector() -> void:
 			names[world.name] = true
 	var last := _add_world(recipe.last_world, recipe.rings, 0, rng)
 	last.name = recipe.last_world.display_name
+	_settle_natives()
 	for world: World in worlds:
 		if world.ring == recipe.rings:
 			continue
@@ -165,13 +183,29 @@ func _make_sector() -> void:
 func _add_world(type: WorldType, ring: int, place: int, rng: RandomNumberGenerator) -> World:
 	var world := World.new()
 	world.type = type
-	world.civilization = recipe.civilizations[ring]
 	world.ring = ring
 	world.place = place
 	world.run_seed = rng.randi_range(1, 999999)
 	world.mission = type.missions[rng.randi_range(0, type.missions.size() - 1)]
 	worlds.append(world)
 	return world
+
+
+## Decide who lives where. This has dice of its own, so that the rest of a sector stays the
+## same for its seed.
+func _settle_natives() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([campaign_seed, "natives"])
+	var left: Array[Civilization] = []
+	for world: World in worlds:
+		if world.ring == 0:
+			world.civilization = recipe.first_civilization
+		elif world.ring == recipe.rings:
+			world.civilization = recipe.last_civilization
+		else:
+			if left.is_empty() or world.place == 0:
+				left = recipe.civilizations.duplicate()
+			world.civilization = left.pop_at(rng.randi_range(0, left.size() - 1))
 
 
 # ---------------------------------------------------------------------------
@@ -246,6 +280,14 @@ func income() -> Dictionary:
 	return result
 
 
+## The held world whose natives have risen up, or null.
+func rising_world() -> World:
+	for world: World in worlds:
+		if world.is_rising():
+			return world
+	return null
+
+
 # ---------------------------------------------------------------------------
 # What the player does
 # ---------------------------------------------------------------------------
@@ -267,7 +309,7 @@ func problem(world: World) -> String:
 	if expedition >= 0 and worlds[expedition] != world:
 		return "An expedition is still on %s." % worlds[expedition].name
 	if world.is_held():
-		return "The faction holds this world."
+		return "" if world.is_rising() else "The faction holds this world."
 	if not is_in_reach(world):
 		return "Capture a world that leads here first."
 	return ""
@@ -284,12 +326,14 @@ func launch(world: World, cargo: Dictionary) -> RunSetup:
 			if amount > 0:
 				expedition_cargo[type] = amount
 				stock[type] -= amount
+		news.clear()
 		save()
 	var setup := RunSetup.new()
 	setup.title = world.name
 	setup.world_type = world.type
 	setup.civilization = world.civilization
-	setup.mission = world.mission
+	setup.mission = world.next_mission()
+	setup.is_defense = world.is_rising()
 	setup.run_seed = world.run_seed
 	setup.danger = danger_of(world)
 	setup.cargo = expedition_cargo.duplicate()
@@ -302,22 +346,53 @@ func launch(world: World, cargo: Dictionary) -> RunSetup:
 ## The expedition is over. What is in orbit by then stays, also if the world is lost.
 func finish(is_won: bool, stockpile: Dictionary) -> void:
 	var world := worlds[expedition]
+	var was_defense := world.is_rising()
+	var reward := world.next_mission().reward
+	news.clear()
+	# An uprising that nobody put down takes the world.
+	var rising := rising_world()
+	if rising != null and not (rising == world and is_won):
+		news.append(_loss_of(rising))
+		rising.lose()
 	stock = Economy.sum(income(), stockpile)
 	expedition = -1
 	expedition_cargo = {}
 	cycle += 1
 	if is_won:
-		world.status = World.Status.HELD
-		stock = Economy.sum(stock, world.mission.reward)
+		var is_new := not world.was_captured
+		world.capture()
+		stock = Economy.sum(stock, reward)
+		if was_defense:
+			news.append("The uprising on %s is over, and the world is still yours." % world.name)
 		if world.type == recipe.last_world:
 			outcome = Outcome.WON
-		else:
+		elif is_new:
 			_offer_doctrines()
-	else:
+	elif not was_defense:
 		charters -= 1
 		if charters <= 0:
 			outcome = Outcome.LOST
+	if outcome == Outcome.NONE:
+		_stir_natives(world)
 	save()
+
+
+static func _loss_of(world: World) -> String:
+	return "%s has fallen to its natives%s." % [
+		world.name, ", with its %s" % world.asset.display_name if world.asset != null else ""
+	]
+
+
+## The natives of a held world may rise up, but not where the last expedition was.
+func _stir_natives(except: World) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([campaign_seed, "uprising", cycle])
+	for world: World in worlds:
+		if not world.is_held() or world == except or rng.randf() >= recipe.uprising_chance:
+			continue
+		world.uprising = recipe.uprisings[rng.randi_range(0, recipe.uprisings.size() - 1)]
+		news.append("The natives of %s have risen up." % world.name)
+		return
 
 
 func pick_doctrine(doctrine: FactionAsset) -> void:
@@ -332,6 +407,8 @@ func pick_doctrine(doctrine: FactionAsset) -> void:
 func build(world: World, asset: FactionAsset) -> String:
 	if not world.is_held():
 		return "Capture this world first."
+	if world.is_rising():
+		return "Put down the uprising first."
 	if world.asset != null:
 		return "%s already has a %s." % [world.name, world.asset.display_name]
 	for type: String in asset.cost:

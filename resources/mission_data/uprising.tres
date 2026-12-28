@@ -11,8 +11,8 @@ waves = 7
 
 [resource]
 script = ExtResource("mission_data")
-id = "foothold"
-display_name = "Foothold"
+id = "uprising"
+display_name = "Uprising"
 mode = ExtResource("waves")
 goals = Array[ExtResource("mission_goal")]([SubResource("SurviveGoal")])
-reward = {"money": 100, "organic": 50}
+reward = {"money": 150, "organic": 100}

@@ -1,13 +1,12 @@
-[gd_resource type="Resource" script_class="WorldType" load_steps=10 format=3]
+[gd_resource type="Resource" script_class="WorldType" load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/campaign/world_type.gd" id="world_type"]
+[ext_resource type="Resource" path="res://resources/mission_data/purge.tres" id="purge"]
+[ext_resource type="Resource" path="res://resources/mission_data/flesh_trade.tres" id="flesh_trade"]
+[ext_resource type="Resource" path="res://resources/mission_data/claim.tres" id="claim"]
 [ext_resource type="Resource" path="res://resources/map_data/fenland.tres" id="fenland"]
 [ext_resource type="Resource" path="res://resources/weather_data/wet.tres" id="wet"]
 [ext_resource type="Resource" path="res://resources/wave_data/fenland.tres" id="fenland_"]
-[ext_resource type="Resource" path="res://resources/mission_data/foothold.tres" id="foothold"]
-[ext_resource type="Resource" path="res://resources/mission_data/flesh_trade.tres" id="flesh_trade"]
-[ext_resource type="Resource" path="res://resources/mission_data/siege.tres" id="siege"]
-[ext_resource type="Resource" path="res://resources/mission_data/purge.tres" id="purge"]
 [ext_resource type="Script" path="res://scripts/missions/mission_data.gd" id="mission_data"]
 
 [resource]
@@ -21,4 +20,4 @@ weather = ExtResource("wet")
 waves = ExtResource("fenland_")
 ground_tint = Color(0.85, 1.0, 1.0, 1)
 yields = {"organic": 50, "timber": 20}
-missions = Array[ExtResource("mission_data")]([ExtResource("foothold"), ExtResource("flesh_trade"), ExtResource("siege"), ExtResource("purge")])
+missions = Array[ExtResource("mission_data")]([ExtResource("purge"), ExtResource("flesh_trade"), ExtResource("claim")])

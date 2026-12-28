@@ -1,18 +1,23 @@
-[gd_resource type="Resource" script_class="MissionData" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="MissionData" load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/missions/mission_data.gd" id="mission_data"]
 [ext_resource type="Script" path="res://scripts/missions/export_goal.gd" id="export_goal"]
+[ext_resource type="Script" path="res://scripts/missions/destroy_goal.gd" id="destroy_goal"]
 [ext_resource type="Script" path="res://scripts/missions/mission_goal.gd" id="mission_goal"]
-[ext_resource type="Resource" path="res://resources/game_modes/waves.tres" id="waves"]
+[ext_resource type="Resource" path="res://resources/game_modes/exploration.tres" id="exploration"]
 
 [sub_resource type="Resource" id="ExportGoal"]
 script = ExtResource("export_goal")
 amounts = {"stone": 150, "timber": 150}
 
+[sub_resource type="Resource" id="DestroyGoal"]
+script = ExtResource("destroy_goal")
+settlements = 1
+
 [resource]
 script = ExtResource("mission_data")
 id = "harvest"
 display_name = "Harvest"
-mode = ExtResource("waves")
-goals = Array[ExtResource("mission_goal")]([SubResource("ExportGoal")])
+mode = ExtResource("exploration")
+goals = Array[ExtResource("mission_goal")]([SubResource("DestroyGoal"), SubResource("ExportGoal")])
 reward = {"money": 150}

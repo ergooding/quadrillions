@@ -93,7 +93,7 @@ func record_kill() -> void:
 func show_result(is_won: bool, setup: RunSetup, wave: int) -> void:
 	_title_label.text = "VICTORY" if is_won else "DEFEAT"
 	if setup.is_expedition:
-		_title_label.text = "CAPTURED" if is_won else "LOST"
+		_title_label.text = ("DEFENDED" if setup.is_defense else "CAPTURED") if is_won else "LOST"
 	_title_label.add_theme_color_override("font_color", UiArt.GREEN if is_won else UiArt.RED)
 	_subtitle_label.text = "%s by wave %d. %d natives killed." % [
 		"%s done" % setup.mission.display_name if is_won else "The Town Hall fell", wave, _kills

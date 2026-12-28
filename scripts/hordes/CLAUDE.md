@@ -6,7 +6,7 @@
 2. Give it a `model` and its `stride`: see [art](../../art/CLAUDE.md). Without a model it is a capsule in its `color`.
 3. Put it in the place of its role in a file in `resources/civilizations/`. A new role goes into `Civilization.Role` and needs somebody in every civilization, and a `WaveOption` in the files in `resources/wave_data/`: how much threat one is worth, from which wave on it comes, and how often.
 
-**A new civilization** is a file in `resources/civilizations/`, listed in `Civilization.ALL` and in the rings of `resources/campaign_data/`. It needs somebody for each role, its buildings and a model for its square.
+**A new civilization** is a file in `resources/civilizations/`, listed in `Civilization.ALL` and in `resources/campaign_data/`. It needs somebody for each role, its buildings and a model for its square.
 
 This needs no code if the parts exist: armor, shields, charges, shooting, mending, bursting and crews do. Other behavior must become a part or setting that any type can use, not a class or an id check for one type.
 

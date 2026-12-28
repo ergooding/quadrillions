@@ -11,6 +11,7 @@ const INSET: float = 10.0
 const LINE: float = 24.0
 const WORLD_RADIUS: float = 17.0
 const HELD_COLOR := Color(0.4, 0.85, 1.0)
+const RISING_COLOR := Color(1.0, 0.35, 0.25)
 
 var _campaign: Campaign = null
 var _chosen: World = null
@@ -120,10 +121,12 @@ func _ready() -> void:
 	_choose(_first_choice())
 
 
-## The world of the expedition that is still out, or else one that can be reached.
+## The world of the expedition that is still out, or else one that needs help or can be reached.
 func _first_choice() -> World:
 	if _campaign.expedition >= 0:
 		return _campaign.worlds[_campaign.expedition]
+	if _campaign.rising_world() != null:
+		return _campaign.rising_world()
 	for world: World in _campaign.worlds:
 		if not world.is_held() and _campaign.is_in_reach(world):
 			return world
@@ -139,8 +142,8 @@ func _refresh() -> void:
 	var stock := PackedStringArray()
 	for type: String in BuildingActions.CARGO:
 		stock.append("%s %d" % [Economy.display_name(type), _campaign.stock.get(type, 0)])
-	_top.text = "Cycle %d    Charters %d    In orbit: %s" % [
-		_campaign.cycle, _campaign.charters, ",  ".join(stock)
+	_top.text = "Cycle %d  Charters %d  Orbit: %s" % [
+		_campaign.cycle, _campaign.charters, ", ".join(stock)
 	]
 	var lines := PackedStringArray()
 	var income := _campaign.income()
@@ -158,8 +161,10 @@ func _refresh() -> void:
 	if _campaign.outcome != Campaign.Outcome.NONE:
 		_show_outcome()
 	elif not _campaign.offer.is_empty():
+		_show_news()
 		_show_offer()
 	else:
+		_show_news()
 		_show_world()
 	_message = _add_text("", UiArt.RED)
 	_page.custom_minimum_size.y = _next_y + LINE
@@ -184,8 +189,15 @@ func _show_outcome() -> void:
 		_choose(_first_choice()))
 
 
+func _show_news() -> void:
+	for sentence: String in _campaign.news:
+		_add_text(sentence, UiArt.RED)
+	if not _campaign.news.is_empty():
+		_next_y += 8.0
+
+
 func _show_offer() -> void:
-	_add_text("The world is yours. Pick a doctrine for the rest of the campaign.", UiArt.GOLD)
+	_add_text("A new world is yours. Pick a doctrine for the rest of the campaign.", UiArt.GOLD)
 	for doctrine: FactionAsset in _campaign.offer:
 		_next_y += 8.0
 		_add_button(doctrine.display_name, func() -> void:
@@ -199,12 +211,19 @@ func _show_offer() -> void:
 func _show_world() -> void:
 	var world := _chosen
 	_add_text(world.name, UiArt.GOLD)
+	var rising := _campaign.rising_world()
+	if rising != null and _campaign.expedition < 0 and _campaign.problem(world) == "" and rising != world:
+		_add_text("If you go here now, %s falls to its natives." % rising.name, UiArt.RED)
 	if not world.is_held():
 		_add_text("%s. %s" % [world.type.display_name, world.type.description], UiArt.TEXT_DIM)
 	var yields := _campaign.yields_of(world)
 	if not yields.is_empty():
 		_add_text("Brings in %s every cycle." % Economy.describe(yields))
-	if world.is_held():
+	if world.is_rising():
+		_add_text("Its natives have risen up. Defend it with your next expedition, or you lose it%s." % (
+			" and its %s" % world.asset.display_name if world.asset != null else ""
+		), UiArt.RED)
+	elif world.is_held():
 		_show_infrastructure(world)
 		return
 	_add_text("Natives: %s, at %d%% of normal strength" % [
@@ -212,11 +231,12 @@ func _show_world() -> void:
 	])
 	_add_text("%s What helps: %s" % [
 		world.civilization.tactics, world.civilization.answer], UiArt.TEXT_DIM)
+	var mission := world.next_mission()
 	_add_text("Mission: %s (%s). %s" % [
-		world.mission.display_name, world.mission.mode.display_name, world.mission.brief()
+		mission.display_name, mission.mode.display_name, mission.brief()
 	])
-	if not world.mission.reward.is_empty():
-		_add_text("Reward: %s." % Economy.describe(world.mission.reward))
+	if not mission.reward.is_empty():
+		_add_text("Reward: %s." % Economy.describe(mission.reward))
 	var problem := _campaign.problem(world)
 	if problem != "":
 		_add_text(problem, UiArt.RED)
@@ -328,7 +348,7 @@ func _draw_map() -> void:
 		if world == _chosen:
 			_map.draw_arc(at, radius + 9.0, 0.0, TAU, 40, UiArt.GOLD, 2.0)
 		if world.is_held():
-			_map.draw_arc(at, radius + 4.0, 0.0, TAU, 40, HELD_COLOR, 3.0)
+			_map.draw_arc(at, radius + 4.0, 0.0, TAU, 40, RISING_COLOR if world.is_rising() else HELD_COLOR, 3.0)
 		var color := world.type.color if can_go or world.is_held() else world.type.color.darkened(0.55)
 		_map.draw_circle(at, radius, color.darkened(0.35))
 		_map.draw_circle(at - Vector2(radius, radius) * 0.18, radius * 0.78, color)
@@ -337,12 +357,16 @@ func _draw_map() -> void:
 			lines.pop_back()
 		if world.asset != null:
 			lines[1] = world.asset.display_name
+		if world.is_rising():
+			lines.append("UPRISING")
 		for i: int in range(lines.size()):
 			var width := font.get_string_size(lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, font.fixed_size).x
+			var left := clampf(at.x - width * 0.5, 4.0, _map.size.x - width - 4.0)
 			_map.draw_string(
-				font, (at + Vector2(-width * 0.5, radius + 24.0 + i * 20.0)).floor(), lines[i],
+				font, Vector2(left, at.y + radius + 24.0 + i * 20.0).floor(), lines[i],
 				HORIZONTAL_ALIGNMENT_LEFT, -1, font.fixed_size,
-				(UiArt.TEXT if can_go or world.is_held() else UiArt.TEXT_DIM) if i == 0 else UiArt.TEXT_DIM
+				(UiArt.TEXT if can_go or world.is_held() else UiArt.TEXT_DIM) if i == 0 else (
+					UiArt.RED if world.is_rising() and i == lines.size() - 1 else UiArt.TEXT_DIM)
 			)
 
 

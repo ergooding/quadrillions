@@ -10,6 +10,13 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-28
 
+### New worlds are explored, and held worlds can rise up and be lost
+The campaign uses both modes and all civilizations. A new world is always Exploration, The Cradle included, with different goals: drive the natives out, finish a project, or ship resources home. After an expedition the natives of a held world sometimes rise up. The next expedition can defend it, which is played as Waves and pays a reward. If it is ignored or not held, the world and its infrastructure are lost, but no charter.
+- **Why:** Evan wants the campaign to have the potential for exploration and for defense, and the different factions. A defense must never come first, unless a world is already captured.
+- **Decided by Evan:** the plan above. It replaces "Not picked: held worlds that get attacked" under "A campaign is a run of its own", and that the campaign's missions stay Waves.
+- **Result:** in `main`. Campaigns that were saved before go on. Their unplayed worlds may get another mission and other natives.
+- **Unconfirmed:** a chance of 15% for each held world after each expedition, never where that expedition was, and one uprising at a time. That comes to one or two in a campaign. That holding out takes 7 or 10 waves. That a lost world can be captured again, but gives a doctrine only the first time. That city-states hold the outer ring, industrial nations The Cradle, and each ring between has all three. That Harvest and the new Quarry also ask for one destroyed settlement, so that nobody can win without meeting the natives. That the assault a project calls is at least as strong as a seventh wave, and a ninth on The Cradle, because the player can prepare in peace now.
+
 ### The player's society is the cult of a monster god
 The player's people are not human, and not even one species. They are adherents of a religion that worships a monster god. "Our only desire is to consume."
 - **Why:** Evan likes that they are not a broadly defined single species.
@@ -527,7 +534,7 @@ A campaign takes five to about ten expeditions and then ends, won or lost. Withi
 - **Why:** it puts the 4X part (a sector, expansion, a stockpile) around the roguelike part (losing for good, picks that differ each time), as Evan described the overall flow.
 - **What carries over** is mostly options and trade-offs rather than strength, so that later worlds stay hard. Nothing carries over from one campaign to the next.
 - **Losing a world** costs the cargo and one of three charters, not the campaign. This replaces "one map, one life" from the core pillars.
-- **Not picked:** held worlds that keep running or get attacked. They would pull the player back to maps that are finished.
+- **Not picked:** held worlds that keep running or get attacked. (Since replaced for attacks, see "New worlds are explored, and held worlds can rise up and be lost".) They would pull the player back to maps that are finished.
 
 ### Resources move to and from orbit with a Launch Pad
 Only the four that are stocked, 100 at a time, for a fee. What is in orbit is safe. (#12)

@@ -9,8 +9,18 @@ extends Resource
 @export var world_types: Array[WorldType] = []
 ## The world in the middle. Capturing it wins the campaign.
 @export var last_world: WorldType = null
-## Who lives in each ring, from the outermost to the last world.
+## Who lives in the outer ring, and on the last world.
+@export var first_civilization: Civilization = null
+@export var last_civilization: Civilization = null
+## Who lives in the rings between them, as mixed as it gets.
 @export var civilizations: Array[Civilization] = []
+
+@export_group("Uprisings")
+## How likely the natives of a held world rise up after an expedition, for each such world.
+## Only one world does at a time.
+@export_range(0.0, 1.0) var uprising_chance: float = 0.15
+## What it can take to put them down.
+@export var uprisings: Array[MissionData] = []
 
 @export_group("Danger")
 ## Strength of the natives in the first ring, and how much each further ring and each cycle
@@ -36,6 +46,13 @@ extends Resource
 
 func asset(id: String) -> FactionAsset:
 	for candidate: FactionAsset in infrastructure + doctrines:
+		if candidate.id == id:
+			return candidate
+	return null
+
+
+func uprising(id: String) -> MissionData:
+	for candidate: MissionData in uprisings:
 		if candidate.id == id:
 			return candidate
 	return null

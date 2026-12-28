@@ -295,15 +295,15 @@ What wins a run depends on its mission. The tracker at the top right shows how f
 
 Every mission is played in one of two modes:
 - **Waves**: everything is in view from the start, and waves come on a timer.
-- **Exploration**: the map lies in fog, and nothing comes until the player finds the first settlement. It is won by destroying every native building.
+- **Exploration**: the map lies in fog, and nothing comes until the player finds the first settlement or starts a project. On its own, it is won by destroying every native building.
 
 The goals:
 
 - **Survive** a number of waves, of which the last is the final assault. A skirmish asks for eight.
-- **Finish a project**, no matter which. The assault comes within 45 seconds after it is started. On the last world of a campaign the assault has to be beaten too.
+- **Finish a project**, no matter which. The assault comes within 45 seconds after it is started, and is large even if no wave came before (`least_assault`). On the last world of a campaign the assault has to be beaten too.
 - **Export** resources with a Launch Pad.
 - Where a mission doesn't end by itself, waves keep coming and growing, so that waiting doesn't pay.
-- **Destroy** all native settlements. The tracker counts them, but doesn't say where they are.
+- **Destroy** one or all native settlements. The tracker counts them, but doesn't say where they are.
 - Losing the Town Hall loses the run in every mission.
 
 ## How enemies move
@@ -324,7 +324,7 @@ Enemies flow to the Town Hall like water down a drain. Every cell has a height, 
 ## The natives
 Each world is home to one of three civilizations:
 
-- **City-states**: bronze, blue tile, sunlight and clockwork. On the outer worlds of the campaign. They **hold together**: Spear Guards cover everybody close to them against direct shots, and the Sun Mirror burns one building from far away, hotter the longer it stays on it. Mortars and explosions go over the shields, and quick units can reach the mirror and distract it.
+- **City-states**: bronze, blue tile, sunlight and clockwork. On the outer worlds of the campaign, and on some further in. They **hold together**: Spear Guards cover everybody close to them against direct shots, and the Sun Mirror burns one building from far away, hotter the longer it stays on it. Mortars and explosions go over the shields, and quick units can reach the mirror and distract it.
 - **Kingdoms**: castles, plate armor and the first powder. On the worlds in between. They **charge**: a Knight that has gone straight on for eight cells is twice as fast, and its first blow does three times the damage and throws units. The Covered Ram shields whoever walks behind it. A way with many turns keeps them slow.
 - **Industrial nations**: brick, steam and steel. On the worlds around The Cradle, and on The Cradle itself. They **shoot**: Fusiliers fire at what is beside their way, the Steam Tank shells buildings from afar and everything beside them, and Gas Carriers leave the ground burning. Their waves are a tenth smaller. Mortars reach further than they do, and armies can go out to meet them.
 
@@ -530,17 +530,19 @@ It starts as a clean piece of Town Hall on legs. Flesh and bone take it over wit
 Between runs the player looks at a sector of thirteen worlds: four rings of three, and the Cradle in the middle, where the natives come from. A campaign lasts five expeditions at least, so it is a run of its own rather than an endless one, and it is saved after every step. There is one campaign at a time. **New campaign** in the menu replaces it for good, and asks first if an expedition was already sent and the campaign isn't over.
 
 - **Expeditions**: the player picks a world next to one that is held, or in the outer ring, and up to 150 of each resource from the stockpile to take along. Every world shows its kind, its mission, its danger and what it yields before that. Each ring further in is more dangerous, and every expedition makes the whole sector a little more so.
-- **Kinds of world**: Verdant, Highlands, Fenland and Barrens differ in their land, weather, natives and missions. Each may ask for Purge, an Exploration mission.
+- **New worlds are explored**: in fog, with one of these missions: Purge (drive the natives out), Claim (finish a project), Harvest, Quarry (destroy a settlement and ship timber or stone) or Flesh Trade (ship organic material). The Cradle asks for a project and to beat the assault.
+- **Kinds of world**: Verdant, Highlands, Fenland and Barrens differ in their land, weather, natives and missions. Worlds in the outer ring belong to city-states, The Cradle to industrial nations, and each ring between has all three civilizations.
 - **A captured world** yields resources to the stockpile after every expedition, and has room for one piece of infrastructure: an Orbital Dock, Refinery, War College, Gene Archive or Garrison.
 - **Doctrines**: after each capture, the player picks one of three. They last for the campaign, and most give something and take something.
 - **Orbit**: the Launch Pad sends resources from a world up to the stockpile and brings them down. What was sent up is safe, even if the world is lost. That is also how a skirmish can save up for an emergency.
-- **Losing**: a lost or abandoned expedition costs what was taken along and one of three charters. Without charters the campaign is over. Taking the Cradle wins it.
-- Worlds that are held don't run on their own and are never attacked.
+- **Uprisings**: after an expedition, the natives of a held world may rise up. The next expedition can defend it, with the whole map in view and 7 or 10 waves to hold out, for a reward. If the player goes elsewhere or fails, the world and its infrastructure are lost, but no charter. It can be captured again.
+- **Losing**: a lost expedition to a new world costs what was taken along and one of three charters. One that was broken off starts over as it was sent. Without charters the campaign is over. Taking the Cradle wins it.
+- Worlds that are held don't run on their own.
 
 ## Core pillars
 1. **Every building matters twice** — functionally useful (economy/production) AND physically reshapes horde pathing.
 2. **Escalating hordes force periodic "wall audits"** — you must keep re-evaluating your maze as the map and wave size grow.
-3. **One world, one life** — losing the Town Hall loses the world, and one of the three charters of the campaign.
+3. **One world, one life** — losing the Town Hall loses the world, and on a new one also one of the three charters of the campaign.
 4. **Readability over realism** — even with placeholder art, the player must read "wall," "turret," "economy building," "horde" at a glance from a top-down/iso-ish 3D camera.
 
 ## Vertical slice scope (Milestone 0)
