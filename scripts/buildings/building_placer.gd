@@ -161,6 +161,18 @@ func drawn_radius() -> int:
 	return roundi(_radius) if is_drawing() and tool != Tool.LINE else 0
 
 
+## The angle of the line being drawn as it lies on the map, in degrees, from 0 to 175. 0 is
+## along x, and it grows counterclockwise. -1 if there is no line or it turns a corner.
+func drawn_angle() -> int:
+	if not is_drawing() or tool != Tool.LINE or _cell == _start or _is_turning_corner():
+		return -1
+	return posmod(-WallShapes.snapped_angle(_start, _cell), 180)
+
+
+func _is_turning_corner() -> bool:
+	return Input.is_key_pressed(KEY_SHIFT)
+
+
 func _process(_delta: float) -> void:
 	if _active_data != null:
 		if not _is_over_interface():
@@ -362,7 +374,7 @@ func _cells_to_build() -> Array[Vector2i]:
 		return [_cell]
 	var cells: Array[Vector2i] = [_start]
 	if tool == Tool.LINE:
-		if Input.is_key_pressed(KEY_SHIFT):
+		if _is_turning_corner():
 			cells = WallShapes.corner(_start, _cell)
 		else:
 			cells = WallShapes.line(_start, _cell)

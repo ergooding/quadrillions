@@ -316,10 +316,21 @@ The expected way to play is to lead enemies through a maze, so features and numb
 - **Why:** Evan's direction. No reason recorded.
 - **Follows from it (Unconfirmed):** leading natives a long way around should pay off more than closing the base completely. Stronger walls also make a closed base hold longer, so that has to be watched when balancing (#11).
 
+### Walls can be drawn at any angle in steps of 5 degrees
+- **Why:** Evan's request. No reason recorded. It replaces the eight directions that lines snapped to.
+- **Result:** in `main`.
+- **Unconfirmed:** that walls still stand on the cells of the grid, so a slanted line is a row of small steps; that the angle shows beside the price, from 0 to 175 degrees as it lies on the map; and that a corner with Shift still follows the grid.
+
+### Distances are only shown between walls and towers
+The help that shows how what is being placed relates to buildings is limited to walls and towers.
+- **Why:** Evan's request, to tighten it. No reason recorded.
+- **Result:** in `main`. It narrows what "Planning shows the grid, the planned walls and the enemies' route" led to.
+- **Unconfirmed:** that this goes both ways, so other buildings show no distances while they are placed, and walls and towers show none to them; and that unbuilt walls and towers count as well, which they did not before.
+
 ### Walls can be drawn as diagonals, circles and parts of circles
 - **Why:** Evan's request, to improve the tools for drawing walls. No reason recorded.
 - **Result:** in `main`. "Planning and building" in [DESIGN.md](DESIGN.md) says how each works.
-- **Unconfirmed:** that a part of a circle is drawn from its middle in two steps, and not through three points; that lines snap to eight directions; that placing walls always starts with the line; the keys N, E and P, because L, C and A are buildings; and that the buttons take the last places of the Defensive page.
+- **Unconfirmed:** that a part of a circle is drawn from its middle in two steps, and not through three points; that lines snap to eight directions (replaced, see "Walls can be drawn at any angle in steps of 5 degrees"); that placing walls always starts with the line; the keys N, E and P, because L, C and A are buildings; and that the buttons take the last places of the Defensive page.
 
 ### Walls are stronger than units
 A wall must hold longer than any unit that closes the way.

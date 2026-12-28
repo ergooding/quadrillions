@@ -5,22 +5,25 @@ class_name WallShapes
 extends RefCounted
 
 
-## A straight line in the one of the eight directions that is closest to where it should end.
+## Lines go in steps of this many degrees.
+const ANGLE_STEP: int = 5
+
+
+## The direction from one cell to another in whole steps, in degrees. 0 is along x, and it
+## grows toward y, as angles of vectors do.
+static func snapped_angle(from: Vector2i, to: Vector2i) -> int:
+	return roundi(rad_to_deg(Vector2(to - from).angle()) / ANGLE_STEP) * ANGLE_STEP
+
+
+## A straight line in the direction of snapped_angle, up to the point that is closest to
+## where it should end. Each cell is one further along the longer side and at most one aside.
 static func line(from: Vector2i, to: Vector2i) -> Array[Vector2i]:
-	var offset := to - from
-	var size := offset.abs()
-	var step := offset.sign()
-	var length := maxi(size.x, size.y)
-	if mini(size.x, size.y) * 2 > length:
-		# Diagonal, up to the point that is closest to the end.
-		length = roundi((size.x + size.y) * 0.5)
-	elif size.x >= size.y:
-		step.y = 0
-	else:
-		step.x = 0
+	var direction := Vector2.from_angle(deg_to_rad(snapped_angle(from, to)))
+	var longer := maxf(absf(direction.x), absf(direction.y))
+	var length := roundi(Vector2(to - from).dot(direction) * longer)
 	var result: Array[Vector2i] = []
 	for i: int in range(length + 1):
-		result.append(from + step * i)
+		result.append(from + Vector2i((direction / longer * i).round()))
 	return result
 
 

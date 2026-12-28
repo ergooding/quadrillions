@@ -1,6 +1,6 @@
 ## PlacementPreview — shows what the next click or drag will build: every cell it
-## takes up, which parts won't work, what it costs, and how far it is from the
-## buildings around it.
+## takes up, which parts won't work, what it costs, and for walls and towers how far it is
+## from other walls and towers.
 class_name PlacementPreview
 extends Node3D
 
@@ -11,7 +11,7 @@ const EXPENSIVE_COLOR := Color(1.0, 0.70, 0.15)
 const GUIDE_COLOR := Color(0.45, 0.85, 1.0)
 const GHOST_ALPHA: float = 0.40
 
-## Farthest building that gets a distance shown, in cells.
+## Farthest wall or tower that gets a distance shown, in cells.
 const GUIDE_REACH: int = 10
 const DIRECTIONS: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
 
@@ -174,12 +174,12 @@ func _is_in_the_way(cell: Vector2i) -> bool:
 	return not BuildGrid.is_free(cell) or not placer.build_area.has_cell(cell)
 
 
-## Count the free cells between the building under the cursor and its neighbors
-## in each direction.
+## Count the free cells between the wall or tower under the cursor and the next ones in each
+## direction. Other buildings get no distances, and none are shown to them.
 func _refresh_guides(plan: Array[PlannedBuilding], marks: Array) -> void:
 	for label: MapLabel in _guide_labels:
 		label.shown_text = ""
-	if plan.is_empty():
+	if plan.is_empty() or not _is_defense(plan.back().data):
 		return
 	var last: PlannedBuilding = plan.back()
 	var footprint := Rect2i(last.cell, last.data.footprint)
@@ -193,8 +193,21 @@ func _refresh_guides(plan: Array[PlannedBuilding], marks: Array) -> void:
 		_guide_labels[i].show_at(Terrain.lift(Vector3(middle.x, 0.0, middle.y)), str(gap.size()))
 
 
-## The free cells from a footprint to the nearest building straight ahead, or
-## none if there is no building in reach or the two already touch.
+## Walls and towers.
+func _is_defense(data: BuildingData) -> bool:
+	return data.category == BuildingData.Category.DEFENSIVE
+
+
+func _has_defense(cell: Vector2i) -> bool:
+	var building := BuildGrid.get_building(cell)
+	if building == null:
+		building = BuildGrid.site_at(cell)
+	return building != null and _is_defense(building.get_meta("building_data"))
+
+
+## The free cells from a footprint to the nearest wall or tower straight ahead, or none if
+## there is none in reach, something else is in between, or the two already touch. Sites count
+## as if they stood.
 func _gap_cells(
 		footprint: Rect2i, direction: Vector2i, plan: Array[PlannedBuilding]) -> Array[Vector2i]:
 	var nearest: Array[Vector2i] = []
@@ -205,10 +218,13 @@ func _gap_cells(
 			if footprint.has_point(cell):
 				continue
 			var free: Array[Vector2i] = []
-			while free.size() <= GUIDE_REACH and BuildGrid.is_free(cell) and not _is_planned(cell, plan):
+			while (
+				free.size() <= GUIDE_REACH and BuildGrid.is_free(cell)
+				and BuildGrid.site_at(cell) == null and not _is_planned(cell, plan)
+			):
 				free.append(cell)
 				cell += direction
-			if free.size() > GUIDE_REACH or not BuildGrid.contains(cell):
+			if free.size() > GUIDE_REACH or not (_is_planned(cell, plan) or _has_defense(cell)):
 				continue
 			if free.is_empty():
 				return []
@@ -245,6 +261,8 @@ func _refresh_summary(plan: Array[PlannedBuilding]) -> void:
 		text = "Nothing to build"
 	elif affordable < wanted:
 		text += " (enough for %d)" % affordable
+	if placer.drawn_angle() >= 0:
+		text = "%d°, %s" % [placer.drawn_angle(), text]
 	if placer.drawn_radius() > 0:
 		text = "Radius %d, %s" % [placer.drawn_radius(), text]
 	_summary.show_at(_floor_center(last) + Vector3(0.0, last.data.height + 0.9, 0.0), text)

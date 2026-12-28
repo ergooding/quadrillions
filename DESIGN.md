@@ -99,11 +99,12 @@ Building relative to other buildings only works if the player can see the rules,
   - Units and buildings that walk can go anywhere. An extraction building must stand inside, but its workers go to deposits outside.
 - **What you see is what you build**: `BuildingPlacer.plan` lists the buildings the next click or drag will place. The preview draws it and placing builds it.
 - **Walls are drawn as shapes.** While walls are being placed, the Defensive page also has:
-  - **Line**: drag from end to end. It snaps to the closest of eight directions, and with Shift held it turns a corner.
+  - **Line**: drag from end to end. It snaps to steps of 5 degrees and shows its angle, from 0 to 175. On the grid, a slanted line is a row of small steps. With Shift held it turns a corner along the grid instead.
   - **Circle**: click the center and then the edge, or drag from one to the other. With its center on a building, it goes evenly around that.
   - **Part of a circle**: the same, with the edge where the wall starts. Then go around, either way, and click where it ends. The rest of the circle shows as a guide.
   - **Edge first**: a button beside the circles swaps the first two clicks, so that the first sets the edge and the second the center. The circle then goes exactly through the first cell. The choice stays until it is changed.
   - Every shape is closed: each wall touches the next at a side or a corner. Where something is in the way it leaves a hole, and walls that are there already are kept and not paid again. Right click or Esc drops the shape. Placing walls always starts with the line.
+- **Distances**: while a wall or tower is being placed, blue tiles and a number show the free cells to the next wall or tower, built or not, in each of the four directions, up to 10. Other buildings show no distances, and none are shown to them.
 - **Route preview**: while placing or paused, arrows show the streams the next wave will form, in a color per enemy type, as if the planned and unfinished buildings stood. It moves bodies by the same code as the enemies, so it can't disagree with them. If there is no way in, it marks the building they will break through.
 - Sealing the map is allowed. Enemies then break through the weakest point.
 - **Towers on walls**: a tower can be placed on a wall and becomes part of it, for its usual price. On a wall that stands it goes up without workers, and the wall keeps closing the way meanwhile. On an unfinished wall, workers build the tower instead. Undo takes the tower off again and leaves the wall.
