@@ -16,6 +16,7 @@ Fourteen kinds of units in three power steps, each with a path of three upgrades
 - **Decided by Evan:** the proposal ([Unit lineup](https://claude.ai/artifact/M7zmZbe6TtUiDXFamJTsCk)) and its order. That units have upgrade paths of their own, which are made at a building and not on the unit.
 - **Result:** the first part is in `main`. An upgrade counts for all units of its type, also for those in the field, for the rest of the run. Issue #41 has what is left.
 - **Unconfirmed:** all numbers, prices and times. That each building works on one upgrade at a time while it goes on training. That a Bulwark is a squad of four shields of one cell each. That a Breaker does twice the damage to native buildings. That health bonuses can't bring a unit above 95% of a wall, which the game now enforces; before, a Behemoth with every bonus was stronger than a wall. That the Strider and the Behemoth moved to a page of the Factory (G), to make room for upgrades (U).
+
 ### The game looks cel shaded, like a comic
 Light falls in hard steps, models have dark outlines, and colors are strong. The ground keeps its pixels, and surfaces a little texture. This goes on from "Nothing in the pixelated look is smoothed".
 - **Why:** Evan asked for a more cel-shaded approach. Of two trial versions, a restrained one and a full comic look, Evan preferred the full one with some of the texture of the other.
