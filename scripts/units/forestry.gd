@@ -187,6 +187,7 @@ func _work(unit: PlayerUnit, delta: float) -> void:
 	if _distance_to_cell(unit.position, cell) <= skill.reach:
 		unit_manager.hold(unit)
 		unit.mover.face(BuildGrid.cell_to_world_center(cell, Vector2i.ONE) - unit.position)
+		unit.show_work()
 		_done[cell] = _done.get(cell, 0.0) + skill.power * delta
 		if _done[cell] >= Terrain.fellable_at(cell).work:
 			_fell(cell)

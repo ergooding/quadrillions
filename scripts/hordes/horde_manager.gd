@@ -42,8 +42,8 @@ const MOVED_AT_ONCE: int = 600
 ## Every enemy checks only every so many frames whether it has room beside its way.
 const FRAMES_PER_LOOK: int = 8
 
-## Numbers that the graphics card gets for each enemy: a transform.
-const NUMBERS_PER_UNIT: int = 12
+## Slower than this, in cells per second, an enemy stands.
+const STANDING_SPEED: float = 0.15
 
 ## How quickly units close up or spread out around buildings, in units/second.
 const SPREAD_SPEED: float = 2.0
@@ -78,8 +78,8 @@ var _walls_differ: bool = false
 ## Turn this off to have new fields at once, so that a scripted run always goes the same.
 var flows_in_background: bool = true
 
-## One MultiMeshInstance3D per enemy type, created when the type first spawns.
-var _meshes: Dictionary = {}   # EnemyData -> MultiMeshInstance3D
+## Draws each enemy type, created when the type first spawns.
+var _models: Dictionary = {}   # EnemyData -> PoseModel
 
 ## Finds enemies near a spot. Up to date in every physics frame before others use it.
 var index := EnemyIndex.new()
@@ -136,40 +136,7 @@ func _physics_process(delta: float) -> void:
 		_update_units(delta)
 		_compact_dead_units()
 	index.fill(units)
-	_update_multimesh()
-
-
-# ---------------------------------------------------------------------------
-# MultiMesh construction
-# ---------------------------------------------------------------------------
-
-func _build_multimesh(data: EnemyData) -> MultiMeshInstance3D:
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.instance_count = 0   # see _update_multimesh
-
-	var mesh := CapsuleMesh.new()
-	mesh.radius = data.radius
-	mesh.height = data.height
-	mm.mesh = mesh
-
-	var mmi := MultiMeshInstance3D.new()
-	mmi.name = "HordeMesh_" + data.id
-	mmi.multimesh = mm
-	# They can be anywhere on the map.
-	var side := float(BuildGrid.GRID_SIZE)
-	mmi.custom_aabb = AABB(Vector3(0.0, -5.0, 0.0), Vector3(side, 40.0, side))
-
-	# Material applied via material_override on the MMI node.
-	# This overrides the surface material for all instances.
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = data.color
-	mmi.material_override = mat
-
-	# In Godot 4, root.get_child(0) would be the first AUTOLOAD, not the main
-	# scene — never parent scene content that way.
-	add_child(mmi)
-	return mmi
+	_draw_units()
 
 
 # ---------------------------------------------------------------------------
@@ -202,8 +169,9 @@ func spawn(data: EnemyData, spawn_pos: Vector3) -> bool:
 		push_error("HordeManager: %s needs a MoveAbility and an AttackAbility" % data.id)
 		return false
 
-	if not _meshes.has(data):
-		_meshes[data] = _build_multimesh(data)
+	if not _models.has(data):
+		_models[data] = PoseModel.new(data)
+		add_child(_models[data])
 		data.look_up_parts()
 
 	var u := HordeUnit.new()
@@ -241,7 +209,7 @@ func clear_units() -> void:
 		u.state = HordeUnit.State.DEAD
 		u.unit_target = null
 	_compact_dead_units()
-	_update_multimesh()
+	_draw_units()
 
 
 # ---------------------------------------------------------------------------
@@ -381,6 +349,7 @@ func _move(u: HordeUnit, field: FlowField) -> void:
 
 func _step(u: HordeUnit, field: FlowField, delta: float) -> void:
 	field.step(u, delta)
+	u.walked += u.velocity.length() * delta
 	if u.velocity.length_squared() > 0.01:
 		u.facing = u.velocity.normalized()
 	u.lateral_offset = u.lateral_offset.move_toward(u.wanted_offset, SPREAD_SPEED * delta)
@@ -547,47 +516,35 @@ func _compact_dead_units() -> void:
 
 
 # ---------------------------------------------------------------------------
-# Multimesh write-back
+# Drawing
 # ---------------------------------------------------------------------------
 
-## Hand all transforms of a type to the graphics card in one go, which is much faster than
-## one by one.
-func _update_multimesh() -> void:
-	var numbers: Dictionary = {}   # EnemyData -> PackedFloat32Array
-	var counts: Dictionary = {}
-	for data: EnemyData in _meshes:
-		counts[data] = 0
+func _draw_units() -> void:
+	for model: PoseModel in _models.values():
+		model.begin()
 	for u: HordeUnit in units:
-		counts[u.data] += 1
-	for data: EnemyData in _meshes:
-		var multimesh: MultiMesh = _meshes[data].multimesh
-		if counts[data] > multimesh.instance_count:
-			# Some extra, because changing the size takes longer.
-			multimesh.instance_count = mini(counts[data] * 2 + 16, MAX_UNITS)
-		var of_type := PackedFloat32Array()
-		of_type.resize(multimesh.instance_count * NUMBERS_PER_UNIT)
-		numbers[data] = of_type
-		multimesh.visible_instance_count = counts[data]
-		counts[data] = 0
-
+		var model: PoseModel = _models[u.data]
+		u.pose = _pose_of(u, model)
+		model.counts[u.pose] += 1
+	for model: PoseModel in _models.values():
+		model.make_room()
 	for u: HordeUnit in units:
-		var i: int = counts[u.data]
-		counts[u.data] = i + NUMBERS_PER_UNIT
-		# Upright, with +Z in the direction it faces.
-		var out: PackedFloat32Array = numbers[u.data]
-		var facing := u.facing
-		out[i] = facing.z
-		out[i + 2] = facing.x
-		out[i + 3] = u.position.x + u.lateral_offset.x + u.velocity.x * u.waited
-		out[i + 5] = 1.0
-		out[i + 7] = u.floor_height + u.data.height * 0.5   # the middle of the capsule
-		out[i + 8] = -facing.x
-		out[i + 10] = facing.z
-		out[i + 11] = u.position.z + u.lateral_offset.z + u.velocity.z * u.waited
+		(_models[u.data] as PoseModel).put(
+			u.pose, u.position.x + u.lateral_offset.x + u.velocity.x * u.waited, u.floor_height,
+			u.position.z + u.lateral_offset.z + u.velocity.z * u.waited, u.facing
+		)
+	for model: PoseModel in _models.values():
+		model.finish()
 
-	for data: EnemyData in _meshes:
-		if counts[data] > 0:
-			_meshes[data].multimesh.buffer = numbers[data]
+
+func _pose_of(u: HordeUnit, model: PoseModel) -> int:
+	if u.state == HordeUnit.State.ATTACKING:
+		return model.pose_of("attack", u.weapon.progress())
+	var speed := u.velocity.length()
+	if speed < STANDING_SPEED:
+		return model.pose_of("idle", 0.0)
+	# Everybody is at another point of their stride.
+	return model.pose_of("walk", (u.walked + speed * u.waited) / u.data.stride + u.lane * 7.0)
 
 
 # ---------------------------------------------------------------------------

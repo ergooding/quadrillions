@@ -1,6 +1,6 @@
 ## HordeUnit — lightweight data object, NOT a scene node.
 ## HordeManager owns an Array[HordeUnit] and drives all logic.
-## Rendering is handled by a single MultiMeshInstance3D in HordeManager.
+## Rendering is handled by one PoseModel per type.
 class_name HordeUnit
 extends FlowBody
 
@@ -47,6 +47,10 @@ var floor_height: float = 0.0
 
 ## Seconds until it heals those around it again, if it does that.
 var mend_left: float = 0.0
+
+## How far it has walked, for its steps, and the pose it is drawn in.
+var walked: float = 0.0
+var pose: int = 0
 
 ## Facing direction used for multimesh transform basis.
 var facing: Vector3 = Vector3(0.0, 0.0, 1.0)

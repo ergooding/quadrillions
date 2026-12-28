@@ -39,7 +39,7 @@ extends EntityData
 ## One of these is picked at random for each kill and added to the loot.
 @export var loot_choices: Array[LootChoice] = []
 
-## Radius of the placeholder capsule.
+## Radius of its body, and of the capsule it is without a model.
 @export var radius: float = 0.3
 
 

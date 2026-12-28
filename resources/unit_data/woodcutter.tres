@@ -1,5 +1,6 @@
-[gd_resource type="Resource" script_class="UnitData" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="UnitData" load_steps=9 format=3]
 
+[ext_resource type="PackedScene" path="res://resources/models/woodcutter.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="Script" path="res://scripts/abilities/move_ability.gd" id="move"]
@@ -27,5 +28,7 @@ train_time = 8.0
 max_health = 30.0
 color = Color(0.36, 0.62, 0.30, 1)
 radius = 0.3
+model = ExtResource("model")
 height = 1.05
+stride = 1.111
 abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("FellAbility")])

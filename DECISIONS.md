@@ -12,6 +12,16 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 Evan asked for all open issues to be worked out and built on one branch, `issues-autonomy`, without anybody to ask, and to review the result afterwards. Evan's direction for it: a hybrid of 4X and roguelike, whose levels combine unit-based RTS and tower defense in the way of They Are Billions. Unless an entry says that Evan decided it, **everything in this section is Claude's pick and Unconfirmed**, the numbers included. [docs/ISSUE_REVIEW.md](docs/ISSUE_REVIEW.md) goes through it issue by issue. Evan had the branch merged into `main` later that day. The merge confirms none of the picks.
 
+### Native villages will become single buildings that do something
+Each will send out units or have a function of its own. This will replace "Waves come from native settlements" and its villages of huts.
+- **Why:** Evan's request. No reason recorded.
+- **Status:** not designed or built yet (#28). Until then every hut is one native stand-in building, as Evan asked.
+
+### Enemies and all units are modeled
+- **Why:** Evan agreed to it as the next step after buildings and landscape.
+- **Result:** in `main`. All seven natives, the seven abominations and the woodcutter have a model that walks and attacks or works.
+- **Unconfirmed:** all of their looks. Also that natives never wear metal while abominations have steel bolted on, and that the woodcutter is the worker's walker in green with a saw.
+
 ### Terrain, trees and water get art of their own
 A first pass into the game, like the buildings.
 - **Why:** Evan's request. No reason recorded.

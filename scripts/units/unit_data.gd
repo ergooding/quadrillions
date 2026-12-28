@@ -13,5 +13,5 @@ extends EntityData
 ## It goes after enemies that come this close to its post.
 @export var guard_range: float = 8.0
 
-## Radius of the placeholder capsule.
+## Radius of its body, and of the capsule it is without a model.
 @export var radius: float = 0.35

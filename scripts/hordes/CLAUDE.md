@@ -3,7 +3,8 @@
 ## Adding a type of enemy
 
 1. Copy a file in `resources/enemy_data/` with a new `id`, material, parts, stats and loot. It needs a `MoveAbility` and an `AttackAbility`: see [the building blocks](../abilities/CLAUDE.md).
-2. Use it as a `WaveOption` in the files in `resources/wave_data/`: how much threat one is worth, from which wave on it comes, and how often.
+2. Give it a `model` and its `stride`: see [art](../../art/CLAUDE.md). Without a model it is a capsule in its `color`.
+3. Use it as a `WaveOption` in the files in `resources/wave_data/`: how much threat one is worth, from which wave on it comes, and how often.
 
 This needs no code if the parts exist: armor, shooting, mending, bursting and broods do. Other behavior must become a part or setting that any type can use, not a class or an id check for one type.
 
@@ -13,6 +14,7 @@ This needs no code if the parts exist: armor, shooting, mending, bursting and br
 - **Movement is not here.** Enemies move with `FlowField.step`, and `RoutePreview` runs the same code. See [navigation](../navigation/CLAUDE.md).
 - **Enemies don't leave their way** to fight the player's units. They fight what comes within `unit_reach` and go on. Otherwise the preview would be wrong.
 - Add enemies only with `HordeManager.spawn`, as the waves and debug mode do.
+- `PoseModel` draws them, with one `MultiMesh` per type and pose. Keep a pose near 1,000 triangles, because 2,000 enemies can be on screen.
 - **Waves come from rules**, not from lists. `WavePlan` must give the same waves for the same seed and danger. It must not use the global `randf()`.
 - Thousands of enemies are updated every frame. Avoid work that compares all of them with each other, and don't make a node per enemy.
 - **Loot:** base enemies always give organic material and a little of one other resource. Any resource may drop, and drops grow with the type.

@@ -35,7 +35,7 @@ func _add_piece(at: Vector2, type: SceneryData, materials: Dictionary) -> Node3D
 	piece.position = Vector3(at.x, 0.0, at.y)
 	for part: SceneryPart in type.parts:
 		var node := MeshInstance3D.new()
-		node.mesh = part.mesh
+		node.mesh = part.get_mesh()
 		node.material_override = materials[part]
 		node.position.y = part.middle
 		piece.add_child(node)

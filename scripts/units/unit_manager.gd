@@ -13,6 +13,11 @@ signal unit_lost(unit: PlayerUnit)
 ## Hard cap on units alive at once, across all types.
 const MAX_UNITS: int = 200
 
+## Rounds of work per second, to draw it.
+const WORK_SPEED: float = 1.1
+## Slower than this, in world units per second, a unit stands.
+const STANDING_SPEED: float = 0.3
+
 ## Seconds between two looks around. Finding targets and paths happens only then.
 const THINK_INTERVAL: float = 0.25
 
@@ -32,10 +37,8 @@ var effects_parent: Node3D = null
 
 var units: Array[PlayerUnit] = []
 
-## One MultiMeshInstance3D per unit type, created when the type first appears. A type with a
-## model has a UnitModel instead.
-var _meshes: Dictionary = {}   # UnitData -> MultiMeshInstance3D
-var _models: Dictionary = {}   # UnitData -> UnitModel
+## Draws each unit type, created when the type first appears.
+var _models: Dictionary = {}   # UnitData -> PoseModel
 
 
 func _ready() -> void:
@@ -53,11 +56,9 @@ func _exit_tree() -> void:
 
 ## Add a unit at a spot on the ground, guarding a place around a rally point.
 func spawn(data: UnitData, at: Vector3, trainer: Node3D, rally: Vector3) -> PlayerUnit:
-	if data.model != null and not _models.has(data):
-		_models[data] = UnitModel.new(data)
+	if not _models.has(data):
+		_models[data] = PoseModel.new(data)
 		add_child(_models[data])
-	elif data.model == null and not _meshes.has(data):
-		_meshes[data] = _build_mesh(data)
 	var unit := PlayerUnit.new(data)
 	unit.position = at
 	unit.trainer_id = trainer.get_instance_id()
@@ -214,6 +215,8 @@ func _mend(unit: PlayerUnit, delta: float) -> void:
 	unit.mend_left = mend.interval
 	for other: PlayerUnit in units:
 		if other.is_alive() and other.position.distance_to(unit.position) <= mend.radius:
+			if other.hp < other.max_health():
+				unit.work_shown = mend.interval
 			other.hp = maxf(other.hp, minf(other.hp + mend.amount, other.max_health()))
 
 
@@ -483,40 +486,32 @@ func _remove_dead() -> void:
 # Drawing
 # ---------------------------------------------------------------------------
 
-func _build_mesh(data: UnitData) -> MultiMeshInstance3D:
-	var capsule := CapsuleMesh.new()
-	capsule.radius = data.radius
-	capsule.height = data.height
-	var multimesh := MultiMesh.new()
-	multimesh.transform_format = MultiMesh.TRANSFORM_3D
-	multimesh.mesh = capsule
-	multimesh.instance_count = MAX_UNITS
-	multimesh.visible_instance_count = 0
-	var material := StandardMaterial3D.new()
-	material.albedo_color = data.color
-	var result := MultiMeshInstance3D.new()
-	result.name = "UnitMesh_" + data.id
-	result.multimesh = multimesh
-	result.material_override = material
-	add_child(result)
-	return result
-
-
 func _update_meshes(delta: float) -> void:
-	var counts: Dictionary = {}
-	for model: UnitModel in _models.values():
+	for model: PoseModel in _models.values():
 		model.begin()
 	for unit: PlayerUnit in units:
-		if unit.data.model != null:
-			(_models[unit.data] as UnitModel).draw(unit, delta)
-			continue
-		var index: int = counts.get(unit.data, 0)
-		var center := Terrain.lift(unit.position) + Vector3(0.0, unit.data.height * 0.5, 0.0)
-		_meshes[unit.data].multimesh.set_instance_transform(
-			index, Transform3D(Basis.looking_at(unit.mover.facing), center)
-		)
-		counts[unit.data] = index + 1
-	for data: UnitData in _meshes:
-		_meshes[data].multimesh.visible_instance_count = counts.get(data, 0)
-	for model: UnitModel in _models.values():
+		var model: PoseModel = _models[unit.data]
+		unit.pose = _pose_of(unit, model, delta)
+		model.counts[unit.pose] += 1
+	for model: PoseModel in _models.values():
+		model.make_room()
+	for unit: PlayerUnit in units:
+		var at := Terrain.lift(unit.position)
+		(_models[unit.data] as PoseModel).put(unit.pose, at.x, at.y, at.z, unit.mover.facing)
+	for model: PoseModel in _models.values():
 		model.finish()
+
+
+func _pose_of(unit: PlayerUnit, model: PoseModel, delta: float) -> int:
+	var moved := 0.0 if unit.drawn_at == Vector3.INF else unit.position.distance_to(unit.drawn_at)
+	unit.drawn_at = unit.position
+	unit.work_shown -= delta
+	if moved > STANDING_SPEED * delta:
+		unit.walked += moved
+		return model.pose_of("walk", unit.walked / unit.data.stride)
+	if unit.work_shown > 0.0:
+		unit.worked += WORK_SPEED * delta
+		return model.pose_of("work", unit.worked)
+	if unit.weapon != null and not unit.weapon.is_ready():
+		return model.pose_of("attack", unit.weapon.progress())
+	return model.pose_of("idle", 0.0)

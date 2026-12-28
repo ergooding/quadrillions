@@ -1,5 +1,6 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=13 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=14 format=3]
 
+[ext_resource type="PackedScene" path="res://resources/models/hulk.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/hordes/enemy_data.gd" id="enemy_data"]
 [ext_resource type="Script" path="res://scripts/abilities/move_ability.gd" id="move_ability"]
 [ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack_ability"]
@@ -46,7 +47,9 @@ spread = 2.0
 terrain_sensitivity = 0.4
 wander = 0.3
 radius = 0.52
+model = ExtResource("model")
 height = 1.9
+stride = 0.982
 route_color = Color(0.75, 0.15, 0.35, 1)
 loot = {"organic": 18}
 loot_choices = Array[ExtResource("loot_choice")]([SubResource("LootChoice"), SubResource("LootChoice2")])

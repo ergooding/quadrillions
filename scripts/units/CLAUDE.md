@@ -8,14 +8,15 @@ This needs no code, apart from an icon:
 
 1. Copy a file in `resources/unit_data/` and give it a new `id`, stats and parts. See [the data file rules](../../resources/CLAUDE.md).
 2. List it in the `TrainAbility` of the building that trains it.
-3. Draw an icon for its `id` in `IconArt.PICTURES`.
+3. Give it a `model` and its `stride`: see [art](../../art/CLAUDE.md). Without a model it is a capsule.
+4. Draw an icon for its `id` in `IconArt.PICTURES`.
 
 If a type seems to need code of its own, what it does is probably a part that doesn't exist yet. Don't add a class or an id check for one type.
 
 ## Rules
 
 - `UnitData` holds what every unit of a type shares, `PlayerUnit` what one unit is doing. `UnitManager` moves, fights with and draws all of them.
-- A type with a `model` is drawn by `UnitModel`, which has one `MultiMesh` per pose. Whoever puts a unit to work calls `show_work` while it works.
+- Every type is drawn by a `PoseModel`, which has one `MultiMesh` per pose. Enemies use the same. Its attack follows `Weapon.progress`, so a blow shows when it lands. Whoever puts a unit to work calls `show_work` while it works.
 - A weapon can be missing: `PlayerUnit.weapon` is null for a unit that can't attack. A `Mover` is always there, but `can_move` may be false.
 - **Work goes through tasks.** A system that puts units to work uses `UnitManager.send`, `hold` and `release`, as `Construction` and `Forestry` do. Give work only to a unit that `takes_work()`, and respect `was_sent`.
 - **Orders come from the player** through `UnitOrders`, which calls `order_move`, `order_attack`, `order_stop` or `order_hold`. An order comes before work, so a system that hands out work needs a `dismiss` that `UnitOrders` calls. For a new order, add it to `UnitOrders.Command` and `HUD.UNIT_ORDERS`, and to `PlayerUnit.Order` if units behave differently under it.

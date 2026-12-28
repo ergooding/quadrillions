@@ -30,4 +30,5 @@ color = Color(0.95, 0.62, 0.20, 1)
 radius = 0.3
 model = ExtResource("model")
 height = 1.0
+stride = 1.111
 abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("BuildAbility")])

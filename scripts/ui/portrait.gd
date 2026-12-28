@@ -63,11 +63,9 @@ func show_type(data: Resource) -> void:
 		extent = Vector3(building.footprint.x, look.top(), building.footprint.y) * 0.85
 		model.free()
 		model = look
-	elif data is UnitData and data.get("model") != null:
-		var unit := data as UnitData
-		var poses := unit.model.instantiate()
-		(model as MeshInstance3D).mesh = (poses.get_node("idle") as MeshInstance3D).mesh
-		poses.free()
+	elif (data is UnitData or data is EnemyData) and data.get("model") != null:
+		var unit := data as EntityData
+		(model as MeshInstance3D).mesh = PoseModel.idle_mesh(unit)
 		material = null
 		(model as MeshInstance3D).material_override = BuildingLook.finished_material(unit.color)
 		model.position.y = -unit.height * 0.5

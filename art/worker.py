@@ -1,15 +1,10 @@
-"""The worker: a walker driven by fluid power. Its motions are a model per pose, which the game
+"""The worker and the woodcutter: a walker driven by fluid power. Its motions are a model per pose, which the game
 flips through: "walk_00" and on for one stride, "work_00" and on for one round of work.
 """
-from kit import *
+from motion import *
 
 C = 1 / 3                                     # modeled three units high, then shrunk
 WALK, WORK = 12, 8
-
-
-def ease(t):
-    t = max(0.0, min(1.0, t))
-    return t * t * (3 - 2 * t)
 
 
 def piston(p, q, r, body=.95, casing=None):
@@ -32,20 +27,10 @@ def line(pts, r=.045, m=None):
     tube(m or hose, pts, [r] * len(pts), 10)
 
 
-def bend(a, c, l1, l2, way):
-    """The joint between two parts of fixed length that go from a to c, bent towards way."""
-    d = c - a
-    n = min(d.length, (l1 + l2) * .999)
-    d.normalize()
-    x = (l1 * l1 - l2 * l2 + n * n) / (2 * n)
-    side = (way - d * way.dot(d)).normalized()
-    return a + d * x + side * math.sqrt(max(0.0, l1 * l1 - x * x))
-
-
 REST = (-1.0, 2.55)
 
 
-def walker(feet=((0, 0), (0, 0)), bob=0.0, arm=REST, claw=1.0):
+def walker(feet=((0, 0), (0, 0)), bob=0.0, arm=REST, claw=1.0, tool="claw", turn=0.0):
     """feet: how far back and up the left and right foot are. arm: where the tip of the crane is,
     forward (negative) and up. claw: 0 closed, 1 open. Legs and crane keep their lengths."""
     U = Vector((0, 0, bob))
@@ -106,7 +91,9 @@ def walker(feet=((0, 0), (0, 0)), bob=0.0, arm=REST, claw=1.0):
     line([tuple(elbow + Vector((-.13, .1, .1))), tuple((elbow + tip) / 2 + Vector((-.16, 0, .24))), tuple(tip + Vector((-.08, 0, -.05)))], .035)
     wrist = tip - Vector((0, .02, .3))
     piston(tip, wrist, .09, .16); ball(hull2, *wrist, .14)
-    for q in range(3):
+    if tool == "saw":
+        saw(wrist, turn)
+    for q in range(3 if tool == "claw" else 0):
         b = q * math.tau / 3 + .5
         c = Vector((math.cos(b), math.sin(b), 0))
         o, e = .2 + .2 * claw, .04 + .26 * claw
@@ -116,28 +103,36 @@ def walker(feet=((0, 0), (0, 0)), bob=0.0, arm=REST, claw=1.0):
         o.location.z += bob
 
 
-def gait(phase, reach, duty, height):
-    """Where both feet are; a foot is on the ground for the share duty of a step."""
-    feet = []
-    for off in (0, .5):
-        p = (phase + off) % 1
-        if p < duty:
-            feet.append((-reach + 2 * reach * p / duty, 0.0))
-        else:
-            q = (p - duty) / (1 - duty)
-            feet.append((reach - 2 * reach * ease(q), height * math.sin(math.pi * q)))
-    return tuple(feet)
+def saw(wrist, turn):
+    """The woodcutter's tool: a blade as wide as the machine is, in a guard."""
+    rod(hull2, wrist - Vector((.16, 0, 0)), wrist + Vector((.1, 0, 0)), .13)
+    o = wrist + Vector((-.06, -.34, -.12))
+    rod(chrome, o - Vector((.025, 0, 0)), o + Vector((.025, 0, 0)), .44, n=20)
+    rod(paint, o - Vector((.06, 0, 0)), o + Vector((.06, 0, 0)), .13)
+    for q in range(10):
+        b = turn + q * math.tau / 10
+        c = Vector((0, math.cos(b), math.sin(b)))
+        spike(pale, o + c * .42, o + c * .42 + Vector((0, -math.sin(b), math.cos(b))) * .12 + c * .1, .05)
+    tube(suit, [o + Vector((0, math.cos(t) * .5, math.sin(t) * .5)) for t in (.3, 1.0, 1.7, 2.4)], [.09] * 4, 8)
 
 
-reset(.35, worn=False)
-for i in range(WALK):
-    p = i / WALK
-    with part("walk_%02d" % i):
-        walker(gait(p, .6, .36, .35), .02 + .08 * math.sin(p * 2 * math.tau), (-.95, 2.6), .6)
-for i in range(WORK):
-    t = i / WORK * math.tau
-    with part("work_%02d" % i):
-        walker(bob=-.05 + .04 * math.sin(t), arm=(-1.35 + .12 * math.cos(t), 2.0 + .5 * math.sin(t)), claw=.5 + .5 * math.sin(t))
-with part("idle"):
-    walker()
-export("worker", C)
+def machine(name, tool="claw"):
+    reset(.35, worn=False)
+    for i in range(WALK):
+        p = i / WALK
+        with part("walk_%02d" % i):
+            walker((step(p, .6, .36, .35), step(p + .5, .6, .36, .35)), .02 + .08 * math.sin(p * 2 * math.tau), (-.95, 2.6), .6, tool, p)
+    for i in range(WORK):
+        t = i / WORK * math.tau
+        with part("work_%02d" % i):
+            walker(bob=-.05 + .04 * math.sin(t), arm=(-1.35 + .12 * math.cos(t), 2.0 + (.5 if tool == "claw" else .25) * math.sin(t)),
+                   claw=.5 + .5 * math.sin(t), tool=tool, turn=i / WORK * math.tau / 10 * 4)
+    with part("idle"):
+        walker(tool=tool)
+    export(name, C)
+
+
+machine("worker")
+for name in ("suit", "paint"):                # the woodcutter is green
+    kit.MATS[name] = ((0.13, 0.30, 0.07), 0.0, 0.7, False, False)
+machine("woodcutter", "saw")

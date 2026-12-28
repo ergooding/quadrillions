@@ -57,8 +57,10 @@ var weapon: Weapon = null
 
 ## Seconds that it still shows that it is working.
 var work_shown: float = 0.0
-## How far it has walked, and where it was drawn last. For its steps.
+## How far it has walked and worked, where it was drawn last and in which pose.
 var walked: float = 0.0
+var worked: float = 0.0
+var pose: int = 0
 var drawn_at: Vector3 = Vector3.INF
 
 ## Set when the way to the post or task must be worked out again.

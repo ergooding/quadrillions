@@ -14,12 +14,16 @@ bash art/export.sh             # all of them, or name scripts: bash art/export.s
 | `defenses.py` | The wall and the three towers |
 | `landscape.py` | Trees, rocks, crags, pebbles, grass and reeds |
 | `placeholder.py` | The stand-in for buildings without a model, one per footprint |
-| `worker.py` | The walker, one mesh per pose |
+| `motion.py` | Joints, steps and poses, shared by everything that moves |
+| `worker.py` | The worker and the woodcutter |
+| `natives.py` | The enemies, and the stand-in for native buildings |
+| `abominations.py` | The player's fighting units |
 
 ## Style
 
 Clean colony machines, onto which bone and flesh of the natives are grafted as they get better. Why: "Buildings look like colony machines that get grafted with native parts" and "An upgrade keeps what was there" in [DECISIONS.md](../DECISIONS.md).
 
+- **Natives never wear metal**: flesh in the `color` of the type, bone, and warm eyes (`ember`). The player's abominations are the same flesh with steel, chrome and hoses bolted on, and cold, cyan eyes. So one can tell friend from foe.
 - Use the materials in `kit.py`: grey `hull`, `pale` plates, yellow `paint`, warm windows (`glow`) and cyan lights. `tint` takes the `color` in the data file.
 - What moves by power shows `chrome` rods, hoses and `fluid`.
 - `bone`, `flesh`, eyes and `core` only come with upgrades.
@@ -32,5 +36,7 @@ Clean colony machines, onto which bone and flesh of the natives are grafted as t
 - What must move or appear by itself is a `part` with a name. `BuildingLook` lists the names and what they do.
 - There is one material for models, `building.gdshader`, and `swaying.gdshader` for plants, which reads the same data. Color, light, gloss and what breathes are stored in the mesh, so a new `mat` needs no work in the game, and thousands of pieces can be drawn at once.
 - Keep walls near 1,000 triangles, towers near 5,000, and a pose of a unit near 4,000.
+- **What moves is one mesh per pose**: `walk_00` and on, `attack_00` and on, `work_00` and on, and `idle`. Pose 0 of an attack is the moment it lands. Make creatures with `creature` in `motion.py`, which prints the `stride` for the data file. A wrong stride makes feet slide.
+- For something fast, choose long steps. At more than about four strides a second the legs only flicker.
 - Things of the landscape are one mesh without parts, because thousands are drawn. Keep trees and rocks near 300 triangles, and grass near 30. Broad trees with caps may have 1,000, because there are few.
 - To use a model, set `model` in the data file. For the landscape that is the file of the `SceneryPart`.

@@ -1,5 +1,6 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=13 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=14 format=3]
 
+[ext_resource type="PackedScene" path="res://resources/models/shaman.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/hordes/enemy_data.gd" id="enemy_data"]
 [ext_resource type="Script" path="res://scripts/abilities/move_ability.gd" id="move_ability"]
 [ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack_ability"]
@@ -48,7 +49,9 @@ spread = 3.0
 terrain_sensitivity = 0.8
 wander = 0.6
 radius = 0.28
+model = ExtResource("model")
 height = 1.6
+stride = 0.88
 route_color = Color(0.3, 0.9, 0.6, 1)
 loot = {"organic": 8}
 loot_choices = Array[ExtResource("loot_choice")]([SubResource("LootChoice"), SubResource("LootChoice2")])

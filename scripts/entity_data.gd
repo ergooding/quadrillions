@@ -41,6 +41,10 @@ extends Resource
 @export var color: Color = Color.WHITE
 @export var height: float = 1.0
 
+## How far a unit or enemy gets with one round of its walk, in world units. It must fit the
+## model, or its feet slide. The script in art/ says how much it is.
+@export var stride: float = 1.0
+
 ## What it can do, at most one of each kind. Empty = nothing, like a wall.
 @export var abilities: Array[Ability] = []
 

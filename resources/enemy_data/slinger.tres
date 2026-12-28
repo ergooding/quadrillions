@@ -1,5 +1,6 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=11 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=12 format=3]
 
+[ext_resource type="PackedScene" path="res://resources/models/slinger.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/hordes/enemy_data.gd" id="enemy_data"]
 [ext_resource type="Script" path="res://scripts/abilities/move_ability.gd" id="move_ability"]
 [ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack_ability"]
@@ -42,7 +43,9 @@ spread = 3.0
 terrain_sensitivity = 1.0
 wander = 0.6
 radius = 0.26
+model = ExtResource("model")
 height = 1.5
+stride = 1.2
 route_color = Color(0.85, 0.55, 0.95, 1)
 loot = {"organic": 6}
 loot_choices = Array[ExtResource("loot_choice")]([SubResource("LootChoice"), SubResource("LootChoice2")])

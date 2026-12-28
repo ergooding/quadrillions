@@ -30,6 +30,11 @@ func is_ready() -> bool:
 	return cooldown <= 0.0
 
 
+## How far it is from one attack to the next, from 0 to 1, to draw it. An attack lands at 0.
+func progress() -> float:
+	return clampf(1.0 - cooldown / ability.interval, 0.0, 0.999)
+
+
 ## Start the wait until the next attack. Whoever owns it deals the damage.
 func use() -> void:
 	cooldown = ability.interval

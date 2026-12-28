@@ -141,5 +141,5 @@ billions-clone/
 ## Assets
 - Trees, rocks and the clutter of the ground, the Town Hall, walls, towers, the worker and the stand-in for other buildings are models. Blender scripts in `art/` write them to `resources/models/`; see [art/CLAUDE.md](art/CLAUDE.md). Godot must import them once (`--import`), which `play.ps1` does.
 - All of them share `building.gdshader`. It also cuts a building off at the height it has been built to, which is the whole build animation.
-- The other units and the enemies are still Godot's own shapes with flat colors.
+- Units and enemies are flipbooks: a mesh per pose, and one `MultiMesh` per pose in `PoseModel`. No skeletons and no nodes per unit, so 2000 cost no more than the capsules before.
 - Deferred: import pipeline, animation, VFX, audio — until the mechanic is proven fun.
