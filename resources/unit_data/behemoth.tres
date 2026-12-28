@@ -78,6 +78,6 @@ radius = 1.4
 model = ExtResource("model")
 height = 4.46
 size = 2.35
-stride = 1.478
+stride = 1.852
 abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("BlockAbility"), SubResource("UpkeepAbility"), SubResource("AttackAbility"), SubResource("ArmorAbility"), ExtResource("dig_in"), SubResource("SightAbility")])
 upgrades = Array[ExtResource("unit_upgrade_data")]([ExtResource("behemoth_muscle"), ExtResource("behemoth_plating"), ExtResource("behemoth_quake"), ExtResource("behemoth_devourer")])

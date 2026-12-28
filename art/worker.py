@@ -55,4 +55,4 @@ def crew(p, tool, face):
 
 
 for name, tool, face in (("worker", "claw", "round"), ("woodcutter", "saw", "long"), ("quarrier", "drill", "flat")):
-    person(name, lambda p, t=tool, f=face: crew(p, t, f), (.26, .56, .11), "work", 12, 8)
+    person(name, lambda p, t=tool, f=face: crew(p, t, f), (.32, .48, .13), "work", 12, 8)

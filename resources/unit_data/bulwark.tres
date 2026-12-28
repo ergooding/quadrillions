@@ -60,6 +60,6 @@ radius = 0.42
 model = ExtResource("model")
 height = 1.3
 size = 1.0
-stride = 0.8
+stride = 0.7
 abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("AttackAbility"), SubResource("BlockAbility"), ExtResource("dig_in"), SubResource("UpkeepAbility"), SubResource("SightAbility")])
 upgrades = Array[ExtResource("unit_upgrade_data")]([ExtResource("bulwark_thicker_shields"), ExtResource("bulwark_spikes"), ExtResource("bulwark_anchor"), ExtResource("bulwark_wide_stance")])

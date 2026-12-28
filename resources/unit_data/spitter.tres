@@ -62,6 +62,6 @@ radius = 0.203
 model = ExtResource("model")
 height = 1.125
 size = 0.75
-stride = 0.812
+stride = 0.84
 abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("AttackAbility"), SubResource("BlockAbility"), ExtResource("dig_in"), SubResource("UpkeepAbility"), SubResource("SightAbility")])
 upgrades = Array[ExtResource("unit_upgrade_data")]([ExtResource("spitter_bile"), ExtResource("spitter_long_throat"), ExtResource("spitter_acid"), ExtResource("spitter_volley")])

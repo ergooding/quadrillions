@@ -78,6 +78,6 @@ radius = 0.9
 model = ExtResource("model")
 height = 0.7
 size = 1.0
-stride = 0.933
+stride = 4.398
 abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("BlockAbility"), SubResource("UpkeepAbility"), SubResource("AttackAbility"), SubResource("BurstAbility"), ExtResource("dig_in"), SubResource("SightAbility")])
 upgrades = Array[ExtResource("unit_upgrade_data")]([ExtResource("martyr_volatile"), ExtResource("martyr_runner"), ExtResource("martyr_seeds"), ExtResource("martyr_shock")])
