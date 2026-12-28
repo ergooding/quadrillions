@@ -12,6 +12,11 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 Evan asked for all open issues to be worked out and built on one branch, `issues-autonomy`, without anybody to ask, and to review the result afterwards. Evan's direction for it: a hybrid of 4X and roguelike, whose levels combine unit-based RTS and tower defense in the way of They Are Billions. Unless an entry says that Evan decided it, **everything in this section is Claude's pick and Unconfirmed**, the numbers included. [docs/ISSUE_REVIEW.md](docs/ISSUE_REVIEW.md) goes through it issue by issue. Evan had the branch merged into `main` later that day. The merge confirms none of the picks.
 
+### The game is geared toward mazing
+The expected way to play is to lead enemies through a maze, so features and numbers are tuned for that.
+- **Why:** Evan's direction. No reason recorded.
+- **Follows from it (Unconfirmed):** leading natives a long way around should pay off more than closing the base completely. Stronger walls also make a closed base hold longer, so that has to be watched when balancing (#11).
+
 ### Walls are stronger than units
 A wall must hold longer than any unit that closes the way.
 - **Why:** Evan's request, after natives broke the walls next to a squad instead of the squad. No reason recorded.
