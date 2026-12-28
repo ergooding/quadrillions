@@ -15,11 +15,17 @@ func _ready() -> void:
 
 	_viewport = SubViewport.new()
 	_viewport.own_world_3d = true
-	_viewport.size = Vector2i(size)
 	_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	add_child(_viewport)
 	_stage = ModelStage.new()
 	_viewport.add_child(_stage)
+	_fit()
+	get_viewport().size_changed.connect(_fit)
+
+
+## Draw as many pixels as it takes up in the window, so that it looks like the game behind it.
+func _fit() -> void:
+	_viewport.size = Vector2i(size * get_viewport().get_final_transform().get_scale())
 
 
 ## Show a BuildingData, EnemyData or UnitData, or null for an empty screen.

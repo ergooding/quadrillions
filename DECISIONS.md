@@ -10,6 +10,10 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-28
 
+### Portraits have the comic look too
+The turning models beside the description and in the handbook are drawn like the game: the same light, shadows and dark lines.
+- **Unconfirmed:** a grey-blue background, because dark lines don't show on black. They are as sharp as the window, not as coarse as the interface. The icons on the buttons are made the same way.
+
 ### The natives are civilizations, and the player is the monster
 The player is the sci-fi monster species that consumes the universe. The natives are civilizations that don't travel through space, with varying degrees of technology, and they look civilized. This will replace the flesh, hide and bone they have now, and that natives never wear metal.
 - **Why:** Evan wants to avoid anything that equates "natives" with "savages".
