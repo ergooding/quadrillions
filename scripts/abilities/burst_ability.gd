@@ -7,6 +7,9 @@ extends Ability
 @export var damage: float = 20.0
 @export var radius: float = 2.0
 
+## It throws everybody around it, on both sides, or null.
+@export var push: Push = null
+
 ## It sets fire to the ground there, where that can burn. See Fire.
 @export var ignites: bool = false
 

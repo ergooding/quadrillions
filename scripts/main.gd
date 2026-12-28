@@ -443,6 +443,9 @@ func _build_horde_manager() -> void:
 	_horde_manager.unit_looted.connect(_popups.show_loot)
 	_horde_manager.burst.connect(func(at: Vector3, radius: float, color: Color) -> void:
 		BurstRing.fire(self, at, radius, color))
+	_horde_manager.exploded.connect(func(at: Vector3, push: Push, color: Color) -> void:
+		Explosion.fire(self, at, push.radius, color)
+		_camera_rig.shake(at, push.radius))
 
 
 func _build_tower_system() -> void:

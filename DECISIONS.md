@@ -12,6 +12,12 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 Evan asked for all open issues to be worked out and built on one branch, `issues-autonomy`, without anybody to ask, and to review the result afterwards. Evan's direction for it: a hybrid of 4X and roguelike, whose levels combine unit-based RTS and tower defense in the way of They Are Billions. Unless an entry says that Evan decided it, **everything in this section is Claude's pick and Unconfirmed**, the numbers included. [docs/ISSUE_REVIEW.md](docs/ISSUE_REVIEW.md) goes through it issue by issue. Evan had the branch merged into `main` later that day. The merge confirms none of the picks.
 
+### Large explosions throw everybody around them
+Explosions push everything away in a physical simulation, and look much more prominent.
+- **Why:** Evan's request. No reason recorded.
+- **Result:** in `main`, for Mortars, Martyrs and Bloats. The push is a setting that any attack can have, also as a sweep to the front, for the Behemoth (#30).
+- **Unconfirmed:** that both sides are thrown, but damage and whom it hurts stay the same. That nobody is thrown past a wall, a standing squad or a cliff, because of the mazing below. That they throw about twice as far as they hurt. All weights, and that Matriarchs and Behemoths don't move. That thrown natives lose about a second and a half, which makes Mortars stronger, and can't be thrown again for two seconds after. That the Lobber and the Scatter Tower don't throw anybody. That the ground stays scorched for 14 seconds, and that the camera shakes a little.
+
 ### Sizes differ more, crowds have shade, and limbs move faster
 - **Why:** Evan wants more disparity between the units and simple shadowing that gives the swarm depth. Units felt sluggish, limbs swung very slowly, and it was hard to parse how big anything is next to the world.
 - **Decided by Evan:** the Skitter is the most numerous native.

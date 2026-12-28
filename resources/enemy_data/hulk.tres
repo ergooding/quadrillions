@@ -13,6 +13,7 @@
 script = ExtResource("move_ability")
 speed = 1.9
 variation = 0.2
+weight = 4.0
 
 [sub_resource type="Resource" id="AttackAbility"]
 script = ExtResource("attack_ability")

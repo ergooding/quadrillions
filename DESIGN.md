@@ -275,6 +275,16 @@ The enemies are the native creatures of the rim worlds. All of them drop organic
 - **Burnt trees are gone for good.** So a fire can open a dense forest that was part of the defenses, and the natives' ways change with it. Native settlements don't burn.
 - Natives don't avoid fire, because the route preview couldn't predict that.
 
+## Explosions
+The shells of a Mortar, a Martyr and a Bloat explode. That throws everybody around through the air, natives and the player's units alike.
+
+- **Being thrown hurts nobody.** The explosion hurts whom it did before, within a smaller circle than it throws. Whoever it kills flies as well, and lies there for a moment.
+- **Nobody gets past a wall or a cliff.** They bounce off, so everybody stays in the part of a maze they were in, and natives go on by the same way from where they land.
+- **Weight counts.** Skitters fly furthest, Hulks only slide a little, and Matriarchs and Behemoths don't move.
+- **A thrown native loses time**: it flies, lies there, gets up and starts again. For two seconds after that it can't be thrown, so Mortars can't hold a swarm in place forever.
+- **A standing squad goes on closing the way** while its members are thrown, and they walk back into line.
+- The route preview doesn't show explosions, as it doesn't show fights.
+
 ## Training and units
 - A building trains the units listed in the `TrainAbility` in its data file; the units themselves are in `resources/unit_data/`.
 - Up to five units wait in a building's queue. They are paid for when ordered, also while paused, and taking one out or demolishing the building gives the full cost back. If natives destroy the building, its queue is lost.

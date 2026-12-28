@@ -8,6 +8,7 @@ A building, unit, enemy or scattered thing (rocks, trees) is what its parts make
 - **A part only holds settings.** The work is done by a system, for everything that has the part.
 - **Ask for the part, not the type:** `AttackAbility.of(data)` gives null if there is none. Never check an id to find out what something can do.
 - **Share code.** Buildings, units and enemies attack with `Weapon`, and buildings and units walk with `Mover`. A rule both need goes in the part itself, like `AttackAbility.can_reach`.
+- **To throw things**, give an attack or a burst a `Push`. Never move anybody yourself: `HordeManager.push` and `UnitManager.push` do it with a `Flight`, which keeps them out of walls. How heavy a type is belongs in its `MoveAbility`.
 - **What only one kind of thing has** goes in its own data class, such as `footprint` in `BuildingData`. What a thing can *do* is a part.
 
 ## Adding a part

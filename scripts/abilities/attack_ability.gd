@@ -27,6 +27,10 @@ const SHOT_RANGE: float = 2.0
 ## Everything of the other side this close to what was hit is hurt as well. 0 hits one.
 @export var splash: float = 0.0
 
+## It throws everybody around what was hit, on both sides, or null. That is drawn as an
+## explosion, and doesn't hurt anybody by itself.
+@export var push: Push = null
+
 ## How likely a hit is to set fire to the ground there, from 0 to 1, where that can burn.
 @export var ignites: float = 0.0
 

@@ -25,6 +25,11 @@ var unit_target: PlayerUnit = null
 ## What it fights with.
 var weapon: Weapon = null
 
+## Set while an explosion throws it. It does nothing else then.
+var flight: Flight = null
+## Seconds in which it can't be thrown again.
+var braced: float = 0.0
+
 ## Per-unit lateral offset so units don't march single-file.
 ## This is where the unit is drawn relative to position. It moves between
 ## preferred_offset and nothing, so units close up to fit between buildings.

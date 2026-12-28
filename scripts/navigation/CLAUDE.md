@@ -9,6 +9,7 @@ Enemies and the player's units find their way differently, but obey the same wal
 ## Rules
 
 - **All enemy movement belongs in `FlowField.step`.** The route preview runs it too, and planning depends on the preview being exact. So `step` may only use the ground, the layout and the body itself. It must not use chance, the current time or other enemies. Crowds count only by the size of the wave, which the field is made with.
+- The one exception is being thrown by an explosion (`Flight`), which the preview can't know about. It obeys the same walls, stands and cliffs, and afterwards `step` goes on from there.
 - **Nobody may get stuck.** Heights always lead down to the Town Hall, or through the weakest building if there is no way. A sideways push must stay weaker than the way down (`MAX_SLIDE`), and `steady` frees a body that is held against a wall. After changing any of this, test many seeds and random mazes.
 - The same map, seed, enemy type and buildings must always give the same streams.
 - **Standing units close cells too**, through the stands of `BuildGrid`. Whatever makes a `FlowLayout` must pass them, and the preview the planned ones.

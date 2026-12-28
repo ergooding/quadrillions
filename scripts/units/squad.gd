@@ -35,6 +35,10 @@ class Member:
 	var weapon: Weapon = null
 	## The enemy it fights, or null.
 	var target: HordeUnit = null
+	## Set while an explosion throws it.
+	var flight: Flight = null
+	## Seconds in which it can't be thrown again.
+	var braced: float = 0.0
 	## For drawing, as in PlayerUnit.
 	var walked: float = 0.0
 	var drawn_at: Vector3 = Vector3.INF
@@ -65,6 +69,11 @@ func put_at(at: Vector3) -> void:
 
 func is_fighting() -> bool:
 	return members.any(func(member: Member) -> bool: return member.target != null)
+
+
+## True while somebody was thrown and isn't back on their feet. The others wait for them.
+func is_scattered() -> bool:
+	return members.any(func(member: Member) -> bool: return member.flight != null)
 
 
 func forget_targets() -> void:
@@ -142,6 +151,13 @@ func line_up(cells: Rect2i, facing: Vector3) -> void:
 func walk(speed: float, leash: float, delta: float) -> void:
 	for i: int in range(members.size()):
 		var member := members[i]
+		if member.flight != null:
+			member.position = member.flight.move(member.position, delta)
+			if not member.flight.is_going_on():
+				member.flight = null
+				member.braced = Flight.BRACED
+			continue
+		member.braced = maxf(member.braced - delta, 0.0)
 		if member.weapon != null:
 			member.weapon.tick(delta)
 		var to := member.place
