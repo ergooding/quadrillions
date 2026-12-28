@@ -731,7 +731,11 @@ func _wire_signals() -> void:
 func _on_build_requested(data: BuildingData) -> void:
 	_hud.open_category(data.category)
 	_placer.start_placement(data)
-	var hint := _hud.wall_hint() if data.is_drawn else "Click to place the %s, with Shift to place more." % data.display_name
+	var hint := "Click to place the %s, with Shift to place more." % data.display_name
+	if data.is_drawn:
+		hint = _hud.wall_hint()
+	elif data.is_repeated:
+		hint = "Click to place %ss, one after another." % data.display_name
 	var extract := ExtractAbility.of(data)
 	if extract != null:
 		hint = "Place the %s next to %s, with Shift to place more." % [
