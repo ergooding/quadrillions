@@ -8,6 +8,15 @@ What was decided, when and why, newest first.
 
 Add an entry when a choice is made. If a later choice replaces it, add a new entry and note that on the old one, rather than rewriting it. Entries are Evan's decisions, or suggestions Evan agreed to. Details Claude picked that Evan hasn't confirmed are marked **Unconfirmed**.
 
+## 2026-12-27
+
+### Buildings look like colony machines that get grafted with native parts
+The Town Hall starts as a clean machine, a landed ship turned into a seat of government. As it is upgraded, bone and flesh from the natives are built onto it.
+- **Why:** Evan picked it out of four directions rendered in Blender ("B growing into D is cool"). No further reason recorded.
+- **Not picked:** a painted frontier in the way of Warcraft 2, and a hall that is overgrown from the start.
+- **Result:** Blender drafts only. Nothing in the game looks different yet.
+- **Unconfirmed:** that the style goes for all buildings and not only the Town Hall, and how each level looks.
+
 ## 2026-12-23
 
 ### Units take the orders Attack, Move, Stop and Hold
