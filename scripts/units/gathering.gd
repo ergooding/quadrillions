@@ -192,7 +192,7 @@ func _work(unit: PlayerUnit, delta: float) -> void:
 		return
 	if not _is_deposit(job.patch.cell, skill.resource):
 		_end_job(unit)   # it was cleared or built over
-	elif _distance_to_cell(unit.position, job.patch.cell) <= skill.reach:
+	elif _is_at_patch(unit, job):
 		unit_manager.hold(unit)
 		unit.mover.face(BuildGrid.cell_to_world_center(job.patch.cell, Vector2i.ONE) - unit.position)
 		unit.show_work()
@@ -203,6 +203,14 @@ func _work(unit: PlayerUnit, delta: float) -> void:
 				_give_up(unit)
 	elif _is_stuck(unit):
 		_give_up(unit)
+
+
+## A gatherer walks up to its spot before it starts, rather than stop where it can just reach
+## the deposit. So it can be jostled a little without losing it.
+func _is_at_patch(unit: PlayerUnit, job: Job) -> bool:
+	var has_got_there := job.done > 0.0 or _is_stuck(unit)
+	return has_got_there and (
+		_distance_to_cell(unit.position, job.patch.cell) <= GatherAbility.of(unit.data).reach)
 
 
 ## Returns false if there is no way to the node.
@@ -225,7 +233,7 @@ func _deliver(unit: PlayerUnit) -> void:
 		unit_manager.release(unit)
 
 
-## True if the way ended before it got there, because something was built.
+## True if it doesn't walk any more: it is there, or something was built in its way.
 func _is_stuck(unit: PlayerUnit) -> bool:
 	return not unit.needs_path and not unit.mover.is_walking()
 

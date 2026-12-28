@@ -419,4 +419,4 @@ Goal: prove the emergent-pathing mechanic is fun before building anything else a
 - Every placeholder gets a 1-line note on what it'd become if replaced with licensed/in-house art later — keeps the door open without doing the work now.
 
 ## Open questions and decisions
-Open questions are [issues](https://github.com/ergooding/quadrillions/issues): what workers do besides building (#21), among others. Choices already made, and why, are in [DECISIONS.md](DECISIONS.md).
+Open questions are [issues](https://github.com/ergooding/quadrillions/issues). Choices already made, and why, are in [DECISIONS.md](DECISIONS.md).
