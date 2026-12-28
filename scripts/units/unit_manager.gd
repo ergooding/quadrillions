@@ -53,6 +53,9 @@ var crowd_shade: CrowdShade = null
 
 var units: Array[PlayerUnit] = []
 
+## Where units would dig in if the player clicked now, or null. It shows like an order.
+var trial: DigInPlan = null
+
 ## Draws each unit type, created when the type first appears.
 var _models: Dictionary = {}   # UnitData -> PoseModel
 ## Set when buildings came or went, which may be where units stand.
@@ -103,7 +106,7 @@ func move_posts(trainer: Node3D, rally: Vector3) -> void:
 ## aren't in each other's way.
 func make_room_for(group: Array[PlayerUnit]) -> void:
 	for unit: PlayerUnit in group:
-		unit.stand = Rect2i()
+		unit.stand = []
 	stands_planned.emit()
 
 
@@ -124,8 +127,9 @@ func order_turn(group: Array[PlayerUnit]) -> void:
 	for unit: PlayerUnit in group:
 		if unit.block == null:
 			continue
-		var is_along_x := unit.stand.size.x >= unit.stand.size.y
-		var middle := _middle_of(unit.stand) if unit.stand.has_area() else unit.position
+		var area := StandPlanner.bounds_of(unit.stand)
+		var is_along_x := area.size.x >= area.size.y
+		var middle := unit.position if unit.stand.is_empty() else _middle_of(unit.stand)
 		_begin_order(unit, PlayerUnit.Order.MOVE)
 		unit.is_under_way = true
 		_plan_stand(unit, middle, Vector2i.DOWN if is_along_x else Vector2i.RIGHT)
@@ -166,6 +170,47 @@ func order_hold(group: Array[PlayerUnit]) -> void:
 		_stay(unit)
 
 
+## Where units would go to dig in at a spot, or null if they can't.
+func plan_dig_in(group: Array[PlayerUnit], at: Vector3) -> DigInPlan:
+	return DigInPlanner.plan(group, at, horde_manager.way_at(at), _cells_of_others(group))
+
+
+## Show a plan as if it had been ordered. Null shows none.
+func show_trial(plan: DigInPlan) -> void:
+	if plan != trial:
+		trial = plan
+		stands_planned.emit()
+
+
+## Send a unit to its place in a plan, to dig in there. The plan was made for all of them.
+func order_dig_in(unit: PlayerUnit, plan: DigInPlan) -> void:
+	_begin_order(unit, PlayerUnit.Order.MOVE)
+	unit.is_under_way = true
+	unit.is_off_duty = true
+	unit.camp = plan.camp
+	unit.post = plan.posts[unit]
+	unit.stand = []
+	if plan.stands.has(unit):
+		# Something may have been built there since.
+		unit.stand.assign(plan.stands[unit].filter(BuildGrid.is_free))
+	stands_planned.emit()
+
+
+## Finish digging in at once. For debug mode.
+func finish_all() -> void:
+	for unit: PlayerUnit in units:
+		if unit.camp != null and unit.dug_for > 0.0 and not unit.is_dug_in():
+			unit.dug_for = unit.dig_in.dig_time
+			unit.arm(unit.dig_in.improved(AttackAbility.of(unit.data)))
+		unit.pack_left = 0.0
+
+
+## Everybody who is dug in together with a unit, itself included.
+func army_of(unit: PlayerUnit) -> Array[PlayerUnit]:
+	return units.filter(func(other: PlayerUnit) -> bool:
+		return other == unit or (unit.camp != null and other.camp == unit.camp))
+
+
 ## Hand the units of a building that is gone to the one put back in its place.
 func change_trainer(old_id: int, trainer: Node3D) -> void:
 	for unit: PlayerUnit in units:
@@ -200,11 +245,16 @@ func end_of_way(unit: PlayerUnit, to: Vector3) -> Vector3:
 
 
 ## The cells that units close, or are going to once they have got there, as
-## PlayerUnit -> Rect2i.
+## PlayerUnit -> Array[Vector2i].
 func planned_stands() -> Dictionary:
 	var result: Dictionary = {}
 	for unit: PlayerUnit in units:
-		if unit.is_alive() and unit.stand.has_area():
+		if not unit.is_alive():
+			continue
+		if trial != null and trial.posts.has(unit):
+			if trial.stands.has(unit):
+				result[unit] = trial.stands[unit]
+		elif not unit.stand.is_empty():
 			result[unit] = unit.stand
 	return result
 
@@ -231,7 +281,7 @@ func _physics_process(delta: float) -> void:
 func damage(unit: PlayerUnit, amount: float, at: Vector3 = unit.position) -> void:
 	if not unit.is_alive():
 		return
-	unit.hp -= AttackAbility.damage_to(unit.data, amount)
+	unit.hp -= AttackAbility.damage_to(unit.data, amount) * unit.damage_share()
 	_count_members(unit, at)
 	if not unit.is_alive():
 		var ability := BurstAbility.of(unit.data)
@@ -361,6 +411,11 @@ func _free_place(trainer_id: int) -> int:
 
 ## Forget the last order. Whoever gave the unit work must be told as well.
 func _begin_order(unit: PlayerUnit, order: PlayerUnit.Order) -> void:
+	if unit.camp != null:
+		# Packing up takes as long as is fair for how far it had got.
+		unit.pack_left = unit.dig_in.pack_time * minf(unit.dug_for / unit.dig_in.dig_time, 1.0)
+		unit.leave_camp()
+	unit.mover.pace = INF
 	unit.order = order
 	unit.prey = null
 	unit.target = null
@@ -376,7 +431,7 @@ func _stay(unit: PlayerUnit) -> void:
 	unit.is_off_duty = true
 	if unit.block == null:
 		unit.post = unit.position
-	elif not BuildGrid.has_stand(unit) or not unit.stand.has_area():
+	elif not BuildGrid.has_stand(unit) or unit.stand.is_empty():
 		_plan_stand(unit, unit.position)
 	unit.mover.follow(PackedVector3Array())
 
@@ -398,18 +453,13 @@ func _give_place(unit: PlayerUnit, at: Vector3, place: int) -> void:
 ## Give a unit cells to close at a spot, beside those of other units. Without an axis it lines
 ## up across the way of the natives, or from one side of a gap to the other.
 func _plan_stand(unit: PlayerUnit, at: Vector3, axis: Vector2i = Vector2i.ZERO) -> void:
-	var taken: Dictionary = {}
-	for other: PlayerUnit in units:
-		if other != unit and other.is_alive():
-			for x: int in range(other.stand.position.x, other.stand.end.x):
-				for y: int in range(other.stand.position.y, other.stand.end.y):
-					taken[Vector2i(x, y)] = true
+	var taken := _cells_of_others([unit])
 	var length := unit.block.line_length
 	var natives_go := horde_manager.way_at(at)
 	if axis == Vector2i.ZERO:
 		axis = StandPlanner.axis_at(at, length, natives_go)
 	unit.stand = StandPlanner.find(at, length, axis, taken)
-	unit.post = _middle_of(unit.stand) if unit.stand.has_area() else at
+	unit.post = at if unit.stand.is_empty() else _middle_of(unit.stand)
 	# It looks to where they come from.
 	var across := Vector3(axis.y, 0.0, axis.x)
 	var is_from_behind := across.dot(Vector3(natives_go.x, 0.0, natives_go.y)) > 0.0
@@ -417,26 +467,43 @@ func _plan_stand(unit: PlayerUnit, at: Vector3, axis: Vector2i = Vector2i.ZERO) 
 	stands_planned.emit()
 
 
+## The cells that everybody else closes or is going to, as the keys.
+func _cells_of_others(group: Array[PlayerUnit]) -> Dictionary:
+	var result: Dictionary = {}
+	for unit: PlayerUnit in units:
+		if unit.is_alive() and unit not in group:
+			for cell: Vector2i in unit.stand:
+				result[cell] = true
+	return result
+
+
 func _plan_no_stand(unit: PlayerUnit) -> void:
-	if unit.stand.has_area():
-		unit.stand = Rect2i()
+	if not unit.stand.is_empty():
+		unit.stand = []
 		stands_planned.emit()
 
 
 ## Something was built where units stand or are going to. They look for another spot nearby.
+## In a ring the building closes those cells now.
 func _leave_built_up_stands() -> void:
 	for unit: PlayerUnit in units:
-		var is_built_up := false
-		for x: int in range(unit.stand.position.x, unit.stand.end.x):
-			for y: int in range(unit.stand.position.y, unit.stand.end.y):
-				is_built_up = is_built_up or not BuildGrid.is_free(Vector2i(x, y))
-		if is_built_up:
+		var left := unit.stand.filter(BuildGrid.is_free)
+		if left.size() == unit.stand.size():
+			continue
+		if unit.camp != null and not left.is_empty():
+			unit.stand = left
+			unit.post = BuildGrid.cell_to_world_center(left[left.size() / 2], Vector2i.ONE)
+			unit.needs_path = true
+			stands_planned.emit()
+		else:
+			unit.leave_camp()
 			_plan_stand(unit, _middle_of(unit.stand))
 			unit.needs_path = true
 
 
-static func _middle_of(cells: Rect2i) -> Vector3:
-	return BuildGrid.cell_to_world_center(cells.position, cells.size)
+static func _middle_of(cells: Array[Vector2i]) -> Vector3:
+	var area := StandPlanner.bounds_of(cells)
+	return BuildGrid.cell_to_world_center(area.position, area.size)
 
 
 func _place_around(middle: Vector3, place: int) -> Vector3:
@@ -455,7 +522,8 @@ func _place_around(middle: Vector3, place: int) -> Vector3:
 # ---------------------------------------------------------------------------
 
 func _update_unit(unit: PlayerUnit, delta: float) -> void:
-	if unit.block != null and BuildGrid.has_stand(unit) and (
+	unit.pack_left = maxf(unit.pack_left - delta, 0.0)
+	if unit.block != null and unit.pack_left == 0.0 and BuildGrid.has_stand(unit) and (
 		BuildGrid.stands()[unit] != unit.stand
 	):
 		BuildGrid.leave_stand(unit)
@@ -472,6 +540,8 @@ func _update_unit(unit: PlayerUnit, delta: float) -> void:
 	)
 	if stops_to_fight and unit.squad == null:
 		_attack(unit)
+	elif unit.pack_left > 0.0:
+		unit.show_work()
 	# On guard a squad gets to its place first, and fights what is beside its way.
 	elif not stops_to_fight or unit.order in [PlayerUnit.Order.GUARD, PlayerUnit.Order.HOLD]:
 		if unit.squad == null or not unit.squad.is_scattered():
@@ -488,15 +558,30 @@ func _update_unit(unit: PlayerUnit, delta: float) -> void:
 				unit.needs_path = true
 			else:
 				unit.is_under_way = false
-				unit.order = PlayerUnit.Order.GUARD
+				# Whoever is dug in stays there.
+				unit.order = (
+					PlayerUnit.Order.GUARD if unit.camp == null else PlayerUnit.Order.HOLD)
+	if unit.camp != null:
+		_dig(unit, delta)
 	if unit.block != null:
 		_settle(unit, delta)
 	if unit.squad != null:
 		if BuildGrid.has_stand(unit) or _is_at_stand(unit):
-			unit.squad.line_up(unit.stand, unit.stand_facing)
+			var cells: Array[Vector2i] = BuildGrid.stands().get(unit, unit.stand)
+			unit.squad.line_up(cells, unit.stand_facing, unit.camp)
 		else:
 			unit.squad.follow(unit.position)
-		unit.squad.walk(unit.mover.speed, _leash_of(unit), delta)
+		unit.squad.walk(unit.mover.speed_now(), _leash_of(unit), delta)
+
+
+## Whoever is in its place digs in, also while it fights.
+func _dig(unit: PlayerUnit, delta: float) -> void:
+	if unit.is_dug_in() or unit.is_under_way or unit.position.distance_to(unit.post) > ARRIVED:
+		return
+	unit.dug_for += delta
+	unit.show_work()
+	if unit.is_dug_in():
+		unit.arm(unit.dig_in.improved(AttackAbility.of(unit.data)))
 
 
 ## How far members leave their places to fight.
@@ -507,7 +592,7 @@ func _leash_of(unit: PlayerUnit) -> float:
 
 func _is_at_stand(unit: PlayerUnit) -> bool:
 	return (
-		unit.stand.has_area() and not unit.needs_path and not unit.mover.is_walking()
+		not unit.stand.is_empty() and not unit.needs_path and not unit.mover.is_walking()
 		and unit.position.distance_to(unit.post) <= ARRIVED
 	)
 
@@ -520,9 +605,10 @@ func _settle(unit: PlayerUnit, delta: float) -> void:
 		unit.settle_left = unit.block.settle_time
 		# It can't get there. Then it stands as close as it got.
 		if (
-			unit.stand.has_area() and unit.target == null and not unit.is_under_way
+			not unit.stand.is_empty() and unit.target == null and not unit.is_under_way
 			and not unit.needs_path and not unit.mover.is_walking()
 		):
+			unit.leave_camp()
 			_plan_stand(unit, unit.position)
 			unit.needs_path = true
 		return
@@ -544,8 +630,15 @@ func _think(unit: PlayerUnit) -> void:
 	unit.target = _choose_target(unit)
 	if unit.target == null and (was_busy or unit.needs_path):
 		var goal := unit.task_spot if unit.has_task else unit.post
-		unit.mover.follow(_find_path(unit.position, _standable(goal)))
-	unit.needs_path = false
+		var path := _find_path(unit.position, _standable(goal))
+		unit.mover.follow(path)
+		# Without any way the navmesh isn't ready yet. Try again, rather than have arrived.
+		unit.needs_path = (
+			path.is_empty() and unit.mover.can_move()
+			and unit.position.distance_to(goal) > ARRIVED
+		)
+	else:
+		unit.needs_path = false
 
 
 ## The enemy it was ordered to attack, or else the nearest one worth fighting: one it
@@ -784,7 +877,7 @@ func _remove_dead() -> void:
 			if unit.squad != null:
 				unit.squad.forget_targets()
 			BuildGrid.leave_stand(unit)
-			if unit.stand.has_area():
+			if not unit.stand.is_empty():
 				_plan_no_stand(unit)
 			unit_lost.emit(unit)
 

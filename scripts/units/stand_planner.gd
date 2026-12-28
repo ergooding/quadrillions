@@ -22,7 +22,8 @@ static func axis_at(at: Vector3, length: int, natives_go: Vector2) -> Vector2i:
 ## The cells for a line near a spot. taken are those of other units, as the keys: a further
 ## line goes on at the end of the first or, if there is no room, behind it. Empty if there is
 ## no room anywhere near.
-static func find(at: Vector3, length: int, axis: Vector2i, taken: Dictionary) -> Rect2i:
+static func find(
+		at: Vector3, length: int, axis: Vector2i, taken: Dictionary) -> Array[Vector2i]:
 	var start := BuildGrid.nearest_free_cell(BuildGrid.world_to_cell(at))
 	# Cells by how far they are, along the line first. Walls are not passed.
 	var slots: Array[Array] = [[start]]
@@ -44,13 +45,13 @@ static func find(at: Vector3, length: int, axis: Vector2i, taken: Dictionary) ->
 					slots.append([])
 				slots[step].append(next)
 		away += 1
-	return Rect2i()
+	return []
 
 
 ## A line with a cell in the middle, moved up to a wall if one is close to its end, so that no
 ## small hole is left there.
 static func _line_through(
-		cell: Vector2i, length: int, axis: Vector2i, taken: Dictionary) -> Rect2i:
+		cell: Vector2i, length: int, axis: Vector2i, taken: Dictionary) -> Array[Vector2i]:
 	var before := _room(cell, -axis, length + length, taken)
 	var after := _room(cell, axis, length + length, taken)
 	var size := mini(before + 1 + after, length)
@@ -60,7 +61,20 @@ static func _line_through(
 	if hole_before > 0 and hole_after > 0 and mini(hole_before, hole_after) <= length / 2:
 		first += hole_before if hole_before <= hole_after else -hole_after
 		first = clampi(first, 0, size - 1)
-	return Rect2i(cell - axis * first, axis * (size - 1) + Vector2i.ONE)
+	var result: Array[Vector2i] = []
+	for i: int in range(size):
+		result.append(cell + axis * (i - first))
+	return result
+
+
+## The area that some cells lie in.
+static func bounds_of(cells: Array[Vector2i]) -> Rect2i:
+	if cells.is_empty():
+		return Rect2i()
+	var result := Rect2i(cells[0], Vector2i.ONE)
+	for cell: Vector2i in cells:
+		result = result.merge(Rect2i(cell, Vector2i.ONE))
+	return result
 
 
 ## True if there is something closed on both sides, no further apart than a length.

@@ -48,6 +48,8 @@ class Member:
 var data: UnitData = null
 var members: Array[Member] = []
 
+## What they fight with, or null.
+var _attack: AttackAbility = null
 ## Where the leader has walked, the oldest point first.
 var _trail: PackedVector3Array = PackedVector3Array()
 var _is_in_line: bool = false
@@ -55,6 +57,7 @@ var _is_in_line: bool = false
 
 func _init(p_data: UnitData, at: Vector3) -> void:
 	data = p_data
+	_attack = AttackAbility.of(data)
 	for i: int in range(data.members):
 		_add_member(at)
 
@@ -74,6 +77,12 @@ func is_fighting() -> bool:
 ## True while somebody was thrown and isn't back on their feet. The others wait for them.
 func is_scattered() -> bool:
 	return members.any(func(member: Member) -> bool: return member.flight != null)
+
+
+func arm(attack: AttackAbility) -> void:
+	_attack = attack
+	for member: Member in members:
+		member.weapon.ability = attack
 
 
 func forget_targets() -> void:
@@ -127,24 +136,39 @@ func follow(leader: Vector3) -> void:
 		members[i].place = _trail[back] + (beside if i % 2 == 0 else -beside)
 
 
-## Have the members form a line on some cells, facing a direction when they have nothing to
-## fight.
-func line_up(cells: Rect2i, facing: Vector3) -> void:
+## Have the members form a line on some cells, which can bend. When they have nothing to fight
+## they face a direction, or away from the middle of a camp if they are in one.
+func line_up(cells: Array[Vector2i], facing: Vector3, camp: DigInPlan.Camp = null) -> void:
 	_is_in_line = true
-	var along := Vector3.RIGHT if cells.size.x >= cells.size.y else Vector3.BACK
-	var across := Vector3(along.z, 0.0, along.x)
-	var length := maxi(cells.size.x, cells.size.y)
-	var from := Vector3(cells.position.x, 0.0, cells.position.y) + across * 0.5
+	var spots := PackedVector3Array()
+	for cell: Vector2i in cells:
+		spots.append(BuildGrid.cell_to_world_center(cell, Vector2i.ONE))
+	var length := spots.size()
+	var along := (
+		(spots[-1] - spots[0]).normalized() if length > 1 and spots[-1] != spots[0]
+		else Vector3.RIGHT
+	)
 	members.sort_custom(func(a: Member, b: Member) -> bool:
 		return a.position.dot(along) < b.position.dot(along))
 	var has_rows := members.size() > length * 2
 	for i: int in range(members.size()):
 		var member := members[i]
-		member.place = from + along * ((i + 0.5) * length / members.size())
+		var part := (i + 0.5) * length / members.size() - 0.5
+		var step := along
+		if length > 1:
+			var first := clampi(floori(part), 0, length - 2)
+			step = spots[first + 1] - spots[first]
+			member.place = spots[first] + step * (part - first)
+		else:
+			member.place = spots[0] + along * part
 		if has_rows:
+			var across := Vector3(-step.z, 0.0, step.x).normalized()
 			member.place += across * ROWS_APART * (0.5 if i % 2 == 0 else -0.5)
 		if member.target == null and member.position.distance_to(member.place) < 0.1:
-			member.facing = facing
+			if camp == null:
+				member.facing = facing
+			else:
+				_face(member, member.place - camp.center)
 
 
 ## Move everybody towards their places, or away from them by at most leash to an enemy.
@@ -190,11 +214,10 @@ func _add_member(at: Vector3) -> void:
 	var member := Member.new()
 	member.position = at
 	member.place = at
-	var attack := AttackAbility.of(data)
-	if attack != null:
-		member.weapon = Weapon.new(attack, StatBonus.Stat.UNIT_DAMAGE)
+	if _attack != null:
+		member.weapon = Weapon.new(_attack, StatBonus.Stat.UNIT_DAMAGE)
 		# They don't all strike at the same moment.
-		member.weapon.cooldown = randf() * attack.interval
+		member.weapon.cooldown = randf() * _attack.interval
 	members.append(member)
 
 

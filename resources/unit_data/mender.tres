@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="UnitData" load_steps=9 format=3]
+[gd_resource type="Resource" script_class="UnitData" load_steps=10 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/mender.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="unit_data"]
@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/abilities/mend_ability.gd" id="mend_ability"]
 [ext_resource type="Resource" path="res://resources/materials/flesh.tres" id="flesh"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+[ext_resource type="Resource" path="res://resources/parts/dig_in.tres" id="dig_in"]
 
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move_ability")
@@ -35,4 +36,4 @@ model = ExtResource("model")
 height = 0.936
 size = 0.72
 stride = 0.691
-abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("MendAbility")])
+abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("MendAbility"), ExtResource("dig_in")])

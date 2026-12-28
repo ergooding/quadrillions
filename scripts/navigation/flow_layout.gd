@@ -27,10 +27,11 @@ var _lock: Mutex = Mutex.new()
 
 
 ## The buildings that stand now, without some of them, and with planned ones. stands are the
-## cells that units close, as PlayerUnit -> Rect2i.
+## cells that units close, as PlayerUnit -> Array[Vector2i]. Those of units that dig in, or are
+## planned to as the keys of digging, are targets as well.
 static func create(
 		left_out: Array[Node3D] = [], planned: Array[PlannedBuilding] = [],
-		stands: Dictionary = BuildGrid.stands()) -> FlowLayout:
+		stands: Dictionary = BuildGrid.stands(), digging: Dictionary = {}) -> FlowLayout:
 	var result := FlowLayout.new()
 	result.walls.resize(BuildGrid.GRID_SIZE * BuildGrid.GRID_SIZE)
 	result.tight.resize(result.walls.size())
@@ -52,11 +53,14 @@ static func create(
 	for cell: Vector2i in _parts_of_walls(types):
 		result.targets.erase(cell.y * BuildGrid.GRID_SIZE + cell.x)
 	for unit: PlayerUnit in stands:
-		var area: Rect2i = stands[unit]
-		for x: int in range(area.position.x, area.end.x):
-			for y: int in range(area.position.y, area.end.y):
-				if result.walls[y * BuildGrid.GRID_SIZE + x] == 0.0:
-					result._close(Vector2i(x, y), unit.max_health() / mini(area.size.x, area.size.y))
+		var digs_in := unit.camp != null or digging.has(unit)
+		for cell: Vector2i in stands[unit]:
+			var i := cell.y * BuildGrid.GRID_SIZE + cell.x
+			if result.walls[i] != 0.0:
+				continue
+			result._close(cell, unit.toughness(digs_in))
+			if digs_in:
+				result.targets[i] = unit.dig_in.target_distance
 	var removed: Array[Rect2i] = []
 	for building: Node3D in left_out:
 		if not BuildGrid.is_walking(building):

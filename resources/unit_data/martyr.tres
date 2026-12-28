@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="UnitData" load_steps=13 format=3]
+[gd_resource type="Resource" script_class="UnitData" load_steps=14 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/martyr.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="unit_data"]
@@ -8,6 +8,7 @@
 [ext_resource type="Resource" path="res://resources/materials/flesh.tres" id="flesh"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="Script" path="res://scripts/abilities/push.gd" id="push"]
+[ext_resource type="Resource" path="res://resources/parts/dig_in.tres" id="dig_in"]
 
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move_ability")
@@ -52,4 +53,4 @@ model = ExtResource("model")
 height = 0.7
 size = 0.7
 stride = 0.933
-abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("AttackAbility"), SubResource("BurstAbility")])
+abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("AttackAbility"), SubResource("BurstAbility"), ExtResource("dig_in")])

@@ -18,6 +18,7 @@ If a type seems to need code of its own, what it does is probably a part that do
 - `UnitData` holds what every unit of a type shares, `PlayerUnit` what one unit is doing. `UnitManager` moves, fights with and draws all of them.
 - Every type is drawn by a `PoseModel`, which has one `MultiMesh` per pose. Enemies use the same. `pose_of_attack` times a blow so that it is quick and shows when it lands. Whoever puts a unit to work calls `show_work` while it works.
 - **Units are obstacles.** A type with a `BlockAbility` closes cells while it stands and must leave them (`BuildGrid.leave_stand`) as soon as it walks or dies. Its place comes from `StandPlanner`, and the outline, the route preview and the unit itself must all use the same one.
+- **An army that digs in** gets a `DigInPlan` for all of its units at once. Units in one have the same `camp`; call `leave_camp` to take one out. A type that fights or helps those who do has the shared part `resources/parts/dig_in.tres`. Use `PlayerUnit.attack()` for its attack as it is now, because digging in changes it.
 - **A type with `members` is a squad.** Use `PlayerUnit.bodies`, `nearest_spot` and `distance_to` instead of its `position` wherever its real extent counts, such as damage, clicks and range. Members hit through their own `Weapon`.
 - A unit or member with a `flight` is being thrown and does nothing else until it stands again.
 - A weapon can be missing: `PlayerUnit.weapon` is null for a unit that can't attack. A `Mover` is always there, but `can_move` may be false.

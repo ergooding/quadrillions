@@ -74,9 +74,11 @@ const UNIT_ORDERS: Array[Array] = [
 		"Then click a spot. They go back and forth between here and there, and fight whatever they meet."],
 	[UnitOrders.Command.TURN, "turn", "T", "Turn",
 		"Squads line up the other way around."],
+	[UnitOrders.Command.DIG_IN, "dig_in", "D", "Dig in",
+		"Then click a spot. They form a closed ring there that is harder to break and shoots further, but takes time to dig and to leave. Natives go for it like for a building."],
 ]
 ## Slot and letter of the button that opens the build menu while workers are selected.
-const BUILD_MENU_SLOT: int = 6
+const BUILD_MENU_SLOT: int = 7
 const BUILD_KEY: String = "B"
 const DEMOLISH_KEY: String = "X"
 
@@ -1291,7 +1293,7 @@ func _refresh_info() -> void:
 		_name_label.text = unit.data.display_name
 		_name_label.add_theme_color_override("font_color", UiArt.TEXT)
 		var stats := PackedStringArray()
-		var attack := AttackAbility.of(unit.data)
+		var attack := unit.attack()
 		if attack != null:
 			stats.append("Damage %s%s" % [
 				_number(attack.damage),
@@ -1305,8 +1307,14 @@ func _refresh_info() -> void:
 		var doing := "On guard."
 		if unit.prey != null:
 			doing = "Attacking the %s." % unit.prey.data.display_name
+		elif unit.pack_left > 0.0:
+			doing = "Packing up."
+		elif unit.camp != null and not unit.is_dug_in() and unit.dug_for > 0.0:
+			doing = "Digging in, %d%% done." % int(unit.dug_for / unit.dig_in.dig_time * 100.0)
 		elif unit.target != null:
 			doing = "Fighting."
+		elif unit.is_dug_in():
+			doing = "Dug in."
 		elif BuildGrid.has_stand(unit):
 			doing = "Closing the way."
 		elif unit.block != null and not unit.is_under_way and not unit.mover.is_walking():
@@ -1697,18 +1705,22 @@ func _refresh_orders() -> void:
 	var is_open := are_orders_open()
 	for command: UnitOrders.Command in _order_buttons:
 		_order_buttons[command].visible = is_open and (
-			command != UnitOrders.Command.TURN or not _unit_orders.able_to(command).is_empty()
+			command not in [UnitOrders.Command.TURN, UnitOrders.Command.DIG_IN]
+			or not _unit_orders.able_to(command).is_empty()
 		)
 	_build_menu_button.visible = is_open and _can_units_build()
 	if not is_open:
 		return
 	var is_holding := _selection.own_units.all(
-		func(unit: PlayerUnit) -> bool: return unit.order == PlayerUnit.Order.HOLD)
+		func(unit: PlayerUnit) -> bool:
+			return unit.order == PlayerUnit.Order.HOLD and unit.camp == null)
+	var is_dug_in := _selection.own_units.all(
+		func(unit: PlayerUnit) -> bool: return unit.camp != null)
 	for command: UnitOrders.Command in _order_buttons:
 		var button: ConsoleButton = _order_buttons[command]
 		var active := _unit_orders.is_aiming(command) or (
 			command == UnitOrders.Command.HOLD and is_holding
-		)
+		) or (command == UnitOrders.Command.DIG_IN and is_dug_in)
 		if button.active != active:
 			button.active = active
 		var dimmed := _unit_orders.able_to(command).is_empty()

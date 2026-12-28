@@ -663,7 +663,9 @@ func _build_debug_mode() -> void:
 	_debug_mode.hud = _hud
 	_debug_mode.horde_manager = _horde_manager
 	_debug_mode.route_preview = _route_preview
-	_debug_mode.makers = [_construction, _upgrades, _improvements, _training, _research]
+	_debug_mode.makers = [
+		_construction, _upgrades, _improvements, _training, _research, _unit_manager,
+	]
 	add_child(_debug_mode)
 
 
@@ -877,6 +879,8 @@ func _on_order_requested(command: UnitOrders.Command) -> void:
 			hint = "Click a native, or a spot to fight your way to."
 		elif command == UnitOrders.Command.PATROL:
 			hint = "Click the other end of the patrol."
+		elif command == UnitOrders.Command.DIG_IN:
+			hint = "Click where to dig in."
 		_hud.show_message(hint + " Right-click to stop.", UiArt.GOLD, true)
 
 

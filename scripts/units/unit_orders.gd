@@ -16,7 +16,9 @@ signal aiming_stopped
 signal building_spot_picked(at: Vector3)
 
 ## BUILDING_SPOT is for buildings: the click says where to gather or walk.
-enum Command { NONE, ATTACK, MOVE, STOP, HOLD, PATROL, TURN, BUILDING_SPOT }
+const NOWHERE: Vector2i = Vector2i(-1, -1)
+
+enum Command { NONE, ATTACK, MOVE, STOP, HOLD, PATROL, TURN, DIG_IN, BUILDING_SPOT }
 
 
 ## An order that one unit carries out now or later.
@@ -27,6 +29,10 @@ class Order:
 	var place: int
 	## What to attack, or null.
 	var enemy: HordeUnit
+	## The speed of the slowest of those who got it together.
+	var pace: float = INF
+	## Where everybody goes to dig in, or null.
+	var plan: DigInPlan = null
 
 	func _init(p_command: Command, p_at: Vector3, p_place: int, p_enemy: HordeUnit) -> void:
 		command = p_command
@@ -45,6 +51,8 @@ var forestry: Forestry = null
 
 ## The order that waits for a click.
 var _aiming: Command = Command.NONE
+## The cell that Dig in was last tried at.
+var _tried_at: Vector2i = NOWHERE
 
 
 func _exit_tree() -> void:
@@ -59,6 +67,7 @@ func _process(_delta: float) -> void:
 	)
 	if is_aiming() and (not is_anybody_there or placer.is_placing()):
 		stop_aiming()
+	_try_dig_in()
 	for unit: PlayerUnit in unit_manager.units:
 		if not unit.queued.is_empty() and unit.is_alive() and not _is_busy(unit):
 			# Carrying out an order drops the ones after it, so hold on to them.
@@ -66,6 +75,19 @@ func _process(_delta: float) -> void:
 			var next: Order = later.pop_front()
 			_carry_out(unit, next)
 			unit.queued = later
+
+
+## While Dig in waits for its click, show what a click would do.
+func _try_dig_in() -> void:
+	if not is_aiming(Command.DIG_IN) or get_viewport().gui_get_hovered_control() != null:
+		return
+	var at: Variant = _spot_at(get_viewport().get_mouse_position())
+	if at == null:
+		return
+	var cell := BuildGrid.world_to_cell(at)
+	if cell != _tried_at:
+		_tried_at = cell
+		unit_manager.show_trial(unit_manager.plan_dig_in(able_to(Command.DIG_IN), at))
 
 
 ## True while an order waits for a click: a certain one, or any.
@@ -77,6 +99,8 @@ func stop_aiming() -> void:
 	if not is_aiming():
 		return
 	_aiming = Command.NONE
+	_tried_at = NOWHERE
+	unit_manager.show_trial(null)
 	Input.set_default_cursor_shape(Input.CURSOR_ARROW)
 	# Placing has a message of its own.
 	if not placer.is_placing():
@@ -92,7 +116,9 @@ func able_to(command: Command) -> Array[PlayerUnit]:
 			Command.MOVE, Command.PATROL:
 				return unit.mover.can_move()
 			Command.TURN:
-				return unit.block != null
+				return unit.block != null and unit.camp == null
+			Command.DIG_IN:
+				return unit.dig_in != null and unit.mover.can_move()
 		return true)
 
 
@@ -107,7 +133,14 @@ func give(command: Command) -> bool:
 			reason = "They can't fight."
 		elif command == Command.TURN:
 			reason = "They don't stand in a line."
+		elif command == Command.DIG_IN:
+			reason = "They can't dig in."
 		refused.emit(reason)
+		return false
+	if command == Command.DIG_IN and not group.any(
+		func(unit: PlayerUnit) -> bool: return unit.block != null
+	):
+		refused.emit("Digging in takes a squad that can close the way.")
 		return false
 	match command:
 		Command.TURN:
@@ -190,6 +223,16 @@ func _order(command: Command, at: Vector3, enemy: HordeUnit = null) -> void:
 	if group.is_empty():
 		refused.emit("They can't fight." if command == Command.ATTACK else "They can't move.")
 		return
+	var plan: DigInPlan = null
+	if command == Command.DIG_IN:
+		plan = unit_manager.plan_dig_in(group, at)
+		if plan == null:
+			refused.emit("There is no room to dig in.")
+			return
+	var pace := INF
+	if command != Command.ATTACK or enemy == null:
+		for unit: PlayerUnit in group:
+			pace = minf(pace, unit.mover.speed)
 	var works: Dictionary = {}   # spot -> true
 	var is_all_work := true
 	if command == Command.MOVE or (command == Command.ATTACK and enemy == null):
@@ -199,6 +242,8 @@ func _order(command: Command, at: Vector3, enemy: HordeUnit = null) -> void:
 	for i: int in range(group.size()):
 		var unit := group[i]
 		var order := Order.new(command, at, i, enemy)
+		order.pace = pace
+		order.plan = plan
 		if _is_queueing() and _is_busy(unit):
 			unit.queued.append(order)
 			is_all_work = false
@@ -222,16 +267,23 @@ func _carry_out(unit: PlayerUnit, order: Order) -> Variant:
 	if order.enemy != null and order.enemy.state == HordeUnit.State.DEAD:
 		return null
 	_dismiss(alone)
+	if order.plan != null:
+		unit_manager.order_dig_in(unit, order.plan)
+		unit.mover.pace = order.pace
+		return null
 	match order.command:
 		Command.ATTACK:
 			if order.enemy != null:
 				unit_manager.order_attack(alone, order.enemy)
 			else:
 				unit_manager.order_move(alone, order.at, true, order.place)
+			unit.mover.pace = order.pace
 		Command.PATROL:
 			unit_manager.order_patrol(alone, order.at, order.place)
+			unit.mover.pace = order.pace
 		Command.MOVE:
 			unit_manager.order_move(alone, order.at, false, order.place)
+			unit.mover.pace = order.pace
 			if BuildAbility.of(unit.data) != null:
 				var site := construction.order(alone, order.at)
 				if site != null:
@@ -246,6 +298,7 @@ func _carry_out(unit: PlayerUnit, order: Order) -> Variant:
 func _is_busy(unit: PlayerUnit) -> bool:
 	return (
 		(unit.is_under_way and unit.order != PlayerUnit.Order.PATROL) or unit.prey != null
+		or (unit.camp != null and not unit.is_dug_in())
 		or construction.job_of(unit) != null or forestry.has_job(unit)
 		or forestry.has_own_area(unit)
 	)

@@ -37,6 +37,7 @@ A building, unit, enemy or scattered thing (rocks, trees) is what its parts make
 | `BuildAbility` | – | `Construction` | – | – |
 | `FellAbility` | – | `Forestry` | – | – |
 | `BlockAbility` | always block | `UnitManager`, while they stand | – | `Terrain` |
+| `DigInAbility` | – | `UnitManager`, for a whole army | – | – |
 | `DepositAbility` | – | – | – | `Economy` |
 | `FellableAbility` | – | – | – | `Forestry` |
 

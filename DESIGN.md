@@ -134,6 +134,7 @@ The controls are those of Warcraft 3, with its default keys. **A letter presses 
 | Q | While drawing circles: begin at the edge or at the center |
 | I, M, D | Civic, Military and Defensive page |
 | T | Choose a tower's target; turn the line of a squad |
+| D | Dig in with the selected units |
 | X, twice | Demolish |
 | Ctrl+Z, Ctrl+Y | Undo, redo |
 | Middle-drag | Turns and tilts the camera |
@@ -318,6 +319,17 @@ Units are obstacles that walk, so that the player can rebuild the enemies' way a
 - **Members fall one by one** as the squad loses health, and hit for themselves, so a hurt squad hits less. It keeps its line until the last one falls. A Mender brings members back.
 - Behemoths, Lobbers, Menders and Martyrs are still single creatures that don't close the way (#29, #30).
 
+## Armies
+An army is whatever is selected, or kept under a number. Units that are ordered to move, attack a spot, patrol or dig in together walk at the pace of the slowest.
+
+- **Dig in** turns an army into a ring that is closed all around. It takes at least one squad that can close the way. Workers and woodcutters can't dig in.
+- **The ring** is as wide as the lines of its squads allow. Those who fight hand to hand stand in it, the strongest towards the natives, and the others inside. If there are too few, some who shoot help out, or everybody spreads thinner. Cliffs, lakes, rocks and buildings are part of the ring, so an army closes less ground beside them.
+- **Before the click** the outline shows every place, and the route preview what the natives will do about it, also without pausing.
+- **Digging in takes 10 seconds** from when a unit is in its place. Then it takes 60% of the damage, and its shots reach 20% further. It still never lasts longer than a wall, so upgraded walls also help armies.
+- **Any other order ends it.** Packing up takes 5 seconds, or less if it wasn't done digging. The ring stays closed for that long.
+- **Natives go for it** like for a building: if the way there is at least 30 cells shorter than the way to the Town Hall. So it draws a swarm away from the settlement. An army on its way, or one that only stands, is no target.
+- A click on one of them selects the whole army. When a squad in the ring falls, its part is open. A building put in the ring closes its cell.
+
 ## Orders
 Selected units show their orders in place of the build menu. They work while paused, and go to every selected unit that can follow them.
 
@@ -329,6 +341,7 @@ Selected units show their orders in place of the build menu. They work while pau
 | Attack | A | Then click a native to go after it until it is dead, or a spot to go there and fight whatever comes near on the way |
 | Patrol | P | Then click a spot. Units go back and forth between here and there, and fight whatever comes near |
 | Turn | T | Squads only: turns the line by a quarter |
+| Dig in | D | Then click a spot. The army goes there and forms a closed ring; see "Armies" |
 
 - **A right click** is Move, or Attack if it is on a native and any selected unit can fight. Units that can't fight then stay as they are.
 - **With Shift held**, Move, Attack and Patrol wait until a unit has done what it was told before. A worker finishes a building first. Any order without Shift drops those that wait.

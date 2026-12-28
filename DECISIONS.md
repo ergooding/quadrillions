@@ -12,6 +12,12 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 Evan asked for all open issues to be worked out and built on one branch, `issues-autonomy`, without anybody to ask, and to review the result afterwards. Evan's direction for it: a hybrid of 4X and roguelike, whose levels combine unit-based RTS and tower defense in the way of They Are Billions. Unless an entry says that Evan decided it, **everything in this section is Claude's pick and Unconfirmed**, the numbers included. [docs/ISSUE_REVIEW.md](docs/ISSUE_REVIEW.md) goes through it issue by issue. Evan had the branch merged into `main` later that day. The merge confirms none of the picks.
 
+### Armies march together and can dig in
+An army is what the player selects or keeps under a number. Dig in turns it into a closed ring that the swarm goes for like for a building.
+- **Why:** Evan wants armies to be able to become their own defensive position when a swarm comes, and chose this as the first step of [Armies in the world](https://claude.ai/artifact/XwVa6pQQWZ1KV23wp9amZj).
+- **Result:** in `main`. Large natives with territories, the walker and terrain for units aren't built yet (#31).
+- **Unconfirmed:** 10 seconds to dig in and 5 to pack up. That a unit that is dug in takes 60% of the damage, but never lasts longer than 95% of a wall, so stronger walls also help armies. That shots reach 20% further. That natives go for the ring from as far as for a building (30 cells). That squads who fight hand to hand form the ring and the others stand inside, and that cliffs, rocks and buildings are part of the ring. That nobody moves up when a squad in the ring falls. That units ordered together walk at the pace of the slowest, also without digging in, except when they go after one native. The key D.
+
 ### Towers shoot over and through buildings
 A building between a tower and its target never stops the shot. The rest of the model for shots stays as it is.
 - **Why:** Evan requires it. No reason recorded.
@@ -50,7 +56,7 @@ It starts as a radius around the Town Hall alone. Forward Operating Bases add a 
 ### The game combines mazed tower defense with commanding armies
 Large armies move through the world, and can become their own defensive position when a swarm comes. Between swarms, the world holds larger natives, alone or in small groups. Offensive units handle a variety of terrain in a believable way. An example is a tank or mech that moves, attacks and defends with pneumatics and grafted material.
 - **Why:** the player pushes out to colonize the worlds and extract their resources.
-- **Status:** not built. How it could work is proposed in [Armies in the world](https://claude.ai/artifact/XwVa6pQQWZ1KV23wp9amZj) and waits for Evan's answer.
+- **Status:** Evan agreed to build [Armies in the world](https://claude.ai/artifact/XwVa6pQQWZ1KV23wp9amZj), one step at a time. The first step is in the entry above.
 
 ### Skitters are the swarm
 They are by far the most numerous natives, much smaller than the others, and a Forager looks big beside them. This replaces Foragers as the common native. Bigger natives belong more to the armies and to exploring, which isn't designed yet.

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DigInAbility" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/dig_in_ability.gd" id="dig_in"]
+[ext_resource type="Resource" path="res://resources/building_data/wall.tres" id="wall"]
+
+[resource]
+script = ExtResource("dig_in")
+dig_time = 10.0
+pack_time = 5.0
+damage_taken = 0.6
+weaker_than = ExtResource("wall")
+most_share = 0.95
+reach_factor = 1.2
+target_distance = 30.0

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="UnitData" load_steps=11 format=3]
+[gd_resource type="Resource" script_class="UnitData" load_steps=12 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/mauler.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="1"]
@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack"]
 [ext_resource type="Resource" path="res://resources/materials/flesh.tres" id="material"]
 [ext_resource type="Script" path="res://scripts/abilities/block_ability.gd" id="block"]
+[ext_resource type="Resource" path="res://resources/parts/dig_in.tres" id="dig_in"]
 
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move")
@@ -42,4 +43,4 @@ model = ExtResource("model")
 height = 1.235
 size = 0.95
 stride = 1.064
-abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("AttackAbility"), SubResource("BlockAbility")])
+abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("AttackAbility"), SubResource("BlockAbility"), ExtResource("dig_in")])

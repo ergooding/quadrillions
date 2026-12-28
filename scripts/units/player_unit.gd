@@ -60,13 +60,21 @@ var weapon: Weapon = null
 var squad: Squad = null
 ## Null if it doesn't close the way.
 var block: BlockAbility = null
-## The cells it closes, or is going to once it has got there. Empty if it isn't to stand
-## anywhere. BuildGrid knows whether it does already.
-var stand: Rect2i = Rect2i()
+## The cells it closes, or is going to once it has got there, from one end of its line to the
+## other. Empty if it isn't to stand anywhere. BuildGrid knows whether it does already.
+var stand: Array[Vector2i] = []
 ## Where its line looks.
 var stand_facing: Vector3 = Vector3(0.0, 0.0, 1.0)
 ## Seconds until it closes them.
 var settle_left: float = 0.0
+
+## Null if it can't dig in.
+var dig_in: DigInAbility = null
+## Where it is dug in with others, or going to be. Null if it isn't.
+var camp: DigInPlan.Camp = null
+## Seconds that it has dug, and until it can walk again after it was dug in.
+var dug_for: float = 0.0
+var pack_left: float = 0.0
 
 ## Seconds that it still shows that it is working.
 var work_shown: float = 0.0
@@ -99,6 +107,7 @@ func _init(p_data: UnitData) -> void:
 	if attack != null:
 		weapon = Weapon.new(attack, StatBonus.Stat.UNIT_DAMAGE)
 	block = BlockAbility.of(data)
+	dig_in = DigInAbility.of(data)
 	if data.members > 1:
 		squad = Squad.new(data, position)
 
@@ -129,7 +138,11 @@ func nearest_spot(to: Vector3) -> Vector3:
 func distance_to(at: Vector3) -> float:
 	if BuildGrid.has_stand(self):
 		var spot := Vector2(at.x, at.z)
-		return spot.distance_to(spot.clamp(Vector2(stand.position), Vector2(stand.end)))
+		var nearest := INF
+		for cell: Vector2i in BuildGrid.stands()[self]:
+			nearest = minf(nearest, spot.distance_squared_to(
+				spot.clamp(Vector2(cell), Vector2(cell + Vector2i.ONE))))
+		return sqrt(nearest)
 	return at.distance_to(nearest_spot(at))
 
 
@@ -141,6 +154,43 @@ func members_left() -> int:
 ## With the bonuses of now.
 func max_health() -> float:
 	return data.max_health * Progress.factor(StatBonus.Stat.UNIT_HEALTH)
+
+
+## True once it has finished digging in.
+func is_dug_in() -> bool:
+	return camp != null and dug_for >= dig_in.dig_time
+
+
+## It no longer belongs to where it dug in.
+func leave_camp() -> void:
+	if camp != null:
+		camp = null
+		dug_for = 0.0
+		arm(AttackAbility.of(data))
+
+
+## What is left of a hit on it.
+func damage_share() -> float:
+	return dig_in.damage_share(max_health()) if is_dug_in() else 1.0
+
+
+## How much has to be done to a healthy one to get through it.
+func toughness(is_dug: bool) -> float:
+	return max_health() / (dig_in.damage_share(max_health()) if is_dug else 1.0)
+
+
+## Its attack as it is now, or null.
+func attack() -> AttackAbility:
+	return null if weapon == null else weapon.ability
+
+
+## Give everybody of it another attack.
+func arm(attack_now: AttackAbility) -> void:
+	if weapon == null:
+		return
+	weapon.ability = attack_now
+	if squad != null:
+		squad.arm(attack_now)
 
 
 ## Have it look busy for a moment. Whoever gives it work calls this while it works.

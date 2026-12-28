@@ -55,6 +55,7 @@ var _flags: Dictionary = {}     # selected building that trains units -> Node3D
 ## among them that shows how far it can shoot.
 var _range_marks: Node3D = null
 var _range: RangeOutline = null
+var _shown_attack: AttackAbility = null
 
 ## Where the left button went down, while it is held.
 var _pressed: bool = false
@@ -206,6 +207,9 @@ func _process(_delta: float) -> void:
 func _update_range(ground_changed: bool = false) -> void:
 	if _range == null:
 		return
+	if own_unit != null and own_unit.attack() != _shown_attack:
+		_show_range()   # it has dug in, or left
+		return
 	if building != null:
 		_range.show_reach(building.position, Terrain.floor_height(building), ground_changed)
 	elif own_unit != null:
@@ -294,7 +298,13 @@ func _show_box() -> void:
 func _select_at(screen_pos: Vector2, add: bool) -> void:
 	var clicked: Variant = _thing_at(screen_pos)
 	if not add:
-		_select([] if clicked == null else [clicked])
+		var found: Array = [] if clicked == null else [clicked]
+		if clicked is PlayerUnit:
+			# An army that is dug in is one thing. Whoever was clicked leads.
+			for unit: PlayerUnit in unit_manager.army_of(clicked):
+				if unit != clicked:
+					found.append(unit)
+		_select(found)
 	elif clicked != null:
 		var things := all()
 		if things.has(clicked):
@@ -564,13 +574,14 @@ func _show_range() -> void:
 		_range_marks.queue_free()
 	_range_marks = null
 	_range = null
+	_shown_attack = null if own_unit == null else own_unit.attack()
 	var things := all()
 	if things.size() != 1 or things[0] is HordeUnit:
 		return
 	_range_marks = Node3D.new()
 	_range = add_ability_marks(
 		_range_marks, building.get_meta("building_data") if building != null else own_unit.data,
-		Improvements.attack_of(building) if building != null else AttackAbility.of(own_unit.data)
+		Improvements.attack_of(building) if building != null else own_unit.attack()
 	)
 	_markers[things[0]].add_child(_range_marks)
 	_update_range()

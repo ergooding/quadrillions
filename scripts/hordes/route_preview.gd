@@ -96,7 +96,7 @@ func _exit_tree() -> void:
 
 ## True while the player is working out what to build.
 func is_planning() -> bool:
-	return placer.is_placing() or get_tree().paused
+	return placer.is_placing() or get_tree().paused or unit_manager.trial != null
 
 
 ## Show where enemies go from these places too. The streams from the settlements are
@@ -165,11 +165,18 @@ func _start() -> void:
 	plan.append_array(construction.planned())
 	plan.append_array(walking_buildings.planned())
 	var stands := unit_manager.planned_stands()
-	var layout := FlowLayout.create(walking_buildings.ordered_buildings(), plan, stands)
-	for area: Rect2i in stands.values():
-		for x: int in range(area.position.x, area.end.x):
-			for y: int in range(area.position.y, area.end.y):
-				footprints[Vector2i(x, y)] = area
+	var digging: Dictionary = {} if unit_manager.trial == null else unit_manager.trial.posts
+	var layout := FlowLayout.create(
+		walking_buildings.ordered_buildings(), plan, stands, digging)
+	# An army that digs in is marked as a whole.
+	var areas: Dictionary = {}   # PlayerUnit or Camp -> Rect2i
+	for unit: PlayerUnit in stands:
+		var whose: RefCounted = _marked_as(unit)
+		var area := StandPlanner.bounds_of(stands[unit])
+		areas[whose] = areas[whose].merge(area) if areas.has(whose) else area
+	for unit: PlayerUnit in stands:
+		for cell: Vector2i in stands[unit]:
+			footprints[cell] = areas[_marked_as(unit)]
 	for planned: PlannedBuilding in plan:
 		var area := planned.footprint()
 		for x: int in range(area.size.x):
@@ -236,6 +243,13 @@ static func _follow_stream(
 				line.append(body.position)
 		line.append(body.position)
 		stream.lines.append(line)
+
+
+## Whose area a unit belongs to: its army's if it digs in, or else its own.
+func _marked_as(unit: PlayerUnit) -> RefCounted:
+	if unit_manager.trial != null and unit_manager.trial.posts.has(unit):
+		return unit_manager.trial.camp
+	return unit if unit.camp == null else unit.camp
 
 
 static func _distance_to_cell(at: Vector3, cell: Vector2i) -> float:

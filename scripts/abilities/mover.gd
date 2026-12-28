@@ -9,6 +9,9 @@ var ability: MoveAbility = null
 ## World units per second.
 var speed: float = 0.0
 
+## It walks no faster than this, to stay with others.
+var pace: float = INF
+
 var facing: Vector3 = Vector3(0.0, 0.0, 1.0)
 
 var _path: PackedVector3Array = PackedVector3Array()
@@ -26,6 +29,10 @@ func can_move() -> bool:
 	return ability != null
 
 
+func speed_now() -> float:
+	return minf(speed, pace)
+
+
 func follow(path: PackedVector3Array) -> void:
 	if can_move():
 		_path = path
@@ -40,7 +47,7 @@ func is_walking() -> bool:
 func walk(from: Vector3, delta: float) -> Vector3:
 	if not can_move():
 		return from
-	var step := speed * delta
+	var step := speed_now() * delta
 	while step > 0.0 and is_walking():
 		var offset := _path[_next] - from
 		var distance := offset.length()

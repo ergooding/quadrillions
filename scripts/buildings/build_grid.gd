@@ -67,7 +67,7 @@ var _full: Dictionary = {}
 # Buildings that are walking, so on no cell: building_node -> true
 var _walking: Dictionary = {}
 
-# Cells closed by the player's units: PlayerUnit -> Rect2i, and cell -> PlayerUnit
+# Cells closed by the player's units: PlayerUnit -> Array[Vector2i], and cell -> PlayerUnit
 var _stands: Dictionary = {}
 var _stood_on: Dictionary = {}
 
@@ -196,12 +196,11 @@ func _is_walked_on(area: Rect2) -> bool:
 # ---------------------------------------------------------------------------
 
 ## Close cells for the natives because a unit stands there.
-func take_stand(unit: PlayerUnit, cells: Rect2i) -> void:
+func take_stand(unit: PlayerUnit, cells: Array[Vector2i]) -> void:
 	_erase_stand(unit)
 	_stands[unit] = cells
-	for x: int in range(cells.position.x, cells.end.x):
-		for y: int in range(cells.position.y, cells.end.y):
-			_stood_on[Vector2i(x, y)] = unit
+	for cell: Vector2i in cells:
+		_stood_on[cell] = unit
 	stands_changed.emit()
 
 
@@ -230,7 +229,7 @@ func stand_at(cell: Vector2i) -> PlayerUnit:
 	return _stood_on.get(cell)
 
 
-## All of them, as PlayerUnit -> Rect2i.
+## All of them, as PlayerUnit -> Array[Vector2i].
 func stands() -> Dictionary:
 	return _stands
 
