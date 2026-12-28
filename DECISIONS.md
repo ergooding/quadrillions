@@ -10,6 +10,12 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-28
 
+### What is gained adds up in faint counters
+Kills no longer show an icon each. A see-through counter such as "+240" with the icon of the resource adds up what is gained.
+- **Decided by Evan:** the icons distracted without telling much. Something should still come up, but less opaque and added up into one counter per resource.
+- **Result:** in `main`, for kills, finds and felled trees.
+- **Unconfirmed:** that there is a counter for each fight, over the place where it began, rather than one for the whole map. That gains within 10 cells or close by on screen share one. That it stays until 1.6 seconds after the last gain and then fades, at 60% opacity.
+
 ### Each civilization fights its own way
 City-states hold together, kingdoms charge and industrial nations shoot, so each asks for another defense. This replaces that all three have the same roles with the same numbers.
 - **Decided by Evan:** the proposal, which has:

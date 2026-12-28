@@ -10,6 +10,7 @@
 - **Income must not snowball.** A building that can be repeated and brings in money needs a `falloff`.
 - Bonuses apply to amounts in fractions; what is left over is carried to the next time. Ask `Economy.income_of` for what a building really brings in.
 - **Stone and timber only come in with a unit** that carries them to a node, through `Economy.deliver`. `Gathering` does the rest.
+- **What is gained on the map shows through `LootPopups.show_loot`**, which adds it up. Don't show anything per kill.
 - **Finds pay out once**, through `Finds`. What is worth much lies where natives guard it.
 - What a building brings in is one of its [parts](../abilities/CLAUDE.md), not a special case here.
 - A new resource is Evan's decision. It needs an entry in `NAMES`, help in `HUD.RESOURCE_HELP`, an icon and room in the top bar.
