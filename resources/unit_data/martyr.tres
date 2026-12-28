@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="UnitData" load_steps=16 format=3]
+[gd_resource type="Resource" script_class="UnitData" load_steps=17 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/martyr.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="unit_data"]
@@ -13,6 +13,7 @@
 [ext_resource type="Resource" path="res://resources/travel/wheels.tres" id="travel"]
 [ext_resource type="Script" path="res://scripts/abilities/block_ability.gd" id="block"]
 [ext_resource type="Script" path="res://scripts/abilities/upkeep_ability.gd" id="upkeep"]
+[ext_resource type="Resource" path="res://resources/tech_data/symbiosis.tres" id="symbiosis"]
 
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move_ability")
@@ -60,6 +61,7 @@ display_name = "Martyr"
 material = ExtResource("flesh")
 description = "A bomb on rollers. It rolls at the natives and goes off among them, which throws everybody around it."
 hotkey = "T"
+needs_tech = ExtResource("symbiosis")
 cost = {"money": 70, "timber": 10, "organic": 50}
 train_time = 18.0
 max_health = 140.0

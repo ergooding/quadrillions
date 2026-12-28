@@ -10,6 +10,12 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-28
 
+### The Factory builds obstacles, and the Barracks trains individual units
+Units that close the way are built at a Factory, and individual units stay at the Barracks.
+- **Why:** Evan: part of the balance is that the game needs a more robust unit set.
+- **Result:** in `main`. The Factory replaces the Flesh Vat and the Grafting Hall, whose units all close the way by now. The Barracks has only the Stalker so far; more units are an open issue.
+- **Unconfirmed:** that there is one Factory for all of them, and that squads, the Strider and the Behemoth count as obstacles, because all of them close the way. That it needs no research, so that squads are there from the start, and that Grafting now unlocks the Lobber, Strider and Behemoth, and Symbiosis the Mender and Martyr. The prices: 100 money, 30 stone and 30 timber for the Factory, and 50, 10 and 20 for the Barracks instead of 80, 20 and 30. The vehicles on a page of their own (V). The letters R for the Factory and H for the Elevator, whose E was also that of circles of walls.
+
 ### Waves and Exploration are two modes
 **Waves** is the game as it was: waves come on a timer and the last one has to be beaten. **Exploration** starts in fog, and is won by destroying all enemy structures.
 - **Why:** Evan's request. No reason recorded.

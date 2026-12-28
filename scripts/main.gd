@@ -15,7 +15,7 @@ const DOUBLE_PRESS_TIME: int = 400
 ## what they can be upgraded to.
 const BUILDINGS: Array[String] = [
 	"habitat", "stone_cutter", "forestry_station", "market", "laboratory", "launch_pad", "elevator",
-	"barracks", "flesh_vat", "grafting_hall", "juggernaut", "forward_base",
+	"barracks", "factory", "juggernaut", "forward_base",
 	"wall", "tower", "scatter_tower", "mortar",
 	"town_hall",
 ]

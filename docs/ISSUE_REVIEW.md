@@ -1,6 +1,6 @@
 # Issue review
 
-**Since then**, on 2026-12-28: the Lobber, Mender, Martyr and Behemoth became vehicles and a giant that close the way, the Strider joined the Flesh Vat, deposits run out, repairs need a worker, and a single run is either Waves (called skirmish below) or Exploration. [DESIGN.md](../DESIGN.md) has the current state.
+**Since then**, on 2026-12-28: the Lobber, Mender, Martyr and Behemoth became vehicles and a giant that close the way, the Strider was added, a Factory replaced the Flesh Vat and the Grafting Hall, deposits run out, repairs need a worker, and a single run is either Waves (called skirmish below) or Exploration. [DESIGN.md](../DESIGN.md) has the current state.
 
 All 20 open issues were worked out and built on the branch `issues-autonomy` on 2026-12-27. The branch was merged into `main` later that day, and no issue is closed by that. For each issue this file says what was recommended, what was built, how it was checked and what to judge.
 

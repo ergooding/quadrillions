@@ -47,7 +47,7 @@ static func _make(data: BuildingData) -> Array[EntityData]:
 	var result: Array[EntityData] = []
 	var train := TrainAbility.of(data)
 	if train != null:
-		result.append_array(train.units)
+		result.append_array(train.buttons())
 	result.append_array(data.upgrades)
 	result.append_array(data.improvements)
 	var research := ResearchAbility.of(data)

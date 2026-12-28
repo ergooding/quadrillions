@@ -105,7 +105,7 @@ Building relative to other buildings only works if the player can see the rules,
 - Sealing the map is allowed. Enemies then break through the weakest point.
 - **Towers on walls**: a tower can be placed on a wall and becomes part of it, for its usual price. On a wall that stands it goes up without workers, and the wall keeps closing the way meanwhile. On an unfinished wall, workers build the tower instead. Undo takes the tower off again and leaves the wall.
 - **Undo**: Ctrl+Z takes back the last building, whole line or circle of walls or removal, also while paused, and Ctrl+Y (or Ctrl+Shift+Z) does it again. Undoing a placement gives the full cost back, as demolishing does. Undoing a removal costs what the removal returned. The building comes back as it was, damage and flag included, if it was removed less than 10 seconds of game time ago; after that, workers have to build it again. A training queue doesn't come back, because its cost was returned. Buildings the natives destroyed are skipped.
-- **Build menu**: buildings are grouped as Civic (Town Hall, extraction, later economy), Military (Barracks, later factories) and Defensive (walls and towers). `category` in a building's data file decides its page, with up to eight buildings each. It is open while nothing is selected, and B opens it while workers are. A building's own letter works on every page. A click places one building, and with Shift held more can be placed. Towers and walls go on without Shift until the player stops with a right click or Esc, or picks something else (`is_repeated` in the data file).
+- **Build menu**: buildings are grouped as Civic (Town Hall, extraction, later economy), Military (Barracks, Factory) and Defensive (walls and towers). `category` in a building's data file decides its page, with up to eight buildings each. It is open while nothing is selected, and B opens it while workers are. A building's own letter works on every page. A click places one building, and with Shift held more can be placed. Towers and walls go on without Shift until the player stops with a right click or Esc, or picks something else (`is_repeated` in the data file).
 - **Groups act together**: an upgrade goes to every selected building of the type that leads the selection, as far as the resources last, a unit is trained where the queue is shortest, and demolishing is undone in one step.
 
 ## Controls
@@ -121,20 +121,21 @@ The controls are those of Warcraft 3, with its default keys. **A letter presses 
 | Right click | The usual order, on the map or the minimap: move, attack or work; the flag of buildings that train; the way of buildings that walk. It counts from the moment the button goes down |
 | M, S, H, A, P | Move, Stop, Hold, Attack, Patrol; see "Orders" |
 | Shift with an order | After the orders the unit already has |
-| B, then a letter | Build: F Habitat (Farm), B Barracks, L Forestry Station (Lumber Mill), T Gun Tower (Scout Tower), S Laboratory (Blacksmith), V Market (Arcane Vault), G Launch Pad (Gryphon Aviary), H Flesh Vat (Slaughterhouse), R Grafting Hall (Arcane Sanctum) |
+| B, then a letter | Build: F Habitat (Farm), B Barracks, L Forestry Station (Lumber Mill), T Gun Tower (Scout Tower), S Laboratory (Blacksmith), V Market (Arcane Vault), G Launch Pad (Gryphon Aviary), R Factory |
 | P, U, R, Y | Train a worker, upgrade, repair, rally point |
 | Esc | One step back; for a building, takes back the last unit in training, the last upgrade or research |
 | F8 or the key left of 1, Backspace | The next idle worker, the Town Hall |
 | Arrow keys, edges of the window | Move the camera |
 | Wheel, Page Up, Page Down | Zoom; the wheel goes towards the cursor |
 | Insert, Delete | Turn the camera. It stays turned, instead of springing back |
-| Alt | Health bars over everything |
+| Alt | Health bars over everything, and what is left in deposits |
 | F9, F10 | Mission (quests); menu, which pauses |
 
 | Only in this game | |
 |---|---|
 | Space, Pause | Pause. In Warcraft 3 Space goes to the last alert, which is Enter here |
-| C, W, J, A, O, K | Stone Cutter, Wall, Juggernaut, Scatter Tower, Mortar, Forward Operating Base |
+| C, W, J, A, O, K, H | Stone Cutter, Wall, Juggernaut, Scatter Tower, Mortar, Forward Operating Base, Elevator |
+| V | At the Factory: the page with the vehicles |
 | Q, W | Train a Quarrier at the Stone Cutter, or a Woodcutter at the Forestry Station |
 | D, S, N, F | Upgrade the damage, speed, range or fire of towers |
 | N, E, P | While placing walls: line, circle, part of a circle |
@@ -198,7 +199,7 @@ Selecting a building puts its own actions in place of the build menu. They follo
 | Building | Actions |
 |---|---|
 | Town Hall | Train workers, upgrade, government, repair |
-| Barracks, Flesh Vat, Grafting Hall | Train units, repair |
+| Barracks, Factory | Train units, repair |
 | Stone Cutter, Forestry Station | Train gatherers, repair; the Stone Cutter also upgrades walls |
 | Laboratory | Research, by branch, and repair |
 | Launch Pad | Send resources up or bring them down, and repair |
@@ -245,7 +246,7 @@ A Laboratory works out one technology at a time, for money and other resources. 
 | Branch | Technologies | Project |
 |---|---|---|
 | Arms | Siegecraft (Mortar), Ballistics (level III of tower upgrades), then Rangefinding and Incendiaries (Fire for Scatter Towers) | Orbital Lance |
-| Flesh | Grafting (Flesh Vat), then Musculature, Symbiosis (Grafting Hall) and Quickening | The Progenitor |
+| Flesh | Grafting (Lobber, Strider, Behemoth), then Musculature, Symbiosis (Mender, Martyr) and Quickening | The Progenitor |
 | Colony | Supply Lines (Launch Pad), then Prefabrication, Deep Extraction and Commerce | Planetary Charter |
 
 - **Walls are upgraded at the Stone Cutter**: Dressed Stone, Buttresses and Steel Core, one after the other, make all walls and towers stronger, up to two and a half times. The Laboratory isn't needed for them.
@@ -356,17 +357,18 @@ The shells of a Mortar, a Martyr and a Bloat explode. That throws everybody arou
 - **Guarding**: units go after natives that come near their post, but not by a long way around walls, and then walk back. Units obey the same walls and gaps as natives. A squad that closes the way stays in its line, and its members only fight what is next to it or in range.
 - **Natives don't leave their route for units.** They stop to fight those within arm's reach and then carry on, so the route preview stays true. A unit that closes the way changes that route.
 - **Two groups**: mobile obstacles close the way and are an investment. Units that stand alone don't close it, and are cheap enough to be sent ahead through the territories and lost.
+- **Each group has its building**: a Factory for everything that closes the way, and a Barracks for individual units. Both can be built from the start. What a Factory can build grows with research.
 - **The abominations** are what the settlers make of the organic material:
 
 | Building | Unit | What it is for |
 |---|---|---|
-| Barracks | Mauler | A squad of eight that closes four cells and fights hand to hand |
+| Barracks | Stalker | Stands alone. The cheapest and fastest, sees far, for exploring |
+| Factory | Mauler | A squad of eight that closes four cells and fights hand to hand |
 | | Spitter | A squad of six that closes three cells and shoots over walls, but is frail |
-| | Stalker | Stands alone. The cheapest and fastest, sees far, for exploring |
-| Flesh Vat | Behemoth | A giant, three cells wide: slow, armored and very tough. Sweeps natives off their feet |
+| | Behemoth | A giant, three cells wide: slow, armored and very tough. Sweeps natives off their feet |
 | | Lobber | A vehicle. Throws acid in a high arc at whole groups, but nothing close |
 | | Strider | A walker that climbs cliffs. Shoots, and sweeps what comes close |
-| Grafting Hall | Mender | A vehicle. Heals the units around it and brings fallen members of squads back, but doesn't fight |
+| | Mender | A vehicle. Heals the units around it and brings fallen members of squads back, but doesn't fight |
 | | Martyr | A vehicle. Rolls in and bursts |
 
 ## Ways to move

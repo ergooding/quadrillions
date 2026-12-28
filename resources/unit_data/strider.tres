@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="UnitData" load_steps=22 format=3]
+[gd_resource type="Resource" script_class="UnitData" load_steps=23 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/strider.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="unit_data"]
@@ -14,6 +14,7 @@
 [ext_resource type="Resource" path="res://resources/parts/dig_in.tres" id="dig_in"]
 [ext_resource type="Resource" path="res://resources/travel/legs.tres" id="travel"]
 [ext_resource type="Resource" path="res://resources/shot_looks/bolt.tres" id="look"]
+[ext_resource type="Resource" path="res://resources/tech_data/grafting.tres" id="grafting"]
 
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move_ability")
@@ -70,6 +71,7 @@ display_name = "Strider"
 material = ExtResource("metal")
 description = "A walking tank of pneumatics and muscle. Wades through mire and climbs cliffs, but not while it fights. An arm sweeps what comes close."
 hotkey = "W"
+needs_tech = ExtResource("grafting")
 cost = {"money": 230, "stone": 60, "organic": 90}
 train_time = 48.0
 max_health = 420.0

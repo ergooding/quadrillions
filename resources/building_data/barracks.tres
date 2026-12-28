@@ -1,9 +1,7 @@
-[gd_resource type="Resource" script_class="BuildingData" load_steps=12 format=3]
+[gd_resource type="Resource" script_class="BuildingData" load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="2"]
-[ext_resource type="Resource" path="res://resources/unit_data/mauler.tres" id="3"]
-[ext_resource type="Resource" path="res://resources/unit_data/spitter.tres" id="4"]
 [ext_resource type="Resource" path="res://resources/unit_data/stalker.tres" id="stalker"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="Script" path="res://scripts/abilities/train_ability.gd" id="train"]
@@ -12,7 +10,7 @@
 
 [sub_resource type="Resource" id="TrainAbility"]
 script = ExtResource("train")
-units = Array[ExtResource("2")]([ExtResource("3"), ExtResource("4"), ExtResource("stalker")])
+units = Array[ExtResource("2")]([ExtResource("stalker")])
 
 [sub_resource type="Resource" id="SightAbility"]
 script = ExtResource("sight_ability")
@@ -23,11 +21,11 @@ script = ExtResource("1")
 id = "barracks"
 display_name = "Barracks"
 material = ExtResource("material")
-description = "Builds abominations out of organic material to guard the settlement."
+description = "Trains individual units: cheap, quick to replace, and good for exploring."
 category = 1
 hotkey = "B"
 footprint = Vector2i(3, 2)
-cost = {"money": 80, "stone": 20, "timber": 30}
+cost = {"money": 50, "stone": 10, "timber": 20}
 color = Color(0.42, 0.30, 0.55, 1.0)
 height = 1.7
 max_health = 80.0

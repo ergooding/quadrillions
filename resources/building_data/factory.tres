@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="BuildingData" load_steps=19 format=3]
+
+[ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="building_data"]
+[ext_resource type="Script" path="res://scripts/buildings/action_page.gd" id="action_page"]
+[ext_resource type="Script" path="res://scripts/entity_data.gd" id="entity_data"]
+[ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="unit_data"]
+[ext_resource type="Resource" path="res://resources/unit_data/mauler.tres" id="mauler"]
+[ext_resource type="Resource" path="res://resources/unit_data/spitter.tres" id="spitter"]
+[ext_resource type="Resource" path="res://resources/unit_data/strider.tres" id="strider"]
+[ext_resource type="Resource" path="res://resources/unit_data/behemoth.tres" id="behemoth"]
+[ext_resource type="Resource" path="res://resources/unit_data/lobber.tres" id="lobber"]
+[ext_resource type="Resource" path="res://resources/unit_data/mender.tres" id="mender"]
+[ext_resource type="Resource" path="res://resources/unit_data/martyr.tres" id="martyr"]
+[ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+[ext_resource type="Script" path="res://scripts/abilities/train_ability.gd" id="train_ability"]
+[ext_resource type="Script" path="res://scripts/abilities/sight_ability.gd" id="sight_ability"]
+[ext_resource type="Resource" path="res://resources/materials/metal.tres" id="metal"]
+
+[sub_resource type="Resource" id="Vehicles"]
+script = ExtResource("action_page")
+id = "vehicles"
+display_name = "Vehicles"
+description = "Machines on wheels that close the way: siege guns, field surgeries and rolling bombs."
+hotkey = "V"
+entries = Array[ExtResource("entity_data")]([ExtResource("lobber"), ExtResource("mender"), ExtResource("martyr")])
+
+[sub_resource type="Resource" id="TrainAbility"]
+script = ExtResource("train_ability")
+units = Array[ExtResource("unit_data")]([ExtResource("mauler"), ExtResource("spitter"), ExtResource("strider"), ExtResource("behemoth"), ExtResource("lobber"), ExtResource("mender"), ExtResource("martyr")])
+pages = Array[ExtResource("action_page")]([SubResource("Vehicles")])
+
+[sub_resource type="Resource" id="SightAbility"]
+script = ExtResource("sight_ability")
+radius = 10.0
+
+[resource]
+script = ExtResource("building_data")
+id = "factory"
+display_name = "Factory"
+description = "Puts together the abominations that close the way: squads, vehicles and giants."
+material = ExtResource("metal")
+category = 1
+hotkey = "R"
+cost = {"money": 100, "stone": 30, "timber": 30}
+footprint = Vector2i(3, 3)
+build_time = 25.0
+color = Color(0.6, 0.25, 0.3, 1)
+height = 1.9
+max_health = 120.0
+abilities = Array[ExtResource("ability")]([SubResource("TrainAbility"), SubResource("SightAbility")])

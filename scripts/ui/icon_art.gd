@@ -19,7 +19,7 @@ const COLORS: Dictionary = {
 
 ## These stand in the same dusk as the older pictures of buildings and units.
 const OUTSIDE: Array[String] = [
-	"habitat", "market", "laboratory", "launch_pad", "flesh_vat", "grafting_hall", "mortar",
+	"habitat", "market", "laboratory", "launch_pad", "factory", "vehicles", "mortar",
 	"scatter_tower", "elevator", "strider", "forward_base", "citadel", "palace", "behemoth", "lobber", "mender", "stalker", "martyr",
 	"quarrier", "siegebreaker", "worldbreaker", "living_bastion", "walking_citadel", "ravager", "leviathan",
 ]
@@ -31,8 +31,8 @@ const PICTURES: Dictionary = {
 	"market": "3 10 20 9 wood; 2 5 4 5 red; 6 5 4 5 white; 10 5 4 5 red; 14 5 4 5 white; 18 5 5 5 red; 5 12 7 4 black!; 6 13 2 3 gold; 9 14 2 2 gold; 15 12 5 7 black!",
 	"laboratory": "2 10 22 9 steel; 5 6 9 4 blue; 7 3 5 3 sky; 18 2 2 8 dark; 16 1 6 2 steel; 5 13 4 3 sky!; 11 13 4 3 sky!; 18 13 3 6 black!",
 	"launch_pad": "2 16 22 3 dark; 4 15 18 1 gold!; 10 4 6 11 white; 11 1 4 3 red; 8 11 2 4 red; 16 11 2 4 red; 12 6 2 2 sky!; 20 3 2 13 steel; 16 5 4 1 steel!; 16 10 4 1 steel!",
-	"flesh_vat": "3 5 9 14 dark; 14 5 9 14 dark; 4 7 7 10 flesh; 15 7 7 10 flesh; 5 9 3 3 pink!; 17 12 3 3 pink!; 6 2 3 3 steel; 17 2 3 3 steel; 9 3 8 1 steel!",
-	"grafting_hall": "2 9 22 10 teal; 4 6 18 3 dark; 11 1 4 5 steel; 10 11 6 8 black!; 12 12 2 6 white!; 11 14 4 2 white!; 4 12 4 3 lime!; 18 12 4 3 lime!",
+	"factory": "2 10 22 9 steel; 2 7 5 3 dark; 9 7 5 3 dark; 16 7 5 3 dark; 19 0 4 8 steel; 19 1 4 1 orange!; 4 13 6 6 black!; 5 14 4 4 flesh; 6 15 2 2 pink!; 13 13 8 6 dark; 14 14 6 1 orange!; 14 16 6 1 orange!",
+	"vehicles": "3 8 17 7 steel; 6 4 8 5 flesh; 8 5 3 2 pink!; 14 5 9 2 dark; 4 10 3 2 sky!; 3 14 6 6 dark; 14 14 6 6 dark; 5 16 2 2 steel!; 16 16 2 2 steel!",
 	"mortar": "5 14 16 5 stone; 7 11 12 3 dark; 13 8 4 4 steel; 16 5 4 4 steel; 19 2 4 4 steel; 22 0 3 3 orange!; 3 16 2 3 wood",
 	"scatter_tower": "8 11 10 8 stone; 6 8 14 3 dark; 11 5 4 3 steel; 7 6 3 2 steel; 16 6 3 2 steel; 12 1 2 2 yellow!; 4 3 2 2 yellow!; 20 3 2 2 yellow!; 8 1 2 2 orange!; 16 1 2 2 orange!; 12 14 2 5 black!",
 	"forward_base": "3 11 15 8 steel; 3 9 15 2 dark; 8 13 5 6 black!; 4 13 3 2 sky!; 14 13 3 2 sky!; 20 2 2 17 white; 13 3 7 5 teal; 1 17 4 2 sand; 1 15 3 2 sand",

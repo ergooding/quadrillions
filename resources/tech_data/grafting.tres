@@ -6,7 +6,7 @@
 script = ExtResource("tech_data")
 id = "grafting"
 display_name = "Grafting"
-description = "Unlocks the Flesh Vat and its large abominations."
+description = "Lets a Factory build Lobbers, Striders and Behemoths."
 hotkey = "G"
 cost = {"money": 60, "organic": 60}
 branch = 1

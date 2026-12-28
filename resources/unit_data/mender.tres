@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="UnitData" load_steps=12 format=3]
+[gd_resource type="Resource" script_class="UnitData" load_steps=13 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/mender.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="unit_data"]
@@ -11,6 +11,7 @@
 [ext_resource type="Resource" path="res://resources/travel/wheels.tres" id="travel"]
 [ext_resource type="Script" path="res://scripts/abilities/block_ability.gd" id="block"]
 [ext_resource type="Script" path="res://scripts/abilities/upkeep_ability.gd" id="upkeep"]
+[ext_resource type="Resource" path="res://resources/tech_data/symbiosis.tres" id="symbiosis"]
 
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move_ability")
@@ -44,6 +45,7 @@ display_name = "Mender"
 material = ExtResource("flesh")
 description = "A field surgery on wheels. Knits the wounds of everybody around it, and puts the fallen of a squad back on their feet. Closes the way where it stands. Does not fight."
 hotkey = "M"
+needs_tech = ExtResource("symbiosis")
 cost = {"money": 120, "timber": 30, "organic": 50}
 train_time = 28.0
 max_health = 220.0
