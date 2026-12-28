@@ -23,6 +23,12 @@ static var _words: Dictionary = {}      # word -> title
 static var _finder: RegEx = null
 
 
+## Write everything again when it is asked for next, because the numbers of something changed.
+static func forget() -> void:
+	_articles.clear()
+	_words.clear()
+
+
 static func article(title: String) -> HandbookArticle:
 	_load()
 	return _articles.get(title)

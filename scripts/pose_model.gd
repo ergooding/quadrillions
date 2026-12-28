@@ -6,6 +6,9 @@
 ## put into the one of the pose they are in, so that thousands stay cheap. A type without a
 ## model is a capsule in its color.
 ##
+## What an upgrade adds to a unit is in meshes of its own, one per pose: "graft1_walk_00" for the
+## first step of its path. They show from show_grafts on.
+##
 ## Every frame: begin, pose_of for everybody and count it, make_room, put everybody, finish.
 class_name PoseModel
 extends Node3D
@@ -13,6 +16,7 @@ extends Node3D
 ## Numbers that the graphics card gets for each of them: a transform, how hurt it is, the
 ## pattern of its wounds and whether it is a native. The last three are for building.gdshader.
 const NUMBERS: int = 16
+const GRAFT: String = "graft"
 ## The same for the spot below each of them.
 const SPOT_NUMBERS: int = 8
 ## Seconds that a blow takes to come back and to swing, for something as tall as a person.
@@ -29,6 +33,10 @@ const PIXELS_PER_CELL: float = float(CrowdShade.PIXELS) / BuildGrid.GRID_SIZE
 var counts: PackedInt32Array = PackedInt32Array()
 
 var _meshes: Array[MultiMesh] = []
+## The name and the plain mesh of every pose, in the same order, and the grafts by name.
+var _pose_names: PackedStringArray = PackedStringArray()
+var _plain: Array[Mesh] = []
+var _grafts: Dictionary = {}
 var _numbers: Array[PackedFloat32Array] = []
 ## Motion -> the number of its first pose, and how many it has.
 var _motions: Dictionary = {}   # String -> Vector2i
@@ -70,6 +78,11 @@ func _init(data: EntityData, shade: CrowdShade = null) -> void:
 		var poses := model.get_children()
 		poses.sort_custom(func(a: Node, b: Node) -> bool: return String(a.name) < String(b.name))
 		for pose: Node in poses:
+			if pose.name.begins_with(GRAFT):
+				_grafts[String(pose.name)] = (pose as MeshInstance3D).mesh
+				continue
+			_pose_names.append(pose.name)
+			_plain.append((pose as MeshInstance3D).mesh)
 			_add_pose(
 				String(pose.name).get_slice("_", 0), (pose as MeshInstance3D).mesh,
 				BuildingLook.finished_material(data.color)
@@ -80,6 +93,29 @@ func _init(data: EntityData, shade: CrowdShade = null) -> void:
 		_spots = shade.add_spots(data.height)
 		_spot_size = (
 			data.get("radius") * CrowdShade.REACH + CrowdShade.FURTHER) * PIXELS_PER_CELL
+
+
+## Add to the look what the upgrades that were made bring.
+func show_grafts(upgrades: Array) -> void:
+	for pose: int in range(_plain.size()):
+		var whole: ArrayMesh = null
+		for upgrade: UnitUpgradeData in upgrades:
+			var graft: Mesh = _grafts.get(GRAFT + upgrade.graft + "_" + _pose_names[pose])
+			if graft == null:
+				continue
+			if whole == null:
+				whole = ArrayMesh.new()
+				_copy_surfaces(_plain[pose], whole)
+			_copy_surfaces(graft, whole)
+		_meshes[pose].mesh = _plain[pose] if whole == null else whole
+
+
+## One material draws all surfaces; see _add_pose.
+static func _copy_surfaces(from: Mesh, to: ArrayMesh) -> void:
+	for i: int in range(from.get_surface_count()):
+		to.add_surface_from_arrays(
+			Mesh.PRIMITIVE_TRIANGLES, from.surface_get_arrays(i), [], {},
+			(from as ArrayMesh).surface_get_format(i))
 
 
 ## The mesh of something that stands still, for pictures of it.

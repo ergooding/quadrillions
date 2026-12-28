@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="UnitUpgradeData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/progress/unit_upgrade_data.gd" id="unit_upgrade_data"]
+[ext_resource type="Resource" path="res://resources/tech_data/grafting.tres" id="grafting"]
+[ext_resource type="Resource" path="res://resources/unit_upgrades/spitter_bile.tres" id="spitter_bile"]
+[ext_resource type="Script" path="res://scripts/progress/ability_change.gd" id="ability_change"]
+[ext_resource type="Script" path="res://scripts/progress/tech_data.gd" id="tech_data"]
+
+[sub_resource type="Resource" id="Change1"]
+script = ExtResource("ability_change")
+part = "AttackAbility"
+property = "reach"
+plus = 1.0
+
+[resource]
+script = ExtResource("unit_upgrade_data")
+id = "spitter_long_throat"
+display_name = "Long Throat"
+description = "A throat of steel at the end of the other one."
+icon = "far_shot"
+hotkey = "L"
+cost = {"money": 180, "stone": 40, "organic": 70}
+branch = 1
+research_time = 45.0
+unit = "spitter"
+level = 2
+graft = "2"
+requires = Array[ExtResource("tech_data")]([ExtResource("grafting"), ExtResource("spitter_bile")])
+changes = Array[ExtResource("ability_change")]([SubResource("Change1")])

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="UnitUpgradeData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/progress/unit_upgrade_data.gd" id="unit_upgrade_data"]
+[ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+[ext_resource type="Script" path="res://scripts/abilities/armor_ability.gd" id="armor_ability"]
+
+[sub_resource type="Resource" id="Added1"]
+script = ExtResource("armor_ability")
+amount = 1.0
+
+[resource]
+script = ExtResource("unit_upgrade_data")
+id = "breaker_bone_plates"
+display_name = "Bone Plates"
+description = "Plates of bone take 1 off every hit."
+icon = "plate"
+hotkey = "B"
+cost = {"money": 60, "timber": 20}
+branch = 1
+research_time = 25.0
+unit = "breaker"
+level = 1
+adds = Array[ExtResource("ability")]([SubResource("Added1")])

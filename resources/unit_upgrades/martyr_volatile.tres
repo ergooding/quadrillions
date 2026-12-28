@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="UnitUpgradeData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/progress/unit_upgrade_data.gd" id="unit_upgrade_data"]
+[ext_resource type="Script" path="res://scripts/progress/ability_change.gd" id="ability_change"]
+
+[sub_resource type="Resource" id="Change1"]
+script = ExtResource("ability_change")
+part = "BurstAbility"
+property = "damage"
+factor = 1.25
+
+[sub_resource type="Resource" id="Change2"]
+script = ExtResource("ability_change")
+part = "BurstAbility"
+property = "radius"
+factor = 1.2
+
+[sub_resource type="Resource" id="Change3"]
+script = ExtResource("ability_change")
+part = "BurstAbility"
+property = "push:radius"
+factor = 1.2
+
+[resource]
+script = ExtResource("unit_upgrade_data")
+id = "martyr_volatile"
+display_name = "Volatile"
+description = "More of what bursts."
+icon = "blast"
+hotkey = "V"
+cost = {"money": 120, "organic": 30}
+branch = 1
+research_time = 30.0
+unit = "martyr"
+level = 1
+changes = Array[ExtResource("ability_change")]([SubResource("Change1"), SubResource("Change2"), SubResource("Change3")])

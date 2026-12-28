@@ -77,7 +77,7 @@ static func _add_building(result: HandbookArticle, data: BuildingData, types: Di
 	if train != null:
 		result.add("Trains", _names(train.units))
 	var research := ResearchAbility.of(data)
-	if research != null:
+	if research != null and research.tree != null:
 		result.add("Research", _names(research.tree.techs))
 	var govern := GovernAbility.of(data)
 	if govern != null:
@@ -113,6 +113,17 @@ static func _add_unit(result: HandbookArticle, data: UnitData, types: Dictionary
 		if train != null and data in train.units and is_first:
 			trainers.append(building)
 	result.add("Trained at", _names(trainers))
+	var steps := PackedStringArray()
+	for upgrade: UnitUpgradeData in data.upgrades:
+		var effect := upgrade.effect_text()
+		steps.append("- %s. %s%s%s Costs %s%s.%s" % [
+			upgrade.level_name(), upgrade.description, " " if effect != "" else "",
+			effect + "." if effect != "" else "", _amounts(upgrade.cost),
+			", after " + upgrade.tech_names() if upgrade.tech_names() != "" else "",
+			" You have this." if Progress.knows(upgrade.id) else ""
+		])
+	if not steps.is_empty():
+		result.add("Upgrades", "Researched where it is trained, one after the other. They count for all of them, also for those that are out there.\n%s" % "\n".join(steps))
 
 
 static func _add_enemy(result: HandbookArticle, data: EnemyData, types: Dictionary) -> void:
@@ -144,7 +155,7 @@ static func _add_tech(result: HandbookArticle, data: TechData, types: Dictionary
 	result.add("Researched at", _names(types.building_data.filter(
 		func(building: BuildingData) -> bool:
 			var research := ResearchAbility.of(building)
-			return research != null and data in research.tree.techs)))
+			return research != null and research.tree != null and data in research.tree.techs)))
 	result.add("Needs", _names(data.requires))
 	var unlocked: Array = types.building_data + types.unit_data
 	result.add("Unlocks", _names(unlocked.filter(
@@ -204,7 +215,8 @@ static func _travel_line(travel: Travel) -> String:
 
 
 static func _numbers(data: EntityData) -> String:
-	var lines := PackedStringArray(["Health %s" % _number(data.max_health)])
+	var lines := PackedStringArray(["Health %s" % _number(
+		(data as UnitData).full_health() if data is UnitData else data.max_health)])
 	if data is UnitData and data.members > 1:
 		lines[0] += ", shared by %d members, who attack one by one" % data.members
 	var block := BlockAbility.of(data)
@@ -224,11 +236,18 @@ static func _numbers(data: EntityData) -> String:
 			lines.append(_push_line(attack.push))
 		if attack.is_lobbed:
 			lines.append("Shoots in a high arc, over cliffs")
+		if attack.pierces >= 1.0:
+			lines.append("Goes through armor")
+		if attack.against_buildings != 1.0:
+			lines.append("Does %s times the damage to native buildings" % _number(attack.against_buildings))
 		if attack.ignites > 0.0:
 			lines.append("Can start a fire")
 	var armor := ArmorAbility.of(data)
 	if armor != null:
 		lines.append("Armor takes %s off every hit" % _number(armor.amount))
+	var thorns := ThornsAbility.of(data)
+	if thorns != null:
+		lines.append("Whoever hits it by hand takes %s damage" % _number(thorns.damage))
 	var mend := MendAbility.of(data)
 	if mend != null:
 		lines.append("Heals %s every %s seconds within %s" % [

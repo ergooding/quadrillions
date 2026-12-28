@@ -11,6 +11,15 @@ This needs no code, apart from an icon:
 3. Give it a `model` and its `stride`: see [art](../../art/CLAUDE.md). Without a model it is a capsule.
 4. Draw an icon for its `id` in `IconArt.PICTURES`.
 
+5. Give it an upgrade path: `upgrades` in its file, see below.
+
+## Upgrades of a type
+
+- One is a file in `resources/unit_upgrades/`: `unit`, `level`, and what it does. `changes` multiply or add to a number of a part it has, `adds` gives it a part, and `health_factor` is for its health. Its `requires` names the step before it, and Grafting for step 2.
+- List it in `upgrades` of the unit. The building that trains the unit offers it by itself, on the page for it. The letters on that page must differ.
+- Its `graft` names what shows on the model: a `with p.graft("1"):` in the script in `art/`.
+- **Never read a number of a unit from its data file directly.** Ask the part (`AttackAbility.of(data)`) and `UnitData.full_health()`, which count upgrades. A `PlayerUnit` that keeps something from a part must take it on in `refresh`.
+
 If a type seems to need code of its own, what it does is probably a part that doesn't exist yet. Don't add a class or an id check for one type.
 
 ## Rules

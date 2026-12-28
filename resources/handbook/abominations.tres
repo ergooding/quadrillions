@@ -7,15 +7,15 @@ script = ExtResource("handbook_page")
 title = "Abominations"
 order = 80
 words = PackedStringArray("abomination", "abominations")
-text = "Creatures that the settlers build from organic material to guard the settlement. The Factory puts together those that close the way, and the Barracks trains those that stand alone. Stalkers cost only money, so train those first: organic material comes from killed natives. Maulers, Spitters and Stalkers need no research; the others need Grafting or Symbiosis.
+text = "Creatures that the settlers build from organic material to guard the settlement. The Factory puts together those that close the way, and the Barracks trains those that stand alone. Stalkers, Marksmen and Bulwarks take no organic material, so train those first: it comes from killed natives. Those three, Breakers, Maulers and Spitters need no research; the others need Grafting or Symbiosis.
 
 They gather around the flag of the building they come from and guard that spot. Select the building and right-click to move the flag. Selected units take orders of their own; see Controls.
 
 There are two groups: mobile obstacles, which close the way, and those that stand alone, which are cheap enough to lose.
 
-Mobile obstacles are squads (Maulers and Spitters), vehicles (Lobber, Mender and Martyr), the Strider that walks on legs, and the Behemoth. A vehicle and a Strider close two by two cells where they stand, and a Behemoth three by three. They need gaps as wide as that to get through. They cost money every minute.
+Mobile obstacles are squads (Bulwarks, Maulers and Spitters), vehicles (Lobber, Mender and Martyr), the Strider that walks on legs, and the Behemoth. A vehicle and a Strider close two by two cells where they stand, and a Behemoth three by three. They need gaps as wide as that to get through. They cost money every minute.
 
-A standing squad closes the way like a wall. A few natives attack it, eight at a time for Maulers and fewer for smaller ones, and the rest go around it, and break through only where every way is closed. Walls are stronger, so then they usually go for the squad. As soon as the squad walks, the way is open again. So you can close a gap, open another, and send a swarm the long way around in the middle of a wave.
+A standing squad closes the way like a wall. A few natives attack it, twelve at a time for Bulwarks, eight for Maulers and fewer for smaller ones, and the rest go around it, and break through only where every way is closed. Walls are stronger, so then they usually go for the squad. As soon as the squad walks, the way is open again. So you can close a gap, open another, and send a swarm the long way around in the middle of a wave.
 
 A squad sent to a gap fits its line to it, and several squads continue each other's line. The outline shows the cells it will close, and the route preview what the natives will do then, also while paused. Turn (T) turns the line. Members fall one by one, and a Mender brings them back.
 
@@ -23,4 +23,6 @@ An army can dig in (D): click a spot, and the squads close a ring around the oth
 
 Some blows sweep: the ground in front fills with orange, and then everybody on it is hit and thrown. The Behemoth and the arm of the Strider do that. It takes a moment, so fast natives can get out of the way.
 
-Stalkers stand alone. They cost little and are trained fast, but each is weak. Send them ahead to explore, and don't mind losing them. They don't close the way: natives fight those that stand in it, and then go on."
+Every type of unit has a path of upgrades. Research them at the building that trains it, under Unit upgrades (U), one after the other. They count for all units of the type at once, also for those that are out there, and you can see them on the unit.
+
+Stalkers, Marksmen and Breakers stand alone. They cost little and are trained fast, but each is weak. Send Stalkers ahead to explore, keep Marksmen behind a line, and let Breakers go for what has armor and for native buildings. They don't close the way: natives fight those that stand in it, and then go on."

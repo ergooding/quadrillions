@@ -868,6 +868,7 @@ func _wire_signals() -> void:
 		_hud.show_message("Not enough %s to repair the %s." % [
 			" or ".join(missing), (building.get_meta("building_data") as BuildingData).display_name
 		], UiArt.RED))
+	Progress.unit_upgraded.connect(func(_id: String) -> void: Handbook.forget())
 	_research.learned.connect(func(tech: TechData) -> void:
 		_tell("%s is known." % tech.display_name))
 	_research.project_started.connect(func(_tech: TechData) -> void:

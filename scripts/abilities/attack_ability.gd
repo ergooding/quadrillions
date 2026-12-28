@@ -54,6 +54,11 @@ const SHOT_RANGE: float = 2.0
 ## What it fights with instead when something is close enough for that, or null. For units only.
 @export var at_close: AttackAbility = null
 
+## The share of armor that it goes through, from 0 to 1, and how many times its damage it does
+## to native buildings. For the player's units only.
+@export_range(0.0, 1.0) var pierces: float = 0.0
+@export var against_buildings: float = 1.0
+
 ## How much weaker enemies hit for every unit of height they climbed to what they attack, as a
 ## share of damage. For enemies fighting hand to hand only.
 @export var climb_loss: float = 0.12
@@ -126,9 +131,10 @@ func climb_force(rise: float) -> float:
 	return clampf(1.0 - climb_loss * rise, LEAST_FORCE, 1.0)
 
 
-## What a hit does to something of a type, after its armor.
-static func damage_to(data: EntityData, amount: float) -> float:
+## What a hit does to something of a type, after its armor. pierced is the share of the armor
+## that it goes through.
+static func damage_to(data: EntityData, amount: float, pierced: float = 0.0) -> float:
 	var armor := ArmorAbility.of(data)
 	if armor == null:
 		return amount
-	return maxf(amount - armor.amount, amount * (1.0 - ArmorAbility.MOST))
+	return maxf(amount - armor.amount * (1.0 - pierced), amount * (1.0 - ArmorAbility.MOST))

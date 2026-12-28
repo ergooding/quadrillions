@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="UnitData" load_steps=17 format=3]
+[gd_resource type="Resource" script_class="UnitData" load_steps=25 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/martyr.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="unit_data"]
@@ -14,6 +14,9 @@
 [ext_resource type="Script" path="res://scripts/abilities/block_ability.gd" id="block"]
 [ext_resource type="Script" path="res://scripts/abilities/upkeep_ability.gd" id="upkeep"]
 [ext_resource type="Resource" path="res://resources/tech_data/symbiosis.tres" id="symbiosis"]
+[ext_resource type="Resource" path="res://resources/unit_upgrades/martyr_volatile.tres" id="martyr_volatile"]
+[ext_resource type="Resource" path="res://resources/unit_upgrades/martyr_runner.tres" id="martyr_runner"]
+[ext_resource type="Script" path="res://scripts/progress/unit_upgrade_data.gd" id="unit_upgrade_data"]
 
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move_ability")
@@ -75,3 +78,4 @@ height = 0.7
 size = 1.0
 stride = 0.933
 abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("BlockAbility"), SubResource("UpkeepAbility"), SubResource("AttackAbility"), SubResource("BurstAbility"), ExtResource("dig_in"), SubResource("SightAbility")])
+upgrades = Array[ExtResource("unit_upgrade_data")]([ExtResource("martyr_volatile"), ExtResource("martyr_runner")])

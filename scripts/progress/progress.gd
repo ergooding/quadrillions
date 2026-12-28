@@ -5,10 +5,14 @@ extends Node
 
 ## Emitted when a technology is known or a bonus has changed.
 signal changed
+## Emitted when every unit of a type has got better.
+signal unit_upgraded(unit_id: String)
 
 var _known: Dictionary = {}     # id of a technology -> TechData
 var _bonuses: Dictionary = {}   # whoever gives them, such as a TechData -> Array of StatBonus
 var _factors: Dictionary = {}   # StatBonus.Stat -> all of its factors multiplied
+var _upgrades: Dictionary = {}  # id of a type of unit -> Array of UnitUpgradeData
+var _parts: Dictionary = {}     # the same -> its parts with those, once somebody asked
 
 
 ## Forget the current run. Called before the scene is changed.
@@ -16,6 +20,8 @@ func reset() -> void:
 	_known.clear()
 	_bonuses.clear()
 	_factors.clear()
+	_upgrades.clear()
+	_parts.clear()
 	changed.emit()
 
 
@@ -27,6 +33,11 @@ func learn(tech: TechData) -> void:
 	if knows(tech.id):
 		return
 	_known[tech.id] = tech
+	if tech is UnitUpgradeData:
+		var upgrade := tech as UnitUpgradeData
+		_upgrades[upgrade.unit] = upgrades_of(upgrade.unit) + [upgrade]
+		_parts.erase(upgrade.unit)
+		unit_upgraded.emit(upgrade.unit)
 	set_bonuses(tech, tech.bonuses)
 
 
@@ -48,6 +59,35 @@ func tech_problem(tech: TechData) -> String:
 	if tech == null or knows(tech.id):
 		return ""
 	return "Research %s at a Laboratory first." % tech.display_name
+
+
+# ---------------------------------------------------------------------------
+# Upgrades of units
+# ---------------------------------------------------------------------------
+
+## The upgrades of a type of unit that were made in this run, the first one first.
+func upgrades_of(unit_id: String) -> Array:
+	return _upgrades.get(unit_id, [])
+
+
+## What a type of unit can do now. Without upgrades that is what its data file says.
+func parts_of(data: UnitData) -> Array[Ability]:
+	if not _upgrades.has(data.id):
+		return data.abilities
+	if not _parts.has(data.id):
+		var parts := data.abilities
+		for upgrade: UnitUpgradeData in _upgrades[data.id]:
+			parts = upgrade.improve(parts)
+		_parts[data.id] = parts
+	return _parts[data.id]
+
+
+## What to multiply the health of a type of unit with, bonuses for all units left out.
+func health_factor_of(data: UnitData) -> float:
+	var result := 1.0
+	for upgrade: UnitUpgradeData in upgrades_of(data.id):
+		result *= upgrade.health_factor
+	return result
 
 
 # ---------------------------------------------------------------------------

@@ -390,7 +390,7 @@ func _price_of(action: EntityData) -> Price:
 		if _is_active(what) or level == what.steps.size():
 			return null
 		return Price.create(what.steps[level].cost, what.steps[level].time)
-	if action is TechData and _is_researched_here(action):
+	if action is TechData and (_is_researched_here(action) or Progress.knows(action.id)):
 		return null
 	if action is ShipmentData:
 		var ability := OrbitAbility.of(_selection.building.get_meta("building_data"))
@@ -452,13 +452,17 @@ func _explain(action: EntityData) -> PackedStringArray:
 	elif action is TechData:
 		var tech := action as TechData
 		title = "%s%s" % ["Project: " if tech.is_project else "", title]
+		var effect := StatBonus.describe_all(tech.bonuses)
+		if tech is UnitUpgradeData:
+			title = "Upgrade: %s" % title
+			effect = (tech as UnitUpgradeData).effect_text()
 		if _is_researched_here(tech):
 			text = "Stop this and get its full cost back."
 		else:
 			var problem := _research.problem(tech)
 			text = "%s%s%s%s" % [
 				problem + " " if problem != "" else "", tech.description,
-				" %s." % StatBonus.describe_all(tech.bonuses) if not tech.bonuses.is_empty() else "",
+				" %s." % effect if effect != "" else "",
 				" Starting it brings on the final assault!" if tech.is_project else "",
 			]
 	elif action is ShipmentData:
@@ -1862,6 +1866,8 @@ func _refresh_actions() -> void:
 		button.price = _price_of(action)
 		if action is ImprovementData:
 			button.show_level(_level_of(action), (action as ImprovementData).steps.size())
+		elif action is UnitUpgradeData:
+			button.show_level(1 if Progress.knows(action.id) else 0, 1)
 		else:
 			button.show_level(0, 0)
 		if (

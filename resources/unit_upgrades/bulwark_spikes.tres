@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="UnitUpgradeData" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/progress/unit_upgrade_data.gd" id="unit_upgrade_data"]
+[ext_resource type="Resource" path="res://resources/tech_data/grafting.tres" id="grafting"]
+[ext_resource type="Resource" path="res://resources/unit_upgrades/bulwark_thicker_shields.tres" id="bulwark_thicker_shields"]
+[ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+[ext_resource type="Script" path="res://scripts/abilities/thorns_ability.gd" id="thorns_ability"]
+[ext_resource type="Script" path="res://scripts/progress/tech_data.gd" id="tech_data"]
+
+[sub_resource type="Resource" id="Added1"]
+script = ExtResource("thorns_ability")
+damage = 3.0
+
+[resource]
+script = ExtResource("unit_upgrade_data")
+id = "bulwark_spikes"
+display_name = "Spikes"
+description = "Horns on the shields. Whoever strikes them by hand takes 3 damage."
+icon = "spikes"
+hotkey = "S"
+cost = {"money": 180, "stone": 40, "organic": 70}
+branch = 1
+research_time = 45.0
+unit = "bulwark"
+level = 2
+graft = "2"
+requires = Array[ExtResource("tech_data")]([ExtResource("grafting"), ExtResource("bulwark_thicker_shields")])
+adds = Array[ExtResource("ability")]([SubResource("Added1")])

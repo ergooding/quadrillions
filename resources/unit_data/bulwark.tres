@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="UnitData" load_steps=20 format=3]
+
+[ext_resource type="PackedScene" path="res://resources/models/bulwark.glb" id="model"]
+[ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+[ext_resource type="Script" path="res://scripts/abilities/move_ability.gd" id="move"]
+[ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack"]
+[ext_resource type="Resource" path="res://resources/materials/flesh.tres" id="material"]
+[ext_resource type="Script" path="res://scripts/abilities/block_ability.gd" id="block"]
+[ext_resource type="Resource" path="res://resources/parts/dig_in.tres" id="dig_in"]
+[ext_resource type="Script" path="res://scripts/abilities/upkeep_ability.gd" id="upkeep"]
+[ext_resource type="Script" path="res://scripts/abilities/sight_ability.gd" id="sight_ability"]
+[ext_resource type="Resource" path="res://resources/travel/foot.tres" id="travel"]
+[ext_resource type="Resource" path="res://resources/unit_upgrades/bulwark_thicker_shields.tres" id="bulwark_thicker_shields"]
+[ext_resource type="Resource" path="res://resources/unit_upgrades/bulwark_spikes.tres" id="bulwark_spikes"]
+[ext_resource type="Script" path="res://scripts/progress/unit_upgrade_data.gd" id="unit_upgrade_data"]
+
+[sub_resource type="Resource" id="MoveAbility"]
+script = ExtResource("move")
+travel = ExtResource("travel")
+speed = 2.6
+weight = 3.0
+
+[sub_resource type="Resource" id="AttackAbility"]
+script = ExtResource("attack")
+damage = 2.0
+interval = 1.2
+reach = 1.1
+
+[sub_resource type="Resource" id="BlockAbility"]
+script = ExtResource("block")
+line_length = 4
+holds = 12
+
+[sub_resource type="Resource" id="UpkeepAbility"]
+script = ExtResource("upkeep")
+per_minute = {"money": 10}
+
+[sub_resource type="Resource" id="SightAbility"]
+script = ExtResource("sight_ability")
+radius = 12.0
+
+[resource]
+script = ExtResource("1")
+id = "bulwark"
+display_name = "Bulwark"
+material = ExtResource("material")
+description = "Four shields that close up into a wall on legs. They hold more natives than anybody else, but hardly hit back."
+hotkey = "B"
+cost = {"money": 90, "stone": 40}
+train_time = 28.0
+population = 4
+members = 4
+max_health = 600.0
+guard_range = 8.0
+color = Color(0.32, 0.50, 0.70, 1)
+radius = 0.42
+model = ExtResource("model")
+height = 1.3
+size = 1.0
+stride = 0.8
+abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("AttackAbility"), SubResource("BlockAbility"), ExtResource("dig_in"), SubResource("UpkeepAbility"), SubResource("SightAbility")])
+upgrades = Array[ExtResource("unit_upgrade_data")]([ExtResource("bulwark_thicker_shields"), ExtResource("bulwark_spikes")])

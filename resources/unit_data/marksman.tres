@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="UnitData" load_steps=17 format=3]
+
+[ext_resource type="Resource" path="res://resources/shot_looks/rifle.tres" id="look"]
+[ext_resource type="PackedScene" path="res://resources/models/marksman.glb" id="model"]
+[ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="unit_data"]
+[ext_resource type="Script" path="res://scripts/abilities/move_ability.gd" id="move_ability"]
+[ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack_ability"]
+[ext_resource type="Resource" path="res://resources/materials/flesh.tres" id="flesh"]
+[ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+[ext_resource type="Resource" path="res://resources/parts/dig_in.tres" id="dig_in"]
+[ext_resource type="Script" path="res://scripts/abilities/sight_ability.gd" id="sight_ability"]
+[ext_resource type="Resource" path="res://resources/travel/foot.tres" id="travel"]
+[ext_resource type="Resource" path="res://resources/unit_upgrades/marksman_rifled_barrel.tres" id="marksman_rifled_barrel"]
+[ext_resource type="Resource" path="res://resources/unit_upgrades/marksman_quick_hands.tres" id="marksman_quick_hands"]
+[ext_resource type="Script" path="res://scripts/progress/unit_upgrade_data.gd" id="unit_upgrade_data"]
+
+[sub_resource type="Resource" id="MoveAbility"]
+script = ExtResource("move_ability")
+travel = ExtResource("travel")
+speed = 3.6
+
+[sub_resource type="Resource" id="AttackAbility"]
+script = ExtResource("attack_ability")
+damage = 4.0
+interval = 1.0
+reach = 7.0
+shot_color = Color(1.0, 0.85, 0.45, 1)
+look = ExtResource("look")
+
+[sub_resource type="Resource" id="SightAbility"]
+script = ExtResource("sight_ability")
+radius = 12.0
+
+[resource]
+script = ExtResource("unit_data")
+id = "marksman"
+display_name = "Marksman"
+material = ExtResource("flesh")
+description = "Stands alone behind the line and shoots far. One shot is weak, and up close it is lost."
+hotkey = "M"
+cost = {"money": 25, "timber": 10}
+train_time = 6.0
+max_health = 18.0
+population = 1
+guard_range = 8.0
+color = Color(0.30, 0.62, 0.66, 1)
+radius = 0.2
+model = ExtResource("model")
+height = 0.95
+size = 0.75
+stride = 0.9
+abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("AttackAbility"), ExtResource("dig_in"), SubResource("SightAbility")])
+upgrades = Array[ExtResource("unit_upgrade_data")]([ExtResource("marksman_rifled_barrel"), ExtResource("marksman_quick_hands")])

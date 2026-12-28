@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="UnitUpgradeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progress/unit_upgrade_data.gd" id="unit_upgrade_data"]
+
+[resource]
+script = ExtResource("unit_upgrade_data")
+id = "bulwark_thicker_shields"
+display_name = "Thicker Shields"
+description = "A second layer of plate on every shield."
+icon = "heart"
+hotkey = "T"
+cost = {"money": 120, "organic": 30}
+branch = 1
+research_time = 30.0
+unit = "bulwark"
+level = 1
+health_factor = 1.25

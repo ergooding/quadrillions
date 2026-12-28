@@ -206,7 +206,7 @@ Selecting a building puts its own actions in place of the build menu. They follo
 | Building | Actions |
 |---|---|
 | Town Hall | Train workers, upgrade, government, repair |
-| Barracks, Factory | Train units, repair |
+| Barracks, Factory | Train units, upgrade types of units, repair |
 | Stone Cutter, Forestry Station | Train gatherers, repair; the Stone Cutter also upgrades walls |
 | Laboratory | Research, by branch, and repair |
 | Launch Pad | Send resources up or bring them down, and repair |
@@ -243,6 +243,7 @@ Three kinds, each bad at what another is good at. All are on the Defensive page 
   - **The Citadel** has by far the most health, and shoots.
   - **The Governor's Palace** has room for the largest population and three policies.
 - **Towers** have no levels. Damage, speed and range are upgraded one by one; see "Towers".
+- **Units** are upgraded by type, where they are trained: the Upgrades page (U) of a Barracks or Factory has a path for each. A path goes step by step. The first needs nothing else, and the second needs Grafting. It counts at once for all units of the type, wherever they are, and lasts for the run. Each building works on one at a time, and goes on training. Steel, bone and glands on the unit show what it has. The files are in `resources/unit_upgrades/`.
 - No upgrade changes the footprint, so none changes the enemies' ways.
 - Demolish, the button as well as the key, must be pressed twice, because it sits right below the upgrades. Ctrl+Z brings back what was removed.
 - Demolishing gives back everything the building cost, its upgrades and one that is going on included. Undoing that brings back the same level.
@@ -372,8 +373,11 @@ The shells of a Mortar, a Martyr and a Bloat explode. That throws everybody arou
 
 | Building | Unit | What it is for |
 |---|---|---|
-| Barracks | Stalker | Stands alone. The cheapest and fastest, sees far, for exploring. The base unit: it costs only money, so it can be trained before any native was killed |
-| Factory | Mauler | A squad of eight that closes four cells and fights hand to hand |
+| Barracks | Marksman | Stands alone behind the line and shoots far. Frail. Needs no research |
+| | Breaker | Stands alone. Its maul goes through armor and wrecks native buildings |
+| | Stalker | Stands alone. The cheapest and fastest, sees far, for exploring. The base unit: it costs only money, so it can be trained before any native was killed |
+| Factory | Bulwark | Four shields that close four cells. The toughest squad, holds twelve natives, and costs no organic material, but hardly hits back |
+| | Mauler | A squad of eight that closes four cells and fights hand to hand |
 | | Spitter | A squad of six that closes three cells and shoots over walls, but is frail |
 | | Behemoth | A giant, three cells wide: slow, armored and very tough. Sweeps natives off their feet |
 | | Lobber | A vehicle. Throws acid in a high arc at whole groups, but nothing close |

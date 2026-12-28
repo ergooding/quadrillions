@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="UnitUpgradeData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/progress/unit_upgrade_data.gd" id="unit_upgrade_data"]
+[ext_resource type="Resource" path="res://resources/tech_data/grafting.tres" id="grafting"]
+[ext_resource type="Resource" path="res://resources/unit_upgrades/martyr_volatile.tres" id="martyr_volatile"]
+[ext_resource type="Script" path="res://scripts/progress/ability_change.gd" id="ability_change"]
+[ext_resource type="Script" path="res://scripts/progress/tech_data.gd" id="tech_data"]
+
+[sub_resource type="Resource" id="Change1"]
+script = ExtResource("ability_change")
+part = "MoveAbility"
+property = "speed"
+factor = 1.3
+
+[resource]
+script = ExtResource("unit_upgrade_data")
+id = "martyr_runner"
+display_name = "Runner"
+description = "Spikes on its hoops, for grip."
+icon = "boots"
+hotkey = "R"
+cost = {"money": 180, "stone": 40, "organic": 70}
+branch = 1
+research_time = 45.0
+unit = "martyr"
+level = 2
+graft = "2"
+requires = Array[ExtResource("tech_data")]([ExtResource("grafting"), ExtResource("martyr_volatile")])
+changes = Array[ExtResource("ability_change")]([SubResource("Change1")])

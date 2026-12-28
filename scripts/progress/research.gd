@@ -75,8 +75,13 @@ func order(building: Node3D, tech: TechData) -> String:
 func problem(tech: TechData) -> String:
 	if Progress.knows(tech.id):
 		return "%s is already known." % tech.display_name
+	if tech is UnitUpgradeData and (tech as UnitUpgradeData).is_ruled_out():
+		return "You have chosen another way for this unit."
 	if is_researching(tech):
 		return "%s is already being researched." % tech.display_name
+	if tech is UnitUpgradeData and _works.values().any(func(work: Work) -> bool:
+		return (tech as UnitUpgradeData).is_instead_of(work.tech)):
+		return "The other choice is being researched. Stop that first."
 	var missing := tech.missing()
 	if not missing.is_empty():
 		var names := PackedStringArray()

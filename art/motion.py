@@ -2,10 +2,11 @@
 
 A creature is a function that builds it in a Pose. Its motions are a mesh per pose, which the
 game flips through: "walk_00" and on for one stride, "attack_00" and on from one blow to the
-next, and "idle".
+next, and "idle". What an upgrade adds is in meshes of its own, "graft1_walk_00" and on.
 """
 from kit import *
 import kit
+import bpy, contextlib
 
 WALK, ATTACK = 8, 6
 
@@ -44,6 +45,14 @@ class Pose:
 
     def __init__(self, gait, walk=None, hit=0.0):
         self.gait, self.walk, self.hit = gait, walk, hit
+        self.grafts = {}                      # name of an upgrade -> what it adds
+
+    @contextlib.contextmanager
+    def graft(self, name):
+        """What is made inside it only shows once that upgrade was made: "1", "2" and so on."""
+        before = set(bpy.data.objects)
+        yield
+        self.grafts[name] = [o for o in bpy.data.objects if o not in before]
 
     def foot(self, off=0.0):
         return (0.0, 0.0) if self.walk is None else step(self.walk + off, *self.gait)
@@ -74,6 +83,12 @@ def creature(name, build, gait, detail=.5, act="attack"):
         kit.RNG.seed(name)                    # the same lumps in every pose
         with part(title):
             build(pose)
+        added = {o for made in pose.grafts.values() for o in made}
+        kit.PARTS[-1].objects = [o for o in kit.PARTS[-1].objects if o not in added]
+        for graft, made in pose.grafts.items():
+            extra = part("graft%s_%s" % (graft, title))
+            extra.objects = made
+            kit.PARTS.append(extra)
     export(name)
     print("MADE", name, "stride = %.3f" % (2 * gait[0] / gait[1]))
 

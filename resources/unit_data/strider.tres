@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="UnitData" load_steps=23 format=3]
+[gd_resource type="Resource" script_class="UnitData" load_steps=27 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/strider.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="unit_data"]
@@ -15,6 +15,9 @@
 [ext_resource type="Resource" path="res://resources/travel/legs.tres" id="travel"]
 [ext_resource type="Resource" path="res://resources/shot_looks/bolt.tres" id="look"]
 [ext_resource type="Resource" path="res://resources/tech_data/grafting.tres" id="grafting"]
+[ext_resource type="Resource" path="res://resources/unit_upgrades/strider_pistons.tres" id="strider_pistons"]
+[ext_resource type="Resource" path="res://resources/unit_upgrades/strider_heavy_gun.tres" id="strider_heavy_gun"]
+[ext_resource type="Script" path="res://scripts/progress/unit_upgrade_data.gd" id="unit_upgrade_data"]
 
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move_ability")
@@ -85,3 +88,4 @@ height = 2.6
 size = 1.0
 stride = 1.2
 abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("AttackAbility"), SubResource("ArmorAbility"), SubResource("BlockAbility"), SubResource("UpkeepAbility"), ExtResource("dig_in"), SubResource("SightAbility")])
+upgrades = Array[ExtResource("unit_upgrade_data")]([ExtResource("strider_pistons"), ExtResource("strider_heavy_gun")])

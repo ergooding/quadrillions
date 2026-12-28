@@ -78,6 +78,10 @@ var _check_stands: bool = false
 func _ready() -> void:
 	NavManager.navmesh_updated.connect(_on_navmesh_updated)
 	BuildGrid.buildings_changed.connect(func() -> void: _check_stands = true)
+	Progress.unit_upgraded.connect(_on_unit_upgraded)
+	Progress.changed.connect(func() -> void:
+		for unit: PlayerUnit in units:
+			unit.keep_share())
 
 
 func _exit_tree() -> void:
@@ -97,6 +101,7 @@ func spawn(data: UnitData, at: Vector3, trainer: Node3D, rally: Vector3) -> Play
 	if not _models.has(data):
 		_models[data] = PoseModel.new(data, crowd_shade)
 		add_child(_models[data])
+		_models[data].show_grafts(Progress.upgrades_of(data.id))
 	var unit := PlayerUnit.new(data)
 	unit.put_at(NavManager.standable(at, unit.travel) if unit.width() > 1 else at)
 	unit.trainer_id = trainer.get_instance_id()
@@ -105,6 +110,16 @@ func spawn(data: UnitData, at: Vector3, trainer: Node3D, rally: Vector3) -> Play
 	units.append(unit)
 	_set_post(unit, rally)
 	return unit
+
+
+## Everybody of a type gets better at once, wherever they are.
+func _on_unit_upgraded(id: String) -> void:
+	for unit: PlayerUnit in units:
+		if unit.data.id == id:
+			unit.refresh()
+	for data: UnitData in _models:
+		if data.id == id:
+			_models[data].show_grafts(Progress.upgrades_of(id))
 
 
 ## Move the post of every unit a building has trained.

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="UnitData" load_steps=14 format=3]
+[gd_resource type="Resource" script_class="UnitData" load_steps=22 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/lobber.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="unit_data"]
@@ -13,6 +13,9 @@
 [ext_resource type="Script" path="res://scripts/abilities/block_ability.gd" id="block"]
 [ext_resource type="Script" path="res://scripts/abilities/upkeep_ability.gd" id="upkeep"]
 [ext_resource type="Resource" path="res://resources/tech_data/grafting.tres" id="grafting"]
+[ext_resource type="Resource" path="res://resources/unit_upgrades/lobber_bigger_shells.tres" id="lobber_bigger_shells"]
+[ext_resource type="Resource" path="res://resources/unit_upgrades/lobber_loader.tres" id="lobber_loader"]
+[ext_resource type="Script" path="res://scripts/progress/unit_upgrade_data.gd" id="unit_upgrade_data"]
 
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move_ability")
@@ -65,3 +68,4 @@ height = 1.61
 size = 1.0
 stride = 0.92
 abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("BlockAbility"), SubResource("UpkeepAbility"), SubResource("AttackAbility"), ExtResource("dig_in"), SubResource("SightAbility")])
+upgrades = Array[ExtResource("unit_upgrade_data")]([ExtResource("lobber_bigger_shells"), ExtResource("lobber_loader")])

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="UnitData" load_steps=16 format=3]
+[gd_resource type="Resource" script_class="UnitData" load_steps=20 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/mauler.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="1"]
@@ -11,6 +11,9 @@
 [ext_resource type="Script" path="res://scripts/abilities/upkeep_ability.gd" id="upkeep"]
 [ext_resource type="Script" path="res://scripts/abilities/sight_ability.gd" id="sight_ability"]
 [ext_resource type="Resource" path="res://resources/travel/foot.tres" id="travel"]
+[ext_resource type="Resource" path="res://resources/unit_upgrades/mauler_iron_fists.tres" id="mauler_iron_fists"]
+[ext_resource type="Resource" path="res://resources/unit_upgrades/mauler_hide.tres" id="mauler_hide"]
+[ext_resource type="Script" path="res://scripts/progress/unit_upgrade_data.gd" id="unit_upgrade_data"]
 
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move")
@@ -57,3 +60,4 @@ height = 1.235
 size = 0.95
 stride = 1.064
 abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("AttackAbility"), SubResource("BlockAbility"), ExtResource("dig_in"), SubResource("UpkeepAbility"), SubResource("SightAbility")])
+upgrades = Array[ExtResource("unit_upgrade_data")]([ExtResource("mauler_iron_fists"), ExtResource("mauler_hide")])

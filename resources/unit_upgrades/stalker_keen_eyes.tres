@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="UnitUpgradeData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/progress/unit_upgrade_data.gd" id="unit_upgrade_data"]
+[ext_resource type="Resource" path="res://resources/tech_data/grafting.tres" id="grafting"]
+[ext_resource type="Resource" path="res://resources/unit_upgrades/stalker_long_legs.tres" id="stalker_long_legs"]
+[ext_resource type="Script" path="res://scripts/progress/ability_change.gd" id="ability_change"]
+[ext_resource type="Script" path="res://scripts/progress/tech_data.gd" id="tech_data"]
+
+[sub_resource type="Resource" id="Change1"]
+script = ExtResource("ability_change")
+part = "SightAbility"
+property = "radius"
+factor = 1.4
+
+[resource]
+script = ExtResource("unit_upgrade_data")
+id = "stalker_keen_eyes"
+display_name = "Keen Eyes"
+description = "More eyes, on stalks."
+icon = "eye"
+hotkey = "K"
+cost = {"money": 90, "organic": 40}
+branch = 1
+research_time = 40.0
+unit = "stalker"
+level = 2
+graft = "2"
+requires = Array[ExtResource("tech_data")]([ExtResource("grafting"), ExtResource("stalker_long_legs")])
+changes = Array[ExtResource("ability_change")]([SubResource("Change1")])

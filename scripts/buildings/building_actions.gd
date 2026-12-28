@@ -3,7 +3,7 @@
 ##   UnitData        train one
 ##   BuildingData    upgrade to that
 ##   ImprovementData make one thing about it better
-##   TechData        research it
+##   TechData        research it, upgrades of units (UnitUpgradeData) too
 ##   ShipmentData    launch it
 ##   CommandData     repair, choose what to shoot at, or point where to gather or walk,
 ##                   or open the government
@@ -43,6 +43,27 @@ static func common() -> Array[EntityData]:
 	return [REPAIR]
 
 
+## A page of upgrades for every unit that has any, on the same pages as the units themselves.
+static func _upgrade_pages(buttons: Array) -> Array[EntityData]:
+	var result: Array[EntityData] = []
+	for button: EntityData in buttons:
+		if button is ActionPage:
+			var page := button as ActionPage
+			var inner := _upgrade_pages(page.entries)
+			if not inner.is_empty():
+				result.append(ActionPage.create(
+					page.icon if page.icon != "" else page.id, page.display_name, page.hotkey,
+					page.description, inner))
+		elif button is UnitData and not (button as UnitData).upgrades.is_empty():
+			var page := ActionPage.create(
+				button.id, button.display_name, button.hotkey,
+				"Its upgrades, one after the other.", (button as UnitData).upgrades)
+			page.icon = button.icon
+			page.color = button.color
+			result.append(page)
+	return result
+
+
 static func _make(data: BuildingData) -> Array[EntityData]:
 	var result: Array[EntityData] = []
 	var train := TrainAbility.of(data)
@@ -50,10 +71,16 @@ static func _make(data: BuildingData) -> Array[EntityData]:
 		result.append_array(train.buttons())
 	result.append_array(data.upgrades)
 	result.append_array(data.improvements)
+	if train != null:
+		var upgrades := _upgrade_pages(train.buttons())
+		if not upgrades.is_empty():
+			result.append(ActionPage.create(
+				"unit_upgrades", "Unit upgrades", "U",
+				"Make a type of unit better, also those that are out there.", upgrades))
 	var research := ResearchAbility.of(data)
-	if research != null and not research.tree.has_pages:
+	if research != null and research.tree != null and not research.tree.has_pages:
 		result.append_array(research.tree.techs)
-	elif research != null:
+	elif research != null and research.tree != null:
 		for branch: TechData.Branch in BRANCHES:
 			var about: Array = BRANCHES[branch]
 			result.append(ActionPage.create(

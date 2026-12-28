@@ -632,7 +632,13 @@ func _update_fighting(u: HordeUnit, delta: float) -> void:
 		var rise := (
 			Terrain.ground_height(spot) - Terrain.ground_height(u.position)
 		)
-		unit_manager.damage(u.unit_target, attack.damage * attack.climb_force(rise), spot)
+		var foe := u.unit_target   # when it bursts, it throws this one away from it
+		unit_manager.damage(foe, attack.damage * attack.climb_force(rise), spot)
+		var thorns := ThornsAbility.of(foe.data)
+		if thorns != null and not attack.is_ranged():
+			damage_unit(
+				u, thorns.damage * Progress.factor(StatBonus.Stat.UNIT_DAMAGE),
+				u.position - foe.position)
 
 
 func _enter_attack(u: HordeUnit, target: Node3D) -> void:
@@ -854,9 +860,10 @@ func strike(
 		for other: HordeUnit in index.around(at, attack.splash):
 			if other != unit and other.spot_towards(at).distance_to(at) <= attack.splash:
 				# What explodes knocks everybody away from it.
-				damage_unit(other, damage, way if attack.push == null else other.drawn_position() - at)
+				damage_unit(
+					other, damage, way if attack.push == null else other.drawn_position() - at, attack)
 	if unit != null:
-		damage_unit(unit, damage, way)
+		damage_unit(unit, damage, way, attack)
 	if attack.ignites > 0.0:
 		ignited.emit(at, attack.splash, attack.ignites, true)
 
@@ -868,7 +875,7 @@ func sweep(from: Vector3, facing: Vector3, damage: float, attack: AttackAbility)
 		push(from, attack.push, facing)
 	for unit: HordeUnit in index.around(from, attack.reach):
 		if attack.is_in_sweep(from, facing, unit.spot_towards(from)):
-			damage_unit(unit, damage, unit.drawn_position() - from)
+			damage_unit(unit, damage, unit.drawn_position() - from, attack)
 
 
 ## Hurt every enemy around a spot.
@@ -910,10 +917,15 @@ func push(at: Vector3, force: Push, facing: Vector3 = Vector3.ZERO) -> void:
 ## Take health from an enemy, less what its armor stops. When none is left it dies and the
 ## player gets its loot. Others call this instead of changing the enemy.
 ## way is where it was hit towards, if anywhere: that is how it falls.
-func damage_unit(unit: HordeUnit, amount: float, way: Vector3 = Vector3.ZERO) -> void:
+## attack is what it was hit with, if that matters.
+func damage_unit(
+		unit: HordeUnit, amount: float, way: Vector3 = Vector3.ZERO,
+		attack: AttackAbility = null) -> void:
 	if unit.state == HordeUnit.State.DEAD:
 		return
-	unit.hp -= AttackAbility.damage_to(unit.data, amount)
+	if attack != null and unit.is_building():
+		amount *= attack.against_buildings
+	unit.hp -= AttackAbility.damage_to(unit.data, amount, attack.pierces if attack != null else 0.0)
 	if unit.territory != null:
 		unit.territory.provoke()
 	if unit.is_building():

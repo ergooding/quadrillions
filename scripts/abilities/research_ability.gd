@@ -2,7 +2,8 @@
 class_name ResearchAbility
 extends Ability
 
-## Everything that can be researched here.
+## Everything that can be researched here, besides the upgrades of the units that are trained
+## here, or null.
 @export var tree: TechTree = null
 
 ## Seconds of research done per second.

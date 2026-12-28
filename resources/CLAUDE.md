@@ -7,6 +7,7 @@ Types and numbers live here, so that a new building, unit or enemy needs little 
 | `building_data/` | a building, or one level of it | [buildings](../scripts/buildings/CLAUDE.md) |
 | `improvement_data/` | something about a building that is upgraded in steps, such as damage | [buildings](../scripts/buildings/CLAUDE.md) |
 | `unit_data/` | a unit the player can train | [units](../scripts/units/CLAUDE.md) |
+| `unit_upgrades/` | a step of the upgrade path of a unit | [the player's units](../scripts/units/CLAUDE.md) |
 | `parts/` | a part with the same settings for everything that has it, such as digging in | [the building blocks](../scripts/abilities/CLAUDE.md) |
 | `travel/` | a way to move, such as on wheels | [the player's units](../scripts/units/CLAUDE.md) |
 | `shot_looks/` | what the shots of a weapon look like | [the building blocks](../scripts/abilities/CLAUDE.md) |
@@ -32,7 +33,7 @@ Types and numbers live here, so that a new building, unit or enemy needs little 
 - Only write settings that differ from the default in the script. What each means is in the comment above it there.
 - `id` is lowercase with underscores, and unique. Only the levels of one building share an id.
 - `hotkey` must be free: see the list in [the interface rules](../scripts/ui/CLAUDE.md). It has to differ from the others on the same page.
-- **Walls must be stronger than units.** The health of a unit, times all bonuses to unit health, stays below that of a wall.
+- **Walls must be stronger than units.** The health of a unit, times all bonuses and upgrades, stays below that of a wall. `UnitData.full_health` stops at 95% of one.
 - Costs use the ids in `Economy`, and never supplies.
 - **At least one fighting unit costs no organic material** and needs no research, because a run starts without any.
 - Numbers you picked yourself are **Unconfirmed** in [DECISIONS.md](../DECISIONS.md). Check that `description` still fits after changing them.

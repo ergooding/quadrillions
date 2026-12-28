@@ -19,6 +19,8 @@ var data: UnitData = null
 
 var position: Vector3 = Vector3.ZERO
 var hp: float = 0.0
+## The most it could have when that last changed.
+var _full: float = 0.0
 
 ## Where it stands guard, and returns to after a fight.
 var post: Vector3 = Vector3.ZERO
@@ -115,6 +117,7 @@ var think_left: float = 0.0
 func _init(p_data: UnitData) -> void:
 	data = p_data
 	hp = max_health()
+	_full = hp
 	mover = Mover.new(MoveAbility.of(data))
 	var attack := AttackAbility.of(data)
 	if attack != null:
@@ -129,6 +132,27 @@ func _init(p_data: UnitData) -> void:
 	dig_in = DigInAbility.of(data)
 	if data.members > 1:
 		squad = Squad.new(data, position)
+
+
+## Stay as hurt as it is, now that it may have more or less health at most.
+func keep_share() -> void:
+	hp *= max_health() / _full
+	_full = max_health()
+
+
+## Take on what its type can do now, after an upgrade.
+func refresh() -> void:
+	keep_share()
+	mover.improve(MoveAbility.of(data))
+	if mover.can_move():
+		travel = mover.ability.travel
+	block = BlockAbility.of(data)
+	dig_in = DigInAbility.of(data)
+	var attack := AttackAbility.of(data)
+	if attack != null:
+		if close_weapon != null:
+			close_weapon.ability = attack.at_close
+		arm(dig_in.improved(attack) if is_dug_in() else attack)
 
 
 ## Put it somewhere without walking there.
@@ -200,7 +224,7 @@ func members_left() -> int:
 
 ## With the bonuses of now.
 func max_health() -> float:
-	return data.max_health * Progress.factor(StatBonus.Stat.UNIT_HEALTH)
+	return data.full_health()
 
 
 ## True once it has finished digging in.

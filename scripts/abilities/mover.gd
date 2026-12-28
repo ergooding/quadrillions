@@ -36,6 +36,14 @@ func change(p_ability: MoveAbility) -> void:
 		speed = ability.pick_speed()
 
 
+## The same, but it keeps its place among faster and slower ones of its type.
+func improve(p_ability: MoveAbility) -> void:
+	var share := speed / ability.speed if can_move() else 1.0
+	ability = p_ability
+	if can_move():
+		speed = ability.speed * share
+
+
 func can_move() -> bool:
 	return ability != null
 

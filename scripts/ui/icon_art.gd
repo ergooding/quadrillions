@@ -21,6 +21,7 @@ const COLORS: Dictionary = {
 const OUTSIDE: Array[String] = [
 	"habitat", "market", "laboratory", "launch_pad", "factory", "vehicles", "mortar",
 	"scatter_tower", "elevator", "strider", "forward_base", "citadel", "palace", "behemoth", "lobber", "mender", "stalker", "martyr",
+	"marksman", "bulwark", "breaker",
 	"quarrier", "siegebreaker", "worldbreaker", "living_bastion", "walking_citadel", "ravager", "leviathan",
 ]
 
@@ -45,6 +46,9 @@ const PICTURES: Dictionary = {
 	"ravager": "6 6 15 8 flesh; 2 8 6 5 flesh; 1 11 6 2 sand; 3 8 2 2 sky!; 5 14 2 5 sand; 11 14 2 5 sand; 18 14 2 5 sand; 9 3 2 4 sand; 13 2 2 5 sand; 17 3 2 4 sand; 21 8 4 2 flesh",
 	"leviathan": "6 7 16 8 flesh; 1 6 8 7 flesh; 0 10 8 3 sand; 2 7 2 2 sky!; 5 7 2 2 sky!; 4 15 3 4 sand; 11 15 3 4 sand; 18 15 3 4 sand; 8 1 2 7 sand; 12 0 2 8 sand; 16 0 2 8 sand; 20 2 2 6 sand; 12 9 5 3 orange!; 22 9 4 2 flesh",
 	# Units
+	"marksman": "9 6 7 9 teal; 10 2 5 5 flesh; 13 3 2 1 sky!; 9 15 2 5 dark; 13 15 2 5 dark; 14 7 12 2 dark; 7 8 7 3 steel; 23 6 2 1 yellow!",
+	"bulwark": "2 4 10 14 steel; 14 4 10 14 steel; 3 5 8 2 blue; 15 5 8 2 blue; 12 3 2 16 sand; 5 18 3 3 dark; 18 18 3 3 dark; 11 7 4 1 sky!; 4 9 6 1 white!; 16 9 6 1 white!",
+	"breaker": "7 8 10 8 red; 10 3 6 5 flesh; 11 5 4 1 sky!; 7 16 3 4 dark; 14 16 3 4 dark; 18 4 2 14 steel; 14 1 10 5 steel; 14 1 2 5 red; 22 1 2 5 red; 4 9 3 5 flesh",
 	"quarrier": "8 9 8 7 blue; 9 4 6 5 sand; 8 2 8 3 steel; 13 6 1 1 black!; 9 16 2 3 dark; 13 16 2 3 dark; 16 10 3 2 blue; 19 4 1 10 wood; 16 2 7 2 steel; 15 4 2 1 steel!; 22 4 2 1 steel!; 1 13 6 6 stone; 3 11 4 2 stone",
 	"strider": "6 5 12 7 orange; 8 7 8 2 sky!; 17 4 6 3 steel; 21 5 3 1 sky!; 2 6 4 4 flesh; 1 10 3 6 flesh; 0 16 1 3 sand; 2 16 1 3 sand; 4 16 1 3 sand; 7 12 3 4 steel; 5 16 3 6 steel; 15 12 3 4 steel; 17 16 3 6 steel; 4 21 5 2 dark; 16 21 5 2 dark",
 	"behemoth": "4 4 18 11 violet; 2 7 4 10 flesh; 20 7 4 10 flesh; 9 1 8 5 flesh; 10 3 2 1 gold!; 14 3 2 1 gold!; 6 15 5 4 dark; 15 15 5 4 dark; 7 7 12 2 sand; 7 10 12 2 sand",
@@ -73,6 +77,14 @@ const PICTURES: Dictionary = {
 	"line": "3 16 4 4 stone; 7 13 4 4 stone; 11 10 4 4 stone; 15 7 4 4 stone; 19 4 4 4 stone",
 	"circle": "10 1 6 4 stone; 5 3 5 4 stone; 16 3 5 4 stone; 3 7 4 8 stone; 19 7 4 8 stone; 5 15 5 4 stone; 16 15 5 4 stone; 10 17 6 4 stone; 12 10 2 2 gold!",
 	"part_circle": "10 1 6 4 stone; 5 3 5 4 stone; 16 3 5 4 stone; 3 7 4 8 stone; 19 7 4 8 stone; 12 14 2 2 gold!",
+	# Upgrades of units
+	"unit_upgrades": "11 2 4 3 lime!; 9 5 8 3 lime!; 7 8 12 2 lime!; 11 10 4 4 lime!; 4 16 7 4 flesh; 15 16 7 4 steel; 11 17 4 2 black!",
+	"boots": "9 3 5 11 steel; 9 14 11 5 steel; 9 5 5 2 red; 9 9 5 2 red; 9 19 11 2 dark; 2 6 5 1 white!; 1 10 6 1 white!; 3 14 4 1 white!",
+	"eye": "4 8 18 6 white; 7 6 12 10 white; 10 6 6 10 blue; 12 9 2 4 black!; 14 8 1 1 white!; 2 10 2 2 flesh; 22 10 2 2 flesh",
+	"heart": "4 5 8 7 red; 14 5 8 7 red; 6 10 14 5 red; 9 15 8 3 red; 12 18 2 2 red; 12 7 2 8 white!; 9 10 8 2 white!",
+	"plate": "4 4 18 5 sand; 5 9 16 5 sand; 7 14 12 4 sand; 10 18 6 3 sand; 12 4 2 16 dark!; 5 8 16 1 dark!; 7 13 12 1 dark!",
+	"spikes": "3 14 20 6 steel; 5 8 3 6 sand; 6 4 1 4 sand; 11 6 4 8 sand; 12 2 2 4 sand; 18 8 3 6 sand; 19 4 1 4 sand; 3 17 20 1 white!",
+	"blast": "8 7 10 9 orange!; 10 5 6 13 yellow!; 12 9 3 4 white!; 12 1 2 3 orange!; 3 10 4 2 orange!; 19 10 4 2 orange!; 5 4 2 2 red!; 19 4 2 2 red!; 5 17 2 2 red!; 19 17 2 2 red!; 12 19 2 2 orange!",
 	# Technologies
 	"fortification": "4 6 18 13 stone; 4 3 4 3 stone; 11 3 4 3 stone; 18 3 4 3 stone; 11 12 4 7 black!; 7 9 2 4 black!; 17 9 2 4 black!",
 	"flesh": "6 4 8 7 flesh; 13 4 8 7 flesh; 7 9 13 5 flesh; 9 13 9 3 flesh; 11 16 5 2 flesh; 8 6 3 2 pink!; 13 6 1 9 black!; 11 8 5 1 black!; 11 12 5 1 black!",

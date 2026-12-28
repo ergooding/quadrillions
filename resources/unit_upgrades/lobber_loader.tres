@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="UnitUpgradeData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/progress/unit_upgrade_data.gd" id="unit_upgrade_data"]
+[ext_resource type="Resource" path="res://resources/tech_data/grafting.tres" id="grafting"]
+[ext_resource type="Resource" path="res://resources/unit_upgrades/lobber_bigger_shells.tres" id="lobber_bigger_shells"]
+[ext_resource type="Script" path="res://scripts/progress/ability_change.gd" id="ability_change"]
+[ext_resource type="Script" path="res://scripts/progress/tech_data.gd" id="tech_data"]
+
+[sub_resource type="Resource" id="Change1"]
+script = ExtResource("ability_change")
+part = "AttackAbility"
+property = "interval"
+factor = 0.75
+
+[resource]
+script = ExtResource("unit_upgrade_data")
+id = "lobber_loader"
+display_name = "Loader"
+description = "Two arms that put in the next sac."
+icon = "fast_shot"
+hotkey = "L"
+cost = {"money": 180, "stone": 40, "organic": 70}
+branch = 1
+research_time = 45.0
+unit = "lobber"
+level = 2
+graft = "2"
+requires = Array[ExtResource("tech_data")]([ExtResource("grafting"), ExtResource("lobber_bigger_shells")])
+changes = Array[ExtResource("ability_change")]([SubResource("Change1")])

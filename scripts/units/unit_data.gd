@@ -20,3 +20,28 @@ extends EntityData
 
 ## Radius of its body, and of the capsule it is without a model.
 @export var radius: float = 0.35
+
+## Its upgrades, which are researched where it is trained.
+@export var upgrades: Array[UnitUpgradeData] = []
+
+## No unit has more than this share of the health of a wall: walls must be stronger than units.
+const MOST_OF_WALL: float = 0.95
+
+static var _wall: BuildingData = null
+
+
+## With the upgrades of this run.
+func find_ability(kind: Script) -> Ability:
+	for ability: Ability in Progress.parts_of(self):
+		if is_instance_of(ability, kind):
+			return ability
+	return null
+
+
+## With the upgrades and bonuses of now.
+func full_health() -> float:
+	if _wall == null:
+		_wall = load("res://resources/building_data/wall.tres")
+	return minf(
+		max_health * Progress.health_factor_of(self) * Progress.factor(StatBonus.Stat.UNIT_HEALTH),
+		_wall.full_health() * MOST_OF_WALL)
