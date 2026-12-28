@@ -311,11 +311,11 @@ Enemies flow to the Town Hall like water down a drain. Every cell has a height, 
 ## The natives
 Each world is home to one of three civilizations:
 
-- **City-states**: bronze, blue tile, sunlight and clockwork. On the outer worlds of the campaign.
-- **Kingdoms**: castles, plate armor and the first powder. On the worlds in between.
-- **Industrial nations**: brick, steam and steel. On the worlds around The Cradle, and on The Cradle itself.
+- **City-states**: bronze, blue tile, sunlight and clockwork. On the outer worlds of the campaign. They **hold together**: Spear Guards cover everybody close to them against direct shots, and the Sun Mirror burns one building from far away, hotter the longer it stays on it. Mortars and explosions go over the shields, and quick units can reach the mirror and distract it.
+- **Kingdoms**: castles, plate armor and the first powder. On the worlds in between. They **charge**: a Knight that has gone straight on for eight cells is twice as fast, and its first blow does three times the damage and throws units. The Covered Ram shields whoever walks behind it. A way with many turns keeps them slow.
+- **Industrial nations**: brick, steam and steel. On the worlds around The Cradle, and on The Cradle itself. They **shoot**: Fusiliers fire at what is beside their way, the Steam Tank shells buildings from afar and everything beside them, and Gas Carriers leave the ground burning. Their waves are a tenth smaller. Mortars reach further than they do, and armies can go out to meet them.
 
-A run outside the campaign gets one by its map number. Their soldiers fill the same roles with the same numbers, and all of them drop organic material and something else, more for the larger ones.
+A run outside the campaign gets one by its map number. How a civilization fights, and what helps, shows on the campaign map and before landing. Their soldiers fill the same roles, and all of them drop organic material and something else, more for the larger ones.
 
 | Role | City-states, kingdoms, industrial nations | What it does | Also drops |
 |---|---|---|---|

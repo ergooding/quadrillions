@@ -28,6 +28,7 @@ var repairs: Repairs = null
 
 var _cells: Dictionary = {}       # burning cell -> seconds left
 var _buildings: Dictionary = {}   # burning building node -> seconds left
+var _ground: Dictionary = {}      # cell that burns by itself -> seconds left
 var _burnt: Array[Vector2i] = []  # cells to be cleared
 var _clear_left: float = 0.0
 var _chance := RandomNumberGenerator.new()
@@ -39,6 +40,7 @@ func _ready() -> void:
 	_chance.seed = hash([map.run_seed, "fire"])
 	weather.stepped.connect(_on_weather_stepped)
 	horde_manager.ignited.connect(ignite)
+	horde_manager.scorched.connect(scorch)
 	BuildGrid.building_unregistered.connect(func(building: Node3D, _data: BuildingData) -> void:
 		_flames_outdated = _buildings.erase(building) or _flames_outdated)
 
@@ -91,6 +93,22 @@ func ignite(at: Vector3, radius: float, chance: float, spares_buildings: bool = 
 				_try_cell(cell, chance)
 
 
+## Have the ground around a spot burn for some seconds, whatever it is made of. It hurts who is on
+## it, but doesn't spread or leave anything behind. Under buildings, water and rock it doesn't.
+func scorch(at: Vector3, radius: float, seconds: float) -> void:
+	var middle := BuildGrid.world_to_cell(at)
+	var reach := ceili(radius)
+	for x: int in range(-reach, reach + 1):
+		for y: int in range(-reach, reach + 1):
+			var cell := middle + Vector2i(x, y)
+			if Vector2(x, y).length() > radius or not BuildGrid.contains(cell) or (
+				BuildGrid.get_building(cell) != null or map.is_closed(cell)
+			):
+				continue
+			_ground[cell] = maxf(_ground.get(cell, 0.0), seconds)
+			_flames_outdated = true
+
+
 func _try_cell(cell: Vector2i, chance: float) -> void:
 	if not BuildGrid.contains(cell):
 		return
@@ -127,8 +145,15 @@ func _fuel_of(building: Node3D, cell: Vector2i) -> Substance:
 # ---------------------------------------------------------------------------
 
 func _on_weather_stepped(time: float) -> void:
-	if _cells.is_empty() and _buildings.is_empty() and _burnt.is_empty():
+	if _cells.is_empty() and _buildings.is_empty() and _burnt.is_empty() and _ground.is_empty():
 		return
+	_burn_those_inside(time)
+	for cell: Vector2i in _ground.keys():
+		_ground[cell] -= time * lerpf(
+			1.0, recipe.rain_quench, _soaked(weather.at(BuildGrid.cell_to_world_center(cell, Vector2i.ONE))))
+		if _ground[cell] <= 0.0 or BuildGrid.get_building(cell) != null:
+			_ground.erase(cell)
+			_flames_outdated = true
 	for cell: Vector2i in _cells.keys():
 		var here := weather.at(BuildGrid.cell_to_world_center(cell, Vector2i.ONE))
 		_spread(cell, map.material_at(cell), here, time)
@@ -142,7 +167,6 @@ func _on_weather_stepped(time: float) -> void:
 	for building: Node3D in _buildings.keys():
 		if _buildings.has(building):
 			_burn_building(building, time)
-	_burn_those_inside(time)
 	_clear_left -= time
 	if _clear_left <= 0.0 and not _burnt.is_empty():
 		_clear_left = recipe.clear_interval
@@ -188,15 +212,19 @@ func _burn_building(building: Node3D, time: float) -> void:
 
 ## Natives and the player's units alike.
 func _burn_those_inside(time: float) -> void:
-	if _cells.is_empty():
+	if _cells.is_empty() and _ground.is_empty():
 		return
 	for enemy: HordeUnit in horde_manager.units:
-		if _cells.has(BuildGrid.world_to_cell(enemy.drawn_position())):
+		if _is_on_fire(BuildGrid.world_to_cell(enemy.drawn_position())):
 			horde_manager.damage_unit(enemy, recipe.damage * time)
 	for unit: PlayerUnit in unit_manager.units:
 		for spot: Vector3 in unit.bodies():
-			if _cells.has(BuildGrid.world_to_cell(spot)):
+			if _is_on_fire(BuildGrid.world_to_cell(spot)):
 				unit_manager.damage(unit, recipe.damage * time, spot)
+
+
+func _is_on_fire(cell: Vector2i) -> bool:
+	return _cells.has(cell) or _ground.has(cell)
 
 
 # ---------------------------------------------------------------------------
@@ -207,6 +235,9 @@ func _draw() -> void:
 	var count := 0
 	for cell: Vector2i in _cells:
 		count = _add_flames(count, cell, 0.0)
+	for cell: Vector2i in _ground:
+		if not _cells.has(cell):
+			count = _add_flames(count, cell, 0.0)
 	for building: Node3D in _buildings:
 		var area := BuildGrid.footprint_of(building)
 		var data: BuildingData = building.get_meta("building_data")

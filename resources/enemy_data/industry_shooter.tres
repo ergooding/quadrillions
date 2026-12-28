@@ -17,7 +17,7 @@ weight = 0.8
 
 [sub_resource type="Resource" id="AttackAbility"]
 script = ExtResource("attack_ability")
-damage = 5.0
+damage = 8.0
 interval = 2.2
 reach = 5.0
 shot_color = Color(1.0, 0.8, 0.45, 1)

@@ -18,6 +18,9 @@ const LIGHT_TIME: float = 0.11
 const TRAIL_INTERVAL: float = 0.022
 ## How high above the ground things are hit.
 const HIT_HEIGHT: float = 0.35
+## Seconds. See _beam.
+const BEAM_AGE: float = 200.0
+const GLINT := Color(1.0, 0.85, 0.5)
 const EARTH := Color(0.075, 0.055, 0.04)
 const SMOKE := Color(0.20, 0.19, 0.18)
 
@@ -32,6 +35,8 @@ class Shell:
 	var enemy: HordeUnit = null
 	var ability: AttackAbility = null
 	var damage: float = 0.0
+	## A native shot it. It lands where it was aimed at, so whoever walks on gets away.
+	var is_of_natives: bool = false
 	var age: float = 0.0
 	var trail_left: float = 0.0
 	var at: Vector3
@@ -128,8 +133,11 @@ func _physics_process(delta: float) -> void:
 		return
 	_shells = _shells.filter(func(shell: Shell) -> bool: return shell.age < shell.ability.air_time)
 	for shell: Shell in landed:
-		horde_manager.strike(
-			shell.enemy, shell.to, shell.damage, shell.ability, shell.to - shell.from)
+		if shell.is_of_natives:
+			horde_manager.hit_player(shell.to, shell.damage, shell.ability)
+		else:
+			horde_manager.strike(
+				shell.enemy, shell.to, shell.damage, shell.ability, shell.to - shell.from)
 		if shell.ability.push == null:
 			_hit(
 				Terrain.lift(shell.to) + Vector3.UP * HIT_HEIGHT, Vector3.DOWN,
@@ -153,6 +161,9 @@ func fire(muzzle: Vector3, at: Vector3, attack: AttackAbility, side: Vector3 = V
 	var way := muzzle.direction_to(hit)
 	_flash(muzzle, way, look, color)
 	var length := muzzle.distance_to(hit)
+	if look.is_beam:
+		_beam(muzzle, hit, way, attack)
+		return
 	var time := length / look.speed
 	for i: int in range(look.count):
 		var from := muzzle
@@ -177,6 +188,29 @@ func fire(muzzle: Vector3, at: Vector3, attack: AttackAbility, side: Vector3 = V
 		for i: int in range(5):
 			_add(Bit.FLASH, hit + _anywhere(attack.splash * 0.6), Vector3.UP * randf_range(0.5, 1.5),
 				0.7, 0.2, 0.0, time + randf() * 0.1, 0.35, Color(1.0, 0.4, 0.08))
+
+
+## A ray that is there at once and until the next one.
+func _beam(muzzle: Vector3, hit: Vector3, way: Vector3, attack: AttackAbility) -> void:
+	var look := _look_of(attack)
+	var time := attack.interval * 1.15
+	# A streak that set out long ago and is so slow that it seems to stand still.
+	var velocity := (hit - muzzle) / BEAM_AGE
+	_add(Bit.STREAK, muzzle, velocity, look.width, look.length * muzzle.distance_to(hit), 0.0,
+		-BEAM_AGE, BEAM_AGE + time, attack.shot_color)
+	_hit(hit, way, look, attack.shot_color, 0.0)
+
+
+## A glint where a shield stopped part of a shot.
+func glint(at: Vector3, height: float) -> void:
+	_add(Bit.FLASH, Terrain.lift(at) + Vector3.UP * height, Vector3.UP * 0.5, 0.35, 0.1, 0.0, 0.0,
+		0.12, GLINT)
+
+
+## Send off a native's shell to a spot.
+func launch_at(muzzle: Vector3, at: Vector3, damage: float, attack: AttackAbility) -> void:
+	launch(null, muzzle, at, damage, attack)
+	_shells.back().is_of_natives = true
 
 
 ## Send off a shell in a high arc. It lands on the enemy after the air_time of the attack, or

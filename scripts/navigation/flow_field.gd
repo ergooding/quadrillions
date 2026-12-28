@@ -33,6 +33,10 @@ const MARGIN: float = 0.25
 const MAX_SLIDE: float = 0.7
 ## Bodies swing to the side by at most this angle, in radians, and get back on course
 ## over this much height. Close to the goal they swing less.
+## A way is straight while it is within this of where it went over the last cells, as the cosine
+## of an angle, and how many cells that are.
+const STRAIGHT: float = 0.82
+const STRAIGHT_LENGTH: float = 4.0
 const MAX_BEND: float = 0.6
 const LANE_LENGTH: float = 10.0
 const LANE_FADE: float = 12.0
@@ -144,7 +148,12 @@ func step(body: FlowBody, delta: float) -> void:
 		var bend := minf(ground.spread / LANE_LENGTH, MAX_BEND) * minf(height / LANE_FADE, 1.0)
 		down = down.rotated(bend * sin(body.lane * TAU + height / LANE_LENGTH))
 	var slope := _slope_at(i)
-	var pace := body.speed / (ground.drag[i] * (1.0 + ground.climb * maxf(slope.dot(down), 0.0)))
+	var speed := body.speed
+	if ground.charge != null:
+		_run_on(body, delta)
+		if body.run >= ground.charge.run_up:
+			speed *= ground.charge.faster
+	var pace := speed / (ground.drag[i] * (1.0 + ground.climb * maxf(slope.dot(down), 0.0)))
 	var wanted := down * pace
 	if strays:
 		wanted -= (slope * ground.slide[i]).limit_length(pace * MAX_SLIDE)
@@ -182,6 +191,22 @@ func step(body: FlowBody, delta: float) -> void:
 # ---------------------------------------------------------------------------
 # Movement
 # ---------------------------------------------------------------------------
+
+## Count how far a body has gone straight on. It may bend a little, but not turn a corner.
+func _run_on(body: FlowBody, delta: float) -> void:
+	var way := Vector2(body.velocity.x, body.velocity.z)
+	var distance := way.length() * delta
+	if distance <= 0.0:
+		body.run = 0.0
+		return
+	way = way.normalized()
+	if body.run == 0.0 or way.dot(body.heading) < STRAIGHT:
+		body.run = 0.0
+		body.heading = way
+	else:
+		body.heading = body.heading.lerp(way, 1.0 - exp(-distance / STRAIGHT_LENGTH)).normalized()
+	body.run += distance
+
 
 ## The way down at a spot, blended from the cells around it.
 func _down_at(at: Vector2, own: int, surface: Surface, is_tight: bool) -> Vector2:

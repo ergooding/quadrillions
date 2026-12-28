@@ -9,7 +9,7 @@ signal landed(cell: Vector2i)
 ## The player doesn't want to play this map.
 signal leave_requested
 
-const PANEL_SIZE := Vector2(420.0, 254.0)
+const PANEL_SIZE := Vector2(490.0, 440.0)
 ## How far away the camera is while the player chooses, and when it comes down.
 const OVERVIEW: float = 74.0
 const CLOSE_UP: float = 26.0
@@ -69,6 +69,8 @@ func _build_panel() -> void:
 	_add_label(panel, "Choose where to land", UiArt.GOLD, 18.0)
 	_add_label(panel, "Click in the yellow zone. The bright\nground is where you can build then.", UiArt.TEXT_DIM, 42.0)
 	_survey_label = _add_label(panel, "", UiArt.TEXT, 94.0)
+	_survey_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_survey_label.size.x = PANEL_SIZE.x - 40.0
 	var button := ConsoleButton.new()
 	button.text = "Back to the sector" if GameRun.setup.is_expedition else "Main menu"
 	button.position = Vector2(18.0, PANEL_SIZE.y - 46.0)
@@ -176,6 +178,9 @@ func _show_survey(cell: Vector2i) -> void:
 	lines.append(
 		"Nearest natives: %d cells away" % survey.natives if survey.natives >= 0
 		else "Nearest natives: unknown")
+	lines.append("")
+	lines.append(Terrain.map.civilization.tactics)
+	lines.append("What helps: %s" % Terrain.map.civilization.answer)
 	_survey_label.text = "\n".join(lines)
 
 

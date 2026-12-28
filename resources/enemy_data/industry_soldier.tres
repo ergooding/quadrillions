@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=14 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=15 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/industry_soldier.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/hordes/enemy_data.gd" id="enemy_data"]
@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scripts/hordes/loot_choice.gd" id="loot_choice"]
 [ext_resource type="Resource" path="res://resources/materials/flesh.tres" id="flesh"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+[ext_resource type="Resource" path="res://resources/shot_looks/rifle.tres" id="look"]
 
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move_ability")
@@ -16,8 +17,10 @@ variation = 0.5
 [sub_resource type="Resource" id="AttackAbility"]
 script = ExtResource("attack_ability")
 damage = 5.0
-interval = 1.0
-reach = 0.5
+interval = 1.6
+reach = 4.0
+shot_color = Color(1.0, 0.8, 0.45, 1)
+look = ExtResource("look")
 
 [sub_resource type="Resource" id="LootChoice"]
 script = ExtResource("loot_choice")
@@ -43,7 +46,7 @@ weight = 1.0
 script = ExtResource("enemy_data")
 id = "industry_soldier"
 display_name = "Fusilier"
-description = "A volunteer with a helmet, a long coat and a bayonet, who holds the line."
+description = "A volunteer with a helmet, a long coat and a rifle, who shoots at what is beside the way without stopping."
 material = ExtResource("flesh")
 max_health = 10.0
 unit_reach = 1.2

@@ -20,5 +20,9 @@ var spill: float = 1.0
 ## Seconds for which it goes straight on because it ran into something.
 var steady: float = 0.0
 
+## How far it has gone straight on, and which way that is. See ChargeAbility.
+var run: float = 0.0
+var heading: Vector2 = Vector2.ZERO
+
 ## How fast it moves on plain ground, in units/second.
 var speed: float = 3.0

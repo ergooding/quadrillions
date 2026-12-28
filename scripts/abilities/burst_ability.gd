@@ -13,6 +13,8 @@ extends Ability
 ## It sets fire to the ground there, where that can burn. See Fire.
 @export var ignites: bool = false
 
+## For so many seconds the ground there burns, whatever it is made of. For enemies only.
+@export var burns: float = 0.0
 ## It also goes off as soon as it attacks something, rather than fighting.
 @export var on_contact: bool = false
 

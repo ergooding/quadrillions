@@ -23,6 +23,8 @@ static func create(data: Resource, types: Dictionary) -> HandbookArticle:
 		_add_enemy(result, data, types)
 	elif data is Civilization:
 		var civilization := data as Civilization
+		result.add("How it fights", civilization.tactics)
+		result.add("What helps", civilization.answer.left(1).to_upper() + civilization.answer.substr(1))
 		result.add("Who fights for it", _names(civilization.people))
 		result.add("What it builds", _names(civilization.buildings))
 	elif data is NativeGroup:
@@ -307,6 +309,8 @@ static func _numbers(data: EntityData) -> String:
 			lines.append("Does %s times the damage to native buildings" % _number(attack.against_buildings))
 		if attack.line > 0.0:
 			lines.append("Hits everybody in the line of its shot")
+		if attack.builds_up > 0.0:
+			lines.append("Does more damage the longer it stays on one target, up to %s times as much" % _number(attack.most_built_up))
 		if attack.salvo > 1:
 			lines.append("Hits %d natives at once" % attack.salvo)
 		if attack.on_hit != null:
@@ -320,6 +324,15 @@ static func _numbers(data: EntityData) -> String:
 		if armor.standing > 0.0:
 			lines.append("Armor takes %s off every hit while it closes the way" % _number(
 				armor.amount + armor.standing))
+	var shield := ShieldAbility.of(data)
+	if shield != null:
+		lines.append("Takes %d%% off direct shots at %s within %s. Several add up to %d%% at most. Shells, explosions and blows get through" % [
+			roundi(shield.share * 100.0), "those behind it" if shield.is_behind_only else "others",
+			_number(shield.radius), roundi(ShieldAbility.MOST * 100.0)])
+	var charge := ChargeAbility.of(data)
+	if charge != null:
+		lines.append("After %s cells straight on it is %s times as fast, and its first blow does %s times the damage" % [
+			_number(charge.run_up), _number(charge.faster), _number(charge.blow)])
 	var thorns := ThornsAbility.of(data)
 	if thorns != null:
 		lines.append("Whoever hits it by hand takes %s damage" % _number(thorns.damage))
@@ -337,6 +350,8 @@ static func _numbers(data: EntityData) -> String:
 		lines.append("Bursts for %s damage within %s%s" % [
 			_number(burst.damage), _number(burst.radius), ", and starts a fire" if burst.ignites else ""
 		])
+	if burst != null and burst.burns > 0.0:
+		lines.append("Leaves the ground burning for %s seconds" % _number(burst.burns))
 	if burst != null and burst.seeds > 0:
 		lines.append("Leaves %d smaller bursts behind" % burst.seeds)
 	if burst != null and burst.push != null:

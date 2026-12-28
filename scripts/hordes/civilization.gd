@@ -21,6 +21,11 @@ const ALL: Array[String] = [
 @export var id: String = ""
 @export var display_name: String = ""
 @export_multiline var description: String = ""
+## How it fights, and what helps against that. Shown before the player lands.
+@export_multiline var tactics: String = ""
+@export_multiline var answer: String = ""
+## How large its waves are compared to others, because its people are stronger or weaker.
+@export var numbers: float = 1.0
 ## Of its cloth and banners.
 @export var color: Color = Color.WHITE
 ## One for every Role, in that order.

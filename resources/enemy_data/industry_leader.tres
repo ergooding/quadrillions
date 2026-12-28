@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=18 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=19 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/industry_leader.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/hordes/enemy_data.gd" id="enemy_data"]
@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://scripts/hordes/loot_choice.gd" id="loot_choice"]
 [ext_resource type="Resource" path="res://resources/materials/metal.tres" id="metal"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+[ext_resource type="Resource" path="res://resources/shot_looks/shell.tres" id="look"]
 
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move_ability")
@@ -19,8 +20,14 @@ weight = 20.0
 [sub_resource type="Resource" id="AttackAbility"]
 script = ExtResource("attack_ability")
 damage = 45.0
-interval = 1.8
-reach = 0.7
+interval = 3.0
+reach = 8.0
+shot_color = Color(1.0, 0.7, 0.35, 1)
+splash = 2.5
+is_lobbed = true
+air_time = 0.8
+prefers_buildings = true
+look = ExtResource("look")
 
 [sub_resource type="Resource" id="ArmorAbility"]
 script = ExtResource("armor_ability")
@@ -50,7 +57,7 @@ weight = 1.0
 script = ExtResource("enemy_data")
 id = "industry_leader"
 display_name = "Steam Tank"
-description = "Riveted plate and a cannon on tracks. Leads the largest armies, and its crew fights on when it is destroyed."
+description = "Riveted plate and a cannon on tracks. Shells buildings from afar, and everything beside them. Its crew fights on when it is destroyed."
 material = ExtResource("metal")
 max_health = 360.0
 unit_reach = 1.9

@@ -15,6 +15,8 @@ extends Resource
 @export var width: float = 0.07
 ## A soft, dull thing such as a stone, instead of something that glows.
 @export var is_dull: bool = false
+## A ray that stays until the next hit, instead of something that flies.
+@export var is_beam: bool = false
 ## How high the arc is, as a share of the distance.
 @export var arc: float = 0.0
 

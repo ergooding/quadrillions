@@ -60,11 +60,13 @@ extends EntityData
 ## because every enemy needs to know in every frame.
 var mends: bool = false
 var shoots: bool = false
+var shields: bool = false
 ## From its MoveAbility.
 var weight: float = 1.0
 
 
 func look_up_parts() -> void:
+	shields = ShieldAbility.of(self) != null
 	mends = MendAbility.of(self) != null
 	shoots = AttackAbility.of(self) != null and AttackAbility.of(self).is_ranged()
 	var move := MoveAbility.of(self)

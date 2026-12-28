@@ -49,7 +49,8 @@ func _physics_process(delta: float) -> void:
 		if building.weapon != null:
 			building.weapon.tick(delta)
 			if building.weapon.is_ready():
-				_shoot(building)
+				if not horde_manager.shoot(building):
+					building.weapon.cooldown = LOOK_INTERVAL
 		if building.data.mends:
 			_mend(building, delta)
 
@@ -89,27 +90,6 @@ func remove(building: NativeBuilding) -> void:
 	if settlement.buildings.is_empty():
 		settlement.is_destroyed = true
 		settlement_destroyed.emit(settlement)
-
-
-func _shoot(building: NativeBuilding) -> void:
-	var from := building.position
-	var attack := building.weapon.ability
-	var target := horde_manager.unit_manager.nearest_in_reach(
-		attack, from, Terrain.ground_height(from))
-	var muzzle := Terrain.lift(from) + Vector3.UP * building.data.height * 0.9
-	if target != null:
-		building.weapon.use()
-		var spot := target.nearest_spot(from)
-		horde_manager.shots.fire(muzzle, spot, attack)
-		horde_manager.unit_manager.damage(target, attack.damage, spot)
-		return
-	var other := horde_manager.building_in_reach(attack, from, Terrain.ground_height(from))
-	if other == null:
-		building.weapon.cooldown = LOOK_INTERVAL
-		return
-	building.weapon.use()
-	horde_manager.shots.fire(muzzle, other.position, attack)
-	horde_manager.hit_building(other, attack.damage)
 
 
 ## Heal the natives and buildings around it.

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=18 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=19 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/city_leader.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/hordes/enemy_data.gd" id="enemy_data"]
@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://scripts/hordes/loot_choice.gd" id="loot_choice"]
 [ext_resource type="Resource" path="res://resources/materials/metal.tres" id="metal"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+[ext_resource type="Resource" path="res://resources/shot_looks/sun_beam.tres" id="look"]
 
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move_ability")
@@ -18,9 +19,14 @@ weight = 20.0
 
 [sub_resource type="Resource" id="AttackAbility"]
 script = ExtResource("attack_ability")
-damage = 45.0
-interval = 1.8
-reach = 0.7
+damage = 3.0
+interval = 0.4
+reach = 9.0
+shot_color = Color(1.0, 0.82, 0.35, 1)
+builds_up = 0.1
+most_built_up = 4.0
+prefers_buildings = true
+look = ExtResource("look")
 
 [sub_resource type="Resource" id="ArmorAbility"]
 script = ExtResource("armor_ability")
@@ -50,7 +56,7 @@ weight = 1.0
 script = ExtResource("enemy_data")
 id = "city_leader"
 display_name = "Sun Mirror"
-description = "A dish of polished bronze that gathers sunlight. Leads the largest armies, and its crew fights on when it is destroyed."
+description = "A dish of polished bronze that gathers sunlight and burns one building from far away. The longer the ray stays on it, the hotter it gets. Whoever gets close to the mirror puts an end to that. Its crew fights on when it is destroyed."
 material = ExtResource("metal")
 max_health = 360.0
 unit_reach = 1.9

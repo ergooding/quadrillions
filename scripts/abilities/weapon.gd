@@ -27,6 +27,11 @@ var force: float = 1.0
 var haste: float = 1.0
 
 
+## What it hit last, as an instance id, and how many times in a row before that.
+var last_target: int = 0
+var in_a_row: int = 0
+
+
 func _init(p_ability: AttackAbility, p_stat: int = -1, p_upkeep: UpkeepAbility = null) -> void:
 	ability = p_ability
 	stat = p_stat
@@ -36,6 +41,8 @@ func _init(p_ability: AttackAbility, p_stat: int = -1, p_upkeep: UpkeepAbility =
 ## Damage of one attack, bonuses included.
 func damage() -> float:
 	var result := ability.damage * force * (1.0 if stat < 0 else Progress.factor(stat))
+	if ability.builds_up > 0.0:
+		result *= minf(1.0 + ability.builds_up * in_a_row, ability.most_built_up)
 	return result * upkeep.unpaid_damage if upkeep != null and Economy.is_unpaid else result
 
 
@@ -57,6 +64,14 @@ func since_attack() -> float:
 ## Start the wait until the next attack. Whoever owns it deals the damage.
 func use() -> void:
 	cooldown = ability.interval
+
+
+## The same against somebody or something, for an attack that builds up on one target.
+func use_on(target: Object) -> void:
+	use()
+	var id := target.get_instance_id()
+	in_a_row = in_a_row + 1 if id == last_target else 0
+	last_target = id
 
 
 ## Begin a sweep towards a side. It can't be stopped or turned any more.

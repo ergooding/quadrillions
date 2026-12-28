@@ -19,6 +19,8 @@ var tight: PackedByteArray = PackedByteArray()
 var climb: float = CLIMB
 ## Seconds it takes to turn.
 var momentum: float = 0.0
+## What it does on a straight way, or null.
+var charge: ChargeAbility = null
 ## How far its streams spread out, in cells to each side.
 var spread: float = 0.0
 
@@ -31,6 +33,7 @@ static func create(map: MapData, enemy: EnemyData, run_seed: int) -> FlowGround:
 	var result := FlowGround.new()
 	result._enemy = enemy
 	result.momentum = enemy.momentum
+	result.charge = ChargeAbility.of(enemy)
 	result.spread = enemy.spread
 	result.climb = CLIMB * enemy.terrain_sensitivity
 	var size := BuildGrid.GRID_SIZE
@@ -59,6 +62,7 @@ func with_changed(map: MapData, cells: Array[Vector2i]) -> FlowGround:
 	result._enemy = _enemy
 	result._bumps = _bumps
 	result.momentum = momentum
+	result.charge = charge
 	result.spread = spread
 	result.climb = climb
 	result.cost = cost.duplicate()

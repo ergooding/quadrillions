@@ -24,6 +24,9 @@ signal unit_looted(position: Vector3, loot: Dictionary)
 ## Emitted when a hit or an explosion may set fire to the ground. chance is from 0 to 1.
 signal ignited(position: Vector3, radius: float, chance: float, spares_buildings: bool)
 
+## Emitted when the ground around a spot burns for so many seconds.
+signal scorched(position: Vector3, radius: float, seconds: float)
+
 ## Emitted when something has gone off, to be drawn.
 signal burst(position: Vector3, radius: float, color: Color)
 ## The same for an explosion that throws things.
@@ -53,6 +56,11 @@ const SPREAD_SPEED: float = 2.0
 ## A unit being fought gets away once it is this much further off than it had to
 ## be to start the fight.
 const LET_GO_FACTOR: float = 1.25
+
+## For those that prefer other buildings, walls are this much further away than they are.
+const WALLS_LAST: float = 1000.0
+## Shields that stop at least this share of a shot glint.
+const SHOWN_COVER: float = 0.3
 
 ## How fast somebody who is dragged is lifted off the ground.
 const PULL_LIFT: float = 4.0
@@ -100,6 +108,10 @@ var _models: Dictionary = {}   # EnemyData -> PoseModel
 var index := EnemyIndex.new()
 
 var _frame: int = 0
+
+## Whether anybody with a ShieldAbility has come, and the widest one.
+var _has_shields: bool = false
+var _widest_shield: float = 0.0
 
 ## Who leaves the way to attack a unit.
 var _holding := Holding.new()
@@ -216,6 +228,9 @@ func spawn(data: EnemyData, spawn_pos: Vector3, territory: Territory = null) -> 
 		_models[data] = PoseModel.new(data, crowd_shade)
 		add_child(_models[data])
 		data.look_up_parts()
+		if data.shields:
+			_has_shields = true
+			_widest_shield = maxf(_widest_shield, ShieldAbility.of(data).radius)
 
 	var u := HordeUnit.new()
 	u.data = data
@@ -551,7 +566,8 @@ func _use_parts(u: HordeUnit, delta: float) -> void:
 	if u.data.shoots and u.state == HordeUnit.State.MOVING:
 		u.weapon.tick(delta)
 		if u.weapon.is_ready():
-			_shoot_from_way(u)
+			if not shoot(u):
+				u.weapon.cooldown = 0.25   # look again soon
 
 
 func _mend_around(u: HordeUnit) -> void:
@@ -562,33 +578,72 @@ func _mend_around(u: HordeUnit) -> void:
 			other.hp = minf(other.hp + mend.amount, other.data.max_health)
 
 
-## Hit the nearest of the player's units in reach, or else the nearest building.
-func _shoot_from_way(u: HordeUnit) -> void:
-	var from := u.drawn_position()
+## Have a native, or a building of theirs, shoot at what is in reach: units first and then the
+## nearest building, unless it prefers those. Returns false if there is nothing.
+func shoot(shooter: HordeUnit) -> bool:
+	var from := shooter.drawn_position()
 	var height := Terrain.ground_height(from)
-	var attack := u.weapon.ability
+	var attack := shooter.weapon.ability
 	var target := unit_manager.nearest_in_reach(attack, from, height)
-	if target != null:
-		u.weapon.use()
-		var spot := target.nearest_spot(from)
-		shots.fire(_muzzle_of(u, spot), spot, attack)
-		unit_manager.damage(target, attack.damage, spot)
-		return
-	var building := building_in_reach(attack, from, height)
+	var building: Node3D = null
+	if target == null or attack.prefers_buildings:
+		building = building_in_reach(attack, from, height, shooter.weapon.last_target)
 	if building != null:
-		u.weapon.use()
-		shots.fire(_muzzle_of(u, building.position), building.position, attack)
-		hit_building(building, attack.damage)
+		shooter.weapon.use_on(building)
+		var spot := BuildGrid.closest_spot(building, from)
+		if attack.is_lobbed:
+			shots.launch_at(_muzzle_of(shooter, spot), spot, shooter.weapon.damage(), attack)
+			return true
+		shots.fire(_muzzle_of(shooter, building.position), building.position, attack)
+		_hit_or_splash(building, spot, shooter.weapon.damage(), attack)
+	elif target != null:
+		shooter.weapon.use_on(target)
+		var spot := target.nearest_spot(from)
+		if attack.is_lobbed:
+			shots.launch_at(_muzzle_of(shooter, spot), spot, shooter.weapon.damage(), attack)
+			return true
+		shots.fire(_muzzle_of(shooter, spot), spot, attack)
+		if attack.splash > 0.0:
+			hit_player(spot, shooter.weapon.damage(), attack)
+		else:
+			unit_manager.damage(target, shooter.weapon.damage(), spot)
 	else:
-		u.weapon.cooldown = 0.25   # look again soon
+		return false
+	return true
 
 
-## The nearest of the player's buildings that an attack from a spot can hit, or null.
-func building_in_reach(attack: AttackAbility, from: Vector3, height: float) -> Node3D:
+func _hit_or_splash(building: Node3D, spot: Vector3, damage: float, attack: AttackAbility) -> void:
+	if attack.splash > 0.0:
+		hit_player(spot, damage, attack)
+	else:
+		hit_building(building, damage)
+
+
+## An attack of a native lands at a spot, and hurts what the player has there. Shots does this
+## when a shell comes down.
+func hit_player(at: Vector3, damage: float, attack: AttackAbility) -> void:
+	for building: Node3D in BuildGrid.buildings_around(at, attack.splash):
+		hit_building(building, damage)
+	if attack.push != null:
+		explode(at, attack.push, attack.shot_color)
+	unit_manager.blast(at, attack.splash, damage)
+	if attack.ignites > 0.0:
+		ignited.emit(at, attack.splash, attack.ignites, false)
+
+
+## The nearest of the player's buildings that an attack from a spot can hit, or null. One that
+## prefers buildings takes walls last, and stays with the one that has the instance id last.
+func building_in_reach(
+		attack: AttackAbility, from: Vector3, height: float, last: int = 0) -> Node3D:
 	var nearest: Node3D = null
 	var nearest_distance := INF
 	for building: Node3D in BuildGrid.buildings_around(from, attack.longest_reach(height)):
 		var distance := BuildGrid.distance_to_building(building, from)
+		if attack.prefers_buildings:
+			if building.get_instance_id() == last:
+				distance = -1.0
+			elif (building.get_meta("building_data") as BuildingData).target_distance <= 0.0:
+				distance += WALLS_LAST
 		if distance < nearest_distance and attack.can_reach(
 			from, height, BuildGrid.closest_spot(building, from)
 		):
@@ -597,9 +652,11 @@ func building_in_reach(attack: AttackAbility, from: Vector3, height: float) -> N
 	return nearest
 
 
-## Where a shot at a spot leaves an enemy.
+## Where a shot at a spot leaves a native.
 func _muzzle_of(u: HordeUnit, at: Vector3) -> Vector3:
 	var from := u.drawn_position()
+	if u.is_building():
+		return Terrain.lift(from) + Vector3.UP * u.data.height * 0.9
 	return Vector3(from.x, u.floor_height + u.data.height * 0.75, from.z) + from.direction_to(at) * u.data.radius
 
 
@@ -628,17 +685,30 @@ func _update_attacking(u: HordeUnit, delta: float) -> void:
 
 	u.weapon.tick(delta)
 	if u.weapon.is_ready():
-		u.weapon.use()
+		u.weapon.use_on(u.attack_target)
 		if _bursts_on_contact(u):
 			_die(u, false)
 			return
 		var attack := u.weapon.ability
 		if attack.is_ranged():
 			shots.fire(_muzzle_of(u, u.attack_target.position), u.attack_target.position, attack)
-		hit_building(
-			u.attack_target, attack.damage * attack.climb_force(_climb_to(u, u.attack_target))
-		)
+		_hit_or_splash(
+			u.attack_target, BuildGrid.closest_spot(u.attack_target, u.position),
+			u.weapon.damage() * _charge_force(u) * attack.climb_force(_climb_to(u, u.attack_target)),
+			attack)
 		# hit_building may have freed the node; guard below catches it next tick.
+
+
+## How many times its damage a blow does after a charge. That ends it, and throws the units in
+## front of whoever charged.
+func _charge_force(u: HordeUnit) -> float:
+	var charge := ChargeAbility.of(u.data)
+	if charge == null or u.run < charge.run_up:
+		return 1.0
+	u.run = 0.0
+	if charge.push != null:
+		unit_manager.push(u.drawn_position(), charge.push, u.facing)
+	return charge.blow
 
 
 ## Take health from a building, less what its armor stops.
@@ -683,7 +753,7 @@ func _update_fighting(u: HordeUnit, delta: float) -> void:
 		u.facing = offset.normalized()
 	u.weapon.tick(delta)
 	if u.weapon.is_ready():
-		u.weapon.use()
+		u.weapon.use_on(u.unit_target)
 		if _bursts_on_contact(u):
 			_die(u, false)
 			return
@@ -692,7 +762,10 @@ func _update_fighting(u: HordeUnit, delta: float) -> void:
 			Terrain.ground_height(spot) - Terrain.ground_height(u.position)
 		)
 		var foe := u.unit_target   # when it bursts, it throws this one away from it
-		unit_manager.damage(foe, attack.damage * attack.climb_force(rise), spot)
+		if attack.is_ranged():
+			shots.fire(_muzzle_of(u, spot), spot, attack)
+		var force := _charge_force(u)
+		unit_manager.damage(foe, u.weapon.damage() * force * attack.climb_force(rise), spot)
 		var thorns := ThornsAbility.of(foe.data)
 		if thorns != null and not attack.is_ranged():
 			damage_unit(
@@ -1056,6 +1129,11 @@ func damage_unit(
 		amount *= attack.against_buildings
 	if unit.marked_for > 0.0:
 		amount *= 1.0 + unit.marked_by
+	if _has_shields and ShieldAbility.stops(attack) and not unit.is_building():
+		var stopped := _covered(unit) * (1.0 - minf(attack.pierces, 1.0))
+		amount *= 1.0 - stopped
+		if stopped >= SHOWN_COVER and unit.is_seen:
+			shots.glint(unit.drawn_position(), unit.data.height)
 	var pierced := unit.corroded + (attack.pierces if attack != null else 0.0)
 	unit.hp -= AttackAbility.damage_to(unit.data, amount, minf(pierced, 1.0))
 	if unit.hp <= 0.0:
@@ -1070,6 +1148,20 @@ func damage_unit(
 			_tear_down(unit)
 	elif unit.hp <= 0.0:
 		_die(unit, true, way)
+
+
+## The share of a direct shot at a native that the shields around it stop.
+func _covered(unit: HordeUnit) -> float:
+	var result := 0.0
+	for other: HordeUnit in index.around(unit.position, _widest_shield):
+		if other == unit or not other.data.shields:
+			continue
+		var shield := ShieldAbility.of(other.data)
+		if shield.covers(other.position, other.facing, unit.position):
+			result += shield.share
+			if result >= ShieldAbility.MOST:
+				return ShieldAbility.MOST
+	return result
 
 
 ## A native building has no health left.
@@ -1124,3 +1216,5 @@ func _go_off(at: Vector3, ability: BurstAbility) -> void:
 	unit_manager.blast(at, ability.radius, ability.damage)
 	if ability.ignites:
 		ignited.emit(at, ability.radius, 1.0, false)
+	if ability.burns > 0.0:
+		scorched.emit(at, ability.radius, ability.burns)

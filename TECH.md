@@ -63,6 +63,9 @@ Rationale:
 - `Vision.settlement_found` tells `WaveSpawner` about the first contact, and `RoutePreview` leaves out streams from settlements that aren't revealed.
 
 ### Civilizations
+- How each fights is made of parts that any type can have: `ShieldAbility`, `ChargeAbility`, and `builds_up` and `prefers_buildings` in `AttackAbility`. `Civilization.numbers` scales its waves, and `tactics` and `answer` are the texts about it.
+- A charge is counted in `FlowBody.run` by `FlowField.step`, from the way and distance only, so the route preview charges too.
+- `HordeManager.shoot` is how natives and their buildings shoot. Shells of natives are `Shots.launch_at`, and land in `HordeManager.hit_player`.
 - A `Civilization` lists who fills each `Role`, its buildings and what stands in its square. Wave schedules (`WaveOption.role`) and groups (`GroupMember.role`) only name roles, and `WavePlan` and `Territories` look up who that is. So every world type works with every civilization.
 - `MapData.civilization` is the one of the run. It comes from `RunSetup.civilization`, which `Campaign` sets by the ring of the world, or from the seed of the map (`Civilization.of_seed`). Which one it is changes nothing else about the map.
 

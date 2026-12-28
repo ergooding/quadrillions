@@ -6,6 +6,8 @@ extends Control
 const SIDE_WIDTH: float = 460.0
 const TOP_HEIGHT: float = 44.0
 const EDGE: float = 24.0
+## From the edge of what scrolls.
+const INSET: float = 10.0
 const LINE: float = 24.0
 const WORLD_RADIUS: float = 17.0
 const HELD_COLOR := Color(0.4, 0.85, 1.0)
@@ -17,6 +19,10 @@ var _map: Control = null
 var _top: Label = null
 var _assets: Label = null
 var _side: FramedPanel = null
+## What is in the side panel. It scrolls if there is more than fits.
+var _page: Control = null
+## Always in sight below it.
+var _launch: ConsoleButton = null
 var _message: Label = null
 ## Where the next thing in the side panel goes.
 var _next_y: float = 0.0
@@ -81,6 +87,25 @@ func _ready() -> void:
 	_side.offset_top = TOP_HEIGHT
 	_side.screens = [Rect2(12.0, 12.0, -12.0, -12.0)]
 	add_child(_side)
+	var scroll := ScrollContainer.new()
+	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 14)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.offset_bottom = -62.0
+	_side.add_child(scroll)
+	_launch = ConsoleButton.new()
+	_launch.text = "Launch the expedition"
+	_launch.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	_launch.offset_left = EDGE
+	_launch.offset_right = -EDGE
+	_launch.offset_top = -56.0
+	_launch.offset_bottom = -22.0
+	_launch.pressed.connect(func() -> void:
+		GameRun.is_debug = false
+		GameRun.begin(get_tree(), _campaign.launch(_chosen, _cargo)))
+	_side.add_child(_launch)
+	_page = Control.new()
+	_page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(_page)
 
 	_assets = UiArt.label("", UiArt.TEXT_DIM)
 	_assets.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -126,9 +151,10 @@ func _refresh() -> void:
 		lines.append("%s (%s)" % [asset.display_name, asset.effect_text()])
 	_assets.text = "  ".join(lines)
 
-	for child: Node in _side.get_children():
+	for child: Node in _page.get_children():
 		child.queue_free()
-	_next_y = 26.0
+	_launch.visible = false
+	_next_y = 12.0
 	if _campaign.outcome != Campaign.Outcome.NONE:
 		_show_outcome()
 	elif not _campaign.offer.is_empty():
@@ -136,6 +162,7 @@ func _refresh() -> void:
 	else:
 		_show_world()
 	_message = _add_text("", UiArt.RED)
+	_page.custom_minimum_size.y = _next_y + LINE
 	_map.queue_redraw()
 
 
@@ -183,6 +210,8 @@ func _show_world() -> void:
 	_add_text("Natives: %s, at %d%% of normal strength" % [
 		world.civilization.display_name, roundi(_campaign.danger_of(world) * 100.0)
 	])
+	_add_text("%s What helps: %s" % [
+		world.civilization.tactics, world.civilization.answer], UiArt.TEXT_DIM)
 	_add_text("Mission: %s (%s). %s" % [
 		world.mission.display_name, world.mission.mode.display_name, world.mission.brief()
 	])
@@ -202,10 +231,7 @@ func _show_world() -> void:
 		_add_text("Cargo, at most %d of each:" % _campaign.cargo_limit())
 		for type: String in BuildingActions.CARGO:
 			_add_cargo_row(type)
-	_next_y += 6.0
-	_add_button("Launch the expedition", func() -> void:
-		GameRun.is_debug = false
-		GameRun.begin(get_tree(), _campaign.launch(world, _cargo)))
+	_launch.visible = true
 
 
 func _add_cargo_row(type: String) -> void:
@@ -214,11 +240,11 @@ func _add_cargo_row(type: String) -> void:
 	var row := UiArt.label("%s: %d of %d" % [
 		Economy.display_name(type), _cargo[type], _campaign.stock.get(type, 0)
 	])
-	row.position = Vector2(EDGE + 4.0, _next_y + 4.0)
-	_side.add_child(row)
+	row.position = Vector2(INSET + 4.0, _next_y + 4.0)
+	_page.add_child(row)
 	for by: int in [-1, 1]:
 		_add_button_at("+" if by > 0 else "-", Vector2(
-			SIDE_WIDTH - EDGE - (32.0 if by > 0 else 68.0), _next_y
+			SIDE_WIDTH - EDGE - 14.0 - (32.0 if by > 0 else 68.0), _next_y
 		), 32.0, func() -> void:
 			_cargo[type] = clampi(_cargo[type] + by * _campaign.recipe.cargo_step, 0, most)
 			_refresh())
@@ -244,15 +270,15 @@ func _show_infrastructure(world: World) -> void:
 func _add_text(text: String, color: Color = UiArt.TEXT) -> Label:
 	var label := UiArt.label(text, color)
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.position = Vector2(EDGE + 4.0, _next_y)
+	label.position = Vector2(INSET + 4.0, _next_y)
 	label.size.x = SIDE_WIDTH - EDGE * 2.0 - 8.0
-	_side.add_child(label)
+	_page.add_child(label)
 	_next_y += label.get_minimum_size().y + 6.0
 	return label
 
 
 func _add_button(text: String, action: Callable) -> void:
-	_add_button_at(text, Vector2(EDGE, _next_y), SIDE_WIDTH - EDGE * 2.0, action)
+	_add_button_at(text, Vector2(INSET, _next_y), SIDE_WIDTH - EDGE * 2.0, action)
 	_next_y += 38.0
 
 
@@ -262,7 +288,7 @@ func _add_button_at(text: String, at: Vector2, width: float, action: Callable) -
 	button.position = at
 	button.size = Vector2(width, 34.0 if width > 40.0 else 28.0)
 	button.pressed.connect(action)
-	_side.add_child(button)
+	_page.add_child(button)
 
 
 # ---------------------------------------------------------------------------

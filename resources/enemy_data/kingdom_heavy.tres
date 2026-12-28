@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=14 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=18 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/kingdom_heavy.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/hordes/enemy_data.gd" id="enemy_data"]
@@ -8,6 +8,8 @@
 [ext_resource type="Script" path="res://scripts/hordes/loot_choice.gd" id="loot_choice"]
 [ext_resource type="Resource" path="res://resources/materials/metal.tres" id="metal"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+[ext_resource type="Script" path="res://scripts/abilities/push.gd" id="push"]
+[ext_resource type="Script" path="res://scripts/abilities/charge_ability.gd" id="charge_ability"]
 
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move_ability")
@@ -35,11 +37,25 @@ script = ExtResource("loot_choice")
 amounts = {"money": 12}
 weight = 2.0
 
+[sub_resource type="Resource" id="Push"]
+script = ExtResource("push")
+speed = 8.0
+lift = 5.0
+radius = 2.5
+arc = 150.0
+
+[sub_resource type="Resource" id="ChargeAbility"]
+script = ExtResource("charge_ability")
+run_up = 8.0
+faster = 2.0
+blow = 3.0
+push = SubResource("Push")
+
 [resource]
 script = ExtResource("enemy_data")
 id = "kingdom_heavy"
 display_name = "Knight"
-description = "Plate from head to foot, on an armored horse. Light shots hardly scratch it."
+description = "Plate from head to foot, on an armored horse. Gets up to speed on a straight way, and then its first blow hits hard and throws whoever stands there. A turn slows it down again. Light shots hardly scratch it."
 material = ExtResource("metal")
 max_health = 70.0
 unit_reach = 1.5
@@ -56,4 +72,4 @@ route_color = Color(0.75, 0.15, 0.35, 1)
 loot = {"organic": 18}
 loot_choices = Array[ExtResource("loot_choice")]([SubResource("LootChoice"), SubResource("LootChoice2")])
 color = Color(0.62, 0.07, 0.09, 1)
-abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("AttackAbility"), SubResource("ArmorAbility")])
+abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("AttackAbility"), SubResource("ArmorAbility"), SubResource("ChargeAbility")])

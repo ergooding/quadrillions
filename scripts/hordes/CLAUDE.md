@@ -8,11 +8,12 @@
 
 **A new civilization** is a file in `resources/civilizations/`, listed in `Civilization.ALL` and in the rings of `resources/campaign_data/`. It needs somebody for each role, its buildings and a model for its square.
 
-This needs no code if the parts exist: armor, shooting, mending, bursting and crews do. Other behavior must become a part or setting that any type can use, not a class or an id check for one type.
+This needs no code if the parts exist: armor, shields, charges, shooting, mending, bursting and crews do. Other behavior must become a part or setting that any type can use, not a class or an id check for one type.
 
 ## Rules
 
 - **Natives are civilizations**, never "savages": not tribal, animal or lesser in looks, names or text, at any level of technology. The player is the monster. Why: "The natives are civilizations, and the player is the monster" in [DECISIONS.md](../../DECISIONS.md).
+- **Each civilization fights its own way**, and a change to one must keep all three about equally strong: compare them against the same defenses. When you change how one fights, change its `tactics` and `answer`.
 - **Waves and groups name roles**, not types, so that they work for every civilization. Texts that are about all natives do so too: "heavy troops", "main hall".
 - `EnemyData` holds what a type shares besides its parts, `HordeUnit` what one enemy is doing, and `HordeManager` does the rest.
 - **Movement is not here.** Enemies move with `FlowField.step`, and `RoutePreview` runs the same code. See [navigation](../navigation/CLAUDE.md).

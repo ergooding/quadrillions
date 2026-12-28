@@ -75,7 +75,7 @@ func _make_wave(index: int) -> WaveData:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([_seed, "wave", index])
 	var assault := is_assault(index)
-	var threat := _danger * _strength * (
+	var threat := _danger * _strength * _civilization.numbers * (
 		_schedule.first_threat + _schedule.more_each_wave * index
 		+ _schedule.more_squared * index * index
 	)

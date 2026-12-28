@@ -10,6 +10,16 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-28
 
+### Each civilization fights its own way
+City-states hold together, kingdoms charge and industrial nations shoot, so each asks for another defense. This replaces that all three have the same roles with the same numbers.
+- **Decided by Evan:** the proposal, which has:
+  - City-states: Spear Guards cover those close to them against direct shots. The Sun Mirror burns one building from afar, more and more.
+  - Kingdoms: Knights get up to speed on straight ways, and their first blow hits hard and throws units. The Covered Ram shields whoever walks behind it.
+  - Industrial nations: Fusiliers shoot too, the Steam Tank shells groups of buildings, and Gas Carriers leave burning ground. Their waves are smaller.
+  - Light troops stay the bulk of every wave, nobody breaks through walls that they would walk around, and the route preview stays exact. All three are about equally strong. How a civilization fights shows before the player lands.
+- **Result:** in `main`. In scripted battles against the same defenses, sixth and tenth waves on two maps did about as much harm for city-states and kingdoms, and roughly a fifth less for industrial nations.
+- **Unconfirmed:** all numbers. That shells, explosions and blows by hand get through shields, and that shields never stop more than 60%. That a Knight keeps its speed in a gentle bend, and that those who guard a post don't charge. That the Sun Mirror and the Steam Tank shoot at buildings before units and at walls last. That a mirror starts over when it has to fight somebody. That a tank's shell lands where it was aimed at, so whoever walks on gets away. That burning ground hurts natives too, for eight seconds, and doesn't spread.
+
 ### Groups arrange themselves
 Units that are sent somewhere together line up by what they do: those who fight hand to hand in front, those who shoot behind them.
 - **Decided by Evan:** that units organize themselves in sensible ways, such as melee first and ranged at the back.
@@ -44,7 +54,7 @@ The player is the sci-fi monster species that consumes the universe. The natives
 - **Applies to** looks, names and text. Nothing about natives may show them as tribal, animal or lesser, at any level of technology.
 - **Decided by Evan:** to keep all three civilizations from the samples, as different enemies: city-states, kingdoms and industrial nations.
 - **Result:** in `main`. Each has seven kinds of soldiers and machines, five kinds of buildings, and names of its own.
-- **Unconfirmed:** the names and texts. That a world has one civilization: city-states in the outer ring of the campaign, then two rings of kingdoms, then industrial nations up to The Cradle, and elsewhere by the number of the map. That all three have the same roles with the same numbers for now. That the player's species is not called settlers any more. That large natives out in the world became posts that somebody holds.
+- **Unconfirmed:** the names and texts. That a world has one civilization: city-states in the outer ring of the campaign, then two rings of kingdoms, then industrial nations up to The Cradle, and elsewhere by the number of the map. That the player's species is not called settlers any more. That large natives out in the world became posts that somebody holds.
 
 ### Units get upgrade paths, and more kinds
 Fourteen kinds of units in three power steps, each with a path of three upgrades. They are built in this order: first the Marksman, Bulwark and Breaker with upgrades 1 and 2 for everybody, then the Lure and the Impaler, then the Revenant and upgrade 3.

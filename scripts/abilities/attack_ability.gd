@@ -66,6 +66,14 @@ const SHOT_RANGE: float = 2.0
 ## So many are hit at once: the target, and the nearest others in reach.
 @export var salvo: int = 1
 
+## Every further hit on the same target does this share of its damage more, up to so many times
+## as much. Whoever has to do something else starts over. For enemies only, as is the next one.
+@export var builds_up: float = 0.0
+@export var most_built_up: float = 4.0
+
+## Shoots at buildings before units, and at walls last. It stays with one that it has begun with.
+@export var prefers_buildings: bool = false
+
 ## What else its hits do, or null.
 @export var on_hit: HitEffect = null
 

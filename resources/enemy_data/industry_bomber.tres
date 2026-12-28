@@ -33,6 +33,7 @@ script = ExtResource("burst_ability")
 damage = 35.0
 radius = 2.0
 ignites = true
+burns = 8.0
 on_contact = true
 push = SubResource("Push")
 
@@ -50,7 +51,7 @@ weight = 2.0
 script = ExtResource("enemy_data")
 id = "industry_bomber"
 display_name = "Gas Carrier"
-description = "Brings tanks of burning gas up to a building. They go up when the carrier falls or arrives, and set fire to wood."
+description = "Brings tanks of burning gas up to a building. They go up when the carrier falls or arrives, set fire to wood, and leave the ground burning for a while."
 material = ExtResource("flesh")
 max_health = 24.0
 unit_reach = 1.2
