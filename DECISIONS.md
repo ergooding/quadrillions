@@ -75,7 +75,8 @@ Explosions push everything away in a physical simulation, and look much more pro
 ### The style leans into gross body horror
 Evan compared the player's side to the monster of an old creature film, and wants more of that: weird, gross body horror in the spirit of David Cronenberg.
 - **Why:** Evan loves that kind of thing.
-- **Result:** the direction for all art from here on, on top of "colony machines that get grafted with native parts". Designs stay original: no creature or scene of a film is copied.
+- **Result:** the direction for all art from here on, on top of "colony machines that get grafted with native parts". Designs stay original: no creature or scene of a film is copied. In `main` so far: flesh is wet, veined and ripples, and turrets, Juggernauts and Town Halls from II on have slime, blisters and stretched skin.
+- **Unconfirmed:** how all of that looks, and that the first level of everything stays a clean machine.
 
 ### Damage shows on whatever gets hit
 Everything shows signs of wear as it takes damage. It is not worn from the start.

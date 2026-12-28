@@ -105,6 +105,9 @@ def swell(degs, size=.2):
         a = math.radians(deg)
         ball(flesh, *at(1.18, a, 1.12), size + .05 * (i % 3), (1, 1, .7), lump=.25, seg=20)
         tube(flesh, [at(1.2, a, 1.15), at(1.42, a, .95), at(1.44, a, .5), at(1.5, a, .02)], [.07, .06, .05, .06], 10, knob=.25)
+        out = (math.cos(a), math.sin(a), .5)
+        blister(at(1.36, a + .06, 1.16), .075, out); blister(at(1.33, a - .10, 1.08), .05, out)
+        drip(at(1.40, a + .05, .92), .30 + .08 * (i % 2), .03)
 
 
 def living_core(z, r=.54, petals=8, grow=1.0):
@@ -120,6 +123,8 @@ def jaw(k=1.0):
     for i in range(7):
         x = -.39 + i * .13
         cyl(bone, *P(x, -1.65 + abs(x) * .1, 1.06 - abs(x) * .28), .045 * k, (.2 + .05 * (i % 2)) * k, .004, n=8, bevel=0, rot=(math.pi, 0, 0))
+    for x, l in ((-.33, .30), (-.06, .46), (.20, .24), (.37, .38)):
+        drip(P(x, -1.68 + abs(x) * .1, 1.04 - abs(x) * .28), l * k, .026 * k)
 
 
 def level(WHICH):

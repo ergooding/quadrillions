@@ -99,11 +99,15 @@ def damage(mz, my, w, h, k=1.0):
         for i in range(5):
             x = (i - 2) / 2 * w
             fang((x, my + .04 + abs(x) * .35, mz - h - .07), (x, my - .04 + abs(x) * .35, mz - h + .10 + .04 * (i % 2)), .034 * k)
+        for x, l in ((-w * .7, .16), (w * .15, .26), (w * .8, .12)):
+            drip((x, my + .02 + abs(x) * .35, mz - h - .13), l * k, .022 * k)
     with part("damage_2", parent="turret"):       # one above, and tusks
         tube(bone, [(-w - .10, my + .44, mz + h * .5), (-w - .04, my + .16, mz + h + .06), (0, my + .04, mz + h + .12), (w + .04, my + .16, mz + h + .06), (w + .10, my + .44, mz + h * .5)], [.05 * k, .06 * k, .07 * k, .06 * k, .05 * k], 9, knob=.2)
         for i in range(6):
             x = (i - 2.5) / 2.5 * w
             fang((x, my + .08 + abs(x) * .3, mz + h + .07), (x, my + .0 + abs(x) * .3, mz + h - .11 - .04 * (i % 2)), .034 * k)
+        for a, b in ((-.75, -.55), (.35, .5), (.95, .8)):   # slime between the jaws
+            string((a * w, my + .02 + abs(a * w) * .3, mz + h + .02), (b * w, my + .03 + abs(b * w) * .35, mz - h - .04), .017 * k, .0)
         for s in SIDES:
             tube(bone, [(s * (w + .10), my + .38, mz - h), (s * (w + .22), my + .10, mz - h - .06), (s * (w + .18), my - .16, mz - .02), (s * (w + .06), my - .28, mz + h * .8)], [.065 * k, .06 * k, .045 * k, .004], 9, knob=.2)
     with part("damage_3", parent="turret"):       # ribs that hold it all, and a throat
@@ -112,7 +116,9 @@ def damage(mz, my, w, h, k=1.0):
                 y = my + .62 + q * .15
                 tube(bone, [(s * (w + .06), y, mz - .10), (s * (w + .22 * k), y - .02, mz + .10), (s * (w + .16 * k), y - .10, mz + l * .62), (s * w * .45, y - .30, mz + l + .08)], [.055 * k, .06 * k, .045 * k, .004], 8, knob=.3)
             tube(flesh, [(s * (w + .02), my + .46, mz + h), (s * (w + .10), my + .26, mz), (s * (w + .02), my + .16, mz - h)], [.055, .075, .05], 8, knob=.2)
+            sheet(skin, [(s * (w + .10), my + .40, mz + h * .5), (s * (w + .06), my + .24, mz + h * .9), (s * (w - .02), my + .13, mz + h + .06)], [(s * (w + .10), my + .40, mz - h * .4), (s * (w + .08), my + .24, mz - h * .8), (s * (w - .02), my + .14, mz - h - .05)], .0)
         tube(flesh, [(.02, my + .22, mz - h + .01), (-.03, my + .02, mz - h - .03), (.03, my - .12, mz - h - .14), (-.02, my - .14, mz - h - .28)], [.06, .055, .04, .008], 8)
+        drip((-.02, my - .13, mz - h - .26), .20 * k, .02 * k)
 
 
 def speed(x, y, z, reach, k=1.0):
@@ -121,17 +127,26 @@ def speed(x, y, z, reach, k=1.0):
         for s in SIDES:
             tube(flesh, [(s * x * .5, y + .02, z), (s * (x + .08), y * .5, z + .04), (s * x, reach, z - .02)], [.07 * k, .10 * k, .035 * k], 10, knob=.15)
             rod(chrome, (s * (x + .02), y * .8, z - .10), (s * (x + .02), reach, z - .09), .018, n=7)
+            blister((s * (x + .15) * 1.0, y * .55, z + .06), .06 * k, (s, .2, .4)); blister((s * (x + .12), y * .15, z + .0), .04 * k, (s, 0, .2))
     with part("speed_2", parent="turret"):
         for s in SIDES:
             ball(flesh, s * x * .55, y + .04, z + .06, .15 * k, (1, .9, 1.1), lump=.3, seg=15)
             tube(flesh, [(s * x * .5, y, z + .16), (s * (x + .03), y * .4, z + .21), (s * x * .8, reach + .06, z + .14)], [.06 * k, .085 * k, .03 * k], 9, knob=.2)
             tube(hose, [(s * x * .6, y + .12, z), (s * (x + .1), y + .10, z - .16), (s * x * .7, y - .12, z - .20)], [.025] * 3, 7)
+            for q, (a, b) in enumerate(((.62, .20), (.95, .12), (.30, .08))):
+                blister((s * x * a, y + .16 * k, z + b), (.055 - .01 * q) * k, (s * .4, 1, .2))
+            drip((s * (x + .04), y * .7, z - .08), .24 * k, .024 * k)
     with part("speed_3", parent="turret"):        # a heart on its back, held by fingers
         c = Vector((0, y + .12, z + .20))
         ball(core, *c, .17 * k, (1, 1, 1.05), lump=.08, seg=18)
+        F = [Vector((math.cos(i * math.tau / 6 + .3), 0, math.sin(i * math.tau / 6 + .3))) for i in range(6)]
+        for i in (0, 2, 3, 5):                    # skin between some of the fingers
+            u, w = F[i], F[(i + 1) % 6]
+            sheet(skin, [c + u * .185 * k + Vector((0, -.06, 0)), c + u * .20 * k + Vector((0, .04, 0)), c + u * .14 * k + Vector((0, .13 * k, 0))], [c + w * .185 * k + Vector((0, -.06, 0)), c + w * .20 * k + Vector((0, .04, 0)), c + w * .14 * k + Vector((0, .13 * k, 0))], .0, 3)
+        for x_, l in ((-.10, .34), (.06, .20)):
+            drip(c + Vector((x_ * k, .02, -.17 * k)), l * k, .026 * k)
         for i in range(6):
-            a = i * math.tau / 6 + .3
-            u = Vector((math.cos(a), 0, math.sin(a)))
+            u = F[i]
             tube(flesh, [c + u * .17 * k + Vector((0, -.10, 0)), c + u * .205 * k + Vector((0, .03, 0)), c + u * .07 * k + Vector((0, .19 * k, 0))], [.06 * k, .045 * k, .006], 8)
 
 
@@ -140,9 +155,13 @@ def range_(x, y, z, k=1.0):
     with part("range_1", parent="turret"):        # one that looks over everything
         tube(flesh, [(x, y + .10, z - .06), (x + .06, y + .13, z + .14), (x + .02, y + .04, z + .30)], [.06, .04, .055], 9, knob=.3)
         eye(x + .02, y - .02, z + .33, .10 * k, 14)
+        blister((x + .10, y + .13, z + .12), .035 * k, (1, .3, .2)); blister((x + .0, y + .17, z + .04), .045 * k, (0, 1, .3))
+        drip((x + .03, y - .03, z + .24), .12 * k, .015 * k)
     with part("range_2", parent="turret"):        # a brow full of them
         for i, (ex, ez, r) in enumerate(((-.22, .02, .046), (-.12, .07, .060), (-.01, .03, .042), (.09, .08, .034))):
             eye(ex * k, y - .16 + abs(ex) * .2, z + ez, r * k, 10)
+        ball(flesh, -.08 * k, y - .10, z + .02, .15 * k, (1.7, .8, .55), lump=.4, seg=16)
+        drip((-.20 * k, y - .20, z + .0), .13 * k, .016 * k)
         tube(bone, [(-.30 * k, y - .02, z), (-.18 * k, y - .17, z + .16), (0, y - .20, z + .13), (.16 * k, y - .14, z + .15)], [.03, .045, .045, .015], 8, knob=.3)
     with part("range_3", parent="turret"):        # horns that hear, and one more above all
         for s in SIDES:
@@ -151,6 +170,9 @@ def range_(x, y, z, k=1.0):
                 rod(chrome, (s * (.33 - .03 * q), y + .23 - .02 * q, z + .30 + .15 * q), (s * (.47 - .05 * q), y + .28, z + .38 + .15 * q), .014, .006, n=6)
         tube(flesh, [(-x * .8, y + .16, z - .04), (-x - .02, y + .22, z + .22), (-x * .5, y + .12, z + .48)], [.065, .045, .06], 9, knob=.3)
         eye(-x * .5, y + .05, z + .53, .13 * k, 15)
+        for s in SIDES:                           # ears of skin, held up by the horns
+            sheet(skin, [(s * .17, y + .17, z + .04), (s * .33, y + .24, z + .26), (s * .29, y + .20, z + .56)], [(s * .10, y + .16, z + .04), (s * .13, y + .20, z + .22), (s * .20, y + .17, z + .50)], .03, 4)
+        string((-x * .5, y + .06, z + .42), (x, y + .06, z + .30), .016 * k, .10)
 
 
 reset(.7)
@@ -199,6 +221,7 @@ with part("fire_1", parent="turret"):             # glands that drip fire into i
     for s in SIDES:
         ball(flesh, s * .40, -.02, .08, .11, (1, 1.3, 1), lump=.3, seg=13); ball(amber, s * .43, -.12, .08, .07, seg=11)
         tube(flesh, [(s * .40, -.10, .06), (s * .36, -.34, .02), (s * .26, -.50, .06)], [.06, .045, .035], 8, knob=.2); ball(amber, s * .25, -.53, .07, .045, seg=9)
+        blister((s * .47, .08, .12), .055, (s, .2, .3)); drip((s * .26, -.53, .04), .22, .02)
 export("scatter_tower")
 
 reset(.7)
@@ -232,6 +255,8 @@ with part("damage_1", parent="turret"):           # teeth around its lips
     for i in range(9):
         a = i * math.tau / 9
         fang(ring(a, .215, -.03), ring(a, .12, .13), .036)
+    for a, l in ((math.pi * 1.35, .24), (math.pi * 1.6, .34)):
+        drip(ring(a, .22, -.02), l, .025)
 with part("damage_2", parent="turret"):           # fingers of bone that aim it
     for i in range(6):
         a = i * math.tau / 6 + .52
@@ -241,6 +266,11 @@ with part("damage_3", parent="turret"):           # lips, a glow in its throat, 
         a = i * math.tau / 8
         ball(flesh, *ring(a, .225, -.04), .085, lump=.3, seg=10)
     ball(core, *(end - d * .02), .15, (1, 1, .6), seg=14)
+    for a in (.4, 2.2, 4.0):
+        string(ring(a, .20, .0), ring(a + 2.2, .20, .02), .018, .02)
+    for i in range(0, 6, 2):                      # skin between the fingers
+        a, b = i * math.tau / 6 + .52, (i + 1) * math.tau / 6 + .52
+        sheet(skin, [ring(a, .25, -.40), ring(a, .285, -.22), ring(a, .27, -.02), ring(a, .28, .10)], [ring(b, .25, -.40), ring(b, .285, -.22), ring(b, .27, -.02), ring(b, .28, .10)], .0, 4)
     for i in range(4):
         c = end - d * (.12 + .17 * i) + up * .20
         fang(c, c + up * (.34 - .04 * i) + d * -.10, .055)

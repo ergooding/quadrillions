@@ -30,7 +30,7 @@ def reset(detail=1.0, worn=True):
 
 def mat(name, color, rough=0.6, light=0.0, tinted=False, alive=False, edge=None):
     """light: how much it shines by itself. tinted: takes the color of the building type.
-    alive: breathes, or pulses if it shines. Edges are drawn lighter, like worn paint."""
+    alive: breathes, or pulses if it shines; 1 also has veins, and slime has a little less. Edges are drawn lighter, like worn paint."""
     m = bpy.data.materials.new(name)
     MATS[name] = (color, light, rough, tinted, alive)
     if light or alive:
@@ -55,6 +55,9 @@ violet = mat("violet", (0.24, 0.05, 0.27), 0.85)
 glass = mat("glass", (0.9, 0.42, 0.06), 0.1)
 bone = mat("bone", (0.66, 0.55, 0.38), 0.65)
 flesh = mat("flesh", (0.50, 0.11, 0.11), 0.3, alive=True)
+slime = mat("slime", (0.50, 0.56, 0.13), 0.08, alive=0.6)
+pus = mat("pus", (0.86, 0.66, 0.26), 0.12, alive=0.6)
+skin = mat("skin", (0.62, 0.24, 0.17), 0.2, alive=1.0)
 glow = mat("glow", (1.0, 0.62, 0.25), light=1.0)
 cyan = mat("cyan", (0.25, 0.85, 1.0), light=1.0)
 red = mat("red", (1.0, 0.10, 0.05), light=1.0)
@@ -181,6 +184,52 @@ def rod(m, p, q, r, r2=None, n=12, bevel=0.0):
     """A straight round bar from p to q."""
     p, q = Vector(p), Vector(q)
     return cyl(m, *p, r, (q - p).length, r2, n=n, bevel=bevel, rot=(q - p).to_track_quat("Z", "Y").to_euler())
+
+
+def sheet(m, a, b, sag=0.0, n=5, thick=0.012):
+    """Skin stretched between two rows of as many points; sag lets its middle hang."""
+    a, b = [Vector(p) for p in a], [Vector(p) for p in b]
+    rows = []
+    for p, q in zip(a, b):
+        rows.append([p.lerp(q, j / n) + Vector((0, 0, -sag * math.sin(math.pi * j / n))) for j in range(n + 1)])
+    v, f, w, k = [], [], n + 1, len(rows)
+    for side in (1, -1):
+        for i in range(k):
+            for j in range(w):
+                along = rows[min(i + 1, k - 1)][j] - rows[max(i - 1, 0)][j]
+                across = rows[i][min(j + 1, n)] - rows[i][max(j - 1, 0)]
+                v.append(rows[i][j] + along.cross(across).normalized() * thick * side)
+    o = k * w
+    for i in range(k - 1):
+        for j in range(n):
+            q = (i * w + j, i * w + j + 1, (i + 1) * w + j + 1, (i + 1) * w + j)
+            f += [q, tuple(o + x for x in reversed(q))]
+    rim = [i for i in range(w)] + [i * w + n for i in range(1, k)] + [(k - 1) * w + j for j in range(n - 1, -1, -1)] + [i * w for i in range(k - 2, 0, -1)]
+    for i, p in enumerate(rim):
+        q = rim[(i + 1) % len(rim)]
+        f.append((q, p, o + p, o + q))
+    return mesh("sheet", v, f, m, 0, smooth=True)
+
+
+def string(p, q, r=0.02, sag=0.1):
+    """Slime that hangs between two spots."""
+    p, q = Vector(p), Vector(q)
+    down = Vector((0, 0, -sag))
+    return tube(slime, [p, p.lerp(q, .25) + down * .7, p.lerp(q, .5) + down, p.lerp(q, .75) + down * .7, q], [r * 1.7, r * .7, r * .5, r * .7, r * 1.7], 7)
+
+
+def drip(p, length, r=0.025):
+    """Slime that hangs down, with a drop at its end."""
+    p = Vector(p)
+    tube(slime, [p + Vector((0, 0, r)), p - Vector((0, 0, length * .35)), p - Vector((0, 0, length * .85)), p - Vector((0, 0, length + r * 1.5))], [r * 1.8, r * .8, r * .75, r * .2], 7)
+    ball(slime, p.x, p.y, p.z - length, r * 1.5, (1, 1, 1.3), seg=8)
+
+
+def blister(p, r, out=(0, 0, 1)):
+    """A swelling about to burst, that points outwards."""
+    p, out = Vector(p), Vector(out).normalized()
+    ball(flesh, *p, r, (1, 1, 1), lump=.2, seg=10)
+    ball(pus, *(p + out * r * .55), r * .72, seg=10)
 
 
 def at(r, a, z):

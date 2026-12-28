@@ -1,5 +1,6 @@
 // The models of buildings and units. What art/kit.py stores in a model:
 // COLOR = square root of the color, UV = (light, gloss), UV2 = (tinted, alive).
+// Flesh has 1 for alive, and slime a little less, so that it has no veins.
 shader_type spatial;
 render_mode cull_disabled;
 
@@ -60,6 +61,9 @@ void vertex() {
 	hurt = vec3(max(harm, INSTANCE_CUSTOM.r), harm_pattern + INSTANCE_CUSTOM.g, length(MODEL_MATRIX[0].xyz));
 	// Flesh breathes.
 	VERTEX += NORMAL * alive * (1.0 - UV.x) * 0.018 * sin(TIME * 2.2 + VERTEX.x * 3.0 + VERTEX.y * 2.0);
+	// Now and then a ripple runs through it.
+	float wave = sin(TIME * 1.7 - VERTEX.y * 5.0 + VERTEX.z * 4.0 + VERTEX.x * 2.0);
+	VERTEX += NORMAL * step(0.8, alive) * (1.0 - UV.x) * 0.030 * pow(max(wave, 0.0), 8.0);
 	at = vec3(VERTEX.x, VERTEX.y * stretch + lift, VERTEX.z);
 	place = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	place.y += lift - MODEL_MATRIX[3].y;
@@ -75,6 +79,18 @@ void fragment() {
 	color *= 0.86 + 0.28 * grain(at * 5.0);
 	color *= mix(crowd_light(place.xz, place.y), 1.0, UV.x);
 	ROUGHNESS = 1.0 - UV.y;
+	if (alive > 0.8 && UV.x < 0.5) {
+		// Wet flesh: blotches, veins, and spots that glisten.
+		vec3 skin = at * hurt.z;
+		float blotch = grain(skin * 6.0 + 31.0);
+		color = mix(color, color * vec3(0.55, 0.45, 1.5) + vec3(0.02, 0.0, 0.02), smoothstep(0.55, 0.8, blotch));
+		color = mix(color, color * vec3(1.25, 1.9, 1.3), smoothstep(0.42, 0.2, blotch));
+		float vein = abs(grain(skin * 8.0) - 0.5);
+		vein = min(vein, abs(grain(skin * 13.0 + 7.0) - 0.5) * 1.6);
+		color = mix(color, vec3(0.085, 0.012, 0.075), 0.8 * step(vein, 0.032));
+		ROUGHNESS = mix(0.10, 0.34, grain(skin * 14.0));
+		SPECULAR = 0.75;
+	}
 	float shine = 1.0;
 	float ember = 0.0;
 	if (hurt.x > 0.01) {
