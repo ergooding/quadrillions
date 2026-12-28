@@ -7,6 +7,8 @@ extends HordeUnit
 var settlement: Settlement = null
 ## Seconds until it lets out guards again.
 var guard_left: float = 0.0
+## Its number among all that stood at the start.
+var number: int = 0
 
 
 func _init(p_data: NativeBuildingData, at: Vector2, p_settlement: Settlement) -> void:
@@ -40,3 +42,14 @@ func way_out(part: float) -> Vector3:
 	var send := SendAbility.of(data)
 	var out := Vector3.RIGHT.rotated(Vector3.UP, part * TAU) * send.spread
 	return position + out
+
+
+func save(links: SaveLinks) -> Dictionary:
+	var result := super(links)
+	result["guard_left"] = guard_left
+	return result
+
+
+func restore(saved: Dictionary, links: SaveLinks) -> void:
+	super(saved, links)
+	guard_left = saved["guard_left"]

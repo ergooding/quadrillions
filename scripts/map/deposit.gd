@@ -7,6 +7,8 @@ extends RefCounted
 ## Cells this far apart still belong to the same one.
 const GAP: int = 2
 
+const SAVED: Array[StringName] = [&"resource", &"cells", &"amount", &"full", &"middle"]
+
 var resource: String = ""
 var cells: Array[Vector2i] = []
 ## What is left in all of its cells, and what there was at the start.

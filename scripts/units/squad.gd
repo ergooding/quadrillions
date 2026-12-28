@@ -44,6 +44,22 @@ class Member:
 	var drawn_at: Vector3 = Vector3.INF
 	var pose: int = 0
 
+	const SAVED: Array[StringName] = [&"position", &"facing", &"place", &"braced", &"walked"]
+
+	func save(links: SaveLinks) -> Dictionary:
+		var result := SaveLinks.pick(self, SAVED)
+		result["weapon"] = weapon.save(links) if weapon != null else {}
+		result["target"] = links.number_of(target)
+		result["flight"] = Flight.save(flight)
+		return result
+
+	func restore(saved: Dictionary, links: SaveLinks) -> void:
+		SaveLinks.put(self, SAVED, saved)
+		if weapon != null:
+			weapon.restore(saved["weapon"], links)
+		target = links.native(saved["target"])
+		flight = Flight.restore(saved["flight"])
+
 
 var data: UnitData = null
 var members: Array[Member] = []
@@ -248,3 +264,23 @@ static func _face(member: Member, direction: Vector3) -> void:
 	direction.y = 0.0
 	if direction.length_squared() > 0.0001:
 		member.facing = direction.normalized()
+
+
+# ---------------------------------------------------------------------------
+# Saving
+# ---------------------------------------------------------------------------
+
+func save(links: SaveLinks) -> Dictionary:
+	return {
+		"trail": _trail, "is_in_line": _is_in_line,
+		"members": members.map(func(member: Member) -> Dictionary: return member.save(links)),
+	}
+
+
+func restore(saved: Dictionary, links: SaveLinks) -> void:
+	_trail = saved["trail"]
+	_is_in_line = saved["is_in_line"]
+	members.clear()
+	for row: Dictionary in saved["members"]:
+		_add_member(row["position"])
+		members[-1].restore(row, links)

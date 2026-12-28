@@ -9,6 +9,12 @@
 class_name Flight
 extends RefCounted
 
+## What a saved game has of it, which is everything.
+const SAVED: Array[StringName] = [
+	&"velocity", &"height", &"way", &"tilt", &"_margin", &"_is_native", &"_keeps_line",
+	&"_spin", &"_rest", &"_is_down", &"_time", &"_lies", &"dead_lies", &"_tips_from",
+]
+
 const GRAVITY: float = 20.0
 ## No faster than this, so that nothing gets past a cell without looking at it.
 const TOP_SPEED: float = 14.0
@@ -230,3 +236,16 @@ func _slide(from: Vector3, delta: float) -> Vector3:
 func _is_open(x: int, y: int) -> bool:
 	var cell := Vector2i(x, y)
 	return BuildGrid.is_free(cell) and not (_is_native and BuildGrid.stand_at(cell) != null)
+
+
+## For a saved game. There is none for somebody who isn't thrown.
+static func save(flight: Flight) -> Dictionary:
+	return SaveLinks.pick(flight, SAVED) if flight != null else {}
+
+
+static func restore(saved: Dictionary) -> Flight:
+	if saved.is_empty():
+		return null
+	var result := Flight.new(Vector3.ZERO, 0.25, false)
+	SaveLinks.put(result, SAVED, saved)
+	return result

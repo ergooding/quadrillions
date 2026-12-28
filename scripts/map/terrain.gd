@@ -68,8 +68,14 @@ func begin(recipe: MapRecipe, civilization: Civilization = null) -> void:
 		next_seed = randi_range(1, 999999)
 	if civilization == null:
 		civilization = Civilization.of_seed(next_seed)
-	map = MapGenerator.generate(recipe, civilization, next_seed)
+	var new_map := MapGenerator.generate(recipe, civilization, next_seed)
 	next_seed = 0
+	begin_on(new_map)
+
+
+## Start a run on a map that is there already, such as one from a saved game.
+func begin_on(new_map: MapData) -> void:
+	map = new_map
 	BuildGrid.closed_ground = map.closed_cells()
 	_planes = {}
 	_planned = {}
@@ -230,6 +236,8 @@ func clear(cells: Array[Vector2i]) -> void:
 	for cell: Vector2i in cells:
 		var was_closed := map.is_closed(cell)
 		map.take(cell, map.amount_at(cell))   # what was left is gone too
+		if map.scenery_at(cell) != null:
+			map.cleared[cell] = map.scenery[cell.y * SIZE + cell.x]
 		map.scenery[cell.y * SIZE + cell.x] = 0
 		if was_closed and not map.is_closed(cell):
 			now_open.append(cell)

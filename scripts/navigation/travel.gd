@@ -101,3 +101,23 @@ static func together(group: Array[Travel]) -> Travel:
 	ids.sort()
 	result.id = "+".join(ids)
 	return result
+
+
+# ---------------------------------------------------------------------------
+# Saving
+# ---------------------------------------------------------------------------
+
+## One that together made. The others are data files.
+static func save_together(travel: Travel) -> Dictionary:
+	if travel == null:
+		return {}
+	return SaveLinks.pick(travel, [&"id", &"limits", &"width", &"climbs", &"paces", &"breaks"])
+
+
+static func restore_together(saved: Dictionary) -> Travel:
+	if saved.is_empty():
+		return null
+	var result := Travel.new()
+	SaveLinks.put(
+		result, [&"id", &"limits", &"width", &"climbs", &"paces", &"breaks"], saved)
+	return result

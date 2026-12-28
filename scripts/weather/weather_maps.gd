@@ -225,3 +225,19 @@ static func _blur(heights: PackedFloat32Array) -> PackedFloat32Array:
 					total += _height(heights, near_x, near_y)
 			result[y * TILES + x] = total / 9.0
 	return result
+
+
+# ---------------------------------------------------------------------------
+# Saving
+# ---------------------------------------------------------------------------
+
+## Cheap, because advance never changes maps but makes new ones.
+func save() -> Dictionary:
+	return {"maps": maps, "drift": drift, "time": _time}
+
+
+func restore(saved: Dictionary) -> void:
+	if saved["maps"].size() == maps.size():
+		maps = saved["maps"]
+	drift = saved["drift"]
+	_time = saved["time"]

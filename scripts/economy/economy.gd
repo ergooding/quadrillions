@@ -336,3 +336,32 @@ func _on_building_unregistered(building: Node3D, data: BuildingData) -> void:
 		_supplies_total -= supplies.amount
 	_producers.erase(building)
 	changed.emit()
+
+
+# ---------------------------------------------------------------------------
+# Saving
+# ---------------------------------------------------------------------------
+
+func save(links: SaveLinks) -> Dictionary:
+	var producers: Dictionary = {}
+	for producer: Producer in _producers.values():
+		producers[links.number_of(producer.building)] = [producer.income_left, producer.rest]
+	return {
+		"amounts": _amounts, "is_unpaid": is_unpaid, "upkeep_left": _upkeep_left,
+		"upkeep_rest": _upkeep_rest, "delivery_rest": _delivery_rest, "producers": producers,
+	}
+
+
+## Call it once all buildings stand and are paid for: what they give follows from them.
+func restore(saved: Dictionary, links: SaveLinks) -> void:
+	_amounts = saved["amounts"]
+	is_unpaid = saved["is_unpaid"]
+	_upkeep_left = saved["upkeep_left"]
+	_upkeep_rest = saved["upkeep_rest"]
+	_delivery_rest = saved["delivery_rest"]
+	for number: int in saved["producers"]:
+		var producer: Producer = _producers.get(links.building(number))
+		if producer != null:
+			producer.income_left = saved["producers"][number][0]
+			producer.rest = saved["producers"][number][1]
+	changed.emit()

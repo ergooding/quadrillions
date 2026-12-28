@@ -38,7 +38,7 @@ func _ready() -> void:
 		for x: int in range(BuildGrid.GRID_SIZE):
 			var cell := Vector2i(x, y)
 			var thing := map.shown_scenery_at(cell)
-			if thing == null:
+			if thing == null and not map.cleared.has(cell):
 				thing = _clutter_at(cell)
 			if thing == null or thing.pieces == 0:
 				continue
@@ -55,6 +55,9 @@ func _ready() -> void:
 		_meshes[key] = _add_multimesh(key, counts[key])
 	for cell: Vector2i in _places:
 		_place(cell)
+	for cell: Vector2i in map.cleared:
+		if not _places.has(cell):
+			_leave_remains(cell, map.scenery_types[map.cleared[cell]])
 	# Every building that comes or goes shapes the ground around it.
 	Terrain.reshaped.connect(_on_reshaped)
 	# A site has shaped the ground already, but only a finished building covers it.
@@ -143,12 +146,16 @@ func _on_cleared(cells: Array[Vector2i]) -> void:
 			_meshes[place[0]].set_instance_transform(
 				place[1], Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO)
 			)
-		var remains := (_things[cell] as SceneryData).remains
+		var thing: SceneryData = _things[cell]
 		_things.erase(cell)
 		_places.erase(cell)
-		# The natives cleared the ground they live on long ago.
-		if remains != null and not map.is_known_settled(cell):
-			_leave(cell, remains)
+		_leave_remains(cell, thing)
+
+
+func _leave_remains(cell: Vector2i, thing: SceneryData) -> void:
+	# The natives cleared the ground they live on long ago.
+	if thing.remains != null and not map.is_known_settled(cell):
+		_leave(cell, thing.remains)
 
 
 ## Show what is left on a cell. As it goes through the pieces in the same way, a stump comes

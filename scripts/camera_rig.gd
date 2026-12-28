@@ -64,6 +64,11 @@ const CLICK_SLOP: float = 6.0
 ## follow the cursor exactly. See _drag_point().
 const SHALLOW_ANGLE: float = 0.26
 
+## What a saved game has of it, to look at the same spot again.
+const SAVED: Array[StringName] = [
+	&"_target_position", &"_target_yaw", &"_target_distance", &"_target_tilt",
+]
+
 ## Area the pivot may move in, on X and Z. Set by main.gd before add_child.
 var bounds: Rect2 = Rect2()
 ## Says whether a right click would be an order now. Then it counts from the moment the
@@ -349,3 +354,21 @@ func _roof_height(point: Vector3) -> float:
 				var data: BuildingData = building.get_meta("building_data")
 				height = maxf(height, BuildingPlacer.floor_of(building) + data.height)
 	return height
+
+
+func save() -> Dictionary:
+	return SaveLinks.pick(self, SAVED)
+
+
+## Be there at once.
+func restore(saved: Dictionary) -> void:
+	SaveLinks.put(self, SAVED, saved)
+	position = _target_position
+	rotation.y = _target_yaw
+	_distance = _target_distance
+	_tilt = _target_tilt
+	_ground = Terrain.height_at(position)
+	position.y = _ground
+	_pivot_roof = _roof_height(global_position)
+	_camera_roof = _ground
+	_place_camera(1.0)

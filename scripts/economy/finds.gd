@@ -82,3 +82,17 @@ func _take(cell: Vector2i) -> void:
 	Economy.add(FindAbility.of(thing).yields)
 	Terrain.clear([cell] as Array[Vector2i])
 	taken.emit(cell, thing)
+
+
+# ---------------------------------------------------------------------------
+# Saving
+# ---------------------------------------------------------------------------
+
+func save() -> Dictionary:
+	return {"progress": _progress, "seen": _seen, "has_looked": _has_looked}
+
+
+func restore(saved: Dictionary) -> void:
+	_progress = saved["progress"]
+	_seen = saved["seen"]
+	_has_looked = saved["has_looked"]

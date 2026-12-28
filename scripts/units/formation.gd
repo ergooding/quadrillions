@@ -173,3 +173,26 @@ func _straighten(way: Vector3, at: Vector3) -> Vector3:
 			var across := Vector3(axis.y, 0.0, axis.x)
 			return across if across.dot(way) >= 0.0 else -across
 	return way
+
+
+# ---------------------------------------------------------------------------
+# Saving
+# ---------------------------------------------------------------------------
+
+## What one unit has to know of it. The others may have other orders by now.
+func save_for(unit: PlayerUnit, links: SaveLinks) -> Dictionary:
+	return {
+		"spot": spot_of(unit), "place": place_of(unit), "front": front,
+		"march": links.place_of_shared(march),
+	}
+
+
+static func restored_for(unit: PlayerUnit, saved: Dictionary, links: SaveLinks) -> Formation:
+	var nobody: Array[PlayerUnit] = []
+	var result := Formation.new(nobody, saved["spot"], saved["front"])
+	result.order = [unit]
+	result.front = saved["front"]
+	result.march = links.shared_at(saved["march"]) as March
+	result._spots[unit] = saved["spot"]
+	result._places[unit] = saved["place"]
+	return result

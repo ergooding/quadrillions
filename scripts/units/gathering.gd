@@ -60,6 +60,10 @@ var unit_manager: UnitManager = null
 var training: Training = null
 var forestry: Forestry = null
 
+## True if a new node brings its gatherer. Not for one from a saved game, where the gatherer is
+## among the units.
+var brings_gatherers: bool = true
+
 var _nodes: Dictionary = {}    # building that stands -> its ExtractAbility
 var _jobs: Dictionary = {}     # PlayerUnit -> Job
 var _loads: Dictionary = {}    # PlayerUnit -> what it carries, as resource id -> amount
@@ -408,7 +412,7 @@ func _add_node(building: Node3D, data: BuildingData) -> void:
 func _on_building_registered(building: Node3D, data: BuildingData, _cell: Vector2i) -> void:
 	_add_node(building, data)
 	var extract := ExtractAbility.of(data)
-	if extract == null or extract.worker == null:
+	if extract == null or extract.worker == null or not brings_gatherers:
 		return
 	var homeless := _nearest_homeless(extract.worker, building.position)
 	if homeless != null:
@@ -554,3 +558,47 @@ static func _make_patch(cell: Vector2i, stand: Vector2i, walked: int) -> Patch:
 static func _distance_to_cell(at: Vector3, cell: Vector2i) -> float:
 	var spot := Vector2(at.x, at.z)
 	return spot.distance_to(spot.clamp(Vector2(cell), Vector2(cell + Vector2i.ONE)))
+
+
+# ---------------------------------------------------------------------------
+# Saving
+# ---------------------------------------------------------------------------
+
+func save(links: SaveLinks) -> Dictionary:
+	var jobs: Dictionary = {}
+	for unit: PlayerUnit in _jobs:
+		var job: Job = _jobs[unit]
+		if links.number_of(unit) == SaveLinks.NONE or links.number_of(job.node) == SaveLinks.NONE:
+			continue
+		jobs[links.number_of(unit)] = {
+			"node": links.number_of(job.node), "is_returning": job.is_returning, "done": job.done,
+			"patch": {} if job.patch == null else SaveLinks.pick(
+				job.patch, [&"cell", &"stand", &"distance"]),
+		}
+	var due: Dictionary = {}
+	for node: Node3D in _due:
+		due[links.number_of(node)] = SaveLinks.path_of(_due[node])
+	return {
+		"jobs": jobs, "loads": links.numbered(_loads), "spots": links.numbered(_spots),
+		"due": due, "told": links.numbered(_told),
+	}
+
+
+func restore(saved: Dictionary, links: SaveLinks) -> void:
+	brings_gatherers = true
+	for number: int in saved["jobs"]:
+		var row: Dictionary = saved["jobs"][number]
+		var job := Job.new()
+		job.node = links.building(row["node"])
+		job.is_returning = row["is_returning"]
+		job.done = row["done"]
+		if not row["patch"].is_empty():
+			job.patch = Patch.new()
+			SaveLinks.put(job.patch, [&"cell", &"stand", &"distance"], row["patch"])
+			_claimed[job.patch.cell] = links.unit(number)
+		_jobs[links.unit(number)] = job
+	_loads = links.with_things(saved["loads"])
+	_spots = links.with_things(saved["spots"])
+	for number: int in saved["due"]:
+		_due[links.building(number)] = SaveLinks.data_at(saved["due"][number]) as UnitData
+	_told = links.with_things(saved["told"])

@@ -70,13 +70,17 @@ func _physics_process(delta: float) -> void:
 		_drop_missing(station)
 		if station.lift != null:
 			_run(station, delta)
-		var look := BuildingLook.of(station.building)
-		if station.lift == null:
-			look.show_platform(Vector3.ZERO, 0.0)
-		else:
-			var rise := station.lift.high - station.lift.low
-			look.show_platform(
-				station.lift.head - station.lift.platform + Vector3.UP * rise, rise * station.level)
+		_show(station)
+
+
+static func _show(station: Station) -> void:
+	var look := BuildingLook.of(station.building)
+	if station.lift == null:
+		look.show_platform(Vector3.ZERO, 0.0)
+	else:
+		var rise := station.lift.high - station.lift.low
+		look.show_platform(
+			station.lift.head - station.lift.platform + Vector3.UP * rise, rise * station.level)
 
 
 # ---------------------------------------------------------------------------
@@ -350,3 +354,48 @@ static func _stop(station: Station) -> void:
 	station.waiting.clear()
 	station.lift = null
 	_begin(station, State.IDLE)
+
+
+# ---------------------------------------------------------------------------
+# Saving
+# ---------------------------------------------------------------------------
+
+## Where the platforms are and who is on them. Those who wait walk up to it again.
+func save(links: SaveLinks) -> Dictionary:
+	var result: Dictionary = {}
+	for station: Station in _stations.values():
+		if station.lift != null:
+			result[links.number_of(station.building)] = {
+				"state": station.state, "level": station.level, "goal": station.goal,
+				"time": station.time,
+				"riders": station.riders.filter(func(unit: PlayerUnit) -> bool:
+					return unit.is_alive()).map(func(unit: PlayerUnit) -> Array:
+						return [links.number_of(unit), unit.ride.is_going_up, unit.ride.height]),
+			}
+	return result
+
+
+## Call it once everything is built, because that says where the elevators go.
+func restore(saved: Dictionary, links: SaveLinks) -> void:
+	Terrain.refresh()
+	_find_lifts()
+	for number: int in saved:
+		var row: Dictionary = saved[number]
+		var station: Station = _stations.get(links.building(number))
+		if station == null or station.lift == null:
+			continue   # who was on it stands where the platform was
+		station.state = row["state"]
+		station.level = row["level"]
+		station.goal = row["goal"]
+		station.time = row["time"]
+		for rider: Array in row["riders"]:
+			var unit := links.unit(rider[0])
+			unit.ride = Ride.new()
+			unit.ride.lift = station.lift
+			unit.ride.is_aboard = true
+			unit.ride.is_going_up = rider[1]
+			unit.ride.height = rider[2]
+			unit.mover.lift = station.lift
+			station.riders.append(unit)
+	for station: Station in _stations.values():
+		_show(station)

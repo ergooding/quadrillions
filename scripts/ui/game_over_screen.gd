@@ -61,14 +61,17 @@ func _ready() -> void:
 	_subtitle_label.offset_top = 116.0
 	plate.add_child(_subtitle_label)
 
+	var load_game := func() -> void: SavesWindow.open(get_tree())
 	if GameRun.setup.is_expedition:
-		_add_button(plate, "Back to the sector", 175.0, func() -> void:
+		_add_button(plate, "Load game", 55.0, load_game, 230.0)
+		_add_button(plate, "Back to the sector", 295.0, func() -> void:
 			GameRun.open_sector(get_tree()), 230.0)
 		return
-	_add_button(plate, "New map", 20.0, func() -> void: GameRun.restart(get_tree(), 0))
-	_add_button(plate, "Same map again", 205.0, func() -> void:
-		GameRun.restart(get_tree(), Terrain.map.run_seed))
-	_add_button(plate, "Main menu", 390.0, func() -> void: GameRun.open_menu(get_tree()))
+	_add_button(plate, "New map", 16.0, func() -> void: GameRun.restart(get_tree(), 0), 112.0)
+	_add_button(plate, "Same map again", 134.0, func() -> void:
+		GameRun.restart(get_tree(), Terrain.map.run_seed), 166.0)
+	_add_button(plate, "Load game", 306.0, load_game, 128.0)
+	_add_button(plate, "Main menu", 440.0, func() -> void: GameRun.open_menu(get_tree()), 124.0)
 
 
 func _add_button(plate: Control, text: String, x: float, action: Callable, width: float = 170.0) -> void:
@@ -87,6 +90,14 @@ func _add_button(plate: Control, text: String, x: float, action: Callable, width
 ## Called by main.gd to increment the displayed kill counter.
 func record_kill() -> void:
 	_kills += 1
+
+
+func kills() -> int:
+	return _kills
+
+
+func set_kills(kills_so_far: int) -> void:
+	_kills = kills_so_far
 
 
 ## Show how the run ended. wave counts from 1.

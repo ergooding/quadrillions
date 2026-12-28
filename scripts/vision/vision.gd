@@ -26,6 +26,9 @@ var unit_manager: UnitManager = null
 ## What counts as explored from the start, such as what showed before the landing.
 var known_before: Array[Rect2i] = []
 
+## What save returned, for a game that is loaded. Set by main.gd before add_child as well.
+var saved: Dictionary = {}
+
 ## False if the player sees everything, as in the Waves mode.
 var enabled: bool = true:
 	set(value):
@@ -57,6 +60,11 @@ static var _circles: Dictionary = {}
 
 func _ready() -> void:
 	_explored = picture_of(known_before, EXPLORED)
+	if not saved.is_empty():
+		_explored = Image.create_from_data(SIZE, SIZE, false, Image.FORMAT_LA8, saved["explored"])
+		for i: int in saved["found"]:
+			_found[map.settlements[i]] = true
+		saved = {}
 	_now = _explored.duplicate()
 	_cells = _now.get_data()
 	texture = ImageTexture.create_from_image(_now)
@@ -247,3 +255,23 @@ static func _circle(radius: int) -> Array[Rect2i]:
 				rows.append(Rect2i(-half, y, half * 2 + 1, 1))
 		_circles[radius] = rows
 	return _circles[radius]
+
+
+# ---------------------------------------------------------------------------
+# Saving
+# ---------------------------------------------------------------------------
+
+## What has been seen. What is in sight follows from who is there, and what is known about the
+## settlements and territories is saved with the map.
+func save() -> Dictionary:
+	return {
+		"enabled": enabled, "explored": _explored.get_data(),
+		"found": _found.keys().map(func(settlement: Settlement) -> int:
+			return map.settlements.find(settlement)),
+	}
+
+
+## Look around now, for a game that is loaded while time stands still.
+func look_now() -> void:
+	_outdated = true
+	_look()

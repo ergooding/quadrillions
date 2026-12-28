@@ -28,3 +28,18 @@ func provoke() -> void:
 func alive() -> Array[HordeUnit]:
 	return natives.filter(func(unit: HordeUnit) -> bool:
 		return unit.state != HordeUnit.State.DEAD)
+
+
+func save() -> Dictionary:
+	return {
+		"center": center, "radius": radius, "group": SaveLinks.path_of(group), "is_known": is_known,
+	}
+
+
+static func restored(saved: Dictionary) -> Territory:
+	var result := Territory.new()
+	result.center = saved["center"]
+	result.radius = saved["radius"]
+	result.group = SaveLinks.data_at(saved["group"]) as NativeGroup
+	result.is_known = saved["is_known"]
+	return result

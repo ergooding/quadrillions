@@ -23,6 +23,7 @@ signal pause_requested
 signal restart_requested(run_seed: int)
 ## The player wants to leave the run.
 signal menu_requested
+signal saves_requested
 ## The player pointed at a spot on the minimap.
 signal location_picked(world_pos: Vector3)
 ## The player gave an order on the minimap, with whether it was a right click.
@@ -247,6 +248,7 @@ func _ready() -> void:
 	_build_handbook_button()
 	_build_government_button()
 	_build_settings_button()
+	_build_saves_button()
 	_build_tooltip()
 
 	Economy.changed.connect(_refresh_resources)
@@ -1197,6 +1199,17 @@ func _build_settings_button() -> void:
 	_root.add_child(button)
 
 
+func _build_saves_button() -> void:
+	var button := ConsoleButton.new()
+	button.text = "Save/Load"
+	button.position = Vector2(MARGIN + 310.0, TOP_HEIGHT + MARGIN)
+	button.size = Vector2(136.0, 32.0)
+	button.pressed.connect(func() -> void: saves_requested.emit())
+	_attach_tooltip(button, "Saved games", "[F5]", func() -> String:
+		return "Save this game or load another one. F6 makes a quicksave and F7 loads it.")
+	_root.add_child(button)
+
+
 func _government_text() -> String:
 	var lines := PackedStringArray()
 	for policy: DecreeData in _government.policies():
@@ -2060,3 +2073,22 @@ func _on_building_destroyed(node: Node3D, data: BuildingData) -> void:
 	ping(node.position)
 	if _placer == null or not _placer.is_placing():
 		show_message("%s destroyed!" % data.display_name, UiArt.RED)
+
+
+# ---------------------------------------------------------------------------
+# Saving
+# ---------------------------------------------------------------------------
+
+func save() -> Dictionary:
+	return {
+		"kills": _kill_count, "alerts": _alerts, "is_tracker_hidden": _is_tracker_hidden,
+		"suggested": _suggested,
+	}
+
+
+func restore(saved: Dictionary) -> void:
+	_kill_count = saved["kills"]
+	_alerts.assign(saved["alerts"])
+	_suggested = saved["suggested"]
+	if saved["is_tracker_hidden"]:
+		toggle_tracker()

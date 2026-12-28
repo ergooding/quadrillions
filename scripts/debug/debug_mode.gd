@@ -18,6 +18,8 @@ var route_preview: RoutePreview = null
 var vision: Vision = null
 ## The systems that make things over time. Each has a finish_all.
 var makers: Array[Node] = []
+## True if restore follows, so that the waves stay as they were.
+var is_loaded: bool = false
 
 ## True if everything ordered is finished at once, also while paused.
 var is_instant: bool = true
@@ -34,7 +36,8 @@ var _ghost_blocked: Node3D = null
 
 
 func _ready() -> void:
-	horde_manager.get_wave_spawner().enabled = false
+	if not is_loaded:
+		horde_manager.get_wave_spawner().enabled = false
 	BuildGrid.building_damaged.connect(_on_building_damaged)
 
 	_ghost = Selection.make_ring(0.6, 0.08, EnemyEmitter.COLOR)
@@ -97,16 +100,20 @@ func place_emitter(cell: Vector2i) -> String:
 	var problem := _problem(cell)
 	if problem != "":
 		return problem
+	_add_emitter(_panel.enemy(), _panel.rate(), cell)
+	_update_preview()
+	return ""
+
+
+func _add_emitter(enemy: EnemyData, rate: float, cell: Vector2i) -> void:
 	var emitter := EnemyEmitter.new()
-	emitter.data = _panel.enemy()
-	emitter.rate = _panel.rate()
+	emitter.data = enemy
+	emitter.rate = rate
 	emitter.cell = cell
 	emitter.horde_manager = horde_manager
 	emitter.camera = camera
 	add_child(emitter)
 	emitters.append(emitter)
-	_update_preview()
-	return ""
 
 
 func remove_emitter(emitter: EnemyEmitter) -> void:
@@ -279,3 +286,26 @@ func click(screen_pos: Vector2) -> void:
 	var problem := place_emitter(BuildGrid.world_to_cell(at))
 	if problem != "":
 		hud.show_message(problem, UiArt.RED, true)
+
+
+# ---------------------------------------------------------------------------
+# Saving
+# ---------------------------------------------------------------------------
+
+## The waves and the fog save themselves.
+func save() -> Dictionary:
+	return {
+		"is_instant": is_instant,
+		"emitters": emitters.map(func(emitter: EnemyEmitter) -> Array:
+			return [SaveLinks.path_of(emitter.data), emitter.rate, emitter.cell]),
+	}
+
+
+func restore(saved: Dictionary) -> void:
+	is_instant = saved["is_instant"]
+	_panel.set_instant(is_instant)
+	_panel.set_waves(horde_manager.get_wave_spawner().enabled)
+	_panel.set_fog(vision.enabled)
+	for row: Array in saved["emitters"]:
+		_add_emitter(SaveLinks.data_at(row[0]) as EnemyData, row[1], row[2])
+	_update_preview()

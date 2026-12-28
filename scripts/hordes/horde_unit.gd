@@ -7,6 +7,16 @@ extends FlowBody
 ## Unit FSM states.
 enum State { MOVING, ATTACKING, DEAD }
 
+## What a saved game has of it as it is. save adds who it fights and where it belongs.
+const SAVED: Array[StringName] = [
+	&"position", &"velocity", &"lane", &"spill", &"steady", &"run", &"heading", &"speed",
+	&"hp", &"state", &"braced", &"lateral_offset", &"preferred_offset", &"wanted_offset",
+	&"waited", &"is_of_assault", &"post", &"think_left", &"chase_left", &"keeps_in",
+	&"stray_wait", &"is_affected", &"slowed_for", &"slowed_by", &"marked_for", &"marked_by",
+	&"stunned_for", &"afraid_for", &"afraid_of", &"steady_for", &"corroded", &"floor_height",
+	&"mend_left", &"walked", &"size", &"facing",
+]
+
 ## Stats shared by every unit of this type.
 var data: EnemyData = null
 
@@ -150,3 +160,33 @@ func pace() -> float:
 ## True if it stands still for good. See NativeBuilding.
 func is_building() -> bool:
 	return false
+
+
+# ---------------------------------------------------------------------------
+# Saving
+# ---------------------------------------------------------------------------
+
+func save(links: SaveLinks) -> Dictionary:
+	var result := SaveLinks.pick(self, SAVED)
+	result["attack_target"] = links.number_of(attack_target)
+	result["unit_target"] = links.number_of(unit_target)
+	# Paths aren't saved, so one that goes for a unit looks around for it again at once.
+	if goes_for != null:
+		result[&"stray_wait"] = 0.0
+	result["weapon"] = weapon.save(links) if weapon != null else {}
+	result["flight"] = Flight.save(flight)
+	return result
+
+
+## Take on what was saved. Everybody it may name has to be there already. Where it is going it
+## works out again.
+func restore(saved: Dictionary, links: SaveLinks) -> void:
+	SaveLinks.put(self, SAVED, saved)
+	attack_target = links.building(saved["attack_target"])
+	unit_target = links.unit(saved["unit_target"])
+	if weapon != null:
+		weapon.restore(saved["weapon"], links)
+	flight = Flight.restore(saved["flight"])
+	if mover != null:
+		mover.speed = speed
+		mover.facing = facing

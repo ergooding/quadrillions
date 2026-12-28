@@ -49,3 +49,24 @@ func describe() -> String:
 		parts.append("%d x %s" % [entry.count, entry.enemy.display_name])
 	parts.reverse()
 	return ", ".join(parts)
+
+
+func save() -> Dictionary:
+	return {
+		"delay_before": delay_before, "spawn_rate": spawn_rate, "settlements": settlements,
+		"entries": entries.map(func(entry: WaveEntry) -> Array:
+			return [SaveLinks.path_of(entry.enemy), entry.count]),
+	}
+
+
+static func restored(saved: Dictionary) -> WaveData:
+	var result := WaveData.new()
+	result.delay_before = saved["delay_before"]
+	result.spawn_rate = saved["spawn_rate"]
+	result.settlements = saved["settlements"]
+	for row: Array in saved["entries"]:
+		var entry := WaveEntry.new()
+		entry.enemy = SaveLinks.data_at(row[0]) as EnemyData
+		entry.count = row[1]
+		result.entries.append(entry)
+	return result

@@ -109,11 +109,7 @@ func _exit_tree() -> void:
 
 ## Add a unit at a spot on the ground, guarding a place around a rally point.
 func spawn(data: UnitData, at: Vector3, trainer: Node3D, rally: Vector3) -> PlayerUnit:
-	if not _models.has(data):
-		_models[data] = PoseModel.new(data, crowd_shade)
-		add_child(_models[data])
-		_models[data].show_grafts(Progress.upgrades_of(data.id))
-		deaths.prepare(data, _models[data])
+	_get_ready_for(data)
 	var unit := PlayerUnit.new(data)
 	unit.put_at(NavManager.standable(at, unit.travel) if unit.width() > 1 else at)
 	unit.trainer_id = trainer.get_instance_id()
@@ -124,18 +120,33 @@ func spawn(data: UnitData, at: Vector3, trainer: Node3D, rally: Vector3) -> Play
 	return unit
 
 
+## Make what the first of a type needs.
+func _get_ready_for(data: UnitData) -> void:
+	if _models.has(data):
+		return
+	_models[data] = PoseModel.new(data, crowd_shade)
+	add_child(_models[data])
+	_models[data].show_grafts(Progress.upgrades_of(data.id))
+	deaths.prepare(data, _models[data])
+
+
 ## Put a double of a unit where it is. It stays there, fights nobody and takes no supplies.
 func spawn_double(unit: PlayerUnit) -> PlayerUnit:
-	var result := PlayerUnit.new(unit.data)
-	result.is_double = true
+	var result := _make_double(unit.data)
 	result.put_at(unit.position)
-	result.mover = Mover.new(null)
 	result.mover.facing = unit.mover.facing
-	result.weapon = null
-	result.close_weapon = null
 	result.order = PlayerUnit.Order.HOLD
 	result.post = unit.position
 	units.append(result)
+	return result
+
+
+func _make_double(data: UnitData) -> PlayerUnit:
+	var result := PlayerUnit.new(data)
+	result.is_double = true
+	result.mover = Mover.new(null)
+	result.weapon = null
+	result.close_weapon = null
 	return result
 
 
@@ -1168,3 +1179,60 @@ static func _pose_of_flight(flight: Flight, who: int, model: PoseModel) -> int:
 	if not flight.is_flying():
 		return model.pose_of("idle", 0.0)
 	return model.pose_of("walk", Time.get_ticks_msec() * 0.001 * HordeManager.KICKS + who % 7 * 0.15)
+
+
+# ---------------------------------------------------------------------------
+# Saving
+# ---------------------------------------------------------------------------
+
+## Give every unit a number.
+func number_units(links: SaveLinks) -> void:
+	for unit: PlayerUnit in units:
+		if unit.is_alive():
+			links.add(unit)
+
+
+## Who lies dead is left out, and so are the small bursts that are about to go off.
+func save(links: SaveLinks) -> Dictionary:
+	var rows: Array[Dictionary] = []
+	for unit: PlayerUnit in units:
+		if unit.is_alive():
+			rows.append({
+				"link": links.number_of(unit), "type": SaveLinks.path_of(unit.data),
+				"is_double": unit.is_double, "state": unit.save(links),
+			})
+	return {"units": rows, "shared": links.shared.map(func(what: Object) -> Dictionary:
+		if what is DigInPlan.Camp:
+			return {"camp": what.center}
+		return {"march": links.numbered((what as Formation.March).rows)})}
+
+
+## Put everybody on the map who was there. Call restore once the natives and buildings are
+## there too.
+func bring_back(saved: Dictionary, links: SaveLinks) -> void:
+	for row: Dictionary in saved["units"]:
+		var data := SaveLinks.data_at(row["type"]) as UnitData
+		_get_ready_for(data)
+		var unit := _make_double(data) if row["is_double"] else PlayerUnit.new(data)
+		units.append(unit)
+		links.set_number(unit, row["link"])
+
+
+func restore(saved: Dictionary, links: SaveLinks) -> void:
+	for row: Dictionary in saved["shared"]:
+		if row.has("camp"):
+			var camp := DigInPlan.Camp.new()
+			camp.center = row["camp"]
+			links.shared.append(camp)
+		else:
+			var march := Formation.March.new()
+			march.rows = links.with_things(row["march"])
+			links.shared.append(march)
+	for i: int in range(units.size()):
+		units[i].restore(saved["units"][i]["state"], links)
+	stands_planned.emit()
+
+
+## Draw everybody now, for a game that is loaded while time stands still.
+func show_all() -> void:
+	_update_meshes(0.0)

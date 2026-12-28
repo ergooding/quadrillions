@@ -65,7 +65,7 @@ The game explains itself in a handbook of articles that link to each other, in a
 - Time stands still while it is open, and goes on afterwards if it did before.
 
 ## Main menu and debug mode
-The game opens on a menu: continue the campaign, a new campaign, a single run of Exploration or of Waves, debug mode, the handbook, settings, or quit. A map number can be typed in for a single or a debug run. While paused, and at the end of a run, there is a way back to the menu.
+The game opens on a menu: continue the campaign, a new campaign, a saved game, a single run of Exploration or of Waves, debug mode, the handbook, settings, or quit. A map number can be typed in for a single or a debug run. While paused, and at the end of a run, there is a way back to the menu.
 
 Debug mode is a normal run with extra buttons, for trying out defenses:
 - **Emitters** are placed on the map and send out enemies at a steady rate, from one every two seconds to 20 a second. Clicking one removes it. Nothing comes out while a building stands on it.
@@ -76,6 +76,16 @@ Debug mode is a normal run with extra buttons, for trying out defenses:
 - **The Town Hall can't fall**, and there is no victory, so a test can go on. All enemies can be cleared at once.
 - The route preview shows the streams from the emitters.
 - The map holds 2000 enemies at once.
+
+## Saved games
+A run can be saved at any time once the Town Hall has landed, and it goes on from there as it was: everybody is where they were, with the same orders, targets, health and work in progress.
+- **F6 makes a quicksave and F7 loads it.** There is one.
+- **F5, or the button at the top left, opens all saved games**: save under a name, replace, load or delete one. The menu and the screen at the end of a run have them too.
+- **A run saves itself** every five minutes of play, and when the player leaves it or closes the game. The last three of each stay. The settings turn that off.
+- **A loaded game is paused**, so that the player can look around first.
+- **Before something is lost, the game asks**: what happened since the last save, a game that is replaced or deleted, or a campaign that has gone on since.
+- **Campaign**: the sector offers to go on with the expedition that is out. Loading an older game brings its campaign back to that moment, too. So a lost expedition can be tried again from a saved game.
+- Shots in the air, bodies and what could be undone are gone after loading.
 
 ## The look
 The game looks like a comic: light in hard steps, cool shade, strong colors and dark outlines around everything that stands on the ground. The ground itself is drawn in hard pixels. Smoke, fire and clouds are flat shapes with hard edges, and smoke stays see-through, so it doesn't hide the fight.
@@ -88,7 +98,7 @@ The game can look as if a drone sent it by antenna to a television of the 1980s:
 ## Settings
 F10, the button at the top left, or the menu open the settings, which pause the game. They take effect at once, and are kept for the next time.
 - **Drone feed**: on or off, strength, interference (how bad the reception is), glow, afterimage, softness, glass, the readout, and whether it lies over the interface or only over the world.
-- **Window and camera**: full screen, whether the edges of the window move the camera, and how fast it moves.
+- **Saving, window and camera**: whether runs save themselves, full screen, whether the edges of the window move the camera, and how fast it moves.
 - **Performance**: whether it shows what takes the time of every frame, and whether it writes that down for every run.
 
 ## Weather
@@ -170,6 +180,8 @@ The controls are those of Warcraft 3, with its default keys. **A letter presses 
 | F1 | Handbook |
 | F3 | The drone feed on or off |
 | F4 | What takes how much of the time of every frame, on or off |
+| F5 | Saved games |
+| F6, F7 | Quicksave, and load it |
 | F2 | Policies and orders. Its letters only work in its window |
 
 - Other units, technologies and decrees use a letter of their name, as in Warcraft 3.
@@ -539,7 +551,7 @@ Between runs the player looks at a sector of thirteen worlds: four rings of thre
 - **Doctrines**: after each capture, the player picks one of three. They last for the campaign, and most give something and take something.
 - **Orbit**: the Launch Pad sends resources from a world up to the stockpile and brings them down. What was sent up is safe, even if the world is lost. That is also how a skirmish can save up for an emergency.
 - **Uprisings**: after an expedition, the natives of a held world may rise up. The next expedition can defend it, with the whole map in view and 7 or 10 waves to hold out, for a reward. If the player goes elsewhere or fails, the world and its infrastructure are lost, but no charter. It can be captured again.
-- **Losing**: a lost expedition to a new world costs what was taken along and one of three charters. One that was broken off starts over as it was sent. Without charters the campaign is over. Taking the Cradle wins it.
+- **Losing**: a lost expedition to a new world costs what was taken along and one of three charters. One that was left can be gone on with where it was saved, or started over as it was sent. Without charters the campaign is over. Taking the Cradle wins it.
 - Worlds that are held don't run on their own.
 
 ## Core pillars

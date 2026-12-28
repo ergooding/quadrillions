@@ -9,6 +9,11 @@ signal completed
 ## A project that is started brings on the final assault within this many seconds.
 const ASSAULT_WARNING: float = 45.0
 
+const SAVED: Array[StringName] = [
+	&"is_last_wave_beaten", &"is_assault_beaten", &"has_project", &"_is_completed",
+	&"_has_assault_come",
+]
+
 # Set by main.gd before add_child.
 var data: MissionData = null
 var horde_manager: HordeManager = null
@@ -61,3 +66,11 @@ func status() -> PackedStringArray:
 	for goal: MissionGoal in data.goals:
 		result.append(goal.status(self) if not goal.is_done(self) else "Done: " + goal.status(self))
 	return result
+
+
+func save() -> Dictionary:
+	return SaveLinks.pick(self, SAVED)
+
+
+func restore(saved: Dictionary) -> void:
+	SaveLinks.put(self, SAVED, saved)

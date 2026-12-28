@@ -3,9 +3,9 @@
 class_name SettingsWindow
 extends ModalWindow
 
-const WINDOW_SIZE := Vector2(620.0, 670.0)
-const ROW: float = 32.0
-const CONTROL_SIZE := Vector2(200.0, 28.0)
+const WINDOW_SIZE := Vector2(620.0, 680.0)
+const ROW: float = 30.0
+const CONTROL_SIZE := Vector2(200.0, 26.0)
 
 ## A heading alone, or an id in Settings, its name, what it does, and for a slider its
 ## lowest and highest value.
@@ -20,7 +20,8 @@ const ROWS: Array[Array] = [
 	[&"feed_glass", "Glass", "The bowed rim of the tube, and a reflection on it.", 0.0, 1.0],
 	[&"feed_readout", "Camera readout", "Clock, heading and height, written into the picture."],
 	[&"feed_over_interface", "Over the interface", "Off keeps buttons and text sharp, and only the world looks like that."],
-	["Window and camera"],
+	["Saving, window and camera"],
+	[&"autosave", "Autosave", "Saves the run every five minutes, and when you leave it."],
 	[&"full_screen", "Full screen", "Fill the whole screen."],
 	[&"edge_panning", "Move at the edges", "The camera moves while the cursor is at an edge of the window."],
 	[&"pan_speed", "Camera speed", "For the arrow keys and the edges of the window.", 0.25, 2.5],

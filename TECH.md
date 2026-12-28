@@ -36,6 +36,13 @@ Rationale:
 - `DebugMode` (`scripts/debug/`) is only added when `GameRun.is_debug` is set. It adds enemies with `HordeManager.spawn`, as the waves do, and tells `RoutePreview` where they come from.
 - For instant building, `DebugMode` calls `finish_all` every frame on its `makers`: `Construction`, `Upgrades`, `Improvements`, `Training` and `Research`. A new system that makes or upgrades buildings or units over time needs a `finish_all` too, and a place in that list in `main.gd`.
 
+### Saved games
+- `main.gd` asks every system for a dictionary of plain values (`_describe_run`) and hands it back to them in a new scene (`_restore_run`). `SaveLinks` numbers buildings, units and natives, so that they can name each other, and names data files by their path. `SavedGames` writes it: a head that can be read alone, and then the run, packed and with a checksum. A file is written beside the old one before it takes its place. They are in `user://saves`.
+- `GameRun.resume` reads a file, sets up the run and its campaign, and starts `main.tscn` with `GameRun.saved`.
+- The whole map is saved, not only its seed, so later changes to the map generator don't matter to a saved game.
+- Paths, flow fields and the navmesh aren't saved. They are worked out again, so how natives and units find their way can change without breaking saved games.
+- Measured in the cloud: a base of 27 buildings with 200 natives takes 20 ms and 160 KB, and 2000 natives 105 ms and 340 KB. Loading takes as long as starting a run. [Rules](scripts/saves/CLAUDE.md).
+
 ### Map and height
 - `MapGenerator` makes a `MapData` from a `MapRecipe` and a seed (about 0.1 s). A map that fails its checks is made again. A new layer goes after the ones it reads.
 - `Terrain` (autoload) holds the map of the run, and how buildings shape the ground. Heights belong to the corners of cells.
@@ -190,6 +197,7 @@ billions-clone/
     help/                   # the in-game handbook
     economy/
     navigation/             # ways of enemies and units, elevators
+    saves/                  # saved games
     settings/               # what the player sets about the game itself, and the drone feed
     vision/                 # fog of war
     hordes/

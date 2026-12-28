@@ -40,6 +40,16 @@ var settlements: Array[Settlement] = []
 var territories: Array[Territory] = []
 
 
+## What was cleared away, as cell -> its place in scenery_types, for the stumps and rubble that
+## it leaves.
+var cleared: Dictionary = {}
+
+const SAVED: Array[StringName] = [
+	&"run_seed", &"home", &"heights", &"kinds", &"scenery", &"amounts", &"deposit_of",
+	&"reachable", &"cleared",
+]
+
+
 ## The kind of ground of a cell on the map.
 func type_at(cell: Vector2i) -> TerrainType:
 	return types[kinds[cell.y * BuildGrid.GRID_SIZE + cell.x]]
@@ -151,3 +161,60 @@ func shown_scenery_at(cell: Vector2i) -> SceneryData:
 		if not settlement.is_revealed and settlement.cover.has(cell):
 			return scenery_types[settlement.cover[cell]]
 	return scenery_at(cell)
+
+
+# ---------------------------------------------------------------------------
+# Saving
+# ---------------------------------------------------------------------------
+
+## All of it, rather than only the seed. So a saved game keeps its map when a later version of
+## the game makes others.
+func save() -> Dictionary:
+	var result := SaveLinks.pick(self, SAVED)
+	result.merge({
+		"size": BuildGrid.GRID_SIZE,
+		"recipe": SaveLinks.path_of(recipe), "civilization": SaveLinks.path_of(civilization),
+		"types": SaveLinks.paths_of(types), "scenery_types": SaveLinks.paths_of(scenery_types),
+		"deposits": deposits.map(func(deposit: Deposit) -> Dictionary:
+			return SaveLinks.pick(deposit, Deposit.SAVED)),
+		"settlements": settlements.map(
+			func(settlement: Settlement) -> Dictionary: return settlement.save()),
+		"territories": territories.map(
+			func(territory: Territory) -> Dictionary: return territory.save()),
+	})
+	return result
+
+
+static func restored(saved: Dictionary) -> MapData:
+	var result := MapData.new()
+	SaveLinks.put(result, SAVED, saved)
+	result.recipe = SaveLinks.data_at(saved["recipe"]) as MapRecipe
+	result.civilization = SaveLinks.data_at(saved["civilization"]) as Civilization
+	result.types.assign(SaveLinks.all_at(saved["types"]))
+	result.scenery_types.assign(SaveLinks.all_at(saved["scenery_types"]))
+	for row: Dictionary in saved["deposits"]:
+		var deposit := Deposit.new()
+		SaveLinks.put(deposit, Deposit.SAVED, row)
+		result.deposits.append(deposit)
+	for row: Dictionary in saved["settlements"]:
+		result.settlements.append(Settlement.restored(row))
+	for row: Dictionary in saved["territories"]:
+		result.territories.append(Territory.restored(row))
+	return result
+
+
+## A number for a territory, for a native to say where it lives: those out in the world count from
+## 0 up, those of the settlements from -2 down, and -1 is none.
+func number_of_territory(territory: Territory) -> int:
+	if territory == null:
+		return SaveLinks.NONE
+	for i: int in range(settlements.size()):
+		if settlements[i].territory() == territory:
+			return -2 - i
+	return territories.find(territory)
+
+
+func territory_with(number: int) -> Territory:
+	if number == SaveLinks.NONE:
+		return null
+	return territories[number] if number >= 0 else settlements[-2 - number].territory()

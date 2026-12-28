@@ -230,14 +230,7 @@ func spawn(data: EnemyData, spawn_pos: Vector3, territory: Territory = null) -> 
 		push_error("HordeManager: %s needs a MoveAbility and an AttackAbility" % data.id)
 		return false
 
-	if not _models.has(data):
-		_models[data] = PoseModel.new(data, crowd_shade)
-		add_child(_models[data])
-		data.look_up_parts()
-		if data.shields:
-			_has_shields = true
-			_widest_shield = maxf(_widest_shield, ShieldAbility.of(data).radius)
-
+	_get_ready_for(data)
 	var u := HordeUnit.new()
 	u.data = data
 	u.position = spawn_pos
@@ -274,6 +267,18 @@ func spawn(data: EnemyData, spawn_pos: Vector3, territory: Territory = null) -> 
 		_needed[data] = true
 		_fields_outdated = true   # it waits until its field is ready
 	return true
+
+
+## Make what the first of a type needs.
+func _get_ready_for(data: EnemyData) -> void:
+	if _models.has(data):
+		return
+	_models[data] = PoseModel.new(data, crowd_shade)
+	add_child(_models[data])
+	data.look_up_parts()
+	if data.shields:
+		_has_shields = true
+		_widest_shield = maxf(_widest_shield, ShieldAbility.of(data).radius)
 
 
 ## Take all enemies off the map, without loot.
@@ -1229,3 +1234,73 @@ func _go_off(at: Vector3, ability: BurstAbility) -> void:
 		ignited.emit(at, ability.radius, 1.0, false)
 	if ability.burns > 0.0:
 		scorched.emit(at, ability.radius, ability.burns)
+
+
+# ---------------------------------------------------------------------------
+# Saving
+# ---------------------------------------------------------------------------
+
+## Give everybody of the natives a number.
+func number_natives(links: SaveLinks) -> void:
+	for native: HordeUnit in all_natives():
+		if native.state != HordeUnit.State.DEAD:
+			links.add(native)
+
+
+## Who lies dead is left out, and so is which way natives flow: that follows from the ground and
+## what stands on it.
+func save(links: SaveLinks) -> Dictionary:
+	var natives: Array[Dictionary] = []
+	for u: HordeUnit in units:
+		if u.state == HordeUnit.State.DEAD:
+			continue
+		natives.append({
+			"link": links.number_of(u), "type": SaveLinks.path_of(u.data),
+			"territory": map.number_of_territory(u.territory), "state": u.save(links),
+		})
+	return {
+		"natives": natives,
+		"buildings": native_buildings.save(links),
+		"senders_at_start": native_buildings.senders_at_start,
+		"waves": _spawner.save(),
+		"felled": felled,
+		"needed": SaveLinks.paths_of(_needed.keys()),
+	}
+
+
+## Put everybody on the map who was there. Call restore once the player's units and buildings
+## are there too.
+func bring_back(saved: Dictionary, links: SaveLinks) -> void:
+	native_buildings.bring_back(saved["buildings"], links)
+	native_buildings.senders_at_start = saved["senders_at_start"]
+	_spawner.restore(saved["waves"])
+	_crowds = _spawner.crowds_of(_spawner.current_wave())
+	felled = saved["felled"]
+	for data: EnemyData in SaveLinks.all_at(saved["needed"]):
+		_needed[data] = true
+	for row: Dictionary in saved["natives"]:
+		var data := SaveLinks.data_at(row["type"]) as EnemyData
+		_get_ready_for(data)
+		var u := HordeUnit.new()
+		u.data = data
+		u.weapon = Weapon.new(AttackAbility.of(data))
+		u.territory = map.territory_with(row["territory"])
+		if u.territory != null:
+			u.mover = Mover.new(MoveAbility.of(data))
+			u.territory.natives.append(u)
+		units.append(u)
+		links.set_number(u, row["link"])
+	_fields_outdated = true
+
+
+func restore(saved: Dictionary, links: SaveLinks) -> void:
+	native_buildings.restore(saved["buildings"], links)
+	for i: int in range(units.size()):
+		units[i].restore(saved["natives"][i]["state"], links)
+
+
+## Draw everybody now, for a game that is loaded while time stands still.
+func show_all() -> void:
+	index.fill(units)
+	index.add(native_buildings.standing)
+	_draw_units()

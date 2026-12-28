@@ -660,3 +660,84 @@ func dress(body: Node3D, data: BuildingData) -> void:
 	)
 	body.add_child(look)
 	look.show_levels(Improvements.levels_of(body))
+
+
+# ---------------------------------------------------------------------------
+# Saving
+# ---------------------------------------------------------------------------
+
+## Give every building and site a number.
+func number_buildings(links: SaveLinks) -> void:
+	for building: Node3D in _all_buildings():
+		links.add(building)
+
+
+## Those that walk first, because where they are others may stand by now, and then the rest from
+## the oldest to the newest, because the oldest of a type can earn the most.
+func _all_buildings() -> Array[Node3D]:
+	var result: Array[Node3D] = []
+	result.assign(BuildGrid.walking_buildings())
+	for building: Node3D in BuildGrid.buildings_by_age():
+		if not BuildGrid.is_walking(building):
+			result.append(building)
+	result.append_array(BuildGrid.sites().keys())
+	return result
+
+
+func save(links: SaveLinks) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for building: Node3D in _all_buildings():
+		var data: BuildingData = building.get_meta("building_data")
+		var is_walking := BuildGrid.is_walking(building)
+		result.append({
+			"link": links.number_of(building),
+			"type": SaveLinks.path_of(data),
+			# What it was placed as. The Town Hall wasn't placed by anybody.
+			"first_type": SaveLinks.path_of(_placed_data.get(building)),
+			"placed_at": _placed_cell.get(building, Vector2i.ZERO),
+			"cell": (
+				BuildGrid.footprint_at(building.position, data.footprint).position if is_walking
+				else BuildGrid.footprint_of(building).position),
+			"position": building.position,
+			"is_site": BuildGrid.is_site(building),
+			"is_walking": is_walking,
+			"health": BuildGrid.get_health(building),
+			"full_health": data.full_health(),
+			"levels": Improvements.save_levels(building),
+		})
+	return result
+
+
+## Put up everything that was there. Call restore_health last of all, because what makes
+## buildings stronger comes in between.
+func restore(saved: Array, links: SaveLinks) -> void:
+	for row: Dictionary in saved:
+		var data := SaveLinks.data_at(row["type"]) as BuildingData
+		var first := SaveLinks.data_at(row["first_type"]) as BuildingData
+		var cell: Vector2i = row["cell"]
+		var building: Node3D = null
+		if row["is_site"]:
+			building = put_site(data, cell, first)
+		else:
+			building = build_node(data, cell)
+			buildings_parent.add_child(building)
+			if first != null:
+				_placed_data[building] = first
+			BuildGrid.place_building(cell, data.footprint, building, data)
+			if row["is_walking"]:
+				BuildGrid.lift_building(building)
+				building.position = row["position"]
+		if first != null:
+			_placed_cell[building] = row["placed_at"]
+		Improvements.restore_levels(building, row["levels"])
+		BuildingLook.of(building).show_levels(Improvements.levels_of(building))
+		links.set_number(building, row["link"])
+
+
+static func restore_health(saved: Array, links: SaveLinks) -> void:
+	for row: Dictionary in saved:
+		if not row["is_site"]:
+			var building := links.building(row["link"])
+			var data: BuildingData = building.get_meta("building_data")
+			BuildGrid.restore_health(
+				building, row["health"] * data.full_health() / row["full_health"])

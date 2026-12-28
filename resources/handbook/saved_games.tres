@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="HandbookPage" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/help/handbook_page.gd" id="handbook_page"]
+
+[resource]
+script = ExtResource("handbook_page")
+title = "Saved games"
+order = 225
+words = PackedStringArray("saved game", "quicksave", "autosave", "Autosave")
+text = "F6 makes a quicksave, and F7 loads it. There is only one, so the next one takes its place.
+
+F5 or the button at the top left opens all of your saved games. There you can save under a name of your own, replace an older game, load or delete one. The main menu has them too.
+
+- A run also saves itself every few minutes, and when you leave it or close the game. The last three of each stay. The settings turn that off.
+- A loaded game stands still until you press Space.
+- What you built before can't be undone after loading.
+- A run can't be saved before the Town Hall lands, or once it is over. But you can load an earlier game then.
+
+On a campaign, the sector offers to go on with an expedition that you left. An older game also brings the campaign back to when it was saved. If that costs you anything, you are asked first."

@@ -253,3 +253,28 @@ func _on_building_settled(building: Node3D, data: BuildingData, cell: Vector2i) 
 
 func _on_building_destroyed(building: Node3D, _data: BuildingData) -> void:
 	_trainers.erase(building)
+
+
+# ---------------------------------------------------------------------------
+# Saving
+# ---------------------------------------------------------------------------
+
+func save(links: SaveLinks) -> Dictionary:
+	var result: Dictionary = {}
+	for trainer: Trainer in _trainers.values():
+		result[links.number_of(trainer.building)] = {
+			"rally": trainer.rally, "queue": SaveLinks.paths_of(trainer.queue),
+			"time_left": trainer.time_left,
+		}
+	return result
+
+
+## The units know their posts themselves, so moving the flags leaves them alone.
+func restore(saved: Dictionary, links: SaveLinks) -> void:
+	for number: int in saved:
+		var trainer: Trainer = _trainers.get(links.building(number))
+		if trainer != null:
+			trainer.rally = saved[number]["rally"]
+			trainer.queue.assign(SaveLinks.all_at(saved[number]["queue"]))
+			trainer.time_left = saved[number]["time_left"]
+	count_population()

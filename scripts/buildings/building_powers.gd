@@ -66,3 +66,16 @@ func _stomp(building: Node3D) -> void:
 		horde_manager.push(at, stomp.push)
 	horde_manager.blast(at, stomp.radius, stomp.damage * Progress.factor(StatBonus.Stat.TOWER_DAMAGE))
 	stomped.emit(building, stomp)
+
+
+# ---------------------------------------------------------------------------
+# Saving
+# ---------------------------------------------------------------------------
+
+func save(links: SaveLinks) -> Dictionary:
+	return {"mend_left": links.numbered(_mend_left), "stomp_left": links.numbered(_stomp_left)}
+
+
+func restore(saved: Dictionary, links: SaveLinks) -> void:
+	_mend_left = links.with_things(saved["mend_left"])
+	_stomp_left = links.with_things(saved["stomp_left"])

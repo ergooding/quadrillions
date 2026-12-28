@@ -2,6 +2,7 @@
 
 - **`Campaign` has the rules, and `SectorScreen` only shows them.** It is plain data that is saved after every change. Anything new that must last goes in `save` and `load_saved`, and an older save must still load.
 - **Never replace a saved campaign unasked.** If it `has_progress`, or can't be read, ask with a `ConfirmWindow` before `begin_new`.
+- **A saved game of an expedition has its campaign in it**, in the form of `to_data`. Loading one brings that back, and asks first if the player loses something by it (`GameRun.lost_campaign`).
 - **A run knows nothing of the campaign.** It gets a `RunSetup`, and `GameRun` reports back how it ended.
 - **Tests must set `path`** or leave `Campaign.current` empty, or they overwrite the player's campaign.
 - **What lasts should be options and trade-offs**, not plain strength, or later worlds get too easy. A doctrine that only gives is an exception that needs a reason.

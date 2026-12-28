@@ -271,3 +271,26 @@ func _make_flame() -> Mesh:
 	mesh.rings = 4
 	mesh.cap_bottom = false
 	return mesh
+
+
+# ---------------------------------------------------------------------------
+# Saving
+# ---------------------------------------------------------------------------
+
+func save(links: SaveLinks) -> Dictionary:
+	return {
+		"cells": _cells, "buildings": links.numbered(_buildings), "ground": _ground,
+		"burnt": _burnt, "clear_left": _clear_left,
+		"chance_seed": _chance.seed, "chance_state": _chance.state,
+	}
+
+
+func restore(saved: Dictionary, links: SaveLinks) -> void:
+	_cells = saved["cells"]
+	_buildings = links.with_things(saved["buildings"])
+	_ground = saved["ground"]
+	_burnt.assign(saved["burnt"])
+	_clear_left = saved["clear_left"]
+	_chance.seed = saved["chance_seed"]
+	_chance.state = saved["chance_state"]
+	_flames_outdated = true

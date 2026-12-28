@@ -233,3 +233,34 @@ func current_wave_size() -> int:
 	if _state == 2:
 		return current_wave().total_count()
 	return 0
+
+
+# ---------------------------------------------------------------------------
+# Saving
+# ---------------------------------------------------------------------------
+
+func save() -> Dictionary:
+	return {
+		"wave": _wave_index,
+		"to_spawn": SaveLinks.paths_of(_to_spawn),
+		"due": _spawn_accumulator,
+		"met": _met.map(func(settlement: Settlement) -> int:
+			return map.settlements.find(settlement)),
+		"state": _state,
+		"time_left": _timer,
+		"enabled": enabled,
+		"waits_for_contact": waits_for_contact,
+		"plan": plan.save(_wave_index),
+	}
+
+
+func restore(saved: Dictionary) -> void:
+	plan.restore(saved["plan"])
+	_wave_index = saved["wave"]
+	_to_spawn.assign(SaveLinks.all_at(saved["to_spawn"]))
+	_spawn_accumulator = saved["due"]
+	_met.assign(saved["met"].map(func(i: int) -> Settlement: return map.settlements[i]))
+	_state = saved["state"]
+	_timer = saved["time_left"]
+	enabled = saved["enabled"]
+	waits_for_contact = saved["waits_for_contact"]

@@ -105,3 +105,21 @@ func _on_building_improved(building: Node3D) -> void:
 func _on_building_unregistered(building: Node3D, _data: BuildingData) -> void:
 	_weapons.erase(building)
 	_aims.erase(building)
+
+
+# ---------------------------------------------------------------------------
+# Saving
+# ---------------------------------------------------------------------------
+
+func save(links: SaveLinks) -> Dictionary:
+	var weapons: Dictionary = {}
+	for building: Node3D in _weapons:
+		weapons[links.number_of(building)] = (_weapons[building] as Weapon).save(links)
+	return {"weapons": weapons, "aims": links.numbered(_aims)}
+
+
+func restore(saved: Dictionary, links: SaveLinks) -> void:
+	for number: int in saved["weapons"]:
+		if _weapons.has(links.building(number)):
+			(_weapons[links.building(number)] as Weapon).restore(saved["weapons"][number], links)
+	_aims = links.with_things(saved["aims"])

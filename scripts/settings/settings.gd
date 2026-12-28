@@ -22,6 +22,7 @@ const DEFAULTS: Dictionary = {
 	&"full_screen": false,
 	&"edge_panning": true,
 	&"pan_speed": 1.0,         ## times the speed of the camera
+	&"autosave": true,         ## every few minutes of play; see main.gd
 	&"show_performance": false,
 	&"record_performance": true, ## see Telemetry
 }

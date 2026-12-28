@@ -14,6 +14,15 @@ enum Order {
 	HOLD,     ## fight what it can reach, but never leave its post
 }
 
+## What a saved game has of it as it is. save adds the rest.
+const SAVED: Array[StringName] = [
+	&"position", &"hp", &"_full", &"post", &"has_task", &"task_spot", &"was_sent",
+	&"is_under_way", &"order", &"patrol_from", &"is_off_duty", &"place", &"has_checked_way",
+	&"stand_facing", &"settle_left", &"dug_for", &"pack_left", &"work_shown", &"walked",
+	&"worked", &"braced", &"fades_in", &"decoy_left", &"has_risen", &"was_climbing",
+	&"mend_left", &"think_left",
+]
+
 ## Stats shared by every unit of this type.
 var data: UnitData = null
 
@@ -322,3 +331,65 @@ func is_alive() -> bool:
 ## False while an order of the player comes before any work.
 func takes_work() -> bool:
 	return is_alive() and not is_under_way and not is_off_duty and queued.is_empty()
+
+
+# ---------------------------------------------------------------------------
+# Saving
+# ---------------------------------------------------------------------------
+
+## Its path isn't saved, because it finds that again. Elevators saves the rides.
+func save(links: SaveLinks) -> Dictionary:
+	var result := SaveLinks.pick(self, SAVED)
+	result.merge({
+		"trainer": links.number_of_id(trainer_id),
+		"prey": links.number_of(prey), "target": links.number_of(target),
+		"stand": stand, "closes": BuildGrid.stands().get(self, []),
+		"mover": SaveLinks.pick(mover, [&"speed", &"pace", &"held", &"facing"]),
+		"weapon": weapon.save(links) if weapon != null else {},
+		"close_weapon": close_weapon.save(links) if close_weapon != null else {},
+		"shows_close": weapon_shown != null and weapon_shown == close_weapon,
+		"together": Travel.save_together(together),
+		"march": links.place_of_shared(march), "camp": links.place_of_shared(camp),
+		"flight": Flight.save(flight),
+		"squad": squad.save(links) if squad != null else {},
+		"queued": queued.filter(func(next: UnitOrders.Order) -> bool: return next.is_open(links)).map(
+			func(next: UnitOrders.Order) -> Dictionary: return next.save(self, links)),
+	})
+	return result
+
+
+## Take on what was saved. Everybody it may name has to be there already.
+func restore(saved: Dictionary, links: SaveLinks) -> void:
+	SaveLinks.put(self, SAVED, saved)
+	keep_share()   # in case its type has another health by now
+	trainer_id = links.id_of(saved["trainer"])
+	prey = links.native(saved["prey"])
+	target = links.native(saved["target"])
+	if order == Order.ATTACK and prey == null:
+		# It fell at the very moment that the game was saved.
+		order = Order.GUARD
+		is_under_way = false
+		post = position
+	stand.assign(saved["stand"])
+	SaveLinks.put(mover, [&"speed", &"pace", &"held", &"facing"], saved["mover"])
+	camp = links.shared_at(saved["camp"]) as DigInPlan.Camp
+	march = links.shared_at(saved["march"]) as Formation.March
+	together = Travel.restore_together(saved["together"])
+	flight = Flight.restore(saved["flight"])
+	if squad != null and not saved["squad"].is_empty():
+		squad.restore(saved["squad"], links)
+	if weapon != null:
+		weapon.restore(saved["weapon"], links)
+		if is_dug_in():
+			arm(dig_in.improved(AttackAbility.of(data)))
+	if close_weapon != null:
+		close_weapon.restore(saved["close_weapon"], links)
+		if saved["shows_close"]:
+			weapon_shown = close_weapon
+	for next: Dictionary in saved["queued"]:
+		queued.append(UnitOrders.Order.restored(self, next, links))
+	if not saved["closes"].is_empty():
+		var cells: Array[Vector2i] = []
+		cells.assign(saved["closes"])
+		BuildGrid.take_stand(self, stand if cells == stand else cells)
+	needs_path = true

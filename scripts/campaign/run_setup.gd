@@ -7,6 +7,10 @@ const SKIRMISH_WORLD: String = "res://resources/world_types/verdant.tres"
 const SKIRMISH_MISSION: String = "res://resources/mission_data/skirmish.tres"
 const EXPLORATION_MISSION: String = "res://resources/mission_data/exploration.tres"
 
+const SAVED: Array[StringName] = [
+	&"title", &"run_seed", &"danger", &"cargo", &"stockpile", &"is_expedition", &"is_defense",
+]
+
 var title: String = "Skirmish"
 var world_type: WorldType = null
 ## Who the natives are, or null to let the seed of the map pick.
@@ -37,4 +41,23 @@ static func skirmish(p_seed: int, mission_path: String = SKIRMISH_MISSION) -> Ru
 	result.mission = load(mission_path) as MissionData
 	result.title = result.mission.mode.display_name
 	result.run_seed = p_seed
+	return result
+
+
+func save() -> Dictionary:
+	var result := SaveLinks.pick(self, SAVED)
+	result.merge({
+		"world_type": SaveLinks.path_of(world_type), "civilization": SaveLinks.path_of(civilization),
+		"mission": SaveLinks.path_of(mission), "assets": SaveLinks.paths_of(assets),
+	})
+	return result
+
+
+static func restored(saved: Dictionary) -> RunSetup:
+	var result := RunSetup.new()
+	SaveLinks.put(result, SAVED, saved)
+	result.world_type = SaveLinks.data_at(saved["world_type"]) as WorldType
+	result.civilization = SaveLinks.data_at(saved["civilization"]) as Civilization
+	result.mission = SaveLinks.data_at(saved["mission"]) as MissionData
+	result.assets.assign(SaveLinks.all_at(saved["assets"]))
 	return result

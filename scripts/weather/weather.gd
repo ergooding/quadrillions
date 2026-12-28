@@ -35,9 +35,15 @@ var recipe: WeatherRecipe = null
 var map: MapData = null
 var camera_rig: CameraRig = null
 var sun: DirectionalLight3D = null
+## What save returned, for a game that is loaded. Otherwise the weather starts from the seed.
+var saved: Dictionary = {}
 
 var _maps: WeatherMaps = null
 var _task: int = -1
+## How the maps were at the step that is being left behind, and at the one after it. A saved game
+## begins with the first.
+var _left_step: Dictionary = {}
+var _next_step: Dictionary = {}
 ## Game time since the step that is being left behind.
 var _since_step: float = 0.0
 var _time: float = 0.0
@@ -58,10 +64,14 @@ var _fallen: Vector3 = Vector3.ZERO
 
 func _ready() -> void:
 	_maps = WeatherMaps.new(recipe, map)
-	for i: int in range(int(EARLIER / EARLIER_STEP)):
-		_maps.advance(EARLIER_STEP)
+	if saved.is_empty():
+		for i: int in range(int(EARLIER / EARLIER_STEP)):
+			_maps.advance(EARLIER_STEP)
+	else:
+		_maps.restore(saved)
 	_before = ImageTexture.create_from_image(_image())
 	_drift_before = _maps.drift
+	_next_step = _maps.save()
 	_maps.advance(STEP)
 	_after = ImageTexture.create_from_image(_image())
 	_drift_after = _maps.drift
@@ -90,6 +100,11 @@ func _exit_tree() -> void:
 ## z in cells per second.
 func at(spot: Vector3) -> Vector4:
 	return _maps.at(spot)
+
+
+## For a saved game.
+func save() -> Dictionary:
+	return _left_step
 
 
 ## Make a material that includes weather.gdshaderinc show the current weather.
@@ -151,6 +166,8 @@ func _pass_time(delta: float) -> void:
 # ---------------------------------------------------------------------------
 
 func _start_step() -> void:
+	_left_step = _next_step
+	_next_step = _maps.save()
 	_task = WorkerThreadPool.add_task(_maps.advance.bind(STEP), true, "Weather")
 
 

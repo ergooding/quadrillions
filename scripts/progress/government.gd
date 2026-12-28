@@ -113,3 +113,36 @@ func time_left(decree: DecreeData) -> int:
 
 func policies() -> Array[DecreeData]:
 	return _policies
+
+
+# ---------------------------------------------------------------------------
+# Saving
+# ---------------------------------------------------------------------------
+
+func save() -> Dictionary:
+	return {
+		"policies": SaveLinks.paths_of(_policies), "lasting": _by_path(_lasting),
+		"cooldowns": _by_path(_cooldowns),
+	}
+
+
+func restore(saved: Dictionary) -> void:
+	_policies.assign(SaveLinks.all_at(saved["policies"]))
+	_lasting = _by_decree(saved["lasting"])
+	_cooldowns = _by_decree(saved["cooldowns"])
+	for decree: DecreeData in _policies + _lasting.keys():
+		Progress.set_bonuses(decree, decree.bonuses)
+
+
+static func _by_path(by_decree: Dictionary) -> Dictionary:
+	var result: Dictionary = {}
+	for decree: DecreeData in by_decree:
+		result[SaveLinks.path_of(decree)] = by_decree[decree]
+	return result
+
+
+static func _by_decree(by_path: Dictionary) -> Dictionary:
+	var result: Dictionary = {}
+	for path: String in by_path:
+		result[SaveLinks.data_at(path) as DecreeData] = by_path[path]
+	return result

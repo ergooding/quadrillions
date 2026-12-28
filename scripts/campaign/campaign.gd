@@ -77,6 +77,11 @@ static func load_saved(at: String = PATH) -> Campaign:
 	if not data is Dictionary or data.get("version") != VERSION:
 		push_warning("Campaign: the saved campaign can't be read")
 		return null
+	return from_data(data, at)
+
+
+## A campaign as to_data described it, to be saved at a path from now on.
+static func from_data(data: Dictionary, at: String = PATH) -> Campaign:
 	# The seed gives the sector, and the file only what has happened since.
 	var result := create(int(data["seed"]))
 	result.path = at
@@ -109,7 +114,12 @@ func save() -> void:
 	if file == null:
 		push_error("Campaign: can't write to %s" % path)
 		return
-	file.store_string(JSON.stringify({
+	file.store_string(JSON.stringify(to_data(), "\t"))
+
+
+## All that has happened in it, in plain values.
+func to_data() -> Dictionary:
+	return {
 		"version": VERSION,
 		"seed": campaign_seed,
 		"cycle": cycle,
@@ -127,7 +137,14 @@ func save() -> void:
 			return world.uprising.id if world.is_rising() else ""),
 		"captured": worlds.map(func(world: World) -> bool: return world.was_captured),
 		"news": news,
-	}, "\t"))
+	}
+
+
+## True if another one is at the same point: the same expedition of the same campaign.
+func is_same_moment(other: Campaign) -> bool:
+	return other != null and (
+		campaign_seed == other.campaign_seed and cycle == other.cycle
+		and expedition == other.expedition)
 
 
 func _assets(ids: Array) -> Array[FactionAsset]:

@@ -180,3 +180,44 @@ func _end(building: Node3D, what: ImprovementData) -> void:
 	_jobs[building].erase(what)
 	if _jobs[building].is_empty():
 		_jobs.erase(building)
+
+
+# ---------------------------------------------------------------------------
+# Saving
+# ---------------------------------------------------------------------------
+
+## The levels of a building, as the path of an ImprovementData -> level.
+static func save_levels(building: Node3D) -> Dictionary:
+	return _by_path(levels_of(building))
+
+
+static func restore_levels(building: Node3D, saved: Dictionary) -> void:
+	if not saved.is_empty():
+		set_levels(building, _by_data(saved))
+
+
+## What is being improved.
+func save(links: SaveLinks) -> Dictionary:
+	var result: Dictionary = {}
+	for building: Node3D in _jobs:
+		result[links.number_of(building)] = _by_path(_jobs[building])
+	return result
+
+
+func restore(saved: Dictionary, links: SaveLinks) -> void:
+	for number: int in saved:
+		_jobs[links.building(number)] = _by_data(saved[number])
+
+
+static func _by_path(by_data: Dictionary) -> Dictionary:
+	var result: Dictionary = {}
+	for what: ImprovementData in by_data:
+		result[SaveLinks.path_of(what)] = by_data[what]
+	return result
+
+
+static func _by_data(by_path: Dictionary) -> Dictionary:
+	var result: Dictionary = {}
+	for path: String in by_path:
+		result[SaveLinks.data_at(path) as ImprovementData] = by_path[path]
+	return result

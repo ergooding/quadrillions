@@ -672,3 +672,21 @@ static func _make_marker(mesh: Mesh, at: Vector3, color: Color) -> MeshInstance3
 	marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	marker.position = at
 	return marker
+
+
+# ---------------------------------------------------------------------------
+# Saving
+# ---------------------------------------------------------------------------
+
+## What is kept under the numbers.
+func save(links: SaveLinks) -> Dictionary:
+	var result: Dictionary = {}
+	for number: int in _groups:
+		result[number] = _group(number).map(links.number_of).filter(
+			func(link: int) -> bool: return link != SaveLinks.NONE)
+	return result
+
+
+func restore(saved: Dictionary, links: SaveLinks) -> void:
+	for number: int in saved:
+		_groups[number] = saved[number].map(links.thing)

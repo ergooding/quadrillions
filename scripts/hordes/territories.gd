@@ -29,13 +29,16 @@ var map: MapData = null
 var danger: float = 1.0
 ## Says whether outlines show.
 var route_preview: RoutePreview = null
+## True if a saved game has the natives already.
+var are_settled: bool = false
 
 var _outlines: Dictionary = {}   # Territory -> Node3D
 
 
 func _ready() -> void:
 	for territory: Territory in map.territories:
-		_settle(territory)
+		if not are_settled:
+			_settle(territory)
 		var ring := Selection.make_ring(territory.radius, 0.07, COLOR)
 		ring.position = Vector3(territory.center.x, Selection.MARKER_HEIGHT, territory.center.z)
 		ring.visible = false

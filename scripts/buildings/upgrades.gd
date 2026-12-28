@@ -95,3 +95,23 @@ func next_of(building: Node3D) -> BuildingData:
 func _forget(building: Node3D) -> void:
 	_time_left.erase(building)
 	_next.erase(building)
+
+
+# ---------------------------------------------------------------------------
+# Saving
+# ---------------------------------------------------------------------------
+
+func save(links: SaveLinks) -> Dictionary:
+	var result: Dictionary = {}
+	for building: Node3D in _next:
+		result[links.number_of(building)] = [SaveLinks.path_of(_next[building]), _time_left[building]]
+	return result
+
+
+func restore(saved: Dictionary, links: SaveLinks) -> void:
+	for number: int in saved:
+		var building := links.building(number)
+		var next := SaveLinks.data_at(saved[number][0]) as BuildingData
+		_next[building] = next
+		_time_left[building] = saved[number][1]
+		BuildingLook.of(building).show_change(next, 1.0 - _time_left[building] / next.build_time)

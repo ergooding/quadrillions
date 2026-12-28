@@ -139,3 +139,18 @@ static func _factor_in(bonuses: Array, stat: StatBonus.Stat) -> float:
 		if bonus.stat == stat:
 			result *= bonus.factor
 	return result
+
+
+# ---------------------------------------------------------------------------
+# Saving
+# ---------------------------------------------------------------------------
+
+## The technologies that are known, the first one first. Whoever gives bonuses saves them.
+func save() -> Array[String]:
+	return SaveLinks.paths_of(_known.values())
+
+
+func restore(saved: Array) -> void:
+	for tech: TechData in SaveLinks.all_at(saved):
+		if tech != null:   # it may have left the game since
+			learn(tech)

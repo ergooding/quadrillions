@@ -44,6 +44,28 @@ class Order:
 		place = p_place
 		enemy = p_enemy
 
+	## False if it is to attack somebody who is dead already. Then it comes to nothing.
+	func is_open(links: SaveLinks) -> bool:
+		return enemy == null or links.number_of(enemy) != SaveLinks.NONE
+
+	func save(unit: PlayerUnit, links: SaveLinks) -> Dictionary:
+		return {
+			"command": command, "at": at, "place": place, "enemy": links.number_of(enemy),
+			"pace": pace, "together": Travel.save_together(together),
+			"formation": formation.save_for(unit, links),
+			"plan": plan.save_for(unit, links) if plan != null else {},
+		}
+
+	static func restored(unit: PlayerUnit, saved: Dictionary, links: SaveLinks) -> Order:
+		var result := Order.new(
+			saved["command"], saved["at"], saved["place"], links.native(saved["enemy"]))
+		result.pace = saved["pace"]
+		result.together = Travel.restore_together(saved["together"])
+		result.formation = Formation.restored_for(unit, saved["formation"], links)
+		if not saved["plan"].is_empty():
+			result.plan = DigInPlan.restored_for(unit, saved["plan"], links)
+		return result
+
 
 # Injected by main.gd before add_child.
 var camera: Camera3D = null

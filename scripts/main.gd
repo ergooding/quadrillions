@@ -10,6 +10,10 @@ const GROUND_TILE: int = 24
 const GROUND_DETAIL: int = 4
 ## Pressing a group's number again within this many milliseconds looks at it.
 const DOUBLE_PRESS_TIME: int = 400
+## Seconds of play between two games that save themselves.
+const AUTOSAVE_TIME: float = 300.0
+## A game that was saved this many seconds of play ago is as good as the one that is running.
+const JUST_SAVED: float = 5.0
 
 ## What the player can build, in build menu order, and the Town Hall. Their data files name
 ## what they can be upgraded to.
@@ -44,6 +48,7 @@ var _gathering: Gathering = null
 var _upgrades: Upgrades = null
 var _improvements: Improvements = null
 var _repairs: Repairs = null
+var _powers: BuildingPowers = null
 var _elevators: Elevators = null
 var _research: Research = null
 var _government: Government = null
@@ -80,6 +85,17 @@ var _removal_refund: Dictionary = {}
 
 var _is_over: bool = false
 
+## The run that is being loaded, as _describe_run put it together, or empty. SaveLinks knows who
+## is who in it.
+var _saved: Dictionary = {}
+var _links: SaveLinks = null
+## True once everything is there, so that it can be saved.
+var _is_ready: bool = false
+## Seconds that time has passed in this run, and how many of them there were at the last save.
+var _played: float = 0.0
+var _saved_at: float = 0.0
+var _autosave_at: float = AUTOSAVE_TIME
+
 ## The group that was selected last with its number, and when, in milliseconds.
 var _last_number: int = -1
 var _last_number_at: int = 0
@@ -95,13 +111,19 @@ func _ready() -> void:
 	if GameRun.setup == null:
 		GameRun.setup = RunSetup.skirmish(Terrain.next_seed)
 	_setup = GameRun.setup
+	_saved = GameRun.saved
+	GameRun.saved = {}
+	_links = SaveLinks.new()
 	if _setup.run_seed > 0:
 		Terrain.next_seed = _setup.run_seed
 	var at := Telemetry.now()
-	Terrain.begin(_setup.world_type.map_recipe, _setup.civilization)
+	if _is_loading():
+		Terrain.begin_on(MapData.restored(_saved["map"]))
+	else:
+		Terrain.begin(_setup.world_type.map_recipe, _setup.civilization)
 	at = Telemetry.note("start: map", at)
 	_map = Terrain.map
-	if _has_fog():
+	if _has_fog() and not _is_loading():
 		for settlement: Settlement in _map.settlements:
 			settlement.is_revealed = false
 		for territory: Territory in _map.territories:
@@ -122,7 +144,7 @@ func _ready() -> void:
 	# Everything from here on may ask where the Town Hall is.
 	var landing: LandingScreen = null
 	var known_before: Array[Rect2i] = []
-	if _setup.picks_landing:
+	if _setup.picks_landing and not _is_loading():
 		landing = _build_landing()
 		if _has_fog():
 			known_before = landing.zone.seen_from_orbit()
@@ -146,12 +168,16 @@ func _ready() -> void:
 	_build_progress()
 	_build_fire()
 	# After everything that acts on the abilities of placed buildings.
-	_place_town_hall_at_start()
+	if _is_loading():
+		_restore_run()
+	else:
+		_place_town_hall_at_start()
 	if landing != null:
 		landing.queue_free()
 		set_process(true)
 		set_process_unhandled_input(true)
-	_spawn_starting_units()
+	if not _is_loading():
+		_spawn_starting_units()
 	_build_selection()
 	_build_previews()
 	_build_territories()
@@ -174,8 +200,11 @@ func _ready() -> void:
 
 	# Initial navmesh bake after town hall is placed.
 	NavManager.request_bake()
+	if _is_loading():
+		_show_restored_run()
 	Telemetry.note("start: all else", at)
 	_watch_performance()
+	_is_ready = true
 
 
 ## Have Telemetry measure every system that is a child of this node by now.
@@ -323,6 +352,7 @@ func _build_weather() -> void:
 	_weather.map = _map
 	_weather.camera_rig = _camera_rig
 	_weather.sun = _sun
+	_weather.saved = _saved.get("weather", {})
 	add_child(_weather)
 	# Wind and rain show on the water.
 	_weather.follow(_ground_material)
@@ -335,6 +365,8 @@ func _start_economy() -> void:
 		Progress.set_bonuses(asset, asset.bonuses)
 		for tech: TechData in asset.techs:
 			Progress.learn(tech)
+	if _is_loading():
+		Progress.restore(_saved["progress"])
 
 
 func _build_scenery() -> void:
@@ -366,8 +398,9 @@ func _build_vision(known_before: Array[Rect2i]) -> void:
 	_vision.name = "Vision"
 	_vision.map = _map
 	_vision.unit_manager = _unit_manager
-	_vision.enabled = _has_fog()
+	_vision.enabled = _saved["vision"]["enabled"] if _is_loading() else _has_fog()
 	_vision.known_before = known_before
+	_vision.saved = _saved.get("vision", {})
 	add_child(_vision)
 	_horde_manager.vision = _vision
 	_horde_manager.get_wave_spawner().waits_for_contact = (
@@ -409,6 +442,7 @@ func _build_territories() -> void:
 	territories.map = _map
 	territories.danger = _setup.danger
 	territories.route_preview = _route_preview
+	territories.are_settled = _is_loading()
 	add_child(territories)
 
 
@@ -585,6 +619,9 @@ func _build_horde_manager() -> void:
 	_horde_manager.crowd_shade = _crowd_shade
 	CrowdShade.show_in(_ground_material)
 	add_child(_horde_manager)
+	# Before anything shows the native buildings.
+	if _is_loading():
+		_horde_manager.bring_back(_saved["natives"], _links)
 
 	_popups = LootPopups.new()
 	_popups.name = "LootPopups"
@@ -694,13 +731,13 @@ func _build_units() -> void:
 	add_child(_upgrades)
 	_placer.upgrades = _upgrades
 
-	var powers := BuildingPowers.new()
-	powers.name = "BuildingPowers"
-	powers.process_mode = Node.PROCESS_MODE_PAUSABLE
-	powers.horde_manager = _horde_manager
-	powers.unit_manager = _unit_manager
-	add_child(powers)
-	powers.stomped.connect(func(building: Node3D, stomp: StompAbility) -> void:
+	_powers = BuildingPowers.new()
+	_powers.name = "BuildingPowers"
+	_powers.process_mode = Node.PROCESS_MODE_PAUSABLE
+	_powers.horde_manager = _horde_manager
+	_powers.unit_manager = _unit_manager
+	add_child(_powers)
+	_powers.stomped.connect(func(building: Node3D, stomp: StompAbility) -> void:
 		BuildingLook.of(building).stomp()
 		BurstRing.fire(self, building.position, stomp.radius, stomp.color))
 
@@ -869,6 +906,7 @@ func _build_debug_mode() -> void:
 	_debug_mode.makers = [
 		_construction, _upgrades, _improvements, _training, _research, _unit_manager,
 	]
+	_debug_mode.is_loaded = _is_loading()
 	add_child(_debug_mode)
 
 
@@ -890,8 +928,10 @@ func _wire_signals() -> void:
 	_hud.cancel_requested.connect(_on_cancel_requested)
 	_hud.pause_requested.connect(_toggle_pause)
 	_hud.location_picked.connect(_camera_rig.go_to)
-	_hud.restart_requested.connect(
-		func(run_seed: int) -> void: GameRun.restart(get_tree(), run_seed))
+	_hud.restart_requested.connect(func(run_seed: int) -> void:
+		_save_before_leaving()
+		GameRun.restart(get_tree(), run_seed))
+	_hud.saves_requested.connect(_open_saved_games)
 	_hud.menu_requested.connect(_leave)
 	_repairs.ran_out.connect(func(building: Node3D, missing: PackedStringArray) -> void:
 		_hud.show_message("Not enough %s to repair the %s." % [
@@ -958,6 +998,7 @@ func _on_settlement_destroyed(_settlement: Settlement) -> void:
 
 ## Back to where the run was started from.
 func _leave() -> void:
+	_save_before_leaving()
 	if _setup.is_expedition:
 		GameRun.open_sector(get_tree())
 	else:
@@ -1434,6 +1475,12 @@ func _toggle_pause() -> void:
 func _process(delta: float) -> void:
 	_grid_shown = move_toward(_grid_shown, 1.0 if _route_preview.is_planning() else 0.0, delta * 6.0)
 	_ground_material.set_shader_parameter("planning", _grid_shown)
+	if get_tree().paused:
+		return
+	_played += delta
+	# Between two steps of all systems, because children come after this node.
+	if GameRun.is_played and Settings.is_on(&"autosave") and _played >= _autosave_at:
+		_save_run("Autosave", SavedGames.Kind.AUTO)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -1463,6 +1510,15 @@ func _press_general_key(key: InputEventKey) -> bool:
 			HandbookWindow.open(get_tree(), _hud.handbook_topic())
 		KEY_F2:
 			_open_government()
+		KEY_F5:
+			_open_saved_games()
+		KEY_F6:
+			var problem := _save_run("Quicksave", SavedGames.Kind.QUICK)
+			_hud.show_message(
+				"Game saved. F7 loads it." if problem == "" else problem,
+				UiArt.GOLD if problem == "" else UiArt.RED)
+		KEY_F7:
+			_load_quicksave()
 		KEY_F8, KEY_QUOTELEFT:
 			_select_idle_worker()
 		KEY_F9:
@@ -1576,3 +1632,167 @@ func _toggle_nav_debug(enabled: bool) -> void:
 	# (debug/navigation/enable_edge_lines etc.) OR we can set it via server directly.
 	NavigationServer3D.set_debug_enabled(enabled)
 	_hud.show_message("Navmesh debug: %s. [F12] to toggle." % ("ON" if enabled else "OFF"))
+
+
+# ---------------------------------------------------------------------------
+# Saving and loading
+# ---------------------------------------------------------------------------
+
+func _is_loading() -> bool:
+	return not _saved.is_empty()
+
+
+## Everything about the run, in plain values. Every system says what there is to say about
+## itself, and anything that follows from the rest is left out.
+func _describe_run() -> Dictionary:
+	var links := SaveLinks.new()
+	_placer.number_buildings(links)
+	_unit_manager.number_units(links)
+	_horde_manager.number_natives(links)
+	return {
+		"setup": _setup.save(),
+		"campaign": Campaign.current.to_data() if _is_of_campaign() else {},
+		"played": _played,
+		"map": _map.save(),
+		"weather": _weather.save(),
+		"vision": _vision.save(),
+		"progress": Progress.save(),
+		"government": _government.save(),
+		"buildings": _placer.save(links),
+		"units": _unit_manager.save(links),
+		"natives": _horde_manager.save(links),
+		"repairs": _repairs.save(links),
+		"construction": _construction.save(links),
+		"upgrades": _upgrades.save(links),
+		"improvements": _improvements.save(links),
+		"powers": _powers.save(links),
+		"towers": _tower_system.save(links),
+		"walking": _walking_buildings.save(links),
+		"elevators": _elevators.save(links),
+		"training": _training.save(links),
+		"forestry": _forestry.save(links),
+		"gathering": _gathering.save(links),
+		"research": _research.save(links),
+		"orbit": _orbit.save(links),
+		"mission": _mission.save(),
+		"finds": _finds.save(),
+		"fire": _fire.save(links),
+		"economy": Economy.save(links),
+		"groups": _selection.save(links),
+		"camera": _camera_rig.save(),
+		"interface": _hud.save(),
+		"kills": _game_over_screen.kills(),
+		"debug": _debug_mode.save() if _debug_mode != null else {},
+	}
+
+
+## Put up what was saved, in place of the Town Hall and the units of a new run. First everybody
+## has to be there, and then they can be told about each other.
+func _restore_run() -> void:
+	_government.restore(_saved["government"])
+	_gathering.brings_gatherers = false
+	_placer.restore(_saved["buildings"], _links)
+	_unit_manager.bring_back(_saved["units"], _links)
+
+	_repairs.restore(_saved["repairs"], _links)
+	_construction.restore(_saved["construction"], _links)
+	_upgrades.restore(_saved["upgrades"], _links)
+	_improvements.restore(_saved["improvements"], _links)
+	_powers.restore(_saved["powers"], _links)
+	_tower_system.restore(_saved["towers"], _links)
+	_walking_buildings.restore(_saved["walking"], _links)
+	_unit_manager.restore(_saved["units"], _links)
+	_elevators.restore(_saved["elevators"], _links)
+	_horde_manager.restore(_saved["natives"], _links)
+	_training.restore(_saved["training"], _links)
+	_forestry.restore(_saved["forestry"], _links)
+	_gathering.restore(_saved["gathering"], _links)
+	_research.restore(_saved["research"], _links)
+	_orbit.restore(_saved["orbit"], _links)
+	_mission.restore(_saved["mission"])
+	_finds.restore(_saved["finds"])
+	_fire.restore(_saved["fire"], _links)
+	Economy.restore(_saved["economy"], _links)
+	BuildingPlacer.restore_health(_saved["buildings"], _links)
+	_played = _saved["played"]
+	_saved_at = _played
+	_autosave_at = _played + AUTOSAVE_TIME
+
+
+## The rest, once the interface is there. Time stands still until the player has looked around.
+func _show_restored_run() -> void:
+	_selection.restore(_saved["groups"], _links)
+	_camera_rig.restore(_saved["camera"])
+	_hud.restore(_saved["interface"])
+	_game_over_screen.set_kills(_saved["kills"])
+	if _debug_mode != null and not _saved["debug"].is_empty():
+		_debug_mode.restore(_saved["debug"])
+	_vision.look_now()
+	_unit_manager.show_all()
+	_horde_manager.show_all()
+	get_tree().paused = true
+	_hud.set_paused(true)
+	_hud.show_message("The game is loaded. Press Space to go on.")
+	_saved = {}
+	_links = null
+
+
+func _is_of_campaign() -> bool:
+	return _setup.is_expedition and Campaign.current != null
+
+
+## Save the run, over the one at a path if there is one. Returns why it didn't work, or "".
+func _save_run(title: String, kind: SavedGames.Kind, over: String = "") -> String:
+	if not _is_ready:
+		return "The game can be saved once the Town Hall has landed."
+	if _is_over:
+		return "This run is over."
+	var at := Telemetry.now()
+	var problem := SavedGames.write({
+		"name": title, "kind": kind, "title": _setup.title, "is_debug": GameRun.is_debug,
+		"campaign": Campaign.current.to_data() if _is_of_campaign() else null,
+		"wave": 0 if _horde_manager.get_wave_spawner().waits_for_contact else _mission.current_wave(),
+		"seed": _map.run_seed, "played": _played,
+	}, _describe_run(), over)
+	Telemetry.note("save", at)
+	_autosave_at = _played + AUTOSAVE_TIME
+	if problem == "":
+		_saved_at = _played
+	elif kind == SavedGames.Kind.AUTO:
+		_hud.show_message(problem, UiArt.RED)
+	return problem
+
+
+## Leaving a run costs nothing: it can be gone on with.
+func _save_before_leaving() -> void:
+	if (
+		GameRun.is_played and Settings.is_on(&"autosave") and _is_ready and not _is_over
+		and _played > _saved_at
+	):
+		_save_run("Left behind", SavedGames.Kind.LEFT)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		_save_before_leaving()
+
+
+func _open_saved_games() -> void:
+	SavesWindow.open(get_tree(), _save_run, _lost_by_loading())
+
+
+func _load_quicksave() -> void:
+	var head := SavedGames.newest(SavedGames.Kind.QUICK)
+	if head.is_empty():
+		_hud.show_message("There is no quicksave yet. F6 makes one.", UiArt.RED)
+	else:
+		SavesWindow.load_game(self, head, _lost_by_loading(), func(problem: String) -> void:
+			_hud.show_message(problem, UiArt.RED))
+
+
+## What the player loses of this run by loading another one, as a sentence, or "".
+func _lost_by_loading() -> String:
+	if not _is_ready or _is_over or _played - _saved_at < JUST_SAVED:
+		return ""
+	return "You lose the last %s of this run, which aren't saved." % SavesWindow.duration(
+		_played - _saved_at)

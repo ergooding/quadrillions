@@ -10,6 +10,10 @@ enum Reason { RESOURCES, WATER }
 ## How far beyond its edge its guards go, in cells.
 const GUARD_RANGE: float = 9.0
 
+const SAVED: Array[StringName] = [
+	&"area", &"reason", &"worth", &"distance", &"cover", &"is_revealed", &"is_destroyed",
+]
+
 
 ## Where a building of it stands from the start.
 class Place:
@@ -74,3 +78,22 @@ func territory() -> Territory:
 		_territory.center = middle()
 		_territory.radius = area.size.x * 0.5 + GUARD_RANGE
 	return _territory
+
+
+## NativeBuildings says which of its buildings stand.
+func save() -> Dictionary:
+	var result := SaveLinks.pick(self, SAVED)
+	result["places"] = places.map(func(place: Place) -> Array:
+		return [SaveLinks.path_of(place.data), place.at])
+	return result
+
+
+static func restored(saved: Dictionary) -> Settlement:
+	var result := Settlement.new()
+	SaveLinks.put(result, SAVED, saved)
+	for row: Array in saved["places"]:
+		var place := Place.new()
+		place.data = SaveLinks.data_at(row[0]) as NativeBuildingData
+		place.at = row[1]
+		result.places.append(place)
+	return result

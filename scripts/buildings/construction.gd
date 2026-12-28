@@ -60,6 +60,8 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	for worker: PlayerUnit in _jobs.keys():
+		if not _jobs.has(worker):
+			continue   # another one has just finished it
 		if worker.is_alive():
 			_work(worker, delta)
 		else:
@@ -335,3 +337,30 @@ func _on_repair_ended(building: Node3D) -> void:
 	var site: Site = _repairs.get(building)
 	_repairs.erase(building)
 	_end_jobs(site)
+
+
+# ---------------------------------------------------------------------------
+# Saving
+# ---------------------------------------------------------------------------
+
+## Repairs saves what is under repair.
+func save(links: SaveLinks) -> Dictionary:
+	var done: Dictionary = {}
+	for site: Site in _sites.values():
+		done[links.number_of(site.building)] = site.done
+	var jobs: Dictionary = {}
+	for worker: PlayerUnit in _jobs:
+		if links.number_of(worker) != SaveLinks.NONE:
+			jobs[links.number_of(worker)] = links.number_of((_jobs[worker] as Site).building)
+	return {"done": done, "jobs": jobs}
+
+
+## Call it after Repairs has said what is to be repaired.
+func restore(saved: Dictionary, links: SaveLinks) -> void:
+	for number: int in saved["done"]:
+		var site: Site = _sites[links.building(number)]
+		site.done = saved["done"][number]
+		placer.show_progress(site.building, progress_of(site.building))
+	for number: int in saved["jobs"]:
+		var building := links.building(saved["jobs"][number])
+		_jobs[links.unit(number)] = _sites.get(building, _repairs.get(building))

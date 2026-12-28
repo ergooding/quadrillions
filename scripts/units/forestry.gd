@@ -297,3 +297,26 @@ func _stand_beside(cell: Vector2i, from: Vector3) -> Vector2i:
 static func _distance_to_cell(at: Vector3, cell: Vector2i) -> float:
 	var spot := Vector2(at.x, at.z)
 	return spot.distance_to(spot.clamp(Vector2(cell), Vector2(cell + Vector2i.ONE)))
+
+
+# ---------------------------------------------------------------------------
+# Saving
+# ---------------------------------------------------------------------------
+
+func save(links: SaveLinks) -> Dictionary:
+	var areas: Dictionary = {}
+	for id: int in _areas:
+		if links.number_of_id(id) != SaveLinks.NONE:
+			areas[links.number_of_id(id)] = _areas[id]
+	return {
+		"areas": areas, "own_areas": links.numbered(_own_areas), "jobs": links.numbered(_jobs),
+		"done": _done,
+	}
+
+
+func restore(saved: Dictionary, links: SaveLinks) -> void:
+	for number: int in saved["areas"]:
+		_areas[links.id_of(number)] = saved["areas"][number]
+	_own_areas = links.with_things(saved["own_areas"])
+	_jobs = links.with_things(saved["jobs"])
+	_done = saved["done"]

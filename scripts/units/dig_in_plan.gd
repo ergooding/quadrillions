@@ -14,3 +14,21 @@ var camp: Camp = Camp.new()
 var stands: Dictionary = {}
 ## Where each unit goes, as PlayerUnit -> Vector3.
 var posts: Dictionary = {}
+
+
+## What one unit has to know of it for a saved game.
+func save_for(unit: PlayerUnit, links: SaveLinks) -> Dictionary:
+	return {
+		"camp": links.place_of_shared(camp), "post": posts[unit], "stand": stands.get(unit, []),
+	}
+
+
+static func restored_for(unit: PlayerUnit, saved: Dictionary, links: SaveLinks) -> DigInPlan:
+	var result := DigInPlan.new()
+	result.camp = links.shared_at(saved["camp"]) as Camp
+	result.posts[unit] = saved["post"]
+	if not saved["stand"].is_empty():
+		var cells: Array[Vector2i] = []
+		cells.assign(saved["stand"])
+		result.stands[unit] = cells
+	return result

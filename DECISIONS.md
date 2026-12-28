@@ -10,6 +10,12 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-28
 
+### A run can be saved and gone on with
+F6 and F7 save and load quickly, a window on F5 has all saved games, and a run also saves itself.
+- **Decided by Evan:** that a game can be saved, before the work on performance begins.
+- **Result:** in `main`, for both modes, the campaign and debug mode. It replaces that an expedition which was left always starts over.
+- **Unconfirmed:** the keys. That a run saves itself every five minutes of play and when it is left, and that the last three of each stay. That a loaded game starts paused. That a saved game can bring a campaign back to an earlier moment, so that a lost expedition can be tried again. The other choice was that a lost expedition stays lost, as in most roguelikes. That shots in the air, bodies and what could be undone aren't saved.
+
 ### The world selection screen can be read at a glance
 Its text is grouped into labelled facts instead of sentences below each other.
 - **Decided by Evan:** that the text needed to be reorganized to be more readable at a glance. Evan likes the screen otherwise.

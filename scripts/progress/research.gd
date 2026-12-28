@@ -131,3 +131,24 @@ func project_progress() -> float:
 		if work.tech.is_project:
 			best = maxf(best, 1.0 - work.time_left / work.tech.research_time)
 	return best
+
+
+# ---------------------------------------------------------------------------
+# Saving
+# ---------------------------------------------------------------------------
+
+func save(links: SaveLinks) -> Dictionary:
+	var works: Dictionary = {}
+	for building: Node3D in _works:
+		works[links.number_of(building)] = [
+			SaveLinks.path_of(_works[building].tech), _works[building].time_left]
+	return {"works": works, "has_started_project": _has_started_project}
+
+
+func restore(saved: Dictionary, links: SaveLinks) -> void:
+	_has_started_project = saved["has_started_project"]
+	for number: int in saved["works"]:
+		var work := Work.new()
+		work.tech = SaveLinks.data_at(saved["works"][number][0]) as TechData
+		work.time_left = saved["works"][number][1]
+		_works[links.building(number)] = work

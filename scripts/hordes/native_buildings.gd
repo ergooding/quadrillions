@@ -29,6 +29,7 @@ func _ready() -> void:
 		for place: Settlement.Place in settlement.places:
 			var building := NativeBuilding.new(place.data, place.at, settlement)
 			place.data.look_up_parts()
+			building.number = standing.size()
 			settlement.buildings.append(building)
 			standing.append(building)
 	senders_at_start = sender_count()
@@ -102,3 +103,33 @@ func _mend(building: NativeBuilding, delta: float) -> void:
 	for other: HordeUnit in horde_manager.index.around(building.position, mend.radius):
 		if other != building and other.position.distance_to(building.position) <= mend.radius:
 			other.hp = minf(other.hp + mend.amount, other.data.max_health)
+
+
+# ---------------------------------------------------------------------------
+# Saving
+# ---------------------------------------------------------------------------
+
+## Those that stand, as number at the start -> what there is to say about it.
+func save(links: SaveLinks) -> Dictionary:
+	var result: Dictionary = {}
+	for building: NativeBuilding in standing:
+		result[building.number] = {
+			"link": links.number_of(building), "state": building.save(links),
+		}
+	return result
+
+
+## Take away the ones that had fallen, before anything draws them.
+func bring_back(saved: Dictionary, links: SaveLinks) -> void:
+	for building: NativeBuilding in standing.duplicate():
+		if saved.has(building.number):
+			links.set_number(building, saved[building.number]["link"])
+		else:
+			standing.erase(building)
+			building.settlement.buildings.erase(building)
+
+
+## The rest, once everybody is there.
+func restore(saved: Dictionary, links: SaveLinks) -> void:
+	for building: NativeBuilding in standing:
+		building.restore(saved[building.number]["state"], links)

@@ -3,6 +3,11 @@
 class_name Weapon
 extends RefCounted
 
+## What a saved game has of it, besides last_target.
+const SAVED: Array[StringName] = [
+	&"cooldown", &"winding", &"aim", &"force", &"haste", &"in_a_row",
+]
+
 var ability: AttackAbility = null
 
 ## Seconds until it can attack again.
@@ -103,3 +108,14 @@ func attack(
 		horde.strike(other, spot, damage(), ability, spot - muzzle)
 		if ability.is_ranged():
 			shots.fire(muzzle, spot, ability, side)
+
+
+func save(links: SaveLinks) -> Dictionary:
+	var result := SaveLinks.pick(self, SAVED)
+	result["last_target"] = links.number_of_id(last_target)
+	return result
+
+
+func restore(saved: Dictionary, links: SaveLinks) -> void:
+	SaveLinks.put(self, SAVED, saved)
+	last_target = links.id_of(saved["last_target"])

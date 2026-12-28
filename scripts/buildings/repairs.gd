@@ -113,3 +113,17 @@ func work(building: Node3D, seconds: float) -> void:
 	BuildGrid.restore_health(building, health)
 	if health >= data.full_health():
 		stop(building)
+
+
+# ---------------------------------------------------------------------------
+# Saving
+# ---------------------------------------------------------------------------
+
+func save(links: SaveLinks) -> Dictionary:
+	return links.numbered(_owed)
+
+
+func restore(saved: Dictionary, links: SaveLinks) -> void:
+	for number: int in saved:
+		_owed[links.building(number)] = saved[number]
+		started.emit(links.building(number))

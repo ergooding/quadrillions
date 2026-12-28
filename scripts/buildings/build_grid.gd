@@ -138,6 +138,11 @@ func standing_buildings() -> Array:
 	return _first_cells.keys()
 
 
+## The same, the oldest first, however often it has walked since.
+func buildings_by_age() -> Array:
+	return _health.keys()
+
+
 func walking_buildings() -> Array:
 	return _walking.keys()
 

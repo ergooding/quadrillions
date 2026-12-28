@@ -40,7 +40,8 @@ func _ready() -> void:
 ## The campaign decides on the map, so there is only the way out.
 func _show_expedition() -> void:
 	var lines: Array[String] = [
-		GameRun.setup.title, GameRun.setup.world_type.display_name, "If you leave, it starts over."
+		GameRun.setup.title, GameRun.setup.world_type.display_name,
+		"If you leave, it is saved." if Settings.is_on(&"autosave") else "Save it before you leave.",
 	]
 	for i: int in range(lines.size()):
 		var label := UiArt.label(lines[i], UiArt.TEXT if i == 0 else UiArt.TEXT_DIM)

@@ -77,3 +77,24 @@ func shipment_of(building: Node3D) -> ShipmentData:
 
 func time_left(building: Node3D) -> float:
 	return _under_way[building][1] if is_busy(building) else 0.0
+
+
+# ---------------------------------------------------------------------------
+# Saving
+# ---------------------------------------------------------------------------
+
+func save(links: SaveLinks) -> Dictionary:
+	var under_way: Dictionary = {}
+	for building: Node3D in _under_way:
+		var shipment: ShipmentData = _under_way[building][0]
+		under_way[links.number_of(building)] = [
+			shipment.resource, shipment.amount, shipment.is_up, _under_way[building][1]]
+	return {"stockpile": stockpile, "sent": sent, "under_way": under_way}
+
+
+func restore(saved: Dictionary, links: SaveLinks) -> void:
+	stockpile = saved["stockpile"]
+	sent = saved["sent"]
+	for number: int in saved["under_way"]:
+		var row: Array = saved["under_way"][number]
+		_under_way[links.building(number)] = [ShipmentData.create(row[0], row[1], row[2]), row[3]]

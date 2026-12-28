@@ -144,3 +144,25 @@ static func _pick(choices: Array[WaveOption], rng: RandomNumberGenerator) -> Wav
 		if roll < 0.0:
 			return option
 	return choices.back()
+
+
+# ---------------------------------------------------------------------------
+# Saving
+# ---------------------------------------------------------------------------
+
+## With the waves that have been made from one on, because they were made for what the natives
+## had left then.
+func save(from: int) -> Dictionary:
+	var waves: Dictionary = {}
+	for index: int in _waves:
+		if index >= from:
+			waves[index] = (_waves[index] as WaveData).save()
+	return {"strength": _strength, "assault_at": _assault_at, "waves": waves}
+
+
+func restore(saved: Dictionary) -> void:
+	_strength = saved["strength"]
+	_assault_at = saved["assault_at"]
+	_waves.clear()
+	for index: int in saved["waves"]:
+		_waves[index] = WaveData.restored(saved["waves"][index])

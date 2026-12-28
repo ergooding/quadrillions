@@ -256,3 +256,33 @@ func _on_building_upgraded(building: Node3D, _old_data: BuildingData, data: Buil
 		return
 	walker.data = data
 	walker.mover.change(MoveAbility.of(data))
+
+
+# ---------------------------------------------------------------------------
+# Saving
+# ---------------------------------------------------------------------------
+
+## Where they are going. A building that is on its way has been lifted by BuildGrid already.
+func save(links: SaveLinks) -> Dictionary:
+	var result: Dictionary = {}
+	for walker: Walker in _walkers.values():
+		result[links.number_of(walker.building)] = {
+			"has_order": walker.has_order, "wanted": walker.wanted,
+			"mover": SaveLinks.pick(walker.mover, [&"speed", &"facing"]),
+		}
+	return result
+
+
+func restore(saved: Dictionary, links: SaveLinks) -> void:
+	for number: int in saved:
+		var building := links.building(number)
+		var walker: Walker = _walkers.get(building)
+		if walker == null:
+			continue
+		SaveLinks.put(walker.mover, [&"speed", &"facing"], saved[number]["mover"])
+		if BuildGrid.is_walking(building):
+			BuildingLook.of(building).walk(true)
+			(building.get_node("Look") as Node3D).position.y = Terrain.height_at(building.position)
+		if saved[number]["has_order"]:
+			walker.wanted = saved[number]["wanted"]
+			_find_way(walker)

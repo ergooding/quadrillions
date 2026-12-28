@@ -2,8 +2,8 @@
 ## own in one of the two modes or in debug mode, or quit.
 extends Control
 
-const PLATE_SIZE := Vector2(400.0, 516.0)
-const PLATE_TOP: float = -190.0
+const PLATE_SIZE := Vector2(400.0, 570.0)
+const PLATE_TOP: float = -217.0
 const BUTTON_SIZE := Vector2(320.0, 46.0)
 
 var _number: LineEdit = null
@@ -23,7 +23,7 @@ func _ready() -> void:
 	title.anchor_right = 1.0
 	title.anchor_top = 0.5
 	title.anchor_bottom = 0.5
-	title.offset_top = -310.0
+	title.offset_top = -337.0
 	add_child(title)
 
 	var plate := FramedPanel.new()
@@ -40,16 +40,17 @@ func _ready() -> void:
 	var resume := _add_button(plate, "Continue campaign", 36.0, _continue_campaign)
 	resume.dimmed = _saved == null
 	_add_button(plate, "New campaign", 90.0, _new_campaign)
-	_add_button(plate, "Exploration", 144.0, _start.bind(false, RunSetup.EXPLORATION_MISSION))
-	_add_button(plate, "Waves", 198.0, _start.bind(false, RunSetup.SKIRMISH_MISSION))
-	_add_button(plate, "Debug mode", 252.0, _start.bind(true, RunSetup.SKIRMISH_MISSION))
+	_add_button(plate, "Load game", 144.0, func() -> void: SavesWindow.open(get_tree()))
+	_add_button(plate, "Exploration", 198.0, _start.bind(false, RunSetup.EXPLORATION_MISSION))
+	_add_button(plate, "Waves", 252.0, _start.bind(false, RunSetup.SKIRMISH_MISSION))
+	_add_button(plate, "Debug mode", 306.0, _start.bind(true, RunSetup.SKIRMISH_MISSION))
 
 	var label := UiArt.label("Map number", UiArt.TEXT_DIM)
-	label.position = Vector2(44.0, 318.0)
+	label.position = Vector2(44.0, 372.0)
 	plate.add_child(label)
 	_number = LineEdit.new()
 	_number.max_length = 6
-	_number.position = Vector2(260.0, 312.0)
+	_number.position = Vector2(260.0, 366.0)
 	_number.size = Vector2(100.0, 28.0)
 	_number.add_theme_font_override("font", UiArt.font(2))
 	_number.add_theme_font_size_override("font_size", UiArt.font(2).fixed_size)
@@ -57,17 +58,17 @@ func _ready() -> void:
 		_start(false, RunSetup.EXPLORATION_MISSION))
 	plate.add_child(_number)
 	_note = UiArt.label("Leave empty for a new map.", UiArt.TEXT_DIM)
-	_note.position = Vector2(44.0, 346.0)
+	_note.position = Vector2(44.0, 400.0)
 	plate.add_child(_note)
 
 	# These two share a row.
 	var half := Vector2((BUTTON_SIZE.x - 8.0) * 0.5, BUTTON_SIZE.y)
-	_add_button(plate, "Handbook", 384.0, func() -> void: HandbookWindow.open(get_tree())).size = half
+	_add_button(plate, "Handbook", 438.0, func() -> void: HandbookWindow.open(get_tree())).size = half
 	var settings := _add_button(
-		plate, "Settings", 384.0, func() -> void: SettingsWindow.open(get_tree()))
+		plate, "Settings", 438.0, func() -> void: SettingsWindow.open(get_tree()))
 	settings.size = half
 	settings.position.x += half.x + 8.0
-	_add_button(plate, "Quit", 438.0, func() -> void: get_tree().quit())
+	_add_button(plate, "Quit", 492.0, func() -> void: get_tree().quit())
 	HandbookWindow.welcome.call_deferred(get_tree())
 
 

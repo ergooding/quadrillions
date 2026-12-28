@@ -396,11 +396,23 @@ func _show_departure(world: World) -> void:
 	var problem := _campaign.problem(world)
 	var rising := _campaign.rising_world()
 	_launch.visible = problem == ""
+	_launch.text = "Launch the expedition"
 	if problem != "":
 		_add_text(problem, UiArt.RED)
 	elif _campaign.expedition >= 0:
-		_add_text("This expedition was broken off. It starts over as it was sent%s" % (
-			", with:" if not _campaign.expedition_cargo.is_empty() else ", without cargo."))
+		var game := SavedGames.of_expedition(_campaign)
+		if not game.is_empty():
+			_add_button("Go on with the expedition", func() -> void:
+				var refusal := GameRun.resume(get_tree(), game)
+				if refusal != "":
+					_begin_footer()
+					_add_text(refusal, UiArt.RED)
+					_end_footer())
+			_launch.text = "Start the expedition over"
+		_add_text("%s starts over as it was sent%s" % [
+			"It is saved. Otherwise it" if not game.is_empty() else "It was broken off, and",
+			", with:" if not _campaign.expedition_cargo.is_empty() else ", without cargo.",
+		])
 		if not _campaign.expedition_cargo.is_empty():
 			_add_row(AmountRow.of(_campaign.expedition_cargo), 0.0)
 	else:
