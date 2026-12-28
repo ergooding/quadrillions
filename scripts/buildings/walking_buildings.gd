@@ -44,6 +44,7 @@ var _outdated: bool = false
 func _ready() -> void:
 	BuildGrid.building_registered.connect(_on_building_registered)
 	BuildGrid.building_unregistered.connect(_on_building_unregistered)
+	BuildGrid.building_upgraded.connect(_on_building_upgraded)
 	BuildGrid.buildings_changed.connect(func() -> void: _outdated = true)
 
 
@@ -246,3 +247,12 @@ func _on_building_unregistered(building: Node3D, _data: BuildingData) -> void:
 	if _walkers.has(building):
 		_finish(_walkers[building])
 		_walkers.erase(building)
+
+
+## It goes on to where it was going, at its new pace. All levels have the same footprint.
+func _on_building_upgraded(building: Node3D, _old_data: BuildingData, data: BuildingData) -> void:
+	var walker: Walker = _walkers.get(building)
+	if walker == null:
+		return
+	walker.data = data
+	walker.mover.change(MoveAbility.of(data))

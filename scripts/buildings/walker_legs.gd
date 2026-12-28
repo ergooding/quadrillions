@@ -6,15 +6,18 @@
 ## shin point straight down from their pivot, with their outer side towards +Z. Legs that stand
 ## diagonally across from each other step together: 1 and 4, and 2 and 3.
 ##
+## The settings below are for legs as long as LENGTH, and grow with them.
+##
 ## A foot stays where it stands until the body has left it behind, and then steps ahead. So feet
 ## never slide, whichever way the building goes. Where it stays, it sits down and braces itself.
 class_name WalkerLegs
 extends RefCounted
 
 ## How far a foot is left behind before it steps, and how much is left when it stands.
+const LENGTH: float = 1.54
 const STRIDE: float = 0.42
 const AT_REST: float = 0.03
-const STEP_TIME: float = 0.26       # seconds
+const STEP_TIME: float = 0.26       # seconds; less for those in a hurry
 const STEP_HEIGHT: float = 0.34
 ## How far the body sits down where it stays, how much higher it is on its way, and how much it
 ## dips with every step.
@@ -23,6 +26,9 @@ const RISE: float = 0.46
 const DIP: float = 0.07
 const LEAN: float = 0.05            # radians
 const TURN_SPEED: float = 2.4       # radians per second
+## How far the body drops when it stamps on the ground, and how long until it is up again.
+const STOMP_DROP: float = 0.32
+const STOMP_TIME: float = 0.45
 
 
 class Leg:
@@ -31,7 +37,7 @@ class Leg:
 	var foot: Node3D
 	var upper: float
 	var lower: float
-	## In the space of the model.
+	## In the space of the trunk, and of the model.
 	var hip: Vector3
 	var rest: Vector3
 	## In the world: where the foot is, and where its step began. step_left is 0 on the ground.
@@ -44,6 +50,11 @@ class Leg:
 var _model: Node3D = null
 var _trunk: Node3D = null
 var _legs: Array[Leg] = []
+## Where the trunk was modeled, and how long the legs are compared to LENGTH.
+var _seat := Vector3.ZERO
+var _size: float = 1.0
+var _step_time: float = STEP_TIME
+var _stomp_left: float = 0.0
 var _is_walking: bool = false
 ## False while it stands and has nothing to do.
 var _is_moving: bool = false
@@ -64,20 +75,22 @@ static func of(model: Node3D) -> WalkerLegs:
 	var result := WalkerLegs.new()
 	result._model = model
 	result._trunk = model.get_node("trunk")
+	result._seat = result._trunk.position
 	var i := 1
 	while model.has_node("thigh_%d" % i):
 		var leg := Leg.new()
 		leg.thigh = model.get_node("thigh_%d" % i)
 		leg.shin = model.get_node("shin_%d" % i)
 		leg.foot = model.get_node("foot_%d" % i)
-		leg.hip = leg.thigh.position
+		leg.hip = leg.thigh.position - result._seat
 		leg.rest = leg.foot.position
-		leg.upper = leg.hip.distance_to(leg.shin.position)
+		leg.upper = leg.thigh.position.distance_to(leg.shin.position)
 		leg.lower = leg.shin.position.distance_to(leg.rest)
 		leg.pair = 0 if i % 4 < 2 else 1
 		result._legs.append(leg)
 		i += 1
-	result._trunk.position.y = SIT
+	result._size = (result._legs[0].upper + result._legs[0].lower) / LENGTH
+	result._sit_down()
 	for leg: Leg in result._legs:
 		result._bend(leg, leg.rest)
 	return result
@@ -86,13 +99,33 @@ static func of(model: Node3D) -> WalkerLegs:
 ## It sets off, or stays from now on.
 func walk(is_walking: bool) -> void:
 	_is_walking = is_walking
-	if is_walking and not _is_moving:
-		_is_moving = true
-		_last = _model.global_position
-		_velocity = Vector3.ZERO
-		for leg: Leg in _legs:
-			leg.at = _model.global_transform * leg.rest
-			leg.step_left = 0.0
+	if is_walking:
+		_wake()
+
+
+func is_walking() -> bool:
+	return _is_walking
+
+
+## Come down hard on the ground.
+func stomp() -> void:
+	_stomp_left = STOMP_TIME
+	_wake()
+
+
+func _wake() -> void:
+	if _is_moving:
+		return
+	_is_moving = true
+	_last = _model.global_position
+	_velocity = Vector3.ZERO
+	for leg: Leg in _legs:
+		leg.at = _model.global_transform * leg.rest
+		leg.step_left = 0.0
+
+
+func _sit_down() -> void:
+	_trunk.transform = Transform3D(Basis.IDENTITY, _seat + Vector3(0.0, SIT * _size, 0.0))
 
 
 func update(delta: float) -> void:
@@ -113,10 +146,14 @@ func update(delta: float) -> void:
 	_model.rotation.y = rotate_toward(heading, wanted, TURN_SPEED * delta)
 
 	var in_air := _step(delta, is_under_way)
-	_rise = move_toward(_rise, RISE if _is_walking else 0.0, delta * 1.4)
+	_rise = move_toward(_rise, RISE * _size if _is_walking else 0.0, delta * 1.4)
+	_stomp_left = maxf(_stomp_left - delta, 0.0)
 	_lean = move_toward(_lean, LEAN if is_under_way else 0.0, delta * 0.3)
 	_slope = _slope.lerp(_ground_slope() if _is_walking else Vector3.ZERO, 1.0 - exp(-8.0 * delta))
-	_trunk.position.y = SIT + _rise - DIP * (1.0 - in_air) * _rise / RISE + _slope.y
+	_trunk.position.y = (
+		_seat.y + SIT * _size + _rise - DIP * (1.0 - in_air) * _rise / RISE + _slope.y
+		- STOMP_DROP * _size * pow(_stomp_left / STOMP_TIME, 2.0)
+	)
 	_trunk.rotation = Vector3(
 		_lean - atan(_slope.z), 0.0,
 		LEAN * in_air * (1.0 if _last_pair == 0 else -1.0) + atan(_slope.x)
@@ -125,23 +162,25 @@ func update(delta: float) -> void:
 	for leg: Leg in _legs:
 		_bend(leg, to_model * leg.at)
 
-	if not _is_walking and in_air == 0.0 and _rise == 0.0 and _lean == 0.0 \
+	if not _is_walking and _stomp_left == 0.0 and in_air == 0.0 and _rise == 0.0 and _lean == 0.0 \
 			and _slope.length() < 0.01 \
 			and is_equal_approx(_model.rotation.y, wanted) and not _wants_step(0, false) \
 			and not _wants_step(1, false):
 		_is_moving = false
-		_trunk.transform = Transform3D(Basis.IDENTITY, Vector3(0.0, SIT, 0.0))
+		_sit_down()
 		for leg: Leg in _legs:
 			_bend(leg, leg.rest)
 
 
 func _ground_slope() -> Vector3:
 	var result := Vector3.ZERO
+	var spread := Vector3(0.0, _legs.size(), 0.0)
 	for leg: Leg in _legs:
 		var spot := _model.global_transform * Vector3(leg.rest.x, 0.0, leg.rest.z)
-		var height := (Terrain.height_at(spot) - spot.y) / _legs.size()
-		result += Vector3(height / leg.rest.x, height, height / leg.rest.z)
-	return result
+		var height := Terrain.height_at(spot) - spot.y
+		result += Vector3(height * leg.rest.x, height, height * leg.rest.z)
+		spread += Vector3(leg.rest.x * leg.rest.x, 0.0, leg.rest.z * leg.rest.z)
+	return result / spread
 
 
 ## Move the feet. Returns how high those that step are, from 0 to 1.
@@ -153,21 +192,22 @@ func _step(delta: float, is_under_way: bool) -> float:
 			continue
 		leg.step_left = maxf(leg.step_left - delta, 0.0)
 		is_stepping = is_stepping or leg.step_left > 0.0
-		var share := 1.0 - leg.step_left / STEP_TIME
+		var share := 1.0 - leg.step_left / _step_time
 		var lift := sin(share * PI)
 		highest = maxf(highest, lift)
 		leg.at = leg.from.lerp(_spot_for(leg, is_under_way), smoothstep(0.0, 1.0, share))
-		leg.at.y += lift * STEP_HEIGHT
+		leg.at.y += lift * STEP_HEIGHT * _size
 	if is_stepping:
 		return highest
-	# One pair after the other.
+	# One pair after the other, and quick enough that none is left far behind.
+	_step_time = minf(STEP_TIME * sqrt(_size), 1.6 * STRIDE * _size / maxf(_velocity.length(), 0.1))
 	for pair: int in [1 - _last_pair, _last_pair]:
 		if _wants_step(pair, is_under_way):
 			_last_pair = pair
 			for leg: Leg in _legs:
 				if leg.pair == pair:
 					leg.from = leg.at
-					leg.step_left = STEP_TIME
+					leg.step_left = _step_time
 			break
 	return highest
 
@@ -179,7 +219,7 @@ func _wants_step(pair: int, is_under_way: bool) -> bool:
 		var off := _model.global_transform * leg.rest - leg.at
 		if is_under_way:
 			off.y = 0.0
-		if off.length() > (STRIDE * 0.5 if is_under_way else AT_REST):
+		if off.length() > (STRIDE * _size * 0.5 if is_under_way else AT_REST):
 			return true
 	return false
 
@@ -188,7 +228,7 @@ func _wants_step(pair: int, is_under_way: bool) -> bool:
 func _spot_for(leg: Leg, is_under_way: bool) -> Vector3:
 	var result := _model.global_transform * leg.rest
 	if is_under_way:
-		result += _velocity.normalized() * STRIDE
+		result += _velocity.normalized() * STRIDE * _size
 	if _is_walking:
 		result.y = Terrain.height_at(result) + leg.rest.y
 	return result

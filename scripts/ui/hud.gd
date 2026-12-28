@@ -1580,6 +1580,15 @@ func _show_building_type(data: BuildingData, gathered: Dictionary, attack: Attac
 	var move := MoveAbility.of(data)
 	if move != null:
 		stats.append("Speed %s" % _number(move.speed))
+	var armor := ArmorAbility.of(data)
+	if armor != null:
+		stats.append("Armor %s" % _number(armor.amount))
+	var stomp := StompAbility.of(data)
+	if stomp != null:
+		stats.append("Stomps for %s" % _number(stomp.damage))
+	var mend := MendAbility.of(data)
+	if mend != null:
+		stats.append("Heals %s every %ss" % [_number(mend.amount), _number(mend.interval)])
 	var supplies := SuppliesAbility.of(data)
 	if supplies != null:
 		stats.append("Provides %d supplies" % supplies.amount)

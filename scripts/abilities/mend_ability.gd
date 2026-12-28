@@ -1,5 +1,6 @@
 ## MendAbility — heals its own side around it, itself included. HordeManager does this for
-## enemies and UnitManager for units.
+## enemies, UnitManager for units, and BuildingPowers for buildings. A building also mends the
+## buildings around it.
 class_name MendAbility
 extends Ability
 
@@ -9,6 +10,6 @@ extends Ability
 @export var interval: float = 2.0
 
 
-## The healing of a type of unit or enemy, or null.
+## The healing of a type of building, unit or enemy, or null.
 static func of(data: EntityData) -> MendAbility:
 	return data.find_ability(MendAbility) as MendAbility

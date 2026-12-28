@@ -20,6 +20,11 @@ var _next: int = 0
 
 
 func _init(p_ability: MoveAbility) -> void:
+	change(p_ability)
+
+
+## Move like this from now on, along the same path.
+func change(p_ability: MoveAbility) -> void:
 	ability = p_ability
 	if can_move():
 		speed = ability.pick_speed()

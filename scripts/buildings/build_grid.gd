@@ -489,6 +489,13 @@ func damage_building(building_node: Node3D, amount: float) -> void:
 	building_node.queue_free()
 
 
+## Give a standing building some health back, up to all it had.
+func mend_building(building_node: Node3D, amount: float) -> void:
+	if _health.has(building_node):
+		var data: BuildingData = building_node.get_meta("building_data")
+		_health[building_node] = minf(_health[building_node] + amount, data.full_health())
+
+
 ## Public accessor for the unique-building registry.
 ## Returns the Node3D for a unique building id, or null if not placed.
 func get_unique(id: String) -> Node3D:

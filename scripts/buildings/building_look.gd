@@ -316,6 +316,8 @@ func shoot_at(target: Vector3) -> void:
 		turret.rotation.y = _turn_of(turret)
 	_kick_left = KICK_TIME
 	_shots_fired += 1
+	if _next != null:
+		_next._aim = _aim
 
 
 func _turn_of(turret: Node3D) -> float:
@@ -328,6 +330,25 @@ func walk(is_walking: bool) -> void:
 		_legs.walk(is_walking)
 		# Nothing is closed while it is on its way.
 		get_node("Slab").visible = not is_walking
+	if _next != null:
+		_next.walk(is_walking)
+		_next.get_node("Slab").visible = false
+
+
+## It stamps on the ground.
+func stomp() -> void:
+	if _legs != null:
+		_legs.stomp()
+
+
+## Take over from the look a building had until now: where it points, and that it walks. Before
+## this is added to the building.
+func go_on_from(old: BuildingLook) -> void:
+	_aim = old._aim
+	if _legs != null and old._legs != null:
+		_model.rotation.y = old._model.rotation.y
+		if old._legs.is_walking():
+			ready.connect(walk.bind(true), CONNECT_ONE_SHOT)
 
 
 ## How high it is, in world units.
@@ -382,8 +403,9 @@ func show_change(next: BuildingData, fraction: float) -> void:
 	if _next == null:
 		_next = BuildingLook.create(next)
 		_next.name = "Next"
-		_next.get_node("Slab").visible = false
+		_next.go_on_from(self)
 		add_child(_next)
+		_next.get_node("Slab").visible = false
 		_top = maxf(_top, _next._top)
 		_next._top = _top
 		_next._own_materials = _next._make_own_materials()

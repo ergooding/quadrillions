@@ -1,0 +1,70 @@
+[gd_resource type="Resource" script_class="BuildingData" load_steps=18 format=3]
+
+[ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="building_data"]
+[ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+[ext_resource type="PackedScene" path="res://resources/models/worldbreaker.glb" id="model"]
+[ext_resource type="Resource" path="res://resources/materials/metal.tres" id="metal"]
+[ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack"]
+[ext_resource type="Script" path="res://scripts/abilities/push.gd" id="push"]
+[ext_resource type="Resource" path="res://resources/shot_looks/doom_gun.tres" id="look"]
+[ext_resource type="Script" path="res://scripts/abilities/move_ability.gd" id="move"]
+[ext_resource type="Script" path="res://scripts/abilities/stomp_ability.gd" id="stomp"]
+[ext_resource type="Script" path="res://scripts/abilities/upkeep_ability.gd" id="upkeep"]
+[ext_resource type="Resource" path="res://resources/tech_data/incendiaries.tres" id="tech"]
+
+[sub_resource type="Resource" id="AttackPush"]
+script = ExtResource("push")
+speed = 9.0
+lift = 10.0
+radius = 5.5
+
+[sub_resource type="Resource" id="AttackAbility"]
+script = ExtResource("attack")
+damage = 130.0
+interval = 3.0
+reach = 17.0
+shot_color = Color(1, 0.45, 0.3, 1)
+look = ExtResource("look")
+splash = 3.2
+push = SubResource("AttackPush")
+ignites = 0.4
+
+[sub_resource type="Resource" id="MoveAbility"]
+script = ExtResource("move")
+speed = 1.5
+
+[sub_resource type="Resource" id="StompPush"]
+script = ExtResource("push")
+speed = 6.0
+lift = 6.0
+radius = 3.6
+
+[sub_resource type="Resource" id="StompAbility"]
+script = ExtResource("stomp")
+damage = 20.0
+radius = 2.8
+interval = 4.0
+push = SubResource("StompPush")
+
+[sub_resource type="Resource" id="UpkeepAbility"]
+script = ExtResource("upkeep")
+per_minute = {"money": 45}
+
+[resource]
+script = ExtResource("building_data")
+id = "juggernaut"
+icon = "worldbreaker"
+display_name = "Worldbreaker"
+description = "The gun has eaten the machine. Nothing on this world outranges it, and what it hits is gone, along with everybody around it."
+material = ExtResource("metal")
+category = 1
+needs_tech = ExtResource("tech")
+cost = {"money": 500, "stone": 250, "organic": 250}
+footprint = Vector2i(2, 2)
+build_time = 70.0
+repair_time = 60.0
+color = Color(0.85, 0.35, 0.12, 1)
+height = 4.3
+model = ExtResource("model")
+max_health = 1200.0
+abilities = Array[ExtResource("ability")]([SubResource("AttackAbility"), SubResource("MoveAbility"), SubResource("StompAbility"), SubResource("UpkeepAbility")])

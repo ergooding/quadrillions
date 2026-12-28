@@ -202,6 +202,12 @@ static func _numbers(data: EntityData) -> String:
 		])
 	if burst != null and burst.push != null:
 		lines.append(_push_line(burst.push))
+	var stomp := StompAbility.of(data)
+	if stomp != null:
+		lines.append("Stamps on natives within %s for %s damage, every %s seconds at most%s" % [
+			_number(stomp.radius), _number(stomp.damage), _number(stomp.interval),
+			", and throws them" if stomp.push != null else ""
+		])
 	var move := MoveAbility.of(data)
 	if move != null:
 		lines.append("Speed %s" % _number(move.speed))

@@ -382,15 +382,22 @@ func _mend(unit: PlayerUnit, delta: float) -> void:
 	if unit.mend_left > 0.0:
 		return
 	unit.mend_left = mend.interval
+	if mend_around(unit.position, mend):
+		unit.work_shown = mend.interval
+
+
+## Heal every unit around a spot. Returns true if somebody needed it.
+func mend_around(at: Vector3, mend: MendAbility) -> bool:
+	var helps := false
 	for other: PlayerUnit in units:
-		if not other.is_alive() or other.distance_to(unit.position) > mend.radius:
+		if not other.is_alive() or other.distance_to(at) > mend.radius:
 			continue
-		if other.hp < other.max_health():
-			unit.work_shown = mend.interval
+		helps = helps or other.hp < other.max_health()
 		# As much for everybody of a squad. Those who fell get up again.
 		var healed := other.hp + mend.amount * other.bodies().size()
 		other.hp = maxf(other.hp, minf(healed, other.max_health()))
 		_count_members(other, other.position)
+	return helps
 
 
 # ---------------------------------------------------------------------------

@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="BuildingData" load_steps=21 format=3]
+
+[ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="building_data"]
+[ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+[ext_resource type="PackedScene" path="res://resources/models/leviathan.glb" id="model"]
+[ext_resource type="Resource" path="res://resources/materials/metal.tres" id="metal"]
+[ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack"]
+[ext_resource type="Resource" path="res://resources/shot_looks/cannon.tres" id="look"]
+[ext_resource type="Script" path="res://scripts/abilities/move_ability.gd" id="move"]
+[ext_resource type="Script" path="res://scripts/abilities/armor_ability.gd" id="armor"]
+[ext_resource type="Script" path="res://scripts/abilities/mend_ability.gd" id="mend"]
+[ext_resource type="Script" path="res://scripts/abilities/stomp_ability.gd" id="stomp"]
+[ext_resource type="Script" path="res://scripts/abilities/push.gd" id="push"]
+[ext_resource type="Script" path="res://scripts/abilities/upkeep_ability.gd" id="upkeep"]
+[ext_resource type="Resource" path="res://resources/tech_data/quickening.tres" id="tech"]
+
+[sub_resource type="Resource" id="AttackAbility"]
+script = ExtResource("attack")
+damage = 16.0
+interval = 0.2
+reach = 9.0
+shot_color = Color(1, 0.45, 0.3, 1)
+look = ExtResource("look")
+
+[sub_resource type="Resource" id="MoveAbility"]
+script = ExtResource("move")
+speed = 3.6
+
+[sub_resource type="Resource" id="ArmorAbility"]
+script = ExtResource("armor")
+amount = 2.0
+
+[sub_resource type="Resource" id="MendAbility"]
+script = ExtResource("mend")
+amount = 10.0
+radius = 1.5
+interval = 2.0
+
+[sub_resource type="Resource" id="StompPush"]
+script = ExtResource("push")
+speed = 10.0
+lift = 9.0
+radius = 4.8
+
+[sub_resource type="Resource" id="StompAbility"]
+script = ExtResource("stomp")
+damage = 70.0
+radius = 3.8
+interval = 1.4
+push = SubResource("StompPush")
+
+[sub_resource type="Resource" id="UpkeepAbility"]
+script = ExtResource("upkeep")
+per_minute = {"money": 45}
+
+[resource]
+script = ExtResource("building_data")
+id = "juggernaut"
+icon = "leviathan"
+display_name = "Leviathan"
+description = "The natives fear nothing on their world but this. It outruns them, and every step throws dozens of them into the air."
+material = ExtResource("metal")
+category = 1
+needs_tech = ExtResource("tech")
+cost = {"money": 450, "stone": 80, "organic": 450}
+footprint = Vector2i(2, 2)
+build_time = 70.0
+repair_time = 60.0
+color = Color(0.62, 0.08, 0.2, 1)
+height = 4.2
+model = ExtResource("model")
+max_health = 2200.0
+abilities = Array[ExtResource("ability")]([SubResource("AttackAbility"), SubResource("MoveAbility"), SubResource("ArmorAbility"), SubResource("MendAbility"), SubResource("StompAbility"), SubResource("UpkeepAbility")])

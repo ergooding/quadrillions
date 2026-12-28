@@ -570,6 +570,16 @@ func _build_units() -> void:
 	add_child(_upgrades)
 	_placer.upgrades = _upgrades
 
+	var powers := BuildingPowers.new()
+	powers.name = "BuildingPowers"
+	powers.process_mode = Node.PROCESS_MODE_PAUSABLE
+	powers.horde_manager = _horde_manager
+	powers.unit_manager = _unit_manager
+	add_child(powers)
+	powers.stomped.connect(func(building: Node3D, stomp: StompAbility) -> void:
+		BuildingLook.of(building).stomp()
+		BurstRing.fire(self, building.position, stomp.radius, stomp.color))
+
 	_improvements = Improvements.new()
 	_improvements.name = "Improvements"
 	_improvements.process_mode = Node.PROCESS_MODE_PAUSABLE

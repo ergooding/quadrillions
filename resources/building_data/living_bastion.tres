@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="BuildingData" load_steps=24 format=3]
+
+[ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="building_data"]
+[ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+[ext_resource type="PackedScene" path="res://resources/models/living_bastion.glb" id="model"]
+[ext_resource type="Resource" path="res://resources/materials/metal.tres" id="metal"]
+[ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack"]
+[ext_resource type="Resource" path="res://resources/shot_looks/cannon.tres" id="look"]
+[ext_resource type="Script" path="res://scripts/abilities/move_ability.gd" id="move"]
+[ext_resource type="Script" path="res://scripts/abilities/armor_ability.gd" id="armor"]
+[ext_resource type="Script" path="res://scripts/abilities/mend_ability.gd" id="mend"]
+[ext_resource type="Script" path="res://scripts/abilities/stomp_ability.gd" id="stomp"]
+[ext_resource type="Script" path="res://scripts/abilities/push.gd" id="push"]
+[ext_resource type="Script" path="res://scripts/abilities/territory_ability.gd" id="territory"]
+[ext_resource type="Script" path="res://scripts/abilities/upkeep_ability.gd" id="upkeep"]
+[ext_resource type="Resource" path="res://resources/tech_data/symbiosis.tres" id="tech"]
+[ext_resource type="Resource" path="res://resources/building_data/walking_citadel.tres" id="walking_citadel"]
+
+[sub_resource type="Resource" id="AttackAbility"]
+script = ExtResource("attack")
+damage = 20.0
+interval = 1.0
+reach = 9.0
+shot_color = Color(1, 0.45, 0.3, 1)
+look = ExtResource("look")
+
+[sub_resource type="Resource" id="MoveAbility"]
+script = ExtResource("move")
+speed = 1.5
+
+[sub_resource type="Resource" id="ArmorAbility"]
+script = ExtResource("armor")
+amount = 2.0
+
+[sub_resource type="Resource" id="MendAbility"]
+script = ExtResource("mend")
+amount = 6.0
+radius = 5.0
+interval = 2.0
+
+[sub_resource type="Resource" id="StompPush"]
+script = ExtResource("push")
+speed = 6.0
+lift = 6.0
+radius = 3.2
+
+[sub_resource type="Resource" id="StompAbility"]
+script = ExtResource("stomp")
+damage = 12.0
+radius = 2.5
+interval = 3.5
+push = SubResource("StompPush")
+
+[sub_resource type="Resource" id="TerritoryAbility"]
+script = ExtResource("territory")
+radius = 12.0
+
+[sub_resource type="Resource" id="UpkeepAbility"]
+script = ExtResource("upkeep")
+per_minute = {"money": 30}
+
+[resource]
+script = ExtResource("building_data")
+id = "juggernaut"
+icon = "living_bastion"
+display_name = "Living Bastion"
+description = "A fortress that heals itself and everything around it, and lets you build wherever it stands."
+material = ExtResource("metal")
+category = 1
+hotkey = "B"
+needs_tech = ExtResource("tech")
+upgrades = Array[ExtResource("building_data")]([ExtResource("walking_citadel")])
+cost = {"money": 220, "stone": 200, "organic": 120}
+footprint = Vector2i(2, 2)
+build_time = 40.0
+repair_time = 40.0
+color = Color(0.36, 0.5, 0.6, 1)
+height = 3.4
+model = ExtResource("model")
+max_health = 1500.0
+abilities = Array[ExtResource("ability")]([SubResource("AttackAbility"), SubResource("MoveAbility"), SubResource("ArmorAbility"), SubResource("MendAbility"), SubResource("StompAbility"), SubResource("TerritoryAbility"), SubResource("UpkeepAbility")])

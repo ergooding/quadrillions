@@ -1,0 +1,78 @@
+[gd_resource type="Resource" script_class="BuildingData" load_steps=23 format=3]
+
+[ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="building_data"]
+[ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+[ext_resource type="PackedScene" path="res://resources/models/walking_citadel.glb" id="model"]
+[ext_resource type="Resource" path="res://resources/materials/metal.tres" id="metal"]
+[ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack"]
+[ext_resource type="Resource" path="res://resources/shot_looks/heavy_bolt.tres" id="look"]
+[ext_resource type="Script" path="res://scripts/abilities/move_ability.gd" id="move"]
+[ext_resource type="Script" path="res://scripts/abilities/armor_ability.gd" id="armor"]
+[ext_resource type="Script" path="res://scripts/abilities/mend_ability.gd" id="mend"]
+[ext_resource type="Script" path="res://scripts/abilities/stomp_ability.gd" id="stomp"]
+[ext_resource type="Script" path="res://scripts/abilities/push.gd" id="push"]
+[ext_resource type="Script" path="res://scripts/abilities/territory_ability.gd" id="territory"]
+[ext_resource type="Script" path="res://scripts/abilities/upkeep_ability.gd" id="upkeep"]
+[ext_resource type="Resource" path="res://resources/tech_data/prefabrication.tres" id="tech"]
+
+[sub_resource type="Resource" id="AttackAbility"]
+script = ExtResource("attack")
+damage = 30.0
+interval = 0.6
+reach = 11.0
+shot_color = Color(1, 0.45, 0.3, 1)
+look = ExtResource("look")
+
+[sub_resource type="Resource" id="MoveAbility"]
+script = ExtResource("move")
+speed = 1.5
+
+[sub_resource type="Resource" id="ArmorAbility"]
+script = ExtResource("armor")
+amount = 4.0
+
+[sub_resource type="Resource" id="MendAbility"]
+script = ExtResource("mend")
+amount = 15.0
+radius = 8.0
+interval = 2.0
+
+[sub_resource type="Resource" id="StompPush"]
+script = ExtResource("push")
+speed = 7.0
+lift = 7.0
+radius = 3.8
+
+[sub_resource type="Resource" id="StompAbility"]
+script = ExtResource("stomp")
+damage = 25.0
+radius = 2.8
+interval = 3.0
+push = SubResource("StompPush")
+
+[sub_resource type="Resource" id="TerritoryAbility"]
+script = ExtResource("territory")
+radius = 18.0
+
+[sub_resource type="Resource" id="UpkeepAbility"]
+script = ExtResource("upkeep")
+per_minute = {"money": 45}
+
+[resource]
+script = ExtResource("building_data")
+id = "juggernaut"
+icon = "walking_citadel"
+display_name = "Walking Citadel"
+description = "A Citadel that got up. Walls around it heal while they are bitten, and most natives can barely scratch it."
+material = ExtResource("metal")
+category = 1
+needs_tech = ExtResource("tech")
+cost = {"money": 450, "stone": 450, "organic": 250}
+footprint = Vector2i(2, 2)
+build_time = 70.0
+repair_time = 60.0
+color = Color(0.3, 0.55, 0.75, 1)
+height = 4.6
+model = ExtResource("model")
+max_health = 4000.0
+abilities = Array[ExtResource("ability")]([SubResource("AttackAbility"), SubResource("MoveAbility"), SubResource("ArmorAbility"), SubResource("MendAbility"), SubResource("StompAbility"), SubResource("TerritoryAbility"), SubResource("UpkeepAbility")])

@@ -21,7 +21,7 @@ const COLORS: Dictionary = {
 const OUTSIDE: Array[String] = [
 	"habitat", "market", "laboratory", "launch_pad", "flesh_vat", "grafting_hall", "mortar",
 	"scatter_tower", "forward_base", "citadel", "palace", "behemoth", "lobber", "mender", "stalker", "martyr",
-	"quarrier",
+	"quarrier", "siegebreaker", "worldbreaker", "living_bastion", "walking_citadel", "ravager", "leviathan",
 ]
 
 const PICTURES: Dictionary = {
@@ -37,6 +37,12 @@ const PICTURES: Dictionary = {
 	"forward_base": "3 11 15 8 steel; 3 9 15 2 dark; 8 13 5 6 black!; 4 13 3 2 sky!; 14 13 3 2 sky!; 20 2 2 17 white; 13 3 7 5 teal; 1 17 4 2 sand; 1 15 3 2 sand",
 	"citadel": "3 8 20 11 steel; 1 4 6 15 steel; 19 4 6 15 steel; 9 3 8 6 steel; 1 2 2 2 steel; 5 2 2 2 steel; 19 2 2 2 steel; 23 2 2 2 steel; 11 13 4 6 black!; 11 5 4 2 red!; 3 8 2 3 black!; 21 8 2 3 black!",
 	"palace": "2 10 22 9 pink; 4 6 4 4 gold; 18 6 4 4 gold; 9 4 8 6 white; 12 1 2 3 gold; 5 12 2 7 white; 9 12 2 7 white; 15 12 2 7 white; 19 12 2 7 white; 12 13 2 6 black!",
+	"siegebreaker": "3 8 15 6 steel; 4 14 3 5 flesh; 14 14 3 5 flesh; 8 4 8 5 dark; 13 4 12 4 steel; 23 3 3 6 sand; 5 10 2 2 sky!; 8 10 2 2 sky!; 4 13 11 1 sand",
+	"worldbreaker": "2 9 14 6 steel; 3 15 4 4 flesh; 12 15 4 4 flesh; 5 3 11 7 flesh; 7 5 4 3 orange!; 12 1 11 7 steel; 22 0 4 9 sand; 25 2 1 5 orange!; 3 11 2 2 sky!; 6 11 2 2 sky!; 2 14 13 1 sand",
+	"living_bastion": "4 6 18 9 steel; 2 4 5 9 steel; 19 4 5 9 steel; 4 15 4 4 flesh; 18 15 4 4 flesh; 10 2 6 5 orange!; 8 8 2 2 sky!; 12 8 2 2 sky!; 16 8 2 2 sky!; 8 12 10 2 sand",
+	"walking_citadel": "3 8 20 8 steel; 1 3 5 11 steel; 20 3 5 11 steel; 7 4 12 5 steel; 1 1 2 2 steel; 4 1 2 2 steel; 20 1 2 2 steel; 23 1 2 2 steel; 11 0 4 4 orange!; 3 16 4 3 flesh; 11 16 4 3 flesh; 19 16 4 3 flesh; 8 10 10 1 sky!; 7 13 12 2 sand",
+	"ravager": "6 6 15 8 flesh; 2 8 6 5 flesh; 1 11 6 2 sand; 3 8 2 2 sky!; 5 14 2 5 sand; 11 14 2 5 sand; 18 14 2 5 sand; 9 3 2 4 sand; 13 2 2 5 sand; 17 3 2 4 sand; 21 8 4 2 flesh",
+	"leviathan": "6 7 16 8 flesh; 1 6 8 7 flesh; 0 10 8 3 sand; 2 7 2 2 sky!; 5 7 2 2 sky!; 4 15 3 4 sand; 11 15 3 4 sand; 18 15 3 4 sand; 8 1 2 7 sand; 12 0 2 8 sand; 16 0 2 8 sand; 20 2 2 6 sand; 12 9 5 3 orange!; 22 9 4 2 flesh",
 	# Units
 	"quarrier": "8 9 8 7 blue; 9 4 6 5 sand; 8 2 8 3 steel; 13 6 1 1 black!; 9 16 2 3 dark; 13 16 2 3 dark; 16 10 3 2 blue; 19 4 1 10 wood; 16 2 7 2 steel; 15 4 2 1 steel!; 22 4 2 1 steel!; 1 13 6 6 stone; 3 11 4 2 stone",
 	"behemoth": "4 4 18 11 violet; 2 7 4 10 flesh; 20 7 4 10 flesh; 9 1 8 5 flesh; 10 3 2 1 gold!; 14 3 2 1 gold!; 6 15 5 4 dark; 15 15 5 4 dark; 7 7 12 2 sand; 7 10 12 2 sand",

@@ -506,7 +506,7 @@ func _shoot_from_way(u: HordeUnit) -> void:
 	if building != null and attack.can_reach(from, height, BuildGrid.closest_spot(building, from)):
 		u.weapon.use()
 		shots.fire(_muzzle_of(u, building.position), building.position, attack)
-		BuildGrid.damage_building(building, attack.damage)
+		_hit_building(building, attack.damage)
 	else:
 		u.weapon.cooldown = 0.25   # look again soon
 
@@ -543,10 +543,16 @@ func _update_attacking(u: HordeUnit, delta: float) -> void:
 		var attack := u.weapon.ability
 		if attack.is_ranged():
 			shots.fire(_muzzle_of(u, u.attack_target.position), u.attack_target.position, attack)
-		BuildGrid.damage_building(
+		_hit_building(
 			u.attack_target, attack.damage * attack.climb_force(_climb_to(u, u.attack_target))
 		)
-		# damage_building may have freed the node; guard below catches it next tick.
+		# _hit_building may have freed the node; guard below catches it next tick.
+
+
+## Take health from a building, less what its armor stops.
+func _hit_building(building: Node3D, damage: float) -> void:
+	BuildGrid.damage_building(
+		building, AttackAbility.damage_to(building.get_meta("building_data"), damage))
 
 
 func _bursts_on_contact(u: HordeUnit) -> bool:
@@ -861,7 +867,7 @@ func _die(unit: HordeUnit, looted: bool, way: Vector3 = Vector3.ZERO) -> void:
 ## An enemy bursts, and hurts what the player has around it.
 func _go_off(at: Vector3, ability: BurstAbility) -> void:
 	for building: Node3D in BuildGrid.buildings_around(at, ability.radius):
-		BuildGrid.damage_building(building, ability.damage)
+		_hit_building(building, ability.damage)
 	if ability.push != null:
 		explode(at, ability.push, ability.color)
 	else:

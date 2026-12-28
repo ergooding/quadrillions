@@ -191,10 +191,11 @@ def at(r, a, z):
 
 class part:
     """What is made inside it becomes a node of its own in the game, which can move. Its shapes
-    are placed as seen from its pivot, unless they are given in the model's own space."""
+    are placed as seen from its pivot, unless they are given in the model's own space. They
+    become larger by size, but the pivots of parts on it don't."""
 
-    def __init__(self, name, pivot=(0, 0, 0), turn=0.0, parent=None, own_space=True):
-        self.name, self.pivot, self.turn, self.parent, self.own_space = name, Vector(pivot), turn, parent, own_space
+    def __init__(self, name, pivot=(0, 0, 0), turn=0.0, parent=None, own_space=True, size=1.0):
+        self.name, self.pivot, self.turn, self.parent, self.own_space, self.size = name, Vector(pivot), turn, parent, own_space, size
 
     def __enter__(self):
         self.before = set(bpy.data.objects)
@@ -248,7 +249,7 @@ def _join(p, scale, ground):
         e = o.evaluated_get(deps)
         me = e.to_mesh()
         start = len(verts)
-        verts += [(e.matrix_world @ v.co + back) * scale for v in me.vertices]
+        verts += [(e.matrix_world @ v.co + back) * scale * p.size for v in me.vertices]
         for f in me.polygons:
             faces.append([start + i for i in f.vertices])
             smooth.append(f.use_smooth)

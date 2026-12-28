@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="BuildingData" load_steps=19 format=3]
+
+[ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="building_data"]
+[ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+[ext_resource type="PackedScene" path="res://resources/models/juggernaut_2.glb" id="model"]
+[ext_resource type="Resource" path="res://resources/materials/metal.tres" id="metal"]
+[ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack"]
+[ext_resource type="Resource" path="res://resources/shot_looks/cannon.tres" id="look"]
+[ext_resource type="Script" path="res://scripts/abilities/move_ability.gd" id="move"]
+[ext_resource type="Script" path="res://scripts/abilities/stomp_ability.gd" id="stomp"]
+[ext_resource type="Script" path="res://scripts/abilities/push.gd" id="push"]
+[ext_resource type="Script" path="res://scripts/abilities/upkeep_ability.gd" id="upkeep"]
+[ext_resource type="Resource" path="res://resources/building_data/siegebreaker.tres" id="siegebreaker"]
+[ext_resource type="Resource" path="res://resources/building_data/living_bastion.tres" id="living_bastion"]
+[ext_resource type="Resource" path="res://resources/building_data/ravager.tres" id="ravager"]
+
+[sub_resource type="Resource" id="AttackAbility"]
+script = ExtResource("attack")
+damage = 14.0
+interval = 1.0
+reach = 8.0
+shot_color = Color(1, 0.45, 0.3, 1)
+look = ExtResource("look")
+
+[sub_resource type="Resource" id="MoveAbility"]
+script = ExtResource("move")
+speed = 1.8
+
+[sub_resource type="Resource" id="StompPush"]
+script = ExtResource("push")
+speed = 5.0
+lift = 5.0
+radius = 3.0
+
+[sub_resource type="Resource" id="StompAbility"]
+script = ExtResource("stomp")
+damage = 8.0
+radius = 2.4
+interval = 4.0
+push = SubResource("StompPush")
+
+[sub_resource type="Resource" id="UpkeepAbility"]
+script = ExtResource("upkeep")
+per_minute = {"money": 20}
+
+[resource]
+script = ExtResource("building_data")
+id = "juggernaut"
+display_name = "Juggernaut II"
+description = "A gun platform whose grafts have taken over. It stamps on whatever comes near, and can grow in three directions from here."
+material = ExtResource("metal")
+category = 1
+upgrades = Array[ExtResource("building_data")]([ExtResource("siegebreaker"), ExtResource("living_bastion"), ExtResource("ravager")])
+cost = {"money": 150, "stone": 40, "organic": 80}
+footprint = Vector2i(2, 2)
+build_time = 25.0
+repair_time = 30.0
+color = Color(0.66, 0.3, 0.36, 1)
+height = 2.6
+model = ExtResource("model")
+max_health = 450.0
+abilities = Array[ExtResource("ability")]([SubResource("AttackAbility"), SubResource("MoveAbility"), SubResource("StompAbility"), SubResource("UpkeepAbility")])

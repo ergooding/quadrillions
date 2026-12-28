@@ -1,0 +1,69 @@
+[gd_resource type="Resource" script_class="BuildingData" load_steps=20 format=3]
+
+[ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="building_data"]
+[ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+[ext_resource type="PackedScene" path="res://resources/models/ravager.glb" id="model"]
+[ext_resource type="Resource" path="res://resources/materials/metal.tres" id="metal"]
+[ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack"]
+[ext_resource type="Resource" path="res://resources/shot_looks/cannon.tres" id="look"]
+[ext_resource type="Script" path="res://scripts/abilities/move_ability.gd" id="move"]
+[ext_resource type="Script" path="res://scripts/abilities/armor_ability.gd" id="armor"]
+[ext_resource type="Script" path="res://scripts/abilities/stomp_ability.gd" id="stomp"]
+[ext_resource type="Script" path="res://scripts/abilities/push.gd" id="push"]
+[ext_resource type="Script" path="res://scripts/abilities/upkeep_ability.gd" id="upkeep"]
+[ext_resource type="Resource" path="res://resources/tech_data/musculature.tres" id="tech"]
+[ext_resource type="Resource" path="res://resources/building_data/leviathan.tres" id="leviathan"]
+
+[sub_resource type="Resource" id="AttackAbility"]
+script = ExtResource("attack")
+damage = 9.0
+interval = 0.3
+reach = 8.0
+shot_color = Color(1, 0.45, 0.3, 1)
+look = ExtResource("look")
+
+[sub_resource type="Resource" id="MoveAbility"]
+script = ExtResource("move")
+speed = 3.0
+
+[sub_resource type="Resource" id="ArmorAbility"]
+script = ExtResource("armor")
+amount = 1.0
+
+[sub_resource type="Resource" id="StompPush"]
+script = ExtResource("push")
+speed = 7.0
+lift = 6.0
+radius = 3.6
+
+[sub_resource type="Resource" id="StompAbility"]
+script = ExtResource("stomp")
+damage = 25.0
+radius = 2.9
+interval = 1.8
+push = SubResource("StompPush")
+
+[sub_resource type="Resource" id="UpkeepAbility"]
+script = ExtResource("upkeep")
+per_minute = {"money": 30}
+
+[resource]
+script = ExtResource("building_data")
+id = "juggernaut"
+icon = "ravager"
+display_name = "Ravager"
+description = "More beast than machine. It runs into the swarm on six legs and tramples it."
+material = ExtResource("metal")
+category = 1
+hotkey = "V"
+needs_tech = ExtResource("tech")
+upgrades = Array[ExtResource("building_data")]([ExtResource("leviathan")])
+cost = {"money": 220, "stone": 40, "organic": 220}
+footprint = Vector2i(2, 2)
+build_time = 40.0
+repair_time = 40.0
+color = Color(0.7, 0.16, 0.24, 1)
+height = 3.1
+model = ExtResource("model")
+max_health = 900.0
+abilities = Array[ExtResource("ability")]([SubResource("AttackAbility"), SubResource("MoveAbility"), SubResource("ArmorAbility"), SubResource("StompAbility"), SubResource("UpkeepAbility")])

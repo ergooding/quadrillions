@@ -627,6 +627,8 @@ func dress(body: Node3D, data: BuildingData) -> void:
 		body.remove_child(old)
 		old.queue_free()
 	var look := BuildingLook.create(data)
+	if old != null:
+		look.go_on_from(old)
 	look.position.y = Terrain.plane_height(
 		BuildGrid.footprint_at(body.position, data.footprint)
 	)
