@@ -12,6 +12,18 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 Evan asked for all open issues to be worked out and built on one branch, `issues-autonomy`, without anybody to ask, and to review the result afterwards. Evan's direction for it: a hybrid of 4X and roguelike, whose levels combine unit-based RTS and tower defense in the way of They Are Billions. Unless an entry says that Evan decided it, **everything in this section is Claude's pick and Unconfirmed**, the numbers included. [docs/ISSUE_REVIEW.md](docs/ISSUE_REVIEW.md) goes through it issue by issue. Evan had the branch merged into `main` later that day. The merge confirms none of the picks.
 
+### An upgrade keeps what was there, or replaces it with something grander
+Each level of a building visibly builds on the one before. If a part is removed, something more visually impressive takes its place.
+- **Why:** Evan found that the upgrades of the Town Hall lacked continuity, above all from Town Hall III to the Citadel.
+- **Result:** Blender drafts of the Town Hall's levels.
+- **Unconfirmed:** that this goes for all buildings, and that the Citadel and the Governor's Palace also build on Town Hall III, although they are alternatives to it in the rules.
+
+### The worker is a walker driven by fluid power
+A small two-legged machine with a driver and a crane, on which the pistons, hoses and fluid tanks show.
+- **Why:** Evan picked it out of three drafts, and asked for it to be more overtly driven by fluid pneumatics.
+- **Result:** Blender drafts only.
+- **Unconfirmed:** the green fluid, and the claw of bone.
+
 ### Buildings look like colony machines that get grafted with native parts
 The Town Hall starts as a clean machine, a landed ship turned into a seat of government. As it is upgraded, bone and flesh from the natives are built onto it.
 - **Why:** Evan picked it out of four directions rendered in Blender ("B growing into D is cool"). No further reason recorded.
