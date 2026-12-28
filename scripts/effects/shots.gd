@@ -128,7 +128,8 @@ func _physics_process(delta: float) -> void:
 		return
 	_shells = _shells.filter(func(shell: Shell) -> bool: return shell.age < shell.ability.air_time)
 	for shell: Shell in landed:
-		horde_manager.strike(shell.enemy, shell.to, shell.damage, shell.ability)
+		horde_manager.strike(
+			shell.enemy, shell.to, shell.damage, shell.ability, shell.to - shell.from)
 		if shell.ability.push == null:
 			_hit(
 				Terrain.lift(shell.to) + Vector3.UP * HIT_HEIGHT, Vector3.DOWN,
@@ -243,6 +244,15 @@ func _light_up(at: Vector3, look: ShotLook, color: Color) -> void:
 	light.light_energy = _brightness[_next_light]
 	light.visible = true
 	_next_light = (_next_light + 1) % LIGHTS
+
+
+## Drops that fly off somebody at a spot on flat ground who was hit towards a way.
+func spray(at: Vector3, way: Vector3, height: float, color: Color) -> void:
+	var from := Terrain.lift(at) + Vector3.UP * height * 0.5
+	for i: int in range(5):
+		var out := way * randf_range(0.5, 3.0) + _anywhere(1.3) + Vector3.UP * randf_range(1.5, 3.5)
+		_add(Bit.CHUNK, from, out, height * randf_range(0.14, 0.3), height * 0.08, 14.0, 0.0,
+			randf_range(0.25, 0.45), color)
 
 
 func _anywhere(reach: float) -> Vector3:

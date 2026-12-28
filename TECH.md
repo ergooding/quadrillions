@@ -108,6 +108,10 @@ Rationale:
 - Flashes, streaks, smoke and chunks are instances of one MultiMesh. `shot_bit.gdshader` moves them from when they were made, so they cost nothing after that. The columns of their transforms hold speed, sizes and times, not a real transform. Only eight lights are shared by all flashes.
 - `TowerSystem` sends `fired` before it shoots, so that `BuildingLook` turns the turret first and `muzzle` is where the barrel really ends.
 
+### Deaths
+- `HordeManager.damage_unit` takes the way of the hit, and `strike` passes on that of the attack. Whatever hurts natives should give one, or they fall forwards.
+- One who dies on its feet gets a `Flight.fall` and joins `_bodies`, which are only drawn. A type with `splats` in its data goes to `Splats` instead: one MultiMesh of spots that a shader draws by their age. 700 deaths at once spend 5 ms on this, and 250 bodies cost up to 1.8 ms per step.
+
 ### Explosions
 - `Push` is a setting of `AttackAbility` and `BurstAbility`: how fast, how far, and how wide. With an `arc` below 360 it is a blow that sweeps to the front, for `HordeManager.push(at, push, facing)`.
 - `HordeManager.explode` throws both sides and sends `exploded`, which `main.gd` answers with an `Explosion` and by shaking the camera. Call it before dealing the damage, so that the dead fly too.

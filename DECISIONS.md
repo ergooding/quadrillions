@@ -12,6 +12,12 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 Evan asked for all open issues to be worked out and built on one branch, `issues-autonomy`, without anybody to ask, and to review the result afterwards. Evan's direction for it: a hybrid of 4X and roguelike, whose levels combine unit-based RTS and tower defense in the way of They Are Billions. Unless an entry says that Evan decided it, **everything in this section is Claude's pick and Unconfirmed**, the numbers included. [docs/ISSUE_REVIEW.md](docs/ISSUE_REVIEW.md) goes through it issue by issue. Evan had the branch merged into `main` later that day. The merge confirms none of the picks.
 
+### Natives fall the way they were shot, and the smallest splat
+A native that is killed falls over in the direction of the shot. The smallest ones burst into a splat instead.
+- **Why:** Evan's request. No reason recorded.
+- **Result:** in `main`. It is only a look.
+- **Unconfirmed:** that they fall away from whoever hit them, not towards them. That of all types only the Skitter splats. That tall ones fall slower, bodies lie for 1.6 seconds and then sink, with at most 250 at once, and splats dry up within 9 seconds. That one killed by fire falls forwards. That a Skitter thrown by an explosion splats where it lands.
+
 ### Weapons have visible punch, above all towers
 Every weapon has its own kind of shot instead of a thin line: a flash that lights up the ground, smoke, tracers or a shell, recoil, and a hit that throws up sparks and dirt.
 - **Why:** Evan found that firing felt like Asteroids, and wants more visual punch from the towers.
