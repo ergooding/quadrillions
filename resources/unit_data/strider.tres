@@ -55,6 +55,7 @@ amount = 2.0
 script = ExtResource("block")
 line_length = 2
 is_square = true
+holds = 5
 
 [sub_resource type="Resource" id="UpkeepAbility"]
 script = ExtResource("upkeep")

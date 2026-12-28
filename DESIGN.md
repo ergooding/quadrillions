@@ -359,7 +359,7 @@ The shells of a Mortar, a Martyr and a Bloat explode. That throws everybody arou
 - Up to five units wait in a building's queue. They are paid for when ordered, also while paused, and taking one out or demolishing the building gives the full cost back. If natives destroy the building, its queue is lost.
 - **Flag**: a building's units gather around its flag and guard that spot. Moving the flag moves all of them, and ends whatever they were ordered to do.
 - **Guarding**: units go after natives that come near their post, but not by a long way around walls, and then walk back. Units obey the same walls and gaps as natives. A squad that closes the way stays in its line, and its members only fight what is next to it or in range.
-- **Natives don't leave their route for units.** They stop to fight those within arm's reach and then carry on, so the route preview stays true. A unit that closes the way changes that route.
+- **Natives of a wave attack units that close the way** before they go around. Each such unit holds a few at a time (`holds` in its data file: 8 for Maulers, 3 for a Lobber), from up to 16 cells away. The others follow the path around it, which is what the route preview shows, and once one falls, the next comes. For units that stand alone they don't leave their route, and only fight those within arm's reach.
 - **Two groups**: mobile obstacles close the way and are an investment. Units that stand alone don't close it, and are cheap enough to be sent ahead through the territories and lost.
 - **Each group has its building**: a Factory for everything that closes the way, and a Barracks for individual units. Both can be built from the start. What a Factory can build grows with research.
 - **The abominations** are what the settlers make of the organic material:
@@ -392,7 +392,7 @@ A Behemoth, and a Strider up close, hit everything in an arc in front of them. T
 ## Squads
 Units are obstacles that walk, so that the player can rebuild the enemies' way at any time. A squad is one unit with several members.
 
-- **A standing squad closes the cells under it**, like a wall. The enemies' way changes as it does for a building: they go around, and only break through where every way is closed and the squad is the weakest point.
+- **A standing squad closes the cells under it**, like a wall. The enemies' way changes as it does for a building: a few attack it (see "Training and units"), the rest go around, and only break through where every way is closed and the squad is the weakest point.
 - **It opens the way as soon as it walks**, in a column that fits through a gap of one cell. Where it arrives it lines up and closes the way at once if it was sent there, and after two seconds if it was only guarding or chasing.
 - **The line** stands across the way natives take at that spot, shrinks to fit a gap, and snaps to walls next to it. Several squads sent to one spot continue each other's line, or stand behind it where it is full. Turn (T) turns the line by a quarter.
 - **Planning works while paused.** An outline shows the cells a squad will close, and the route preview shows the natives' way as if it had arrived.

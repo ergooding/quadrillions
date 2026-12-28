@@ -58,6 +58,11 @@ var chase_left: float = 0.0
 ## It goes no further than the edge of its territory.
 var keeps_in: bool = false
 
+## The unit that it left its wave's way for, or null, and seconds until it may do so again. See
+## Holding.
+var goes_for: PlayerUnit = null
+var stray_wait: float = 0.0
+
 ## False while the player can't see it. See Vision.
 var is_seen: bool = true
 

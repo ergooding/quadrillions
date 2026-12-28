@@ -64,6 +64,9 @@ Rationale:
 - `Territories` moves the natives with a `territory` instead of the flow. `HordeUnit.chase_left` says how long one goes on after the player. They count towards the 2000, but not as raiders (`HordeManager.raider_count`).
 - 1,900 natives with fog on took 20 to 23 ms at worst per physics step on the slow cloud machine once they had set out, and up to about 90 ms in the first moments.
 
+### Natives that leave the way for a unit
+- `Holding` sends natives of a wave to standing units with a free place (`BlockAbility.holds`), on the navmesh with a `Mover`, and counts them again in every frame. `HordeManager.engage` asks it before a native starts to fight, so passers-by go on once a unit is full.
+
 ### Horde rendering/perf
 - Horde units are data (position, health, state) driving `MultiMeshInstance3D` transforms — not one scene-tree node per unit — to keep hundreds/thousands of units cheap.
 - `HordeManager.MAX_UNITS` is 2000. Above `MOVED_AT_ONCE` (600), enemies take turns and move by a longer step. All attackers find enemies through a grid of buckets, never by going through the list.

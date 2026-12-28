@@ -415,7 +415,8 @@ func _explain(action: EntityData) -> PackedStringArray:
 		title = "Train %s" % title
 		var block := BlockAbility.of(unit)
 		if block != null:
-			text += " Mobile obstacle: closes up to %d cells." % block.cell_count()
+			text += " Mobile obstacle: closes up to %d cells, and holds %d natives at a time." % [
+				block.cell_count(), block.holds]
 	elif action is BuildingData:
 		var next := action as BuildingData
 		if _is_all_upgrading():

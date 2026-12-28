@@ -10,6 +10,12 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-28
 
+### Natives attack units that close the way before they go around
+Each unit that closes the way holds a small number of natives of a wave. Once it does, the others follow their path around it as before. This changes "Natives don't leave their route for units".
+- **Decided by Evan:** all of that. Evan calls them "wall units".
+- **Result:** in `main`. The route preview still shows the way of everybody who goes around.
+- **Unconfirmed:** that this means the Factory's units while they stand, and not stone walls. How many each holds: Mauler 8, Spitter 4, Strider 5, Behemoth 10, and 3 for the Lobber, Mender and Martyr. That natives come from up to 16 cells away. That a dug-in army holds any number as before, and so does a unit in the only way in.
+
 ### Fog has two levels
 Land that was never explored is fully hidden. Explored land that is out of sight looks as unexplored land did before. This replaces "Unexplored land shows its shape under dark fog" in the entry about fog and first contact below.
 - **Why:** Evan's request. No reason recorded.

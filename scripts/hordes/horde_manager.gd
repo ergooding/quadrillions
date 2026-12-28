@@ -96,6 +96,9 @@ var index := EnemyIndex.new()
 
 var _frame: int = 0
 
+## Who leaves the way to attack a unit.
+var _holding := Holding.new()
+
 ## The waves for this run. Set by main.gd before add_child.
 var wave_plan: WavePlan = null
 
@@ -363,6 +366,7 @@ static func _make_field(
 
 func _update_units(delta: float) -> void:
 	var turns := 1 + units.size() / MOVED_AT_ONCE
+	_holding.count(units)
 	for i: int in range(units.size()):
 		var u := units[i]
 		if u.flight != null:
@@ -371,7 +375,13 @@ func _update_units(delta: float) -> void:
 		if u.braced > 0.0:
 			u.braced -= delta
 		if u.state == HordeUnit.State.MOVING:
-			if u.territory == null and _fields.has(u.data):
+			u.stray_wait -= delta
+			if u.goes_for != null:
+				if _holding.walk(u, delta):
+					engage(u, u.goes_for)
+			elif u.territory == null and _fields.has(u.data):
+				if (_frame + i) % FRAMES_PER_LOOK == 0 and not _holding.is_empty():
+					_holding.send(u)
 				u.waited += delta
 				if (_frame + i) % turns == 0:
 					_move(u, _fields[u.data])
@@ -396,7 +406,7 @@ func _move(u: HordeUnit, field: FlowField) -> void:
 			return   # it fell a moment ago, and the field doesn't know yet
 		if building == null:
 			if stander.distance_to(u.position) <= u.weapon.ability.reach:
-				engage(u, stander)
+				engage(u, stander, true)   # there is no other way
 				return
 		elif BuildGrid.distance_to_building(building, u.position) <= u.weapon.ability.reach:
 			_enter_attack(u, building)
@@ -802,10 +812,15 @@ func get_wave_spawner() -> WaveSpawner:
 
 
 ## Make an enemy turn on one of the player's units, unless it is already
-## fighting one.
-func engage(enemy: HordeUnit, unit: PlayerUnit) -> void:
+## fighting one, or enough others fight a unit that closes the way. must_pass is for one that
+## can't go around.
+func engage(enemy: HordeUnit, unit: PlayerUnit, must_pass: bool = false) -> void:
 	if enemy.is_building() or enemy.state == HordeUnit.State.DEAD or enemy.unit_target != null or enemy.flight != null:
 		return
+	if not must_pass and not _holding.may_fight(enemy, unit):
+		return
+	_holding.add(enemy, unit)
+	enemy.goes_for = null
 	enemy.unit_target = unit
 	if enemy.state == HordeUnit.State.MOVING:
 		enemy.state = HordeUnit.State.ATTACKING
@@ -884,6 +899,7 @@ func push(at: Vector3, force: Push, facing: Vector3 = Vector3.ZERO) -> void:
 			continue
 		unit.flight = Flight.new(velocity, FlowField.MARGIN, true)
 		# It has to find its way again from where it lands.
+		unit.goes_for = null
 		unit.unit_target = null
 		_stop_attacking(unit)
 		unit.velocity = Vector3.ZERO

@@ -29,6 +29,7 @@ look = ExtResource("look")
 [sub_resource type="Resource" id="BlockAbility"]
 script = ExtResource("block")
 line_length = 3
+holds = 4
 
 [sub_resource type="Resource" id="UpkeepAbility"]
 script = ExtResource("upkeep")

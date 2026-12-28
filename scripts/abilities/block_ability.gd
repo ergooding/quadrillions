@@ -16,6 +16,10 @@ extends Ability
 @export var settle_time: float = 2.0
 
 
+## So many natives of a wave attack it before the others go around it. See Holding.
+@export var holds: int = 0
+
+
 ## How many cells it closes in the open.
 func cell_count() -> int:
 	return line_length * line_length if is_square else line_length

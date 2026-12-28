@@ -27,6 +27,7 @@ reach = 1.1
 [sub_resource type="Resource" id="BlockAbility"]
 script = ExtResource("block")
 line_length = 4
+holds = 8
 
 [sub_resource type="Resource" id="UpkeepAbility"]
 script = ExtResource("upkeep")

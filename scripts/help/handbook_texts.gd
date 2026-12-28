@@ -212,6 +212,7 @@ static func _numbers(data: EntityData) -> String:
 		lines.append("Closes up to %d cells to natives: at once where you send it, and after %s seconds where it stops by itself" % [
 			block.cell_count(), _number(block.settle_time)
 		])
+		lines.append("Holds up to %d natives at a time, while the rest go around it" % block.holds)
 	var attack := AttackAbility.of(data)
 	if attack != null:
 		lines.append(_attack_line(attack))
