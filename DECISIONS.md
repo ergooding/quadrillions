@@ -10,6 +10,14 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-28
 
+### The player's society is the cult of a monster god
+The player's people are not human, and not even one species. They are adherents of a religion that worships a monster god. "Our only desire is to consume."
+- **Why:** Evan likes that they are not a broadly defined single species.
+- **Decided by Evan:** their technology is gross, sloppy fluid pneumatics that power angular chromed circuitry, like the greebles on the space models of 70's and 80's science fiction. Units have an augmented human shape, close to the first samples, and move with more articulation, above all in the arms. Evan named the balance that Doom finds for its monsters as a reference for that. Designs stay original.
+- **Decided by Evan:** all units are rebuilt this way, after samples of five, and the workers with them.
+- **Result:** in `main`. All fourteen fighting units with what their upgrades add, the worker, the woodcutter and the quarrier. This replaces the looks in "Enemies and all units are modeled" and the worker as a small walker. Buildings and the Juggernaut still have their look from before.
+- **Unconfirmed:** each design. That the round, toothed mouth is the sign of the cult and is on everybody and everything. That members of a unit all look the same, while each kind is another species. That those on wheels are people bolted to their wagons, and that a Martyr is somebody tied around the bomb. That workers wear a helmet and an apron in the color of their trade, and that Maulers are smaller so that eight fit in their line.
+
 ### Each civilization fights its own way
 City-states hold together, kingdoms charge and industrial nations shoot, so each asks for another defense. This replaces that all three have the same roles with the same numbers.
 - **Decided by Evan:** the proposal, which has:
@@ -407,6 +415,7 @@ Each will send out units or have a function of its own. This will replace "Waves
 ### Enemies and all units are modeled
 - **Why:** Evan agreed to it as the next step after buildings and landscape.
 - **Result:** in `main`. All seven natives, the seven abominations and the woodcutter have a model that walks and attacks or works.
+- Replaced for the natives by "The natives are civilizations, and the player is the monster", and for the player's units by "The player's society is the cult of a monster god".
 - **Unconfirmed:** all of their looks. Also that natives never wear metal while abominations have steel bolted on, and that the woodcutter is the worker's walker in green with a saw.
 
 ### Terrain, trees and water get art of their own

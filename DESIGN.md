@@ -6,7 +6,7 @@
 - **The original hook**: your city's building placement *is* the maze. There are no dedicated TD lanes — chokepoints emerge from where you build (or don't). WAB already does a version of this with walls; this game leans harder into it as the central mechanic, not a side effect.
 
 ## Setting
-The player leads a sci-fi species of monsters that takes one world after another. It turns whoever lives there into organic material, and that into grotesque abominations which protect the new settlements.
+The player leads the cult of a monster god, which takes one world after another. Its people belong to many species, and have only one desire: to consume. The cult turns whoever lives there into organic material, and that into grotesque abominations which protect the new settlements.
 
 The natives are civilizations at different levels of technology, none of which travels through space: city-states, kingdoms and industrial nations. They defend their worlds.
 
@@ -382,7 +382,7 @@ The shells of a Mortar, a Martyr and a fire carrier explode. That throws everybo
 - **Every native can attack every unit and building.** Once its target is dead, out of reach, or behind walls or cliffs, it takes the nearest one that it can get to. If walls shut everybody in, it goes for the walls. Natives can't use elevators, so a ride shakes them off.
 - **Two groups**: mobile obstacles close the way and are an investment. Units that stand alone don't close it, and are cheap enough to be sent ahead through the territories and lost.
 - **Each group has its building**: a Factory for everything that closes the way, and a Barracks for individual units. Both can be built from the start. What a Factory can build grows with research.
-- **The abominations** are what the player's species makes of the organic material:
+- **The abominations** are people of the cult, rebuilt with the organic material, pneumatics and chrome:
 
 | Building | Unit | What it is for |
 |---|---|---|

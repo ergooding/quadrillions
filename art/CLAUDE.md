@@ -17,6 +17,7 @@ bash art/export.sh             # all of them, or name scripts: bash art/export.s
 | `finds.py` | What units can take from the map, and what is left of it |
 | `placeholder.py` | The stand-in for buildings without a model, one per footprint |
 | `motion.py` | Joints, steps and poses, shared by everything that moves |
+| `cult.py` | The people of the cult: bodies, arms, legs, mouths, hoses, chrome and wagons, shared by the two below |
 | `worker.py` | The worker, the woodcutter and the quarrier |
 | `peoples.py` | People, their gear and materials, shared by the three below |
 | `city.py`, `kingdom.py`, `industry.py` | The soldiers, machines and buildings of a civilization. `ONLY="runner hall" bash art/export.sh city` makes just those |
@@ -25,13 +26,15 @@ bash art/export.sh             # all of them, or name scripts: bash art/export.s
 
 ## Style
 
-Clean colony machines, onto which bone and flesh are grafted as they get better. Why: "Buildings look like colony machines that get grafted with native parts" and "An upgrade keeps what was there" in [DECISIONS.md](../DECISIONS.md).
+Buildings are clean colony machines, onto which bone and flesh are grafted as they get better. Units are people of the cult, see below. Why: "Buildings look like colony machines that get grafted with native parts" and "An upgrade keeps what was there" in [DECISIONS.md](../DECISIONS.md).
 
 - **Natives are civilizations, and the player is the monster.** Natives are people with tools, uniforms and buildings that somebody takes care of. Never make them look tribal, animal or lesser, and borrow no symbols or dress of a real people. Everything soft and gross belongs to the player, with steel bolted on. So one can tell friend from foe.
+- **The player's units are people of a cult** that belong to many species: a human frame, pushed far, with one thing grown or built out of all proportion. Each has the round, toothed mouth of their god, sagging hoses with goo, and angular chrome full of small panels (`slop`, `sac`, `greeble`, `maw` in `cult.py`). Why: "The player's society is the cult of a monster god" in [DECISIONS.md](../DECISIONS.md).
+- **Joints must show.** Arms need bones longer than the way to the hand, so that elbows bend, and hips, chest, head and wrists move one after another (`key` with a `lag`).
 - Each civilization has its own shapes, materials and one color of cloth (`cloth`, the `color` in the data file). Roles should be recognizable across all three: the bomber carries something that burns, the medic has a green light.
 - Use the materials in `kit.py`: grey `hull`, `pale` plates, yellow `paint`, warm windows (`glow`) and cyan lights. `tint` takes the `color` in the data file.
 - What moves by power shows `chrome` rods, hoses and `fluid`.
-- `bone`, `flesh`, eyes and `core` only come with upgrades.
+- On buildings, `bone`, `flesh`, eyes and `core` only come with upgrades.
 - Nature is dark and muted: teal trees, grey rock, brown soil. Bright colors are for what the player and the natives make.
 - It must be readable from the game's camera, 22 units away at 55 degrees: a clear outline from above, and one bright color per type.
 
@@ -41,12 +44,12 @@ Clean colony machines, onto which bone and flesh are grafted as they get better.
 - What must move or appear by itself is a `part` with a name. `BuildingLook` lists the names and what they do.
 - There is one material for models, `building.gdshader`, and `swaying.gdshader` for plants, which reads the same data. Color, light, gloss and what breathes are stored in the mesh, so a new `mat` needs no work in the game, and thousands of pieces can be drawn at once.
 - Keep walls near 1,000 triangles, towers near 5,000 before improvements and 15,000 with all of them, and a pose of a unit near 4,000.
-- **What moves is one mesh per pose**: `walk_00` and on, `attack_00` and on, `work_00` and on, and `idle`. Pose 0 of an attack is the moment it lands. Make creatures with `creature` in `motion.py`, which prints the `stride` for the data file. A wrong stride makes feet slide.
+- **What moves is one mesh per pose**: `walk_00` and on, `attack_00` and on, `work_00` and on, and `idle`. Pose 0 of an attack is the moment it lands, and at 35% of the poses it must be back at rest, because the game stands idle from there until the next swing (`person` in `cult.py` sees to that). Make creatures with `creature` in `motion.py`, which prints the `stride` for the data file. A wrong stride makes feet slide.
 - **What an upgrade adds to a unit** is made inside `with p.graft("1"):`, at the end of the function, from the same joints as the rest. It is only added, never taken away, and must be seen from the game's camera.
 - Models are made whole. Damage comes from the shader, so don't model any wear.
 - A turret is a head on a neck. What an improvement adds has its own place and meaning: damage is teeth and bone, speed is muscle, range is eyes, fire is glands.
 - **The game draws models like a comic**: light in hard steps, strong colors, outlines. So shapes must read by their outline and by flat areas. Large bevels and clear edges show, and fine relief gets lost or turns into a tangle of lines. See "The comic look" in [TECH.md](../TECH.md).
-- **Flesh is gross.** It drips, blisters and stretches: use `drip`, `string`, `blister` and `sheet` from `kit.py`. Veins, blotches, the wet shine and the ripples come from the shader for everything of `flesh` or `skin`. The first level of a thing stays a clean machine, so that the player sees the flesh take over. Why: "The style leans into gross body horror" in [DECISIONS.md](../DECISIONS.md).
+- **Flesh is gross.** It drips, blisters and stretches: use `drip`, `string`, `blister` and `sheet` from `kit.py`. Veins, blotches, the wet shine and the ripples come from the shader for everything of `flesh` or `skin`. The first level of a building stays a clean machine, so that the player sees the flesh take over. Why: "The style leans into gross body horror" in [DECISIONS.md](../DECISIONS.md).
 - Legs should look quick: three to five strides a second for small ones, and one and a half to two for big ones. That is speed / (`stride` in the data file). Above six a second they only flicker. For quicker steps, raise the share of a stride that a foot is down.
 - **A wall is 1.5 high and the measure for everything.** Common creatures are about half of that, and only big ones look over it. Set `size` in the data file, and multiply `height`, `radius` and `stride` by it.
 - **A building that walks** has loose legs instead of poses, because few of them are big and seen up close. `WalkerLegs` says which parts it needs and moves them so that feet stay where they stand.
