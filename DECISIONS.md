@@ -10,6 +10,18 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-28
 
+### Every native can attack every unit and building
+All natives can attack all of the player's units and buildings, and look for another target once they can't get to theirs any more.
+- **Decided by Evan:** all of that.
+- **Result:** in `main`. Natives of a wave now leave their way for any unit near it, not only for those that close it. Natives of a territory try the next nearest unit, and then buildings, if walls or cliffs are between. Thorn Spires hit buildings as well. Bloats reach wide units. This replaces the part of "Natives attack units that close the way before they go around" that left out units that stand alone.
+- **Unconfirmed:** that a unit that doesn't close the way draws only two natives of a wave at a time, from up to 16 cells, so that the rest stay on the route that the preview shows. That building sites aren't targets, and nobody is while riding an elevator.
+
+### A warning when the first wave starts
+"The locals have been alerted to your presence" flashes across the view when the first wave sets out, and never again in that run.
+- **Decided by Evan:** the words, roughly, and that it comes only once.
+- **Result:** in `main`.
+- **Unconfirmed:** how it looks. That in Exploration it comes with the first wave too, and not at first contact, which has a message of its own.
+
 ### Units get upgrade paths, and more kinds
 Fourteen kinds of units in three power steps, each with a path of three upgrades. They are built in this order: first the Marksman, Bulwark and Breaker with upgrades 1 and 2 for everybody, then the Lure and the Impaler, then the Revenant and upgrade 3.
 - **Why:** Evan wants a more robust set with a clear progression of power and roles.

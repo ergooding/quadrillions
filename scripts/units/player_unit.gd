@@ -187,6 +187,11 @@ func width() -> int:
 	return 1 if travel == null else travel.width
 
 
+## How many natives of a wave come after it at a time. See Holding.
+func draws() -> int:
+	return block.holds if BuildGrid.has_stand(self) else data.draws
+
+
 ## True while it is on a cliff, where it can't do anything else.
 func is_climbing() -> bool:
 	return travel != null and travel.is_climbing(position)

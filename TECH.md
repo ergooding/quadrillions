@@ -68,7 +68,7 @@ Rationale:
 - 1,900 natives with fog on took 20 to 23 ms at worst per physics step on the slow cloud machine once they had set out, and up to about 90 ms in the first moments.
 
 ### Natives that leave the way for a unit
-- `Holding` sends natives of a wave to standing units with a free place (`BlockAbility.holds`), on the navmesh with a `Mover`, and counts them again in every frame. `HordeManager.engage` asks it before a native starts to fight, so passers-by go on once a unit is full.
+- `Holding` sends natives of a wave to units with a free place (`PlayerUnit.draws`), on the navmesh with a `Mover`, and counts them again in every frame. `HordeManager.engage` asks it before a native starts to fight, so passers-by go on once a unit that closes the way is full. A few natives look around and a few paths are searched per frame, however many there are.
 
 ### Horde rendering/perf
 - Horde units are data (position, health, state) driving `MultiMeshInstance3D` transforms — not one scene-tree node per unit — to keep hundreds/thousands of units cheap.

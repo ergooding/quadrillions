@@ -1,6 +1,7 @@
-## Holding — lets natives of a wave attack units that close the way before they go around them.
-## Each such unit holds a few at a time (BlockAbility.holds). All others follow the flow past it,
-## and once somebody falls, the next one comes. HordeManager owns this and asks it.
+## Holding — lets natives of a wave leave their way for the player's units. A few at a time go
+## after each unit they can get to: as many as it holds if it closes the way (BlockAbility.holds),
+## or else as many as it draws (UnitData.draws). All others follow the flow past it, and once
+## somebody falls, the next one comes. HordeManager owns this and asks it.
 ##
 ## This is the one time that natives of a wave leave the flow by themselves. The route preview
 ## shows where everybody else goes. An army that is dug in needs none of it: it is a target of
@@ -13,38 +14,58 @@ const LONGEST_WAY: float = 1.5
 ## Paths that are looked for in one frame, and seconds until one who found none tries again.
 const TRIES: int = 4
 const PATIENCE: float = 1.5
+## Natives that look around in one frame, and seconds until one who saw nobody does so again.
+const LOOKS: int = 40
+const BLINK: float = 0.5
 ## A path that ends further away than its reach and this doesn't lead to the unit.
 const CLOSE: float = 1.0
 
 ## Unit -> how many natives it holds, or is about to.
 var _held: Dictionary = {}
 var _tries: int = 0
+var _looks: int = 0
+## Units that can still draw somebody.
+var _open: Array[PlayerUnit] = []
+## Unit -> when somebody tries again to get to it, in seconds of the run, because it is shut in.
+var _shut_in: Dictionary = {}
+var _time: float = 0.0
 
 
 ## Count again who holds how many. Call this in every frame before anything else.
-func count(natives: Array[HordeUnit]) -> void:
+func count(natives: Array[HordeUnit], units: Array[PlayerUnit], delta: float) -> void:
 	_tries = TRIES
+	_looks = LOOKS
+	_time += delta
 	_held.clear()
-	for unit: PlayerUnit in BuildGrid.stands():
-		if unit.is_alive() and unit.camp == null and unit.block.holds > 0:
+	for unit: PlayerUnit in units:
+		if unit.is_alive() and unit.camp == null and (unit.ride == null or not unit.ride.is_aboard):
 			_held[unit] = 0
 	for native: HordeUnit in natives:
 		if native.goes_for != null and not _held.has(native.goes_for):
-			native.goes_for = null   # it fell or walked off
+			native.goes_for = null   # it fell, dug in or rides an elevator
 		var unit := native.goes_for if native.goes_for != null else native.unit_target
 		if unit != null and native.state != HordeUnit.State.DEAD and _held.has(unit):
 			_held[unit] += 1
+	_open.clear()
+	for unit: PlayerUnit in _held:
+		if _held[unit] < unit.draws() and _shut_in.get(unit, 0.0) <= _time:
+			_shut_in.erase(unit)
+			_open.append(unit)
+	for unit: PlayerUnit in _shut_in.keys():
+		if not _held.has(unit):
+			_shut_in.erase(unit)
 
 
 func is_empty() -> bool:
-	return _held.is_empty()
+	return _open.is_empty()
 
 
-## True if a native may start to fight a unit. One that doesn't hold anybody can be fought by all.
+## True if a native may start to fight a unit. One that doesn't close the way can be fought by
+## all who touch it.
 func may_fight(native: HordeUnit, unit: PlayerUnit) -> bool:
 	return (
 		native.goes_for == unit or native.territory != null or not _held.has(unit)
-		or _held[unit] < unit.block.holds)
+		or not BuildGrid.has_stand(unit) or _held[unit] < unit.draws())
 
 
 ## A native starts to fight a unit.
@@ -55,12 +76,14 @@ func add(native: HordeUnit, unit: PlayerUnit) -> void:
 
 ## Send a native to the nearest unit that has room for one more and that it can get to, if any.
 func send(native: HordeUnit) -> void:
-	if native.stray_wait > 0.0 or _tries <= 0:
+	if native.stray_wait > 0.0 or _tries <= 0 or _looks <= 0:
 		return
+	_looks -= 1
+	native.stray_wait = BLINK
 	var nearest: PlayerUnit = null
 	var nearest_distance := native.data.pursuit_range
-	for unit: PlayerUnit in _held:
-		if _held[unit] >= unit.block.holds:
+	for unit: PlayerUnit in _open:
+		if _held[unit] >= unit.draws() or _shut_in.has(unit):
 			continue
 		var distance := unit.distance_to(native.position)
 		if distance <= nearest_distance:
@@ -68,19 +91,26 @@ func send(native: HordeUnit) -> void:
 			nearest_distance = distance
 	if nearest == null:
 		return
-	_tries -= 1
-	var path := NavManager.find_path(native.position, nearest.nearest_spot(native.position))
-	if path.is_empty() or nearest.distance_to(path[-1]) > native.data.unit_reach + CLOSE or (
-		_length_of(native.position, path) > native.data.pursuit_range * LONGEST_WAY
-	):
-		native.stray_wait = PATIENCE
-		return
 	if native.mover == null:
 		native.mover = Mover.new(MoveAbility.of(native.data))
 		native.mover.speed = native.speed
+	if _find_way(native, nearest):
+		native.goes_for = nearest
+		_held[nearest] += 1
+
+
+## Lead a native to a unit. Returns false if it can't get there or it is too far.
+func _find_way(native: HordeUnit, unit: PlayerUnit) -> bool:
+	_tries -= 1
+	native.stray_wait = PATIENCE
+	var path := NavManager.find_path_on_foot(native.position, unit.nearest_spot(native.position))
+	if path.is_empty() or unit.distance_to(path[-1]) > native.data.unit_reach + CLOSE:
+		_shut_in[unit] = _time + PATIENCE
+		return false
+	if _length_of(native.position, path) > native.data.pursuit_range * LONGEST_WAY:
+		return false
 	native.mover.follow(path)
-	native.goes_for = nearest
-	_held[nearest] += 1
+	return true
 
 
 ## Move one that goes for a unit. Returns true once it can fight it by hand. One that shoots stops
@@ -97,10 +127,12 @@ func walk(native: HordeUnit, delta: float) -> bool:
 	):
 		native.facing = native.position.direction_to(spot)
 		return false
-	if not native.mover.is_walking():
-		native.goes_for = null   # something closed the way
-		native.stray_wait = PATIENCE
-		return false
+	var has_moved := unit.distance_to(native.mover.goal()) > native.data.unit_reach + CLOSE
+	if not native.mover.is_walking() or (has_moved and native.stray_wait <= 0.0 and _tries > 0):
+		if not has_moved or not _find_way(native, unit):
+			native.goes_for = null   # something closed the way, or it got away
+			native.stray_wait = PATIENCE
+			return false
 	var to := native.mover.walk(native.position, delta)
 	native.velocity = (to - native.position) / delta
 	native.walked += to.distance_to(native.position)

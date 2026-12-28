@@ -15,6 +15,8 @@ const NOTICES: float = 8.0
 const ARRIVED: float = 0.4
 ## A way that ends further from somebody than it reaches, and by this much, doesn't lead there.
 const CLOSED_IN: float = 1.0
+## So many of the nearest units, and then buildings, are tried until it can get to one.
+const TARGETS_TRIED: int = 3
 ## Room between natives of a group when nothing happens.
 const SPACING: float = 1.5
 const COLOR := Color(1.0, 0.55, 0.15)
@@ -76,13 +78,13 @@ func _physics_process(delta: float) -> void:
 		_walk(unit, delta)
 
 
-## Decide where to go: after the player, or back to its place.
+## Decide where to go: after the player, or back to its place. What it can't get to, because of
+## walls or cliffs or as it rode off on an elevator, it leaves for the next nearest.
 func _think(unit: HordeUnit) -> void:
 	unit.chase_left = maxf(unit.chase_left - THINK_INTERVAL, 0.0)
 	unit.keeps_in = false
-	var enemy := _nearest_enemy(unit)
-	var path := PackedVector3Array()
-	if enemy != null:
+	var enemies := _enemies_of(unit)
+	for enemy: PlayerUnit in enemies:
 		var spot := enemy.nearest_spot(unit.position)
 		if unit.territory.has_spot(spot):
 			unit.territory.provoke()
@@ -92,56 +94,95 @@ func _think(unit: HordeUnit) -> void:
 			unit.keeps_in = true
 		if _fight(unit, enemy, spot):
 			return
-		path = NavManager.find_path(unit.position, spot)
-		if unit.keeps_in or (
-			not path.is_empty() and path[-1].distance_to(spot) <= unit.data.unit_reach + CLOSED_IN
+		var path := NavManager.find_path_on_foot(unit.position, spot)
+		if not unit.keeps_in and not path.is_empty() and (
+			enemy.distance_to(path[-1]) <= unit.data.unit_reach + CLOSED_IN
 		):
 			unit.mover.follow(path)
 			return
-		# It is behind walls. Whatever is nearest has to go first.
-	var building := _nearest_building(unit)
-	if building != null:
+	# Walls count as well, so whatever shuts somebody in goes first.
+	var buildings := _buildings_for(unit)
+	for building: Node3D in buildings:
 		unit.territory.provoke()
-		if BuildGrid.distance_to_building(building, unit.position) <= unit.weapon.ability.reach:
-			_stand(unit)
-			if not unit.weapon.ability.is_ranged():
-				horde_manager.attack_building(unit, building)
+		unit.keeps_in = false
+		if _attack(unit, building):
 			return
-		_go(unit, BuildGrid.closest_spot(building, unit.position))
-	elif enemy != null:
-		unit.mover.follow(path)   # as close as it gets
+		var path := NavManager.find_path_on_foot(
+			unit.position, BuildGrid.closest_spot(building, unit.position))
+		if not path.is_empty() and (
+			BuildGrid.distance_to_building(building, path[-1])
+			<= unit.weapon.ability.reach + CLOSED_IN
+		):
+			unit.mover.follow(path)
+			return
+	if not enemies.is_empty():
+		_go(unit, enemies[0].nearest_spot(unit.position))   # as close as it gets
+	elif not buildings.is_empty():
+		_go(unit, BuildGrid.closest_spot(buildings[0], unit.position))
 	elif unit.chase_left <= 0.0:
 		_go(unit, unit.post)
 	# Otherwise it goes on to where it saw somebody last, and looks around there.
 
 
-## The nearest of the player's units that it goes for, or null. Those who don't chase anybody
-## yet only mind who is in their territory or close to it.
-func _nearest_enemy(unit: HordeUnit) -> PlayerUnit:
+## The player's units that it goes for, nearest first. Those who don't chase
+## anybody yet only mind who is in their territory or close to it.
+func _enemies_of(unit: HordeUnit) -> Array[PlayerUnit]:
 	var territory := unit.territory
-	var nearest := INF
-	var result: PlayerUnit = null
+	var away: Dictionary = {}   # PlayerUnit -> distance
 	for other: PlayerUnit in unit_manager.units:
 		if not other.is_alive():
 			continue
 		var spot := other.nearest_spot(unit.position)
 		var distance := unit.position.distance_to(spot)
-		if distance < nearest and (
+		if (
 			spot.distance_to(territory.center) <= territory.radius + NOTICES
 			or (unit.chase_left > 0.0 and distance <= unit.data.pursuit_range)
 		):
-			nearest = distance
-			result = other
+			away[other] = distance
+	var result: Array[PlayerUnit] = []
+	result.assign(_nearest_of(away))
 	return result
 
 
-## The building that it goes for, or null: one near it on a chase, or else in its territory.
-func _nearest_building(unit: HordeUnit) -> Node3D:
+## The buildings that it goes for, nearest first: those near it on a chase, or else in its
+## territory.
+func _buildings_for(unit: HordeUnit) -> Array[Node3D]:
+	var found: Array[Node3D] = []
 	if unit.chase_left > 0.0:
-		var near := BuildGrid.nearest_building(unit.position, unit.data.pursuit_range)
-		if near != null:
-			return near
-	return BuildGrid.nearest_building(unit.territory.center, unit.territory.radius)
+		found = BuildGrid.buildings_around(unit.position, unit.data.pursuit_range)
+	if found.is_empty():
+		found = BuildGrid.buildings_around(unit.territory.center, unit.territory.radius)
+	var away: Dictionary = {}   # Node3D -> distance
+	for building: Node3D in found:
+		away[building] = BuildGrid.distance_to_building(building, unit.position)
+	var result: Array[Node3D] = []
+	result.assign(_nearest_of(away))
+	return result
+
+
+## The first few of those in a dictionary of distances.
+func _nearest_of(away: Dictionary) -> Array:
+	var all := away.keys()
+	all.sort_custom(func(a: Object, b: Object) -> bool: return away[a] < away[b])
+	return all.slice(0, TARGETS_TRIED)
+
+
+## Attack a building from here. Returns false if it is out of reach.
+func _attack(unit: HordeUnit, building: Node3D) -> bool:
+	var attack := unit.weapon.ability
+	if attack.is_ranged():
+		if not attack.can_reach(
+			unit.position, Terrain.ground_height(unit.position),
+			BuildGrid.closest_spot(building, unit.position)
+		):
+			return false
+		_stand(unit)   # HordeManager lets it shoot from here
+		return true
+	if BuildGrid.distance_to_building(building, unit.position) > attack.reach:
+		return false
+	_stand(unit)
+	horde_manager.attack_building(unit, building)
+	return true
 
 
 ## Attack one of the player's units from here. Returns false if it is out of reach.
@@ -162,7 +203,7 @@ func _go(unit: HordeUnit, to: Vector3) -> void:
 	if unit.position.distance_to(to) <= ARRIVED:
 		_stand(unit)
 	else:
-		unit.mover.follow(NavManager.find_path(unit.position, to))
+		unit.mover.follow(NavManager.find_path_on_foot(unit.position, to))
 
 
 func _walk(unit: HordeUnit, delta: float) -> void:
