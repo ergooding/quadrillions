@@ -12,6 +12,12 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 Evan asked for all open issues to be worked out and built on one branch, `issues-autonomy`, without anybody to ask, and to review the result afterwards. Evan's direction for it: a hybrid of 4X and roguelike, whose levels combine unit-based RTS and tower defense in the way of They Are Billions. Unless an entry says that Evan decided it, **everything in this section is Claude's pick and Unconfirmed**, the numbers included. [docs/ISSUE_REVIEW.md](docs/ISSUE_REVIEW.md) goes through it issue by issue. Evan had the branch merged into `main` later that day. The merge confirms none of the picks.
 
+### Circles of walls can begin at the edge
+An obvious option for circles and parts of circles, where the first click sets the edge and the second the center.
+- **Why:** Evan's request. No reason recorded.
+- **Result:** in `main`.
+- **Unconfirmed:** that it is a button that swaps the two clicks, with the key Q; that the center still comes first until the player changes it; and that a part of a circle takes a third click for its end.
+
 ### Walls are cheap, and other buildings upgrade them
 - **Why:** Evan found that the resources didn't allow for good mazes. Walls must cost significantly less and be upgradeable through other buildings.
 - **Result:** in `main`.
@@ -42,7 +48,7 @@ The expected way to play is to lead enemies through a maze, so features and numb
 ### Walls can be drawn as diagonals, circles and parts of circles
 - **Why:** Evan's request, to improve the tools for drawing walls. No reason recorded.
 - **Result:** in `main`. "Planning and building" in [DESIGN.md](DESIGN.md) says how each works.
-- **Unconfirmed:** that a part of a circle is drawn from its middle in two steps, and not through three points; that lines snap to eight directions; that placing walls always starts with the line; the keys N, E and P, because L, C and A are buildings; and that the buttons take the last three places of the Defensive page.
+- **Unconfirmed:** that a part of a circle is drawn from its middle in two steps, and not through three points; that lines snap to eight directions; that placing walls always starts with the line; the keys N, E and P, because L, C and A are buildings; and that the buttons take the last places of the Defensive page.
 
 ### Walls are stronger than units
 A wall must hold longer than any unit that closes the way.

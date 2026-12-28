@@ -33,14 +33,19 @@ signal plan_changed
 enum Tool {
 	## Drag from one end to the other. Shift turns a corner.
 	LINE,
-	## Drag from the middle outward.
+	## From the center to the edge, or the other way around with from_edge.
 	CIRCLE,
-	## The same up to where the wall starts, then go around to where it ends, and click.
+	## The same with the edge where the wall starts, then go around to where it ends.
 	PART_CIRCLE,
 }
 
 ## How far the player is with a shape.
-enum Step { NONE, DRAGGING, GOING_AROUND }
+enum Step {
+	NONE,
+	## To the second point, either with the button held or by clicking there.
+	STRETCHING,
+	GOING_AROUND,
+}
 
 ## Color of the outline around a building that is not finished.
 const SITE_COLOR := Color(0.95, 0.62, 0.20)
@@ -59,20 +64,24 @@ var _is_pointing: bool = false
 
 ## The shape that walls are drawn in; see set_tool.
 var tool: Tool = Tool.LINE
+## Whether circles begin with a click on the edge and then one on the center, instead of the
+## center first. It stays as the player left it.
+var from_edge: bool = false
 
 # The shape being drawn: the cell where the button went down, and for circles the center in
 # cells, the radius, the angle where it starts and how far it goes around from there.
 var _step: Step = Step.NONE
+var _is_held: bool = false
 var _start: Vector2i = Vector2i.ZERO
 var _center: Vector2 = Vector2.ZERO
-var _radius: int = 0
+var _radius: float = 0.0
 var _start_angle: float = 0.0
 var _turn: float = 0.0
 
 ## What the next click or release will build, in building order. The previews
 ## show exactly this, and placing builds exactly this. Empty when not placing.
 var plan: Array[PlannedBuilding] = []
-## The whole circle that a part is being drawn of, to show where it can go.
+## Cells that only help with drawing a circle: its center, and all of it for a part.
 var guide: Array[Vector2i] = []
 
 # Map: building_node -> BuildingData it was first placed as, which tells what it cost.
@@ -121,6 +130,13 @@ func cancel_placement() -> void:
 		placement_cancelled.emit()
 
 
+## Begin circles at the edge or at the center from now on. Gives up the one being drawn.
+func set_from_edge(value: bool) -> void:
+	from_edge = value
+	_step = Step.NONE
+	_update_plan()
+
+
 ## True while a line or circle of walls is being drawn.
 func is_drawing() -> bool:
 	return _step != Step.NONE
@@ -128,7 +144,7 @@ func is_drawing() -> bool:
 
 ## The radius of the circle being drawn in cells, or 0.
 func drawn_radius() -> int:
-	return _radius if is_drawing() and tool != Tool.LINE else 0
+	return roundi(_radius) if is_drawing() and tool != Tool.LINE else 0
 
 
 func _process(_delta: float) -> void:
@@ -143,7 +159,7 @@ func _process(_delta: float) -> void:
 # The end of a drag is read here, because _unhandled_input never hears of it when
 # the button is let go over a panel.
 func _input(event: InputEvent) -> void:
-	if _step != Step.DRAGGING or not event is InputEventMouseButton:
+	if not _is_held or not event is InputEventMouseButton:
 		return
 	var button := event as InputEventMouseButton
 	if button.button_index == MOUSE_BUTTON_LEFT and not button.pressed:
@@ -186,9 +202,16 @@ func aim_at(spot: Vector3) -> void:
 	_cell = BuildGrid.footprint_at(spot, _active_data.footprint).position
 	if not is_drawing() or tool == Tool.LINE:
 		return
+	if _step == Step.STRETCHING and from_edge:
+		# Exactly through the cell that was clicked, whatever the center.
+		_center = _center_at(_cell)
+		_radius = (Vector2(_start) - _center).length()
+		_start_angle = (Vector2(_start) - _center).angle()
+		_turn = 0.0
+		return
 	var arm := Vector2(spot.x, spot.z) / BuildGrid.CELL_SIZE - Vector2.ONE * 0.5 - _center
-	if _step == Step.DRAGGING:
-		_radius = roundi(arm.length())
+	if _step == Step.STRETCHING:
+		_radius = roundf(arm.length())
 		_start_angle = arm.angle()
 		_turn = 0.0
 	elif arm.length() > 0.5:   # so close to the center, the angle jumps around
@@ -203,11 +226,14 @@ func press(go_on: bool = false) -> void:
 		return
 	if _step == Step.GOING_AROUND:
 		_finish_shape()
+	elif _step == Step.STRETCHING:
+		_end_stretching()
 	elif _active_data.is_drawn:
 		_start = _cell
 		_center = _center_at(_cell)
-		_radius = 0
-		_step = Step.DRAGGING
+		_radius = 0.0
+		_step = Step.STRETCHING
+		_is_held = true
 		_update_plan()
 	elif _build_plan() and not go_on:
 		_active_data = null
@@ -216,9 +242,18 @@ func press(go_on: bool = false) -> void:
 		placement_done.emit()
 
 
-## The mouse button was let go: build the shape that was shown, or go on to its end.
+## The mouse button was let go. After a drag that is the second point. After a click, that
+## still has to be clicked, except for lines, which are a single wall then.
 func release() -> void:
-	if tool == Tool.PART_CIRCLE and _radius > 0:
+	_is_held = false
+	if _step == Step.STRETCHING:
+		_end_stretching()
+
+
+func _end_stretching() -> void:
+	if tool != Tool.LINE and _radius == 0.0:
+		return   # no second point yet
+	if tool == Tool.PART_CIRCLE:
 		_step = Step.GOING_AROUND
 	else:
 		_finish_shape()
@@ -306,7 +341,8 @@ func _make_plan() -> Array[PlannedBuilding]:
 	return result
 
 
-## The root cells of what is being placed. The last one is where the cursor is.
+## The root cells of what is being placed. The last one is where the cursor is, or for a
+## circle from the edge, where that began.
 func _cells_to_build() -> Array[Vector2i]:
 	if not is_drawing():
 		return [_cell]
@@ -326,9 +362,12 @@ func _cells_to_build() -> Array[Vector2i]:
 
 
 func _make_guide() -> Array[Vector2i]:
-	if not is_drawing() or tool != Tool.PART_CIRCLE or _radius == 0:
+	if not is_drawing() or tool == Tool.LINE or _radius == 0.0:
 		return []
-	return WallShapes.circle(_center, _radius).filter(BuildGrid.contains)
+	var cells: Array[Vector2i] = [Vector2i(_center.floor())]
+	if tool == Tool.PART_CIRCLE:
+		cells.append_array(WallShapes.circle(_center, _radius))
+	return cells.filter(BuildGrid.contains)
 
 
 ## True for what the wall being placed can pass over: walls, and what they carry.

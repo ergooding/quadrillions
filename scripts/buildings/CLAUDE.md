@@ -6,7 +6,7 @@ A building is a data file made of parts. Read [the building blocks](../abilities
 
 1. Copy a file in `resources/building_data/`. See [the data file rules](../../resources/CLAUDE.md).
 2. Add its `id` to `BUILDINGS` in `main.gd`. That order is the order in the build menu.
-3. Set `category`, which is its page in the build menu. A page has room for eight, and the Defensive page for five, because the shapes for drawing walls take the rest.
+3. Set `category`, which is its page in the build menu. A page has room for eight, and the Defensive page for four, because the shapes for drawing walls take the rest.
 4. Draw an icon for its `id` in `IconArt.PICTURES`.
 5. Without a `model`, it gets a stand-in in its `color` with its icon on the roof. To make a model, see [art](../../art/CLAUDE.md).
 6. If it must be researched first, set `needs_tech`.

@@ -34,8 +34,9 @@ static func corner(from: Vector2i, to: Vector2i) -> Array[Vector2i]:
 
 
 ## A whole circle, in the order of the angle. The center is in cells, and halfway between
-## cells for something that is an even number of them wide.
-static func circle(center: Vector2, radius: int) -> Array[Vector2i]:
+## cells for something that is an even number of them wide. A cell of which the middle is
+## exactly on the circle is always part of it.
+static func circle(center: Vector2, radius: float) -> Array[Vector2i]:
 	var found: Dictionary = {}
 	for axis: int in [Vector2.AXIS_X, Vector2.AXIS_Y]:
 		# On the two sides that face along this axis, each row across has one cell.
@@ -43,7 +44,7 @@ static func circle(center: Vector2, radius: int) -> Array[Vector2i]:
 		for row: int in range(ceili(center[across] - radius), floori(center[across] + radius) + 1):
 			var aside := row - center[across]
 			var part := fposmod(center[axis], 1.0)
-			var out := roundf(sqrt(radius * radius - aside * aside) - part) + part
+			var out := roundf(sqrt(maxf(radius * radius - aside * aside, 0.0)) - part) + part
 			if out < absf(aside):
 				continue   # belongs to the other axis
 			for side: int in [-1, 1]:
@@ -59,7 +60,8 @@ static func circle(center: Vector2, radius: int) -> Array[Vector2i]:
 	var i := 0
 	while i < cells.size() and cells.size() > 4:
 		var gap := (cells[i - 1] - cells[(i + 1) % cells.size()]).abs()
-		if maxi(gap.x, gap.y) <= 1:
+		var is_exact := is_equal_approx((Vector2(cells[i]) - center).length(), radius)
+		if maxi(gap.x, gap.y) <= 1 and not is_exact:
 			cells.remove_at(i)
 		else:
 			i += 1
@@ -69,7 +71,7 @@ static func circle(center: Vector2, radius: int) -> Array[Vector2i]:
 ## The part of a circle that starts at an angle and goes on for another, which is negative
 ## for the other way around. From a full turn on it is the whole circle.
 static func part_of_circle(
-		center: Vector2, radius: int, start: float, turn: float) -> Array[Vector2i]:
+		center: Vector2, radius: float, start: float, turn: float) -> Array[Vector2i]:
 	var cells := circle(center, radius)
 	var first := 0
 	for i: int in range(cells.size()):

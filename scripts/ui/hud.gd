@@ -13,6 +13,8 @@ signal cancel_training_requested(index: int)
 signal demolish_requested
 ## A shape to draw walls in was picked.
 signal wall_tool_requested(tool: BuildingPlacer.Tool)
+## Circles should begin at the edge instead of the center, or the other way around.
+signal from_edge_requested
 ## The player pressed one of the orders for the selected units.
 signal order_requested(command: UnitOrders.Command)
 signal cancel_requested
@@ -81,14 +83,16 @@ const DEMOLISH_KEY: String = "X"
 ## Open page when the menu shows the categories themselves.
 const NO_CATEGORY: int = -1
 
-## The shapes to draw walls in: tool, icon, key, name, what it does
-## and what to do. They show in the last
+## The shapes to draw walls in: tool, icon, key, name and what it does. They show in the last
 ## slots of the page while something that is drawn is being placed.
 const WALL_TOOLS: Array[Array] = [
-	[BuildingPlacer.Tool.LINE, "line", "N", "Line", "A straight or diagonal line. Hold Shift to turn a corner.", "Drag a line, also diagonal. Shift turns a corner."],
-	[BuildingPlacer.Tool.CIRCLE, "circle", "E", "Circle", "Drag from the middle outward. On a building, it goes evenly around that.", "Drag a circle from its middle outward."],
-	[BuildingPlacer.Tool.PART_CIRCLE, "part_circle", "P", "Part of a circle", "Drag from the middle to where the wall starts and let go. Then go around to where it ends, and click.", "Drag from the middle to one end, then click at the other."],
+	[BuildingPlacer.Tool.LINE, "line", "N", "Line", "A straight or diagonal line. Hold Shift to turn a corner."],
+	[BuildingPlacer.Tool.CIRCLE, "circle", "E", "Circle", "A whole circle. With its center on a building, it goes evenly around that."],
+	[BuildingPlacer.Tool.PART_CIRCLE, "part_circle", "P", "Part of a circle", "Set the center and where the wall starts. Then go around to where it ends, and click."],
 ]
+## Switches between circles that begin at the center and at the edge. Its button comes right
+## before the shapes.
+const FROM_EDGE_KEY: String = "Q"
 
 ## Letter that upgrades the selected building.
 const UPGRADE_KEY: String = "U"
@@ -171,6 +175,7 @@ var _order_buttons: Dictionary = {}      # UnitOrders.Command -> ConsoleButton
 var _build_menu_button: ConsoleButton = null
 ## True while the build menu takes the place of the selected units' orders.
 var _build_menu_of_units: bool = false
+var _from_edge_button: ConsoleButton = null
 var _wall_tool_buttons: Dictionary = {}  # BuildingPlacer.Tool -> ConsoleButton
 var _back_button: ConsoleButton = null
 var _demolish_button: ConsoleButton = null
@@ -268,7 +273,7 @@ func setup_buttons(types: Array[BuildingData]) -> void:
 			return help)
 		_category_buttons[category] = button
 		var is_any_drawn := on_page.any(func(data: BuildingData) -> bool: return data.is_drawn)
-		if on_page.size() > BUILD_SLOTS - (WALL_TOOLS.size() if is_any_drawn else 0):
+		if on_page.size() > BUILD_SLOTS - (WALL_TOOLS.size() + 1 if is_any_drawn else 0):
 			push_warning("hud.gd: too many %s buildings for one page" % CATEGORIES[i][2])
 		for slot: int in range(on_page.size()):
 			_add_build_button(slot, on_page[slot])
@@ -294,6 +299,35 @@ func _add_wall_tool_buttons() -> void:
 		button.pressed.connect(func() -> void: wall_tool_requested.emit(entry[0]))
 		_attach_tooltip(button, entry[3], "[%s]" % entry[2], func() -> String: return entry[4])
 		_wall_tool_buttons[entry[0]] = button
+
+
+	_from_edge_button = _add_command(BUILD_SLOTS - WALL_TOOLS.size() - 1, null, FROM_EDGE_KEY)
+	_from_edge_button.pressed.connect(func() -> void: from_edge_requested.emit())
+	_attach_tooltip_from(_from_edge_button, func() -> PackedStringArray:
+		return PackedStringArray([
+			"First click: %s" % ("the edge" if _placer.from_edge else "the center"),
+			"[%s]" % FROM_EDGE_KEY,
+			"Circles begin with a click on the %s, and the second click sets the %s. Press to swap the two." % (
+				["edge", "center"] if _placer.from_edge else ["center", "edge"]),
+		]))
+
+
+## What to do with the shape that is picked, in a few words.
+func wall_hint() -> String:
+	var is_edge := _placer.from_edge
+	match _placer.tool:
+		BuildingPlacer.Tool.CIRCLE:
+			return "Click the edge, then the center. Q: center first." if is_edge \
+				else "Click the center, then the edge. Q: edge first."
+		BuildingPlacer.Tool.PART_CIRCLE:
+			return "Click the start, center and end. Q: center first." if is_edge \
+				else "Click the center, start and end. Q: edge first."
+	return "Drag a line, also diagonal. Shift turns a corner."
+
+
+## True while there is a circle to begin at the edge or the center.
+func is_from_edge_open() -> bool:
+	return are_wall_tools_open() and _placer.tool != BuildingPlacer.Tool.LINE
 
 
 ## True while the shapes to draw walls in can be picked.
@@ -1544,6 +1578,10 @@ func _refresh_commands() -> void:
 		var button: ConsoleButton = _build_buttons[data]
 		if button.active != (data == placing):
 			button.active = data == placing
+	_from_edge_button.visible = is_from_edge_open()
+	var first_point := UiArt.icon("from_edge" if _placer.from_edge else "from_center")
+	if _from_edge_button.icon != first_point:
+		_from_edge_button.icon = first_point
 	for tool: BuildingPlacer.Tool in _wall_tool_buttons:
 		var button: ConsoleButton = _wall_tool_buttons[tool]
 		button.visible = are_wall_tools_open()
