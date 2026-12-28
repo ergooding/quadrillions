@@ -8,4 +8,6 @@
 - **A shader that reacts to weather** includes `weather.gdshaderinc`, and its material goes through `Weather.follow`. Plants use `Weather.plant_material`.
 - **The maps are made in another thread.** Read them only between two steps, as `Weather._finish_step` does.
 - The same map and seed give the same weather, and it stands still while the game is paused.
+- **Clouds, shade and rain must match.** What shapes a cloud goes in `smooth_cloud_shade`, which both the shade and the clouds use.
+- **Clouds must not hide the battle.** They only show from above `Weather.CLOUDS_FROM`, which is higher than the camera used to go.
 - Terrain effects that are too strong pin clouds to the hills. After changing them, check that clouds still travel with the wind.

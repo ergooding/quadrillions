@@ -21,8 +21,14 @@ const EARLIER_STEP: float = 2.0
 const DROPS: int = 14000
 ## How fast rain falls, in cells per second.
 const FALL_SPEED: float = 16.0
+## How far the box with rain reaches below the ground the camera looks at, for valleys.
+const BELOW_GROUND: float = 12.0
 ## How dark shadows are under a thick cloud, compared to in the sun.
 const CLOUDED_SHADOWS: float = 0.45
+## Heights of the camera from which the clouds themselves begin to show, and from which they
+## are all there. Lower down they would hide the battle.
+const CLOUDS_FROM: float = 88.0
+const CLOUDS_FULL: float = 106.0
 
 ## Set by main.gd before add_child.
 var recipe: WeatherRecipe = null
@@ -43,6 +49,8 @@ var _before: ImageTexture = null
 var _after: ImageTexture = null
 var _noise: ImageTexture = null
 var _materials: Array[ShaderMaterial] = []
+var _clouds: MeshInstance3D = null
+var _clouds_material: ShaderMaterial = null
 var _rain: MultiMeshInstance3D = null
 var _rain_material: ShaderMaterial = null
 var _fallen: Vector3 = Vector3.ZERO
@@ -69,6 +77,7 @@ func _ready() -> void:
 
 	_build_shade()
 	_build_rain()
+	_build_clouds()
 	_start_step()
 
 
@@ -108,6 +117,7 @@ func _process(delta: float) -> void:
 		_pass_time(delta)
 	# The camera still moves while the game is paused.
 	_surround_camera()
+	_show_clouds()
 
 
 func _pass_time(delta: float) -> void:
@@ -204,16 +214,47 @@ func _build_rain() -> void:
 	add_child(_rain)
 
 
+func _build_clouds() -> void:
+	var reach := WeatherMaps.TILES * WeatherMaps.TILE_SIZE
+	var box := BoxMesh.new()
+	box.size = Vector3(reach, recipe.cloud_thickness, reach)
+	_clouds_material = ShaderMaterial.new()
+	_clouds_material.shader = preload("res://scripts/weather/clouds.gdshader")
+	_clouds_material.set_shader_parameter("bottom", recipe.cloud_height)
+	_clouds_material.set_shader_parameter("thickness", recipe.cloud_thickness)
+	_clouds_material.set_shader_parameter("to_sun", sun.global_basis.z)
+	# They are above everything, so they are drawn over everything.
+	_clouds_material.render_priority = Material.RENDER_PRIORITY_MAX
+	_clouds = MeshInstance3D.new()
+	_clouds.name = "Clouds"
+	_clouds.mesh = box
+	_clouds.material_override = follow(_clouds_material)
+	_clouds.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var middle := WeatherMaps.START + reach * 0.5
+	_clouds.position = Vector3(middle, recipe.cloud_height + recipe.cloud_thickness * 0.5, middle)
+	add_child(_clouds)
+
+
+## The clouds fade in as the camera rises above them.
+func _show_clouds() -> void:
+	var height := camera_rig.get_camera().global_position.y
+	var shown := smoothstep(CLOUDS_FROM, CLOUDS_FULL, height)
+	_clouds.visible = shown > 0.0
+	_clouds_material.set_shader_parameter("shown", shown)
+
+
 func _never_cull(node: GeometryInstance3D) -> void:
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	node.custom_aabb = AABB(Vector3.ONE * -1000.0, Vector3.ONE * 2000.0)
 
 
 ## The box with rain grows with the distance of the camera, so that it always fills the
-## view with about as many drops.
+## view with about as many drops. It never reaches past the map or above the clouds.
 func _box_size() -> Vector3:
 	var distance := camera_rig.get_camera().position.length()
-	return Vector3(maxf(36.0, distance * 2.4), maxf(24.0, distance + 12.0), maxf(36.0, distance * 2.4))
+	var width := clampf(distance * 2.4, 36.0, BuildGrid.GRID_SIZE)
+	var top := recipe.cloud_height + BELOW_GROUND - camera_rig.position.y
+	return Vector3(width, clampf(distance + BELOW_GROUND, 24.0, top), width)
 
 
 ## Rain falls faster from far away, or it would seem to hang in the air.
@@ -225,7 +266,10 @@ func _rain_movement() -> Vector3:
 func _surround_camera() -> void:
 	var size := _box_size()
 	var center := camera_rig.position
-	center.y += size.y * 0.5 - 12.0
+	center.y += size.y * 0.5 - BELOW_GROUND
+	var margin := size.x * 0.5
+	center.x = clampf(center.x, margin, BuildGrid.GRID_SIZE - margin)
+	center.z = clampf(center.z, margin, BuildGrid.GRID_SIZE - margin)
 	_rain_material.set_shader_parameter("box_size", size)
 	_rain_material.set_shader_parameter("box_center", center)
 	_rain_material.set_shader_parameter("fallen", _fallen)

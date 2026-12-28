@@ -23,9 +23,10 @@ signal right_clicked(screen_pos: Vector2)
 @export var drag_sensitivity: float = 0.3
 ## Each wheel step multiplies the distance by this (or divides, going out).
 @export var zoom_factor: float = 0.85
-## Closest and farthest distance from the pivot.
+## Closest and farthest distance from the pivot. The farthest shows the whole map from above
+## the clouds; see Weather.CLOUDS_FROM.
 @export var zoom_min: float = 3.0
-@export var zoom_max: float = 95.0
+@export var zoom_max: float = 230.0
 ## From this distance outwards the view uses overhead_pitch.
 @export var overhead_distance: float = 22.0
 ## Angle below the horizon, in degrees, when far away and when fully zoomed in.

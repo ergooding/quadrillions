@@ -45,6 +45,7 @@ Rationale:
 - `Weather` makes a step every half second of game time in the background (about 5 ms), and shaders blend between the last two.
 - A shader that should react to weather includes `weather.gdshaderinc`, and its material goes through `Weather.follow`. For plants, use `Weather.plant_material`.
 - Cloud shade is one see-through sheet over the whole window (`cloud_shade.gdshader`) that finds each pixel's place on the map from the depth. So buildings and units need no special material, and see-through things, which are drawn later, are not dimmed.
+- The clouds seen from above are one box over the map (`clouds.gdshader`), whose shader follows each line of sight through the layer in 28 steps. It uses the same shape as the shade, so the two always match. It fades in by the height of the camera (`Weather.CLOUDS_FROM`) and costs nothing below that. Rain never starts above `WeatherRecipe.cloud_height`.
 - For rules that depend on weather, such as `Fire`, `WeatherMaps.at` gives the numbers at a spot. The steps run in another thread, so read them only between two steps, as `Weather._finish_step` does, or when `Weather.stepped` is sent.
 
 ### Horde rendering/perf

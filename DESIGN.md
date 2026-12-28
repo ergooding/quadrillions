@@ -71,7 +71,8 @@ Clouds, rain and wind move across the map. They decide how fire spreads (see "Fi
 - **The wind** slowly turns and changes strength. It carries the clouds and rain, turns aside for hills, and is stronger on high ground and in heavy rain.
 - **Clouds** come in fronts, with clearer and stormier spells. They build up where wind blows uphill and over lakes, and thin out where it blows downhill.
 - **Rain** falls from thick clouds and uses them up.
-- **What the player sees**: cloud shadows drift over everything, rain falls where the map says so, slanted by the wind, and trees bend and sway, with gusts running through a forest. The clouds themselves are not drawn, because they would hide the battle. Outlines and markers are never dimmed.
+- **What the player sees**: cloud shadows drift over everything, rain falls where the map says so, slanted by the wind, and trees bend and sway, with gusts running through a forest. Outlines and markers are never dimmed.
+- **The clouds themselves** come into view when the player zooms out past the height of the battle, until the whole map lies under them. Each one hangs right above its shadow and its rain, and those that rain are dark. Closer to the ground they are not drawn, because they would hide the battle.
 - Weather stands still while the game is paused. The same map number starts with the same weather.
 - `resources/weather_data/standard.tres` can change all the settings, which `scripts/weather/weather_recipe.gd` lists.
 
