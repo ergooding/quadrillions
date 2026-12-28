@@ -80,10 +80,10 @@ func _choose_enemy(building: Node3D, attack: AttackAbility) -> HordeUnit:
 	return best
 
 
-func _on_building_registered(building: Node3D, _data: BuildingData, _cell: Vector2i) -> void:
+func _on_building_registered(building: Node3D, data: BuildingData, _cell: Vector2i) -> void:
 	var attack := Improvements.attack_of(building)
 	if attack != null:
-		_weapons[building] = Weapon.new(attack, StatBonus.Stat.TOWER_DAMAGE)
+		_weapons[building] = Weapon.new(attack, StatBonus.Stat.TOWER_DAMAGE, UpkeepAbility.of(data))
 
 
 func _on_building_upgraded(building: Node3D, _old_data: BuildingData, data: BuildingData) -> void:

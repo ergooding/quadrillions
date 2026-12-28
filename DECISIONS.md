@@ -18,6 +18,12 @@ Every weapon has its own kind of shot instead of a thin line: a flash that light
 - **Result:** in `main`, for every building, unit and native that shoots.
 - **Unconfirmed:** all looks. That a shell from a Mortar (0.75 seconds) or a Lobber (0.6 seconds) now takes time to land, follows its target, and hurts only then; if the target dies first, it lands where that was. All other shots still hit at once, and only look as if they fly. That turrets snap to their target when they shoot. That splash damage no longer draws a ring.
 
+### Units are mobile obstacles, or stand alone and are cheap
+The player's units are split into two groups: those that serve as mobile obstacles, and those that stand alone. Mobile obstacles take upkeep while they live: some money every minute. Who can't pay has them fight worse, but never die. Cheap units have no upkeep.
+- **Why:** the ones that stand alone should be cannon fodder for exploring through the territories, so they must be significantly cheaper. Evan also wants more cost to manage.
+- **Result:** in `main`, for the split, the prices and the upkeep.
+- **Unconfirmed:** who is in which group. Maulers, Spitters and the Juggernaut are mobile obstacles. Stalkers, Martyrs, Menders and Lobbers stand alone. The Behemoth belongs to the obstacles, but only closes the way once #30 is built. That the Stalker is one creature instead of a squad of four, comes from the Barracks without research, and has the key T there. All prices, training times and the health and damage of the Stalker and the Lobber, which are lower than before so that cheap units don't replace squads. The prices of the mobile obstacles stay as they were. An upkeep of 20 money a minute for Maulers and 15 for Spitters and the Juggernaut, where a new Town Hall brings in 180. Half of the damage while it isn't paid. No upkeep for the Behemoth until it closes the way.
+
 ### The player chooses where the Town Hall lands
 A run starts with a look over the whole map. The player picks a spot within a certain radius, and the Town Hall comes down there from orbit.
 - **Why:** Evan wants the player to make a choice about which resources to prioritize.
@@ -141,7 +147,7 @@ A wall must hold longer than any unit that closes the way.
 Units are vehicles and groups of individuals instead of single entities. Only very large ones, such as the Behemoth, are one creature, and they attack in large sweeps. Enemies stay swarms of single natives.
 - **Why:** it lets the player rebuild the enemies' way during play. Enemies come in such large numbers that they can be swarms. This replaces "natives don't leave their route for units, so units don't change it".
 - **Decided by Evan:** units close the way like a wall when they stand and open it when they walk. Squads come first, then vehicles, then the giant, and each step can be played before the next. The Behemoth's sweep must physically move the enemies it hits.
-- **Result so far:** Maulers, Spitters and Stalkers are squads. Vehicles (#29) and the giant (#30) are not built yet, so the other units don't close the way.
+- **Result so far:** Maulers and Spitters are squads. Stalkers were too, but now stand alone, see "Units are mobile obstacles, or stand alone and are cheap". Vehicles (#29) and the giant (#30) are not built yet, so the other units don't close the way.
 - **Unconfirmed:** all numbers of the squads: 8 Maulers, 6 Spitters and 4 Stalkers, standing 4, 3 and 2 cells wide, with their costs, health and training time; and that the Militia decree and the War College give one squad of Maulers instead of three Maulers. That a guarding squad has to stand for two seconds before it closes the way again. That a squad stands across the way natives take there, shortens its line to fit a gap, and that further squads continue the line. That your own units walk past a standing squad, and a building can be put where one stands, which moves it aside. That a standing squad doesn't go after natives. That a squad loses members with its health, and Menders bring them back. The Turn order on T.
 
 ### Native villages will become single buildings that do something

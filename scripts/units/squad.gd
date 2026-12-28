@@ -215,7 +215,7 @@ func _add_member(at: Vector3) -> void:
 	member.position = at
 	member.place = at
 	if _attack != null:
-		member.weapon = Weapon.new(_attack, StatBonus.Stat.UNIT_DAMAGE)
+		member.weapon = Weapon.new(_attack, StatBonus.Stat.UNIT_DAMAGE, UpkeepAbility.of(data))
 		# They don't all strike at the same moment.
 		member.weapon.cooldown = randf() * _attack.interval
 	members.append(member)

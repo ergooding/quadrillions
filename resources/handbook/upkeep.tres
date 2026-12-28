@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HandbookPage" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/help/handbook_page.gd" id="handbook_page"]
+
+[resource]
+script = ExtResource("handbook_page")
+title = "Upkeep"
+order = 65
+words = PackedStringArray("upkeep")
+text = "Mobile obstacles cost money for as long as they live: squads of Maulers and Spitters, and the Juggernaut. Abominations that stand alone, workers and all other buildings cost nothing to keep.
+
+Point at the money at the top to see what upkeep takes each minute. A squad in training costs nothing yet.
+
+If there isn't enough money, nobody dies and nothing stays owed. But mobile obstacles do only half of their damage until upkeep is paid again. They still close the way as before."

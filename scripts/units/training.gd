@@ -58,15 +58,21 @@ func finish_all() -> void:
 			_finish(trainer)
 
 
-## Tell Economy how much of the supplies all units take up.
+## Tell Economy how much of the supplies all units take up, and what they cost to keep. Those in
+## training cost no upkeep yet.
 func count_population() -> void:
 	var population := 0
+	var upkeep: Dictionary = {}
 	for unit: PlayerUnit in unit_manager.units:
 		population += unit.data.population
+		var ability := UpkeepAbility.of(unit.data)
+		if ability != null:
+			upkeep = Economy.sum(upkeep, ability.per_minute)
 	for trainer: Trainer in _trainers.values():
 		for data: UnitData in trainer.queue:
 			population += data.population
 	Economy.set_supplies_used(population)
+	Economy.set_unit_upkeep(upkeep)
 
 
 # ---------------------------------------------------------------------------

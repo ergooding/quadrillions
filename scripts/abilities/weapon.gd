@@ -11,15 +11,20 @@ var cooldown: float = 0.0
 ## The bonus that counts for it: a StatBonus.Stat, or -1 for none.
 var stat: int = -1
 
+## What its owner costs to keep, or null. Unpaid, it does less damage.
+var upkeep: UpkeepAbility = null
 
-func _init(p_ability: AttackAbility, p_stat: int = -1) -> void:
+
+func _init(p_ability: AttackAbility, p_stat: int = -1, p_upkeep: UpkeepAbility = null) -> void:
 	ability = p_ability
 	stat = p_stat
+	upkeep = p_upkeep
 
 
 ## Damage of one attack, bonuses included.
 func damage() -> float:
-	return ability.damage if stat < 0 else ability.damage * Progress.factor(stat)
+	var result := ability.damage if stat < 0 else ability.damage * Progress.factor(stat)
+	return result * upkeep.unpaid_damage if upkeep != null and Economy.is_unpaid else result
 
 
 func tick(delta: float) -> void:

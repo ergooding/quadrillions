@@ -1,16 +1,17 @@
-[gd_resource type="Resource" script_class="BuildingData" load_steps=9 format=3]
+[gd_resource type="Resource" script_class="BuildingData" load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="2"]
 [ext_resource type="Resource" path="res://resources/unit_data/mauler.tres" id="3"]
 [ext_resource type="Resource" path="res://resources/unit_data/spitter.tres" id="4"]
+[ext_resource type="Resource" path="res://resources/unit_data/stalker.tres" id="stalker"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="Script" path="res://scripts/abilities/train_ability.gd" id="train"]
 [ext_resource type="Resource" path="res://resources/materials/rock.tres" id="material"]
 
 [sub_resource type="Resource" id="TrainAbility"]
 script = ExtResource("train")
-units = Array[ExtResource("2")]([ExtResource("3"), ExtResource("4")])
+units = Array[ExtResource("2")]([ExtResource("3"), ExtResource("4"), ExtResource("stalker")])
 
 [resource]
 script = ExtResource("1")

@@ -1,8 +1,7 @@
-[gd_resource type="Resource" script_class="BuildingData" load_steps=11 format=3]
+[gd_resource type="Resource" script_class="BuildingData" load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="building_data"]
 [ext_resource type="Resource" path="res://resources/unit_data/mender.tres" id="mender"]
-[ext_resource type="Resource" path="res://resources/unit_data/stalker.tres" id="stalker"]
 [ext_resource type="Resource" path="res://resources/unit_data/martyr.tres" id="martyr"]
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="unit_data"]
 [ext_resource type="Script" path="res://scripts/abilities/train_ability.gd" id="train_ability"]
@@ -12,13 +11,13 @@
 
 [sub_resource type="Resource" id="TrainAbility"]
 script = ExtResource("train_ability")
-units = Array[ExtResource("unit_data")]([ExtResource("mender"), ExtResource("stalker"), ExtResource("martyr")])
+units = Array[ExtResource("unit_data")]([ExtResource("mender"), ExtResource("martyr")])
 
 [resource]
 script = ExtResource("building_data")
 id = "grafting_hall"
 display_name = "Grafting Hall"
-description = "Turns out specialists: menders, stalkers and martyrs."
+description = "Turns out specialists: menders and martyrs."
 material = ExtResource("wood")
 category = 1
 hotkey = "R"

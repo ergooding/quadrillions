@@ -21,6 +21,7 @@ Rim worlds at the edge of an expanding sci-fi society. The settlers take organic
 - Extraction buildings collect from the deposit cells in reach. Building over a deposit covers it, and two buildings never share a cell. The inside of a deposit is in everybody's way, so extraction buildings go beside it and reach in.
 - Every unit takes up supplies from the moment it is ordered until it dies; large ones take up more. Without room, no more can be trained.
 - **When supplies fall short**, for example because a Habitat was lost or a policy ended, nobody dies. Units hit less hard, and training, building and extraction slow down, by more the more people go short, up to a floor that is reached when half go without. The supplies turn red, and their tooltip lists what it does. `shortage` in the map data has the numbers.
+- **Upkeep**: mobile obstacles (the squads and the Juggernaut) take money every minute for as long as they live, so an army is weighed against walls, which cost nothing to keep. It is collected every 5 seconds. If there isn't enough money, nobody dies and nothing stays owed, but they do half of their damage until it is paid again. The money turns red then, and its tooltip says what upkeep takes. Units that stand alone and workers have none.
 - **Markets** bring in money, but every further one brings in a fifth less than the one before, so that income doesn't snowball.
 - Numbers live in data files: costs and income in `resources/building_data/`, drops in `resources/enemy_data/`, starting amounts in `resources/map_data/`.
 
@@ -299,17 +300,18 @@ The shells of a Mortar, a Martyr and a Bloat explode. That throws everybody arou
 - **Flag**: a building's units gather around its flag and guard that spot. Moving the flag moves all of them, and ends whatever they were ordered to do.
 - **Guarding**: units go after natives that come near their post, but not by a long way around walls, and then walk back. Units obey the same walls and gaps as natives. A squad that closes the way stays in its line, and its members only fight what is next to it or in range.
 - **Natives don't leave their route for units.** They stop to fight those within arm's reach and then carry on, so the route preview stays true. A unit that closes the way changes that route.
+- **Two groups**: mobile obstacles close the way and are an investment. Units that stand alone don't close it, and are cheap enough to be sent ahead through the territories and lost.
 - **The abominations** are what the settlers make of the organic material:
 
 | Building | Unit | What it is for |
 |---|---|---|
 | Barracks | Mauler | A squad of eight that closes four cells and fights hand to hand |
 | | Spitter | A squad of six that closes three cells and shoots over walls, but is frail |
+| | Stalker | Stands alone. The cheapest and fastest, for exploring |
 | Flesh Vat | Behemoth | A living gate: slow, armored and very tough |
-| | Lobber | Throws acid in a high arc at whole groups, but nothing close |
-| Grafting Hall | Mender | Heals the units around it, and doesn't fight |
-| | Stalker | A squad of four that closes two cells. Fast, for the gap that just opened |
-| | Martyr | Runs in and bursts |
+| | Lobber | Stands alone. Throws acid in a high arc at whole groups, but nothing close |
+| Grafting Hall | Mender | Stands alone. Heals the units around it, and doesn't fight |
+| | Martyr | Stands alone. Runs in and bursts |
 
 ## Squads
 Units are obstacles that walk, so that the player can rebuild the enemies' way at any time. A squad is one unit with several members.
@@ -320,7 +322,7 @@ Units are obstacles that walk, so that the player can rebuild the enemies' way a
 - **Planning works while paused.** An outline shows the cells a squad will close, and the route preview shows the natives' way as if it had arrived.
 - **Your own units walk past a standing squad**, and buildings can be put where one stands. It then moves aside.
 - **Members fall one by one** as the squad loses health, and hit for themselves, so a hurt squad hits less. It keeps its line until the last one falls. A Mender brings members back.
-- Behemoths, Lobbers, Menders and Martyrs are still single creatures that don't close the way (#29, #30).
+- Stalkers, Lobbers, Menders and Martyrs stand alone and never close the way. The Behemoth will, but doesn't yet (#30).
 
 ## Armies
 An army is whatever is selected, or kept under a number. Units that are ordered to move, attack a spot, patrol or dig in together walk at the pace of the slowest.
@@ -354,7 +356,7 @@ Selected units show their orders in place of the build menu. They work while pau
 - **Build**: with workers selected, B opens the build menu.
 
 ## Abilities
-- What a building or unit can do is a list of parts in its data file, such as attack, move, build, income, extract, supplies, train and territory (which lets the player build around it). A wall has none. Any building can have any mix of them, and buildings, units and enemies use the same attack.
+- What a building or unit can do is a list of parts in its data file, such as attack, move, build, income, extract, supplies, upkeep, train and territory (which lets the player build around it). A wall has none. Any building can have any mix of them, and buildings, units and enemies use the same attack.
 - Enemies have the move and attack parts. What is scattered over the map has parts too: rocks and trees can be collected from, solid outcrops and dense trees also block the way, and dense trees can be felled.
 - **Everything is made of one material**: wood, rock, soil, water, metal or flesh. Materials have properties, such as how easily they burn. Fire depends on them.
 - The move part makes a building walk. It is not meant for the Town Hall.

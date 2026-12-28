@@ -61,6 +61,9 @@ static func _add_price(result: HandbookArticle, data: EntityData) -> void:
 	elif data is TechData:
 		parts.append("%s seconds" % _number((data as TechData).research_time))
 	result.add("Costs", ", ".join(parts))
+	var upkeep := UpkeepAbility.of(data)
+	if upkeep != null:
+		result.add("Upkeep", "%s a minute." % _amounts(upkeep.per_minute))
 	if data.needs_tech != null:
 		result.add("Needs", data.needs_tech.display_name)
 

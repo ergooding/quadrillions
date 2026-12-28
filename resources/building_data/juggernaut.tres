@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="BuildingData" load_steps=10 format=3]
+[gd_resource type="Resource" script_class="BuildingData" load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://resources/models/juggernaut.glb" id="model"]
 [ext_resource type="Resource" path="res://resources/materials/metal.tres" id="material"]
 [ext_resource type="Resource" path="res://resources/shot_looks/cannon.tres" id="look"]
+[ext_resource type="Script" path="res://scripts/abilities/upkeep_ability.gd" id="upkeep"]
 
 [sub_resource type="Resource" id="AttackAbility"]
 script = ExtResource("attack")
@@ -19,6 +20,10 @@ look = ExtResource("look")
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move")
 speed = 1.6
+
+[sub_resource type="Resource" id="UpkeepAbility"]
+script = ExtResource("upkeep")
+per_minute = {"money": 15}
 
 [resource]
 script = ExtResource("1")
@@ -35,4 +40,4 @@ height = 2.6
 model = ExtResource("model")
 max_health = 120.0
 build_time = 30.0
-abilities = Array[ExtResource("ability")]([SubResource("AttackAbility"), SubResource("MoveAbility")])
+abilities = Array[ExtResource("ability")]([SubResource("AttackAbility"), SubResource("MoveAbility"), SubResource("UpkeepAbility")])

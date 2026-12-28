@@ -30,6 +30,7 @@ A building, unit, enemy or scattered thing (rocks, trees) is what its parts make
 | `BroodAbility` | – | – | `HordeManager` | – |
 | `MoveAbility` | `WalkingBuildings` | `UnitManager` | `HordeManager` | – |
 | `IncomeAbility`, `ExtractAbility`, `SuppliesAbility` | `Economy` | – | – | – |
+| `UpkeepAbility` | `Economy` | `Economy`, added up by `Training` | – | – |
 | `TrainAbility` | `Training` | – | – | – |
 | `ResearchAbility` | `Research` | – | – | – |
 | `GovernAbility` | `Government` | – | – | – |
