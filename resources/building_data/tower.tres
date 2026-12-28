@@ -24,6 +24,7 @@ display_name = "Gun Tower"
 description = "Hits one native at a time, and hard. The answer to what is large or armored."
 material = ExtResource("wood")
 category = 2
+is_repeated = true
 hotkey = "T"
 cost = {"money": 30, "stone": 10, "timber": 20}
 footprint = Vector2i(1, 1)

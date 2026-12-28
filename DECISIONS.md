@@ -29,6 +29,12 @@ The menu offers it beside continuing the saved one.
 - **Result:** in `main`.
 - **Unconfirmed:** that there is one campaign at a time, so a new one replaces the saved one for good. That the game asks first only if an expedition was already sent and the campaign isn't over, or if the saved one can't be read.
 
+### Towers go on being placed until the player stops
+Placing a tower doesn't end placing. The player can place more until they cancel with a right click or another standard way.
+- **Why:** Evan's request. No reason recorded.
+- **Result:** in `main`.
+- **Unconfirmed:** that this is only for towers, besides walls. Other buildings still need Shift for more than one.
+
 ### Building is only possible within a radius
 It starts as a radius around the Town Hall alone. Forward Operating Bases add a radius of their own.
 - **Why:** Evan's request. No reason recorded.
@@ -187,7 +193,7 @@ Dragging with the middle button turns and tilts the camera again, and the wheel 
   - Which buildings count as each other's counterpart, and the keys for what Warcraft 3 doesn't have. So the Mortar has O, because C, the Cannon Tower's key, is the Stone Cutter's.
   - Right-drag still moves the camera, but only while a right click has nothing to order. Otherwise a slip of the mouse would swallow orders.
   - The build menu keeps its three pages and stays open while nothing is selected. Warcraft 3 has one page, and only for workers.
-  - Walls go on after a click without Shift; other buildings don't.
+  - Walls go on after a click without Shift; other buildings don't. Towers do too since later that day, see "Towers go on being placed until the player stops".
   - Esc takes back training, upgrades and research, but never removes an unfinished building as it does in Warcraft 3, and X must be pressed twice, both because of "Upgrading a tower must never cost a tower".
 
 ### Upgrading a tower must never cost a tower
