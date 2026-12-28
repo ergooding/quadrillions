@@ -15,7 +15,7 @@ This needs no code, apart from an icon:
 
 ## Upgrades of a type
 
-- One is a file in `resources/unit_upgrades/`: `unit`, `level`, and what it does. `changes` multiply or add to a number of a part it has, `adds` gives it a part, and `health_factor` is for its health. Its `requires` names the step before it, and Grafting for step 2.
+- One is a file in `resources/unit_upgrades/`: `unit`, `level`, and what it does. `changes` multiply or add to a number of a part it has, `adds` gives it a part, `on_hit` is what its hits do besides damage, `travel` how it gets around, and `health_factor` is for its health. Its `requires` names the step before it, Grafting for step 2 and Symbiosis for step 3. Step 3 is two files with `level = 3`, of which the player gets one, with the grafts "3a" and "3b".
 - List it in `upgrades` of the unit. The building that trains the unit offers it by itself, on the page for it. The letters on that page must differ.
 - Its `graft` names what shows on the model: a `with p.graft("1"):` in the script in `art/`.
 - **Never read a number of a unit from its data file directly.** Ask the part (`AttackAbility.of(data)`) and `UnitData.full_health()`, which count upgrades. A `PlayerUnit` that keeps something from a part must take it on in `refresh`.

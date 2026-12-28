@@ -11,6 +11,7 @@ A building, unit, enemy or scattered thing (rocks, trees) is what its parts make
 - **Every attack from afar has a `look`**, a `ShotLook` from `resources/shot_looks/`. Reuse one or add a file; don't draw shots anywhere but in `Shots`.
 - **To throw things**, give an attack or a burst a `Push`. Never move anybody yourself: `HordeManager.push` and `UnitManager.push` do it with a `Flight`, which keeps them out of walls. How heavy a type is belongs in its `MoveAbility`.
 - **A sweep** is an attack with an `arc`, which hits everybody in it when it lands, after its `wind_up`. `at_close` gives a unit that shoots a second attack for those next to it. Only units have either so far.
+- **What a hit does besides damage**, such as slowing, is a `HitEffect` in the `on_hit` of the attack. Only natives feel it so far.
 - **What only one kind of thing has** goes in its own data class, such as `footprint` in `BuildingData`. What a thing can *do* is a part.
 
 ## Adding a part
@@ -30,6 +31,8 @@ A building, unit, enemy or scattered thing (rocks, trees) is what its parts make
 | `MendAbility` | `BuildingPowers` | `UnitManager` | `HordeManager` | – |
 | `StompAbility` | `BuildingPowers` | – | – | – |
 | `ThornsAbility` | – | `HordeManager` | – | – |
+| `AuraAbility`, `LeechAbility`, `PackAbility`, `FrenzyAbility`, `DecoyAbility`, `RiseAbility`, `LandingAbility` | – | `UnitTraits` | – | – |
+| `NoticeAbility` | – | `Territories`, `Holding` | – | – |
 | `BurstAbility` | – | `UnitManager` | `HordeManager` | – |
 | `BroodAbility` | – | – | `HordeManager` | – |
 | `MoveAbility` | `WalkingBuildings` | `UnitManager` | `HordeManager` | – |

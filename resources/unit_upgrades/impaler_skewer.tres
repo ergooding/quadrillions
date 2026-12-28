@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="UnitUpgradeData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/progress/unit_upgrade_data.gd" id="unit_upgrade_data"]
+[ext_resource type="Resource" path="res://resources/tech_data/symbiosis.tres" id="symbiosis"]
+[ext_resource type="Resource" path="res://resources/unit_upgrades/impaler_long_rail.tres" id="impaler_long_rail"]
+[ext_resource type="Script" path="res://scripts/progress/ability_change.gd" id="ability_change"]
+[ext_resource type="Script" path="res://scripts/progress/tech_data.gd" id="tech_data"]
+
+[sub_resource type="Resource" id="Change1"]
+script = ExtResource("ability_change")
+part = "AttackAbility"
+property = "line"
+plus = 0.6
+
+[resource]
+script = ExtResource("unit_upgrade_data")
+id = "impaler_skewer"
+display_name = "Skewer"
+description = "The spike flies on through everybody in its line."
+icon = "far_shot"
+hotkey = "S"
+cost = {"money": 260, "stone": 60, "organic": 130}
+branch = 1
+research_time = 75.0
+unit = "impaler"
+level = 3
+graft = "3a"
+requires = Array[ExtResource("tech_data")]([ExtResource("symbiosis"), ExtResource("impaler_long_rail")])
+changes = Array[ExtResource("ability_change")]([SubResource("Change1")])

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="UnitData" load_steps=21 format=3]
+[gd_resource type="Resource" script_class="UnitData" load_steps=23 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/mender.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="unit_data"]
@@ -14,6 +14,8 @@
 [ext_resource type="Resource" path="res://resources/tech_data/symbiosis.tres" id="symbiosis"]
 [ext_resource type="Resource" path="res://resources/unit_upgrades/mender_glands.tres" id="mender_glands"]
 [ext_resource type="Resource" path="res://resources/unit_upgrades/mender_reach.tres" id="mender_reach"]
+[ext_resource type="Resource" path="res://resources/unit_upgrades/mender_field_surgeon.tres" id="mender_field_surgeon"]
+[ext_resource type="Resource" path="res://resources/unit_upgrades/mender_growth.tres" id="mender_growth"]
 [ext_resource type="Script" path="res://scripts/progress/unit_upgrade_data.gd" id="unit_upgrade_data"]
 
 [sub_resource type="Resource" id="MoveAbility"]
@@ -62,4 +64,4 @@ height = 0.936
 size = 1.0
 stride = 0.691
 abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("BlockAbility"), SubResource("UpkeepAbility"), SubResource("MendAbility"), ExtResource("dig_in"), SubResource("SightAbility")])
-upgrades = Array[ExtResource("unit_upgrade_data")]([ExtResource("mender_glands"), ExtResource("mender_reach")])
+upgrades = Array[ExtResource("unit_upgrade_data")]([ExtResource("mender_glands"), ExtResource("mender_reach"), ExtResource("mender_field_surgeon"), ExtResource("mender_growth")])

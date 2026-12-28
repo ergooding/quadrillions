@@ -81,12 +81,12 @@ func send(native: HordeUnit) -> void:
 	_looks -= 1
 	native.stray_wait = BLINK
 	var nearest: PlayerUnit = null
-	var nearest_distance := native.data.pursuit_range
+	var nearest_distance := INF
 	for unit: PlayerUnit in _open:
 		if _held[unit] >= unit.draws() or _shut_in.has(unit):
 			continue
 		var distance := unit.distance_to(native.position)
-		if distance <= nearest_distance:
+		if distance <= native.data.pursuit_range * unit.noticed() and distance < nearest_distance:
 			nearest = unit
 			nearest_distance = distance
 	if nearest == null:
@@ -107,7 +107,9 @@ func _find_way(native: HordeUnit, unit: PlayerUnit) -> bool:
 	if path.is_empty() or unit.distance_to(path[-1]) > native.data.unit_reach + CLOSE:
 		_shut_in[unit] = _time + PATIENCE
 		return false
-	if _length_of(native.position, path) > native.data.pursuit_range * LONGEST_WAY:
+	if _length_of(native.position, path) > (
+		native.data.pursuit_range * unit.noticed() * LONGEST_WAY
+	):
 		return false
 	native.mover.follow(path)
 	return true

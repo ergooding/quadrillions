@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="UnitUpgradeData" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/progress/unit_upgrade_data.gd" id="unit_upgrade_data"]
+[ext_resource type="Resource" path="res://resources/tech_data/symbiosis.tres" id="symbiosis"]
+[ext_resource type="Resource" path="res://resources/unit_upgrades/stalker_keen_eyes.tres" id="stalker_keen_eyes"]
+[ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+[ext_resource type="Script" path="res://scripts/abilities/notice_ability.gd" id="notice_ability"]
+[ext_resource type="Script" path="res://scripts/progress/tech_data.gd" id="tech_data"]
+
+[sub_resource type="Resource" id="Added1"]
+script = ExtResource("notice_ability")
+distance = 0.35
+
+[resource]
+script = ExtResource("unit_upgrade_data")
+id = "stalker_ghost"
+display_name = "Ghost"
+description = "Natives only notice it from a third as far, so that it can sneak past them."
+icon = "eye"
+hotkey = "G"
+cost = {"money": 140, "organic": 80}
+branch = 1
+research_time = 60.0
+unit = "stalker"
+level = 3
+graft = "3b"
+requires = Array[ExtResource("tech_data")]([ExtResource("symbiosis"), ExtResource("stalker_keen_eyes")])
+adds = Array[ExtResource("ability")]([SubResource("Added1")])

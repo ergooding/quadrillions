@@ -75,9 +75,11 @@ var trial: DigInPlan = null
 var _models: Dictionary = {}   # UnitData -> PoseModel
 ## Set when buildings came or went, which may be where units stand.
 var _check_stands: bool = false
+var _traits: UnitTraits = null
 
 
 func _ready() -> void:
+	_traits = UnitTraits.new(self, horde_manager)
 	NavManager.navmesh_updated.connect(_on_navmesh_updated)
 	BuildGrid.buildings_changed.connect(func() -> void: _check_stands = true)
 	Progress.unit_upgraded.connect(_on_unit_upgraded)
@@ -114,11 +116,32 @@ func spawn(data: UnitData, at: Vector3, trainer: Node3D, rally: Vector3) -> Play
 	return unit
 
 
+## Put a double of a unit where it is. It stays there, fights nobody and takes no supplies.
+func spawn_double(unit: PlayerUnit) -> PlayerUnit:
+	var result := PlayerUnit.new(unit.data)
+	result.is_double = true
+	result.put_at(unit.position)
+	result.mover = Mover.new(null)
+	result.mover.facing = unit.mover.facing
+	result.weapon = null
+	result.close_weapon = null
+	result.order = PlayerUnit.Order.HOLD
+	result.post = unit.position
+	units.append(result)
+	return result
+
+
 ## Everybody of a type gets better at once, wherever they are.
 func _on_unit_upgraded(id: String) -> void:
 	for unit: PlayerUnit in units:
-		if unit.data.id == id:
+		if unit.data.id == id and not unit.is_double:
+			var cells := 0 if unit.block == null else unit.block.cell_count()
 			unit.refresh()
+			if unit.block != null and unit.block.cell_count() != cells and not unit.stand.is_empty() and (
+				unit.camp == null
+			):
+				_plan_stand(unit, _middle_of(unit.stand))   # it closes more cells now
+				unit.needs_path = true
 	for data: UnitData in _models:
 		if data.id == id:
 			_models[data].show_grafts(Progress.upgrades_of(id))
@@ -306,6 +329,8 @@ func _physics_process(delta: float) -> void:
 				unit.braced = maxf(unit.braced - delta, 0.0)
 				_update_unit(unit, delta)
 			_mend(unit, delta)
+			_traits.tick(unit, delta)
+	_traits.update(delta)
 	_separate(delta)
 	_remove_dead()
 	_update_meshes(delta)
@@ -316,7 +341,9 @@ func _physics_process(delta: float) -> void:
 func damage(unit: PlayerUnit, amount: float, at: Vector3 = unit.position) -> void:
 	if not unit.is_alive():
 		return
-	unit.hp -= AttackAbility.damage_to(unit.data, amount) * unit.damage_share()
+	unit.hp -= unit.damage_share() * AttackAbility.damage_to(
+		unit.data, amount, 0.0, BuildGrid.has_stand(unit))
+	_traits.on_hurt(unit)
 	_count_members(unit, at)
 	if not unit.is_alive():
 		var ability := BurstAbility.of(unit.data)
@@ -412,6 +439,7 @@ func _go_off(at: Vector3, ability: BurstAbility) -> void:
 	horde_manager.blast(at, ability.radius, ability.damage * Progress.factor(StatBonus.Stat.UNIT_DAMAGE))
 	if ability.ignites:
 		horde_manager.ignited.emit(at, ability.radius, 1.0, false)
+	_traits.scatter(at, ability)
 
 
 func _mend(unit: PlayerUnit, delta: float) -> void:
@@ -434,10 +462,20 @@ func mend_around(at: Vector3, mend: MendAbility) -> bool:
 			continue
 		helps = helps or other.hp < other.max_health()
 		# As much for everybody of a squad. Those who fell get up again.
-		var healed := other.hp + mend.amount * other.bodies().size()
-		other.hp = maxf(other.hp, minf(healed, other.max_health()))
-		_count_members(other, other.position)
+		var standing := other.bodies().size()
+		heal(other, mend.amount * (standing + mend.for_fallen * (other.data.members - standing)))
+	if mend.buildings > 0.0:
+		for building: Node3D in BuildGrid.buildings_around(at, mend.radius):
+			var full: float = (building.get_meta("building_data") as BuildingData).full_health()
+			helps = helps or BuildGrid.get_health(building) < full
+			BuildGrid.mend_building(building, mend.buildings)
 	return helps
+
+
+## Give a unit health back, up to all it had. In a squad some may get up again.
+func heal(unit: PlayerUnit, amount: float) -> void:
+	unit.hp = maxf(unit.hp, minf(unit.hp + amount, unit.max_health()))
+	_count_members(unit, unit.position)
 
 
 # ---------------------------------------------------------------------------
@@ -642,7 +680,9 @@ func _update_unit(unit: PlayerUnit, delta: float) -> void:
 func _swing(unit: PlayerUnit, weapon: Weapon, delta: float) -> void:
 	weapon.tick(delta)
 	if weapon.has_landed:
+		var before := horde_manager.felled
 		horde_manager.sweep(unit.position, weapon.aim, weapon.damage(), weapon.ability)
+		_traits.feed(unit, horde_manager.felled - before)
 
 
 ## What it walks through breaks down, and leaves the way open for everybody.
@@ -708,6 +748,7 @@ func _think(unit: PlayerUnit) -> void:
 		unit.post = unit.position
 		if unit.block != null:
 			_plan_stand(unit, unit.position)
+	_traits.think(unit)
 	unit.target = _choose_target(unit)
 	if unit.target == null and (was_busy or unit.needs_path):
 		var goal := unit.task_spot if unit.has_task else unit.post
@@ -928,8 +969,10 @@ func _attack(unit: PlayerUnit) -> void:
 			unit.hp = 0.0
 			_go_off(unit.position, ability)
 			return
+		var before := horde_manager.felled
 		weapon.attack(
 			unit.target, at, horde_manager, shots, _muzzle_of(unit.data, unit.position, at))
+		_traits.feed(unit, horde_manager.felled - before)
 
 
 # ---------------------------------------------------------------------------
@@ -986,7 +1029,8 @@ func _remove_dead() -> void:
 			BuildGrid.leave_stand(unit)
 			if not unit.stand.is_empty():
 				_plan_no_stand(unit)
-			unit_lost.emit(unit)
+			if not unit.is_double:
+				unit_lost.emit(unit)
 
 
 # ---------------------------------------------------------------------------

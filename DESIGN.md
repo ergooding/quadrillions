@@ -247,7 +247,7 @@ Three kinds, each bad at what another is good at. All are on the Defensive page 
   - **The Citadel** has by far the most health, and shoots.
   - **The Governor's Palace** has room for the largest population and three policies.
 - **Towers** have no levels. Damage, speed and range are upgraded one by one; see "Towers".
-- **Units** are upgraded by type, where they are trained: the Upgrades page (U) of a Barracks or Factory has a path for each. A path goes step by step. The first needs nothing else, and the second needs Grafting. It counts at once for all units of the type, wherever they are, and lasts for the run. Each building works on one at a time, and goes on training. Steel, bone and glands on the unit show what it has. The files are in `resources/unit_upgrades/`.
+- **Units** are upgraded by type, where they are trained: the Upgrades page (U) of a Barracks or Factory has a path for each. A path goes step by step. The first needs nothing else, the second needs Grafting, and the third, one of two, Symbiosis. It counts at once for all units of the type, wherever they are, and lasts for the run. Each building works on one at a time, and goes on training. Steel, bone and glands on the unit show what it has. The files are in `resources/unit_upgrades/`.
 - No upgrade changes the footprint, so none changes the enemies' ways.
 - Demolish, the button as well as the key, must be pressed twice, because it sits right below the upgrades. Ctrl+Z brings back what was removed.
 - Demolishing gives back everything the building cost, its upgrades and one that is going on included. Undoing that brings back the same level.
@@ -258,7 +258,7 @@ A Laboratory works out one technology at a time, for money and other resources. 
 | Branch | Technologies | Project |
 |---|---|---|
 | Arms | Siegecraft (Mortar), Ballistics (level III of tower upgrades), then Rangefinding and Incendiaries (Fire for Scatter Towers) | Orbital Lance |
-| Flesh | Grafting (Breaker, Lobber, Strider, Behemoth), then Musculature, Symbiosis (Mender, Martyr) and Quickening | The Progenitor |
+| Flesh | Grafting (Breaker, Lure, Lobber, Impaler, Strider, second upgrades of units), then Musculature (Behemoth), Symbiosis (Revenant, Mender, Martyr, third upgrades of units) and Quickening | The Progenitor |
 | Colony | Supply Lines (Launch Pad), then Prefabrication, Deep Extraction and Commerce | Planetary Charter |
 
 - **Walls are upgraded at the Stone Cutter**: Dressed Stone, Buttresses and Steel Core, one after the other, make all walls and towers stronger, up to two and a half times. The Laboratory isn't needed for them.
@@ -380,21 +380,46 @@ The shells of a Mortar, a Martyr and a Bloat explode. That throws everybody arou
 |---|---|---|
 | Barracks | Marksman | Stands alone behind the line and shoots far. Frail. Needs no research |
 | | Breaker | Stands alone. Its maul goes through armor and wrecks native buildings. Needs Grafting |
+| | Lure | Stands alone and hardly fights. Natives notice it from twice as far, and follow it twice as long. Needs Grafting |
+| | Revenant | Stands alone. Strong, and heals from what it kills. Needs Symbiosis |
 | | Stalker | Stands alone. The cheapest and fastest, sees far, for exploring. The base unit: it costs only money, so it can be trained before any native was killed |
 | Factory | Bulwark | Four shields that close four cells. The toughest squad, holds twelve natives, and costs no organic material, but hardly hits back |
 | | Mauler | A squad of eight that closes four cells and fights hand to hand |
 | | Spitter | A squad of six that closes three cells and shoots over walls, but is frail |
 | | Behemoth | A giant, three cells wide: slow, armored and very tough. Sweeps natives off their feet |
 | | Lobber | A vehicle. Throws acid in a high arc at whole groups, but nothing close |
+| | Impaler | A vehicle. Drives a spike through one large target at a time, from far away |
 | | Strider | A walker that climbs cliffs. Shoots, and sweeps what comes close |
 | | Mender | A vehicle. Heals the units around it and brings fallen members of squads back, but doesn't fight |
 | | Martyr | A vehicle. Rolls in and bursts |
+
+### Upgrades of units
+Every type has three steps. The third needs Symbiosis and is a choice: only one of the two can be made in a run.
+
+| Unit | 1 | 2 | 3, one of two |
+|---|---|---|---|
+| Stalker | Speed | Sight | Pack: stronger beside other Stalkers. Ghost: natives notice it late |
+| Marksman | Range | Attack speed | Piercer: shots go on through the line. Marker: the target takes more damage from all |
+| Breaker | Armor | Damage | Wrecker: more damage to native buildings. Giant Killer: stuns large natives |
+| Lure | Health | A louder call | Decoy: leaves a double behind when hit. Sting: slows natives around it |
+| Revenant | Heals more | Attack speed | Undying: gets up again once. Terror: small natives run away |
+| Bulwark | Health | Spikes hurt attackers | Anchor: armor while it closes the way. Wide Stance: closes six cells |
+| Mauler | Damage | Armor | Frenzy: faster the more it is hurt. Wall of Flesh: health |
+| Spitter | Damage | Range | Acid: eats armor away. Volley: hits two at once |
+| Lobber | Splash | Attack speed | Fire Shells: set fires. Tar: slows |
+| Impaler | Damage | Range | Skewer: hits everybody in a line. Harpoon: drags the target closer |
+| Strider | Speed | Damage | Climber: climbs two levels. Stomp: throws natives when it comes off a cliff |
+| Mender | Heals more | Healing range | Field Surgeon: brings back the fallen faster. Growth: heals buildings too |
+| Martyr | A larger burst | Speed | Seeds: leaves smaller bursts. Shock: throws further |
+| Behemoth | Damage | Armor | Quake: sweeps all around. Devourer: heals from kills |
+
+Nothing makes a unit as tough as a wall: 95% of one is the most.
 
 ## Ways to move
 | Way | Who | Mire | Cliffs | Dense forest | Needs a gap of |
 |---|---|---|---|---|---|
 | On foot | Squads, Stalkers, all workers | Half speed | No | No | 1 cell |
-| Wheels | Lobber, Mender, Martyr | No | No, and slow on ramps | No | 2 cells |
+| Wheels | Lobber, Impaler, Mender, Martyr | No | No, and slow on ramps | No | 2 cells |
 | Legs | Strider | Yes | Climbs one level, slowly and without fighting | No | 2 cells |
 | Giant | Behemoth | Yes | No | Tramples a way that stays open for everybody | 3 cells |
 

@@ -1,0 +1,66 @@
+[gd_resource type="Resource" script_class="UnitData" load_steps=21 format=3]
+
+[ext_resource type="PackedScene" path="res://resources/models/lure.glb" id="model"]
+[ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="unit_data"]
+[ext_resource type="Script" path="res://scripts/abilities/move_ability.gd" id="move_ability"]
+[ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack_ability"]
+[ext_resource type="Resource" path="res://resources/materials/flesh.tres" id="flesh"]
+[ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+[ext_resource type="Resource" path="res://resources/parts/dig_in.tres" id="dig_in"]
+[ext_resource type="Script" path="res://scripts/abilities/sight_ability.gd" id="sight_ability"]
+[ext_resource type="Resource" path="res://resources/travel/foot.tres" id="travel"]
+[ext_resource type="Resource" path="res://resources/tech_data/grafting.tres" id="grafting"]
+[ext_resource type="Script" path="res://scripts/abilities/notice_ability.gd" id="notice"]
+[ext_resource type="Resource" path="res://resources/unit_upgrades/lure_thick_hide.tres" id="lure_thick_hide"]
+[ext_resource type="Resource" path="res://resources/unit_upgrades/lure_louder.tres" id="lure_louder"]
+[ext_resource type="Resource" path="res://resources/unit_upgrades/lure_decoy.tres" id="lure_decoy"]
+[ext_resource type="Resource" path="res://resources/unit_upgrades/lure_sting.tres" id="lure_sting"]
+[ext_resource type="Script" path="res://scripts/progress/unit_upgrade_data.gd" id="unit_upgrade_data"]
+
+[sub_resource type="Resource" id="Move"]
+script = ExtResource("move_ability")
+travel = ExtResource("travel")
+speed = 4.6
+weight = 1.0
+
+
+[sub_resource type="Resource" id="Attack"]
+script = ExtResource("attack_ability")
+damage = 1.0
+interval = 1.0
+reach = 1.1
+
+
+[sub_resource type="Resource" id="Notice"]
+script = ExtResource("notice")
+distance = 2.0
+patience = 2.0
+
+
+[sub_resource type="Resource" id="Sight"]
+script = ExtResource("sight_ability")
+radius = 14.0
+
+
+[resource]
+script = ExtResource("unit_data")
+id = "lure"
+display_name = "Lure"
+material = ExtResource("flesh")
+description = "Stands alone and hardly fights. Natives hear its call from twice as far as they notice others, and follow it twice as long: lead them to your towers."
+hotkey = "L"
+needs_tech = ExtResource("grafting")
+cost = {"money": 40, "organic": 10}
+train_time = 8.0
+max_health = 45.0
+population = 1
+guard_range = 4.0
+draws = 6
+color = Color(0.93, 0.62, 0.20, 1)
+radius = 0.28
+height = 1.25
+size = 0.9
+stride = 1.2
+model = ExtResource("model")
+abilities = Array[ExtResource("ability")]([SubResource("Move"), SubResource("Attack"), SubResource("Notice"), ExtResource("dig_in"), SubResource("Sight")])
+upgrades = Array[ExtResource("unit_upgrade_data")]([ExtResource("lure_thick_hide"), ExtResource("lure_louder"), ExtResource("lure_decoy"), ExtResource("lure_sting")])

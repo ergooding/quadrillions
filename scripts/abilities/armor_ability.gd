@@ -7,6 +7,9 @@ extends Ability
 ## Taken off the damage of every hit, but never more than MOST of it.
 @export var amount: float = 1.0
 
+## More of it while a unit stands and closes the way.
+@export var standing: float = 0.0
+
 const MOST: float = 0.8
 
 

@@ -43,6 +43,8 @@ func _exit_tree() -> void:
 func _physics_process(delta: float) -> void:
 	for building: NativeBuilding in standing:
 		building.is_seen = building.settlement.is_revealed
+		if building.is_affected:
+			building.recover(delta)
 		building.guard_left = maxf(building.guard_left - delta, 0.0)
 		if building.weapon != null:
 			building.weapon.tick(delta)

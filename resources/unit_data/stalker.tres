@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="UnitData" load_steps=16 format=3]
+[gd_resource type="Resource" script_class="UnitData" load_steps=18 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/stalker.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="unit_data"]
@@ -11,6 +11,8 @@
 [ext_resource type="Resource" path="res://resources/travel/foot.tres" id="travel"]
 [ext_resource type="Resource" path="res://resources/unit_upgrades/stalker_long_legs.tres" id="stalker_long_legs"]
 [ext_resource type="Resource" path="res://resources/unit_upgrades/stalker_keen_eyes.tres" id="stalker_keen_eyes"]
+[ext_resource type="Resource" path="res://resources/unit_upgrades/stalker_pack.tres" id="stalker_pack"]
+[ext_resource type="Resource" path="res://resources/unit_upgrades/stalker_ghost.tres" id="stalker_ghost"]
 [ext_resource type="Script" path="res://scripts/progress/unit_upgrade_data.gd" id="unit_upgrade_data"]
 
 [sub_resource type="Resource" id="MoveAbility"]
@@ -47,4 +49,4 @@ height = 1.013
 size = 0.75
 stride = 1.26
 abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("AttackAbility"), ExtResource("dig_in"), SubResource("SightAbility")])
-upgrades = Array[ExtResource("unit_upgrade_data")]([ExtResource("stalker_long_legs"), ExtResource("stalker_keen_eyes")])
+upgrades = Array[ExtResource("unit_upgrade_data")]([ExtResource("stalker_long_legs"), ExtResource("stalker_keen_eyes"), ExtResource("stalker_pack"), ExtResource("stalker_ghost")])

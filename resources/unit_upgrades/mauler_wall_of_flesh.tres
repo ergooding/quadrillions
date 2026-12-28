@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="UnitUpgradeData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/progress/unit_upgrade_data.gd" id="unit_upgrade_data"]
+[ext_resource type="Resource" path="res://resources/tech_data/symbiosis.tres" id="symbiosis"]
+[ext_resource type="Resource" path="res://resources/unit_upgrades/mauler_hide.tres" id="mauler_hide"]
+[ext_resource type="Script" path="res://scripts/progress/tech_data.gd" id="tech_data"]
+
+[resource]
+script = ExtResource("unit_upgrade_data")
+id = "mauler_wall_of_flesh"
+display_name = "Wall of Flesh"
+description = "Much more of everybody."
+icon = "heart"
+hotkey = "W"
+cost = {"money": 260, "stone": 60, "organic": 130}
+branch = 1
+research_time = 75.0
+unit = "mauler"
+level = 3
+graft = "3b"
+requires = Array[ExtResource("tech_data")]([ExtResource("symbiosis"), ExtResource("mauler_hide")])
+health_factor = 1.35

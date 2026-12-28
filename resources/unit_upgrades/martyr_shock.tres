@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="UnitUpgradeData" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/progress/unit_upgrade_data.gd" id="unit_upgrade_data"]
+[ext_resource type="Resource" path="res://resources/tech_data/symbiosis.tres" id="symbiosis"]
+[ext_resource type="Resource" path="res://resources/unit_upgrades/martyr_runner.tres" id="martyr_runner"]
+[ext_resource type="Script" path="res://scripts/progress/ability_change.gd" id="ability_change"]
+[ext_resource type="Script" path="res://scripts/progress/tech_data.gd" id="tech_data"]
+
+[sub_resource type="Resource" id="Change1"]
+script = ExtResource("ability_change")
+part = "BurstAbility"
+property = "push:speed"
+factor = 1.6
+
+[sub_resource type="Resource" id="Change2"]
+script = ExtResource("ability_change")
+part = "BurstAbility"
+property = "push:lift"
+factor = 1.2
+
+[resource]
+script = ExtResource("unit_upgrade_data")
+id = "martyr_shock"
+display_name = "Shock"
+description = "Throws everybody much further."
+icon = "spikes"
+hotkey = "H"
+cost = {"money": 260, "stone": 60, "organic": 130}
+branch = 1
+research_time = 75.0
+unit = "martyr"
+level = 3
+graft = "3b"
+requires = Array[ExtResource("tech_data")]([ExtResource("symbiosis"), ExtResource("martyr_runner")])
+changes = Array[ExtResource("ability_change")]([SubResource("Change1"), SubResource("Change2")])

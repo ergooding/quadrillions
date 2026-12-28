@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="UnitData" load_steps=17 format=3]
+[gd_resource type="Resource" script_class="UnitData" load_steps=19 format=3]
 
 [ext_resource type="Resource" path="res://resources/shot_looks/rifle.tres" id="look"]
 [ext_resource type="PackedScene" path="res://resources/models/marksman.glb" id="model"]
@@ -12,6 +12,8 @@
 [ext_resource type="Resource" path="res://resources/travel/foot.tres" id="travel"]
 [ext_resource type="Resource" path="res://resources/unit_upgrades/marksman_rifled_barrel.tres" id="marksman_rifled_barrel"]
 [ext_resource type="Resource" path="res://resources/unit_upgrades/marksman_quick_hands.tres" id="marksman_quick_hands"]
+[ext_resource type="Resource" path="res://resources/unit_upgrades/marksman_piercer.tres" id="marksman_piercer"]
+[ext_resource type="Resource" path="res://resources/unit_upgrades/marksman_marker.tres" id="marksman_marker"]
 [ext_resource type="Script" path="res://scripts/progress/unit_upgrade_data.gd" id="unit_upgrade_data"]
 
 [sub_resource type="Resource" id="MoveAbility"]
@@ -50,4 +52,4 @@ height = 0.95
 size = 0.75
 stride = 0.9
 abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("AttackAbility"), ExtResource("dig_in"), SubResource("SightAbility")])
-upgrades = Array[ExtResource("unit_upgrade_data")]([ExtResource("marksman_rifled_barrel"), ExtResource("marksman_quick_hands")])
+upgrades = Array[ExtResource("unit_upgrade_data")]([ExtResource("marksman_rifled_barrel"), ExtResource("marksman_quick_hands"), ExtResource("marksman_piercer"), ExtResource("marksman_marker")])

@@ -59,6 +59,16 @@ const SHOT_RANGE: float = 2.0
 @export_range(0.0, 1.0) var pierces: float = 0.0
 @export var against_buildings: float = 1.0
 
+## A shot flies on for its whole reach, and hits everybody this close to its line. 0 stops at
+## whom it hits. For the player's units only, as are the next two.
+@export var line: float = 0.0
+
+## So many are hit at once: the target, and the nearest others in reach.
+@export var salvo: int = 1
+
+## What else its hits do, or null.
+@export var on_hit: HitEffect = null
+
 ## How much weaker enemies hit for every unit of height they climbed to what they attack, as a
 ## share of damage. For enemies fighting hand to hand only.
 @export var climb_loss: float = 0.12
@@ -132,9 +142,11 @@ func climb_force(rise: float) -> float:
 
 
 ## What a hit does to something of a type, after its armor. pierced is the share of the armor
-## that it goes through.
-static func damage_to(data: EntityData, amount: float, pierced: float = 0.0) -> float:
+## that it goes through. stands is true for a unit that closes the way.
+static func damage_to(
+		data: EntityData, amount: float, pierced: float = 0.0, stands: bool = false) -> float:
 	var armor := ArmorAbility.of(data)
 	if armor == null:
 		return amount
-	return maxf(amount - armor.amount * (1.0 - pierced), amount * (1.0 - ArmorAbility.MOST))
+	var stopped := armor.amount + (armor.standing if stands else 0.0)
+	return maxf(amount - stopped * (1.0 - pierced), amount * (1.0 - ArmorAbility.MOST))

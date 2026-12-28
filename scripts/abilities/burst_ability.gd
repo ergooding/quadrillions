@@ -16,6 +16,9 @@ extends Ability
 ## It also goes off as soon as it attacks something, rather than fighting.
 @export var on_contact: bool = false
 
+## It leaves so many smaller bursts behind, which go off a moment later. For units only.
+@export var seeds: int = 0
+
 @export var color: Color = Color(1.0, 0.55, 0.2)
 
 

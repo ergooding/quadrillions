@@ -6,6 +6,8 @@ skin = mat("skin", (0.95, 0.90, 0.85), 0.5, tinted=True)
 skin_low = mat("skin_low", (0.45, 0.42, 0.45), 0.55, tinted=True)
 acid = mat("acid", (0.55, 1.0, 0.10), light=0.9, alive=True)
 stitch = mat("stitch", (0.04, 0.03, 0.035), 0.8)
+orange = mat("orange", (1.0, 0.45, 0.05), light=0.9)
+stone = mat("stone", (0.27, 0.29, 0.33), 0.85)
 old = mat("old", (0.50, 0.40, 0.26), 0.7)
 steel = hull
 
@@ -75,6 +77,14 @@ def mauler(p):
                 ball(old, s * (.12 + .10 * i), .10 + .05 * i + d * .5, 1.16 + b - .13 * i, .15, (1, 1.2, .5), seg=7)
         for i in range(3):
             spike(bone, (0, .24, 1.10 + b - .16 * i), (0, .44, 1.20 + b - .16 * i), .05)
+    with p.graft("3a"):                       # Frenzy
+        for s in (-1, 1):
+            cyl(red, s * .20, .30, .92 + b, .055, .24, n=8, bevel=0); tube(hose, [(s * .20, .30, 1.16 + b), (s * .24, .12 + d * .5, 1.30 + b), (s * .10, -.12 + d, 1.18 + b)], [.024] * 3, 5)
+            spike(chrome, (s * .28, .02 + d, 1.18 + b), (s * .40, .10 + d, 1.46 + b), .04)
+    with p.graft("3b"):                       # Wall of Flesh
+        ball(skin, 0, -.16 + d * .6, .70 + b, .27, (1.15, 1, .95), lump=.10, seg=11)
+        for s in (-1, 1):
+            ball(skin, s * .30, .06, .84 + b, .17, (.9, 1.1, 1.3), lump=.10, seg=8); seam([(s * .22, -.36 + d * .6, .84 + b), (s * .26, -.34 + d * .6, .68 + b), (s * .20, -.36 + d * .6, .54 + b)], .05)
 
 
 def spitter(p):
@@ -106,6 +116,13 @@ def spitter(p):
     with p.graft("2"):                        # Long Throat
         rod(steel, m + Vector((0, -.12, -.02)), m + Vector((0, -.42, -.06)), .045, .04, n=9); rod(tint, m + Vector((0, -.40, -.056)), m + Vector((0, -.47, -.066)), .065, n=9)
         rod(chrome, n2 + Vector((0, .02, .06)), head + Vector((0, .05, .10)), .022, n=6)
+    with p.graft("3a"):                       # Acid
+        for s in (-1, 1):
+            cyl(acid, s * .13, .33, .72 + b, .055, .30, n=8, bevel=0); cyl(steel, s * .13, .33, 1.02 + b, .065, .04, n=8, bevel=0)
+        ring(tint, m + Vector((0, -.13, -.02)), .07, .025, (0, -1, -.1), .05); drip(tuple(m + Vector((0, -.15, -.05))), .16, .025)
+    with p.graft("3b"):                       # Volley
+        h2 = head + Vector((.17, .05, -.10)); tube(skin, [n1 + Vector((.05, .02, 0)), n2 + Vector((.13, .04, -.04)), h2], [.07, .06, .06], 8)
+        ball(skin, *h2, .085, (.9, 1.1, .85), seg=8); rod(steel, h2 + Vector((0, -.06, 0)), h2 + Vector((0, -.18, -.02)), .04, .055, n=8); rod(acid, h2 + Vector((0, -.175, -.02)), h2 + Vector((0, -.185, -.02)), .04, n=8)
 
 
 def behemoth(p):
@@ -141,6 +158,14 @@ def behemoth(p):
         for s in (-1, 1):
             for i in range(3):
                 box(steel, s * .36, .56 - i * .32, 1.12 + b + i * .07, .07, .28, .40, 0, (0, s * .5, 0), top=.9); box(tint, s * .41, .56 - i * .32, 1.28 + b + i * .07, .03, .20, .06, 0, (0, s * .5, 0))
+    with p.graft("3a"):                       # Quake
+        for s in (-1, 1):
+            rod(steel, (s * .40, .52, 1.10 + b), (s * .86, .80 - d * .6, .98 + b), .07, n=8); rod(hull2, (s * .74, .72 - d * .6, 1.0 + b), (s * 1.02, .90 - d * .6, .94 + b), .19, n=9); rod(tint, (s * .98, .87 - d * .6, .95 + b), (s * 1.05, .92 - d * .6, .93 + b), .20, n=9)
+    with p.graft("3b"):                       # Devourer
+        ball(core, 0, y + .02, .74 + b, .24, (1, .6, 1.2), seg=10)
+        for i in range(8):
+            t = i * math.tau / 8; o = Vector((math.cos(t) * .24, -.14, math.sin(t) * .30))
+            spike(bone, Vector((0, y, .74 + b)) + o, Vector((0, y - .16, .74 + b)) + o * .45, .05)
 
 
 def stalker(p):
@@ -176,6 +201,14 @@ def stalker(p):
         for s in (-1, 1):
             rod(steel, h + Vector((s * .06, .02, .07)), h + Vector((s * .08, -.05, .16)), .022, n=6); lamp(h.x + s * .08, h.y - .07, h.z + .18, .048)
         rod(chrome, h + Vector((0, .08, .08)), h + Vector((0, .14, .40)), .010, n=5)
+    with p.graft("3a"):                       # Pack
+        for i in range(3):
+            spike(bone, (0, .26 - i * .14 + d * i / 4, .94 + b + i * .04), (0, .36 - i * .14 + d * i / 4, 1.14 + b + i * .05), .035)
+        rod(steel, (0, .10, .96 + b), (0, .20, 1.46 + b), .014, n=5); box(tint, .09, .20, 1.30 + b, .18, .02, .14, 0)
+    with p.graft("3b"):                       # Ghost
+        for s in (-1, 1):
+            sheet(dark, [(s * .03, -.10 + d, 1.16 + b), (s * .20, .06 + d * .5, 1.02 + b), (s * .24, .30, .84 + b)], [(s * .02, .02 + d, 1.10 + b), (s * .06, .26, .96 + b), (s * .10, .50, .78 + b)], .025)
+        ball(dark, h.x, h.y + .05, h.z + .03, .125, (.85, 1.3, .8), seg=8)
 
 
 def marksman(p):
@@ -201,6 +234,13 @@ def marksman(p):
         cyl(steel, .24, .02 + back, .92 + b, .075, .16, n=9, bevel=0); cyl(fluid, .24, .02 + back, 1.08 + b, .05, .02, n=8, bevel=0)
         for s in (-1, 1):
             ram((s * .19, .04, 1.08 + b), (s * .20, -.18 + back, .98 + b), .03)
+    with p.graft("3a"):                       # Piercer
+        for t in (.30, .48, .66):
+            ring(cyan, mix(a, m, t), .034, .03, m - a, .05)
+        rod(steel, (.13, .16 + back, .92 + b), (.13, .34 + back, .78 + b), .05, n=7)
+    with p.graft("3b"):                       # Marker
+        rod(steel, (.11, -.02 + back, 1.18 + b), (.11, -.34 + back, 1.21 + b), .045, n=8); rod(red, (.11, -.335 + back, 1.21 + b), (.11, -.36 + back, 1.212 + b), .038, n=8)
+        rod(steel, (-.14, .16, 1.0 + b), (-.18, .22, 1.58 + b), .014, n=5); lamp(-.18, .22, 1.60 + b, .035, red)
 
 
 def bulwark(p):
@@ -227,6 +267,13 @@ def bulwark(p):
         for s in (-1, 1):
             for i in range(3):
                 horn(bone, [(s * (.12 + .13 * i), y - .08, .44 + b + .20 * (i % 2)), (s * (.13 + .14 * i), y - .24, .56 + b + .20 * (i % 2)), (s * (.14 + .15 * i), y - .40, .80 + b + .20 * (i % 2))], .05, 6)
+    with p.graft("3a"):                       # Anchor
+        for s in (-1, 1):
+            ram((s * .30, .24, .70 + b), (s * .44, .52, .16), .07); box(steel, s * .44, .54, 0, .20, .26, .08, 0); spike(steel, (s * .44, .58, .10), (s * .46, .66, -.04), .06)
+        box(steel, 0, y - .03, .02, 1.0, .16, .10, 0)
+    with p.graft("3b"):                       # Wide Stance
+        for s in (-1, 1):
+            box(steel, s * .60, y + .10, .16 + b, .34, .07, .94, 0, (.06, 0, -s * .55), top=.92); box(tint, s * .61, y + .06, .94 + b, .28, .05, .10, 0, (.06, 0, -s * .55)); ram((s * .34, y + .12, .60 + b), (s * .62, y + .20, .60 + b), .04)
 
 
 def breaker(p):
@@ -256,6 +303,19 @@ def breaker(p):
         rod(steel, top - side * .36, top + side * .36, .20, n=8); rod(chrome, top - side * .10, top + side * .10, .215, n=8)
         for t in (-1, 1):
             spike(bone, top + side * t * .34, top + side * t * .56, .10)
+    with p.graft("3a"):                       # Wrecker
+        for q in (-1, 1):
+            e = top + side * .30 * q
+            for i in range(4):
+                o = Vector((1, 0, 0)) * math.cos(i * math.tau / 4) + w * math.sin(i * math.tau / 4)
+                spike(chrome, e + o * .13, e + o * .15 + side * q * .20, .05)
+        box(orange, *(top - Vector((0, 0, .02))), .345, .12, .06, 0)
+    with p.graft("3b"):                       # Giant Killer
+        for s in (-1, 1):
+            cyl(steel, s * .12, .24, .82 + b, .075, .34, n=9, bevel=0); cyl(cyan, s * .12, .24, 1.16 + b, .055, .05, n=8, bevel=0)
+        for t in (.45, .70):
+            ring(cyan, mix(grip, top, t), .04, .035, w, .05)
+        rod(cyan, top - side * .30, top - side * .27, .165, n=8); rod(cyan, top + side * .27, top + side * .30, .165, n=8)
 
 
 LUGS = 6
@@ -324,6 +384,15 @@ def martyr(p):
                 q = c + Vector((s * .50, 0, 0)) + way(i * math.tau / 8 + .2) * (r - .02)
                 spike(chrome, q, q + way(i * math.tau / 8 + .2) * .11, .045)
             cyl(steel, s * .40, -.62, r + .20, .06, .22, n=8, bevel=0); cyl(fluid, s * .40, -.62, r + .42, .045, .03, n=8, bevel=0)
+    with p.graft("3a"):                       # Seeds
+        for s in (-1, 1):
+            for i in range(5):
+                q = c + way(i * math.tau / 5) * .30 + Vector((s * .60, 0, 0))
+                ball(core, *q, .10, seg=7); rod(steel, q - Vector((s * .10, 0, 0)), q, .05, n=6)
+    with p.graft("3b"):                       # Shock
+        for s in (-1, 1):
+            tube(cyan, [c + Vector((s * .56, 0, 0)) + way(i * math.tau / 12) * .42 for i in range(13)], [.035] * 13, 5)
+            rod(chrome, c + Vector((s * .60, 0, 0)), c + Vector((s * .84, 0, 0)), .08, n=8); rod(cyan, c + Vector((s * .84, 0, 0)), c + Vector((s * .87, 0, 0)), .06, n=8)
 
 
 def mender(p):
@@ -354,6 +423,14 @@ def mender(p):
         rod(steel, (0, -.14, z + 1.0), (0, -.10, z + 1.55), .045, n=8); ring(tint, (0, -.10, z + 1.50), .16, .02, wide=.05); lamp(0, -.10, z + 1.62, .10, cyan)
         for s in (-1, 1):
             tube(hose, [(0, -.12, z + 1.45), (s * .40, .10, z + 1.35), (s * .62, .40, z + .95)], [.03] * 3, 5); lamp(s * .62, .40, z + .92, .06, cyan)
+    with p.graft("3a"):                       # Field Surgeon
+        for s in (-1, 1):
+            t = p.hit * s; limb(steel, (s * .10, -.16, z + 1.06), (s * .52, .86, z + .58 - .10 * t), .60, .60, (s, 0, .8), .05, .035, 6); spike(chrome, (s * .52, .86, z + .58 - .10 * t), (s * .48, .92, z + .34 - .10 * t), .035)
+        box(pale, 0, -.50, z + .62, .34, .10, .26, 0); box(red, 0, -.56, z + .72, .20, .02, .06, 0); box(red, 0, -.56, z + .65, .06, .02, .20, 0)
+    with p.graft("3b"):                       # Growth
+        for s in (-1, 1):
+            tube(skin, [(s * .46, .74, z + .04), (s * .66, .92, z + .30), (s * .58, 1.02, z + .66), (s * .34, .94, z + .86)], [.09, .08, .06, .04], 7); ball(stone, s * .30, .92, z + .88, .12, seg=6)
+        box(stone, 0, .88, z + .02, .60, .20, .22, 0)
 
 
 def lobber(p):
@@ -384,6 +461,14 @@ def lobber(p):
     with p.graft("2"):                        # Loader
         for s in (-1, 1):
             rod(steel, (s * .50, .60, z), (s * .50, .50, z + .62), .05, n=7); ram((s * .50, .50, z + .62), (s * .20, .34, z + .66), .055); cyl(fluid, s * .50, .76, z, .07, .36, n=8, bevel=0)
+    with p.graft("3a"):                       # Fire Shells
+        ring(orange, q + way * .84, .30, .035, way, .06)
+        for s in (-1, 1):
+            ball(orange, s * .34, .66, z + .44, .13, seg=8); rod(dark, (s * .42, -.10, z + .10), (s * .42, -.10, z + .52), .06, n=7); rod(orange, (s * .42, -.10, z + .52), (s * .42, -.10, z + .56), .05, n=7)
+    with p.graft("3b"):                       # Tar
+        for s in (-1, 1):
+            cyl(dark, s * .56, .16, z - .02, .15, .44, n=10, bevel=0); ring(tint, (s * .56, .16, z + .12), .15, .015, wide=.05); ring(tint, (s * .56, .16, z + .32), .15, .015, wide=.05)
+        ring(dark, q + way * .96, .27, .06, way, .08); drip(tuple(q + way * .92 + Vector((.12, -.20, 0))), .30, .04)
 
 
 def strider(p):
@@ -428,6 +513,127 @@ def strider(p):
     with p.graft("2"):                        # Heavy Gun
         rod(steel, g + Vector((0, -.30 + kick, .02)), g + Vector((0, -.98 + kick, .02)), .11, n=10); rod(tint, g + Vector((0, -.96 + kick, .02)), g + Vector((0, -1.16 + kick, .02)), .14, n=10); rod(cyan, g + Vector((0, -1.155 + kick, .02)), g + Vector((0, -1.17 + kick, .02)), .09, n=8)
         cyl(steel, .62, .06 + lean + kick, 1.62 + b, .13, .40, n=10, bevel=0); cyl(fluid, .62, .06 + lean + kick, 2.02 + b, .09, .04, n=8, bevel=0)
+    with p.graft("3a"):                       # Climber
+        for s in (-1, 1):
+            for i, y in enumerate((-.42, .42)):
+                f, up = p.foot((0 if s < 0 else .5) + .5 * i)
+                foot = Vector((s * .66, y * 1.12 + f * .9, .10 + up))
+                for t in (-1, 0, 1):
+                    horn(chrome, [foot + Vector((t * .12, -.06, .10)), foot + Vector((t * .20, -.34, .10)), foot + Vector((t * .22, -.46, -.08))], .045)
+        for s in (-1, 1):
+            cyl(steel, s * .30, .74 + lean, 1.16 + b, .12, .20, n=9, bevel=0); tube(hose, [(s * .30, .74 + lean, 1.36 + b), (s * .10, .80 + lean, 1.52 + b), (0, .62 + lean, 1.60 + b)], [.03] * 3, 5)
+    with p.graft("3b"):                       # Stomp
+        for s in (-1, 1):
+            for i, y in enumerate((-.42, .42)):
+                f, up = p.foot((0 if s < 0 else .5) + .5 * i)
+                cyl(steel, s * .66, y * 1.12 + f * .9, up, .30, .12, r2=.22, n=10, bevel=0); ring(orange, (s * .66, y * 1.12 + f * .9, .15 + up), .21, .02, wide=.04)
+
+
+def lure(p):
+    b = .04 * p.sway(0, 2)
+    d = -.06 * max(0, p.hit)
+    for s in (-1, 1):
+        f, up = p.foot(0 if s < 0 else .5)
+        limb(skin_low, (s * .10, .06, .62 + b), (s * .13, f + .03, .06 + up), .32, .31, (0, -1, .1), .075, .045, 7); box(hull2, s * .13, f - .02, up, .11, .22, .05, 0)
+    tube(skin, [(0, .08, .58 + b), (0, .06, .80 + b), (0, .0 + d, 1.0 + b)], [.12, .15, .12], 10)
+    ball(skin, 0, -.05 + d, 1.12 + b, .09, seg=8); box(visor, 0, -.135 + d, 1.13 + b, .11, .02, .03, 0)
+    # It is mostly the horn on its back, and the sac that blows it
+    puff = .17 + .05 * max(0, -p.hit)
+    ball(core, 0, .24, .88 + b, puff, (1, .8, 1.15), seg=10); ring(steel, (0, .24, .88 + b), puff, .012, wide=.05)
+    q = Vector((0, .22, 1.04 + b)); w = Vector((0, -.45, .89))
+    tube(steel, [q, q + w * .22, q + w * .42], [.05, .08, .20], 10); ring(tint, q + w * .42, .19, .03, w, .05); rod(orange, q + w * .40, q + w * .425, .15, n=10)
+    for s in (-1, 1):
+        hand = Vector((s * .24, -.10 + .10 * p.sway(0 if s < 0 else .5), .66 + b)); limb(skin, (s * .12, .02 + d, .94 + b), hand, .20, .20, (s, .6, .1), .05, .035, 6)
+        lamp(s * .12, .16, 1.08 + b, .03, orange)
+    with p.graft("1"):                        # Thick Hide
+        for s in (-1, 1):
+            for i in range(3):
+                ball(old, s * .13, .02 + d * .5, .96 + b - .14 * i, .105, (.8, 1.2, .8), seg=7)
+        box(old, 0, -.10 + d, .62 + b, .24, .07, .24, 0, top=.8)
+    with p.graft("2"):                        # Louder
+        for s in (-1, 1):
+            w2 = Vector((s * .62, -.30, .72)).normalized(); tube(steel, [q, q + w2 * .20, q + w2 * .36], [.04, .06, .14], 9); ring(tint, q + w2 * .36, .13, .022, w2, .04); rod(orange, q + w2 * .345, q + w2 * .365, .10, n=9)
+    with p.graft("3a"):                       # Decoy
+        for s in (-1, 1):
+            rod(steel, (s * .20, .30, .60 + b), (s * .20, .30, 1.12 + b), .05, n=8); lamp(s * .20, .30, 1.16 + b, .055, cyan)
+        rod(cyan, (-.20, .30, .84 + b), (.20, .30, .84 + b), .02, n=6)
+    with p.graft("3b"):                       # Sting
+        t = .05 * p.sway()
+        tube(skin, [(0, .22, .62 + b), (t, .50, .60 + b), (t * 2, .70, .84 + b), (t * 2, .58, 1.12 + b)], [.08, .07, .055, .04], 8); spike(acid, (t * 2, .58, 1.10 + b), (t * 2, .36, 1.22 + b), .05)
+
+
+def revenant(p):
+    b = .04 * p.sway(0, 2)
+    d = -.16 * max(0, p.hit)
+    for s in (-1, 1):
+        f, up = p.foot(0 if s < 0 else .5)
+        k = Vector((s * .17, .26 + f, .36 + up)); limb(skin, (s * .14, .10, .82 + b), k, .36, .36, (0, -1, .1), .12, .06, 8); rod(steel, k, (s * .17, f + .02, .06 + up), .045, n=8); ball(hull2, *k, .07, seg=8); claws((s * .17, f + .02, .06 + up), (0, -1, -.1), .20, 3, chrome)
+    tube(skin, [(0, .12, .78 + b), (0, .10, 1.02 + b), (0, -.04 + d, 1.32 + b)], [.14, .19, .25], 11)
+    for i in range(3):                        # ribs around what glows inside
+        ring(bone, (0, .02 + d * i / 3, 1.0 + b + i * .11), .19 + i * .02, .02, (0, -.2, 1), .035)
+    ball(core, 0, -.14 + d * .7, 1.12 + b, .11, seg=9)
+    h = Vector((0, -.20 + d, 1.50 + b)); ball(skin, *h, .12, (.85, 1.15, 1), seg=9); box(steel, 0, h.y + .01, h.z + .05, .22, .22, .06, 0, top=.8); box(red, 0, h.y - .125, h.z + .02, .15, .03, .035, 0)
+    box(bone, 0, h.y - .10, h.z - .10, .14, .08, .05, 0)
+    for s in (-1, 1):
+        rest = Vector((s * .36, -.30 + .08 * p.sway(0 if s < 0 else .5), .92 + b))
+        hand = p.reach((s * .42, .02, 1.66), rest, (s * .06, -.74, 1.02)) if s > 0 else p.reach((s * .40, -.56, 1.0), rest, (s * .40, -.06, 1.3))
+        ball(tint, s * .27, -.02 + d, 1.36 + b, .12, seg=8); limb(skin, (s * .27, -.02 + d, 1.34 + b), hand, .34, .34, (s, .6, .1), .09, .06, 8); claws(hand, (0, -.8, -.45), .34, 3, bone)
+        horn(bone, [(s * .16, .12 + d * .5, 1.36 + b), (s * .24, .28 + d * .5, 1.56 + b), (s * .20, .30 + d * .5, 1.78 + b)], .045)
+    with p.graft("1"):                        # Hunger
+        ball(core, 0, .10, .84 + b, .15, (1, 1, .8), seg=8)
+        for i in range(7):
+            x = (i - 3) * .05; spike(bone, (x, -.10, 1.0 + b), (x, -.20, .90 + b), .022); spike(bone, (x, -.08, .80 + b), (x, -.19, .88 + b), .022)
+    with p.graft("2"):                        # Sinew
+        for s in (-1, 1):
+            tube(red, [(s * .12, .08 + d, 1.44 + b), (s * .32, .06 + d, 1.48 + b), (s * .40, -.06 + d, 1.18 + b)], [.03, .045, .03], 6); ram((s * .22, .14, 1.16 + b), (s * .30, .04 + d, 1.36 + b), .035)
+    with p.graft("3a"):                       # Undying
+        for s in (-1, 1):
+            cyl(cyan, s * .10, .28, 1.02 + b, .06, .28, n=9, bevel=0); cyl(tint, s * .10, .28, 1.30 + b, .07, .04, n=9, bevel=0); tube(hose, [(s * .10, .28, 1.34 + b), (s * .14, .14 + d, 1.50 + b), (s * .06, -.06 + d, 1.46 + b)], [.022] * 3, 5)
+        seam([(-.06, -.24 + d * .7, 1.28 + b), (.0, -.26 + d * .7, 1.14 + b), (.06, -.22 + d * .7, .98 + b)], .05)
+    with p.graft("3b"):                       # Terror
+        for i in range(5):
+            t = (i - 2) * .45; o = Vector((math.sin(t), .25, math.cos(t))); horn(bone, [h + o * .10, h + o * .26, h + o * .40 + Vector((0, .10, 0))], .035)
+        for s in (-1, 1):
+            lamp(s * .17, -.24 + d, 1.38 + b, .04, red)
+
+
+def impaler(p):
+    z = wagon(p)
+    kick = .20 * max(0, p.hit)
+    draw = max(0, -p.hit)
+    a = Vector((0, .74, z + .30)); m = Vector((0, -.98, z + .52)); w = (m - a).normalized()
+    # Two rails with a spike between them, and a muscle that draws it back
+    for s in (-1, 1):
+        rod(steel, a + Vector((s * .15, kick, 0)), m + Vector((s * .15, kick, 0)), .05, n=8)
+        for t in (.25, .50, .75):
+            box(tint, *(mix(a, m, t) + Vector((s * .16, kick, -.08))), .10, .12, .17, 0)
+        ram((s * .42, .34, z + .02), mix(a, m, .45) + Vector((s * .20, kick, -.04)), .06); limb(skin, (s * .36, .70, z + .08), mix(a, m, .20 + .10 * draw) + Vector((s * .10, 0, .10)), .32, .32, (s, .2, .6), .11, .07, 8)
+    tip = mix(a, m, .98 - .34 * draw)
+    if p.hit <= 0:
+        rod(chrome, tip - w * .85, tip, .04, n=8); spike(chrome, tip, tip + w * .26, .075)
+    ball(skin, 0, .62, z + .26, .26, (1.2, 1, .9), lump=.10, seg=11); ring(steel, (0, .62, z + .26), .27, .02, (0, 1, .1), .07)
+    box(steel, 0, -.30, z, .56, .50, .22, 0, top=.8); ball(skin, .34, -.44, z + .26, .13, seg=9); box(steel, .34, -.48, z + .29, .24, .18, .08, 0); box(visor, .34, -.575, z + .275, .17, .02, .04, 0)
+    with p.graft("1"):                        # Hardened Tip
+        for i in range(3):
+            rod(chrome, (-.40, .10 + i * .06, z + .06 + i * .10), (-.40, .82 + i * .06, z + .06 + i * .10), .035, n=7); spike(tint, (-.40, .12 + i * .06, z + .06 + i * .10), (-.40, -.10 + i * .06, z + .06 + i * .10), .06)
+        if p.hit <= 0:
+            for s in (-1, 1):
+                spike(tint, tip, tip - w * .20 + Vector((s * .12, 0, 0)), .04)
+    with p.graft("2"):                        # Long Rail
+        for s in (-1, 1):
+            rod(steel, m + Vector((s * .15, kick, 0)), m + w * .52 + Vector((s * .15, kick, 0)), .055, n=8)
+        for t in (.10, .40):
+            ring(cyan, m + w * t + Vector((0, kick, 0)), .20, .035, w, .07)
+    with p.graft("3a"):                       # Skewer
+        for s in (-1, 1):
+            cyl(steel, s * .30, .92, z + .02, .10, .50, n=9, bevel=0); cyl(cyan, s * .30, .92, z + .52, .07, .05, n=8, bevel=0)
+        for t in (.35, .62, .88):
+            ring(tint, mix(a, m, t) + Vector((0, kick, 0)), .21, .03, w, .05)
+    with p.graft("3b"):                       # Harpoon
+        rod(steel, (-.26, .20, z + .62), (.26, .20, z + .62), .17, n=11); rod(dark, (-.20, .20, z + .62), (.20, .20, z + .62), .20, n=11)
+        for s in (-1, 1):
+            rod(tint, (s * .24, .20, z + .62), (s * .28, .20, z + .62), .22, n=11)
+        tube(chrome, [(0, .04, z + .72), (0, -.30, z + .66), tuple(tip)], [.022] * 3, 5)
 
 
 creature("mauler", mauler, (.28, .5, .11), .5)
@@ -441,3 +647,6 @@ creature("strider", strider, (.36, .6, .22), .5)
 creature("marksman", marksman, (.30, .5, .13), .5)
 creature("bulwark", bulwark, (.22, .55, .09), .5)
 creature("breaker", breaker, (.30, .5, .12), .5)
+creature("lure", lure, (.30, .5, .13), .5)
+creature("revenant", revenant, (.34, .5, .16), .5)
+creature("impaler", impaler, (TREAD * ROLL * .25, .5, 0), .5)

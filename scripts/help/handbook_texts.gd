@@ -203,7 +203,8 @@ static func _travel_line(travel: Travel) -> String:
 		var ground := (load("res://resources/terrain/%s.tres" % id) as TerrainType).display_name.to_lower()
 		parts.append("not over %s" % ground if share == 0.0 else "over %s at %d%% of its speed%s" % [
 			ground, roundi(share * 100.0),
-			", up to one level high" if travel.climbs > 0.0 and share < 1.0 and ground == "cliff" else ""])
+			", up to %s high" % ("one level" if travel.climbs < 5.0 else "two levels") if (
+				travel.climbs > 0.0 and share < 1.0 and ground == "cliff") else ""])
 	for id: String in travel.breaks:
 		var thing := (load("res://resources/scenery/%s.tres" % id) as SceneryData).display_name.to_lower()
 		parts.append("through %s at %d%%, which it tramples down for good" % [
@@ -212,6 +213,61 @@ static func _travel_line(travel: Travel) -> String:
 		travel.display_name.to_lower(),
 		", and needs a gap of %d cells" % travel.width if travel.width > 1 else "",
 		": %s" % ", ".join(parts) if not parts.is_empty() else ""]
+
+
+## What units do by themselves; see UnitTraits.
+static func _trait_lines(data: EntityData) -> PackedStringArray:
+	var lines := PackedStringArray()
+	var notice := NoticeAbility.of(data)
+	if notice != null:
+		lines.append("Natives notice it from %s times as far as others" % _number(notice.distance))
+		if notice.patience != 1.0:
+			lines.append("They go on after it for %s times as long" % _number(notice.patience))
+	var leech := LeechAbility.of(data)
+	if leech != null:
+		lines.append("Gets %d%% of the health of whatever it kills" % roundi(leech.share * 100.0))
+	var pack := PackAbility.of(data)
+	if pack != null:
+		lines.append("Does %d%% more damage for each other %s within %s, for up to %d" % [
+			roundi(pack.damage * 100.0), data.display_name, _number(pack.radius), pack.most])
+	var frenzy := FrenzyAbility.of(data)
+	if frenzy != null:
+		lines.append("Attacks faster the more it is hurt, by up to %d%%" % roundi(frenzy.faster * 100.0))
+	var aura := AuraAbility.of(data)
+	if aura != null:
+		lines.append_array(_effect_lines(aura.effect, "Whoever is within %s" % _number(aura.radius)))
+	var decoy := DecoyAbility.of(data)
+	if decoy != null:
+		lines.append("When hit, leaves a double for %s seconds, once every %s" % [
+			_number(decoy.lasts), _number(decoy.interval)])
+	var rise := RiseAbility.of(data)
+	if rise != null:
+		lines.append("Gets up once after it is killed, with %d%% health" % roundi(rise.share * 100.0))
+	var landing := LandingAbility.of(data)
+	if landing != null:
+		lines.append("Coming off a cliff it throws natives within %s, for %s damage" % [
+			_number(landing.push.radius), _number(landing.damage)])
+	return lines
+
+
+## What a hit or an aura does besides damage. who is the start of each line.
+static func _effect_lines(effect: HitEffect, who: String) -> PackedStringArray:
+	var lines := PackedStringArray()
+	if effect.slows > 0.0:
+		lines.append("%s is %d%% slower for %s seconds" % [
+			who, roundi(effect.slows * 100.0), _number(effect.slow_time)])
+	if effect.marks > 0.0:
+		lines.append("%s takes %d%% more damage for %s seconds" % [
+			who, roundi(effect.marks * 100.0), _number(effect.mark_time)])
+	if effect.corrodes > 0.0:
+		lines.append("%s loses %d%% of its armor" % [who, roundi(effect.corrodes * 100.0)])
+	if effect.stuns > 0.0:
+		lines.append("%s is stunned for %s seconds, if it is large" % [who, _number(effect.stuns)])
+	if effect.pulls > 0.0:
+		lines.append("%s is dragged up to %s closer" % [who, _number(effect.pulls)])
+	if effect.frightens > 0.0:
+		lines.append("%s runs away for %s seconds, if it is small" % [who, _number(effect.frightens)])
+	return lines
 
 
 static func _numbers(data: EntityData) -> String:
@@ -240,11 +296,21 @@ static func _numbers(data: EntityData) -> String:
 			lines.append("Goes through armor")
 		if attack.against_buildings != 1.0:
 			lines.append("Does %s times the damage to native buildings" % _number(attack.against_buildings))
+		if attack.line > 0.0:
+			lines.append("Hits everybody in the line of its shot")
+		if attack.salvo > 1:
+			lines.append("Hits %d natives at once" % attack.salvo)
+		if attack.on_hit != null:
+			lines.append_array(_effect_lines(attack.on_hit, "Whoever it hits"))
 		if attack.ignites > 0.0:
 			lines.append("Can start a fire")
 	var armor := ArmorAbility.of(data)
 	if armor != null:
-		lines.append("Armor takes %s off every hit" % _number(armor.amount))
+		if armor.amount > 0.0:
+			lines.append("Armor takes %s off every hit" % _number(armor.amount))
+		if armor.standing > 0.0:
+			lines.append("Armor takes %s off every hit while it closes the way" % _number(
+				armor.amount + armor.standing))
 	var thorns := ThornsAbility.of(data)
 	if thorns != null:
 		lines.append("Whoever hits it by hand takes %s damage" % _number(thorns.damage))
@@ -253,13 +319,20 @@ static func _numbers(data: EntityData) -> String:
 		lines.append("Heals %s every %s seconds within %s" % [
 			_number(mend.amount), _number(mend.interval), _number(mend.radius)
 		])
+		if mend.for_fallen > 0.0:
+			lines.append("Brings back those a squad has lost %s times as fast" % _number(1.0 + mend.for_fallen))
+		if mend.buildings > 0.0:
+			lines.append("Gives buildings there %s health each time" % _number(mend.buildings))
 	var burst := BurstAbility.of(data)
 	if burst != null:
 		lines.append("Bursts for %s damage within %s%s" % [
 			_number(burst.damage), _number(burst.radius), ", and starts a fire" if burst.ignites else ""
 		])
+	if burst != null and burst.seeds > 0:
+		lines.append("Leaves %d smaller bursts behind" % burst.seeds)
 	if burst != null and burst.push != null:
 		lines.append(_push_line(burst.push))
+	lines.append_array(_trait_lines(data))
 	var stomp := StompAbility.of(data)
 	if stomp != null:
 		lines.append("Stamps on natives within %s for %s damage, every %s seconds at most%s" % [

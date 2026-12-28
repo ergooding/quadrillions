@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="UnitUpgradeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progress/unit_upgrade_data.gd" id="unit_upgrade_data"]
+
+[resource]
+script = ExtResource("unit_upgrade_data")
+id = "lure_thick_hide"
+display_name = "Thick Hide"
+description = "A coat of hide, so that it lasts until it is home."
+icon = "heart"
+hotkey = "T"
+cost = {"money": 60, "timber": 20}
+branch = 1
+research_time = 25.0
+unit = "lure"
+level = 1
+health_factor = 1.4

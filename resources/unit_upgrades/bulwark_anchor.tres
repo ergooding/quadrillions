@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="UnitUpgradeData" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/progress/unit_upgrade_data.gd" id="unit_upgrade_data"]
+[ext_resource type="Resource" path="res://resources/tech_data/symbiosis.tres" id="symbiosis"]
+[ext_resource type="Resource" path="res://resources/unit_upgrades/bulwark_spikes.tres" id="bulwark_spikes"]
+[ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+[ext_resource type="Script" path="res://scripts/abilities/armor_ability.gd" id="armor_ability"]
+[ext_resource type="Script" path="res://scripts/progress/tech_data.gd" id="tech_data"]
+
+[sub_resource type="Resource" id="Added1"]
+script = ExtResource("armor_ability")
+amount = 0.0
+standing = 3.0
+
+[resource]
+script = ExtResource("unit_upgrade_data")
+id = "bulwark_anchor"
+display_name = "Anchor"
+description = "While it closes the way, armor takes 3 off every hit."
+icon = "plate"
+hotkey = "A"
+cost = {"money": 260, "stone": 60, "organic": 130}
+branch = 1
+research_time = 75.0
+unit = "bulwark"
+level = 3
+graft = "3a"
+requires = Array[ExtResource("tech_data")]([ExtResource("symbiosis"), ExtResource("bulwark_spikes")])
+adds = Array[ExtResource("ability")]([SubResource("Added1")])
