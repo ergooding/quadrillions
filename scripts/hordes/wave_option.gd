@@ -4,7 +4,7 @@ extends Resource
 
 @export var enemy: EnemyData = null
 
-## How much of a wave's threat one takes up. A plain enemy is 1.
+## How much of a wave's threat one takes up. A Forager is 1.
 @export var threat: float = 1.0
 
 ## The first wave it can be in, counted from 1.

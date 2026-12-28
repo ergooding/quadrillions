@@ -247,16 +247,16 @@ Enemies flow to the Town Hall like water down a drain. Every cell has a height, 
 - **Seeds**: every run has a new seed, which bends the ways of each enemy type differently. The same seed and layout always give the same streams.
 - **Waves come from the native settlements**, which are outlined in red and shown on the minimap. The first two waves come from the one nearest to the Town Hall by foot, the next two from the nearest two and so on, and the final assault from all of them. Nothing can be built on a settlement, and nobody can attack one yet.
 - **Time to prepare**: 60 seconds before the first wave, 120 before each of the next and 180 before the final assault, counted from when the last enemy of a wave has set out.
-- **What is in a wave** follows from rules rather than a list. Every wave has an amount of threat that grows with its number and with the danger of the world. It is divided over Foragers and up to three other types, picked by the seed of the run. The files in `resources/wave_data/` have the rules for each kind of world.
-- **Crowds spill over.** If more of a wave comes to a gap than can get through, those who would have to wait take another way in, as long as that is quicker than waiting and at most half as long again. Who goes where depends on their lane and on how large the wave is, not on who happens to stand there, so the route preview shows it.
+- **What is in a wave** follows from rules rather than a list. Every wave has an amount of threat that grows with its number and with the danger of the world. About half of it is Skitters, by far the most numerous. The rest is divided over up to three other types, picked by the seed of the run. The files in `resources/wave_data/` have the rules for each kind of world.
+- **Crowds spill over.** If more of a wave comes to a gap than can get through, those who would have to wait take another way in, as long as that is quicker than waiting and at most half as long again. Small and fast natives take up less room. Who goes where depends on their lane and on how large the wave is, not on who happens to stand there, so the route preview shows it.
 
 ## The natives
 The enemies are the native creatures of the rim worlds. All of them drop organic material and something else, more for the larger ones.
 
 | Type | What it does | Also drops |
 |---|---|---|
-| Forager | The common one. Walks up and tears at what closes its way | A little money, stone, timber or supplies |
-| Skitter | Small and fast, in large numbers, spread wide | A little money or timber |
+| Skitter | The swarm: small, fast and weak, spread wide, and most of every wave | Very little money, stone or timber |
+| Forager | Bigger than a Skitter. Walks up and tears at what closes its way | A little money, stone, timber or supplies |
 | Hulk | Its armor takes something off every hit, so light shots hardly count | A lot of stone or money |
 | Slinger | Throws at buildings and units beside its way, without stopping | Timber or money |
 | Bloat | Bursts when it dies or gets to a building, and sets fire to what burns | Money, or more organic material |
@@ -264,7 +264,7 @@ The enemies are the native creatures of the rim worlds. All of them drop organic
 | Matriarch | Leads the largest swarms, and lets out a brood when it falls | Money, and a lot of stone, timber or supplies |
 
 - None of them leaves its way for anything, so the route preview stays true for all of them.
-- The mix differs by world: Hulks in the Highlands, Skitters in the Barrens, Bloats in the Fenland.
+- The mix differs by world: Hulks in the Highlands, even more Skitters in the Barrens, Bloats in the Fenland.
 - Up to 2000 can be on the map at once. If there are more in a wave, the rest sets out as soon as there is room.
 
 ## Fire

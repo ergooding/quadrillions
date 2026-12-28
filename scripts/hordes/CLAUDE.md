@@ -20,6 +20,7 @@ This needs no code if the parts exist: armor, shooting, mending, bursting and br
 - `HordeUnit.size` and `radius` are only looks. Where an enemy goes and what it reaches must not depend on them.
 - **Waves come from rules**, not from lists. `WavePlan` must give the same waves for the same seed and danger. It must not use the global `randf()`.
 - Thousands of enemies are updated every frame. Avoid work that compares all of them with each other, and don't make a node per enemy.
-- **Loot:** base enemies always give organic material and a little of one other resource. Any resource may drop, and drops grow with the type.
+- **Loot:** base enemies, Skitters included, always give organic material and a little of one other resource. Any resource may drop, and drops grow with the type.
+- **Skitters are the swarm.** They are the `plain` type in every `wave_data` file. No other type may outnumber them.
 - Waves start from the native settlements, more of them as the run goes on, nearest first.
 - Look up enemies near a spot with `HordeManager`'s buckets.

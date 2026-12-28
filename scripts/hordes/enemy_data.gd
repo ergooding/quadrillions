@@ -57,6 +57,12 @@ func look_up_parts() -> void:
 	shoots = AttackAbility.of(self) != null and AttackAbility.of(self).is_ranged()
 
 
+## How much of the room in a gap one takes up, compared to one with a radius of 0.2 and a
+## speed of 3: small and fast ones are through sooner. See FlowField.ROOM_PER_CELL.
+func room_taken() -> float:
+	return radius / 0.2 * 3.0 / MoveAbility.of(self).speed
+
+
 ## What one kill yields, as resource id -> amount.
 func roll_loot() -> Dictionary:
 	var result := loot.duplicate()

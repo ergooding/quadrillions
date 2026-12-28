@@ -43,7 +43,8 @@ const STEADY_TIME: float = 1.0
 const STEP: float = 0.5
 ## A way is a gap where it is at most this many cells wide.
 const GAP_WIDTH: int = 4
-## Enemies of a wave that a gap has room for, for each cell of its width.
+## Enemies of a wave that a gap has room for, for each cell of its width. Small and fast ones
+## count for less, see EnemyData.room_taken.
 const ROOM_PER_CELL: float = 12.0
 ## How much longer a way around may be, in seconds on plain ground, for each time over that a
 ## gap is full, and at most.

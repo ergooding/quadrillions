@@ -12,6 +12,12 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 Evan asked for all open issues to be worked out and built on one branch, `issues-autonomy`, without anybody to ask, and to review the result afterwards. Evan's direction for it: a hybrid of 4X and roguelike, whose levels combine unit-based RTS and tower defense in the way of They Are Billions. Unless an entry says that Evan decided it, **everything in this section is Claude's pick and Unconfirmed**, the numbers included. [docs/ISSUE_REVIEW.md](docs/ISSUE_REVIEW.md) goes through it issue by issue. Evan had the branch merged into `main` later that day. The merge confirms none of the picks.
 
+### Skitters are the swarm
+They are by far the most numerous natives, much smaller than the others, and a Forager looks big beside them. This replaces Foragers as the common native. Bigger natives belong more to the armies and to exploring, which isn't designed yet.
+- **Why:** Evan agreed to the suggestion. No reason recorded.
+- **Result:** in `main`, on every kind of world. Most of a wave is Skitters: the seventh wave is about 600 natives instead of 300, and the final assault about 1,800 instead of 900. The sizes are under the next entry.
+- **Unconfirmed:** that three Skitters are worth one Forager. For that they have half the health and damage they had, 3 and 1.5, and each gives 1 organic material and 1 money, stone or timber. That Skitters are about half of a wave's threat, and two thirds in the Barrens. That Foragers are now one of the types picked for a wave, and the only one in the first two. That a Matriarch lets out 20 Skitters instead of 10. That small and fast natives count for less in a crowded gap, so that the larger numbers don't spill over to other ways sooner.
+
 ### Sizes differ more, crowds have shade, and limbs move faster
 - **Why:** Evan wants more disparity between the units and simple shadowing that gives the swarm depth. Units felt sluggish, limbs swung very slowly, and it was hard to parse how big anything is next to the world.
 - **Decided by Evan:** the Skitter is the most numerous native.
