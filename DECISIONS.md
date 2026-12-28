@@ -13,6 +13,7 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 ### Gatherers use up the deposits
 Every deposit holds an amount of its resource. Gatherers take from it, and once it is empty, it is gone from the map.
 - **Why:** Evan's request. No reason recorded.
+- **Decided by Evan:** dense forest and rock that are used up just open the way, for natives too, so that the player has to stay aware.
 - **Status:** not built yet (#39). Until then deposits never run out.
 
 ### Waves start when the player finds the first enemy base
