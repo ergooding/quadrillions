@@ -10,6 +10,12 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-28
 
+### Groups arrange themselves
+Units that are sent somewhere together line up by what they do: those who fight hand to hand in front, those who shoot behind them.
+- **Decided by Evan:** that units organize themselves in sensible ways, such as melee first and ranged at the back.
+- **Result:** in `main`, for Move, Attack and Patrol. See "Armies" in `DESIGN.md`.
+- **Unconfirmed:** the five rows, with those that close the way before the others of their kind, and those that can't fight last. That the front faces the natives' route after a Move, and ahead after an Attack or a Patrol. That units further back slow down, to a quarter of their speed at most, until those in front are ahead of them. That Menders and Lures now come along when the others are sent to attack a spot. Units that gather at a rally point don't arrange themselves yet.
+
 ### Scatter Towers are taller than walls
 Their barrels are above the top of a wall, and the whole tower is about as tall as a Gun Tower.
 - **Decided by Evan:** that they were not tall enough next to walls.

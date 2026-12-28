@@ -11,6 +11,8 @@ text = "Creatures that the settlers build from organic material to guard the set
 
 They gather around the flag of the building they come from and guard that spot. Select the building and right-click to move the flag. Selected units take orders of their own; see Controls.
 
+Units that are sent somewhere together arrange themselves: those who fight hand to hand in front, those who shoot behind them, and helpers last.
+
 There are two groups: mobile obstacles, which close the way, and those that stand alone, which are cheap enough to lose.
 
 Mobile obstacles are squads (Bulwarks, Maulers and Spitters), vehicles (Lobber, Impaler, Mender and Martyr), the Strider that walks on legs, and the Behemoth. A vehicle and a Strider close two by two cells where they stand, and a Behemoth three by three. They need gaps as wide as that to get through. They cost money every minute.

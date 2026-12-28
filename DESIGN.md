@@ -444,6 +444,8 @@ Units are obstacles that walk, so that the player can rebuild the enemies' way a
 ## Armies
 An army is whatever is selected, or kept under a number. Units that are ordered to move, attack a spot, patrol or dig in together walk at the pace of the slowest.
 
+- **They arrange themselves** when they are sent somewhere together. From the front to the back: lines and squares that fight hand to hand, single units that do, lines and squares that shoot, single units that do, and those that can't fight. The front looks towards the natives' route after a Move, and ahead after an Attack or a Patrol. On the way, units further back slow down until the ones in front are ahead of them. A single type stands as before.
+- **Those that can't fight** come along behind when the others are sent to attack a spot, except for workers and gatherers.
 - **Dig in** turns an army into a ring that is closed all around. It takes at least one squad that can close the way. Workers, woodcutters and quarriers can't dig in.
 - **The ring** is as wide as the lines and squares of its squads allow. Those who fight hand to hand stand in it, the strongest towards the natives, and the others inside. If there are too few, some who shoot help out, or everybody spreads thinner. Cliffs, lakes, rocks and buildings are part of the ring, so an army closes less ground beside them.
 - **Before the click** the outline shows every place, and the route preview what the natives will do about it, also without pausing.

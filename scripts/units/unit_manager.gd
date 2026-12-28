@@ -96,6 +96,7 @@ func _exit_tree() -> void:
 		unit.prey = null
 		unit.ride = null
 		unit.queued = []
+		unit.march = null
 		if unit.squad != null:
 			unit.squad.forget_targets()
 
@@ -166,14 +167,16 @@ func make_room_for(group: Array[PlayerUnit]) -> void:
 
 ## Send units to a spot, which becomes their post. They stand around it like around a flag.
 ## They don't stop for enemies, unless they are to fight on the way. first_place is the place
-## around the spot that the first of them gets.
+## around the spot that the first of them gets. front is where they are to look, or zero for to
+## where the natives come from.
 func order_move(
-		group: Array[PlayerUnit], to: Vector3, fight: bool = false, first_place: int = 0) -> void:
+		group: Array[PlayerUnit], to: Vector3, fight: bool = false, first_place: int = 0,
+		front: Vector3 = Vector3.ZERO) -> void:
 	for i: int in range(group.size()):
 		var unit := group[i]
 		_begin_order(unit, PlayerUnit.Order.ADVANCE if fight else PlayerUnit.Order.MOVE)
 		unit.is_under_way = true
-		_give_place(unit, to, first_place + i)
+		_give_place(unit, to, first_place + i, front)
 
 
 ## Have units stand the other way around, on the spot they are on or going to.
@@ -501,6 +504,8 @@ func _begin_order(unit: PlayerUnit, order: PlayerUnit.Order) -> void:
 		unit.pack_left = unit.dig_in.pack_time * minf(unit.dug_for / unit.dig_in.dig_time, 1.0)
 		unit.leave_camp()
 	unit.mover.pace = INF
+	unit.mover.held = 1.0
+	unit.march = null
 	unit.together = null
 	unit.has_checked_way = false
 	unit.order = order
@@ -530,19 +535,24 @@ func _set_post(unit: PlayerUnit, rally: Vector3) -> void:
 
 
 ## Give a unit a place at a spot it is sent to, together with others.
-func _give_place(unit: PlayerUnit, at: Vector3, place: int) -> void:
+func _give_place(
+		unit: PlayerUnit, at: Vector3, place: int, front: Vector3 = Vector3.ZERO) -> void:
 	if unit.block != null:
-		_plan_stand(unit, at)
+		_plan_stand(unit, at, Vector2i.ZERO, front)
 	else:
 		unit.post = _place_around(at, place)
 
 
 ## Give a unit cells to close at a spot, beside those of other units. Without an axis it lines
 ## up across the way of the natives, or from one side of a gap to the other.
-func _plan_stand(unit: PlayerUnit, at: Vector3, axis: Vector2i = Vector2i.ZERO) -> void:
+func _plan_stand(
+		unit: PlayerUnit, at: Vector3, axis: Vector2i = Vector2i.ZERO,
+		front: Vector3 = Vector3.ZERO) -> void:
 	var taken := _cells_of_others([unit])
 	var length := unit.block.line_length
 	var natives_go := horde_manager.way_at(at)
+	if front != Vector3.ZERO:
+		natives_go = Vector2(-front.x, -front.z)
 	if unit.block.is_square:
 		unit.stand = StandPlanner.find_square(at, length, taken)
 		unit.post = at if unit.stand.is_empty() else _middle_of(unit.stand)
@@ -749,6 +759,7 @@ func _think(unit: PlayerUnit) -> void:
 		if unit.block != null:
 			_plan_stand(unit, unit.position)
 	_traits.think(unit)
+	unit.mover.held = 1.0 if unit.march == null else unit.march.pace_of(unit)
 	unit.target = _choose_target(unit)
 	if unit.target == null and (was_busy or unit.needs_path):
 		var goal := unit.task_spot if unit.has_task else unit.post
@@ -1024,6 +1035,7 @@ func _remove_dead() -> void:
 			unit.target = null
 			unit.prey = null
 			unit.queued = []
+			unit.march = null
 			if unit.squad != null:
 				unit.squad.forget_targets()
 			BuildGrid.leave_stand(unit)

@@ -65,6 +65,8 @@ var weapon_shown: Weapon = null
 var travel: Travel = null
 ## The same for the group it was sent with, or null: they only take ways that all of them can.
 var together: Travel = null
+## Who goes ahead of whom there, or null.
+var march: Formation.March = null
 ## True once it has looked for the way to where it was sent last.
 var has_checked_way: bool = false
 ## Set while it waits for an elevator or is on it.
