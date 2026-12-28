@@ -191,6 +191,7 @@ Three kinds, each bad at what another is good at. All are on the Defensive page 
 | **Mortar** (needs Siegecraft) | a whole group, very hard, over cliffs | crowds far away | what is closer than its least range, and fast natives |
 
 - **Damage, speed and range are separate upgrades**, three levels each. Every tower gets its own, in any order, and can have all of them. Several can be worked on at once, and the tower goes on shooting. Level III needs Ballistics.
+- **Each has its own shot**: the Gun Tower fires its barrels in turn, the Scatter Tower a cone of pellets, and the Mortar a shell that can be seen flying. The shell follows its target and hurts only when it lands. Lobbers work the same way. All other shots hit at once.
 - **Fire** is a fourth upgrade for the Scatter Tower, with one level, and needs Incendiaries.
 - More range doesn't change a Mortar's least range.
 - **Upgrades show on the tower**, one part per level: bone around the barrels for damage, flesh for speed, and a mast, an antenna and an eye for range.

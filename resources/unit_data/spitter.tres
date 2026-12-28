@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="UnitData" load_steps=12 format=3]
+[gd_resource type="Resource" script_class="UnitData" load_steps=13 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/spitter.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="1"]
@@ -8,6 +8,7 @@
 [ext_resource type="Resource" path="res://resources/materials/flesh.tres" id="material"]
 [ext_resource type="Script" path="res://scripts/abilities/block_ability.gd" id="block"]
 [ext_resource type="Resource" path="res://resources/parts/dig_in.tres" id="dig_in"]
+[ext_resource type="Resource" path="res://resources/shot_looks/spit.tres" id="look"]
 
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move")
@@ -19,6 +20,7 @@ damage = 4.0
 interval = 0.9
 reach = 6.0
 shot_color = Color(0.65, 1, 0.25, 1)
+look = ExtResource("look")
 
 [sub_resource type="Resource" id="BlockAbility"]
 script = ExtResource("block")

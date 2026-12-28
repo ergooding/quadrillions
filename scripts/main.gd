@@ -62,6 +62,7 @@ var _terrain_traits: Image = null
 var _sun: DirectionalLight3D = null
 var _weather: Weather = null
 var _crowd_shade: CrowdShade = null
+var _shots: Shots = null
 
 # How far the build grid has faded in, from 0 to 1.
 var _grid_shown: float = 0.0
@@ -429,7 +430,12 @@ func _build_horde_manager() -> void:
 		_setup.world_type.waves, _map.run_seed, _setup.danger, _setup.mission.wave_count()
 	)
 	_horde_manager.map = _map
-	_horde_manager.effects_parent = self
+	_shots = Shots.new()
+	_shots.name = "Shots"
+	_shots.process_mode = Node.PROCESS_MODE_PAUSABLE
+	_shots.horde_manager = _horde_manager
+	add_child(_shots)
+	_horde_manager.shots = _shots
 	_crowd_shade = CrowdShade.new()
 	add_child(_crowd_shade)
 	_horde_manager.crowd_shade = _crowd_shade
@@ -459,7 +465,7 @@ func _build_tower_system() -> void:
 	_tower_system.name = "TowerSystem"
 	_tower_system.process_mode = Node.PROCESS_MODE_PAUSABLE
 	_tower_system.horde_manager = _horde_manager
-	_tower_system.effects_parent = self
+	_tower_system.shots = _shots
 	add_child(_tower_system)
 
 	var looks := BuildingLooks.new()
@@ -476,7 +482,7 @@ func _build_units() -> void:
 	_unit_manager.name = "UnitManager"
 	_unit_manager.process_mode = Node.PROCESS_MODE_PAUSABLE
 	_unit_manager.horde_manager = _horde_manager
-	_unit_manager.effects_parent = self
+	_unit_manager.shots = _shots
 	_unit_manager.crowd_shade = _crowd_shade
 	add_child(_unit_manager)
 	_horde_manager.unit_manager = _unit_manager

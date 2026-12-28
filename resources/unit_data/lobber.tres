@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="UnitData" load_steps=10 format=3]
+[gd_resource type="Resource" script_class="UnitData" load_steps=11 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/lobber.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="unit_data"]
@@ -7,6 +7,7 @@
 [ext_resource type="Resource" path="res://resources/materials/flesh.tres" id="flesh"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="Resource" path="res://resources/parts/dig_in.tres" id="dig_in"]
+[ext_resource type="Resource" path="res://resources/shot_looks/acid_sac.tres" id="look"]
 
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move_ability")
@@ -22,6 +23,7 @@ least_reach = 2.0
 splash = 1.4
 is_lobbed = true
 shot_color = Color(0.7, 1.0, 0.3, 1)
+look = ExtResource("look")
 
 [resource]
 script = ExtResource("unit_data")

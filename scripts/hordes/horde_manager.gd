@@ -101,8 +101,8 @@ var wave_plan: WavePlan = null
 
 ## Set by main.gd. Knows the player's units, for enemies that hurt several at once.
 var unit_manager: UnitManager = null
-## Parent for the shots of enemies. Set by main.gd.
-var effects_parent: Node3D = null
+## Draws the shots of enemies. Set by main.gd.
+var shots: Shots = null
 
 ## Where the crowd darkens the ground and each other, or null.
 var crowd_shade: CrowdShade = null
@@ -465,16 +465,22 @@ func _shoot_from_way(u: HordeUnit) -> void:
 	if target != null:
 		u.weapon.use()
 		var spot := target.nearest_spot(from)
-		ShotBeam.fire(effects_parent, from, spot, attack.shot_color)
+		shots.fire(_muzzle_of(u, spot), spot, attack)
 		unit_manager.damage(target, attack.damage, spot)
 		return
 	var building := BuildGrid.nearest_building(from, attack.reach)
 	if building != null and attack.can_reach(from, height, BuildGrid.closest_spot(building, from)):
 		u.weapon.use()
-		ShotBeam.fire(effects_parent, from, building.position, attack.shot_color)
+		shots.fire(_muzzle_of(u, building.position), building.position, attack)
 		BuildGrid.damage_building(building, attack.damage)
 	else:
 		u.weapon.cooldown = 0.25   # look again soon
+
+
+## Where a shot at a spot leaves an enemy.
+func _muzzle_of(u: HordeUnit, at: Vector3) -> Vector3:
+	var from := u.drawn_position()
+	return Vector3(from.x, u.floor_height + u.data.height * 0.75, from.z) + from.direction_to(at) * u.data.radius
 
 
 func _update_attacking(u: HordeUnit, delta: float) -> void:
@@ -502,7 +508,7 @@ func _update_attacking(u: HordeUnit, delta: float) -> void:
 			return
 		var attack := u.weapon.ability
 		if attack.is_ranged():
-			ShotBeam.fire(effects_parent, u.drawn_position(), u.attack_target.position, attack.shot_color)
+			shots.fire(_muzzle_of(u, u.attack_target.position), u.attack_target.position, attack)
 		BuildGrid.damage_building(
 			u.attack_target, attack.damage * attack.climb_force(_climb_to(u, u.attack_target))
 		)
@@ -723,7 +729,8 @@ func engage_building(building: Node3D) -> void:
 
 
 ## Let an attack hit an enemy that is at a spot, and those around it if it does that.
-## TowerSystem and UnitManager do this through Weapon.
+## unit is null if the one that was shot at has died. TowerSystem and UnitManager do this
+## through Weapon, and Shots when a shell lands.
 func strike(unit: HordeUnit, at: Vector3, damage: float, attack: AttackAbility) -> void:
 	# Before anybody is hurt, so that the dead fly too.
 	if attack.push != null:
@@ -732,9 +739,8 @@ func strike(unit: HordeUnit, at: Vector3, damage: float, attack: AttackAbility) 
 		for other: HordeUnit in index.around(at, attack.splash):
 			if other != unit and other.drawn_position().distance_to(at) <= attack.splash:
 				damage_unit(other, damage)
-		if attack.push == null:
-			burst.emit(at, attack.splash, attack.shot_color)
-	damage_unit(unit, damage)
+	if unit != null:
+		damage_unit(unit, damage)
 	if attack.ignites > 0.0:
 		ignited.emit(at, attack.splash, attack.ignites, true)
 

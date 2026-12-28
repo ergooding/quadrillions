@@ -102,6 +102,12 @@ Rationale:
 - `HandbookWindow` and `GovernmentWindow` are `ModalWindow`s: layers above any screen that pause the game and take all keys while they are open. The Handbook can open over the other one.
 - `GovernmentWindow` gets how things stand from `Government.state_of`, which also decides whether an order goes through, and what a decree would change from `Progress.factor_with`. What decrees and doctrines give and take is a list of `EffectLine`s, for cards and for articles.
 
+### Shots
+- `Shots` draws everything that is fired. `Weapon` and `HordeManager` call `fire` for what hits at once, and `Weapon` calls `launch` for a shell in a high arc, which `Shots` lands after the `air_time` of the attack with `HordeManager.strike`.
+- What a shot looks like is a `ShotLook`, the `look` of an `AttackAbility`. The files are in `resources/shot_looks/`. It decides nothing.
+- Flashes, streaks, smoke and chunks are instances of one MultiMesh. `shot_bit.gdshader` moves them from when they were made, so they cost nothing after that. The columns of their transforms hold speed, sizes and times, not a real transform. Only eight lights are shared by all flashes.
+- `TowerSystem` sends `fired` before it shoots, so that `BuildingLook` turns the turret first and `muzzle` is where the barrel really ends.
+
 ### Explosions
 - `Push` is a setting of `AttackAbility` and `BurstAbility`: how fast, how far, and how wide. With an `arc` below 360 it is a blow that sweeps to the front, for `HordeManager.push(at, push, facing)`.
 - `HordeManager.explode` throws both sides and sends `exploded`, which `main.gd` answers with an `Explosion` and by shaking the camera. Call it before dealing the damage, so that the dead fly too.

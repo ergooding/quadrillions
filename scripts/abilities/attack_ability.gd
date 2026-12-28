@@ -18,6 +18,9 @@ const SHOT_RANGE: float = 2.0
 ## share of reach. One level of the map is 2.5 high.
 @export var height_bonus: float = 0.1
 
+## What its shots look like, or null for a plain one.
+@export var look: ShotLook = null
+
 ## Color of its shots.
 @export var shot_color: Color = Color(1.0, 0.9, 0.2)
 
@@ -36,6 +39,10 @@ const SHOT_RANGE: float = 2.0
 
 ## It flies in a high arc, so that cliffs don't stop it.
 @export var is_lobbed: bool = false
+
+## Seconds that what flies in a high arc is in the air. It follows whom it was shot at, and
+## hits when it lands.
+@export var air_time: float = 0.6
 
 ## How much weaker enemies hit for every unit of height they climbed to what they attack, as a
 ## share of damage. For enemies fighting hand to hand only.

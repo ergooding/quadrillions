@@ -1,0 +1,36 @@
+## ShotLook — what the shots of a weapon look like, from the flash at its muzzle to where they
+## hit. A setting of AttackAbility; the files are in resources/shot_looks/. Shots draws them.
+## It decides nothing: when a hit counts is up to AttackAbility.
+class_name ShotLook
+extends Resource
+
+@export_group("Shot")
+## How many fly at once, and how far apart they hit, in world units.
+@export var count: int = 1
+@export var scatter: float = 0.0
+## World units per second. Only a look: what doesn't fly in a high arc hits at once.
+@export var speed: float = 70.0
+## How long and thick each is.
+@export var length: float = 1.4
+@export var width: float = 0.07
+## A soft, dull thing such as a stone, instead of something that glows.
+@export var is_dull: bool = false
+## How high the arc is, as a share of the distance.
+@export var arc: float = 0.0
+
+@export_group("Muzzle")
+## How large the flash is, in world units, and how strongly it lights up what is around it.
+@export var flash: float = 0.5
+@export var light: float = 1.0
+## How many clouds of smoke come out.
+@export var smoke: int = 2
+## How many barrels the weapon has. They take turns, unless several shots fly at once.
+@export var barrels: int = 1
+## How far they kick back, in world units, and how far the turret rocks, in degrees.
+@export var kick: float = 0.14
+@export var rock: float = 3.0
+
+@export_group("Hit")
+## How large the flash is where it hits, in world units, and how much flies off.
+@export var impact: float = 0.4
+@export var sparks: int = 5

@@ -40,12 +40,15 @@ func use() -> void:
 	cooldown = ability.interval
 
 
-## Hit an enemy that is at a spot, and draw the shot if it is one. rise is how far above the
-## ground it is drawn from.
+## Shoot at an enemy that is at a spot, or hit it by hand. A shot is drawn from the muzzle,
+## height included. side is the line that several barrels stand along.
 func attack(
-		enemy: HordeUnit, from: Vector3, at: Vector3, horde: HordeManager, effects_parent: Node3D,
-		rise: float = 0.5) -> void:
+		enemy: HordeUnit, at: Vector3, horde: HordeManager, shots: Shots, muzzle: Vector3,
+		side: Vector3 = Vector3.ZERO) -> void:
 	use()
+	if ability.is_lobbed:
+		shots.launch(enemy, muzzle, at, damage(), ability)
+		return
 	horde.strike(enemy, at, damage(), ability)
 	if ability.is_ranged():
-		ShotBeam.fire(effects_parent, from, at, ability.shot_color, rise)
+		shots.fire(muzzle, at, ability, side)

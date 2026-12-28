@@ -45,8 +45,8 @@ const FLIGHT_MARGIN: float = 0.2
 
 # Injected by main.gd before add_child.
 var horde_manager: HordeManager = null
-## Parent for the shots.
-var effects_parent: Node3D = null
+## Draws the shots.
+var shots: Shots = null
 
 ## Where the crowd darkens the ground and each other, or null.
 var crowd_shade: CrowdShade = null
@@ -774,7 +774,13 @@ func _attack_as_squad(unit: PlayerUnit) -> void:
 		if member.weapon.is_ready() and member.weapon.ability.can_reach(
 			member.position, Terrain.ground_height(member.position), at
 		):
-			member.weapon.attack(member.target, member.position, at, horde_manager, effects_parent)
+			member.weapon.attack(
+				member.target, at, horde_manager, shots, _muzzle_of(unit.data, member.position, at))
+
+
+## Where a shot at a spot leaves somebody.
+static func _muzzle_of(data: UnitData, from: Vector3, at: Vector3) -> Vector3:
+	return Terrain.lift(from) + Vector3.UP * data.height * 0.75 + from.direction_to(at) * data.radius
 
 
 func _is_fightable(enemy: HordeUnit) -> bool:
@@ -798,7 +804,8 @@ func _attack(unit: PlayerUnit) -> void:
 			unit.hp = 0.0
 			_go_off(unit.position, ability)
 			return
-		unit.weapon.attack(unit.target, unit.position, at, horde_manager, effects_parent)
+		unit.weapon.attack(
+			unit.target, at, horde_manager, shots, _muzzle_of(unit.data, unit.position, at))
 
 
 # ---------------------------------------------------------------------------

@@ -1,0 +1,298 @@
+## Shots — draws everything that is shot: flashes, tracers, smoke and hits, and the shells of
+## what flies in a high arc, which it also lands. Created by main.gd and added as a scene child
+## (NOT an autoload). Weapon and HordeManager tell it what is fired. How a shot looks is in
+## its ShotLook.
+##
+## Flashes, sparks and smoke are bits in one MultiMesh that shot_bit.gdshader moves by itself, from when
+## each was made. So a bit costs one line here and nothing afterwards, and the oldest gives
+## its place to the next.
+class_name Shots
+extends Node3D
+
+## Bits that can be there at once.
+const MOST_BITS: int = 4000
+const MOST_SHELLS: int = 64
+const LIGHTS: int = 8
+const LIGHT_TIME: float = 0.11
+## Seconds between two clouds of smoke behind a shell.
+const TRAIL_INTERVAL: float = 0.022
+## How high above the ground things are hit.
+const HIT_HEIGHT: float = 0.35
+const EARTH := Color(0.075, 0.055, 0.04)
+const SMOKE := Color(0.20, 0.19, 0.18)
+
+## As shot_bit.gdshader knows them.
+enum Bit { STREAK, FLASH, SMOKE, CHUNK }
+
+
+## One that flies in a high arc.
+class Shell:
+	var from: Vector3
+	var to: Vector3   # flat
+	var enemy: HordeUnit = null
+	var ability: AttackAbility = null
+	var damage: float = 0.0
+	var age: float = 0.0
+	var trail_left: float = 0.0
+	var at: Vector3
+	var before: Vector3
+
+
+## Set by main.gd. Whoever a shell hits is hurt through it.
+var horde_manager: HordeManager = null
+
+## The look of whatever has none of its own.
+var _plain := ShotLook.new()
+var _bits: MultiMesh = null
+var _next: int = 0
+var _material: ShaderMaterial = null
+var _clock: float = 0.0
+var _shells: Array[Shell] = []
+var _shell_mesh: MultiMesh = null
+var _lights: Array[OmniLight3D] = []
+## How bright each was, and seconds that it has left.
+var _brightness: PackedFloat32Array = PackedFloat32Array()
+var _light_left: PackedFloat32Array = PackedFloat32Array()
+var _next_light: int = 0
+
+
+func _ready() -> void:
+	var quad := QuadMesh.new()
+	quad.size = Vector2(2.0, 2.0)
+	_material = ShaderMaterial.new()
+	_material.shader = preload("res://scripts/effects/shot_bit.gdshader")
+	_bits = _add_mesh(quad, _material, MOST_BITS)
+	# Until they are used they have no size.
+	for i: int in range(MOST_BITS):
+		_bits.set_instance_transform(i, Transform3D(Basis(Vector3.ZERO, Vector3.ZERO, Vector3.ZERO), Vector3.ZERO))
+
+	var ball := SphereMesh.new()
+	ball.radius = 1.0
+	ball.height = 3.2
+	ball.radial_segments = 8
+	ball.rings = 4
+	var glowing := StandardMaterial3D.new()
+	glowing.vertex_color_use_as_albedo = true
+	glowing.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_shell_mesh = _add_mesh(ball, glowing, MOST_SHELLS)
+	_shell_mesh.visible_instance_count = 0
+
+	for i: int in range(LIGHTS):
+		var light := OmniLight3D.new()
+		light.visible = false
+		add_child(light)
+		_lights.append(light)
+	_brightness.resize(LIGHTS)
+	_light_left.resize(LIGHTS)
+
+
+func _add_mesh(mesh: Mesh, material: Material, count: int) -> MultiMesh:
+	var result := MultiMesh.new()
+	result.transform_format = MultiMesh.TRANSFORM_3D
+	result.use_colors = true
+	result.use_custom_data = true
+	result.mesh = mesh
+	result.instance_count = count
+	var node := MultiMeshInstance3D.new()
+	node.multimesh = result
+	node.material_override = material
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var side := float(BuildGrid.GRID_SIZE)
+	node.custom_aabb = AABB(Vector3(0.0, -5.0, 0.0), Vector3(side, 40.0, side))
+	add_child(node)
+	return result
+
+
+func _process(delta: float) -> void:
+	_clock += delta
+	_material.set_shader_parameter("now", _clock)
+	for i: int in range(LIGHTS):
+		if _light_left[i] > 0.0:
+			_light_left[i] -= delta
+			_lights[i].light_energy = _brightness[i] * maxf(_light_left[i] / LIGHT_TIME, 0.0)
+			_lights[i].visible = _light_left[i] > 0.0
+	_draw_shells(delta)
+
+
+## Shells land in step with the rest of the fight.
+func _physics_process(delta: float) -> void:
+	for shell: Shell in _shells:
+		shell.age += delta
+		if shell.enemy != null:
+			if shell.enemy.state == HordeUnit.State.DEAD:
+				shell.enemy = null   # it goes on to where that was
+			else:
+				shell.to = shell.enemy.drawn_position()
+	var landed := _shells.filter(func(shell: Shell) -> bool: return shell.age >= shell.ability.air_time)
+	if landed.is_empty():
+		return
+	_shells = _shells.filter(func(shell: Shell) -> bool: return shell.age < shell.ability.air_time)
+	for shell: Shell in landed:
+		horde_manager.strike(shell.enemy, shell.to, shell.damage, shell.ability)
+		if shell.ability.push == null:
+			_hit(
+				Terrain.lift(shell.to) + Vector3.UP * HIT_HEIGHT, Vector3.DOWN,
+				_look_of(shell.ability), shell.ability.shot_color, 0.0)
+
+
+func _look_of(attack: AttackAbility) -> ShotLook:
+	return attack.look if attack.look != null else _plain
+
+
+# ---------------------------------------------------------------------------
+# What is fired
+# ---------------------------------------------------------------------------
+
+## Show a shot that hits at once. muzzle is where it comes from, height included, and at the
+## spot on flat ground that it hits. side is the line that several barrels stand along.
+func fire(muzzle: Vector3, at: Vector3, attack: AttackAbility, side: Vector3 = Vector3.ZERO) -> void:
+	var look := _look_of(attack)
+	var color := attack.shot_color
+	var hit := Terrain.lift(at) + Vector3.UP * HIT_HEIGHT
+	var way := muzzle.direction_to(hit)
+	_flash(muzzle, way, look, color)
+	var length := muzzle.distance_to(hit)
+	var time := length / look.speed
+	for i: int in range(look.count):
+		var from := muzzle
+		var to := hit
+		if look.count > 1:
+			from += side * ((i + 0.5) / look.count - 0.5) * 2.0
+			to += _anywhere(look.scatter) * Vector3(1.0, 0.0, 1.0)
+		# The arc: up as fast as gravity takes back until it arrives.
+		var gravity := 8.0 * look.arc * length / (time * time)
+		var velocity := (to - from) / time + Vector3.UP * gravity * time * 0.5
+		if look.is_dull:
+			_add(Bit.CHUNK, from, velocity, look.width, look.length, gravity, 0.0, time, color)
+		else:
+			_add(Bit.STREAK, from, velocity, look.width, look.length, gravity, 0.0, time, color)
+			if look.arc == 0.0:
+				# A trace of hot air that stays for a moment.
+				_add(Bit.SMOKE, from.lerp(to, randf_range(0.15, 0.5)), velocity * 0.01, 0.05, 0.2, 0.0,
+					0.0, 0.3, SMOKE)
+		if i < 4:
+			_hit(to, way, look, color, time)
+	if attack.ignites > 0.0:
+		for i: int in range(5):
+			_add(Bit.FLASH, hit + _anywhere(attack.splash * 0.6), Vector3.UP * randf_range(0.5, 1.5),
+				0.7, 0.2, 0.0, time + randf() * 0.1, 0.35, Color(1.0, 0.4, 0.08))
+
+
+## Send off a shell in a high arc. It lands on the enemy after the air_time of the attack, or
+## if that one has died, where it was. Only then does it hurt anybody.
+func launch(
+		enemy: HordeUnit, muzzle: Vector3, at: Vector3, damage: float, attack: AttackAbility) -> void:
+	var shell := Shell.new()
+	shell.from = muzzle
+	shell.to = at
+	shell.enemy = enemy
+	shell.damage = damage
+	shell.ability = attack
+	shell.at = muzzle
+	shell.before = muzzle
+	_shells.append(shell)
+	_flash(muzzle, (_way_of(shell, 0.05) - muzzle).normalized(), _look_of(attack), attack.shot_color)
+
+
+# ---------------------------------------------------------------------------
+# What it is made of
+# ---------------------------------------------------------------------------
+
+func _flash(muzzle: Vector3, way: Vector3, look: ShotLook, color: Color) -> void:
+	if look.flash > 0.0:
+		_add(Bit.FLASH, muzzle + way * look.flash * 0.25, way * 2.0, look.flash, look.flash * 0.5,
+			0.0, 0.0, 0.13, color)
+		# Tongues of fire, longest straight ahead.
+		for i: int in range(5):
+			var out := (way + _anywhere(0.45)).normalized() if i > 0 else way
+			var reach := look.flash * (2.4 if i == 0 else randf_range(1.0, 1.8))
+			_add(Bit.STREAK, muzzle, out * reach / 0.05, look.flash * 0.22, reach, 0.0, 0.0,
+				randf_range(0.05, 0.08), color)
+		if look.light > 0.0:
+			_light_up(muzzle + way * 0.3, look, color)
+	for i: int in range(look.smoke):
+		_add(Bit.SMOKE, muzzle + way * 0.1, way * randf_range(1.0, 4.0) * look.flash + _anywhere(0.4),
+			look.flash * 0.3, look.flash * randf_range(0.8, 1.3), -0.6, 0.02, randf_range(0.5, 0.9), SMOKE)
+
+
+## way is where the shot flew. after is how long it takes to get there.
+func _hit(at: Vector3, way: Vector3, look: ShotLook, color: Color, after: float) -> void:
+	if look.impact <= 0.0:
+		return
+	if not look.is_dull:
+		_add(Bit.FLASH, at, Vector3.ZERO, look.impact, look.impact * 0.4, 0.0, after, 0.16, color)
+	for i: int in range(look.sparks):
+		var out := (_anywhere(1.0) - way * Vector3(0.6, 0.0, 0.6) + Vector3.UP * 0.9).normalized()
+		if i % 2 == 0 and not look.is_dull:
+			_add(Bit.STREAK, at, out * randf_range(4.0, 9.0), 0.035, 0.35, 14.0, after,
+				randf_range(0.12, 0.28), color)
+		else:
+			_add(Bit.CHUNK, at, out * randf_range(2.0, 5.0), 0.07, 0.03, 14.0, after,
+				randf_range(0.25, 0.45), color.darkened(0.55) if look.is_dull else EARTH)
+	_add(Bit.SMOKE, at, Vector3.UP * 0.6, look.impact * 0.5, look.impact * 1.5, 0.0, after,
+		randf_range(0.35, 0.55), SMOKE.lerp(EARTH, 0.4))
+
+
+func _light_up(at: Vector3, look: ShotLook, color: Color) -> void:
+	var light := _lights[_next_light]
+	light.position = at
+	light.light_color = color
+	light.omni_range = 2.5 + look.light * 2.5
+	_brightness[_next_light] = look.light * 3.0
+	_light_left[_next_light] = LIGHT_TIME
+	light.light_energy = _brightness[_next_light]
+	light.visible = true
+	_next_light = (_next_light + 1) % LIGHTS
+
+
+func _anywhere(reach: float) -> Vector3:
+	return Vector3(randf_range(-reach, reach), randf_range(-reach, reach), randf_range(-reach, reach))
+
+
+## after is in how many seconds it shows up, and life how long it stays. For a streak the sizes
+## are its width and length, and for everything else how large it is at first and in the end.
+func _add(
+		kind: Bit, at: Vector3, velocity: Vector3, size: float, end_size: float, gravity: float,
+		after: float, life: float, color: Color) -> void:
+	_bits.set_instance_transform(_next, Transform3D(Basis(
+		velocity, Vector3(size, end_size, gravity), Vector3(_clock + after, life, kind)
+	), at))
+	_bits.set_instance_color(_next, color)
+	_bits.set_instance_custom_data(_next, Color(randf(), 0.0, 0.0, 0.0))
+	_next = (_next + 1) % MOST_BITS
+
+
+# ---------------------------------------------------------------------------
+# Shells
+# ---------------------------------------------------------------------------
+
+## Where a shell is at a part of its way, from 0 to 1.
+func _way_of(shell: Shell, part: float) -> Vector3:
+	var to := Terrain.lift(shell.to) + Vector3.UP * HIT_HEIGHT
+	var top := shell.from.distance_to(to) * _look_of(shell.ability).arc
+	return shell.from.lerp(to, part) + Vector3.UP * top * 4.0 * part * (1.0 - part)
+
+
+func _draw_shells(delta: float) -> void:
+	var shown := mini(_shells.size(), MOST_SHELLS)
+	_shell_mesh.visible_instance_count = shown
+	for i: int in range(shown):
+		var shell := _shells[i]
+		var look := _look_of(shell.ability)
+		shell.before = shell.at
+		shell.at = _way_of(shell, minf(shell.age / shell.ability.air_time, 1.0))
+		var along := shell.at - shell.before
+		if along.length_squared() > 0.0001:
+			var ahead := along.normalized()
+			var side := ahead.cross(Vector3.UP if absf(ahead.y) < 0.99 else Vector3.RIGHT).normalized()
+			_shell_mesh.set_instance_transform(i, Transform3D(
+				Basis(side * look.width, ahead * look.width, side.cross(ahead) * look.width), shell.at))
+		var color := shell.ability.shot_color
+		_shell_mesh.set_instance_color(i, color if look.is_dull else color.lerp(Color.WHITE, 0.4))
+		shell.trail_left -= delta
+		if shell.trail_left <= 0.0:
+			shell.trail_left = TRAIL_INTERVAL
+			_add(Bit.SMOKE, shell.at, _anywhere(0.15), look.width * 1.0, look.width * 2.6, 0.0, 0.0,
+				0.5, color.darkened(0.6) if look.is_dull else SMOKE)
+			if not look.is_dull:
+				_add(Bit.FLASH, shell.at, Vector3.ZERO, look.width * 2.4, look.width, 0.0, 0.0, 0.1, color)

@@ -8,6 +8,7 @@ Types and numbers live here, so that a new building, unit or enemy needs little 
 | `improvement_data/` | something about a building that is upgraded in steps, such as damage | [buildings](../scripts/buildings/CLAUDE.md) |
 | `unit_data/` | a unit the player can train | [units](../scripts/units/CLAUDE.md) |
 | `parts/` | a part with the same settings for everything that has it, such as digging in | [the building blocks](../scripts/abilities/CLAUDE.md) |
+| `shot_looks/` | what the shots of a weapon look like | [the building blocks](../scripts/abilities/CLAUDE.md) |
 | `enemy_data/` | an enemy | [enemies](../scripts/hordes/CLAUDE.md) |
 | `wave_data/` | the rules that the waves of a run are made by | [enemies](../scripts/hordes/CLAUDE.md) |
 | `materials/` | a material and its properties, see `scripts/substance.gd` | below |

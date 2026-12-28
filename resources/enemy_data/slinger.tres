@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=12 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=13 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/slinger.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/hordes/enemy_data.gd" id="enemy_data"]
@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scripts/hordes/loot_choice.gd" id="loot_choice"]
 [ext_resource type="Resource" path="res://resources/materials/flesh.tres" id="flesh"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+[ext_resource type="Resource" path="res://resources/shot_looks/stone.tres" id="look"]
 
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move_ability")
@@ -20,6 +21,7 @@ damage = 5.0
 interval = 2.2
 reach = 5.0
 shot_color = Color(0.9, 0.6, 0.3, 1)
+look = ExtResource("look")
 
 [sub_resource type="Resource" id="LootChoice"]
 script = ExtResource("loot_choice")

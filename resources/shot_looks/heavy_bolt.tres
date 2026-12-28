@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ShotLook" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/effects/shot_look.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+speed = 85.0
+length = 3.0
+width = 0.13
+flash = 0.9
+light = 1.6
+smoke = 3
+barrels = 2
+kick = 0.25
+rock = 3.0
+impact = 1.1
+sparks = 10

@@ -12,6 +12,12 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 Evan asked for all open issues to be worked out and built on one branch, `issues-autonomy`, without anybody to ask, and to review the result afterwards. Evan's direction for it: a hybrid of 4X and roguelike, whose levels combine unit-based RTS and tower defense in the way of They Are Billions. Unless an entry says that Evan decided it, **everything in this section is Claude's pick and Unconfirmed**, the numbers included. [docs/ISSUE_REVIEW.md](docs/ISSUE_REVIEW.md) goes through it issue by issue. Evan had the branch merged into `main` later that day. The merge confirms none of the picks.
 
+### Weapons have visible punch, above all towers
+Every weapon has its own kind of shot instead of a thin line: a flash that lights up the ground, smoke, tracers or a shell, recoil, and a hit that throws up sparks and dirt.
+- **Why:** Evan found that firing felt like Asteroids, and wants more visual punch from the towers.
+- **Result:** in `main`, for every building, unit and native that shoots.
+- **Unconfirmed:** all looks. That a shell from a Mortar (0.75 seconds) or a Lobber (0.6 seconds) now takes time to land, follows its target, and hurts only then; if the target dies first, it lands where that was. All other shots still hit at once, and only look as if they fly. That turrets snap to their target when they shoot. That splash damage no longer draws a ring.
+
 ### Armies march together and can dig in
 An army is what the player selects or keeps under a number. Dig in turns it into a closed ring that the swarm goes for like for a building.
 - **Why:** Evan wants armies to be able to become their own defensive position when a swarm comes, and chose this as the first step of [Armies in the world](https://claude.ai/artifact/XwVa6pQQWZ1KV23wp9amZj).

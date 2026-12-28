@@ -39,8 +39,8 @@ const LEG_ROOM: float = 0.4
 
 const TURN_SPEED: float = 14.0      # radians per second
 const SPIN_SPEED: float = 0.5
-const KICK: float = 0.14            # world units
-const KICK_TIME: float = 0.25       # seconds
+## Seconds until a barrel is back after a shot.
+const KICK_TIME: float = 0.32
 
 ## How long a building still glows after the last work on it, in seconds.
 const HEAT_TIME: float = 0.35
@@ -57,6 +57,8 @@ var _barrels: Dictionary = {}           # node -> where it rests
 var _spinners: Array[Node3D] = []
 var _aim := Vector3.ZERO                # direction in the world, or zero
 var _kick_left: float = 0.0
+var _shot: ShotLook = null
+var _shots_fired: int = 0
 var _joints: Dictionary = {}            # which side -> the part that reaches out there
 var _wall_ends: Node3D = null           # pieces of the wall this is part of
 
@@ -102,6 +104,8 @@ func _build() -> void:
 			_barrels[part] = part.position
 		elif part.name.begins_with("spin"):
 			_spinners.append(part)
+	var attack := AttackAbility.of(data)
+	_shot = attack.look if attack != null and attack.look != null else ShotLook.new()
 	_paint(finished_material(data.color))
 	_top = _height_of(_model)
 	show_levels({})
@@ -303,11 +307,19 @@ func join_wall(wall: BuildingData, sides: int) -> void:
 	add_child(_wall_ends)
 
 
-## Turn towards a spot on the ground and fire.
+## Turn towards a spot on the ground and fire. It turns at once, so that the shot comes out of
+## the barrel.
 func shoot_at(target: Vector3) -> void:
 	_aim = target - global_position
 	_aim.y = 0.0
+	for turret: Node3D in _turrets:
+		turret.rotation.y = _turn_of(turret)
 	_kick_left = KICK_TIME
+	_shots_fired += 1
+
+
+func _turn_of(turret: Node3D) -> float:
+	return atan2(_aim.x, _aim.z) - (turret.get_parent() as Node3D).global_rotation.y
 
 
 ## It sets off, or stands from now on.
@@ -323,9 +335,27 @@ func top() -> float:
 	return _top
 
 
-## Where its shots come from, above the ground it stands on.
-func muzzle_height() -> float:
-	return _top * 0.85
+## Where its next shot comes from, in the world: the end of its barrel.
+func muzzle() -> Vector3:
+	if _barrels.is_empty():
+		return global_position + Vector3.UP * _top * 0.85 + _aim.normalized() * 0.3
+	var barrel: Node3D = _barrels.keys()[0]
+	var box := (barrel as MeshInstance3D).get_aabb()
+	var end := Vector3(box.get_center().x, box.get_center().y, box.end.z)
+	if AttackAbility.of(data).is_lobbed:
+		end = Vector3(end.x, box.end.y, lerpf(box.get_center().z, box.end.z, 0.7))
+	elif _shot.count == 1 and _shot.barrels > 1:
+		end.x += box.size.x * (float(_shots_fired % _shot.barrels) / (_shot.barrels - 1) - 0.5) * 0.6
+	return (barrel.get_parent() as Node3D).global_transform * (_barrels[barrel] + end)
+
+
+## Half of the line that its barrels stand along, in the world.
+func barrel_side() -> Vector3:
+	if _barrels.is_empty():
+		return Vector3.ZERO
+	var barrel: Node3D = _barrels.keys()[0]
+	return (barrel.get_parent() as Node3D).global_basis.x * (
+		(barrel as MeshInstance3D).get_aabb().size.x * 0.35)
 
 
 # ---------------------------------------------------------------------------
@@ -446,15 +476,17 @@ func _process(delta: float) -> void:
 	for part: Node3D in _spinners:
 		part.rotate_y(SPIN_SPEED * delta)
 	if _aim != Vector3.ZERO:
-		var angle := atan2(_aim.x, _aim.z)
 		for turret: Node3D in _turrets:
-			var own := angle - (turret.get_parent() as Node3D).global_rotation.y
-			turret.rotation.y = rotate_toward(turret.rotation.y, own, TURN_SPEED * delta)
+			turret.rotation.y = rotate_toward(turret.rotation.y, _turn_of(turret), TURN_SPEED * delta)
 	if _kick_left > 0.0:
 		_kick_left = maxf(_kick_left - delta, 0.0)
+		# Back at once, and slowly forward again.
+		var back := pow(_kick_left / KICK_TIME, 2.0)
+		var along := Vector3(0.0, -0.8, -0.6) if AttackAbility.of(data).is_lobbed else Vector3.FORWARD
 		for barrel: Node3D in _barrels:
-			var back := KICK * pow(_kick_left / KICK_TIME, 2.0)
-			barrel.position = _barrels[barrel] - Vector3(0.0, 0.0, back)
+			barrel.position = _barrels[barrel] + along * _shot.kick * back
+		for turret: Node3D in _turrets:
+			turret.rotation.x = -deg_to_rad(_shot.rock) * back
 	if _scaffold != null:
 		_heat = maxf(_heat - delta / HEAT_TIME, 0.0)
 		_scaffold.is_working = _heat > 0.0

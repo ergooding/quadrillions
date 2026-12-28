@@ -14,8 +14,8 @@ const AIM_NAMES: Array[String] = ["nearest", "toughest", "weakest", "closest to 
 
 # Injected by main.gd before add_child.
 var horde_manager: HordeManager = null
-## Parent for the shots.
-var effects_parent: Node3D = null
+## Draws the shots.
+var shots: Shots = null
 
 var _weapons: Dictionary = {}   # building node -> Weapon
 var _aims: Dictionary = {}      # building node -> Aim, if it isn't NEAREST
@@ -39,11 +39,11 @@ func _physics_process(delta: float) -> void:
 			continue
 		var enemy := _choose_enemy(building, weapon.ability)
 		if enemy != null:
-			weapon.attack(
-				enemy, building.global_position, enemy.position, horde_manager, effects_parent,
-				BuildingLook.of(building).muzzle_height()
-			)
+			# First it turns there.
 			fired.emit(building, enemy.position)
+			var look := BuildingLook.of(building)
+			weapon.attack(
+				enemy, enemy.position, horde_manager, shots, look.muzzle(), look.barrel_side())
 
 
 func aim_of(building: Node3D) -> Aim:

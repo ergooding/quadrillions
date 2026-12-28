@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="BuildingData" load_steps=14 format=3]
+[gd_resource type="Resource" script_class="BuildingData" load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="building_data"]
 [ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack_ability"]
@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="PackedScene" path="res://resources/models/mortar.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/abilities/push.gd" id="push"]
+[ext_resource type="Resource" path="res://resources/shot_looks/shell.tres" id="look"]
 
 [sub_resource type="Resource" id="Push"]
 script = ExtResource("push")
@@ -28,6 +29,8 @@ least_reach = 4.5
 splash = 2.0
 is_lobbed = true
 push = SubResource("Push")
+look = ExtResource("look")
+air_time = 0.75
 
 [resource]
 script = ExtResource("building_data")
