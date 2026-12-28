@@ -12,6 +12,11 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 Evan asked for all open issues to be worked out and built on one branch, `issues-autonomy`, without anybody to ask, and to review the result afterwards. Evan's direction for it: a hybrid of 4X and roguelike, whose levels combine unit-based RTS and tower defense in the way of They Are Billions. Unless an entry says that Evan decided it, **everything in this section is Claude's pick and Unconfirmed**, the numbers included. [docs/ISSUE_REVIEW.md](docs/ISSUE_REVIEW.md) goes through it issue by issue. Evan had the branch merged into `main` later that day. The merge confirms none of the picks.
 
+### The game combines mazed tower defense with commanding armies
+Large armies move through the world, and can become their own defensive position when a swarm comes. Between swarms, the world holds larger natives, alone or in small groups. Offensive units handle a variety of terrain in a believable way. An example is a tank or mech that moves, attacks and defends with pneumatics and grafted material.
+- **Why:** the player pushes out to colonize the worlds and extract their resources.
+- **Status:** not built. How it could work is proposed in [Armies in the world](https://claude.ai/artifact/XwVa6pQQWZ1KV23wp9amZj) and waits for Evan's answer.
+
 ### Skitters are the swarm
 They are by far the most numerous natives, much smaller than the others, and a Forager looks big beside them. This replaces Foragers as the common native. Bigger natives belong more to the armies and to exploring, which isn't designed yet.
 - **Why:** Evan agreed to the suggestion. No reason recorded.
