@@ -21,14 +21,19 @@ vec4 weather_at(vec2 at) {
 	return mix(textureLod(weather_before, uv, 0.0), textureLod(weather_after, uv, 0.0), weather_blend);
 }
 
-// How much of the sunlight clouds take away, from 0 to 1. The map says how cloudy it
-// is, and the noise gives the clouds their shape.
-float cloud_shade(vec2 at, float cloudiness) {
-	float shape = textureLod(weather_noise, (at - weather_drift) / 150.0, 0.0).r * 0.75
-		+ textureLod(weather_noise, (at - weather_drift * 1.1) / 44.0, 0.0).r * 0.25;
+// The same as cloud_shade, with softer outlines the higher the smoothness.
+float smooth_cloud_shade(vec2 at, float cloudiness, float smoothness) {
+	float shape = textureLod(weather_noise, (at - weather_drift) / 150.0, smoothness).r * 0.75
+		+ textureLod(weather_noise, (at - weather_drift * 1.1) / 44.0, smoothness * 1.5).r * 0.25;
 	float edge = 1.0 - cloudiness;
 	return smoothstep(edge - 0.10, edge + 0.22, mix(0.12, 0.88, smoothstep(0.2, 0.8, shape)))
 		* mix(0.6, 1.0, cloudiness);
+}
+
+// How much of the sunlight clouds take away, from 0 to 1. The map says how cloudy it
+// is, and the noise gives the clouds their shape.
+float cloud_shade(vec2 at, float cloudiness) {
+	return smooth_cloud_shade(at, cloudiness, 0.0);
 }
 
 // How hard it blows at a spot right now, around 1. Gusts run ahead of the clouds.

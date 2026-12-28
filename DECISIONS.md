@@ -17,6 +17,12 @@ Evan upgraded towers and they were gone. The Demolish button showed a hammer, sa
 - **Result:** Demolish has a different picture and asks for a second click, and the player's own shots no longer light buildings.
 - **Unconfirmed:** both of these answers, and that one of the two is what happened. The upgrade itself never removed a tower in tests.
 
+### Zooming out shows the clouds that bring the rain
+The player can zoom out far enough to see the clouds themselves above the map.
+- **Why:** Evan's request. It replaces the pick, under "Weather moves across the map", that clouds are never drawn.
+- **Result:** on the branch.
+- **Unconfirmed:** that clouds only show above the height where the camera used to stop, so that they never hide the battle closer in; how far out the camera goes (the whole map); how high and thick the clouds are; and that rain clouds are dark and others white.
+
 ### The game teaches with a linked handbook, like Stellaris
 Hyperlinked documentation, shown in a modal window. This is **Evan's request**, with Stellaris as the example for how the game instructs the player.
 - **Why:** Evan finds the way Stellaris does it excellent.
@@ -160,7 +166,7 @@ The game opens on a menu. Debug mode, entered from there, lets the player place 
 Maps of clouds, rain and wind change over time in a believable way: the wind carries them, and hills and lakes shape them. For now they only change how the game looks. Clouds block light, it rains, and trees sway with the wind.
 - **Why:** Evan's request. "Right now" suggests that weather may affect play later, so the numbers can be read by the game as well as drawn.
 - **Result:** in the game (#25).
-- **Status:** since 2026-12-27 wind and rain also affect fire (Unconfirmed).
+- **Status:** since 2026-12-27 wind and rain also affect fire (Unconfirmed). Zooming out also shows the clouds since then.
 - **Unconfirmed:** how often it is cloudy and rains, how dark clouds make it, that the clouds themselves are not drawn, that weather stands still while paused, and that there is no sound or wet ground.
 
 ### Waves come from native settlements

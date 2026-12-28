@@ -33,6 +33,11 @@ extends Resource
 ## Clouds that form over lakes each second.
 @export var lake_clouds: float = 0.005
 
+## How high above the lowest ground the clouds hang, and how thick the thickest are, in
+## cells. Only the view from far above shows them.
+@export var cloud_height: float = 45.0
+@export var cloud_thickness: float = 8.0
+
 @export_group("Rain")
 ## Clouds thicker than this rain, from 0 to 1.
 @export var rain_threshold: float = 0.55
