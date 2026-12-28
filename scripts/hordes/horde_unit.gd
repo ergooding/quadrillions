@@ -47,12 +47,16 @@ var waited: float = 0.0
 ## It came with the final assault, or from one that did.
 var is_of_assault: bool = false
 
-## Where it lives, if it isn't part of a wave, or null. It never leaves there; see Territories.
+## Where it lives, if it isn't part of a wave, or null. It only leaves to chase the player; see Territories.
 var territory: Territory = null
 ## Where it stands guard there, how it walks, and seconds until it looks around again.
 var post: Vector3 = Vector3.ZERO
 var mover: Mover = null
 var think_left: float = 0.0
+## Seconds until it gives up chasing, or 0 if it doesn't.
+var chase_left: float = 0.0
+## It goes no further than the edge of its territory.
+var keeps_in: bool = false
 
 ## False while the player can't see it. See Vision.
 var is_seen: bool = true

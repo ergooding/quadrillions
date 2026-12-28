@@ -29,7 +29,7 @@ Rim worlds at the edge of an expanding sci-fi society. The settlers take organic
 ## The map
 Every run gets a new map of 192 by 192 cells, made from a number. The number is shown while paused, where the player can also type one in to play that map, or start over on a new one. The same number gives the same map, and with the same landing also the same streams.
 
-- **Landing**: a run starts with a look over the whole map, where the player clicks on the spot for the Town Hall. It can land within 30 cells of the middle of the map (the yellow line), and with an open cell on every side. For the spot under the cursor, the screen shows the building area and counts the stone, timber and room in it, and, unless there is fog, the cells to the nearest natives. After the click, the Town Hall comes down from orbit, and time starts. `landing_radius` and `landing_room` in the map's recipe set the limits.
+- **Landing**: a run starts with a look over the map, or in fog over the land around the landing zone, where the player clicks on the spot for the Town Hall. It can land within 30 cells of the middle of the map (the yellow line), and with an open cell on every side. For the spot under the cursor, the screen shows the building area and counts the stone, timber and room in it, and, unless there is fog, the cells to the nearest natives. After the click, the Town Hall comes down from orbit, and time starts. `landing_radius` and `landing_room` in the map's recipe set the limits.
 
 - **Layers**: the map is made in layers, and each reads the ones before it, so that they fit together. `resources/map_data/standard.tres` has the settings.
   1. **Plateaus**: large, completely level areas on five levels, of which the middle of the map has one of its own. Every border between two levels is a cliff.
@@ -45,7 +45,7 @@ Every run gets a new map of 192 by 192 cells, made from a number. The number is 
 - **Loose trees and rocks** don't stop anybody and can be built over. Dense forest and solid rock are gathered from at their edge. Within 14 cells of the middle only the starting deposits are in the way.
 - **Dense forest can be cleared** by woodcutters; see below. That opens it for good, for enemies too. Rock outcrops can't be cleared, only used up.
 - **The ground looks finer than its cells**: colors have sixteen hard pixels per cell and ragged edges, without soft blends, and hills are smooth curves. While planning, the exact cells and the grid show.
-- **Buildings flatten the ground.** A building stands on a level plane, at the median height of the cells under it before anything was built. Over three cells around it, the ground slopes back to its natural height. A line of walls steps down a hill, because each wall has its own plane.
+- **Buildings flatten the ground.** A building stands on a level plane, at the median height of the cells under it before anything was built. Over three cells around it, the ground slopes back to its natural height, but not beyond a cliff or a lake: a tower on a cliff leaves the ground below alone. A line of walls steps down a hill, because each wall has its own plane.
 - The shape only depends on which buildings stand, not on their order. Removing a building brings the ground back. The ground is prepared as soon as a site is marked, and a planned building already shows it.
 - Flattening never changes cliffs and lakes, so it can't open a way through.
 - **High ground reaches further.** Shots go 10% further for every unit of height the target is lower, so 25% for each level of the map. What counts is the height of the ground under both, not of the building. Higher targets are reached as on level ground, and hand-to-hand attacks don't change. The range outline shows the real area, bulging out over lower ground. `height_bonus` in an attack sets how much.
@@ -178,7 +178,7 @@ The controls are those of Warcraft 3, with its default keys. **A letter presses 
 ## Deposits
 - **Every cell of rocks or trees holds an amount**, solid rock and dense forest the most. Each batch is taken out of it, and it shrinks as it empties. An empty cell is bare ground for good, so using up dense forest or solid rock opens a way, for natives too.
 - **Something stays behind**: stumps where trees were, and small chips where rocks were, also after clearing or a fire. They hold nothing, stop nobody and can be built over.
-- **What is left**: pointing at a deposit shows it for that cell and for the whole deposit. Holding Alt shows it for every deposit in view, and so does placing or selecting something that gathers it. A selected node says how much is left within 18 cells.
+- **What is left**: pointing at a deposit shows it for that cell and for the whole deposit. Holding Alt shows it for every deposit in view, and so does placing or selecting something that gathers it. Land that wasn't explored shows nothing. A selected node says how much is left within 18 cells.
 - `resources/scenery/` has the amounts.
 
 ## Elevators
@@ -324,11 +324,14 @@ A settlement is a group of buildings that can be destroyed. Units and towers sho
 | Hide Hut | Nothing, but it holds the most loot |
 
 ## Large natives and their territories
-Hulks, Matriarchs and others also live in the wild, alone or in small groups. They attack whoever enters their territory, and go back when nobody is left there. Once killed they don't come back. While planning, an orange line runs around the territories that were seen. They are no part of the waves.
+Hulks, Matriarchs and others also live in the wild, alone or in small groups. Those with Hulks live at least 45 cells from the Town Hall, the others at least 20. They attack whoever enters their territory, and once killed they don't come back. While planning, an orange line runs around the territories that were seen. They are no part of the waves.
+
+**They chase.** Once somebody enters the territory or hurts one of them, the whole group goes after the player, also beyond the territory. They follow whoever is within 16 cells, attack buildings on the way, and go back 12 seconds after they lost sight of everybody. So a fast unit can pull them to the towers, if it doesn't get too far ahead. Guards of settlements do the same. `pursuit_range` and `pursuit_time` in the enemy's data file set this.
 
 ## Fog of war
 In Exploration, everything beyond what the player's buildings and units see is in fog.
-- **Unexplored land** is dark, but its shape shows: cliffs, lakes, forests and rocks. Explored land out of sight is half dark. Natives only show where somebody sees them, and their buildings once they were found.
+- **Unexplored land** is fully hidden, on the minimap too. What showed around the landing zone before the landing counts as explored.
+- **Explored land out of sight** is dark, but its shape shows: cliffs, lakes, forests and rocks. Natives only show where somebody sees them, and their buildings once they were found.
 - **The first contact** is the moment a building or unit sees any part of a settlement. It is announced, marked on the minimap, and starts the countdown to the first wave, which comes from there. Until then the player may take as long as they want.
 - **Later waves come from more settlements**, also from ones that weren't found. The route preview only shows the streams of known ones, and says so if there are others.
 - `SightAbility` sets how far something sees. Stalkers and Striders see furthest of the units.

@@ -114,8 +114,13 @@ func _ready() -> void:
 	_load_building_data()
 	# Everything from here on may ask where the Town Hall is.
 	var landing: LandingScreen = null
+	var known_before: Array[Rect2i] = []
 	if _setup.picks_landing:
 		landing = _build_landing()
+		if _has_fog():
+			known_before = landing.zone.seen_from_orbit()
+			landing.add_child(_make_fog(ImageTexture.create_from_image(
+				Vision.picture_of(known_before, Vision.IN_SIGHT))))
 		set_process(false)
 		set_process_unhandled_input(false)
 		Terrain.land_at(await landing.landed)
@@ -125,7 +130,7 @@ func _ready() -> void:
 	_build_horde_manager()
 	_build_tower_system()
 	_build_units()
-	_build_vision()
+	_build_vision(known_before)
 	_build_settlements()
 	_build_progress()
 	_build_fire()
@@ -328,20 +333,27 @@ func _has_fog() -> bool:
 
 
 ## What the player sees, and the dark over the rest.
-func _build_vision() -> void:
+func _build_vision(known_before: Array[Rect2i]) -> void:
 	_vision = Vision.new()
 	_vision.name = "Vision"
 	_vision.map = _map
 	_vision.unit_manager = _unit_manager
 	_vision.enabled = _has_fog()
+	_vision.known_before = known_before
 	add_child(_vision)
 	_horde_manager.vision = _vision
 	_horde_manager.get_wave_spawner().waits_for_contact = (
 		_setup.mission.mode.waits_for_contact and not GameRun.is_debug)
-	var look := FogLook.new()
-	look.name = "FogLook"
+	var look := _make_fog(_vision.texture)
 	look.vision = _vision
 	add_child(look)
+
+
+func _make_fog(texture: Texture2D) -> FogLook:
+	var look := FogLook.new()
+	look.name = "FogLook"
+	look.texture = texture
+	return look
 
 
 func _build_territories() -> void:
@@ -769,6 +781,7 @@ func _build_previews() -> void:
 	amounts.gathering = _gathering
 	amounts.selection = _selection
 	amounts.placer = _placer
+	amounts.vision = _vision
 	add_child(amounts)
 
 	var area_preview := BuildAreaPreview.new()

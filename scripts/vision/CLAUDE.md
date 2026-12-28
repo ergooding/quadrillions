@@ -4,7 +4,8 @@
 
 - **Only `Vision` decides what shows.** Whatever draws or picks natives asks `HordeUnit.is_seen` or `Vision.sees`, the minimap and clicks included. Something new that shows natives, or where they are or go, must ask too.
 - **Nothing may give away a settlement that isn't known** (`Settlement.is_revealed`): not the route preview, a message, the landing survey or a tooltip. Where the preview leaves something out, it says so.
-- **The shape of the land always shows**, dark where it is unexplored. Only natives are hidden.
+- **Nothing shows of land that was never explored**, neither its shape nor what is there. Explored land out of sight is dark but shows its shape. Whatever tells the player about a spot, such as a label drawn over the screen, asks `Vision.has_explored`.
+- `FogLook` draws after everything but the marks of orders (`Terrain.marker_material` with `over_fog`) and the clouds.
 - **The first contact is the moment any cell of a settlement comes into sight.** `Vision.settlement_found` starts the waves.
 - **How far something sees** is its `SightAbility`. Everything the player owns needs one, except walls. It is a plain circle; heights don't matter.
 - The simulation never asks `Vision`: natives and towers do the same with and without fog. Fog is a setting of the `GameMode`, and debug mode can turn it on and off.

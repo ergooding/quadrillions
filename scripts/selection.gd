@@ -223,6 +223,8 @@ func _update_range(ground_changed: bool = false) -> void:
 func show_order(at: Vector3, color: Color) -> void:
 	var ring := make_ring(0.8, 0.08, color)
 	ring.position = Vector3(at.x, 0.0, at.z)
+	# Units can be sent where nobody has been.
+	(ring as MeshInstance3D).material_override = Terrain.marker_material(color, true)
 	add_child(ring)
 	var tween := ring.create_tween()
 	tween.tween_property(ring, "scale", Vector3(0.3, 1.0, 0.3), 0.6)

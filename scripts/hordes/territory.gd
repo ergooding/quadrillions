@@ -1,5 +1,5 @@
 ## Territory — a part of the map where natives live who never join a wave. They attack whatever
-## the player has in it, and don't leave it. MapGenerator places those out in the world, and
+## the player has in it, chase who gets away, and come back. MapGenerator places those out in the world, and
 ## every settlement has one for its guards. Territories moves the natives.
 class_name Territory
 extends RefCounted
@@ -17,6 +17,12 @@ var is_known: bool = true
 
 func has_spot(at: Vector3) -> bool:
 	return at.distance_to(center) <= radius
+
+
+## Have everybody there go after the player.
+func provoke() -> void:
+	for unit: HordeUnit in natives:
+		unit.chase_left = unit.data.pursuit_time
 
 
 func alive() -> Array[HordeUnit]:

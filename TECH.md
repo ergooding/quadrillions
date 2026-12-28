@@ -55,13 +55,13 @@ Rationale:
 - For rules that depend on weather, such as `Fire`, `WeatherMaps.at` gives the numbers at a spot. The steps run in another thread, so read them only between two steps, as `Weather._finish_step` does, or when `Weather.stepped` is sent.
 
 ### Fog of war
-- `Vision` (`scripts/vision/`) goes over everything with a `SightAbility` about seven times a second and keeps one pixel per cell: unexplored, explored or in sight. `FogLook` draws that over the whole window like the shade of clouds, and the minimap uses the same texture.
+- `Vision` (`scripts/vision/`) goes over everything with a `SightAbility` about seven times a second and keeps one pixel per cell: unexplored, explored or in sight. `FogLook` draws that over the whole window like the shade of clouds, and the minimap uses the same texture. During the landing there is no `Vision` yet, so `FogLook` gets a texture of its own from `LandingZone.seen_from_orbit`.
 - `HordeUnit.is_seen` says whether a native shows. The simulation doesn't use it.
 - `Vision.settlement_found` tells `WaveSpawner` about the first contact, and `RoutePreview` leaves out streams from settlements that aren't revealed.
 
 ### Native buildings and territories
 - A `Settlement` has a list of `NativeBuilding`s, which `HordeManager` keeps among its units, so that towers and units hit them like natives. `NativeBuildings` does what their parts say, and `SettlementField` draws them.
-- `Territories` moves the natives with a `territory` instead of the flow. They count towards the 2000, but not as raiders (`HordeManager.raider_count`).
+- `Territories` moves the natives with a `territory` instead of the flow. `HordeUnit.chase_left` says how long one goes on after the player. They count towards the 2000, but not as raiders (`HordeManager.raider_count`).
 - 1,900 natives with fog on took 20 to 23 ms at worst per physics step on the slow cloud machine once they had set out, and up to about 90 ms in the first moments.
 
 ### Horde rendering/perf

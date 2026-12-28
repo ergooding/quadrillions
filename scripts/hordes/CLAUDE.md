@@ -15,7 +15,7 @@ This needs no code if the parts exist: armor, shooting, mending, bursting and br
 - **Pass the way of a hit** to `damage_unit`, because the dead fall that way. Set `splats` in the data of a type that is too small to fall over.
 - An enemy with a `flight` is being thrown and does nothing else. Whatever gives enemies something to do must skip it.
 - **What enemies go for** is decided by the flow alone: the Town Hall, and other buildings by their `target_distance`. Don't pick targets per enemy, or the preview would be wrong.
-- **Enemies don't leave their way** to fight the player's units. They fight what comes within `unit_reach` and go on. Otherwise the preview would be wrong. A unit that closes the way is attacked like a building, only where the way leads through it.
+- **Enemies of a wave don't leave their way** to fight the player's units. They fight what comes within `unit_reach` and go on. Otherwise the preview would be wrong. A unit that closes the way is attacked like a building, only where the way leads through it.
 - Add enemies only with `HordeManager.spawn`, as the waves and debug mode do.
 - `PoseModel` draws them, with one `MultiMesh` per type and pose. Keep a pose near 1,000 triangles, because 2,000 enemies can be on screen.
 - `CrowdShade` darkens the ground and the bodies in a crowd. A new material that should show it includes `crowd_shade.gdshaderinc` and is passed to `CrowdShade.follow`.
@@ -29,5 +29,6 @@ This needs no code if the parts exist: armor, shooting, mending, bursting and br
 - **Without contact there are no waves** in a mode that `waits_for_contact`. Whatever starts waves early, such as a project, counts as contact.
 - **Who lives in a territory has a `territory`** and is no raider: don't count it for waves, wins or crowds (`HordeManager.raider_count`).
 - **A native building** is a `NativeBuilding`, a `HordeUnit` that stands still, so everything can hit it. Targets are picked among natives first and buildings last. A new type is a file in `resources/native_buildings/` with a model and a place in a `MapRecipe`.
-- **Groups of large natives** are files in `resources/wildlife/`.
+- **Groups of large natives** are files in `resources/wildlife/`. One with a Hulk or anything stronger needs a `home_distance`, so that it doesn't live near the start.
+- **Natives of a territory chase** the player beyond it (`pursuit_range` and `pursuit_time` in `EnemyData`), so that they can be pulled towards defenses. Don't hold them back at its edge.
 - Look up enemies near a spot with `HordeManager`'s buckets.

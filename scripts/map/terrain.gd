@@ -45,6 +45,8 @@ var _highest: float = 0.0
 ## Footprint -> height of its plane, for the buildings that shape the ground.
 var _planes: Dictionary = {}
 var _planned: Dictionary = {}
+## Footprint -> the cells whose ground it can shape. See _spread_of.
+var _spreads: Dictionary = {}
 var _outdated: bool = false
 var _texture: ImageTexture = null
 
@@ -69,6 +71,7 @@ func begin(recipe: MapRecipe) -> void:
 	BuildGrid.closed_ground = map.closed_cells()
 	_planes = {}
 	_planned = {}
+	_spreads = {}
 	_heights = map.heights.duplicate()
 	_shown = _heights.duplicate()
 	_highest = 0.0
@@ -303,10 +306,14 @@ func drape(material: ShaderMaterial) -> ShaderMaterial:
 	return material
 
 
-## A draped material in one color.
-func marker_material(color: Color) -> ShaderMaterial:
+## A draped material in one color. Over the fog it also shows on unexplored land.
+func marker_material(color: Color, over_fog: bool = false) -> ShaderMaterial:
 	var material := ShaderMaterial.new()
-	material.shader = preload("res://scripts/map/draped.gdshader")
+	if over_fog:
+		material.shader = preload("res://scripts/map/draped_over_fog.gdshader")
+		material.render_priority = FogLook.PRIORITY + 1
+	else:
+		material.shader = preload("res://scripts/map/draped.gdshader")
 	material.set_shader_parameter("color", color)
 	return drape(material)
 
@@ -381,6 +388,7 @@ func _shape(result: PackedFloat32Array, area: Rect2i, planes: Dictionary) -> voi
 			near.append(footprint)
 	# Always add them up in the same order, so that rounding is the same too.
 	near.sort_custom(func(a: Rect2i, b: Rect2i) -> bool: return a.position < b.position)
+	var spreads := near.map(_spread_of)
 	for y: int in range(area.position.y, area.end.y + 1):
 		for x: int in range(area.position.x, area.end.x + 1):
 			var corner := Vector2(x, y)
@@ -389,7 +397,8 @@ func _shape(result: PackedFloat32Array, area: Rect2i, planes: Dictionary) -> voi
 			var total := 0.0
 			var weights := 0.0
 			var strongest := 0.0
-			for footprint: Rect2i in near:
+			for i: int in range(near.size()):
+				var footprint := near[i]
 				var distance := corner.distance_to(
 					corner.clamp(Vector2(footprint.position), Vector2(footprint.end))
 				)
@@ -397,7 +406,7 @@ func _shape(result: PackedFloat32Array, area: Rect2i, planes: Dictionary) -> voi
 					# Where buildings of different heights touch, the ground takes the
 					# lower one and the higher building's base covers the step.
 					lowest_plane = minf(lowest_plane, planes[footprint])
-				elif distance < RING:
+				elif distance < RING and _spreads_to(spreads[i], x, y):
 					var weight := 1.0 - distance / RING
 					total += planes[footprint] * weight
 					weights += weight
@@ -408,6 +417,39 @@ func _shape(result: PackedFloat32Array, area: Rect2i, planes: Dictionary) -> voi
 			elif weights > 0.0 and not _is_at_fixed_ground(x, y):
 				height = lerpf(natural, total / weights, strongest)
 			result[y * CORNERS + x] = height
+
+
+## The cells around a building whose ground it can shape: those one gets to from it without
+## crossing a cliff or a lake. So a tower on a cliff leaves the ground below alone. Empty if that
+## is all of them.
+func _spread_of(footprint: Rect2i) -> Dictionary:
+	if _spreads.has(footprint):
+		return _spreads[footprint]
+	var area := _area_around(footprint)
+	var result: Dictionary = {}
+	var open: Array[Vector2i] = []
+	for x: int in range(footprint.position.x, footprint.end.x):
+		for y: int in range(footprint.position.y, footprint.end.y):
+			result[Vector2i(x, y)] = true
+			open.append(Vector2i(x, y))
+	while not open.is_empty():
+		var cell: Vector2i = open.pop_back()
+		for side: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var next := cell + side
+			if area.has_point(next) and not result.has(next) and not map.type_at(next).keeps_shape:
+				result[next] = true
+				open.append(next)
+	if result.size() == area.get_area():
+		result = {}
+	_spreads[footprint] = result
+	return result
+
+
+## True if a corner touches one of these cells. See _spread_of.
+static func _spreads_to(spread: Dictionary, x: int, y: int) -> bool:
+	return (
+		spread.is_empty() or spread.has(Vector2i(x, y)) or spread.has(Vector2i(x - 1, y))
+		or spread.has(Vector2i(x, y - 1)) or spread.has(Vector2i(x - 1, y - 1)))
 
 
 ## Cliffs and lakes keep their shape.

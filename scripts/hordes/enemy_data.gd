@@ -12,6 +12,12 @@ extends EntityData
 ## its way for them.
 @export var unit_reach: float = 1.2
 
+## How long it goes on after the player when it belongs to a Territory. It chases whoever is
+## within pursuit_range cells of it, wherever that leads, and gives up once nobody was there
+## for pursuit_time seconds.
+@export var pursuit_range: float = 16.0
+@export var pursuit_time: float = 12.0
+
 @export_group("Flow")
 
 ## Seconds it takes to turn. Heavy, slow-turning types swing wide around corners.

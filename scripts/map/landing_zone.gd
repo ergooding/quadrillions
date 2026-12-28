@@ -44,6 +44,13 @@ func problem(cell: Vector2i) -> String:
 	return ""
 
 
+## What shows from orbit where there is fog: the building areas of all spots in the zone.
+func seen_from_orbit() -> Array[Rect2i]:
+	return Vision.circle_around(
+		Vector3.ONE * BuildGrid.GRID_SIZE * 0.5,
+		_map.recipe.landing_radius + TerritoryAbility.of(data).radius)
+
+
 func footprint_at(cell: Vector2i) -> Rect2i:
 	return Rect2i(cell - data.footprint / 2, data.footprint)
 

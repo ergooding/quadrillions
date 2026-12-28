@@ -898,6 +898,8 @@ func damage_unit(unit: HordeUnit, amount: float, way: Vector3 = Vector3.ZERO) ->
 	if unit.state == HordeUnit.State.DEAD:
 		return
 	unit.hp -= AttackAbility.damage_to(unit.data, amount)
+	if unit.territory != null:
+		unit.territory.provoke()
 	if unit.is_building():
 		native_buildings.on_hurt(unit)
 		if unit.hp <= 0.0:

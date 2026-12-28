@@ -110,7 +110,8 @@ static func move_home(map: MapData, home: Vector2i) -> void:
 	map.territories = map.territories.filter(func(territory: Territory) -> bool:
 		return (
 			territory.center.distance_to(town_hall)
-			>= territory.radius + map.recipe.territory_distance))
+			>= territory.radius
+				+ maxf(map.recipe.territory_distance, territory.group.home_distance)))
 
 
 func _noise(layer: int, size: float, octaves: int) -> FastNoiseLite:

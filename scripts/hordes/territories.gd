@@ -1,9 +1,9 @@
 ## Territories — moves the natives that live out in the world and the guards of settlements. They
-## go after what the player has in their territory, never leave it and never join a wave.
+## go after what the player has in their territory, chase it beyond, and never join a wave.
 ## Created by main.gd and added as a scene child (NOT an autoload).
 ##
-## They are the only enemies that don't follow a FlowField. The route preview doesn't show them,
-## and needn't: they stay where they are outlined. HordeManager does the rest, such as fighting.
+## They are the only enemies that don't follow a FlowField. The route preview doesn't show them:
+## where they go depends on whom they chase. HordeManager does the rest, such as fighting.
 class_name Territories
 extends Node3D
 
@@ -13,6 +13,8 @@ const THINK_INTERVAL: float = 0.4
 const NOTICES: float = 8.0
 ## This close to where it stands guard, a native is there.
 const ARRIVED: float = 0.4
+## A way that ends further from somebody than it reaches, and by this much, doesn't lead there.
+const CLOSED_IN: float = 1.0
 ## Room between natives of a group when nothing happens.
 const SPACING: float = 1.5
 const COLOR := Color(1.0, 0.55, 0.15)
@@ -74,53 +76,99 @@ func _physics_process(delta: float) -> void:
 		_walk(unit, delta)
 
 
-## Decide where to go: to what is nearest in the territory, or back to its place.
+## Decide where to go: after the player, or back to its place.
 func _think(unit: HordeUnit) -> void:
-	var territory := unit.territory
-	var attack := unit.weapon.ability
-	var nearest := INF
-	var goal := unit.post
-	var enemy: PlayerUnit = null
-	for other: PlayerUnit in unit_manager.units:
-		var spot := other.nearest_spot(unit.position)
-		if not other.is_alive() or spot.distance_to(territory.center) > territory.radius + NOTICES:
-			continue
-		var distance := unit.position.distance_to(spot)
-		if distance < nearest:
-			nearest = distance
-			goal = spot
-			enemy = other
+	unit.chase_left = maxf(unit.chase_left - THINK_INTERVAL, 0.0)
+	unit.keeps_in = false
+	var enemy := _nearest_enemy(unit)
+	var path := PackedVector3Array()
 	if enemy != null:
-		if attack.is_ranged() and attack.can_reach(
-			unit.position, Terrain.ground_height(unit.position), goal
+		var spot := enemy.nearest_spot(unit.position)
+		if unit.territory.has_spot(spot):
+			unit.territory.provoke()
+		if unit.chase_left > 0.0:
+			unit.chase_left = unit.data.pursuit_time
+		else:
+			unit.keeps_in = true
+		if _fight(unit, enemy, spot):
+			return
+		path = NavManager.find_path(unit.position, spot)
+		if unit.keeps_in or (
+			not path.is_empty() and path[-1].distance_to(spot) <= unit.data.unit_reach + CLOSED_IN
 		):
-			_stand(unit)   # HordeManager lets it shoot from here
+			unit.mover.follow(path)
 			return
-		if enemy.distance_to(unit.drawn_position()) <= unit.data.unit_reach:
-			horde_manager.engage(unit, enemy)
+		# It is behind walls. Whatever is nearest has to go first.
+	var building := _nearest_building(unit)
+	if building != null:
+		unit.territory.provoke()
+		if BuildGrid.distance_to_building(building, unit.position) <= unit.weapon.ability.reach:
+			_stand(unit)
+			if not unit.weapon.ability.is_ranged():
+				horde_manager.attack_building(unit, building)
 			return
-	else:
-		var building := BuildGrid.nearest_building(territory.center, territory.radius)
-		if building != null:
-			goal = BuildGrid.closest_spot(building, unit.position)
-			if BuildGrid.distance_to_building(building, unit.position) <= attack.reach:
-				_stand(unit)
-				if not attack.is_ranged():
-					horde_manager.attack_building(unit, building)
-				return
-	if unit.position.distance_to(goal) <= ARRIVED:
+		_go(unit, BuildGrid.closest_spot(building, unit.position))
+	elif enemy != null:
+		unit.mover.follow(path)   # as close as it gets
+	elif unit.chase_left <= 0.0:
+		_go(unit, unit.post)
+	# Otherwise it goes on to where it saw somebody last, and looks around there.
+
+
+## The nearest of the player's units that it goes for, or null. Those who don't chase anybody
+## yet only mind who is in their territory or close to it.
+func _nearest_enemy(unit: HordeUnit) -> PlayerUnit:
+	var territory := unit.territory
+	var nearest := INF
+	var result: PlayerUnit = null
+	for other: PlayerUnit in unit_manager.units:
+		if not other.is_alive():
+			continue
+		var spot := other.nearest_spot(unit.position)
+		var distance := unit.position.distance_to(spot)
+		if distance < nearest and (
+			spot.distance_to(territory.center) <= territory.radius + NOTICES
+			or (unit.chase_left > 0.0 and distance <= unit.data.pursuit_range)
+		):
+			nearest = distance
+			result = other
+	return result
+
+
+## The building that it goes for, or null: one near it on a chase, or else in its territory.
+func _nearest_building(unit: HordeUnit) -> Node3D:
+	if unit.chase_left > 0.0:
+		var near := BuildGrid.nearest_building(unit.position, unit.data.pursuit_range)
+		if near != null:
+			return near
+	return BuildGrid.nearest_building(unit.territory.center, unit.territory.radius)
+
+
+## Attack one of the player's units from here. Returns false if it is out of reach.
+func _fight(unit: HordeUnit, enemy: PlayerUnit, spot: Vector3) -> bool:
+	var attack := unit.weapon.ability
+	if attack.is_ranged() and attack.can_reach(
+		unit.position, Terrain.ground_height(unit.position), spot
+	):
+		_stand(unit)   # HordeManager lets it shoot from here
+		return true
+	if enemy.distance_to(unit.drawn_position()) <= unit.data.unit_reach:
+		horde_manager.engage(unit, enemy)
+		return true
+	return false
+
+
+func _go(unit: HordeUnit, to: Vector3) -> void:
+	if unit.position.distance_to(to) <= ARRIVED:
 		_stand(unit)
-		return
-	unit.mover.follow(NavManager.find_path(unit.position, goal))
+	else:
+		unit.mover.follow(NavManager.find_path(unit.position, to))
 
 
 func _walk(unit: HordeUnit, delta: float) -> void:
 	var from := unit.position
 	var to := unit.mover.walk(from, delta)
-	# To the edge and no further. Whoever was thrown out may come back.
-	if not unit.territory.has_spot(to) and (
-		to.distance_to(unit.territory.center) > from.distance_to(unit.territory.center)
-	):
+	if unit.keeps_in and unit.territory.has_spot(from) and not unit.territory.has_spot(to):
 		_stand(unit)
 		to = from
 	unit.position = to

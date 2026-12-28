@@ -13,8 +13,6 @@ const GROUND := Color(0.13, 0.18, 0.10)
 const OUTSIDE_AREA := Color(0.0, 0.0, 0.0, 0.55)
 const OWN_UNIT := Color(0.75, 1.0, 0.95)
 const SETTLEMENT := Color(0.42, 0.13, 0.10)
-## How much of the dark over what isn't in sight shows here.
-const DARKNESS := Color(1.0, 1.0, 1.0, 0.86)
 const REFRESH_INTERVAL: float = 0.1
 const PING_DURATION: float = 2.5
 ## How far ahead the view outline reaches when the horizon is on screen.
@@ -176,7 +174,7 @@ func _paint_outside() -> ImageTexture:
 func _draw() -> void:
 	draw_texture_rect(_texture, Rect2(Vector2.ZERO, size), false)
 	if vision != null and vision.enabled:
-		draw_texture_rect(vision.texture, Rect2(Vector2.ZERO, size), false, DARKNESS)
+		draw_texture_rect(vision.texture, Rect2(Vector2.ZERO, size), false)
 	if _placer != null and _placer.is_placing():
 		if _outside == null:
 			_outside = _paint_outside()

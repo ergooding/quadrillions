@@ -1,7 +1,8 @@
 ## DepositLabels — tells the player how much stone and timber is left. Pointing at a deposit shows
 ## what is in that cell and in all of it. While Alt is held, or while gatherers or their building
 ## are selected or being placed, every deposit in view shows its amount, and so does every
-## building with gatherers for what is left around it. Created by main.gd.
+## building with gatherers for what is left around it. Nothing shows for land that wasn't
+## explored. Created by main.gd.
 class_name DepositLabels
 extends CanvasLayer
 
@@ -16,6 +17,7 @@ var camera: Camera3D = null
 var gathering: Gathering = null
 var selection: Selection = null
 var placer: BuildingPlacer = null
+var vision: Vision = null
 
 var _canvas: Control = null
 
@@ -41,6 +43,7 @@ func _draw_labels() -> void:
 			if (
 				deposit.amount > 0 and deposit.cells.size() >= LEAST_CELLS
 				and (is_all or deposit.resource == wanted)
+				and vision.has_explored(deposit.middle)
 			):
 				_draw_at(
 					Terrain.lift(BuildGrid.cell_to_world_center(deposit.middle, Vector2i.ONE))
@@ -80,7 +83,7 @@ func _draw_pointed_at() -> void:
 	var cell := BuildGrid.world_to_cell(at)
 	var map := Terrain.map
 	var deposit := map.deposit_at(cell)
-	if deposit == null or BuildGrid.is_occupied(cell):
+	if deposit == null or BuildGrid.is_occupied(cell) or not vision.has_explored(cell):
 		return
 	var what := Economy.display_name(deposit.resource).to_lower()
 	_draw_lines(mouse + Vector2(0.0, -LINE * 2.6), [

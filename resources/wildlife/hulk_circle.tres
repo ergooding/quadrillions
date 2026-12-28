@@ -22,4 +22,5 @@ description = "Hulks, and a Shaman who closes their wounds."
 zone = 1
 entries = Array[ExtResource("wave_entry")]([SubResource("Hulk"), SubResource("Shaman")])
 radius = 9.0
+home_distance = 45.0
 frequency = 1.0

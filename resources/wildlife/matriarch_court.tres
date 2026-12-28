@@ -22,4 +22,5 @@ description = "A Matriarch who lives beside a settlement, with Hulks around her.
 zone = 2
 entries = Array[ExtResource("wave_entry")]([SubResource("Matriarch"), SubResource("Hulk")])
 radius = 10.0
+home_distance = 45.0
 frequency = 1.0

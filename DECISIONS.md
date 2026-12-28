@@ -10,6 +10,28 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-28
 
+### Fog has two levels
+Land that was never explored is fully hidden. Explored land that is out of sight looks as unexplored land did before. This replaces "Unexplored land shows its shape under dark fog" in the entry about fog and first contact below.
+- **Why:** Evan's request. No reason recorded.
+- **Result:** in `main`, on the map and the minimap.
+- **Unconfirmed:** that the landing screen shows the land around the landing zone, as far as a building area could reach (58 cells from the middle), and hides the rest; and that this land counts as explored after the landing. That amounts of deposits only show for explored land. That the mark of an order shows over the fog.
+
+### Natives chase the player's units
+Natives that hold a territory or guard a settlement go after units beyond their territory, so that the player can pull them towards defenses. This changes "Large natives hold territories", where they never left it. Natives of a wave still don't leave their way for units, because the route preview has to stay true.
+- **Why:** Evan wants to pull enemies towards defenses, and they went back to their place too soon.
+- **Result:** in `main`.
+- **Unconfirmed:** that a chase starts when something of the player's is in the territory or hurts one of them, and that the whole group joins. That they follow whoever is within 16 cells, however far that leads, and turn back 12 seconds after they lost sight of everybody. That they attack buildings they come across on a chase.
+
+### Hulks don't live near the start
+Hulks are too strong for the land around the first base.
+- **Decided by Evan:** that they shouldn't be around the initial base areas.
+- **Unconfirmed:** at least 45 cells from the Town Hall to the edge of the territory of any group with a Hulk; others keep 20. That nests of 14 Skitters take the Lone Hulk's place nearby. That Hulks still come with waves from the fifth on, as before.
+
+### Buildings on a cliff leave the ground below alone
+A building only shapes ground that one can get to from it without crossing a cliff or a lake. This changes "Buildings flatten the ground at its median height".
+- **Why:** Evan found that towers along a cliff's edge deformed the ground below for no reason.
+- **Result:** in `main`.
+
 ### The base unit needs no organic material
 - **Why:** Evan calls it a critical problem that every unit needed some. A run starts without any, and it only comes from killed natives.
 - **Result:** in `main`, for the Stalker.
@@ -38,7 +60,7 @@ Natives set out from specific buildings, which stand in bases out in the wild. T
 Between the waves, large natives stand alone or in small groups in the wild, each with a territory.
 - **Why:** Evan's vision under "The game combines mazed tower defense with commanding armies", as a step of the design Evan agreed to (#31).
 - **Result:** in `main`, in both modes.
-- **Unconfirmed:** five kinds of groups. Eight per map, and one beside about half of the bases. That they attack whoever enters, go back when left alone, never come back once killed, and don't count as part of a wave. The orange outline while planning, once they were seen.
+- **Unconfirmed:** five kinds of groups. Eight per map, and one beside about half of the bases. That they attack whoever enters, go back when left alone (since then they chase, see "Natives chase the player's units"), never come back once killed, and don't count as part of a wave. The orange outline while planning, once they were seen.
 
 ### Units have four ways to move
 On foot, on wheels, on legs, and as a giant. This changes "Resources are denser and stand in the way of the swarms" and "Maps have distinct levels", where cliffs and dense forests are closed to all units.
@@ -92,7 +114,7 @@ Every deposit holds an amount of its resource. Gatherers take from it, and once 
 ### Waves start when the player finds the first enemy base
 In Exploration, natives come from specific buildings in bases out in the wild. A fog of war hides the bases, so the player has to explore. No wave sets out before the first base is contacted, and where a base's swarm comes from and goes doesn't show until that base is revealed.
 - **Why:** Evan wants the player to have to explore, with time to build up the base meanwhile.
-- **Decided by Evan:** a base is contacted as soon as the player sees it. The player may wait forever before that, and playing will show whether it is too safe. Unexplored land shows its shape under dark fog, and only the natives are hidden.
+- **Decided by Evan:** a base is contacted as soon as the player sees it. The player may wait forever before that, and playing will show whether it is too safe. Unexplored land shows its shape under dark fog, and only the natives are hidden. (Changed since: see "Fog has two levels".)
 - **Result:** in `main` (#32 to #38), for the Exploration mode only.
 - **Unconfirmed:** how far everything sees. That what was explored but isn't in sight now is half dark and hides natives, but not buildings that were found. 60 seconds from the contact to the first wave, which comes from the base that was found. That later waves add the nearest bases, also unknown ones; the preview then says that some come from a settlement that wasn't found. That starting a project counts as contact with all bases.
 

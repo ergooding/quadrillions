@@ -13,9 +13,9 @@ signal settlement_found(settlement: Settlement)
 const SIZE: int = BuildGrid.GRID_SIZE
 ## Seconds between two looks at everything.
 const INTERVAL: float = 0.15
-## How dark a cell is in the texture, as its alpha.
+## How dark a cell is in the texture, as its alpha. Nothing shows through the first.
 const UNEXPLORED := Color(0.0, 0.0, 0.0, 1.0)
-const EXPLORED := Color(0.0, 0.0, 0.0, 0.5)
+const EXPLORED := Color(0.0, 0.0, 0.0, 0.86)
 const IN_SIGHT := Color(0.0, 0.0, 0.0, 0.0)
 ## How far beyond the area where it lets the player build a building sees, in cells.
 const BEYOND_TERRITORY: float = 2.0
@@ -23,6 +23,8 @@ const BEYOND_TERRITORY: float = 2.0
 # Set by main.gd before add_child.
 var map: MapData = null
 var unit_manager: UnitManager = null
+## What counts as explored from the start, such as what showed before the landing.
+var known_before: Array[Rect2i] = []
 
 ## False if the player sees everything, as in the Waves mode.
 var enabled: bool = true:
@@ -54,8 +56,7 @@ static var _circles: Dictionary = {}
 
 
 func _ready() -> void:
-	_explored = Image.create(SIZE, SIZE, false, Image.FORMAT_LA8)
-	_explored.fill(UNEXPLORED)
+	_explored = picture_of(known_before, EXPLORED)
 	_now = _explored.duplicate()
 	_cells = _now.get_data()
 	texture = ImageTexture.create_from_image(_now)
@@ -88,6 +89,22 @@ func sees(at: Vector3) -> bool:
 func has_explored(cell: Vector2i) -> bool:
 	return not enabled or (
 		BuildGrid.contains(cell) and _cells[(cell.y * SIZE + cell.x) * 2 + 1] < 255)
+
+
+## A picture of the map like the texture, with everything unexplored but the given parts.
+static func picture_of(parts: Array[Rect2i], color: Color) -> Image:
+	var result := Image.create(SIZE, SIZE, false, Image.FORMAT_LA8)
+	result.fill(UNEXPLORED)
+	for rows: Rect2i in parts:
+		result.fill_rect(rows, color)
+	return result
+
+
+## The cells of a circle around a spot, as rectangles.
+static func circle_around(at: Vector3, radius: float) -> Array[Rect2i]:
+	var result: Array[Rect2i] = []
+	_add_circle(result, at, radius)
+	return result
 
 
 ## The share of the map that was seen, from 0 to 1.
