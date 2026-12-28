@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="BuildingData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="building_data"]
+[ext_resource type="Script" path="res://scripts/abilities/income_ability.gd" id="income_ability"]
+[ext_resource type="Resource" path="res://resources/materials/wood.tres" id="wood"]
+[ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+
+[sub_resource type="Resource" id="IncomeAbility"]
+script = ExtResource("income_ability")
+amounts = {"money": 6}
+interval = 5.0
+falloff = 0.8
+
+[resource]
+script = ExtResource("building_data")
+id = "market"
+display_name = "Market"
+description = "Brings in money. Every further Market brings in less than the one before."
+material = ExtResource("wood")
+category = 0
+hotkey = "V"
+cost = {"money": 150, "stone": 30, "timber": 50}
+footprint = Vector2i(2, 2)
+build_time = 18.0
+color = Color(0.9, 0.75, 0.35, 1)
+height = 1.2
+max_health = 40.0
+abilities = Array[ExtResource("ability")]([SubResource("IncomeAbility")])

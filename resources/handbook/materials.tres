@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="HandbookPage" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/help/handbook_page.gd" id="handbook_page"]
+
+[resource]
+script = ExtResource("handbook_page")
+title = "Materials"
+order = 220
+words = PackedStringArray("material", "wood")
+text = "Everything is made of something: wood, rock, soil, water, metal or flesh. That decides how well it burns.
+
+The Gun Tower and the Forestry Station are made of wood, and a Wall is made of rock. See fire."

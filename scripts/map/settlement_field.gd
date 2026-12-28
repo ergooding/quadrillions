@@ -1,5 +1,5 @@
 ## SettlementField — draws the huts and fires of the native settlements. They are only
-## scenery to zombies, who walk between and through them.
+## scenery to enemies, who walk between and through them.
 class_name SettlementField
 extends Node3D
 

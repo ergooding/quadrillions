@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="TechData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/progress/tech_data.gd" id="tech_data"]
+[ext_resource type="Resource" path="res://resources/tech_data/supply_lines.tres" id="supply_lines"]
+[ext_resource type="Script" path="res://scripts/progress/stat_bonus.gd" id="stat_bonus"]
+
+[sub_resource type="Resource" id="Bonus"]
+script = ExtResource("stat_bonus")
+stat = 3
+factor = 1.2
+
+[resource]
+script = ExtResource("tech_data")
+id = "commerce"
+display_name = "Commerce"
+description = "Buildings that bring in money bring in more."
+hotkey = "C"
+cost = {"money": 150, "timber": 50}
+branch = 2
+research_time = 50.0
+requires = Array[ExtResource("tech_data")]([ExtResource("supply_lines")])
+bonuses = Array[ExtResource("stat_bonus")]([SubResource("Bonus")])

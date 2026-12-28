@@ -1,10 +1,13 @@
 ## Minimap — the whole map from above, north (-Z) up. Shows buildings, deposits,
-## units, zombies, the area on screen and alerts. Click or drag to move the camera.
+## units, enemies, the area on screen and alerts. Click or drag to move the camera.
+## A right click gives an order there, and so does a click while an order waits for one.
 class_name Minimap
 extends Control
 
 ## Emitted while the player points at a spot, as a position on the ground.
 signal location_picked(world_pos: Vector3)
+## Emitted when the player gives an order there, with whether it was a right click.
+signal order_given(world_pos: Vector3, is_right: bool)
 
 const GROUND := Color(0.13, 0.18, 0.10)
 const OWN_UNIT := Color(0.75, 1.0, 0.95)
@@ -19,10 +22,14 @@ var camera: Camera3D = null
 var buildings_parent: Node3D = null
 var horde_manager: HordeManager = null
 var unit_manager: UnitManager = null
+## Says whether an order waits for a click. Set by the HUD.
+var is_order_waiting: Callable = Callable()
 ## The part of the window not covered by the interface, as fractions.
 var view_top: float = 0.0
 var view_bottom: float = 1.0
 
+## True while the camera is being dragged along.
+var _dragging: bool = false
 var _image: Image = null
 var _ground: Image = null
 var _texture: ImageTexture = null
@@ -36,9 +43,10 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_image = Image.create(BuildGrid.GRID_SIZE, BuildGrid.GRID_SIZE, false, Image.FORMAT_RGB8)
 	_texture = ImageTexture.create_from_image(_image)
-	Terrain.cleared.connect(func(cell: Vector2i) -> void:
+	Terrain.cleared.connect(func(cells: Array[Vector2i]) -> void:
 		if _ground != null:
-			_paint_cell(cell))
+			for cell: Vector2i in cells:
+				_paint_cell(cell))
 
 
 ## Flash a spot, such as where an attack is happening.
@@ -49,17 +57,24 @@ func ping(world_pos: Vector3) -> void:
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		var button := event as InputEventMouseButton
-		if button.button_index == MOUSE_BUTTON_LEFT and button.pressed:
-			_pick(button.position)
-	elif event is InputEventMouseMotion:
-		var motion := event as InputEventMouseMotion
-		if motion.button_mask & MOUSE_BUTTON_MASK_LEFT:
-			_pick(motion.position)
+		_dragging = false
+		if not button.pressed:
+			return
+		if button.button_index == MOUSE_BUTTON_RIGHT:
+			order_given.emit(_spot_at(button.position), true)
+		elif button.button_index == MOUSE_BUTTON_LEFT:
+			if is_order_waiting.is_valid() and is_order_waiting.call():
+				order_given.emit(_spot_at(button.position), false)
+			else:
+				_dragging = true
+				location_picked.emit(_spot_at(button.position))
+	elif event is InputEventMouseMotion and _dragging:
+		location_picked.emit(_spot_at((event as InputEventMouseMotion).position))
 
 
-func _pick(at: Vector2) -> void:
+func _spot_at(at: Vector2) -> Vector3:
 	var cell := (at / size).clamp(Vector2.ZERO, Vector2.ONE) * BuildGrid.GRID_SIZE
-	location_picked.emit(Vector3(cell.x, 0.0, cell.y))
+	return Vector3(cell.x, 0.0, cell.y)
 
 
 func _process(delta: float) -> void:

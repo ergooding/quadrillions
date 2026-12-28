@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="HandbookPage" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/help/handbook_page.gd" id="handbook_page"]
+
+[resource]
+script = ExtResource("handbook_page")
+title = "Research"
+order = 140
+words = PackedStringArray("research", "technologies", "technology")
+text = "A Laboratory works out technologies, one at a time. More of them work side by side.
+
+There are three branches, and rarely time for all of them:
+
+- Arms: the Mortar, and better upgrades for towers.
+- Flesh, from Grafting on: larger and stranger abominations.
+- Colony, from Supply Lines on: the economy, and orbit.
+
+Each branch ends in a project. Research starts over on every world, unless a doctrine or infrastructure brings something along."

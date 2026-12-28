@@ -10,6 +10,8 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-27
 
+Evan asked for all open issues to be worked out and built on one branch, `issues-autonomy`, without anybody to ask, and to review the result afterwards. Evan's direction for it: a hybrid of 4X and roguelike, whose levels combine unit-based RTS and tower defense in the way of They Are Billions. Unless an entry says that Evan decided it, **everything in this section is Claude's pick and Unconfirmed**, the numbers included. [docs/ISSUE_REVIEW.md](docs/ISSUE_REVIEW.md) goes through it issue by issue. Evan had the branch merged into `main` later that day. The merge confirms none of the picks.
+
 ### Buildings look like colony machines that get grafted with native parts
 The Town Hall starts as a clean machine, a landed ship turned into a seat of government. As it is upgraded, bone and flesh from the natives are built onto it.
 - **Why:** Evan picked it out of four directions rendered in Blender ("B growing into D is cool"). No further reason recorded.
@@ -17,9 +19,119 @@ The Town Hall starts as a clean machine, a landed ship turned into a seat of gov
 - **Result:** Blender drafts only. Nothing in the game looks different yet.
 - **Unconfirmed:** that the style goes for all buildings and not only the Town Hall, and how each level looks.
 
+### Three kinds of tower, with damage, speed and range as separate upgrades
+A tower for single targets, one for crowds with low splash damage, and artillery with high splash damage but a minimum range. Every tower can pick upgrades for damage, speed and range, each on its own. This replaces "Towers can be upgraded up to Tower IV" and the tower part of "Upgrades branch after the second level".
+- **Why:** Evan's request. No reason recorded.
+- **Result:** in `main`: Gun Tower, Scatter Tower and Mortar, all in the build menu.
+- **Unconfirmed:** the names; that all three upgrades can be had together, have three levels and can be worked on at the same time; that level III needs Ballistics; that the Mortar still needs Siegecraft, which no longer needs Ballistics; that more range leaves the Mortar's minimum range alone; that the Gun Tower is made of wood and the others of rock; that the Flame Tower became a Fire upgrade of the Scatter Tower; that a group upgrades those furthest behind first; and all numbers.
+
+### The controls are those of Warcraft 3
+**Evan's request**: a system in the style of Warcraft 3 with the same hotkeys. It replaces the keys under "Units take the orders Attack, Move, Stop and Hold", most of "Right-drag pans the camera, and right click is for Move", the number keys of the build menu, and WASD, Q, E, R and F for the camera. "Controls" in [DESIGN.md](DESIGN.md) lists all of them.
+- **Why:** it is what Evan prefers.
+- **How the keys were found:** from a copy of the game's default hotkey file and Blizzard's own list of commands, not from memory. Where a building here does the job of one there, it has that key.
+- **Unconfirmed:**
+  - Space still pauses, though in Warcraft 3 it goes to the last alert, because pausing is central here. Enter goes to the alert.
+  - Which buildings count as each other's counterpart, and the keys for what Warcraft 3 doesn't have. So the Mortar has O, because C, the Cannon Tower's key, is the Stone Cutter's.
+  - Right-drag still moves the camera, but only while a right click has nothing to order. Otherwise a slip of the mouse would swallow orders.
+  - The build menu keeps its three pages and stays open while nothing is selected. Warcraft 3 has one page, and only for workers.
+  - Walls go on after a click without Shift; other buildings don't.
+  - Esc takes back training, upgrades and research, but never removes an unfinished building as it does in Warcraft 3, and X must be pressed twice, both because of "Upgrading a tower must never cost a tower".
+
+### Upgrading a tower must never cost a tower
+Evan upgraded towers and they were gone. The Demolish button showed a hammer, sat right below the upgrades and worked on the first click, and Flame Towers set the wooden towers beside them on fire.
+- **Result:** Demolish has a different picture and asks for a second click, and the player's own shots no longer light buildings.
+- **Unconfirmed:** both of these answers, and that one of the two is what happened. The upgrade itself never removed a tower in tests.
+
+### Zooming out shows the clouds that bring the rain
+The player can zoom out far enough to see the clouds themselves above the map.
+- **Why:** Evan's request. It replaces the pick, under "Weather moves across the map", that clouds are never drawn.
+- **Result:** in `main`.
+- **Unconfirmed:** that clouds only show above the height where the camera used to stop, so that they never hide the battle closer in; how far out the camera goes (the whole map); how high and thick the clouds are; and that rain clouds are dark and others white.
+
+### The game teaches with a linked handbook, like Stellaris
+Hyperlinked documentation, shown in a modal window. This is **Evan's request**, with Stellaris as the example for how the game instructs the player.
+- **Why:** Evan finds the way Stellaris does it excellent.
+- **Result:** in `main`, with an article for everything that has a data file and written ones for the rules.
+- **Unconfirmed:** that articles about types are made from their data, so that they can't go out of date; that names become links by themselves; F1 and the ? button; that time stands still while it is open; that messages point to an article when something is new; and that First steps opens the first time the game is started.
+
+### The game borrows its ways from a few models
+Evan likes these as references: Warcraft 2 and StarCraft 1 for the interface, They Are Billions for the missions, FTL and Slay the Spire for the sector map, Civilization for policies and doctrines, and Stellaris for instruction.
+
+### A campaign is a run of its own: thirteen worlds, three charters
+A campaign takes five to about ten expeditions and then ends, won or lost. Within it the faction keeps its worlds, stockpile, doctrines and infrastructure. (#19, #12)
+- **Why:** it puts the 4X part (a sector, expansion, a stockpile) around the roguelike part (losing for good, picks that differ each time), as Evan described the overall flow.
+- **What carries over** is mostly options and trade-offs rather than strength, so that later worlds stay hard. Nothing carries over from one campaign to the next.
+- **Losing a world** costs the cargo and one of three charters, not the campaign. This replaces "one map, one life" from the core pillars.
+- **Not picked:** held worlds that keep running or get attacked. They would pull the player back to maps that are finished.
+
+### Resources move to and from orbit with a Launch Pad
+Only the four that are stocked, 100 at a time, for a fee. What is in orbit is safe. (#12)
+- **Why:** it makes orbit a real place in a level: saving up there competes with defending now. A cargo limit keeps a rich faction from skipping the start of a world.
+
+### Missions say what wins a world, and projects end branches of the tech tree
+Survive, finish a project, or export. Starting a project calls the final assault. (#18)
+- **Why:** the suggestion in #18. The player picks how and when to win, and waves that keep growing make stalling pay less.
+
+### The tech tree is fixed and starts over on every world
+Fifteen technologies in the branches Arms, Flesh and Colony. (#17, #5)
+- **Why:** planning is the core of the game, and random picks could withhold an answer the player needs. The chance of a roguelike is in worlds, waves and doctrines instead.
+- Research happens in a Laboratory, one technology at a time in each.
+
+### The Town Hall governs with policies and orders
+Policies give and take until they are taken back, orders work at once. They stay within a world, and doctrines are their counterpart for the faction. (#15)
+- **Why:** trade-offs that can be switched are choices, while plain bonuses would only be something to buy.
+
+### Upgrades branch after the second level
+A Tower II becomes a Tower III and IV, a Mortar or a Flame Tower, and a Town Hall II a Town Hall III, a Citadel or a Governor's Palace. (#16, #14) For towers this was **replaced** later that day by "Three kinds of tower, with damage, speed and range as separate upgrades".
+- **Why:** the role of a building stays readable, and its footprint and so the enemies' ways don't change. Exclusive ways make a choice of it.
+- Tower IV, the Mortar and the Flame Tower must be researched. That changes "Towers can be upgraded up to Tower IV".
+
+### A building's actions follow from its parts, plus repair and targeting
+There is no separate list of actions in data files. (#13)
+- **Why:** a building that trains can always train, so a list could only disagree with the parts.
+
+### Short supplies weaken the settlement, but nobody dies
+(#4)
+- **Why:** it matters at once and can be repaired. Units that die or leave would turn one lost Habitat into a lost run. Settlers don't count towards the population; only units do.
+
+### Every further Market brings in less
+(#6, #11)
+- **Why:** income snowballed. Supplies come from Habitats, without such a limit, because they cost space that must be defended.
+
+### The enemies are natives, and there are seven types
+The Zombie is now called Forager. Its id in the data files is still `zombie`. (#2, #7)
+- **Why:** the setting. Drops follow Evan's rule for base enemies, and grow with the type.
+
+### Special behaviors are parts that never change the way
+Armor, shooting, mending, bursting and broods. (#8)
+- **Why:** the route preview must stay true, so natives do what they do on their way.
+
+### Up to 2000 natives at once
+More than 600 take turns moving, each with longer steps. (#9)
+- **Why:** 2000 is what a slow test machine still handled. Threads made it no faster in GDScript. More would need C# or C++.
+
+### Crowds spill over by a rule, not by pushing
+A native changes its way because of its lane and the size of the wave, never because of who stands there. This replaces "Crowded gaps don't spill over to other routes in the first version". (#22)
+- **Why:** the preview can show it.
+
+### Cliffs stop direct shots, and climbing weakens hand-to-hand attacks
+This completes what "Height doesn't affect combat yet" left open. (#24)
+- **Why:** both suggestions in #24 make terrain matter, and both only depend on the map, so they can be shown and planned. Lobbed shots give a way around cliffs.
+
+### Fire starts from Flame Towers and Bloats, and burnt forest is gone
+(Later that day changed to Scatter Towers with the Fire upgrade instead of Flame Towers.) It follows materials, wind and rain. Everybody is hurt by it. (#27)
+- **Why:** fire is a weapon that can turn on its owner. Natives don't avoid it, so that the preview stays true. Forest doesn't grow back, as cleared forest doesn't. A fire jumps one cell at most, so that a firebreak can be planned.
+- Weather now affects the rules, through fire only. That extends "Weather moves across the map", which said it only changes how the game looks.
+
+### Waves are made by rules from the seed and the danger
+Instead of a list of five waves. The preview still shows the next one. (#11)
+- **Why:** worlds, missions without an end, and danger need waves of any number.
+
 ## 2026-12-23
 
 ### Units take the orders Attack, Move, Stop and Hold
+- **Status:** the keys were replaced on 2026-12-27, see "The controls are those of Warcraft 3", which also added Patrol.
+
 Selected units show these four as buttons, in place of the build menu.
 - **Why:** Evan's request, as the standard starting points. More can follow.
 - **Result:** in the game, for every unit. This completes #3 and adds to "Right click sends workers to the closest work": Barracks units can be sent now too.
@@ -81,6 +193,7 @@ The game opens on a menu. Debug mode, entered from there, lets the player place 
 Maps of clouds, rain and wind change over time in a believable way: the wind carries them, and hills and lakes shape them. For now they only change how the game looks. Clouds block light, it rains, and trees sway with the wind.
 - **Why:** Evan's request. "Right now" suggests that weather may affect play later, so the numbers can be read by the game as well as drawn.
 - **Result:** in the game (#25).
+- **Status:** since 2026-12-27 wind and rain also affect fire (Unconfirmed). Zooming out also shows the clouds since then.
 - **Unconfirmed:** how often it is cloudy and rains, how dark clouds make it, that the clouds themselves are not drawn, that weather stands still while paused, and that there is no sound or wet ground.
 
 ### Waves come from native settlements
@@ -94,7 +207,7 @@ A new map layer looks for places with many resources around them, or flat land c
 - **Unconfirmed:** the times: 60 seconds before the first wave (was 20), 120 between waves (was 45) and 180 before the final one (was 105).
 
 ### Towers can be upgraded up to Tower IV
-Each level has more damage, range and health.
+Each level has more damage, range and health. **Replaced** on 2026-12-27 by "Three kinds of tower, with damage, speed and range as separate upgrades".
 - **Why:** Evan wants towers to be upgraded, and asked for levels up to Tower IV.
 - **Result:** in the game.
 - **Unconfirmed:** the numbers in `tower_2.tres` to `tower_4.tres`, that Tower IV fires faster, and that every tower is upgraded on its own, with no workers and without needing a Town Hall level.
@@ -131,7 +244,7 @@ This makes streams wider, and the preview can still show them.
 - **Why:** on big maps every stream narrowed to a line. Crowds that push each other would look more like water, but the preview couldn't predict them exactly (#22).
 
 ### Height doesn't affect combat yet
-- **Status:** replaced for range on 2026-12-23. The rest is open (#24).
+- **Status:** replaced for range on 2026-12-23, and for the rest on 2026-12-27.
 
 ### Building can be undone
 Ctrl+Z takes back what was placed or demolished.
@@ -150,16 +263,16 @@ The first upgrade raises the money it brings in and the population it supports. 
 - **Why:** Evan wants basic functions on the buildings now, and the rest planned in more detail first.
 - **Result:** the Town Hall has three levels, and every unit now takes up supplies, so that the population matters.
 - **Unconfirmed:** the number of levels, their costs and amounts, and that every unit takes up one supply.
-- **Status:** other upgrades and government are open (#14, #15).
+- **Status:** other upgrades and government were added on 2026-12-27 (Unconfirmed).
 
 ### Buildings offer actions that fit them, and towers can be upgraded
 - **Why:** no reason recorded.
-- **Status:** started on 2026-12-23, see "A selected building offers only its own actions" and "Towers can be upgraded up to Tower IV". The rest is open (#13, #16).
+- **Status:** started on 2026-12-23, see "A selected building offers only its own actions" and "Towers can be upgraded up to Tower IV". The rest was added on 2026-12-27 (Unconfirmed).
 
 ### Progression is a tech tree within a level and captured worlds between levels
 A direction rather than a settled design. Within a level, the player advances through a tech tree that can also drive the missions. Between levels, they build infrastructure and capture worlds, with a faction economy above the single world and structures that move resources to and from orbit.
 - **Why:** it puts the overall flow between a 4X game and a roguelike.
-- **Status:** not designed yet (#12, #17, #18, #19).
+- **Status:** a first version was designed and built on 2026-12-27 (Unconfirmed).
 
 ### Enemies flow to the Town Hall like water down a drain
 Enemies follow a flow with momentum, shaped by walls and terrain. Spawns are named places on the map, and each enemy type has its own seed. This replaces every enemy taking the engine's path.
@@ -177,6 +290,7 @@ Sealing the base off completely is allowed.
 
 ### Crowded gaps don't spill over to other routes in the first version
 - **Why:** the preview couldn't predict it. The idea is kept as #22.
+- **Status:** replaced on 2026-12-27 by a rule the preview can show.
 
 ### Buildings and units are made of shared parts
 Since extended to everything: see "Everything is made of shared parts and materials".
@@ -188,13 +302,15 @@ What a building or unit can do is a list of abilities in its data file, and any 
 
 ### Military buildings train units
 Training started with the Barracks, and further factories come later (#1).
-- **Unconfirmed:** the Mauler and the Spitter are placeholders until the abominations are designed (#2). Zombies don't leave their route to fight units, which keeps the route preview true.
+- **Unconfirmed:** the Mauler and the Spitter are placeholders until the abominations are designed (#2; a first set was added on 2026-12-27). Zombies don't leave their route to fight units, which keeps the route preview true.
 
 ### The build menu has Civic, Military and Defensive pages
 Civic holds buildings like the Town Hall, Military the Barracks and factories, and Defensive walls and towers.
 - **Unconfirmed:** the Stone Cutter and Timber Harvester are Civic.
 
 ### Right-drag pans the camera, and right click is for Move
+- **Status:** since 2026-12-27 the middle button pans, and right-drag only while nothing that takes a right click is selected.
+
 A right click without dragging is kept for ordering units to move (#3).
 
 ### Planning shows the grid, the planned walls and the enemies' route

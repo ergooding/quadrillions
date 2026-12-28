@@ -19,14 +19,16 @@ Rationale:
 - The navmesh is for the player's units only. `NavManager` makes it straight from the grid: the map's open ground, with the buildings cut out. It is flat and doesn't read the scene, so buildings have no collision shapes. Baking takes about 0.1 to 0.2 seconds in the background.
 - Enemies use flow fields (`scripts/navigation/flow_*.gd`):
   - `FlowGround`: terrain plus the run's seed, for one enemy type. Made once per run.
-  - `FlowLayout`: which cells buildings stand on, or would stand on, how hard they are to break through, and the height of the ground.
+  - `FlowLayout`: which cells buildings stand on, or would stand on, how hard they are to break through, and the height of the ground. `tight` marks the cells near something closed; everywhere else `step` can skip looking at the neighbors.
   - `FlowField`: the heights for a ground and a layout, and `step`, which moves a `FlowBody`. `HordeManager` keeps one per enemy type and makes it again in the background when buildings change (about 60 ms on Evan's PC, and as much again for the ways through buildings). Until it is ready, enemies follow the old field but don't walk through new walls. `RoutePreview` makes its own.
 - Heights spread from the Town Hall like a wave front (eikonal equation), so directions are smooth rather than limited to the grid's eight.
+- **Spillover**: a field is made with the crowds of the wave (`WaveSpawner.crowds_of`). It finds narrow gaps, works out how long the last of a crowd would wait there, and gives a share of the bodies (`FlowBody.spill`) a second set of heights in which the gap costs that much. No body looks at any other.
 - Anything that changes how enemies move belongs in `FlowField.step`, or the preview stops being true.
 - To repeat a run's map and streams, set `Terrain.next_seed` before the scene loads. For scripted runs that must go exactly the same, also turn off `HordeManager.flows_in_background`.
 
 ### Runs and debug mode
 - `GameRun` starts runs and goes to the menu. It resets the autoloads in between, so always change scenes through it. `scenes/main_menu.tscn` opens first; to skip the menu, run `scenes/main.tscn`.
+- `GameRun.setup` is a `RunSetup`: world type, mission, seed, danger, cargo and what the faction adds. `main.gd` reads it, and a run started without one is a skirmish. After an expedition `GameRun` tells `Campaign.current` how it ended.
 - `DebugMode` (`scripts/debug/`) is only added when `GameRun.is_debug` is set. It adds enemies with `HordeManager.spawn`, as the waves do, and tells `RoutePreview` where they come from.
 
 ### Map and height
@@ -43,10 +45,15 @@ Rationale:
 - `Weather` makes a step every half second of game time in the background (about 5 ms), and shaders blend between the last two.
 - A shader that should react to weather includes `weather.gdshaderinc`, and its material goes through `Weather.follow`. For plants, use `Weather.plant_material`.
 - Cloud shade is one see-through sheet over the whole window (`cloud_shade.gdshader`) that finds each pixel's place on the map from the depth. So buildings and units need no special material, and see-through things, which are drawn later, are not dimmed.
-- For rules that depend on weather later on, `WeatherMaps.at` gives the numbers at a spot. The steps run in another thread, so read them only between two steps, as `Weather._finish_step` does.
+- The clouds seen from above are one box over the map (`clouds.gdshader`), whose shader follows each line of sight through the layer in 28 steps. It uses the same shape as the shade, so the two always match. It fades in by the height of the camera (`Weather.CLOUDS_FROM`) and costs nothing below that. Rain never starts above `WeatherRecipe.cloud_height`.
+- For rules that depend on weather, such as `Fire`, `WeatherMaps.at` gives the numbers at a spot. The steps run in another thread, so read them only between two steps, as `Weather._finish_step` does, or when `Weather.stepped` is sent.
 
 ### Horde rendering/perf
 - Horde units are data (position, health, state) driving `MultiMeshInstance3D` transforms — not one scene-tree node per unit — to keep hundreds/thousands of units cheap.
+- `HordeManager.MAX_UNITS` is 2000. Above `MOVED_AT_ONCE` (600), enemies take turns and move by a longer step. All attackers find enemies through a grid of buckets, never by going through the list.
+- Moving enemies in threads was tried and was no faster, because GDScript threads wait for each other. If 2000 isn't enough, move `FlowField.step` to C# or a GDExtension.
+- 2000 mixed enemies took about 18 ms per physics step on a slow cloud machine without a graphics card, and 1000 took 12 ms.
+- Tasks in the `WorkerThreadPool` that Godot itself has to wait for are high priority. If low-priority ones fill the pool, baking the navmesh waits for them.
 - Combat/AI logic operates on the data layer; only a lightweight logical object exists per unit, no heavy per-unit scene nodes.
 
 ### Building placement
@@ -58,16 +65,38 @@ Rationale:
 - Systems do the work for whatever has the ability: `TowerSystem` (buildings that attack), `WalkingBuildings` (buildings that move), `UnitManager` (units), `Economy` (income, extraction, supplies), `Construction` (workers), `Forestry` (woodcutters), `Training`, `HordeManager` (enemies) and `Terrain` (scattered things that block). State during play is kept there, in `Weapon` and `Mover` objects for attacking and moving.
 - Whether a shot reaches its target is decided by `AttackAbility.can_reach`, for buildings and units alike. `RangeOutline` draws the same rule on the ground.
 - To ask a type for an ability, use `AttackAbility.of(data)`, which gives null if it has none. Don't check a type's id.
-- A walking building is lifted off `BuildGrid` and settled again on arrival (`building_lifted`, `building_settled`). In between it keeps its health and stays registered. Walking buildings find their way with A* on the grid, because the navmesh only fits things as small as a zombie.
-- `Selection` keeps `buildings`, `units` (enemies) and `own_units`, of which only one has anything in it. `building`, `unit` and `own_unit` are the first of each. A command must go through the whole list.
-- `UnitOrders` turns buttons, keys and clicks into orders for the selected units, and takes them off their work first (`dismiss` in `Construction` and `Forestry`). `UnitManager` carries them out. `PlayerUnit.order` is the last order, and `takes_work` says whether a system may give the unit work.
+- A walking building is lifted off `BuildGrid` and settled again on arrival (`building_lifted`, `building_settled`). In between it keeps its health and stays registered. Walking buildings find their way with A* on the grid, because the navmesh only fits things as small as a native.
+- `Selection` keeps `buildings`, `units` (enemies) and `own_units`, of which only one has anything in it. `building`, `unit` and `own_unit` are the one that leads, whose type decides which commands show; Tab changes it. What only fits one type, such as training and upgrading, goes to `leading_buildings()`, and everything else to the whole list.
+- Keys are read in `main.gd`: first those that always work (`_press_general_key`), then the letters of the buttons that show (`_press_button_key`). The camera's keys are actions in `project.godot`.
+- `UnitOrders` turns buttons, keys and clicks into orders for the selected units, and takes them off their work first (`dismiss` in `Construction` and `Forestry`). `UnitManager` carries them out. `PlayerUnit.order` is the last order, and `takes_work` says whether a system may give the unit work. Orders given with Shift wait in `PlayerUnit.queued`, and `UnitOrders` hands out the next one when the unit has nothing left to do.
 - `BuildHistory` keeps the undo and redo steps. It puts a building back as a site with its work already done, so it returns through the same signals as any finished building.
 - A placed building is first a site on `BuildGrid` (`site_added`, `site_removed`), and `Construction` sends workers to it. `building_registered` only fires once it is finished, so systems never see unfinished buildings. Its node stays the same, but is on no collision layer until then, so the navmesh ignores it.
 - `Upgrades` swaps a building's data for that of its next level (`building_upgraded`). A system that keeps something from the data must listen to that.
+- `Improvements` takes single things about a building further (`BuildingData.improvements`, `building_improved`). The levels are kept on the building's node, together with a copy of its `AttackAbility` that has them worked in. For a building that is there, ask `Improvements.attack_of(building)`, not `AttackAbility.of(data)`.
 - Every enemy type needs a `MoveAbility` and an `AttackAbility`. How it flows and what it drops stays in `EnemyData`.
+- Rules about combat that several kinds share are in the parts: `AttackAbility.can_reach` (range, high ground, cliffs), `damage_to` (armor) and `climb_force`.
+- `BuildingActions.of` works out what a building can be told to do from its parts. The HUD draws a button for each result, and `main.gd` carries it out by its type.
 - A material is a `Substance` (`resources/materials/`), because Godot has a `Material` of its own. Kinds of ground have one too. Rules ask for a property, such as `is_liquid` or `flammability`, not for the material.
 
-### Project structure (starting point)
+### Waves
+- A `WaveSchedule` (`resources/wave_data/`) has the rules, and a `WavePlan` makes the waves of a run from it, the seed and the danger. A wave is always the same when it is asked for again, so the preview can show the next one.
+
+### Progress, missions and government
+- `Progress` (autoload) knows the technologies of the run and all bonuses that apply. A system that uses a number asks `Progress.factor(stat)`, and never where a bonus comes from. `Research`, `Government`, the supplies shortage and the faction's assets only add and remove `StatBonus` lists.
+- `Mission` measures what the goals of a `MissionData` ask for. A goal is a resource with the numbers and the check.
+
+### Campaign and orbit
+- `Campaign` is plain data with rules, saved as JSON in `user://campaign.json` after every change. `SectorScreen` only shows it.
+- `Orbit` moves resources between a run and `RunSetup.stockpile`, which goes back to the campaign when the run ends.
+
+### Handbook
+- `Handbook` makes an article for every data file in its `FOLDERS` with `HandbookTexts`, so numbers always match the game, and adds the written ones from `resources/handbook/`. It makes the links itself, by looking for the names of articles in every text.
+- `HandbookWindow` is a layer above any screen. It pauses the game and takes all keys while it is open.
+
+### Fire
+- `Fire` keeps the burning cells and buildings, and makes a step with every step of the weather, twice a second. Burnt trees are cleared in batches every two seconds, because each opening makes the ways be worked out again.
+
+### Project structure
 ```
 billions-clone/
   project.godot
@@ -81,6 +110,11 @@ billions-clone/
       horde_unit.tscn       # logical unit, multimesh-driven visual
   scripts/
     abilities/              # what buildings and units can do
+    progress/               # technologies, decrees and bonuses
+    missions/               # goals of a run
+    campaign/               # the sector and what lies in orbit
+    fire/
+    help/                   # the in-game handbook
     economy/
     navigation/
     hordes/
@@ -88,12 +122,15 @@ billions-clone/
     ui/
   resources/
     building_data/          # .tres resource files: cost, footprint, abilities
+    improvement_data/       # what can be upgraded about a building, step by step
     enemy_data/             # stats and loot
     map_data/               # starting resources, and how maps are made
     materials/              # wood, rock and so on, with their properties
     scenery/                # what is scattered over the map, and its meshes
     terrain/                # kinds of ground
-    wave_data/
+    wave_data/              # rules that waves are made by
+    tech_data/, decree_data/, command_data/, mission_data/
+    campaign_data/, world_types/, infrastructure/, doctrines/, fire_data/
     weather_data/           # wind, clouds and rain
 ```
 

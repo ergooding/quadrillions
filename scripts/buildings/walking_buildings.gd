@@ -3,7 +3,7 @@
 ## given while the game is paused; the building sets off when time goes on.
 ##
 ## A building on its way is off the grid: it blocks nothing, nothing can be built
-## on top of it, and zombies fight it when they come within reach, like a unit. It
+## on top of it, and enemies fight it when they come within reach, like a unit. It
 ## only goes where its whole footprint fits, so walls hold it up too. On arrival
 ## it takes its cells and is an obstacle again.
 class_name WalkingBuildings
@@ -12,7 +12,7 @@ extends Node3D
 ## Emitted when a building has got another destination, or none any more.
 signal destinations_changed
 
-## Seconds between two looks for zombies that touch a walking building.
+## Seconds between two looks for enemies that touch a walking building.
 const THINK_INTERVAL: float = 0.25
 
 ## How quickly a walking building follows the height of the ground.

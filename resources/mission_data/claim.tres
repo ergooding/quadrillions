@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="MissionData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/missions/mission_data.gd" id="mission_data"]
+[ext_resource type="Script" path="res://scripts/missions/project_goal.gd" id="project_goal"]
+[ext_resource type="Script" path="res://scripts/missions/mission_goal.gd" id="mission_goal"]
+
+[sub_resource type="Resource" id="ProjectGoal"]
+script = ExtResource("project_goal")
+
+[resource]
+script = ExtResource("mission_data")
+id = "claim"
+display_name = "Claim"
+goals = Array[ExtResource("mission_goal")]([SubResource("ProjectGoal")])
+reward = {"money": 200, "organic": 100}

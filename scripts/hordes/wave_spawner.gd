@@ -1,4 +1,4 @@
-## WaveSpawner — runs the waves listed in a WaveSchedule resource.
+## WaveSpawner — runs the waves of a WavePlan.
 ## Owned and added to the scene tree by HordeManager.
 ## Emits signals that HordeManager (and via it, main.gd/HUD) can react to.
 class_name WaveSpawner
@@ -12,9 +12,11 @@ signal all_waves_completed
 signal spawn_unit(data: EnemyData, position: Vector3)
 
 ## The waves to run. Must be set before this node is added to the tree.
-var schedule: WaveSchedule = null
+var plan: WavePlan = null
 ## Has the settlements. Must be set as well.
 var map: MapData = null
+## Set by HordeManager: returns whether another enemy fits on the map. The rest of a wave waits.
+var has_room: Callable = Callable()
 ## Turn this off to hold the waves back. The time until the next one stops too.
 var enabled: bool = true
 
@@ -31,11 +33,7 @@ var _timer: float = 0.0
 
 
 func _ready() -> void:
-	if wave_count() == 0:
-		push_warning("WaveSpawner: no waves in the schedule, nothing will spawn")
-		_state = 3
-		return
-	_timer = schedule.waves[0].delay_before
+	_timer = plan.wave(0).delay_before
 	_state = 0   # waiting for first wave
 
 
@@ -58,11 +56,11 @@ func _process(delta: float) -> void:
 
 
 func _begin_wave(index: int) -> void:
-	if _settlements_of(schedule.waves[index]).is_empty():
+	if _settlements_of(plan.wave(index)).is_empty():
 		push_error("WaveSpawner: wave %d has no settlement on this map" % (index + 1))
 	_wave_index = index
 	_to_spawn.clear()
-	for entry: WaveEntry in schedule.waves[index].entries:
+	for entry: WaveEntry in plan.wave(index).entries:
 		for i: int in range(entry.count):
 			_to_spawn.append(entry.enemy)
 	_to_spawn.shuffle()
@@ -72,11 +70,13 @@ func _begin_wave(index: int) -> void:
 
 
 func _tick_spawn(delta: float) -> void:
-	_spawn_accumulator += delta * schedule.waves[_wave_index].spawn_rate
-	var sources := _settlements_of(schedule.waves[_wave_index])
+	_spawn_accumulator += delta * current_wave().spawn_rate
+	var sources := _settlements_of(current_wave())
 	if sources.is_empty():
 		_to_spawn.clear()
-	while _spawn_accumulator >= 1.0 and not _to_spawn.is_empty():
+	if not has_room.call():
+		_spawn_accumulator = minf(_spawn_accumulator, 1.0)
+	while _spawn_accumulator >= 1.0 and not _to_spawn.is_empty() and has_room.call():
 		_spawn_accumulator -= 1.0
 		spawn_unit.emit(_to_spawn.pop_back(), sources.pick_random().random_position())
 
@@ -86,14 +86,14 @@ func _tick_spawn(delta: float) -> void:
 
 func _advance_to_next_wave() -> void:
 	var next_index: int = _wave_index + 1
-	if next_index >= wave_count():
+	if wave_count() > 0 and next_index >= wave_count():
 		# All waves dispatched.
 		_state = 3
 		all_waves_completed.emit()
 		return
 
 	_wave_index = next_index
-	_timer = schedule.waves[next_index].delay_before
+	_timer = plan.wave(next_index).delay_before
 	_state = 1
 
 
@@ -101,9 +101,43 @@ func _advance_to_next_wave() -> void:
 # Public accessors (used by HUD wave label)
 # ---------------------------------------------------------------------------
 
-## Number of waves in the run.
+## Number of waves in the run, or 0 if they go on.
 func wave_count() -> int:
-	return schedule.waves.size() if schedule != null else 0
+	return plan.count
+
+
+## The current or next wave.
+func current_wave() -> WaveData:
+	return plan.wave(_wave_index)
+
+
+## True if that is the final assault.
+func is_assault() -> bool:
+	return plan.is_assault(_wave_index)
+
+
+## Make the next wave the final assault, which comes within so many seconds.
+func call_assault(within: float) -> void:
+	if _state == 3:
+		return
+	if _state == 2:
+		plan.call_assault(_wave_index + 1)
+		return
+	plan.call_assault(_wave_index)
+	_timer = minf(_timer, within)
+
+
+## How many enemies of a wave come from where, as FlowField wants it.
+func crowds_of(wave: WaveData) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	var sources := _settlements_of(wave)
+	for settlement: Settlement in sources:
+		var middle := settlement.center()
+		result.append({
+			"at": Vector3(middle.x, 0.0, middle.y),
+			"count": float(wave.total_count()) / sources.size(),
+		})
+	return result
 
 
 ## Seconds until the next wave begins. Returns -1.0 when actively spawning or done.
@@ -120,16 +154,21 @@ func current_wave_index() -> int:
 
 ## Where the current or next wave comes from.
 func current_settlements() -> Array[Settlement]:
-	return _settlements_of(schedule.waves[_wave_index]) if wave_count() > 0 else []
+	return _settlements_of(current_wave())
 
 
 ## The enemy types in the current or next wave.
 func current_enemy_types() -> Array[EnemyData]:
-	return schedule.waves[_wave_index].enemy_types() if wave_count() > 0 else []
+	return current_wave().enemy_types()
 
 
 func _settlements_of(wave: WaveData) -> Array[Settlement]:
 	return map.settlements.slice(0, wave.settlements)
+
+
+## True while enemies of a wave are still setting out.
+func is_spawning() -> bool:
+	return _state == 2
 
 
 ## True after all waves have been dispatched (state == 3).
@@ -137,9 +176,9 @@ func is_done() -> bool:
 	return _state == 3
 
 
-## Returns the current wave size for "X zombies incoming" display.
+## Returns the current wave size for the HUD.
 ## Returns 0 when not actively spawning.
 func current_wave_size() -> int:
 	if _state == 2:
-		return schedule.waves[_wave_index].total_count()
+		return current_wave().total_count()
 	return 0

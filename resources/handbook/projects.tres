@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="HandbookPage" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/help/handbook_page.gd" id="handbook_page"]
+
+[resource]
+script = ExtResource("handbook_page")
+title = "Projects"
+order = 150
+words = PackedStringArray("project", "projects")
+text = "The last technology of each branch: the Orbital Lance, The Progenitor and the Planetary Charter. A project needs the whole branch, costs a lot and takes long.
+
+Starting one brings on the final assault within a minute. Finishing it wins missions that ask for a project, no matter which one. So get your defenses ready first."

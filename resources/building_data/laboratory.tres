@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="BuildingData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="building_data"]
+[ext_resource type="Resource" path="res://resources/tech_data/tree.tres" id="tree"]
+[ext_resource type="Script" path="res://scripts/abilities/research_ability.gd" id="research_ability"]
+[ext_resource type="Resource" path="res://resources/materials/rock.tres" id="rock"]
+[ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+
+[sub_resource type="Resource" id="ResearchAbility"]
+script = ExtResource("research_ability")
+power = 1.0
+tree = ExtResource("tree")
+
+[resource]
+script = ExtResource("building_data")
+id = "laboratory"
+display_name = "Laboratory"
+description = "Works out technologies, one at a time."
+material = ExtResource("rock")
+category = 0
+hotkey = "S"
+cost = {"money": 100, "stone": 40, "timber": 40}
+footprint = Vector2i(2, 2)
+build_time = 20.0
+color = Color(0.4, 0.65, 0.95, 1)
+height = 1.8
+max_health = 60.0
+abilities = Array[ExtResource("ability")]([SubResource("ResearchAbility")])

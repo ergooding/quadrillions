@@ -2,8 +2,8 @@
 ## Created by main.gd and added as a scene child (NOT an autoload). Orders can be
 ## given while the game is paused; only the upgrading itself waits.
 ##
-## A level is a building type of its own, named by `upgrade` in the data file of the
-## level before. The building keeps working while it is being upgraded.
+## A level is a building type of its own, named in `upgrades` in the data file of the
+## level before. If that names several, the player picks one, which rules out the others. The building keeps working while it is being upgraded.
 class_name Upgrades
 extends Node
 
@@ -14,39 +14,42 @@ signal upgraded(building: Node3D, data: BuildingData)
 var placer: BuildingPlacer = null
 
 var _time_left: Dictionary = {}   # building node -> seconds
+var _next: Dictionary = {}        # the same node -> the level it is becoming
 
 
 func _ready() -> void:
 	# For one the player demolishes, main.gd calls cancel, which gives the cost back.
 	BuildGrid.building_destroyed.connect(func(building: Node3D, _data: BuildingData) -> void:
-		_time_left.erase(building))
+		_forget(building))
 
 
 func _process(delta: float) -> void:
 	for building: Node3D in _time_left.keys():
 		_time_left[building] -= delta
 		if _time_left[building] <= 0.0:
-			_time_left.erase(building)
-			var next := _next_of(building)
+			var next := next_of(building)
+			_forget(building)
 			BuildGrid.upgrade_building(building, next)
 			placer.dress(building, next)
 			upgraded.emit(building, next)
 
 
-## Pay for a building's next level and start on it. Returns why that is not
+## Pay for one of a building's next levels and start on it. Returns why that is not
 ## possible, or "".
-func order(building: Node3D) -> String:
-	var next := _next_of(building)
-	if next == null:
-		return "That building can't be upgraded."
+func order(building: Node3D, next: BuildingData) -> String:
+	if next not in (building.get_meta("building_data") as BuildingData).upgrades:
+		return "That building can't be upgraded to that."
 	if is_upgrading(building):
 		return "It is already being upgraded."
+	if Progress.problem(next) != "":
+		return Progress.problem(next)
 	var missing := Economy.missing(next.cost)
 	if not Economy.try_spend(next.cost):
 		return "Not enough %s. The upgrade costs %s." % [
 			" or ".join(missing), Economy.describe(next.cost)
 		]
 	_time_left[building] = next.build_time
+	_next[building] = next
 	return ""
 
 
@@ -54,8 +57,8 @@ func order(building: Node3D) -> String:
 func cancel(building: Node3D) -> Dictionary:
 	if not is_upgrading(building):
 		return {}
-	_time_left.erase(building)
-	var refund := _next_of(building).cost
+	var refund := next_of(building).cost
+	_forget(building)
 	Economy.add(refund)
 	return refund
 
@@ -69,5 +72,11 @@ func time_left(building: Node3D) -> float:
 	return _time_left.get(building, 0.0)
 
 
-func _next_of(building: Node3D) -> BuildingData:
-	return (building.get_meta("building_data") as BuildingData).upgrade
+## The level a building is becoming, or null.
+func next_of(building: Node3D) -> BuildingData:
+	return _next.get(building)
+
+
+func _forget(building: Node3D) -> void:
+	_time_left.erase(building)
+	_next.erase(building)

@@ -21,6 +21,28 @@ const SHOT_RANGE: float = 2.0
 ## Color of its shots.
 @export var shot_color: Color = Color(1.0, 0.9, 0.2)
 
+## It can't hit anything closer than this.
+@export var least_reach: float = 0.0
+
+## Everything of the other side this close to what was hit is hurt as well. 0 hits one.
+@export var splash: float = 0.0
+
+## How likely a hit is to set fire to the ground there, from 0 to 1, where that can burn.
+@export var ignites: float = 0.0
+
+## It flies in a high arc, so that cliffs don't stop it.
+@export var is_lobbed: bool = false
+
+## How much weaker enemies hit for every unit of height they climbed to what they attack, as a
+## share of damage. For enemies fighting hand to hand only.
+@export var climb_loss: float = 0.12
+
+## A target this much higher than the attacker is behind the edge of a cliff, if one lies
+## between them.
+const CLIFF_RISE: float = 1.5
+## The least that is left of a hit after climbing.
+const LEAST_FORCE: float = 0.5
+
 
 ## The attack of a type of building, unit or enemy, or null.
 static func of(data: EntityData) -> AttackAbility:
@@ -44,8 +66,34 @@ func longest_reach(height: float) -> float:
 ## True if an attacker standing at a height can hit something at another spot.
 func can_reach(from: Vector3, height: float, to: Vector3) -> bool:
 	var distance := from.distance_to(to)
-	if distance <= reach:
-		return true
-	if distance > longest_reach(height):
+	if distance > longest_reach(height) or distance < least_reach:
 		return false
-	return distance <= reach_down(height - Terrain.ground_height(to))
+	if not is_ranged():
+		return true
+	return spare_reach(from, height, to, Terrain.ground_height(to)) >= 0.0
+
+
+## How much reach is left over at a spot with a height, or less than 0 if it can't be hit.
+## RangeOutline draws the line where this is 0.
+func spare_reach(from: Vector3, height: float, to: Vector3, to_height: float) -> float:
+	var distance := from.distance_to(to)
+	var spare := minf(reach_down(height - to_height) - distance, distance - least_reach)
+	if spare >= 0.0 and is_ranged() and not is_lobbed and to_height - height > CLIFF_RISE:
+		if Terrain.is_cliff_between(from, to):
+			return -0.25
+	return spare
+
+
+## What is left of an enemy's hit after climbing this much to what it attacks, from 0 to 1.
+func climb_force(rise: float) -> float:
+	if is_ranged():
+		return 1.0
+	return clampf(1.0 - climb_loss * rise, LEAST_FORCE, 1.0)
+
+
+## What a hit does to something of a type, after its armor.
+static func damage_to(data: EntityData, amount: float) -> float:
+	var armor := ArmorAbility.of(data)
+	if armor == null:
+		return amount
+	return maxf(amount - armor.amount, amount * (1.0 - ArmorAbility.MOST))

@@ -1,5 +1,5 @@
 ## CornerJoints — a post wherever two buildings touch only at a corner.
-## Zombies can't squeeze through there, and without the post it looks as if they
+## Enemies can't squeeze through there, and without the post it looks as if they
 ## could. Looks only: such corners are closed by themselves.
 class_name CornerJoints
 extends MultiMeshInstance3D

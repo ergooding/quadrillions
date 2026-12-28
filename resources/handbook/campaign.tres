@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="HandbookPage" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/help/handbook_page.gd" id="handbook_page"]
+
+[resource]
+script = ExtResource("handbook_page")
+title = "The campaign"
+order = 180
+words = PackedStringArray("campaign", "sector", "expedition", "expeditions", "charter", "charters")
+text = "A campaign is a sector of worlds around The Cradle, where the natives come from. Take it to win.
+
+- Send an expedition to a world in the outer ring, or next to one you hold, and give it cargo from the stockpile in orbit.
+- A captured world brings in resources every cycle, and has room for one piece of infrastructure.
+- After each capture you pick one of three doctrines.
+- A lost expedition costs its cargo and a charter. Without charters the campaign is over.
+
+Worlds further in are more dangerous, and every cycle makes all of them a little more so."

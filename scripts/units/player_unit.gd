@@ -3,12 +3,14 @@
 class_name PlayerUnit
 extends RefCounted
 
-## What the player last told it to do. Every order ends in GUARD, except HOLD.
+## What the player last told it to do. Every order ends in GUARD, except
+## PATROL and HOLD.
 enum Order {
 	GUARD,    ## go after enemies that come near its post, and then return to it
 	MOVE,     ## go to its post without stopping to fight
 	ADVANCE,  ## go to its post, and fight what it meets on the way
 	ATTACK,   ## go after its prey until that is dead
+	PATROL,   ## go back and forth between its post and patrol_from, and fight what it meets
 	HOLD,     ## fight what it can reach, but never leave its post
 }
 
@@ -32,6 +34,10 @@ var was_sent: bool = false
 var is_under_way: bool = false
 
 var order: Order = Order.GUARD
+## The other end of its patrol.
+var patrol_from: Vector3 = Vector3.ZERO
+## Orders for after this one, the next one first. UnitOrders hands them out.
+var queued: Array[UnitOrders.Order] = []
 ## The enemy it was ordered to attack, or null.
 var prey: HordeUnit = null
 ## True after the player told it to stop or hold. It takes no work until its next order.
@@ -52,17 +58,25 @@ var weapon: Weapon = null
 ## Set when the way to the post or task must be worked out again.
 var needs_path: bool = false
 
+## Seconds until it heals those around it again, if it does that.
+var mend_left: float = 0.0
+
 ## Seconds until it looks around again.
 var think_left: float = 0.0
 
 
 func _init(p_data: UnitData) -> void:
 	data = p_data
-	hp = data.max_health
+	hp = max_health()
 	mover = Mover.new(MoveAbility.of(data))
 	var attack := AttackAbility.of(data)
 	if attack != null:
-		weapon = Weapon.new(attack)
+		weapon = Weapon.new(attack, StatBonus.Stat.UNIT_DAMAGE)
+
+
+## With the bonuses of now.
+func max_health() -> float:
+	return data.max_health * Progress.factor(StatBonus.Stat.UNIT_HEALTH)
 
 
 func is_alive() -> bool:
@@ -71,4 +85,4 @@ func is_alive() -> bool:
 
 ## False while an order of the player comes before any work.
 func takes_work() -> bool:
-	return is_alive() and not is_under_way and not is_off_duty
+	return is_alive() and not is_under_way and not is_off_duty and queued.is_empty()

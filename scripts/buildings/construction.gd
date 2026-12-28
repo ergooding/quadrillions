@@ -77,6 +77,15 @@ func worker_count() -> int:
 	return count
 
 
+## The workers that stand around with nothing to do.
+func idle_workers() -> Array[PlayerUnit]:
+	return unit_manager.units.filter(func(unit: PlayerUnit) -> bool:
+		return (
+			BuildAbility.of(unit.data) != null and unit.is_alive() and not unit.is_under_way
+			and unit.queued.is_empty() and not _jobs.has(unit)
+		))
+
+
 ## True if any worker would take work, now or once it gets where it was sent.
 func has_willing_worker() -> bool:
 	return unit_manager.units.any(func(unit: PlayerUnit) -> bool:
@@ -154,7 +163,10 @@ func _work(worker: PlayerUnit, delta: float) -> void:
 	if BuildGrid.distance_to_building(site.building, worker.position) <= skill.reach:
 		unit_manager.hold(worker)
 		worker.mover.face(site.building.position - worker.position)
-		site.done = minf(site.done + skill.power * delta, site.data.build_time)
+		site.done = minf(
+			site.done + skill.power * Progress.factor(StatBonus.Stat.BUILD_SPEED) * delta,
+			site.data.build_time
+		)
 		placer.show_progress(site.building, progress_of(site.building))
 		if site.is_done() and not BuildGrid.is_site_clear(site.building):
 			_give_up(worker)   # something stands there; it is finished once that is gone

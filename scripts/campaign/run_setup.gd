@@ -1,0 +1,31 @@
+## RunSetup — everything that is decided before a run: the world, the mission, and what the
+## faction gives along. GameRun hands it to main.gd.
+class_name RunSetup
+extends RefCounted
+
+const SKIRMISH_WORLD: String = "res://resources/world_types/verdant.tres"
+const SKIRMISH_MISSION: String = "res://resources/mission_data/skirmish.tres"
+
+var title: String = "Skirmish"
+var world_type: WorldType = null
+var mission: MissionData = null
+## 0 for a new map.
+var run_seed: int = 0
+## The strength of the natives. 1 is normal.
+var danger: float = 1.0
+## Comes on top of what the map starts with.
+var cargo: Dictionary = {}
+## What is in orbit; see Orbit.
+var stockpile: Dictionary = {}
+var assets: Array[FactionAsset] = []
+## True if it belongs to the campaign, which then hears how it ended.
+var is_expedition: bool = false
+
+
+## A run on its own.
+static func skirmish(p_seed: int) -> RunSetup:
+	var result := RunSetup.new()
+	result.world_type = load(SKIRMISH_WORLD) as WorldType
+	result.mission = load(SKIRMISH_MISSION) as MissionData
+	result.run_seed = p_seed
+	return result

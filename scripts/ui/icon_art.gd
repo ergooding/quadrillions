@@ -1,0 +1,99 @@
+## IconArt — more icons for UiArt, each written down as a list of rectangles. UiArt draws the
+## older ones itself.
+##
+## Every part is "x y width height color", on a picture of 26 by 22 pixels, painted in
+## order. The colors are in COLORS. With a ! behind the color the rectangle is flat, or else it
+## is lit from the top left.
+class_name IconArt
+extends RefCounted
+
+const COLORS: Dictionary = {
+	"black": Color(0.06, 0.05, 0.07), "dark": Color(0.22, 0.20, 0.25), "steel": Color(0.58, 0.62, 0.70),
+	"white": Color(0.93, 0.93, 0.90), "stone": Color(0.60, 0.57, 0.54), "wood": Color(0.58, 0.38, 0.20),
+	"gold": Color(0.96, 0.77, 0.30), "red": Color(0.88, 0.20, 0.14), "orange": Color(1.0, 0.52, 0.12),
+	"yellow": Color(1.0, 0.88, 0.40), "green": Color(0.32, 0.70, 0.36), "leaf": Color(0.16, 0.48, 0.34),
+	"lime": Color(0.66, 0.95, 0.30), "blue": Color(0.30, 0.52, 0.90), "sky": Color(0.55, 0.82, 1.0),
+	"violet": Color(0.58, 0.36, 0.78), "flesh": Color(0.72, 0.34, 0.40), "pink": Color(0.95, 0.62, 0.66),
+	"teal": Color(0.30, 0.78, 0.70), "sand": Color(0.82, 0.70, 0.48),
+}
+
+## These stand in the same dusk as the older pictures of buildings and units.
+const OUTSIDE: Array[String] = [
+	"habitat", "market", "laboratory", "launch_pad", "flesh_vat", "grafting_hall", "mortar",
+	"scatter_tower", "citadel", "palace", "behemoth", "lobber", "mender", "stalker", "martyr",
+]
+
+const PICTURES: Dictionary = {
+	# Buildings
+	"habitat": "3 9 9 10 green; 14 9 9 10 green; 4 6 7 3 teal; 15 6 7 3 teal; 5 11 5 3 yellow!; 16 11 5 3 yellow!; 11 13 4 4 steel; 6 15 3 4 black!; 17 15 3 4 black!",
+	"market": "3 10 20 9 wood; 2 5 4 5 red; 6 5 4 5 white; 10 5 4 5 red; 14 5 4 5 white; 18 5 5 5 red; 5 12 7 4 black!; 6 13 2 3 gold; 9 14 2 2 gold; 15 12 5 7 black!",
+	"laboratory": "2 10 22 9 steel; 5 6 9 4 blue; 7 3 5 3 sky; 18 2 2 8 dark; 16 1 6 2 steel; 5 13 4 3 sky!; 11 13 4 3 sky!; 18 13 3 6 black!",
+	"launch_pad": "2 16 22 3 dark; 4 15 18 1 gold!; 10 4 6 11 white; 11 1 4 3 red; 8 11 2 4 red; 16 11 2 4 red; 12 6 2 2 sky!; 20 3 2 13 steel; 16 5 4 1 steel!; 16 10 4 1 steel!",
+	"flesh_vat": "3 5 9 14 dark; 14 5 9 14 dark; 4 7 7 10 flesh; 15 7 7 10 flesh; 5 9 3 3 pink!; 17 12 3 3 pink!; 6 2 3 3 steel; 17 2 3 3 steel; 9 3 8 1 steel!",
+	"grafting_hall": "2 9 22 10 teal; 4 6 18 3 dark; 11 1 4 5 steel; 10 11 6 8 black!; 12 12 2 6 white!; 11 14 4 2 white!; 4 12 4 3 lime!; 18 12 4 3 lime!",
+	"mortar": "5 14 16 5 stone; 7 11 12 3 dark; 13 8 4 4 steel; 16 5 4 4 steel; 19 2 4 4 steel; 22 0 3 3 orange!; 3 16 2 3 wood",
+	"scatter_tower": "8 11 10 8 stone; 6 8 14 3 dark; 11 5 4 3 steel; 7 6 3 2 steel; 16 6 3 2 steel; 12 1 2 2 yellow!; 4 3 2 2 yellow!; 20 3 2 2 yellow!; 8 1 2 2 orange!; 16 1 2 2 orange!; 12 14 2 5 black!",
+	"citadel": "3 8 20 11 steel; 1 4 6 15 steel; 19 4 6 15 steel; 9 3 8 6 steel; 1 2 2 2 steel; 5 2 2 2 steel; 19 2 2 2 steel; 23 2 2 2 steel; 11 13 4 6 black!; 11 5 4 2 red!; 3 8 2 3 black!; 21 8 2 3 black!",
+	"palace": "2 10 22 9 pink; 4 6 4 4 gold; 18 6 4 4 gold; 9 4 8 6 white; 12 1 2 3 gold; 5 12 2 7 white; 9 12 2 7 white; 15 12 2 7 white; 19 12 2 7 white; 12 13 2 6 black!",
+	# Units
+	"behemoth": "4 4 18 11 violet; 2 7 4 10 flesh; 20 7 4 10 flesh; 9 1 8 5 flesh; 10 3 2 1 gold!; 14 3 2 1 gold!; 6 15 5 4 dark; 15 15 5 4 dark; 7 7 12 2 sand; 7 10 12 2 sand",
+	"lobber": "7 8 10 8 green; 9 4 6 5 lime; 10 6 1 1 black!; 13 6 1 1 black!; 6 16 3 3 dark; 15 16 3 3 dark; 18 4 2 6 green; 19 1 5 4 lime",
+	"mender": "9 7 8 9 teal; 10 3 6 5 white; 11 5 1 1 black!; 14 5 1 1 black!; 9 16 2 3 dark; 15 16 2 3 dark; 20 5 2 8 red!; 17 8 8 2 red!",
+	"stalker": "8 6 9 5 blue; 14 2 5 5 blue; 17 4 1 1 gold!; 6 10 2 9 dark; 10 11 2 8 dark; 15 11 2 8 dark; 19 7 5 1 white!; 18 9 6 1 white!; 17 11 6 1 white!",
+	"martyr": "8 7 10 9 orange; 10 3 6 5 pink; 11 5 1 1 black!; 14 5 1 1 black!; 10 9 6 5 yellow!; 9 16 3 3 dark; 14 16 3 3 dark; 4 5 2 2 red!; 20 4 2 2 red!; 3 11 2 2 red!; 21 12 2 2 red!",
+	# What buildings can be told
+	"repair": "4 14 4 4 steel; 7 11 4 4 steel; 10 8 4 4 steel; 13 5 4 4 steel; 15 1 4 5 steel; 19 5 4 4 steel; 17 3 4 3 black!; 3 3 2 6 green!; 1 5 6 2 green!",
+	"rally": "7 2 2 17 white; 9 3 11 7 green; 20 5 2 3 green; 4 18 8 2 stone",
+	"patrol": "5 6 13 2 lime!; 17 3 2 8 lime!; 19 5 2 4 lime!; 8 15 13 2 lime!; 7 12 2 8 lime!; 5 14 2 4 lime!",
+	"aim": "12 1 2 6 red!; 12 14 2 6 red!; 3 10 7 2 red!; 16 10 7 2 red!; 8 5 10 1 white!; 8 16 10 1 white!; 7 6 1 10 white!; 18 6 1 10 white!; 12 10 2 2 gold!",
+	"heavy_shot": "4 8 9 9 dark; 6 10 3 3 steel!; 14 11 3 3 orange!; 17 5 3 13 red!; 14 8 9 3 red!; 20 11 3 3 orange!; 16 7 5 5 yellow!",
+	"fast_shot": "3 4 12 3 gold; 14 3 4 5 steel; 6 10 12 3 gold; 17 9 4 5 steel; 3 16 12 3 gold; 14 15 4 5 steel; 1 5 1 1 white!; 3 11 2 1 white!; 1 17 1 1 white!",
+	"far_shot": "2 12 5 7 stone; 1 10 7 2 stone; 8 10 2 2 yellow!; 11 8 2 2 yellow!; 14 7 2 2 yellow!; 17 8 2 2 yellow!; 19 10 6 2 green!; 21 8 2 6 green!; 20 14 4 1 green!",
+	"government": "3 17 20 3 stone; 5 8 3 9 white; 10 8 3 9 white; 14 8 3 9 white; 19 8 3 9 white; 4 6 18 2 stone; 8 4 10 2 stone; 11 2 4 2 gold",
+	"orbit_up": "11 4 5 11 white; 12 1 3 3 red; 9 11 2 4 red; 16 11 2 4 red; 12 15 3 5 orange!; 4 5 2 9 green!; 2 7 6 2 green!; 3 6 4 1 green!",
+	"orbit_down": "10 9 7 7 wood; 8 2 11 3 red; 6 5 3 2 red; 18 5 3 2 red; 8 7 2 2 white!; 17 7 2 2 white!; 22 6 2 9 gold!; 20 11 6 2 gold!; 21 13 4 1 gold!",
+	# Technologies
+	"fortification": "4 6 18 13 stone; 4 3 4 3 stone; 11 3 4 3 stone; 18 3 4 3 stone; 11 12 4 7 black!; 7 9 2 4 black!; 17 9 2 4 black!",
+	"flesh": "6 4 8 7 flesh; 13 4 8 7 flesh; 7 9 13 5 flesh; 9 13 9 3 flesh; 11 16 5 2 flesh; 8 6 3 2 pink!; 13 6 1 9 black!; 11 8 5 1 black!; 11 12 5 1 black!",
+	"settlement": "3 10 9 9 sand; 4 7 7 3 red; 14 6 9 13 sand; 15 3 7 3 red; 6 14 3 5 black!; 17 13 3 6 black!; 17 8 3 3 yellow!",
+	"ballistics": "10 7 6 12 gold; 10 4 6 3 steel; 11 2 4 2 steel; 12 0 2 2 steel; 9 17 8 2 gold; 3 8 4 1 white!; 2 11 5 1 white!; 3 14 4 1 white!",
+	"siegecraft": "8 8 10 10 dark; 10 6 6 2 dark; 12 3 2 3 wood; 14 1 3 3 orange!; 10 10 3 3 steel!; 3 4 3 2 red!; 21 5 3 2 red!; 2 15 3 2 red!; 21 16 3 2 red!",
+	"incendiaries": "9 6 8 13 orange!; 7 10 12 8 orange!; 11 2 3 5 orange!; 16 4 2 4 orange!; 10 11 6 8 yellow!; 12 8 2 4 yellow!; 11 15 4 4 white!",
+	"rangefinding": "3 8 13 6 dark; 16 6 6 10 steel; 1 9 2 4 steel; 18 8 3 6 sky!; 8 14 2 6 wood; 5 18 8 1 wood!; 7 5 5 3 gold",
+	"orbital_lance": "7 1 12 5 steel; 2 2 5 3 blue; 19 2 5 3 blue; 12 6 2 12 red!; 11 6 1 12 orange!; 14 6 1 12 orange!; 8 17 10 2 yellow!; 5 19 16 1 orange!",
+	"grafting": "3 8 9 7 flesh; 14 8 9 7 violet; 12 7 2 9 pink; 10 8 6 1 black!; 10 11 6 1 black!; 10 14 6 1 black!; 18 1 2 7 steel!",
+	"symbiosis": "3 4 11 11 teal; 12 8 11 11 violet; 12 8 2 7 white!; 6 7 2 2 black!; 18 13 2 2 black!",
+	"musculature": "4 11 7 7 flesh; 9 7 10 8 flesh; 17 3 5 8 flesh; 18 1 5 3 pink; 11 5 6 3 flesh; 11 7 4 2 pink!; 5 15 5 3 dark",
+	"quickening": "13 1 6 3 yellow!; 11 4 6 3 yellow!; 9 7 6 3 yellow!; 9 10 9 2 yellow!; 13 12 4 3 yellow!; 11 15 4 3 yellow!; 9 18 3 2 yellow!; 3 6 4 1 flesh!; 2 10 5 1 flesh!; 3 14 4 1 flesh!",
+	"progenitor": "5 3 16 11 pink; 7 14 12 4 pink; 9 18 8 2 dark; 8 7 4 3 black!; 14 7 4 3 black!; 9 8 2 1 lime!; 15 8 2 1 lime!; 12 2 2 12 flesh!; 7 5 4 1 flesh!; 15 5 4 1 flesh!",
+	"supply_lines": "2 12 9 7 wood; 13 12 9 7 wood; 7 5 9 7 wood; 5 12 2 7 gold!; 16 12 2 7 gold!; 10 5 2 7 gold!; 19 2 5 2 green!; 21 0 1 6 green!",
+	"commerce": "4 13 8 3 gold; 4 16 8 3 gold; 4 10 8 3 gold; 14 16 8 3 gold; 14 13 8 3 gold; 15 6 6 2 green!; 17 2 2 9 green!; 16 4 4 1 green!",
+	"prefabrication": "3 11 8 8 steel; 12 11 8 8 steel; 7 3 8 7 steel; 5 13 4 3 sky!; 14 13 4 3 sky!; 9 5 4 3 sky!; 21 2 2 9 gold; 15 1 8 2 gold",
+	"deep_extraction": "2 14 22 6 stone; 10 1 6 6 steel; 11 7 4 3 gold; 11 10 4 3 steel; 12 13 2 5 steel; 4 16 3 2 gold!; 18 15 3 2 gold!; 8 18 2 1 gold!",
+	"planetary_charter": "5 2 15 17 white; 7 5 11 1 dark!; 7 8 11 1 dark!; 7 11 7 1 dark!; 15 12 6 6 red; 17 14 2 2 gold!; 16 18 2 3 red!; 19 18 2 3 red!",
+	# Decrees
+	"rationing": "4 12 18 6 steel; 6 10 14 2 sand; 7 8 5 2 sand; 13 9 4 1 green!; 12 2 2 8 red!; 3 4 2 6 white!; 21 4 2 6 white!",
+	"martial_law": "5 4 16 6 green; 3 9 20 3 green; 8 12 10 6 sand; 9 13 2 1 black!; 14 13 2 1 black!; 11 5 4 4 gold",
+	"forced_labor": "3 9 6 6 steel; 5 11 2 2 black!; 17 9 6 6 steel; 19 11 2 2 black!; 9 11 3 2 dark; 12 10 3 4 dark; 15 11 2 2 dark; 10 2 6 5 wood; 12 7 2 2 wood!",
+	"flesh_tithe": "4 11 18 7 wood; 6 13 14 3 dark!; 8 5 10 6 flesh; 10 3 6 3 pink; 12 5 1 5 black!; 10 7 5 1 black!",
+	"levy": "6 8 14 11 sand; 9 5 8 3 sand; 8 3 10 2 sand; 11 10 4 1 gold!; 10 11 2 2 gold!; 11 13 4 1 gold!; 14 14 2 2 gold!; 11 16 4 1 gold!; 12 9 1 9 gold!",
+	"militia": "3 9 5 7 violet; 10 7 6 9 violet; 18 9 5 7 violet; 4 6 3 3 flesh; 11 3 4 4 flesh; 19 6 3 3 flesh; 10 16 6 3 dark; 3 16 5 3 dark; 18 16 5 3 dark; 12 5 2 1 gold!",
+}
+
+
+static func has(id: String) -> bool:
+	return PICTURES.has(id)
+
+
+static func paint(image: Image, id: String) -> void:
+	for part: String in PICTURES[id].split("; "):
+		var numbers := part.split(" ")
+		var rect := Rect2i(
+			numbers[0].to_int(), numbers[1].to_int(), numbers[2].to_int(), numbers[3].to_int()
+		)
+		var is_flat := numbers[4].ends_with("!")
+		var color: Color = COLORS[numbers[4].trim_suffix("!")]
+		if is_flat:
+			UiArt.fill(image, rect, color)
+		else:
+			UiArt.block(image, rect, color)

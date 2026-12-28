@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="MapRecipe" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/map/map_recipe.gd" id="map_recipe"]
+[ext_resource type="Script" path="res://scripts/progress/stat_bonus.gd" id="stat_bonus"]
+[ext_resource type="Resource" path="res://resources/unit_data/worker.tres" id="worker"]
+[ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="unit_data"]
+
+[sub_resource type="Resource" id="Bonus"]
+script = ExtResource("stat_bonus")
+stat = 1
+factor = 0.4
+
+[sub_resource type="Resource" id="Bonus2"]
+script = ExtResource("stat_bonus")
+stat = 7
+factor = 0.3
+
+[sub_resource type="Resource" id="Bonus3"]
+script = ExtResource("stat_bonus")
+stat = 6
+factor = 0.5
+
+[sub_resource type="Resource" id="Bonus4"]
+script = ExtResource("stat_bonus")
+stat = 4
+factor = 0.6
+
+[resource]
+script = ExtResource("map_recipe")
+starting_amounts = {"money": 250, "stone": 80, "timber": 120}
+starting_units = Array[ExtResource("unit_data")]([ExtResource("worker"), ExtResource("worker"), ExtResource("worker")])
+shortage = Array[ExtResource("stat_bonus")]([SubResource("Bonus"), SubResource("Bonus2"), SubResource("Bonus3"), SubResource("Bonus4")])
+levels = 6
+hill_size = 54.0
+ramps = 0.42
+stone_rarity = 0.36
+timber_rarity = 0.46
+rich_deposits = 90
+least_worth = 0.25

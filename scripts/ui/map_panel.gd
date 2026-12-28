@@ -7,7 +7,7 @@ extends FramedPanel
 signal restart_requested(run_seed: int)
 signal menu_requested
 
-const PANEL_SIZE := Vector2(236.0, 148.0)
+const PANEL_SIZE := Vector2(270.0, 148.0)
 
 var _number: LineEdit = null
 
@@ -15,6 +15,9 @@ var _number: LineEdit = null
 func _ready() -> void:
 	size = PANEL_SIZE
 	screens = [Rect2(10.0, 10.0, -10.0, -10.0)]
+	if GameRun.setup.is_expedition:
+		_show_expedition()
+		return
 	var title := UiArt.label("Map number", UiArt.TEXT_DIM)
 	title.position = Vector2(20.0, 20.0)
 	add_child(title)
@@ -32,6 +35,18 @@ func _ready() -> void:
 	_add_button("Start this map", 48.0, _start_typed)
 	_add_button("Start a new map", 78.0, func() -> void: restart_requested.emit(0))
 	_add_button("Main menu", 108.0, func() -> void: menu_requested.emit())
+
+
+## The campaign decides on the map, so there is only the way out.
+func _show_expedition() -> void:
+	var lines: Array[String] = [
+		GameRun.setup.title, GameRun.setup.world_type.display_name, "If you leave, it starts over."
+	]
+	for i: int in range(lines.size()):
+		var label := UiArt.label(lines[i], UiArt.TEXT if i == 0 else UiArt.TEXT_DIM)
+		label.position = Vector2(20.0, 18.0 + i * 24.0)
+		add_child(label)
+	_add_button("Back to the sector", 108.0, func() -> void: menu_requested.emit())
 
 
 func _add_button(text: String, y: float, action: Callable) -> void:
@@ -54,7 +69,7 @@ func _start_typed() -> void:
 ## Clicking the map ends typing, so that keys go to the game again.
 func _input(event: InputEvent) -> void:
 	if (
-		event is InputEventMouseButton and event.pressed and _number.has_focus()
+		_number != null and event is InputEventMouseButton and event.pressed and _number.has_focus()
 		and not _number.get_global_rect().has_point(event.position)
 	):
 		_number.release_focus()

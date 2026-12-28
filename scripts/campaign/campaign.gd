@@ -1,0 +1,324 @@
+## Campaign — the sector and the faction between runs: which worlds are held, what is in
+## orbit, and which doctrines and infrastructure help the next expedition. It is saved after
+## every change. SectorScreen shows it, and GameRun starts expeditions from it.
+##
+## One expedition, won or lost, takes a cycle.
+class_name Campaign
+extends RefCounted
+
+enum Outcome { NONE, WON, LOST }
+
+const PATH: String = "user://campaign.json"
+const RECIPE: String = "res://resources/campaign_data/standard.tres"
+const VERSION: int = 1
+
+const NAME_STARTS: Array[String] = [
+	"Vor", "Kel", "Ash", "Mir", "Tal", "Oru", "Sen", "Dra", "Hal", "Ith", "Bel", "Cor", "Nym", "Ul", "Pra",
+]
+const NAME_ENDS: Array[String] = [
+	"ane", "is", "oth", "ara", "une", "ek", "imar", "os", "ella", "id", "ond", "ys", "enta", "ur", "axa",
+]
+
+## The campaign being played, or null in a skirmish or in the menu.
+static var current: Campaign = null
+
+var recipe: CampaignRecipe = null
+var campaign_seed: int = 0
+var cycle: int = 1
+var charters: int = 0
+var stock: Dictionary = {}
+var worlds: Array[World] = []
+var doctrines: Array[FactionAsset] = []
+## The doctrines to pick one from, or none.
+var offer: Array[FactionAsset] = []
+var outcome: Outcome = Outcome.NONE
+## The world an expedition is on, or -1, and what it took along.
+var expedition: int = -1
+var expedition_cargo: Dictionary = {}
+
+## Tests use another file, so that they leave the player's campaign alone.
+var path: String = PATH
+
+
+# ---------------------------------------------------------------------------
+# Making, saving and loading
+# ---------------------------------------------------------------------------
+
+static func create(new_seed: int) -> Campaign:
+	var result := Campaign.new()
+	result.recipe = load(RECIPE) as CampaignRecipe
+	result.campaign_seed = new_seed
+	result.charters = result.recipe.charters
+	result.stock = result.recipe.starting_stock.duplicate()
+	result._make_sector()
+	return result
+
+
+static func has_saved(at: String = PATH) -> bool:
+	return FileAccess.file_exists(at)
+
+
+## The saved campaign, or null if there is none that can be read.
+static func load_saved(at: String = PATH) -> Campaign:
+	if not has_saved(at):
+		return null
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(at))
+	if not data is Dictionary or data.get("version") != VERSION:
+		push_warning("Campaign: the saved campaign can't be read")
+		return null
+	# The seed gives the sector, and the file only what has happened since.
+	var result := create(int(data["seed"]))
+	result.path = at
+	result.cycle = int(data["cycle"])
+	result.charters = int(data["charters"])
+	result.stock = _whole(data["stock"])
+	result.outcome = int(data["outcome"]) as Outcome
+	result.expedition = int(data["expedition"])
+	result.expedition_cargo = _whole(data["expedition_cargo"])
+	result.doctrines = result._assets(data["doctrines"])
+	result.offer = result._assets(data["offer"])
+	for i: int in range(mini(result.worlds.size(), data["held"].size())):
+		if data["held"][i]:
+			result.worlds[i].status = World.Status.HELD
+		result.worlds[i].asset = result.recipe.asset(data["built"][i])
+	return result
+
+
+func save() -> void:
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		push_error("Campaign: can't write to %s" % path)
+		return
+	file.store_string(JSON.stringify({
+		"version": VERSION,
+		"seed": campaign_seed,
+		"cycle": cycle,
+		"charters": charters,
+		"stock": stock,
+		"outcome": outcome,
+		"expedition": expedition,
+		"expedition_cargo": expedition_cargo,
+		"doctrines": doctrines.map(func(asset: FactionAsset) -> String: return asset.id),
+		"offer": offer.map(func(asset: FactionAsset) -> String: return asset.id),
+		"held": worlds.map(func(world: World) -> bool: return world.is_held()),
+		"built": worlds.map(func(world: World) -> String:
+			return world.asset.id if world.asset != null else ""),
+	}, "\t"))
+
+
+func _assets(ids: Array) -> Array[FactionAsset]:
+	var result: Array[FactionAsset] = []
+	for id: String in ids:
+		if recipe.asset(id) != null:
+			result.append(recipe.asset(id))
+	return result
+
+
+## JSON makes every number a fraction.
+static func _whole(amounts: Dictionary) -> Dictionary:
+	var result: Dictionary = {}
+	for type: String in amounts:
+		result[type] = int(amounts[type])
+	return result
+
+
+func _make_sector() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([campaign_seed, "sector"])
+	var names: Dictionary = {}
+	for ring: int in range(recipe.rings):
+		# Different types beside each other, so that there is something to choose.
+		var types: Array[WorldType] = []
+		for place: int in range(recipe.worlds_per_ring):
+			if types.is_empty():
+				types = recipe.world_types.duplicate()
+			var type: WorldType = types.pop_at(rng.randi_range(0, types.size() - 1))
+			var world := _add_world(type, ring, place, rng)
+			while world.name == "" or names.has(world.name):
+				world.name = (
+					NAME_STARTS[rng.randi_range(0, NAME_STARTS.size() - 1)]
+					+ NAME_ENDS[rng.randi_range(0, NAME_ENDS.size() - 1)]
+				)
+			names[world.name] = true
+	var last := _add_world(recipe.last_world, recipe.rings, 0, rng)
+	last.name = recipe.last_world.display_name
+	for world: World in worlds:
+		if world.ring == recipe.rings:
+			continue
+		if world.ring == recipe.rings - 1:
+			world.links = [worlds.size() - 1]
+			continue
+		var next := (world.ring + 1) * recipe.worlds_per_ring
+		world.links = [next + world.place]
+		var other := (world.place + (1 if rng.randf() < 0.5 else -1))
+		if other >= 0 and other < recipe.worlds_per_ring:
+			world.links.append(next + other)
+
+
+func _add_world(type: WorldType, ring: int, place: int, rng: RandomNumberGenerator) -> World:
+	var world := World.new()
+	world.type = type
+	world.ring = ring
+	world.place = place
+	world.run_seed = rng.randi_range(1, 999999)
+	world.mission = type.missions[rng.randi_range(0, type.missions.size() - 1)]
+	worlds.append(world)
+	return world
+
+
+# ---------------------------------------------------------------------------
+# What the faction has
+# ---------------------------------------------------------------------------
+
+## The doctrines, and the infrastructure of every held world.
+func assets() -> Array[FactionAsset]:
+	var result := doctrines.duplicate()
+	for world: World in worlds:
+		if world.is_held() and world.asset != null:
+			result.append(world.asset)
+	return result
+
+
+## How strong the natives of a world are now. 1 is like a skirmish.
+func danger_of(world: World) -> float:
+	var danger := (
+		recipe.first_danger + recipe.danger_per_ring * world.ring
+		+ recipe.danger_per_cycle * (cycle - 1)
+	)
+	for asset: FactionAsset in assets():
+		danger *= asset.danger_factor
+	return danger
+
+
+func cargo_limit() -> int:
+	var limit := recipe.cargo_limit
+	for asset: FactionAsset in assets():
+		limit += asset.cargo
+	return maxi(limit, 0)
+
+
+## What a world brings in every cycle while it is held.
+func yields_of(world: World) -> Dictionary:
+	var factor := world.asset.yield_factor if world.asset != null else 1.0
+	for asset: FactionAsset in doctrines:
+		factor *= asset.yield_factor
+	var result: Dictionary = {}
+	for type: String in world.type.yields:
+		result[type] = roundi(world.type.yields[type] * factor)
+	return result
+
+
+## What all held worlds bring in every cycle.
+func income() -> Dictionary:
+	var result: Dictionary = {}
+	for world: World in worlds:
+		if world.is_held():
+			result = Economy.sum(result, yields_of(world))
+	return result
+
+
+# ---------------------------------------------------------------------------
+# What the player does
+# ---------------------------------------------------------------------------
+
+## True if a world can be reached: the outermost ones, and those linked to a held world.
+func is_in_reach(world: World) -> bool:
+	if world.ring == 0:
+		return true
+	var number := worlds.find(world)
+	return worlds.any(func(other: World) -> bool: return other.is_held() and number in other.links)
+
+
+## Why an expedition can't go to a world, or "".
+func problem(world: World) -> String:
+	if outcome != Outcome.NONE:
+		return "This campaign is over."
+	if not offer.is_empty():
+		return "Pick a doctrine first."
+	if expedition >= 0 and worlds[expedition] != world:
+		return "An expedition is still on %s." % worlds[expedition].name
+	if world.is_held():
+		return "The faction holds this world."
+	if not is_in_reach(world):
+		return "Capture a world that leads here first."
+	return ""
+
+
+## Send an expedition, which takes its cargo out of the stockpile. One that was broken off
+## starts again as it was sent.
+func launch(world: World, cargo: Dictionary) -> RunSetup:
+	if expedition < 0:
+		expedition = worlds.find(world)
+		expedition_cargo = {}
+		for type: String in cargo:
+			var amount := mini(mini(cargo[type], stock.get(type, 0)), cargo_limit())
+			if amount > 0:
+				expedition_cargo[type] = amount
+				stock[type] -= amount
+		save()
+	var setup := RunSetup.new()
+	setup.title = world.name
+	setup.world_type = world.type
+	setup.mission = world.mission
+	setup.run_seed = world.run_seed
+	setup.danger = danger_of(world)
+	setup.cargo = expedition_cargo.duplicate()
+	setup.stockpile = stock.duplicate()
+	setup.assets = assets()
+	setup.is_expedition = true
+	return setup
+
+
+## The expedition is over. What is in orbit by then stays, also if the world is lost.
+func finish(is_won: bool, stockpile: Dictionary) -> void:
+	var world := worlds[expedition]
+	stock = Economy.sum(income(), stockpile)
+	expedition = -1
+	expedition_cargo = {}
+	cycle += 1
+	if is_won:
+		world.status = World.Status.HELD
+		stock = Economy.sum(stock, world.mission.reward)
+		if world.type == recipe.last_world:
+			outcome = Outcome.WON
+		else:
+			_offer_doctrines()
+	else:
+		charters -= 1
+		if charters <= 0:
+			outcome = Outcome.LOST
+	save()
+
+
+func pick_doctrine(doctrine: FactionAsset) -> void:
+	if doctrine in offer:
+		doctrines.append(doctrine)
+		offer.clear()
+		save()
+
+
+## Build infrastructure on a held world, which can have one. Returns why that is not
+## possible, or "".
+func build(world: World, asset: FactionAsset) -> String:
+	if not world.is_held():
+		return "Capture this world first."
+	if world.asset != null:
+		return "%s already has a %s." % [world.name, world.asset.display_name]
+	for type: String in asset.cost:
+		if stock.get(type, 0) < asset.cost[type]:
+			return "Not enough %s in orbit." % Economy.display_name(type).to_lower()
+	for type: String in asset.cost:
+		stock[type] -= asset.cost[type]
+	world.asset = asset
+	save()
+	return ""
+
+
+func _offer_doctrines() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([campaign_seed, "doctrines", cycle])
+	var left := recipe.doctrines.filter(
+		func(doctrine: FactionAsset) -> bool: return doctrine not in doctrines)
+	offer.clear()
+	while offer.size() < recipe.doctrines_offered and not left.is_empty():
+		offer.append(left.pop_at(rng.randi_range(0, left.size() - 1)))

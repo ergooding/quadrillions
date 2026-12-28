@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="BuildingData" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="building_data"]
+[ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack_ability"]
+[ext_resource type="Resource" path="res://resources/materials/rock.tres" id="rock"]
+[ext_resource type="Script" path="res://scripts/buildings/improvement_data.gd" id="improvement_data"]
+[ext_resource type="Resource" path="res://resources/improvement_data/damage.tres" id="damage"]
+[ext_resource type="Resource" path="res://resources/improvement_data/speed.tres" id="speed"]
+[ext_resource type="Resource" path="res://resources/improvement_data/range.tres" id="range"]
+[ext_resource type="Resource" path="res://resources/improvement_data/fire.tres" id="fire"]
+[ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+
+[sub_resource type="Resource" id="AttackAbility"]
+script = ExtResource("attack_ability")
+damage = 3.5
+interval = 0.7
+reach = 6.5
+shot_color = Color(1, 0.6, 0.2, 1)
+splash = 1.6
+
+[resource]
+script = ExtResource("building_data")
+id = "scatter_tower"
+display_name = "Scatter Tower"
+description = "Hurts everything around its target a little. Made for crowds, and weak against armor."
+material = ExtResource("rock")
+category = 2
+hotkey = "A"
+cost = {"money": 40, "stone": 20, "timber": 10}
+footprint = Vector2i(1, 1)
+build_time = 5.0
+improvements = Array[ExtResource("improvement_data")]([ExtResource("damage"), ExtResource("speed"), ExtResource("range"), ExtResource("fire")])
+repair_time = 10.0
+color = Color(1.0, 0.5, 0.1, 1)
+height = 1.9
+max_health = 70.0
+abilities = Array[ExtResource("ability")]([SubResource("AttackAbility")])

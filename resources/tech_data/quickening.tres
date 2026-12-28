@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="TechData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/progress/tech_data.gd" id="tech_data"]
+[ext_resource type="Resource" path="res://resources/tech_data/grafting.tres" id="grafting"]
+[ext_resource type="Script" path="res://scripts/progress/stat_bonus.gd" id="stat_bonus"]
+
+[sub_resource type="Resource" id="Bonus"]
+script = ExtResource("stat_bonus")
+stat = 7
+factor = 1.35
+
+[resource]
+script = ExtResource("tech_data")
+id = "quickening"
+display_name = "Quickening"
+description = "Units are ready sooner."
+hotkey = "Q"
+cost = {"money": 80, "organic": 80}
+branch = 1
+research_time = 50.0
+requires = Array[ExtResource("tech_data")]([ExtResource("grafting")])
+bonuses = Array[ExtResource("stat_bonus")]([SubResource("Bonus")])

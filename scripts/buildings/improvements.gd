@@ -1,0 +1,165 @@
+## Improvements — makes single things about a building better, each apart from the others.
+## See ImprovementData. Created by main.gd and added as a scene child (NOT an autoload). Orders
+## can be given while the game is paused; only the work itself waits.
+##
+## Different improvements of one building go on side by side. The levels a building has are
+## kept on its node, so that whoever has the node can ask for them.
+class_name Improvements
+extends Node
+
+## Emitted when a building has reached the next level of an improvement.
+signal improved(building: Node3D, what: ImprovementData, level: int)
+
+const LEVELS: StringName = &"improvement_levels"
+const ATTACK: StringName = &"improved_attack"
+
+var _jobs: Dictionary = {}   # building node -> {ImprovementData: seconds left}
+
+
+func _ready() -> void:
+	# For one the player demolishes, main.gd calls cancel_all, which gives the cost back.
+	BuildGrid.building_destroyed.connect(func(building: Node3D, _data: BuildingData) -> void:
+		_jobs.erase(building))
+	BuildGrid.building_upgraded.connect(
+		func(building: Node3D, _old_data: BuildingData, _data: BuildingData) -> void:
+			if building.has_meta(LEVELS):
+				set_levels(building, levels_of(building)))
+
+
+func _process(delta: float) -> void:
+	for building: Node3D in _jobs.keys():
+		var jobs: Dictionary = _jobs[building]
+		for what: ImprovementData in jobs.keys():
+			jobs[what] -= delta
+			if jobs[what] <= 0.0:
+				_end(building, what)
+				var levels := levels_of(building)
+				levels[what] = level_of(building, what) + 1
+				set_levels(building, levels)
+				improved.emit(building, what, levels[what])
+
+
+# ---------------------------------------------------------------------------
+# What a building has
+# ---------------------------------------------------------------------------
+
+## A copy of a building's levels, as ImprovementData -> level.
+static func levels_of(building: Node3D) -> Dictionary:
+	return building.get_meta(LEVELS, {}).duplicate()
+
+
+static func level_of(building: Node3D, what: ImprovementData) -> int:
+	return building.get_meta(LEVELS, {}).get(what, 0)
+
+
+static func set_levels(building: Node3D, levels: Dictionary) -> void:
+	building.set_meta(LEVELS, levels)
+	building.set_meta(ATTACK, _improve(AttackAbility.of(building.get_meta("building_data")), levels))
+	BuildGrid.building_improved.emit(building)
+
+
+## The attack of a building with its improvements, or null. Use this instead of
+## AttackAbility.of for a building that is there.
+static func attack_of(building: Node3D) -> AttackAbility:
+	if building.has_meta(LEVELS):
+		return building.get_meta(ATTACK)
+	return AttackAbility.of(building.get_meta("building_data"))
+
+
+static func _improve(attack: AttackAbility, levels: Dictionary) -> AttackAbility:
+	if attack == null:
+		return null
+	# The one in the data file serves every building of the type.
+	var result: AttackAbility = attack.duplicate()
+	for what: ImprovementData in levels:
+		var step := what.steps[levels[what] - 1]
+		result.damage *= step.damage_factor
+		result.interval /= step.speed_factor
+		result.reach *= step.reach_factor
+		result.ignites = maxf(result.ignites, step.ignites)
+	return result
+
+
+## What all these levels cost together.
+static func price_of(levels: Dictionary) -> Dictionary:
+	var total: Dictionary = {}
+	for what: ImprovementData in levels:
+		for step: ImprovementStep in what.steps.slice(0, levels[what]):
+			total = Economy.sum(total, step.cost)
+	return total
+
+
+# ---------------------------------------------------------------------------
+# Orders
+# ---------------------------------------------------------------------------
+
+## The buildings that the next order for a group improves: the ones furthest behind, so that
+## all of them get the same step for the same price. Empty if none can go further now.
+func next_in(buildings: Array[Node3D], what: ImprovementData) -> Array[Node3D]:
+	var result: Array[Node3D] = []
+	var least := what.steps.size()
+	for building: Node3D in buildings:
+		var level := level_of(building, what)
+		if is_improving(building, what) or level > least or level == what.steps.size():
+			continue
+		if level < least:
+			least = level
+			result.clear()
+		result.append(building)
+	return result
+
+
+## Pay for the next level of an improvement and start on it. Returns why that is not
+## possible, or "".
+func order(building: Node3D, what: ImprovementData) -> String:
+	if what not in (building.get_meta("building_data") as BuildingData).improvements:
+		return "That building can't be improved like that."
+	if is_improving(building, what):
+		return "It is already being worked on."
+	var level := level_of(building, what)
+	if level == what.steps.size():
+		return "It can't get any better."
+	var step := what.steps[level]
+	if Progress.tech_problem(step.needs_tech) != "":
+		return Progress.tech_problem(step.needs_tech)
+	var missing := Economy.missing(step.cost)
+	if not Economy.try_spend(step.cost):
+		return "Not enough %s. %s costs %s." % [
+			" or ".join(missing), what.level_name(level + 1), Economy.describe(step.cost)
+		]
+	if not _jobs.has(building):
+		_jobs[building] = {}
+	_jobs[building][what] = step.time
+	return ""
+
+
+## Stop working on an improvement and give back what the step cost. Returns those amounts.
+func cancel(building: Node3D, what: ImprovementData) -> Dictionary:
+	if not is_improving(building, what):
+		return {}
+	_end(building, what)
+	var refund := what.steps[level_of(building, what)].cost
+	Economy.add(refund)
+	return refund
+
+
+func cancel_all(building: Node3D) -> Dictionary:
+	var refund: Dictionary = {}
+	for what: ImprovementData in jobs_of(building):
+		refund = Economy.sum(refund, cancel(building, what))
+	return refund
+
+
+func is_improving(building: Node3D, what: ImprovementData) -> bool:
+	return _jobs.has(building) and _jobs[building].has(what)
+
+
+## What is being improved, as ImprovementData -> seconds left.
+func jobs_of(building: Node3D) -> Dictionary:
+	return _jobs.get(building, {}).duplicate()
+
+
+func _end(building: Node3D, what: ImprovementData) -> void:
+	_jobs[building].erase(what)
+	if _jobs[building].is_empty():
+		_jobs.erase(building)

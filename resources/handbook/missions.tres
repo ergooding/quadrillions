@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HandbookPage" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/help/handbook_page.gd" id="handbook_page"]
+
+[resource]
+script = ExtResource("handbook_page")
+title = "Missions"
+order = 170
+words = PackedStringArray("mission", "missions")
+text = "What wins a world depends on its mission. There are three kinds:
+
+- Hold out for a number of waves.
+- Finish a project.
+- Send resources to orbit with a Launch Pad.
+
+Where a mission has no last wave, they keep coming and growing. Losing the Town Hall loses the world in any mission."

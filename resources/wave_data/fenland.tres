@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="WaveSchedule" load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://scripts/hordes/wave_schedule.gd" id="wave_schedule"]
+[ext_resource type="Resource" path="res://resources/enemy_data/zombie.tres" id="zombie"]
+[ext_resource type="Script" path="res://scripts/hordes/wave_option.gd" id="wave_option"]
+[ext_resource type="Resource" path="res://resources/enemy_data/bloat.tres" id="bloat"]
+[ext_resource type="Resource" path="res://resources/enemy_data/shaman.tres" id="shaman"]
+[ext_resource type="Resource" path="res://resources/enemy_data/skitter.tres" id="skitter"]
+[ext_resource type="Resource" path="res://resources/enemy_data/matriarch.tres" id="matriarch"]
+
+[sub_resource type="Resource" id="Zombie"]
+script = ExtResource("wave_option")
+enemy = ExtResource("zombie")
+threat = 1.0
+from_wave = 1
+weight = 1.0
+
+[sub_resource type="Resource" id="Bloat"]
+script = ExtResource("wave_option")
+enemy = ExtResource("bloat")
+threat = 2.5
+from_wave = 4
+weight = 3.0
+
+[sub_resource type="Resource" id="Shaman"]
+script = ExtResource("wave_option")
+enemy = ExtResource("shaman")
+threat = 2.5
+from_wave = 4
+weight = 2.0
+
+[sub_resource type="Resource" id="Skitter"]
+script = ExtResource("wave_option")
+enemy = ExtResource("skitter")
+threat = 0.7
+from_wave = 2
+weight = 1.0
+
+[sub_resource type="Resource" id="Matriarch"]
+script = ExtResource("wave_option")
+enemy = ExtResource("matriarch")
+threat = 25.0
+from_wave = 5
+weight = 1.0
+leads_every = 5
+
+[resource]
+script = ExtResource("wave_schedule")
+plain = SubResource("Zombie")
+plain_share = 0.5
+options = Array[ExtResource("wave_option")]([SubResource("Bloat"), SubResource("Shaman"), SubResource("Skitter"), SubResource("Matriarch")])

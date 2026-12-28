@@ -1,0 +1,21 @@
+## BurstAbility — goes off when it dies, and hurts the other side around it. HordeManager
+## does this for enemies and UnitManager for units.
+class_name BurstAbility
+extends Ability
+
+## Damage to everything of the other side within radius, in world units.
+@export var damage: float = 20.0
+@export var radius: float = 2.0
+
+## It sets fire to the ground there, where that can burn. See Fire.
+@export var ignites: bool = false
+
+## It also goes off as soon as it attacks something, rather than fighting.
+@export var on_contact: bool = false
+
+@export var color: Color = Color(1.0, 0.55, 0.2)
+
+
+## The bursting of a type of unit or enemy, or null.
+static func of(data: EntityData) -> BurstAbility:
+	return data.find_ability(BurstAbility) as BurstAbility

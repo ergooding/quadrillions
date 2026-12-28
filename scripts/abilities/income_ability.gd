@@ -8,6 +8,9 @@ extends Ability
 ## Seconds between deliveries.
 @export var interval: float = 5.0
 
+## Every further building of the same type brings in this share of what the one before does.
+@export var falloff: float = 1.0
+
 
 ## The income of a type of building, or null.
 static func of(data: EntityData) -> IncomeAbility:

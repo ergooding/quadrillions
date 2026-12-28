@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="HandbookPage" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/help/handbook_page.gd" id="handbook_page"]
+
+[resource]
+script = ExtResource("handbook_page")
+title = "Repair and targets"
+order = 100
+words = PackedStringArray("repair", "repairs", "repairing", "repaired")
+text = "Every building can be told to repair itself, with G. It costs up to half of what the building did, needs no Workers, and puts out a fire sooner.
+
+Whatever shoots can be told what to aim at, with T: the nearest native, the toughest, the weakest, or the one closest to the Town Hall. Use it to get a Shaman before the Hulks around it."

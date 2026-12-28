@@ -1,5 +1,37 @@
-## WaveSchedule — the ordered list of waves for one run. The last is the final wave.
+## WaveSchedule — resource with the rules that waves are made by. WavePlan makes them for a
+## run. A wave has an amount of threat, which is divided over enemy types.
 class_name WaveSchedule
 extends Resource
 
-@export var waves: Array[WaveData] = []
+## Every wave has these for at least plain_share of its threat.
+@export var plain: WaveOption = null
+@export_range(0.0, 1.0) var plain_share: float = 0.5
+
+## The other types. A wave gets up to most_kinds of them.
+@export var options: Array[WaveOption] = []
+@export var most_kinds: int = 3
+
+@export_group("Threat")
+## Threat of the first wave, and how it goes up: with the number of waves before it, and
+## with the square of that number.
+@export var first_threat: float = 10.0
+@export var more_each_wave: float = 10.0
+@export var more_squared: float = 8.0
+## The final assault is so many times as strong as a wave at that time.
+@export var assault_strength: float = 3.2
+
+@export_group("Time")
+## Seconds before the first wave, the others and the final assault. They count from when the
+## last enemy of the wave before has set out.
+@export var first_delay: float = 60.0
+@export var delay: float = 120.0
+@export var assault_delay: float = 180.0
+## Enemies that set out per second. Large waves go faster, to be on their way within
+## longest_spawn seconds.
+@export var spawn_rate: float = 3.5
+@export var longest_spawn: float = 40.0
+
+@export_group("Settlements")
+## A wave comes from one more settlement after every so many waves, the nearest first. The
+## final assault comes from all of them.
+@export var waves_per_settlement: int = 2

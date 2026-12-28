@@ -32,6 +32,9 @@ signal site_removed(building_node: Node3D)
 ## Emitted when a building has become its next level. It never left the map.
 signal building_upgraded(building_node: Node3D, old_data: BuildingData, data: BuildingData)
 
+## Emitted when the improvements of a building have changed; see Improvements.
+signal building_improved(building_node: Node3D)
+
 ## Cells along each side of the map.
 const GRID_SIZE: int = 192
 ## One cell = one world unit.
@@ -102,9 +105,10 @@ func is_open_ground(cell: Vector2i) -> bool:
 	)
 
 
-## Let everybody pass a cell that the ground closed until now.
-func open_ground(cell: Vector2i) -> void:
-	closed_ground[cell.y * GRID_SIZE + cell.x] = 0
+## Let everybody pass cells that the ground closed until now.
+func open_ground(cells: Array[Vector2i]) -> void:
+	for cell: Vector2i in cells:
+		closed_ground[cell.y * GRID_SIZE + cell.x] = 0
 	buildings_changed.emit()
 
 
@@ -297,6 +301,41 @@ func distance_to_building(building: Node3D, at: Vector3) -> float:
 	var area := _area_of(building)
 	var spot := Vector2(at.x, at.z)
 	return spot.distance_to(spot.clamp(area.position, area.end))
+
+
+## The spot of a building that is closest to a spot on the ground.
+func closest_spot(building: Node3D, at: Vector3) -> Vector3:
+	var area := _area_of(building)
+	var spot := Vector2(at.x, at.z).clamp(area.position, area.end)
+	return Vector3(spot.x, 0.0, spot.y)
+
+
+## The buildings with any part within a distance of a spot, walking ones included.
+func buildings_around(at: Vector3, distance: float) -> Array[Node3D]:
+	var result: Array[Node3D] = []
+	var from := world_to_cell(at - Vector3(distance, 0.0, distance))
+	var to := world_to_cell(at + Vector3(distance, 0.0, distance))
+	for x: int in range(from.x, to.x + 1):
+		for y: int in range(from.y, to.y + 1):
+			var building: Node3D = _occupied.get(Vector2i(x, y))
+			if building != null and building not in result:
+				result.append(building)
+	for walking: Node3D in _walking:
+		result.append(walking)
+	return result.filter(func(building: Node3D) -> bool:
+		return distance_to_building(building, at) <= distance)
+
+
+## The nearest building within a distance of a spot, or null.
+func nearest_building(at: Vector3, distance: float) -> Node3D:
+	var nearest: Node3D = null
+	var nearest_distance := INF
+	for building: Node3D in buildings_around(at, distance):
+		var away := distance_to_building(building, at)
+		if away < nearest_distance:
+			nearest_distance = away
+			nearest = building
+	return nearest
 
 
 ## The ground a building covers, also while it is between cells.

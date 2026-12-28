@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HandbookPage" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/help/handbook_page.gd" id="handbook_page"]
+
+[resource]
+script = ExtResource("handbook_page")
+title = "Construction"
+order = 90
+words = PackedStringArray("site", "sites", "construction")
+text = "Placing a building pays for it and marks its site. Free Workers go there and put it up. Several on one site are faster.
+
+A site blocks nobody and does nothing until it is finished. Walls and towers go up much faster than anything else, so they can still be placed during a wave.
+
+The Town Hall trains more Workers. A Woodcutter can clear dense forest, but only where you point."

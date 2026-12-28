@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="BuildingData" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="building_data"]
+[ext_resource type="Resource" path="res://resources/unit_data/behemoth.tres" id="behemoth"]
+[ext_resource type="Resource" path="res://resources/unit_data/lobber.tres" id="lobber"]
+[ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="unit_data"]
+[ext_resource type="Script" path="res://scripts/abilities/train_ability.gd" id="train_ability"]
+[ext_resource type="Resource" path="res://resources/materials/metal.tres" id="metal"]
+[ext_resource type="Resource" path="res://resources/tech_data/grafting.tres" id="grafting"]
+[ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+
+[sub_resource type="Resource" id="TrainAbility"]
+script = ExtResource("train_ability")
+units = Array[ExtResource("unit_data")]([ExtResource("behemoth"), ExtResource("lobber")])
+
+[resource]
+script = ExtResource("building_data")
+id = "flesh_vat"
+display_name = "Flesh Vat"
+description = "Grows abominations that are too large for a Barracks."
+material = ExtResource("metal")
+category = 1
+hotkey = "H"
+needs_tech = ExtResource("grafting")
+cost = {"money": 120, "stone": 50, "timber": 30, "organic": 40}
+footprint = Vector2i(3, 3)
+build_time = 25.0
+color = Color(0.6, 0.25, 0.3, 1)
+height = 1.9
+max_health = 120.0
+abilities = Array[ExtResource("ability")]([SubResource("TrainAbility")])

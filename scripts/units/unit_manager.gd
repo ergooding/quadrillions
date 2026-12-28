@@ -2,7 +2,7 @@
 ## Created by main.gd and added as a scene child (NOT an autoload).
 ##
 ## Each unit guards a post: it goes after enemies that come near the post and
-## then walks back. The player's orders change that; see PlayerUnit.Order. Units find their way on a navmesh with the same gaps as the zombies' flow, so
+## then walks back. The player's orders change that; see PlayerUnit.Order. Units find their way on a navmesh with the same gaps as the enemies' flow, so
 ## walls stop them just the same.
 class_name UnitManager
 extends Node
@@ -11,7 +11,7 @@ extends Node
 signal unit_lost(unit: PlayerUnit)
 
 ## Hard cap on units alive at once, across all types.
-const MAX_UNITS: int = 100
+const MAX_UNITS: int = 200
 
 ## Seconds between two looks around. Finding targets and paths happens only then.
 const THINK_INTERVAL: float = 0.25
@@ -46,6 +46,7 @@ func _exit_tree() -> void:
 	for unit: PlayerUnit in units:
 		unit.target = null
 		unit.prey = null
+		unit.queued = []
 
 
 ## Add a unit at a spot on the ground, guarding a place around a rally point.
@@ -71,13 +72,25 @@ func move_posts(trainer: Node3D, rally: Vector3) -> void:
 
 
 ## Send units to a spot, which becomes their post. They stand around it like around a flag.
-## They don't stop for enemies, unless they are to fight on the way.
-func order_move(group: Array[PlayerUnit], to: Vector3, fight: bool = false) -> void:
+## They don't stop for enemies, unless they are to fight on the way. first_place is the place
+## around the spot that the first of them gets.
+func order_move(
+		group: Array[PlayerUnit], to: Vector3, fight: bool = false, first_place: int = 0) -> void:
 	for i: int in range(group.size()):
 		var unit := group[i]
 		_begin_order(unit, PlayerUnit.Order.ADVANCE if fight else PlayerUnit.Order.MOVE)
 		unit.is_under_way = true
-		unit.post = _place_around(to, i)
+		unit.post = _place_around(to, first_place + i)
+
+
+## Have units go back and forth between where they are and a spot, until their next order.
+func order_patrol(group: Array[PlayerUnit], to: Vector3, first_place: int = 0) -> void:
+	for i: int in range(group.size()):
+		var unit := group[i]
+		_begin_order(unit, PlayerUnit.Order.PATROL)
+		unit.is_under_way = true
+		unit.patrol_from = unit.position
+		unit.post = _place_around(to, first_place + i)
 
 
 ## Have units go after one enemy until it is dead. Then they guard the spot they got to.
@@ -140,9 +153,63 @@ func _physics_process(delta: float) -> void:
 	for unit: PlayerUnit in units:
 		if unit.is_alive():
 			_update_unit(unit, delta)
+			_mend(unit, delta)
 	_separate(delta)
 	_remove_dead()
 	_update_meshes()
+
+
+## Take health from a unit, less what its armor stops. Enemies call this.
+func damage(unit: PlayerUnit, amount: float) -> void:
+	if not unit.is_alive():
+		return
+	unit.hp -= AttackAbility.damage_to(unit.data, amount)
+	if not unit.is_alive():
+		var ability := BurstAbility.of(unit.data)
+		if ability != null:
+			_go_off(unit.position, ability)
+
+
+## Hurt every unit around a spot.
+func blast(at: Vector3, radius: float, amount: float) -> void:
+	for unit: PlayerUnit in units:
+		if unit.position.distance_to(at) <= radius:
+			damage(unit, amount)
+
+
+## The nearest unit that an attack can hit from a spot at a height, or null.
+func nearest_in_reach(attack: AttackAbility, from: Vector3, height: float) -> PlayerUnit:
+	var nearest: PlayerUnit = null
+	var nearest_distance := INF
+	for unit: PlayerUnit in units:
+		var distance := from.distance_to(unit.position)
+		if (
+			distance < nearest_distance and unit.is_alive()
+			and attack.can_reach(from, height, unit.position)
+		):
+			nearest_distance = distance
+			nearest = unit
+	return nearest
+
+
+func _go_off(at: Vector3, ability: BurstAbility) -> void:
+	horde_manager.blast(at, ability.radius, ability.damage * Progress.factor(StatBonus.Stat.UNIT_DAMAGE))
+	horde_manager.burst.emit(at, ability.radius, ability.color)
+	if ability.ignites:
+		horde_manager.ignited.emit(at, ability.radius, 1.0, false)
+
+
+func _mend(unit: PlayerUnit, delta: float) -> void:
+	var mend := MendAbility.of(unit.data)
+	if mend == null:
+		return
+	unit.mend_left -= delta
+	if unit.mend_left > 0.0:
+		return
+	unit.mend_left = mend.interval
+	for other: PlayerUnit in units:
+		if other.is_alive() and other.position.distance_to(unit.position) <= mend.radius:
+			other.hp = maxf(other.hp, minf(other.hp + mend.amount, other.max_health()))
 
 
 # ---------------------------------------------------------------------------
@@ -170,6 +237,7 @@ func _begin_order(unit: PlayerUnit, order: PlayerUnit.Order) -> void:
 	unit.was_sent = true
 	unit.is_under_way = false
 	unit.is_off_duty = false
+	unit.queued = []
 	unit.needs_path = true
 
 
@@ -216,8 +284,14 @@ func _update_unit(unit: PlayerUnit, delta: float) -> void:
 			unit.is_under_way and unit.target == null
 			and not unit.needs_path and not unit.mover.is_walking()
 		):
-			unit.is_under_way = false
-			unit.order = PlayerUnit.Order.GUARD
+			if unit.order == PlayerUnit.Order.PATROL:
+				var turned_at := unit.post
+				unit.post = unit.patrol_from
+				unit.patrol_from = turned_at
+				unit.needs_path = true
+			else:
+				unit.is_under_way = false
+				unit.order = PlayerUnit.Order.GUARD
 
 
 func _think(unit: PlayerUnit) -> void:
@@ -242,15 +316,19 @@ func _choose_target(unit: PlayerUnit) -> HordeUnit:
 	var guard_sq := unit.data.guard_range * unit.data.guard_range
 	var is_passing := unit.is_under_way and unit.order == PlayerUnit.Order.MOVE
 	# On its way it looks around itself.
-	var advances := unit.is_under_way and unit.order == PlayerUnit.Order.ADVANCE
+	var advances := unit.is_under_way and unit.order in [
+		PlayerUnit.Order.ADVANCE, PlayerUnit.Order.PATROL
+	]
 	var middle := unit.position if advances else unit.post
 	var near_post: Array[HordeUnit] = []
 	var in_reach: HordeUnit = null
 	var in_reach_distance := INF
 	var height := Terrain.ground_height(unit.position)
-	for enemy: HordeUnit in horde_manager.units:
-		if not _is_fightable(enemy):
-			continue
+	var looks := maxf(
+		middle.distance_to(unit.position) + unit.data.guard_range,
+		unit.weapon.ability.longest_reach(height) if unit.weapon != null else 0.0
+	)
+	for enemy: HordeUnit in horde_manager.index.around(unit.position, looks):
 		var distance := unit.position.distance_to(enemy.drawn_position())
 		if distance <= enemy.data.unit_reach:
 			horde_manager.engage(enemy, unit)
@@ -315,6 +393,11 @@ func _attack(unit: PlayerUnit) -> void:
 	var at := unit.target.drawn_position()
 	unit.mover.face(at - unit.position)
 	if unit.weapon.is_ready():
+		var ability := BurstAbility.of(unit.data)
+		if ability != null and ability.on_contact:
+			unit.hp = 0.0
+			_go_off(unit.position, ability)
+			return
 		unit.weapon.attack(unit.target, unit.position, at, horde_manager, effects_parent)
 
 
@@ -387,6 +470,7 @@ func _remove_dead() -> void:
 			units.remove_at(i)
 			unit.target = null
 			unit.prey = null
+			unit.queued = []
 			unit_lost.emit(unit)
 
 

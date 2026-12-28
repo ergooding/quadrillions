@@ -15,17 +15,23 @@ A building, unit, enemy or scattered thing (rocks, trees) is what its parts make
 1. Add `<name>_ability.gd` here: `class_name <Name>Ability`, `extends Ability`, exported settings with a comment and unit each, and a static `of` like the others have.
 2. Let a system act on it, a new one if none fits. For buildings, also follow [the building signals](../buildings/CLAUDE.md).
 3. Say in the comment on top which system does the work, and for what: buildings, units, enemies or scenery.
-4. Show it to the player: `HUD` prints the stats, and `HUD.actions_of` lists the actions of a building.
+4. Show it to the player: `HUD` prints the stats, and `BuildingActions.of` lists the actions of a building.
 5. Add it to a data file, and to "Abilities" in [TECH.md](../../TECH.md) and [DESIGN.md](../../DESIGN.md).
 
 ## Which system does what
 
 | Part | For buildings | For units | For enemies | For scenery |
 |---|---|---|---|---|
-| `AttackAbility` | `TowerSystem` | `UnitManager` | `HordeManager`, up close | – |
+| `AttackAbility` | `TowerSystem` | `UnitManager` | `HordeManager` | – |
+| `ArmorAbility` | – | `UnitManager` | `HordeManager` | – |
+| `MendAbility`, `BurstAbility` | – | `UnitManager` | `HordeManager` | – |
+| `BroodAbility` | – | – | `HordeManager` | – |
 | `MoveAbility` | `WalkingBuildings` | `UnitManager` | `HordeManager` | – |
 | `IncomeAbility`, `ExtractAbility`, `SuppliesAbility` | `Economy` | – | – | – |
 | `TrainAbility` | `Training` | – | – | – |
+| `ResearchAbility` | `Research` | – | – | – |
+| `GovernAbility` | `Government` | – | – | – |
+| `OrbitAbility` | `Orbit` | – | – | – |
 | `BuildAbility` | – | `Construction` | – | – |
 | `FellAbility` | – | `Forestry` | – | – |
 | `BlockAbility` | always block | – | – | `Terrain` |

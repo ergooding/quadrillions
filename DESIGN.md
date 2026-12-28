@@ -11,15 +11,17 @@ Rim worlds at the edge of an expanding sci-fi society. The settlers take organic
 ## Resources
 | Resource | Used for | Comes from |
 |---|---|---|
-| Money | Building, training, research | Town Hall, passively; more buildings later |
+| Money | Building, training, research | Town Hall and Markets, passively; the Levy decree |
 | Stone | Building, research | Extraction (Stone Cutter, next to rocks) |
 | Timber | Building, training, research | Extraction (Forestry Station, next to trees); clearing dense forest |
-| Supplies | Supporting population (a limit, not spent) | Town Hall; more buildings later |
+| Supplies | Supporting population (a limit, not spent) | Town Hall and Habitats |
 | Organic material | Training, research | Killed enemies |
 
 - **The player should not easily run dry.** Any resource can drop from enemies, scaled by enemy type. Base enemies always yield organic material plus a small amount of one other resource. Deposits never run out, and extraction buildings cost only money, which always comes in.
 - Extraction buildings collect from the deposit cells in reach. Building over a deposit covers it, and two buildings never share a cell. Deposits don't block anybody, except dense forest.
-- Every unit takes up supplies from the moment it is ordered until it dies. Without room, no more can be trained. Research doesn't exist yet.
+- Every unit takes up supplies from the moment it is ordered until it dies; large ones take up more. Without room, no more can be trained.
+- **When supplies fall short**, for example because a Habitat was lost or a policy ended, nobody dies. Units hit less hard, and training, building and extraction slow down, by more the more people go short, up to a floor that is reached when half go without. The supplies turn red, and their tooltip lists what it does. `shortage` in the map data has the numbers.
+- **Markets** bring in money, but every further one brings in a fifth less than the one before, so that income doesn't snowball.
 - Numbers live in data files: costs and income in `resources/building_data/`, drops in `resources/enemy_data/`, starting amounts in `resources/map_data/`.
 
 ## The map
@@ -39,48 +41,96 @@ Every run gets a new map of 192 by 192 cells, made from a number. The number is 
 - The shape only depends on which buildings stand, not on their order. Removing a building brings the ground back. The ground is prepared as soon as a site is marked, and a planned building already shows it.
 - Flattening never changes cliffs and lakes, so it can't open a way through.
 - **High ground reaches further.** Shots go 10% further for every unit of height the target is lower, so 25% for each level of the map. What counts is the height of the ground under both, not of the building. Higher targets are reached as on level ground, and hand-to-hand attacks don't change. The range outline shows the real area, bulging out over lower ground. `height_bonus` in an attack sets how much.
-- Height doesn't affect damage, and cliffs don't block shots.
+- **Cliffs stop direct shots** from below and above. Only what flies in a high arc, such as the shells of a Mortar or a Lobber, gets over them. Walls and buildings still stop no shots.
+- **Climbing tires.** Natives that fight hand to hand hit 12% less hard for every unit of height they climbed to what they attack, so 30% for each level of the map.
+
+## The handbook
+The game explains itself in a handbook of articles that link to each other, in a window over the game, in the way of Stellaris.
+
+- **Every building, unit, native, technology, decree, mission, world and doctrine has an article**, with its numbers, what it needs, and what it leads to. More articles explain how to play, such as the maze, supplies and fire.
+- **Links**: the name of anything else with an article is a link. Holding the cursor on one shows how that article begins, and Back and Forward work as in a browser.
+- **F1 opens it at the right place**: at the button under the cursor, or else at what is being placed or selected. The ? button at the top left does the same, and the menu and the sector have a button too.
+- **It comes when it is needed**: the first time a kind of native, a fire or a shortage of supplies turns up in a run, a message says so, and F1 opens its article. First steps opens by itself the first time the game is started.
+- Time stands still while it is open, and goes on afterwards if it did before.
 
 ## Main menu and debug mode
-The game opens on a menu: a new game, debug mode, or quit. A map number can be typed in for either kind of run. While paused, and at the end of a run, there is a way back to the menu.
+The game opens on a menu: the campaign, a skirmish (one run on its own), debug mode, or quit. A map number can be typed in for a skirmish or a debug run. While paused, and at the end of a run, there is a way back to the menu.
 
 Debug mode is a normal run with extra buttons, for trying out defenses:
 - **Emitters** are placed on the map and send out enemies at a steady rate, from one every two seconds to 20 a second. Clicking one removes it. Nothing comes out while a building stands on it.
-- **Batches** of 10 to 300 enemies set out at once, divided over the emitters. Without emitters they come from the native settlements of the next wave. Sent while paused, they wait until time goes on.
+- **Batches** of 10 to 2000 enemies set out at once, divided over the emitters. Without emitters they come from the native settlements of the next wave. Sent while paused, they wait until time goes on.
 - **The waves are off** until they are turned on, and the timer stands still meanwhile.
 - **The Town Hall can't fall**, and there is no victory, so a test can go on. All enemies can be cleared at once.
 - The route preview shows the streams from the emitters.
-- The map still holds 300 enemies at once.
+- The map holds 2000 enemies at once.
 
 ## Weather
-Clouds, rain and wind move across the map. For now they only change how it looks.
+Clouds, rain and wind move across the map. They decide how fire spreads (see "Fire"), and otherwise only change how the map looks.
 
 - **Three maps**: how cloudy it is, how hard it rains, and where the wind blows. They reach past the edges of the terrain, so weather drifts in from outside.
 - **The wind** slowly turns and changes strength. It carries the clouds and rain, turns aside for hills, and is stronger on high ground and in heavy rain.
 - **Clouds** come in fronts, with clearer and stormier spells. They build up where wind blows uphill and over lakes, and thin out where it blows downhill.
 - **Rain** falls from thick clouds and uses them up.
-- **What the player sees**: cloud shadows drift over everything, rain falls where the map says so, slanted by the wind, and trees bend and sway, with gusts running through a forest. The clouds themselves are not drawn, because they would hide the battle. Outlines and markers are never dimmed.
+- **What the player sees**: cloud shadows drift over everything, rain falls where the map says so, slanted by the wind, and trees bend and sway, with gusts running through a forest. Outlines and markers are never dimmed.
+- **The clouds themselves** come into view when the player zooms out past the height of the battle, until the whole map lies under them. Each one hangs right above its shadow and its rain, and those that rain are dark. Closer to the ground they are not drawn, because they would hide the battle.
 - Weather stands still while the game is paused. The same map number starts with the same weather.
 - `resources/weather_data/standard.tres` can change all the settings, which `scripts/weather/weather_recipe.gd` lists.
 
 ## Planning and building
 Building relative to other buildings only works if the player can see the rules, so what is shown must come from the same code that decides what happens.
 
-- **What closes a gap**: zombies fit through any gap of one cell. Buildings that touch only at a corner are closed, and a post is drawn there to show it.
+- **What closes a gap**: natives fit through any gap of one cell. Buildings that touch only at a corner are closed, and a post is drawn there to show it.
 - **What you see is what you build**: `BuildingPlacer.plan` lists the buildings the next click or drag will place. The preview draws it and placing builds it.
 - **Route preview**: while placing or paused, arrows show the streams the next wave will form, in a color per enemy type, as if the planned and unfinished buildings stood. It moves bodies by the same code as the enemies, so it can't disagree with them. If there is no way in, it marks the building they will break through.
 - Sealing the map is allowed. Enemies then break through the weakest point.
-- **Undo**: Ctrl+Z takes back the last building, whole line of walls or removal, also while paused, and Ctrl+Y (or Ctrl+Shift+Z) does it again. Undoing a placement gives the full cost back, as demolishing does. Undoing a removal costs what the removal returned. The building comes back as it was, damage and flag included, if it was removed less than 10 seconds of game time ago; after that, workers have to build it again. A training queue doesn't come back, because its cost was returned. Buildings the zombies destroyed are skipped.
-- **Build menu**: buildings are grouped as Civic (Town Hall, extraction, later economy), Military (Barracks, later factories) and Defensive (walls and towers). `category` in a building's data file decides its page, with up to six buildings each. Number keys press the button in that place, and a building's own letter works on every page. The menu and its keys are only there while no building is selected. Selected units show their orders instead, but the letters still work.
-- **Selecting**: a click selects one thing, and dragging a box selects your units in it, or else the buildings, or else the zombies. Shift adds to the selection or takes something out. A double click selects everything of that type in view; every level of a building counts as its own type, and so does an unfinished one.
-- **Groups act together**: an upgrade goes to every selected building as far as the resources last, a unit is trained where the queue is shortest, and demolishing is undone in one step. Upgrading and training need buildings of one type and level.
-- **Right mouse button**: dragging moves the camera. A click without dragging stops placing, sends off the selected buildings that can walk, or moves the flags of selected buildings that train units. With units selected it is their Move order, or Attack on a zombie; see "Orders".
+- **Undo**: Ctrl+Z takes back the last building, whole line of walls or removal, also while paused, and Ctrl+Y (or Ctrl+Shift+Z) does it again. Undoing a placement gives the full cost back, as demolishing does. Undoing a removal costs what the removal returned. The building comes back as it was, damage and flag included, if it was removed less than 10 seconds of game time ago; after that, workers have to build it again. A training queue doesn't come back, because its cost was returned. Buildings the natives destroyed are skipped.
+- **Build menu**: buildings are grouped as Civic (Town Hall, extraction, later economy), Military (Barracks, later factories) and Defensive (walls and towers). `category` in a building's data file decides its page, with up to eight buildings each. It is open while nothing is selected, and B opens it while workers are. A building's own letter works on every page. A click places one building, and with Shift held more can be placed; walls go on until the player stops.
+- **Groups act together**: an upgrade goes to every selected building of the type that leads the selection, as far as the resources last, a unit is trained where the queue is shortest, and demolishing is undone in one step.
+
+## Controls
+The controls are those of Warcraft 3, with its default keys. **A letter presses the button that shows it**, so what it does depends on the selection.
+
+| Like in Warcraft 3 | |
+|---|---|
+| Click, drag a box | Select: your units in the box, or else the buildings, or else the natives |
+| Shift | Adds to the selection or takes something out |
+| Double click, Ctrl+click | Everything of that type in view. Every level of a building is a type of its own, and so is an unfinished one |
+| Ctrl+number, Shift+number, number | Keep the selection as a group, add to it, select it. Twice: look there |
+| Tab, Shift+Tab | The next or previous type in a mixed selection. Its commands are the ones that show |
+| Right click | The usual order, on the map or the minimap: move, attack or work; the flag of buildings that train; the way of buildings that walk. It counts from the moment the button goes down |
+| M, S, H, A, P | Move, Stop, Hold, Attack, Patrol; see "Orders" |
+| Shift with an order | After the orders the unit already has |
+| B, then a letter | Build: F Habitat (Farm), B Barracks, L Forestry Station (Lumber Mill), T Gun Tower (Scout Tower), S Laboratory (Blacksmith), V Market (Arcane Vault), G Launch Pad (Gryphon Aviary), H Flesh Vat (Slaughterhouse), R Grafting Hall (Arcane Sanctum) |
+| P, U, R, Y | Train a worker, upgrade, repair, rally point |
+| Esc | One step back; for a building, takes back the last unit in training, the last upgrade or research |
+| F8 or the key left of 1, Backspace | The next idle worker, the Town Hall |
+| Arrow keys, edges of the window, middle-drag | Move the camera |
+| Wheel, Page Up, Page Down | Zoom |
+| Insert, Delete | Turn the camera. It stays turned, instead of springing back |
+| Alt | Health bars over everything |
+| F9, F10 | Mission (quests); menu, which pauses |
+
+| Only in this game | |
+|---|---|
+| Space, Pause | Pause. In Warcraft 3 Space goes to the last alert, which is Enter here |
+| C, W, J, A, O | Stone Cutter, Wall, Juggernaut, Scatter Tower, Mortar |
+| D, S, N, F | Upgrade the damage, speed, range or fire of towers |
+| I, M, D | Civic, Military and Defensive page |
+| T | Choose a tower's target |
+| X, twice | Demolish |
+| Ctrl+Z, Ctrl+Y | Undo, redo |
+| Home, End, Ctrl+middle-drag | Tilt; look around freely |
+| Right-drag | Moves the camera too, while nothing that takes a right click is selected |
+| F1 | Handbook |
+
+- Other units, technologies and decrees use a letter of their name, as in Warcraft 3.
+- Not taken over: the limit of 12 units in a selection, following a unit with a right click, and formations.
 
 ## Workers and construction
-- The Town Hall trains workers, and a run starts with three. They can't fight, and zombies attack them like any unit.
+- The Town Hall trains workers, and a run starts with three. They can't fight, and natives attack them like any unit.
 - **Placing a building pays for it and marks its site.** Free workers go there by themselves and build it, also when it was placed while paused. They spread out over the sites, nearest first, and several on one building add up.
 - **A right click sends selected workers** to that spot, also while paused. If there is a site within 8 cells of it, they go straight to the closest one. Otherwise they walk there first and then take the closest work, wherever it is. The spot becomes the place where they wait, and sites near it come first, until the Town Hall's flag is moved.
-- **A site is not there yet.** It reserves its ground, but it blocks nobody, can't be attacked and does nothing until it is finished. The route preview shows the zombies' way as if every site were finished.
+- **A site is not there yet.** It reserves its ground, but it blocks nobody, can't be attacked and does nothing until it is finished. The route preview shows the natives' way as if every site were finished.
 - **Walls and towers go up much faster** than Civic and Military buildings, so that defenses can still be changed during a wave. `build_time` in a building's data file is the time one worker needs.
 - Removing a site gives its full cost back.
 - Workers need a way there, but can reach over one wall. They can shut themselves in or out.
@@ -93,12 +143,75 @@ Building relative to other buildings only works if the player can see the rules,
 - Each cell takes one woodcutter 4 seconds and yields 2 timber, once. The trees are gone after that, so a station that harvested them collects less. `resources/scenery/dense_trees.tres` has the numbers.
 - A cleared cell is ordinary ground: units and enemies can cross it, and it can be built on. Loose trees are left standing. Enemies change their ways as soon as a new one is quicker, and the route preview shows it.
 
+## What buildings can be told to do
+Selecting a building puts its own actions in place of the build menu. They follow from its parts, so every building has the ones that make sense for it, and a group of the same type acts together.
+
+| Building | Actions |
+|---|---|
+| Town Hall | Train workers, upgrade, government, repair |
+| Barracks, Flesh Vat, Grafting Hall | Train units, repair |
+| Laboratory | Research, by branch, and repair |
+| Launch Pad | Send resources up or bring them down, and repair |
+| Towers | Upgrade damage, speed or range, choose a target, repair |
+| Everything else | Repair |
+
+- If there is more than fits, some buttons open a page of their own, and Cancel leads back.
+- **Repair** restores a damaged building bit by bit, for up to half of what it cost. It needs no workers, works while paused, and stops if resources run out.
+- **Target**: a tower shoots at the nearest native, the toughest, the weakest, or the one closest to the Town Hall. Pick off Shamans and Matriarchs with it.
+
+## Towers
+Three kinds, each bad at what another is good at. All are on the Defensive page and take one cell.
+
+| Tower | Hits | Good against | Weak against |
+|---|---|---|---|
+| **Gun Tower** | one native, hard | what is large or armored | crowds |
+| **Scatter Tower** | everything close to its target, a little | crowds | armor, and it has the shortest range |
+| **Mortar** (needs Siegecraft) | a whole group, very hard, over cliffs | crowds far away | what is closer than its least range, and fast natives |
+
+- **Damage, speed and range are separate upgrades**, three levels each. Every tower gets its own, in any order, and can have all of them. Several can be worked on at once, and the tower goes on shooting. Level III needs Ballistics.
+- **Fire** is a fourth upgrade for the Scatter Tower, with one level, and needs Incendiaries.
+- More range doesn't change a Mortar's least range.
+- **A group** of the same kind is upgraded together. A click takes the ones that are furthest behind one level further. The lamps on the button show their level.
+- The numbers are in `resources/building_data/` and `resources/improvement_data/`.
+
 ## Upgrades
-- A building's data file can name its next level, which is a building type of its own with the same `id` and footprint. An upgrade costs resources and time but no workers, and the building keeps working meanwhile. Stopping it gives the full cost back.
-- The Town Hall has three levels. Each brings in more money, provides more supplies and has more health.
-- Towers have four levels. Each hits harder, reaches further and has more health, and Tower IV also fires faster. A Zombie takes three shots from Tower I, two from Tower II and one from the others.
+- A building's data file can name its next levels, which are building types of their own with the same `id` and footprint. **If there are several, the player picks one of them**, and the others are out for that building. An upgrade costs resources and time but no workers, and the building keeps working meanwhile. Stopping it gives the full cost back.
+- **The Town Hall** goes to II, and from there one of three ways:
+  - **Town Hall III** brings in the most money and gets a second policy.
+  - **The Citadel** has by far the most health, and shoots.
+  - **The Governor's Palace** has room for the largest population and three policies.
+- **Towers** have no levels. Damage, speed and range are upgraded one by one; see "Towers".
+- No upgrade changes the footprint, so none changes the enemies' ways.
+- Demolish, the button as well as the key, must be pressed twice, because it sits right below the upgrades. Ctrl+Z brings back what was removed.
 - Demolishing gives back everything the building cost, its upgrades and one that is going on included. Undoing that brings back the same level.
-- While a building is selected, its own actions (training, upgrading) take the place of the build menu. A building without any, such as a wall, shows only Demolish and Cancel.
+
+## Research
+A Laboratory works out one technology at a time, for money and other resources. Several Laboratories work side by side. Orders can be given while paused.
+
+| Branch | Technologies | Project |
+|---|---|---|
+| Arms | Siegecraft (Mortar), Ballistics (level III of tower upgrades), then Rangefinding and Incendiaries (Fire for Scatter Towers) | Orbital Lance |
+| Flesh | Grafting (Flesh Vat), then Musculature, Symbiosis (Grafting Hall) and Quickening | The Progenitor |
+| Colony | Supply Lines (Launch Pad), then Prefabrication, Deep Extraction and Commerce | Planetary Charter |
+
+- **The tree is the same on every world**, so that it can be planned, and it starts over on every world. The world, the mission and what the faction brings along make the difference.
+- **A project** needs its whole branch, costs a lot and takes three minutes. Starting one brings on the final assault, and finishing it wins missions that ask for it. So the tree is also a choice of how to win.
+
+## Government
+The Town Hall issues decrees, and higher levels bring more of them.
+
+- **Policies** stay in force until they are taken back. Each gives something and takes something: Rationing, Martial Law, Forced Labor and Flesh Tithe. There is room for one, for two in Town Hall III and for three in the Governor's Palace.
+- **Orders** happen at once and can be repeated after a while: Levy brings money and slows income for 90 seconds, and Militia calls Maulers to the flag.
+- They only affect the world they are issued on. What lasts for the whole faction are doctrines, see "Campaign".
+
+## Missions
+What wins a run depends on its mission. The tracker at the top right shows how far along it is.
+
+- **Survive** a number of waves, of which the last is the final assault. A skirmish asks for eight.
+- **Finish a project**, no matter which. The assault comes within 45 seconds after it is started. On the last world of a campaign the assault has to be beaten too.
+- **Export** resources with a Launch Pad.
+- Where a mission doesn't end by itself, waves keep coming and growing, so that waiting doesn't pay.
+- Losing the Town Hall loses the run in every mission.
 
 ## How enemies move
 Enemies flow to the Town Hall like water down a drain. Every cell has a height, which is how long it takes to get to the Town Hall from there, and enemies run downhill.
@@ -109,56 +222,107 @@ Enemies flow to the Town Hall like water down a drain. Every cell has a height, 
 - **Terrain**: climbing takes longer, and mire is slow to cross, so streams bend around both if that is quicker. Slopes push enemies downhill, scree the most. Because buildings flatten the ground, they change this too. The player's units don't feel any of it. Each enemy type can feel terrain more or less.
 - **Lanes**: every enemy keeps to a lane of its own and swings from side to side, so that a stream is several cells wide instead of a line. `spread` in an enemy's data file decides how wide. After running into something, it goes straight on for a second. The route preview shows seven of the lanes.
 - **Seeds**: every run has a new seed, which bends the ways of each enemy type differently. The same seed and layout always give the same streams.
-- **Waves come from the native settlements**, which are outlined in red and shown on the minimap. The first two waves come from the one nearest to the Town Hall by foot, the next two from the nearest two, and the final wave from all of them. Nothing can be built on a settlement, and nobody can attack one yet.
-- **Time to prepare**: 60 seconds before the first wave, 120 before each of the next three and 180 before the final one, counted from when the last enemy of a wave has set out. `resources/wave_data/standard.tres` has the times, and how many settlements each wave uses.
-- Crowds don't spill over to another gap (#22).
+- **Waves come from the native settlements**, which are outlined in red and shown on the minimap. The first two waves come from the one nearest to the Town Hall by foot, the next two from the nearest two and so on, and the final assault from all of them. Nothing can be built on a settlement, and nobody can attack one yet.
+- **Time to prepare**: 60 seconds before the first wave, 120 before each of the next and 180 before the final assault, counted from when the last enemy of a wave has set out.
+- **What is in a wave** follows from rules rather than a list. Every wave has an amount of threat that grows with its number and with the danger of the world. It is divided over Foragers and up to three other types, picked by the seed of the run. The files in `resources/wave_data/` have the rules for each kind of world.
+- **Crowds spill over.** If more of a wave comes to a gap than can get through, those who would have to wait take another way in, as long as that is quicker than waiting and at most half as long again. Who goes where depends on their lane and on how large the wave is, not on who happens to stand there, so the route preview shows it.
+
+## The natives
+The enemies are the native creatures of the rim worlds. All of them drop organic material and something else, more for the larger ones.
+
+| Type | What it does | Also drops |
+|---|---|---|
+| Forager | The common one. Walks up and tears at what closes its way | A little money, stone, timber or supplies |
+| Skitter | Small and fast, in large numbers, spread wide | A little money or timber |
+| Hulk | Its armor takes something off every hit, so light shots hardly count | A lot of stone or money |
+| Slinger | Throws at buildings and units beside its way, without stopping | Timber or money |
+| Bloat | Bursts when it dies or gets to a building, and sets fire to what burns | Money, or more organic material |
+| Shaman | Mends those around it | Money or supplies |
+| Matriarch | Leads the largest swarms, and lets out a brood when it falls | Money, and a lot of stone, timber or supplies |
+
+- None of them leaves its way for anything, so the route preview stays true for all of them.
+- The mix differs by world: Hulks in the Highlands, Skitters in the Barrens, Bloats in the Fenland.
+- Up to 2000 can be on the map at once. If there are more in a wave, the rest sets out as soon as there is room.
+
+## Fire
+- **It starts** where a Bloat bursts, or where a Scatter Tower with the Fire upgrade hits. The tower never sets fire to a building itself, but a forest it lights can.
+- **It spreads** from cell to cell between trees and to buildings made of wood. How well something burns depends on its material. Rock, water, metal and bare soil never burn, so a strip of open ground or a row of stone walls holds it.
+- **Wind drives it**, and strong wind carries sparks over a gap of one cell. **Rain** slows it down and puts it out.
+- **Everybody in it is hurt**, natives and the player's units alike. A burning building loses health, and goes out sooner while it is repaired.
+- **Burnt trees are gone for good.** So a fire can open a dense forest that was part of the defenses, and the natives' ways change with it. Native settlements don't burn.
+- Natives don't avoid fire, because the route preview couldn't predict that.
 
 ## Training and units
 - A building trains the units listed in the `TrainAbility` in its data file; the units themselves are in `resources/unit_data/`.
-- Up to five units wait in a building's queue. They are paid for when ordered, also while paused, and taking one out or demolishing the building gives the full cost back. If zombies destroy the building, its queue is lost.
+- Up to five units wait in a building's queue. They are paid for when ordered, also while paused, and taking one out or demolishing the building gives the full cost back. If natives destroy the building, its queue is lost.
 - **Flag**: a building's units gather around its flag and guard that spot. Moving the flag moves all of them, and ends whatever they were ordered to do.
-- **Guarding**: units go after zombies that come near their post, but not by a long way around walls, and then walk back. Units obey the same walls and gaps as zombies.
-- **Zombies don't leave their route for units.** They stop to fight those within arm's reach and then carry on, so the route preview stays true. Units have to stand in the way to hold them up.
-- First units, as placeholders: the Mauler fights hand to hand and is tough; the Spitter shoots over walls and is frail.
+- **Guarding**: units go after natives that come near their post, but not by a long way around walls, and then walk back. Units obey the same walls and gaps as natives.
+- **Natives don't leave their route for units.** They stop to fight those within arm's reach and then carry on, so the route preview stays true. Units have to stand in the way to hold them up.
+- **The abominations** are what the settlers make of the organic material:
+
+| Building | Unit | What it is for |
+|---|---|---|
+| Barracks | Mauler | Holds natives up hand to hand |
+| | Spitter | Shoots over walls, and is frail |
+| Flesh Vat | Behemoth | A living gate: slow, armored and very tough |
+| | Lobber | Throws acid in a high arc at whole groups, but nothing close |
+| Grafting Hall | Mender | Heals the units around it, and doesn't fight |
+| | Stalker | Fast, for the gap that just opened |
+| | Martyr | Runs in and bursts |
 
 ## Orders
 Selected units show their orders in place of the build menu. They work while paused, and go to every selected unit that can follow them.
 
 | Order | Key | What it does |
 |---|---|---|
-| Attack | K | Then click a zombie to go after it until it is dead, or a spot to go there and fight whatever comes near on the way |
 | Move | M | Then click a spot. Units don't stop to fight until they get there. Workers and woodcutters take the closest work there |
-| Stop | P | Drop everything and guard this spot |
-| Hold | O | Stay exactly here, and fight only what is within reach |
+| Stop | S | Drop everything and guard this spot |
+| Hold | H | Stay exactly here, and fight only what is within reach |
+| Attack | A | Then click a native to go after it until it is dead, or a spot to go there and fight whatever comes near on the way |
+| Patrol | P | Then click a spot. Units go back and forth between here and there, and fight whatever comes near |
 
-- **A right click** is Move, or Attack if it is on a zombie and any selected unit can fight. Units that can't fight then stay as they are.
-- After Attack, Move and Stop, units guard the spot where they ended up. Hold lasts until the next order.
+- **A right click** is Move, or Attack if it is on a native and any selected unit can fight. Units that can't fight then stay as they are.
+- **With Shift held**, Move, Attack and Patrol wait until a unit has done what it was told before. A worker finishes a building first. Any order without Shift drops those that wait.
+- After Attack, Move and Stop, units guard the spot where they ended up. Hold and Patrol last until the next order.
 - Workers and woodcutters told to stop or hold take no work until their next order, or until the flag of their building moves.
 - Esc or a right click calls off an order that waits for a click.
-- **Build**: with workers selected, a fifth button opens the build menu. The letters of the buildings work with any units selected.
+- **Build**: with workers selected, B opens the build menu.
 
 ## Abilities
 - What a building or unit can do is a list of parts in its data file: attack, move, build, income, extract, supplies and train. A wall has none. Any building can have any mix of them, and buildings, units and enemies use the same attack.
 - Enemies have the move and attack parts. What is scattered over the map has parts too: rocks can be collected from, and dense trees also block the way and can be felled.
-- **Everything is made of one material**: wood, rock, soil, water, metal or flesh. Materials have properties, such as how easily they burn. Nothing depends on those yet; fire will (#27).
+- **Everything is made of one material**: wood, rock, soil, water, metal or flesh. Materials have properties, such as how easily they burn. Fire depends on them.
 - The move part makes a building walk. It is not meant for the Town Hall.
 
 ## Walking buildings
-- With a walking building selected, a right click sends it there, also while paused. Its destination is outlined, and the route preview shows the zombies' way as if it had arrived.
+- With a walking building selected, a right click sends it there, also while paused. Its destination is outlined, and the route preview shows the natives' way as if it had arrived.
 - **On its way it is off the grid.** The gap it leaves opens at once, and it blocks nobody. It keeps shooting. Nothing can be built on top of it.
 - **It needs room for its whole footprint.** A building of two by two can't get through a gap of one. If it can't reach the spot, it goes as close as it can, and it finds a new way when buildings change.
 - **On arrival it is an obstacle again**, lined up with the grid. If something was built there meanwhile, it takes the nearest spot it can reach.
-- Zombies fight a walking building that comes within arm's reach, like a unit. Once it stands they only attack it if it closes their way, like any building.
+- Natives fight a walking building that comes within arm's reach, like a unit. Once it stands they only attack it if it closes their way, like any building.
 - While walking it still earns income, but it collects nothing from deposits and no trained units come out.
 - First one, as a placeholder: the Juggernaut, a slow gun platform of two by two that can serve as a gate.
+
+## Campaign
+Between runs the player looks at a sector of thirteen worlds: four rings of three, and the Cradle in the middle, where the natives come from. A campaign lasts five expeditions at least, so it is a run of its own rather than an endless one, and it is saved after every step.
+
+- **Expeditions**: the player picks a world next to one that is held, or in the outer ring, and up to 150 of each resource from the stockpile to take along. Every world shows its kind, its mission, its danger and what it yields before that. Each ring further in is more dangerous, and every expedition makes the whole sector a little more so.
+- **Kinds of world**: Verdant, Highlands, Fenland and Barrens differ in their land, weather, natives and missions.
+- **A captured world** yields resources to the stockpile after every expedition, and has room for one piece of infrastructure: an Orbital Dock, Refinery, War College, Gene Archive or Garrison.
+- **Doctrines**: after each capture, the player picks one of three. They last for the campaign, and most give something and take something.
+- **Orbit**: the Launch Pad sends resources from a world up to the stockpile and brings them down. What was sent up is safe, even if the world is lost. That is also how a skirmish can save up for an emergency.
+- **Losing**: a lost or abandoned expedition costs what was taken along and one of three charters. Without charters the campaign is over. Taking the Cradle wins it.
+- Worlds that are held don't run on their own and are never attacked.
 
 ## Core pillars
 1. **Every building matters twice** — functionally useful (economy/production) AND physically reshapes horde pathing.
 2. **Escalating hordes force periodic "wall audits"** — you must keep re-evaluating your maze as the map and wave size grow.
-3. **One map, one life (for now)** — losing your core structure ends the run, echoing WAB's stakes. *(Open question: keep permadeath for the full game, or scope it down — see below.)*
+3. **One world, one life** — losing the Town Hall loses the world, and one of the three charters of the campaign.
 4. **Readability over realism** — even with placeholder art, the player must read "wall," "turret," "economy building," "horde" at a glance from a top-down/iso-ish 3D camera.
 
 ## Vertical slice scope (Milestone 0)
+This is where the game started. Everything on this list is done, and the game has gone past it.
+
 Goal: prove the emergent-pathing mechanic is fun before building anything else around it.
 
 - One small bounded map, single horde spawn point ("nest"), single core objective (Town Hall).
@@ -175,4 +339,4 @@ Goal: prove the emergent-pathing mechanic is fun before building anything else a
 - Every placeholder gets a 1-line note on what it'd become if replaced with licensed/in-house art later — keeps the door open without doing the work now.
 
 ## Open questions and decisions
-Open questions are [issues](https://github.com/ergooding/quadrillions/issues): what losing a world costs (#19), enemy variety (#7), and what workers do besides building (#21). Choices already made, and why, are in [DECISIONS.md](DECISIONS.md).
+Open questions are [issues](https://github.com/ergooding/quadrillions/issues): what workers do besides building (#21), among others. Choices already made, and why, are in [DECISIONS.md](DECISIONS.md).

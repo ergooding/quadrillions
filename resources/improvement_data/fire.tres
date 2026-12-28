@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ImprovementData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/buildings/improvement_data.gd" id="improvement_data"]
+[ext_resource type="Script" path="res://scripts/buildings/improvement_step.gd" id="improvement_step"]
+[ext_resource type="Resource" path="res://resources/tech_data/incendiaries.tres" id="incendiaries"]
+
+[sub_resource type="Resource" id="Step1"]
+script = ExtResource("improvement_step")
+cost = {"money": 40, "organic": 20}
+time = 10.0
+needs_tech = ExtResource("incendiaries")
+ignites = 0.2
+
+[resource]
+script = ExtResource("improvement_data")
+id = "fire"
+display_name = "Fire"
+description = "Its shots light forests near what they hit, and such a fire can spread to wooden buildings."
+icon = "incendiaries"
+hotkey = "F"
+steps = Array[ExtResource("improvement_step")]([SubResource("Step1")])

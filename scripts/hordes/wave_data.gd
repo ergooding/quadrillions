@@ -1,4 +1,4 @@
-## WaveData — resource describing one wave.
+## WaveData — one wave. WavePlan makes them.
 class_name WaveData
 extends Resource
 
@@ -9,7 +9,7 @@ extends Resource
 ## Units spawned per second.
 @export var spawn_rate: float = 3.5
 
-## Enemy types in this wave. Mixed types spawn in random order.
+## Enemy types in this wave, each once. Mixed types spawn in random order.
 @export var entries: Array[WaveEntry] = []
 
 ## How many native settlements it comes from, the nearest first. Each unit picks one
@@ -32,3 +32,12 @@ func enemy_types() -> Array[EnemyData]:
 		if entry.enemy not in result:
 			result.append(entry.enemy)
 	return result
+
+
+## What is in it, such as "20 x Forager, 5 x Hulk".
+func describe() -> String:
+	var parts := PackedStringArray()
+	for entry: WaveEntry in entries:
+		parts.append("%d x %s" % [entry.count, entry.enemy.display_name])
+	parts.reverse()
+	return ", ".join(parts)

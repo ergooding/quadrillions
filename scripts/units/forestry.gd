@@ -84,6 +84,11 @@ func has_job(unit: PlayerUnit) -> bool:
 	return _jobs.has(unit)
 
 
+## True while a woodcutter is busy with forest that the player has sent it to itself.
+func has_own_area(unit: PlayerUnit) -> bool:
+	return _own_areas.has(unit)
+
+
 ## How many woodcutters a building has trained that are alive.
 func woodcutters_of(building: Node3D) -> int:
 	var id := building.get_instance_id()
@@ -194,7 +199,7 @@ func _work(unit: PlayerUnit, delta: float) -> void:
 func _fell(cell: Vector2i) -> void:
 	var amounts := Terrain.fellable_at(cell).yields
 	_done.erase(cell)
-	Terrain.clear(cell)
+	Terrain.clear([cell])
 	Economy.add(amounts)
 	felled.emit(BuildGrid.cell_to_world_center(cell, Vector2i.ONE), amounts)
 	for unit: PlayerUnit in _jobs.keys():

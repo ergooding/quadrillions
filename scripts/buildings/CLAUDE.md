@@ -5,11 +5,16 @@ A building is a data file made of parts. Read [the building blocks](../abilities
 ## Adding a type of building
 
 1. Copy a file in `resources/building_data/`. See [the data file rules](../../resources/CLAUDE.md).
-2. Add its path to `_load_building_data` in `main.gd`. That order is the order in the build menu.
-3. Set `category`, which is its page in the build menu. A page has room for six.
-4. Paint an icon for its `id` in `UiArt._paint_icon`.
+2. Add its `id` to `BUILDINGS` in `main.gd`. That order is the order in the build menu.
+3. Set `category`, which is its page in the build menu. A page has room for eight.
+4. Draw an icon for its `id` in `IconArt.PICTURES`.
+5. If it must be researched first, set `needs_tech`.
 
-**A next level** is a file of its own with the same `id` and `footprint`, named by `upgrade` in the level before. Its `cost` is the price of the upgrade. Add its path to `main.gd` too.
+**A next level** is a file of its own with the same `id` and `footprint`, listed in `upgrades` of the level before. If there are several, the player picks one. Its `cost` is the price of the upgrade. `icon` names a picture of its own if the level is a different kind, such as the Citadel.
+
+**An improvement** is a file in `resources/improvement_data/`, listed in `improvements` of every type that can have it. Use it for a single number that gets better while the building stays what it is, and a next level when it becomes something else. Each step names its whole effect, not what it adds to the step before. For the attack of a building that is there, ask `Improvements.attack_of`.
+
+**Actions** follow from the parts of a building, in `BuildingActions.of`. `CommandData` is for what isn't training, upgrading and so on, such as repairing.
 
 If a type needs behavior that no part has, add a part. The id checks for the wall and the Town Hall are old; don't add more.
 
@@ -22,6 +27,7 @@ A system that acts on buildings listens to `BuildGrid` and keeps its own state p
 | `site_added`, `site_removed` | It was placed but isn't built yet, or no longer is a site. A site blocks nobody and does nothing. |
 | `building_registered` | It is finished and stands. Start here. |
 | `building_upgraded` | It got the data of its next level. Read anything you kept from the old data again. |
+| `building_improved` | One of its improvements went up. |
 | `building_lifted`, `building_settled` | It walks and is off the grid, then stands again. |
 | `building_unregistered` | It is gone, for whatever reason. Clean up here. |
 | `building_destroyed` | Enemies destroyed it. Not sent when the player demolishes it. |
@@ -31,6 +37,6 @@ A system that acts on buildings listens to `BuildGrid` and keeps its own state p
 - **What you see is what you build.** `BuildingPlacer.plan` lists what the next click places. The preview draws it and placing builds it, so a new placement rule goes there and in neither of the two.
 - Gaps of one cell are open to enemies and units, and buildings that touch only at a corner are closed.
 - `BuildGrid` is the only record of which cells are taken.
-- **Undo must keep working.** If a building gets new state that should survive demolishing and undoing, add it to `BuildHistory.Entry`.
-- **Commands act on the whole selection.** Go through `Selection.buildings`, not just `building`.
+- **Undo must keep working.** If a building gets new state that should survive demolishing and undoing, add it to `BuildHistory.Entry`, as the improvements are.
+- **Commands act on the whole selection.** Go through `Selection.buildings`, or `leading_buildings()` for what only fits one type, not just `building`.
 - Demolishing gives back all that was paid, including upgrades and the queue.

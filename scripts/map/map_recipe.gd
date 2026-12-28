@@ -8,6 +8,10 @@ extends Resource
 ## Units that stand beside the Town Hall at the start.
 @export var starting_units: Array[UnitData] = []
 
+## What it does to the settlement if there are supplies for only half of the population or
+## less. If only a few go short, it is less in proportion. Nobody dies of it.
+@export var shortage: Array[StatBonus] = []
+
 @export_group("Height")
 ## Plateaus lie at this many levels, so far apart in height.
 @export var levels: int = 5

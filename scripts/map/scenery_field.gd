@@ -1,6 +1,6 @@
 ## SceneryField — draws what is scattered over the map, such as rocks and trees, as each
 ## type's data file says. Plants sway in the wind.
-## Most of it is only scenery to zombies, who walk over and between it.
+## Most of it is only scenery to enemies, who walk over and between it.
 class_name SceneryField
 extends Node3D
 
@@ -61,17 +61,18 @@ func _on_reshaped(area: Rect2i) -> void:
 
 
 ## What stood there is gone for good.
-func _on_cleared(cell: Vector2i) -> void:
-	if not _places.has(cell):
-		return
-	var thing: SceneryData = _things[cell]
-	for i: int in range(thing.parts.size()):
-		for piece: int in range(thing.pieces):
-			_meshes[thing.parts[i]].set_instance_transform(
-				_places[cell][i] + piece, Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO)
-			)
-	_things.erase(cell)
-	_places.erase(cell)
+func _on_cleared(cells: Array[Vector2i]) -> void:
+	for cell: Vector2i in cells:
+		if not _places.has(cell):
+			continue
+		var thing: SceneryData = _things[cell]
+		for i: int in range(thing.parts.size()):
+			for piece: int in range(thing.pieces):
+				_meshes[thing.parts[i]].set_instance_transform(
+					_places[cell][i] + piece, Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO)
+				)
+		_things.erase(cell)
+		_places.erase(cell)
 
 
 ## Draw what stands on a cell, or nothing if it has been built over.

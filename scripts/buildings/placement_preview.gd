@@ -233,7 +233,7 @@ func _refresh_extras(plan: Array[PlannedBuilding]) -> void:
 			_range = null
 		if data != null:
 			_extras = Node3D.new()
-			_range = Selection.add_ability_marks(_extras, data)
+			_range = Selection.add_ability_marks(_extras, data, AttackAbility.of(data))
 			add_child(_extras)
 	if _extras != null:
 		_extras.position = plan.back().center()

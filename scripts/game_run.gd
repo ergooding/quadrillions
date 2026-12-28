@@ -1,25 +1,40 @@
-## GameRun — starts runs and leaves them, from the menu or from within a run.
+## GameRun — starts runs and leaves them, from the menu, the sector or within a run.
 ## The autoloads outlive the scenes, so they are cleared here in between.
 class_name GameRun
 extends RefCounted
 
 const MENU_SCENE: String = "res://scenes/main_menu.tscn"
+const SECTOR_SCENE: String = "res://scenes/sector.tscn"
 const GAME_SCENE: String = "res://scenes/main.tscn"
 
 ## True if the current or next run is in debug mode. See DebugMode.
 static var is_debug: bool = false
 
+## The current or next run. main.gd starts a skirmish if there is none, such as when its
+## scene is run on its own.
+static var setup: RunSetup = null
 
-## Start a run on the map with a seed, or on a new one if it is 0.
+
+## Start a skirmish on the map with a seed, or on a new one if it is 0.
 static func start(tree: SceneTree, run_seed: int, debug: bool) -> void:
 	is_debug = debug
-	Terrain.next_seed = run_seed
+	begin(tree, RunSetup.skirmish(run_seed))
+
+
+static func begin(tree: SceneTree, next: RunSetup) -> void:
+	setup = next
 	_change_scene(tree, GAME_SCENE)
 
 
-## Start over in the same mode.
+## Start a skirmish over in the same mode.
 static func restart(tree: SceneTree, run_seed: int) -> void:
 	start(tree, run_seed, is_debug)
+
+
+## Leave for the campaign's sector. An expedition that isn't over can be started again there.
+static func open_sector(tree: SceneTree) -> void:
+	is_debug = false
+	_change_scene(tree, SECTOR_SCENE)
 
 
 static func open_menu(tree: SceneTree) -> void:
@@ -29,6 +44,7 @@ static func open_menu(tree: SceneTree) -> void:
 static func _change_scene(tree: SceneTree, path: String) -> void:
 	# This clears stale occupancy, health, resources, income and the nav_region
 	# reference before a new scene fills them again.
+	Progress.reset()
 	Economy.reset()
 	BuildGrid.reset()
 	NavManager.reset()

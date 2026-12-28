@@ -17,9 +17,20 @@ enum Category { CIVIC, MILITARY, DEFENSIVE }
 ## building, how long the upgrade takes; that needs no workers.
 @export var build_time: float = 15.0
 
-## The next level of this building, or null. A level has the same id and footprint,
-## and its cost is the price of the upgrade.
-@export var upgrade: BuildingData = null
+## What this building can be upgraded to, of which the player picks one. Empty for the last
+## level. All levels have the same id and footprint, and the cost of each is the price of the
+## upgrade.
+@export var upgrades: Array[BuildingData] = []
+
+## What can be made better about it, each on its own and in steps. Unlike with upgrades, the
+## player can have all of them. See Improvements.
+@export var improvements: Array[ImprovementData] = []
+
+## Repairing it from nothing costs this share of all that was paid for it, or repair_cost if
+## that has anything in it, and takes this many seconds.
+@export var repair_share: float = 0.5
+@export var repair_cost: Dictionary = {}
+@export var repair_time: float = 20.0
 
 ## True if only one may exist at a time (Town Hall).
 @export var unique: bool = false
@@ -29,8 +40,28 @@ enum Category { CIVIC, MILITARY, DEFENSIVE }
 ## to a later level.
 func cost_up_to(level: BuildingData) -> Dictionary:
 	var total := cost
-	var data := self
-	while data != level and data.upgrade != null:
-		data = data.upgrade
+	for data: BuildingData in _way_to(level):
 		total = Economy.sum(total, data.cost)
 	return total
+
+
+## The upgrades from this level to a later one, in order. Empty if it doesn't lead there.
+func _way_to(level: BuildingData) -> Array[BuildingData]:
+	for next: BuildingData in upgrades:
+		var way: Array[BuildingData] = [next]
+		if next == level:
+			return way
+		var rest := next._way_to(level)
+		if not rest.is_empty():
+			way.append_array(rest)
+			return way
+	return []
+
+
+## Every level that this one can become, near and far.
+func later_levels() -> Array[BuildingData]:
+	var result: Array[BuildingData] = []
+	for next: BuildingData in upgrades:
+		result.append(next)
+		result.append_array(next.later_levels())
+	return result

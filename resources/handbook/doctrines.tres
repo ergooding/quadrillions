@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="HandbookPage" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/help/handbook_page.gd" id="handbook_page"]
+
+[resource]
+script = ExtResource("handbook_page")
+title = "Picking doctrines"
+order = 210
+words = PackedStringArray("doctrine", "doctrines")
+text = "After every captured world the faction picks one of three doctrines. It lasts for the rest of the campaign.
+
+Most give something and take something, so think of what you already have. The Cult of Flesh and Stone and Steel pull in opposite directions."

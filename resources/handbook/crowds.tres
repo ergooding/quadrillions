@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HandbookPage" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/help/handbook_page.gd" id="handbook_page"]
+
+[resource]
+script = ExtResource("handbook_page")
+title = "Crowds"
+order = 30
+words = PackedStringArray("crowd", "spills over")
+text = "If more natives come to a gap than can get through in time, a part of them takes another way in. This depends on the size of the wave, so the route preview shows it.
+
+They only do so if the other way is quicker than waiting, and not much longer. Two gaps close to each other share a wave, while a far one stays quiet until the waves are large.
+
+See the maze."

@@ -36,6 +36,11 @@ This file has the rules for everything. How to apply them to units, buildings an
 | How enemies and units find their way | [scripts/navigation](scripts/navigation/CLAUDE.md) |
 | Map generation, terrain, trees and rocks | [scripts/map](scripts/map/CLAUDE.md) |
 | Resources and costs | [scripts/economy](scripts/economy/CLAUDE.md) |
+| Fire | [scripts/fire](scripts/fire/CLAUDE.md) |
+| Research, government and bonuses | [scripts/progress](scripts/progress/CLAUDE.md) |
+| Missions and their goals | [scripts/missions](scripts/missions/CLAUDE.md) |
+| The campaign, worlds and orbit | [scripts/campaign](scripts/campaign/CLAUDE.md) |
+| The in-game handbook | [scripts/help](scripts/help/CLAUDE.md) |
 | Weather | [scripts/weather](scripts/weather/CLAUDE.md) |
 | Interface, icons, keys | [scripts/ui](scripts/ui/CLAUDE.md) |
 | Data files (`.tres`) | [resources](resources/CLAUDE.md) |

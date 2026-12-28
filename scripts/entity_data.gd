@@ -13,16 +13,22 @@ extends Resource
 ## One or two short sentences for the HUD.
 @export_multiline var description: String = ""
 
+## Name of its icon in UiArt, if that isn't the id.
+@export var icon: String = ""
+
 ## What it is made of.
 @export var material: Substance = null
 
-## Letter that starts placing or training it. Must not be a camera key (WASD,
-## Q/E, R/F).
+## Letter that presses its button. It only works while that button shows, so it must
+## differ from the others on the same page. See scripts/ui/CLAUDE.md.
 @export var hotkey: String = ""
 
 ## What one costs, as resource id -> amount, e.g. {"money": 30}. Any mix of the
 ## ids in Economy works, except supplies. Empty = free.
 @export var cost: Dictionary = {}
+
+## The technology that must be known before it can be built, trained or upgraded to, or null.
+@export var needs_tech: TechData = null
 
 @export var max_health: float = 50.0
 

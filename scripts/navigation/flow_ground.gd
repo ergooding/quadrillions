@@ -14,6 +14,8 @@ const CLIMB: float = 2.0
 var cost: PackedFloat32Array = PackedFloat32Array()
 var drag: PackedFloat32Array = PackedFloat32Array()
 var slide: PackedFloat32Array = PackedFloat32Array()
+## Per cell: 1 if it or a cell beside it can't be crossed, or is off the map.
+var tight: PackedByteArray = PackedByteArray()
 var climb: float = CLIMB
 ## Seconds it takes to turn.
 var momentum: float = 0.0
@@ -43,12 +45,16 @@ static func create(map: MapData, enemy: EnemyData, run_seed: int) -> FlowGround:
 	for y: int in range(size):
 		for x: int in range(size):
 			result._read_cell(map, x, y)
+	result.tight.resize(size * size)
+	for y: int in range(size):
+		for x: int in range(size):
+			result._find_tight(x, y)
 	return result
 
 
-## A copy in which one cell is as the map has it now. Fields that are in use, or being
+## A copy in which some cells are as the map has them now. Fields that are in use, or being
 ## made in the background, keep the old one.
-func with_changed(map: MapData, cell: Vector2i) -> FlowGround:
+func with_changed(map: MapData, cells: Array[Vector2i]) -> FlowGround:
 	var result := FlowGround.new()
 	result._enemy = _enemy
 	result._bumps = _bumps
@@ -58,8 +64,25 @@ func with_changed(map: MapData, cell: Vector2i) -> FlowGround:
 	result.cost = cost.duplicate()
 	result.drag = drag.duplicate()
 	result.slide = slide.duplicate()
-	result._read_cell(map, cell.x, cell.y)
+	for cell: Vector2i in cells:
+		result._read_cell(map, cell.x, cell.y)
+	result.tight = tight.duplicate()
+	for cell: Vector2i in cells:
+		for x: int in range(maxi(cell.x - 1, 0), mini(cell.x + 2, BuildGrid.GRID_SIZE)):
+			for y: int in range(maxi(cell.y - 1, 0), mini(cell.y + 2, BuildGrid.GRID_SIZE)):
+				result._find_tight(x, y)
 	return result
+
+
+func _find_tight(x: int, y: int) -> void:
+	var size := BuildGrid.GRID_SIZE
+	var i := y * size + x
+	var is_tight := x == 0 or y == 0 or x == size - 1 or y == size - 1
+	if not is_tight:
+		for row: int in [i - size, i, i + size]:
+			if cost[row - 1] == 0.0 or cost[row] == 0.0 or cost[row + 1] == 0.0:
+				is_tight = true
+	tight[i] = 1 if is_tight else 0
 
 
 func _read_cell(map: MapData, x: int, y: int) -> void:

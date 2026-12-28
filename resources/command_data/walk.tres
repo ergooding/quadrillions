@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CommandData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/buildings/command_data.gd" id="command_data"]
+
+[resource]
+script = ExtResource("command_data")
+id = "walk"
+display_name = "Move"
+description = "Then click where it should walk to. A right click does the same."
+icon = "move"
+hotkey = "M"
+kind = 3

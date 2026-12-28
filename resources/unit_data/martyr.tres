@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="UnitData" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="unit_data"]
+[ext_resource type="Script" path="res://scripts/abilities/move_ability.gd" id="move_ability"]
+[ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack_ability"]
+[ext_resource type="Script" path="res://scripts/abilities/burst_ability.gd" id="burst_ability"]
+[ext_resource type="Resource" path="res://resources/materials/flesh.tres" id="flesh"]
+[ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+
+[sub_resource type="Resource" id="MoveAbility"]
+script = ExtResource("move_ability")
+speed = 4.4
+
+[sub_resource type="Resource" id="AttackAbility"]
+script = ExtResource("attack_ability")
+damage = 1.0
+interval = 1.0
+reach = 1.1
+
+[sub_resource type="Resource" id="BurstAbility"]
+script = ExtResource("burst_ability")
+damage = 32.0
+radius = 2.2
+on_contact = true
+color = Color(1.0, 0.45, 0.3, 1)
+
+[resource]
+script = ExtResource("unit_data")
+id = "martyr"
+display_name = "Martyr"
+material = ExtResource("flesh")
+description = "Runs at the natives and bursts among them."
+hotkey = "T"
+cost = {"money": 15, "organic": 30}
+train_time = 8.0
+max_health = 30.0
+population = 1
+guard_range = 8.0
+color = Color(1.0, 0.55, 0.35, 1)
+radius = 0.33
+height = 1.0
+abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("AttackAbility"), SubResource("BurstAbility")])
