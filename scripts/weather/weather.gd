@@ -109,6 +109,7 @@ func plant_material(color: Color, middle_height: float) -> ShaderMaterial:
 	material.shader = preload("res://scripts/weather/swaying.gdshader")
 	material.set_shader_parameter("color", color)
 	material.set_shader_parameter("middle_height", middle_height)
+	material.set_shader_parameter("skins", BuildingLook.SKINS)
 	return follow(material)
 
 

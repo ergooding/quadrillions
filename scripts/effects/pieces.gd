@@ -293,6 +293,9 @@ static func _part_of(mesh: Mesh, arrays: Array, corners: PackedInt32Array) -> Pa
 	var uvs: Variant = arrays[Mesh.ARRAY_TEX_UV]
 	var uvs2: Variant = arrays[Mesh.ARRAY_TEX_UV2]
 	var colors: Variant = arrays[Mesh.ARRAY_COLOR]
+	var tiles: Variant = arrays[Mesh.ARRAY_CUSTOM0]   # two numbers each, see building.gdshader
+	if tiles != null:
+		tool.set_custom_format(0, SurfaceTool.CUSTOM_RG_FLOAT)
 	for corner: int in corners:
 		tool.set_normal(normals[corner])
 		if uvs != null:
@@ -301,6 +304,8 @@ static func _part_of(mesh: Mesh, arrays: Array, corners: PackedInt32Array) -> Pa
 			tool.set_uv2(uvs2[corner])
 		if colors != null:
 			tool.set_color(colors[corner])
+		if tiles != null:
+			tool.set_custom(0, Color(tiles[corner * 2], tiles[corner * 2 + 1], 0.0))
 		tool.add_vertex(points[corner] - result.middle)
 	tool.index()
 	if uvs != null:

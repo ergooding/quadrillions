@@ -182,14 +182,20 @@ func _exit_tree() -> void:
 
 func _physics_process(delta: float) -> void:
 	_frame += 1
+	var at := Telemetry.now()
 	_refresh_fields()
+	at = Telemetry.lap(&"HordeManager/fields", at)
 	if not units.is_empty():
 		_update_units(delta)
+		at = Telemetry.lap(&"HordeManager/moving and fighting", at)
 		_compact_dead_units()
 	_update_bodies(delta)
+	at = Telemetry.lap(&"HordeManager/the dead", at)
 	index.fill(units)
 	index.add(native_buildings.standing)
+	at = Telemetry.lap(&"HordeManager/index", at)
 	_draw_units()
+	Telemetry.lap(&"HordeManager/drawing", at)
 
 
 # ---------------------------------------------------------------------------
@@ -375,9 +381,11 @@ func _take_over_fields() -> void:
 static func _make_field(
 		i: int, grounds: Array[FlowGround], layout: FlowLayout, crowds: Array[Dictionary],
 		result: Array[FlowField]) -> void:
+	var at := Telemetry.now()
 	var field := FlowField.new(grounds[i], layout, crowds)
 	field.prepare_breach()
 	result[i] = field
+	Telemetry.note("flow field, in the background", at)
 
 
 # ---------------------------------------------------------------------------

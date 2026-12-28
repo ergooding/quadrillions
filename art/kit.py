@@ -26,18 +26,41 @@ def reset(detail=1.0, worn=True):
         bpy.data.objects.remove(o)
 
 
+# Which tile of textures.py a material shows. One without a tile stays plain, such as lights.
+SKINS = ["hull", "machine", "plate", "paint", "chrome", "metal", "bone", "flesh",
+         "skin", "hide", "slime", "hose", "cloth", "stone", "wood", "rust",
+         "leaf", "brick", "masonry", "roof", "iron", "fabric", "planks"]
+SURFACE = {
+    "hull": "hull", "hull2": "machine", "pale": "plate", "paint": "paint", "tint": "paint", "rust": "rust",
+    "gold": "metal", "violet": "cloth", "bone": "bone", "flesh": "flesh", "slime": "slime", "pus": "slime", "skin": "skin",
+    "core": "slime", "suit": "cloth", "chrome": "metal", "hose": "hose", "fluid": "slime",
+    # cult.py
+    "tskin": "skin", "hide": "hide", "pink": "skin", "greyhide": "hide", "sallow": "skin", "gum": "hose", "goo": "slime",
+    "chromium": "chrome", "bright": "metal", "night": "machine", "old": "hide",
+    # landscape.py and finds.py
+    "bark": "wood", "wood": "wood", "heart": "wood", "stone": "stone", "stone_pale": "stone", "crag": "stone", "crag_pale": "stone",
+    "chip": "stone", "grit": "stone", "leaf_low": "leaf", "leaf": "leaf", "leaf_tip": "leaf", "cap": "leaf", "cap_top": "leaf", "meat": "flesh",
+}
+SHOWS = {}              # name of a material -> its tile, or None
+TILE = 2.0              # cells that a tile covers
+MADE = [0]              # shapes so far, so that each starts at another spot of its tile
+
+
 # --- materials ----------------------------------------------------------------
 
-def mat(name, color, rough=0.6, light=0.0, tinted=False, alive=False, edge=None):
+def mat(name, color, rough=0.6, light=0.0, tinted=False, alive=False, edge=None, skin=None):
     """light: how much it shines by itself. tinted: takes the color of the building type.
-    alive: breathes, or pulses if it shines; 1 also has veins, and slime has a little less. Edges are drawn lighter, like worn paint."""
+    alive: breathes, or pulses if it shines; 1 also has veins, and slime has a little less. Edges are drawn lighter, like worn paint.
+    skin: the tile of textures.py it shows, if not the one that SURFACE has for its name."""
     m = bpy.data.materials.new(name)
+    SHOWS[m.name] = skin or SURFACE.get(name)
     MATS[m.name] = (color, light, rough, tinted, alive)   # Blender adds a number if the name is taken
     if light or alive:
         m["edge"] = ""
         return m
     k = 1.9 if edge is None else edge
     e = bpy.data.materials.new(name + "_edge")
+    SHOWS[e.name] = SHOWS[m.name]
     MATS[e.name] = (tuple(min(1.0, c * k + 0.015) for c in color), 0.0, rough * .8, tinted, False)
     m["edge"] = e.name
     return m
@@ -73,7 +96,16 @@ hose = mat("hose", (0.03, 0.03, 0.035), 0.5)
 
 # --- shapes ---------------------------------------------------------------------
 
-def mesh(name, verts, faces, m, bevel=0.0, loc=(0, 0, 0), rot=(0, 0, 0), smooth=False):
+def flat(co, nor):
+    """Where a corner lies on the tile: seen from the side that the face looks to."""
+    a = [abs(c) for c in nor]
+    if a[2] >= max(a[0], a[1]) * .999:
+        return co.x, co.y
+    return (co.y if nor.x > 0 else -co.y, co.z) if a[0] > a[1] else (-co.x if nor.y > 0 else co.x, co.z)
+
+
+def mesh(name, verts, faces, m, bevel=0.0, loc=(0, 0, 0), rot=(0, 0, 0), smooth=False, wrap=None):
+    """wrap: where each corner of verts lies on the tile, in cells, or None to lay it on from all sides."""
     import bmesh
     me = bpy.data.meshes.new(name)
     me.from_pydata([tuple(v) for v in verts], [], faces)
@@ -84,6 +116,15 @@ def mesh(name, verts, faces, m, bevel=0.0, loc=(0, 0, 0), rot=(0, 0, 0), smooth=
     bm = bmesh.new(); bm.from_mesh(me)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     bm.to_mesh(me); bm.free()
+    # Every shape shows another spot of its tile, but the same one in every pose of a unit.
+    MADE[0] += 1
+    off = (MADE[0] * .618034 % 1 * TILE, MADE[0] * .754878 % 1 * TILE)
+    lay = me.uv_layers.new(name="tile").data
+    for f in me.polygons:
+        for k in f.loop_indices:
+            i = me.loops[k].vertex_index
+            at = flat(me.vertices[i].co, f.normal) if wrap is None or wrap[i] is None or (name == "cyl" and abs(f.normal.z) > .95) else wrap[i]
+            lay[k].uv = (at[0] + off[0], at[1] + off[1])
     me.materials.append(m)
     if bevel and WORN:
         b = o.modifiers.new("b", "BEVEL")
@@ -121,7 +162,9 @@ def cyl(m, x, y, z, r, h, r2=None, n=24, bevel=0.02, rot=(0, 0, 0), smooth=None,
             v.append((rr * math.cos(a), rr * math.sin(a), zz))
     f = [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
     f += [tuple(range(n - 1, -1, -1)), tuple(range(n, 2 * n))]
-    o = mesh("cyl", v, f, m, bevel, (x, y, z), rot)
+    # Around it and back again, so that there is no seam.
+    way = [abs((i / n + .25) % 1 - .5) * math.tau * max(r, r2) for i in range(n)]
+    o = mesh("cyl", v, f, m, bevel, (x, y, z), rot, wrap=[(w, 0) for w in way] + [(w, math.hypot(h, r - r2)) for w in way])
     if rounded:
         for p in o.data.polygons:
             p.use_smooth = len(p.vertices) == 4
@@ -134,7 +177,7 @@ def ball(m, x, y, z, r, scale=(1, 1, 1), rot=(0, 0, 0), lump=0.0, seg=24, cut=No
     rings = max(4, seg // 2)
     end = math.pi if cut is None else math.acos(max(-1, min(1, cut)))
     off = Vector((RNG.random() * 9, RNG.random() * 9, RNG.random() * 9))
-    v, f = [], []
+    v, f, wrap = [], [], []
     for i in range(rings + 1):
         t = end * i / rings
         for j in range(seg):
@@ -142,10 +185,12 @@ def ball(m, x, y, z, r, scale=(1, 1, 1), rot=(0, 0, 0), lump=0.0, seg=24, cut=No
             d = Vector((math.sin(t) * math.cos(a), math.sin(t) * math.sin(a), math.cos(t)))
             k = r * (1 + lump * noise.noise(d * 2.2 + off))
             v.append((d.x * k * scale[0], d.y * k * scale[1], d.z * k * scale[2]))
+            # Unrolled from its top, which has no seam.
+            wrap.append((t * r * math.cos(a) * scale[0], t * r * math.sin(a) * scale[1]))
     for i in range(rings):
         for j in range(seg):
             f.append((i * seg + j, (i + 1) * seg + j, (i + 1) * seg + (j + 1) % seg, i * seg + (j + 1) % seg))
-    o = mesh("ball", v, f, m, 0, (x, y, z), rot, True)
+    o = mesh("ball", v, f, m, 0, (x, y, z), rot, True, wrap)
     o.modifiers.new("w", "WELD").merge_threshold = 0.0005
     return o
 
@@ -164,20 +209,22 @@ def tube(m, pts, radii, n=12, knob=0.0):
                               + (3 * p1 - p0 - 3 * p2 + p3) * t ** 3))
             r = radii[i] * (1 - t) + radii[i + 1] * t
             rad.append(r * (1 + knob * max(0.0, math.cos(math.tau * (i + t))) ** 3))
-    v, f = [], []
+    v, f, wrap, far, fat = [], [], [], 0.0, sum(rad) / len(rad)
     up = Vector((0.31, 0.17, 0.93))
     for i, c in enumerate(cen):
         d = (cen[min(i + 1, len(cen) - 1)] - cen[max(i - 1, 0)]).normalized()
         s = d.cross(up).normalized()
         u = s.cross(d)
+        far += (c - cen[i - 1]).length if i else 0.0
         for j in range(n):
             a = j * math.tau / n
+            wrap.append((abs(j / n - .5) * math.tau * fat, far))
             v.append(tuple(c + (s * math.cos(a) + u * math.sin(a)) * rad[i]))
     for i in range(len(cen) - 1):
         for j in range(n):
             f.append((i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j))
     f += [tuple(range(n)), tuple(range(len(v) - n, len(v)))]
-    return mesh("tube", v, f, m, 0, smooth=True)
+    return mesh("tube", v, f, m, 0, smooth=True, wrap=wrap)
 
 
 def rod(m, p, q, r, r2=None, n=12, bevel=0.0):
@@ -247,6 +294,7 @@ class part:
         self.name, self.pivot, self.turn, self.parent, self.own_space, self.size = name, Vector(pivot), turn, parent, own_space, size
 
     def __enter__(self):
+        MADE[0] = 0
         self.before = set(bpy.data.objects)
 
     def __exit__(self, *_):
@@ -292,7 +340,7 @@ def _shade(verts, faces, ground):
 
 def _join(p, scale, ground):
     deps = bpy.context.evaluated_depsgraph_get()
-    verts, faces, smooth, paints = [], [], [], []
+    verts, faces, smooth, paints, spots = [], [], [], [], []
     back = Vector() if p.own_space else -p.pivot
     for o in p.objects:
         e = o.evaluated_get(deps)
@@ -303,6 +351,7 @@ def _join(p, scale, ground):
             faces.append([start + i for i in f.vertices])
             smooth.append(f.use_smooth)
             paints.append(me.materials[f.material_index].name)
+            spots += [tuple(c * scale * p.size / TILE for c in me.uv_layers["tile"].data[k].uv) for k in f.loop_indices]
         e.to_mesh_clear()
     me = bpy.data.meshes.new(p.name)
     me.from_pydata(verts, [], faces)
@@ -310,15 +359,18 @@ def _join(p, scale, ground):
     shade = _shade(verts, faces, None if ground is None else ground - p.pivot.z * scale)
     colors = me.color_attributes.new("Color", "FLOAT_COLOR", "CORNER")
     look, kind = me.uv_layers.new(name="look"), me.uv_layers.new(name="kind")
+    tile = me.uv_layers.new(name="tile")
     k = 0
     for f, name in zip(faces, paints):
+        which = SKINS.index(SHOWS[name]) if SHOWS[name] else 255
         color, light, rough, tinted, alive = MATS[name]
         for _ in f:
             open_ = 1.0 if light else .42 + .58 * min(1.0, shade[k] * 1.25)
             # Square roots, because the game keeps only eight bits of each. The shader squares them.
-            colors.data[k].color = (*(math.sqrt(c * open_) for c in color), 1.0)
+            colors.data[k].color = (*(math.sqrt(c * open_) for c in color), which / 255)
             look.data[k].uv = (light, 1 - rough)
             kind.data[k].uv = (float(tinted), 1 - float(alive))
+            tile.data[k].uv = spots[k]
             k += 1
     me.color_attributes.active_color = colors
     return me

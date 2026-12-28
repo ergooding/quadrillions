@@ -1,6 +1,7 @@
 // The models of buildings and units. What art/kit.py stores in a model:
 // COLOR = square root of the color, UV = (light, gloss), UV2 = (tinted, alive).
 // Flesh has 1 for alive, and slime a little less, so that it has no veins.
+// COLOR.a = the tile of its texture, or 255 for none, and CUSTOM0 = the spot on that tile.
 shader_type spatial;
 render_mode cull_disabled;
 
@@ -21,6 +22,9 @@ uniform float stretch = 1.0;
 // have the same two in INSTANCE_CUSTOM, and whether they are natives, who have no metal.
 uniform float harm = 0.0;
 uniform float harm_pattern = 0.0;
+
+// What to multiply colors with, half of 255 being 1. Alpha is light of its own. See art/textures.py.
+uniform sampler2DArray skins : filter_nearest_mipmap, repeat_enable;
 
 const vec3 PLAN = vec3(0.25, 0.75, 1.0);
 const vec3 WELD = vec3(1.0, 0.55, 0.15);
@@ -43,6 +47,8 @@ varying vec3 side;
 // How damaged it is, which pattern, and how large its model is drawn.
 varying flat vec3 hurt;
 varying flat float native;
+varying vec2 tile;
+varying flat float skin_of;
 
 float grain(vec3 p) {
 	vec3 i = floor(p);
@@ -60,6 +66,8 @@ float grain(vec3 p) {
 void vertex() {
 	alive = UV2.y;
 	side = abs(NORMAL);
+	tile = CUSTOM0.xy;
+	skin_of = floor(COLOR.a * 255.0 + 0.5);
 	native = INSTANCE_CUSTOM.b;
 	hurt = vec3(max(harm, INSTANCE_CUSTOM.r), harm_pattern + INSTANCE_CUSTOM.g, length(MODEL_MATRIX[0].xyz));
 	// Flesh breathes.
@@ -79,22 +87,21 @@ void fragment() {
 		discard;
 	}
 	vec3 color = COLOR.rgb * COLOR.rgb * mix(vec3(1.0), tint, UV2.x);
-	// Mottled in squares, like the ground.
-	vec3 square = (floor(at * hurt.z * PIXELS + 0.37) + 0.5) / PIXELS;
-	float mottle = 0.6 * grain(square * 3.1) + 0.4 * grain(square * 11.0);
-	color *= 0.90 + 0.10 * (step(0.42, mottle) + step(0.60, mottle));
+	vec4 painted = vec4(0.0);
+	if (skin_of < 250.0) {
+		painted = texture(skins, vec3(tile, skin_of));
+		color *= painted.rgb * 2.0;
+	} else {
+		// Mottled in squares, like the ground.
+		vec3 square = (floor(at * hurt.z * PIXELS + 0.37) + 0.5) / PIXELS;
+		float mottle = 0.6 * grain(square * 3.1) + 0.4 * grain(square * 11.0);
+		color *= 0.90 + 0.10 * (step(0.42, mottle) + step(0.60, mottle));
+	}
 	color *= mix(floor(crowd_light(place.xz, place.y) * 4.0 + 0.5) / 4.0, 1.0, UV.x);
 	color = vivid(color, 1.35) * 1.15;
 	ROUGHNESS = 1.0 - UV.y;
 	if (alive > 0.8 && UV.x < 0.5) {
-		// Wet flesh: blotches, veins, and spots that glisten.
-		vec3 skin = at * hurt.z;
-		float blotch = grain(skin * 6.0 + 31.0);
-		color = mix(color, color * vec3(0.55, 0.45, 1.5) + vec3(0.02, 0.0, 0.02), step(0.66, blotch));
-		color = mix(color, color * vec3(1.25, 1.9, 1.3), step(blotch, 0.32));
-		float vein = abs(grain(skin * 8.0) - 0.5);
-		vein = min(vein, abs(grain(skin * 13.0 + 7.0) - 0.5) * 1.6);
-		color = mix(color, vec3(0.085, 0.012, 0.075), 0.8 * step(vein, 0.032));
+		// Wet flesh glistens.
 		ROUGHNESS = 0.12;
 		SPECULAR = 0.75;
 	}
@@ -149,6 +156,8 @@ void fragment() {
 		if (FRONT_FACING) {
 			ALBEDO = color * (1.0 - UV.x);
 			EMISSION = color * UV.x * 1.15 * pulse * shine;
+			// What is pumped through circuits.
+			EMISSION += painted.rgb * painted.a * (0.55 + 0.45 * sin(TIME * 5.0 - (tile.x + tile.y) * 40.0));
 			EMISSION += EMBER * ember * (0.35 + 1.3 * grain(vec3(at.xz * 7.0, TIME * 1.5)));
 		} else {
 			// Looking into an unfinished shell.

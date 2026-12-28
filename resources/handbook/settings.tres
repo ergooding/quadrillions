@@ -9,6 +9,8 @@ order = 230
 words = PackedStringArray("settings", "drone feed")
 text = "F10 opens the settings, also from the menu. Time stands still meanwhile. Everything takes effect at once and is kept for the next time.
 
-The drone feed shows the game as if a drone sent it to an old television. F3 turns it on and off. Strength is how much of it there is, and interference is how bad the reception is. If text is hard to read, turn off \"Over the interface\", and only the world looks like that.
+The drone feed shows the game as if a drone sent it to an old television. F3 turns it on and off. Strength is how much of it there is, and interference is how bad the reception is. Glow, afterimage, softness and glass each add a part of the old television. If text is hard to read, turn off \"Over the interface\", and only the world looks like that.
 
-It is only a look. Nothing about the game changes with it."
+It is only a look. Nothing about the game changes with it.
+
+Performance shows what takes the time of every frame, or F4 does. Every run also writes it into the folder telemetry of the game, which stays on this computer."

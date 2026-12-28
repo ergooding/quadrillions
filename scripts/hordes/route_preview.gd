@@ -238,6 +238,7 @@ func _start() -> void:
 static func _follow_stream(
 		number: int, layout: FlowLayout, streams: Array[Dictionary],
 		crowds: Array[Dictionary]) -> void:
+	var at := Telemetry.now()
 	var stream := streams[number]
 	var field := FlowField.new(stream.ground, layout, crowds)
 	var lanes: int = stream.lanes
@@ -264,6 +265,7 @@ static func _follow_stream(
 				line.append(body.position)
 		line.append(body.position)
 		stream.lines.append(line)
+	Telemetry.note("route preview, in the background", at)
 
 
 ## Whose area a unit belongs to: its army's if it digs in, or else its own.

@@ -1,6 +1,6 @@
 ## Settings — what the player has set about the game itself, rather than about a run. An
-## autoload: it reads the file at startup, applies what is in it, and tells who listens. F3
-## and F10 are read here, so that they work on every screen. SettingsWindow shows it all.
+## autoload: it reads the file at startup, applies what is in it, and tells who listens. F3,
+## F4 and F10 are read here, so that they work on every screen. SettingsWindow shows it all.
 extends Node
 
 signal changed
@@ -11,13 +11,19 @@ const SECTION: String = "settings"
 ## Everything there is, with what it is for somebody who never changed it.
 const DEFAULTS: Dictionary = {
 	&"feed_on": true,          ## see DroneFeed
-	&"feed_strength": 0.6,     ## from 0 to 1
-	&"feed_interference": 0.4, ## from 0 to 1
+	&"feed_strength": 0.2,     ## from 0 to 1, like the next five
+	&"feed_interference": 0.15,
+	&"feed_glow": 0.5,
+	&"feed_afterimage": 0.4,
+	&"feed_softness": 0.2,
+	&"feed_glass": 0.5,
 	&"feed_readout": true,     ## the recording lamp, clock and heading in the picture
 	&"feed_over_interface": true,
 	&"full_screen": false,
 	&"edge_panning": true,
 	&"pan_speed": 1.0,         ## times the speed of the camera
+	&"show_performance": false,
+	&"record_performance": true, ## see Telemetry
 }
 
 var _values: Dictionary = DEFAULTS.duplicate()
@@ -66,8 +72,10 @@ func save() -> void:
 	if _is_saved:
 		return
 	var file := ConfigFile.new()
+	# Only what the player changed, so that better defaults reach everybody else.
 	for id: StringName in _values:
-		file.set_value(SECTION, id, _values[id])
+		if _values[id] != DEFAULTS[id]:
+			file.set_value(SECTION, id, _values[id])
 	var problem := file.save(PATH)
 	if problem == OK:
 		_is_saved = true
@@ -100,6 +108,11 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	match key.keycode:
 		KEY_F3:
 			change(&"feed_on", not is_on(&"feed_on"))
+			save()
+		KEY_F4:
+			if key.alt_pressed:
+				return   # that closes the window
+			change(&"show_performance", not is_on(&"show_performance"))
 			save()
 		KEY_F10:
 			SettingsWindow.open(get_tree())

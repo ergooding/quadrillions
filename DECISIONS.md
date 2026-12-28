@@ -16,6 +16,19 @@ Its text is grouped into labelled facts instead of sentences below each other.
 - **Result:** in `main`. Only how it shows; the rules of the campaign are the same.
 - **Unconfirmed:** the layout. What a world brings in and pays shows as icons, the strength of its natives as a bar, and its mission and natives each have a heading. Cargo and warnings always show right above the button to launch. The top bar shows what comes in every cycle. Worlds in reach show the strength of their natives on the map, green up to 120%, yellow up to 160% and red above. Doctrines and infrastructure only show their names, and what they do when pointed at.
 
+### Everything has textures made for it
+Steel has plates, vents and rust, chrome has circuits, flesh has strands and veins, and the ground has tufts, cracks and layered cliffs.
+- **Why:** Evan thinks that the visuals would be much nicer with textures made for a purpose.
+- **Decided by Evan:** the strong version. A fainter one and the look without textures were the other choices.
+- **Result:** in `main`, for all models, plants and the ground. This replaces the mottling in squares and the blades of grass in "The game looks cel shaded, like a comic". The hard light, outlines and strong colors stay.
+- **Unconfirmed:** what each surface looks like. That what natives make is clean, with brick, cut stone, shingles and riveted iron, and that their faces stay plain. That the pixels on models are 64 per cell, and on the ground 32.
+
+### The game measures its own performance
+F4 shows how long each system takes per frame, and every run writes it to a file.
+- **Decided by Evan:** telemetry comes before a bigger map, because a bigger map has enough implications that the current state should be known first.
+- **Result:** in `main`, with a benchmark that plays the same scenes every time. The first findings are in "Telemetry" in [TECH.md](TECH.md).
+- **Unconfirmed:** that it records every run unless it is turned off in the settings, only on the player's computer. That the last 20 runs are kept. The key F4.
+
 ### New worlds are explored, and held worlds can rise up and be lost
 The campaign uses both modes and all civilizations. A new world is always Exploration, The Cradle included, with different goals: drive the natives out, finish a project, or ship resources home. After an expedition the natives of a held world sometimes rise up. The next expedition can defend it, which is played as Waves and pays a reward. If it is ignored or not held, the world and its infrastructure are lost, but no charter.
 - **Why:** Evan wants the campaign to have the potential for exploration and for defense, and the different factions. A defense must never come first, unless a world is already captured.
@@ -43,11 +56,17 @@ Kills no longer show an icon each. A see-through counter such as "+240" with the
 - **Result:** in `main`, for kills, finds and felled trees.
 - **Unconfirmed:** that there is a counter for each fight, over the place where it began, rather than one for the whole map. That gains within 10 cells or close by on screen share one. That it stays until 1.6 seconds after the last gain and then fades, at 60% opacity.
 
+### The drone feed starts out fainter
+At 60% strength and 40% interference it was too strong.
+- **Decided by Evan:** about 20% strength and 15% interference, where it starts to feel good. Something still felt missing.
+- **Result:** in `main`, with those defaults.
+- **Unconfirmed:** what was missing. Four parts of a tube television were added, each with a slider: glow, afterimage, softness and glass (a bowed rim and a reflection). They start at 50%, 40%, 20% and 50%, and are there in full at a low strength, like the readout now.
+
 ### The screen can look like an 80s drone feed, and there are settings
 An effect of video tape, antenna and tube television lies over the screen, as if the player watched through a drone with the technology of the 1980s. It can be faded and turned off.
 - **Decided by Evan:** the effect, that it can be faded and toggled, and that the game gets some settings.
 - **Result:** in `main`. See "The drone feed" and "Settings" in `DESIGN.md`.
-- **Unconfirmed:** that it is on at first, at 60% with 40% interference, and also lies over the interface. The readout with the clock, heading and height. That the picture isn't bent like a real tube, because clicks would miss. F3 for the effect, and F10 for the settings, which only paused before. Which other settings there are: full screen, moving at the edges, and camera speed.
+- **Unconfirmed:** that it is on at first (its strength was changed later the same day, see above), and also lies over the interface. The readout with the clock, heading and height. That the picture isn't bent like a real tube, because clicks would miss. F3 for the effect, and F10 for the settings, which only paused before. Which other settings there are: full screen, moving at the edges, and camera speed.
 
 ### Each civilization fights its own way
 City-states hold together, kingdoms charge and industrial nations shoot, so each asks for another defense. This replaces that all three have the same roles with the same numbers.

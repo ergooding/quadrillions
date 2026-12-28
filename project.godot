@@ -97,6 +97,7 @@ debug_nav={
 [autoload]
 
 Settings="*res://scripts/settings/settings.gd"
+Telemetry="*res://scripts/telemetry/telemetry.gd"
 Progress="*res://scripts/progress/progress.gd"
 Economy="*res://scripts/economy/economy.gd"
 BuildGrid="*res://scripts/buildings/build_grid.gd"

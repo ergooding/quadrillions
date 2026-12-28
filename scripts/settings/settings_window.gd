@@ -3,9 +3,9 @@
 class_name SettingsWindow
 extends ModalWindow
 
-const WINDOW_SIZE := Vector2(620.0, 492.0)
-const ROW: float = 36.0
-const CONTROL_SIZE := Vector2(200.0, 30.0)
+const WINDOW_SIZE := Vector2(620.0, 670.0)
+const ROW: float = 32.0
+const CONTROL_SIZE := Vector2(200.0, 28.0)
 
 ## A heading alone, or an id in Settings, its name, what it does, and for a slider its
 ## lowest and highest value.
@@ -14,12 +14,19 @@ const ROWS: Array[Array] = [
 	[&"feed_on", "Drone feed (F3)", "The game as a drone sends it to an old television."],
 	[&"feed_strength", "Strength", "How much of the effect there is.", 0.0, 1.0],
 	[&"feed_interference", "Interference", "Snow, echoes and torn lines, as with a bad antenna.", 0.0, 1.0],
+	[&"feed_glow", "Glow", "Bright things shine into what is around them.", 0.0, 1.0],
+	[&"feed_afterimage", "Afterimage", "What moves leaves a short trail, as the tube fades slowly.", 0.0, 1.0],
+	[&"feed_softness", "Softness", "How little detail the tape kept.", 0.0, 1.0],
+	[&"feed_glass", "Glass", "The bowed rim of the tube, and a reflection on it.", 0.0, 1.0],
 	[&"feed_readout", "Camera readout", "Clock, heading and height, written into the picture."],
 	[&"feed_over_interface", "Over the interface", "Off keeps buttons and text sharp, and only the world looks like that."],
 	["Window and camera"],
 	[&"full_screen", "Full screen", "Fill the whole screen."],
 	[&"edge_panning", "Move at the edges", "The camera moves while the cursor is at an edge of the window."],
 	[&"pan_speed", "Camera speed", "For the arrow keys and the edges of the window.", 0.25, 2.5],
+	["Performance"],
+	[&"show_performance", "Show it (F4)", "What takes how much of the time of every frame."],
+	[&"record_performance", "Record it", "Writes it into the folder telemetry of the game, for every run. It stays on this computer."],
 ]
 
 static var _open: SettingsWindow = null
@@ -45,14 +52,14 @@ func _ready() -> void:
 	plate.screens = [Rect2(EDGE, HEAD_HEIGHT, -EDGE, -EDGE)]
 	var defaults := add_right_button("Defaults", 106.0, Settings.reset)
 	defaults.offset_left -= 16.0
-	var y := HEAD_HEIGHT + 12.0
+	var y := HEAD_HEIGHT + 8.0
 	for row: Array in ROWS:
 		_add_row(row, y)
 		y += ROW
 	_foot = UiArt.label("", UiArt.TEXT_DIM)
 	_foot.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_foot.size.x = WINDOW_SIZE.x - (EDGE + 14.0) * 2.0
-	_foot.position = Vector2(EDGE + 14.0, y + 8.0)
+	_foot.position = Vector2(EDGE + 14.0, y + 4.0)
 	plate.add_child(_foot)
 
 
@@ -64,7 +71,7 @@ func _exit_tree() -> void:
 func _add_row(row: Array, y: float) -> void:
 	var is_heading := row.size() == 1
 	var label := UiArt.label(row[0] if is_heading else row[1], UiArt.GOLD if is_heading else UiArt.TEXT)
-	label.position = Vector2(EDGE + (14.0 if is_heading else 30.0), y + 6.0)
+	label.position = Vector2(EDGE + (14.0 if is_heading else 30.0), y + 5.0)
 	plate.add_child(label)
 	if is_heading:
 		return
@@ -118,5 +125,8 @@ func _input(event: InputEvent) -> void:
 			close()
 		KEY_F3:
 			Settings.change(&"feed_on", not Settings.is_on(&"feed_on"))
+		KEY_F4:
+			if not (event as InputEventKey).alt_pressed:
+				Settings.change(&"show_performance", not Settings.is_on(&"show_performance"))
 		KEY_F1:
 			HandbookWindow.open(get_tree(), "Settings")

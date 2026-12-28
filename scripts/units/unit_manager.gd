@@ -325,6 +325,7 @@ func planned_stands() -> Dictionary:
 
 
 func _physics_process(delta: float) -> void:
+	var at := Telemetry.now()
 	if _check_stands:
 		_check_stands = false
 		_leave_built_up_stands()
@@ -342,10 +343,14 @@ func _physics_process(delta: float) -> void:
 			_mend(unit, delta)
 			_traits.tick(unit, delta)
 	_traits.update(delta)
+	at = Telemetry.lap(&"UnitManager/units", at)
 	_separate(delta)
+	at = Telemetry.lap(&"UnitManager/keeping apart", at)
 	_remove_dead()
 	deaths.update(delta)
+	at = Telemetry.lap(&"UnitManager/the dead", at)
 	_update_meshes(delta)
+	Telemetry.lap(&"UnitManager/drawing", at)
 
 
 ## Take health from a unit, less what its armor stops. Enemies call this. at is where it is hit,
