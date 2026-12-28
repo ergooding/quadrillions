@@ -64,7 +64,8 @@ func _draw() -> void:
 		var font := UiArt.font(2)
 		var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font.fixed_size).x
 		var at := Vector2(floorf((size.x - width) * 0.5), floorf(size.y * 0.5) + 7.0) + shift
-		_draw_text(text, at, UiArt.GOLD if is_hovered() else UiArt.TEXT)
+		var color := UiArt.GOLD if is_hovered() else UiArt.TEXT
+		_draw_text(text, at, UiArt.TEXT_DIM if dimmed else color)
 	if hotkey != "":
 		_draw_text(hotkey, Vector2(p * 3.0, p * 10.0) + shift, UiArt.TEXT_DIM if dimmed else UiArt.GOLD)
 	for i: int in range(_levels):

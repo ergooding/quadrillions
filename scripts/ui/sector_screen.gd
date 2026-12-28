@@ -26,8 +26,7 @@ func _ready() -> void:
 	if Campaign.current == null:
 		Campaign.current = Campaign.load_saved()
 	if Campaign.current == null:
-		Campaign.current = Campaign.create(randi_range(1, 999999))
-		Campaign.current.save()
+		Campaign.begin_new()
 	_campaign = Campaign.current
 
 	var back := ColorRect.new()
@@ -152,8 +151,7 @@ func _show_outcome() -> void:
 		else "Nobody will pay for another expedition. The worlds go back to the natives."
 	)
 	_add_button("New campaign", func() -> void:
-		Campaign.current = Campaign.create(randi_range(1, 999999))
-		Campaign.current.save()
+		Campaign.begin_new()
 		_campaign = Campaign.current
 		_cargo.clear()
 		_choose(_first_choice()))

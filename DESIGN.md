@@ -57,7 +57,7 @@ The game explains itself in a handbook of articles that link to each other, in a
 - Time stands still while it is open, and goes on afterwards if it did before.
 
 ## Main menu and debug mode
-The game opens on a menu: the campaign, a skirmish (one run on its own), debug mode, or quit. A map number can be typed in for a skirmish or a debug run. While paused, and at the end of a run, there is a way back to the menu.
+The game opens on a menu: continue the campaign, a new campaign, a skirmish (one run on its own), debug mode, or quit. A map number can be typed in for a skirmish or a debug run. While paused, and at the end of a run, there is a way back to the menu.
 
 Debug mode is a normal run with extra buttons, for trying out defenses:
 - **Emitters** are placed on the map and send out enemies at a steady rate, from one every two seconds to 20 a second. Clicking one removes it. Nothing comes out while a building stands on it.
@@ -343,7 +343,7 @@ Selected units show their orders in place of the build menu. They work while pau
 - First one: the Juggernaut, a slow gun platform of two by two that can serve as a gate. It looks like a piece of Town Hall on legs of bone and muscle, stands up to walk and sits down to close a gap.
 
 ## Campaign
-Between runs the player looks at a sector of thirteen worlds: four rings of three, and the Cradle in the middle, where the natives come from. A campaign lasts five expeditions at least, so it is a run of its own rather than an endless one, and it is saved after every step.
+Between runs the player looks at a sector of thirteen worlds: four rings of three, and the Cradle in the middle, where the natives come from. A campaign lasts five expeditions at least, so it is a run of its own rather than an endless one, and it is saved after every step. There is one campaign at a time. **New campaign** in the menu replaces it for good, and asks first if an expedition was already sent and the campaign isn't over.
 
 - **Expeditions**: the player picks a world next to one that is held, or in the outer ring, and up to 150 of each resource from the stockpile to take along. Every world shows its kind, its mission, its danger and what it yields before that. Each ring further in is more dangerous, and every expedition makes the whole sector a little more so.
 - **Kinds of world**: Verdant, Highlands, Fenland and Barrens differ in their land, weather, natives and missions.

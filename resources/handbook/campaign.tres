@@ -7,7 +7,7 @@ script = ExtResource("handbook_page")
 title = "The campaign"
 order = 180
 words = PackedStringArray("campaign", "sector", "expedition", "expeditions", "charter", "charters")
-text = "A campaign is a sector of worlds around The Cradle, where the natives come from. Take it to win.
+text = "A campaign is a sector of worlds around The Cradle, where the natives come from. Take it to win. The main menu continues your campaign or starts a new one, which replaces it.
 
 - Send an expedition to a world in the outer ring, or next to one you hold, and give it cargo from the stockpile in orbit.
 - A captured world brings in resources every cycle, and has room for one piece of infrastructure.
