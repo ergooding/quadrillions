@@ -332,7 +332,8 @@ The expected way to play is to lead enemies through a maze, so features and numb
 ### Walls can be drawn at any angle in steps of 5 degrees
 - **Why:** Evan's request. No reason recorded. It replaces the eight directions that lines snapped to.
 - **Result:** in `main`.
-- **Unconfirmed:** that walls still stand on the cells of the grid, so a slanted line is a row of small steps; that the angle shows beside the price, from 0 to 175 degrees as it lies on the map; and that a corner with Shift still follows the grid.
+- **Decided by Evan:** walls still stand on the cells of the grid, so a slanted line is a row of small steps.
+- **Unconfirmed:** that the angle shows beside the price, from 0 to 175 degrees as it lies on the map; and that a corner with Shift still follows the grid.
 
 ### Distances are only shown between walls and towers
 The help that shows how what is being placed relates to buildings is limited to walls and towers.
