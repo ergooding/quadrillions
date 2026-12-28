@@ -43,7 +43,7 @@ A system that acts on buildings listens to `BuildGrid` and keeps its own state p
 
 - **What you see is what you build.** `BuildingPlacer.plan` lists what the next click places. The preview draws it and placing builds it, so a new placement rule goes there and in neither of the two.
 - Gaps of one cell are open to enemies and units, and buildings that touch only at a corner are closed.
-- `BuildGrid` is the only record of which cells are taken.
+- `BuildGrid` is the only record of which cells are taken, and of the stands of units that close the way. `is_free` doesn't count stands: a building may go there, and the unit moves aside.
 - **Undo must keep working.** If a building gets new state that should survive demolishing and undoing, add it to `BuildHistory.Entry`, as the improvements are.
 - **Commands act on the whole selection.** Go through `Selection.buildings`, or `leading_buildings()` for what only fits one type, not just `building`.
 - Demolishing gives back all that was paid, including upgrades and the queue.

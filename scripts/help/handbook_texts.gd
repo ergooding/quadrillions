@@ -152,6 +152,13 @@ static func _enemies_of(world: WorldType) -> Dictionary:
 ## What a building, unit or native does, in numbers.
 static func _numbers(data: EntityData) -> String:
 	var lines := PackedStringArray(["Health %s" % _number(data.max_health)])
+	if data is UnitData and data.members > 1:
+		lines[0] += ", shared by %d members, who attack one by one" % data.members
+	var block := BlockAbility.of(data)
+	if block != null and data is UnitData:
+		lines.append("Closes up to %d cells to natives: at once where you send it, and after %s seconds where it stops by itself" % [
+			block.line_length, _number(block.settle_time)
+		])
 	var attack := AttackAbility.of(data)
 	if attack != null:
 		lines.append("Damage %s every %s seconds, at a range of %s%s" % [

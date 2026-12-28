@@ -410,7 +410,7 @@ func _spawn_starting_units() -> void:
 		units.append_array(asset.units)
 	for data: UnitData in units:
 		var unit := _unit_manager.spawn(data, rally, town_hall, rally)
-		unit.position = unit.post
+		unit.put_at(unit.post)
 	_training.count_population()
 
 
@@ -620,7 +620,14 @@ func _build_previews() -> void:
 	_route_preview.horde_manager = _horde_manager
 	_route_preview.walking_buildings = _walking_buildings
 	_route_preview.construction = _construction
+	_route_preview.unit_manager = _unit_manager
 	add_child(_route_preview)
+
+	var stand_markers := StandMarkers.new()
+	stand_markers.name = "StandMarkers"
+	stand_markers.unit_manager = _unit_manager
+	stand_markers.route_preview = _route_preview
+	add_child(stand_markers)
 
 
 func _build_debug_mode() -> void:

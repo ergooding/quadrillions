@@ -194,8 +194,9 @@ func _burn_those_inside(time: float) -> void:
 		if _cells.has(BuildGrid.world_to_cell(enemy.drawn_position())):
 			horde_manager.damage_unit(enemy, recipe.damage * time)
 	for unit: PlayerUnit in unit_manager.units:
-		if _cells.has(BuildGrid.world_to_cell(unit.position)):
-			unit_manager.damage(unit, recipe.damage * time)
+		for spot: Vector3 in unit.bodies():
+			if _cells.has(BuildGrid.world_to_cell(spot)):
+				unit_manager.damage(unit, recipe.damage * time, spot)
 
 
 # ---------------------------------------------------------------------------

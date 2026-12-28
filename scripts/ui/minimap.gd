@@ -105,9 +105,10 @@ func _refresh_image() -> void:
 	var bounds := Rect2i(Vector2i.ZERO, _image.get_size())
 	if unit_manager != null:
 		for unit: PlayerUnit in unit_manager.units:
-			var cell := BuildGrid.world_to_cell(unit.position)
-			if bounds.has_point(cell):
-				_image.set_pixelv(cell, OWN_UNIT)
+			for spot: Vector3 in unit.bodies():
+				var cell := BuildGrid.world_to_cell(spot)
+				if bounds.has_point(cell):
+					_image.set_pixelv(cell, OWN_UNIT)
 	if horde_manager != null:
 		for unit: HordeUnit in horde_manager.units:
 			var cell := BuildGrid.world_to_cell(unit.position)

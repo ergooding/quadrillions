@@ -191,6 +191,8 @@ func _process(_delta: float) -> void:
 		_select(living)
 	for thing: Variant in _markers:
 		_markers[thing].position = _ground_position(thing)
+		if thing is PlayerUnit and thing.squad != null:
+			_mark_members(_markers[thing], thing)
 	for trainer: Node3D in _flags:
 		_flags[trainer].position = training.rally_of(trainer)
 		_flags[trainer].get_node("ClearingRing").visible = forestry.is_clearing(trainer)
@@ -364,12 +366,16 @@ func _thing_at(screen_pos: Vector2) -> Variant:
 	for thing: Variant in _all_things():
 		if thing is Node3D:
 			continue
-		var distance := _distance_to_unit(
-			screen_pos, Terrain.lift(_ground_position(thing)), thing.data.radius, thing.data.height
-		)
-		if distance < nearest:
-			nearest = distance
-			found = thing
+		var spots := PackedVector3Array([_ground_position(thing)])
+		if thing is PlayerUnit:
+			spots = thing.bodies()
+		for spot: Vector3 in spots:
+			var distance := _distance_to_unit(
+				screen_pos, Terrain.lift(spot), thing.data.radius, thing.data.height
+			)
+			if distance < nearest:
+				nearest = distance
+				found = thing
 	return found
 
 
@@ -415,10 +421,17 @@ func _body_of(thing: Variant) -> AABB:
 	if thing is Node3D:
 		return placer.building_box(thing)
 	var radius: float = thing.data.radius
-	var feet := Terrain.lift(_ground_position(thing))
-	return AABB(
-		feet - Vector3(radius, 0.0, radius), Vector3(radius * 2.0, thing.data.height, radius * 2.0)
-	)
+	var spots := PackedVector3Array([_ground_position(thing)])
+	if thing is PlayerUnit:
+		spots = thing.bodies()
+	var result := AABB()
+	for i: int in range(spots.size()):
+		var body := AABB(
+			Terrain.lift(spots[i]) - Vector3(radius, 0.0, radius),
+			Vector3(radius * 2.0, thing.data.height, radius * 2.0)
+		)
+		result = body if i == 0 else result.merge(body)
+	return result
 
 
 ## True if any of it is on the part of the screen that shows the map.
@@ -514,7 +527,22 @@ func _refresh_marks() -> void:
 func _make_mark(thing: Variant, data: Resource) -> Node3D:
 	if thing is Node3D:
 		return make_outline(Vector2((data as BuildingData).footprint), OWN_COLOR)
+	if data is UnitData and data.members > 1:
+		# One ring for each member, which _mark_members puts in place.
+		var root := Node3D.new()
+		for i: int in range(data.members):
+			root.add_child(make_ring(data.radius + 0.05, 0.04, OWN_COLOR))
+		return root
 	return make_ring(thing.data.radius + 0.15, 0.06, ENEMY_COLOR if thing is HordeUnit else OWN_COLOR)
+
+
+func _mark_members(marker: Node3D, unit: PlayerUnit) -> void:
+	for i: int in range(unit.data.members):
+		var ring := marker.get_child(i) as Node3D
+		ring.visible = i < unit.squad.members.size()
+		if ring.visible:
+			ring.position = unit.squad.members[i].position - marker.position
+			ring.position.y = MARKER_HEIGHT
 
 
 func _unmark(thing: Variant) -> void:

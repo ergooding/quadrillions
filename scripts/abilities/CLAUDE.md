@@ -34,7 +34,7 @@ A building, unit, enemy or scattered thing (rocks, trees) is what its parts make
 | `OrbitAbility` | `Orbit` | – | – | – |
 | `BuildAbility` | – | `Construction` | – | – |
 | `FellAbility` | – | `Forestry` | – | – |
-| `BlockAbility` | always block | – | – | `Terrain` |
+| `BlockAbility` | always block | `UnitManager`, while they stand | – | `Terrain` |
 | `DepositAbility` | – | – | – | `Economy` |
 | `FellableAbility` | – | – | – | `Forestry` |
 

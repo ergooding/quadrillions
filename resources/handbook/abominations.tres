@@ -11,4 +11,8 @@ text = "Creatures that the settlers build from organic material to guard the set
 
 They gather around the flag of the building they come from and guard that spot. Select the building and right-click to move the flag. Selected units take orders of their own; see Controls.
 
-Natives don't leave their way for them. To hold natives up, an abomination has to stand in it."
+Maulers, Spitters and Stalkers are squads, and a standing squad closes the way like a wall. Natives go around it, and break through only where every way is closed. As soon as the squad walks, the way is open again. So you can close a gap, open another, and send a swarm the long way around in the middle of a wave.
+
+A squad sent to a gap fits its line to it, and several squads continue each other's line. The outline shows the cells it will close, and the route preview what the natives will do then, also while paused. Turn (T) turns the line. Members fall one by one, and a Mender brings them back.
+
+Other abominations don't close the way. Natives fight those that stand in it, and then go on."

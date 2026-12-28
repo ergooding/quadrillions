@@ -55,6 +55,19 @@ var target: HordeUnit = null
 var mover: Mover = null
 var weapon: Weapon = null
 
+## Its members, or null if it is a single one. Then position is where the leader is, and the
+## members have weapons of their own.
+var squad: Squad = null
+## Null if it doesn't close the way.
+var block: BlockAbility = null
+## The cells it closes, or is going to once it has got there. Empty if it isn't to stand
+## anywhere. BuildGrid knows whether it does already.
+var stand: Rect2i = Rect2i()
+## Where its line looks.
+var stand_facing: Vector3 = Vector3(0.0, 0.0, 1.0)
+## Seconds until it closes them.
+var settle_left: float = 0.0
+
 ## Seconds that it still shows that it is working.
 var work_shown: float = 0.0
 ## How far it has walked and worked, where it was drawn last and in which pose.
@@ -80,6 +93,44 @@ func _init(p_data: UnitData) -> void:
 	var attack := AttackAbility.of(data)
 	if attack != null:
 		weapon = Weapon.new(attack, StatBonus.Stat.UNIT_DAMAGE)
+	block = BlockAbility.of(data)
+	if data.members > 1:
+		squad = Squad.new(data, position)
+
+
+## Put it somewhere without walking there.
+func put_at(at: Vector3) -> void:
+	position = at
+	if squad != null:
+		squad.put_at(at)
+
+
+## Where everybody of it is.
+func bodies() -> PackedVector3Array:
+	if squad == null:
+		return PackedVector3Array([position])
+	var result := PackedVector3Array()
+	for member: Squad.Member in squad.members:
+		result.append(member.position)
+	return result
+
+
+## Whoever of it is closest to a spot. That is where it gets hit.
+func nearest_spot(to: Vector3) -> Vector3:
+	return position if squad == null or squad.members.is_empty() else squad.nearest_spot(to)
+
+
+## How far a spot is from it: from the cells it closes, or else from the nearest of it.
+func distance_to(at: Vector3) -> float:
+	if BuildGrid.has_stand(self):
+		var spot := Vector2(at.x, at.z)
+		return spot.distance_to(spot.clamp(Vector2(stand.position), Vector2(stand.end)))
+	return at.distance_to(nearest_spot(at))
+
+
+## How many of its members its health is enough for.
+func members_left() -> int:
+	return ceili(hp / max_health() * data.members)
 
 
 ## With the bonuses of now.

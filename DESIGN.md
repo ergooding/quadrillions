@@ -118,7 +118,7 @@ The controls are those of Warcraft 3, with its default keys. **A letter presses 
 | C, W, J, A, O | Stone Cutter, Wall, Juggernaut, Scatter Tower, Mortar |
 | D, S, N, F | Upgrade the damage, speed, range or fire of towers |
 | I, M, D | Civic, Military and Defensive page |
-| T | Choose a tower's target |
+| T | Choose a tower's target; turn the line of a squad |
 | X, twice | Demolish |
 | Ctrl+Z, Ctrl+Y | Undo, redo |
 | Home, End, Ctrl+middle-drag | Tilt; look around freely |
@@ -126,7 +126,7 @@ The controls are those of Warcraft 3, with its default keys. **A letter presses 
 | F1 | Handbook |
 
 - Other units, technologies and decrees use a letter of their name, as in Warcraft 3.
-- Not taken over: the limit of 12 units in a selection, following a unit with a right click, and formations.
+- Not taken over: the limit of 12 units in a selection, following a unit with a right click, and formations, apart from the line of a squad.
 
 ## Workers and construction
 - The Town Hall trains workers, and a run starts with three. They can't fight, and natives attack them like any unit.
@@ -205,7 +205,7 @@ A Laboratory works out one technology at a time, for money and other resources. 
 The Town Hall issues decrees, and higher levels bring more of them.
 
 - **Policies** stay in force until they are taken back. Each gives something and takes something: Rationing, Martial Law, Forced Labor and Flesh Tithe. There is room for one, for two in Town Hall III and for three in the Governor's Palace.
-- **Orders** happen at once and can be repeated after a while: Levy brings money and slows income for 90 seconds, and Militia calls Maulers to the flag.
+- **Orders** happen at once and can be repeated after a while: Levy brings money and slows income for 90 seconds, and Militia calls a squad of Maulers to the flag.
 - They only affect the world they are issued on. What lasts for the whole faction are doctrines, see "Campaign".
 
 ## Missions
@@ -260,19 +260,30 @@ The enemies are the native creatures of the rim worlds. All of them drop organic
 - A building trains the units listed in the `TrainAbility` in its data file; the units themselves are in `resources/unit_data/`.
 - Up to five units wait in a building's queue. They are paid for when ordered, also while paused, and taking one out or demolishing the building gives the full cost back. If natives destroy the building, its queue is lost.
 - **Flag**: a building's units gather around its flag and guard that spot. Moving the flag moves all of them, and ends whatever they were ordered to do.
-- **Guarding**: units go after natives that come near their post, but not by a long way around walls, and then walk back. Units obey the same walls and gaps as natives.
-- **Natives don't leave their route for units.** They stop to fight those within arm's reach and then carry on, so the route preview stays true. Units have to stand in the way to hold them up.
+- **Guarding**: units go after natives that come near their post, but not by a long way around walls, and then walk back. Units obey the same walls and gaps as natives. A squad that closes the way stays in its line, and its members only fight what is next to it or in range.
+- **Natives don't leave their route for units.** They stop to fight those within arm's reach and then carry on, so the route preview stays true. A unit that closes the way changes that route.
 - **The abominations** are what the settlers make of the organic material:
 
 | Building | Unit | What it is for |
 |---|---|---|
-| Barracks | Mauler | Holds natives up hand to hand |
-| | Spitter | Shoots over walls, and is frail |
+| Barracks | Mauler | A squad of eight that closes four cells and fights hand to hand |
+| | Spitter | A squad of six that closes three cells and shoots over walls, but is frail |
 | Flesh Vat | Behemoth | A living gate: slow, armored and very tough |
 | | Lobber | Throws acid in a high arc at whole groups, but nothing close |
 | Grafting Hall | Mender | Heals the units around it, and doesn't fight |
-| | Stalker | Fast, for the gap that just opened |
+| | Stalker | A squad of four that closes two cells. Fast, for the gap that just opened |
 | | Martyr | Runs in and bursts |
+
+## Squads
+Units are obstacles that walk, so that the player can rebuild the enemies' way at any time. A squad is one unit with several members.
+
+- **A standing squad closes the cells under it**, like a wall. The enemies' way changes as it does for a building: they go around, and only break through where every way is closed and the squad is the weakest point.
+- **It opens the way as soon as it walks**, in a column that fits through a gap of one cell. Where it arrives it lines up and closes the way at once if it was sent there, and after two seconds if it was only guarding or chasing.
+- **The line** stands across the way natives take at that spot, shrinks to fit a gap, and snaps to walls next to it. Several squads sent to one spot continue each other's line, or stand behind it where it is full. Turn (T) turns the line by a quarter.
+- **Planning works while paused.** An outline shows the cells a squad will close, and the route preview shows the natives' way as if it had arrived.
+- **Your own units walk past a standing squad**, and buildings can be put where one stands. It then moves aside.
+- **Members fall one by one** as the squad loses health, and hit for themselves, so a hurt squad hits less. It keeps its line until the last one falls. A Mender brings members back.
+- Behemoths, Lobbers, Menders and Martyrs are still single creatures that don't close the way (#29, #30).
 
 ## Orders
 Selected units show their orders in place of the build menu. They work while paused, and go to every selected unit that can follow them.
@@ -284,6 +295,7 @@ Selected units show their orders in place of the build menu. They work while pau
 | Hold | H | Stay exactly here, and fight only what is within reach |
 | Attack | A | Then click a native to go after it until it is dead, or a spot to go there and fight whatever comes near on the way |
 | Patrol | P | Then click a spot. Units go back and forth between here and there, and fight whatever comes near |
+| Turn | T | Squads only: turns the line by a quarter |
 
 - **A right click** is Move, or Attack if it is on a native and any selected unit can fight. Units that can't fight then stay as they are.
 - **With Shift held**, Move, Attack and Patrol wait until a unit has done what it was told before. A worker finishes a building first. Any order without Shift drops those that wait.

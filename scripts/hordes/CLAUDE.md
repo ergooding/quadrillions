@@ -12,7 +12,7 @@ This needs no code if the parts exist: armor, shooting, mending, bursting and br
 
 - `EnemyData` holds what a type shares besides its parts, `HordeUnit` what one enemy is doing, and `HordeManager` does the rest.
 - **Movement is not here.** Enemies move with `FlowField.step`, and `RoutePreview` runs the same code. See [navigation](../navigation/CLAUDE.md).
-- **Enemies don't leave their way** to fight the player's units. They fight what comes within `unit_reach` and go on. Otherwise the preview would be wrong.
+- **Enemies don't leave their way** to fight the player's units. They fight what comes within `unit_reach` and go on. Otherwise the preview would be wrong. A unit that closes the way is attacked like a building, only where the way leads through it.
 - Add enemies only with `HordeManager.spawn`, as the waves and debug mode do.
 - `PoseModel` draws them, with one `MultiMesh` per type and pose. Keep a pose near 1,000 triangles, because 2,000 enemies can be on screen.
 - **Waves come from rules**, not from lists. `WavePlan` must give the same waves for the same seed and danger. It must not use the global `randf()`.

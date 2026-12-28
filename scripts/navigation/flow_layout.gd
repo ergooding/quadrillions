@@ -1,5 +1,6 @@
 ## FlowLayout — which cells buildings stand on and the height of the ground, as a
-## FlowField needs them. It can also describe buildings that are only planned.
+## FlowField needs them. Units that close the way count like buildings. It can also
+## describe what is only planned.
 class_name FlowLayout
 extends RefCounted
 
@@ -18,8 +19,11 @@ var goal: PackedInt32Array = PackedInt32Array()
 var corners: PackedFloat32Array = PackedFloat32Array()
 
 
-## The buildings that stand now, without some of them, and with planned ones.
-static func create(left_out: Array[Node3D] = [], planned: Array[PlannedBuilding] = []) -> FlowLayout:
+## The buildings that stand now, without some of them, and with planned ones. stands are the
+## cells that units close, as PlayerUnit -> Rect2i.
+static func create(
+		left_out: Array[Node3D] = [], planned: Array[PlannedBuilding] = [],
+		stands: Dictionary = BuildGrid.stands()) -> FlowLayout:
 	var result := FlowLayout.new()
 	result.walls.resize(BuildGrid.GRID_SIZE * BuildGrid.GRID_SIZE)
 	result.tight.resize(result.walls.size())
@@ -34,6 +38,12 @@ static func create(left_out: Array[Node3D] = [], planned: Array[PlannedBuilding]
 		for x: int in range(plan.data.footprint.x):
 			for y: int in range(plan.data.footprint.y):
 				result._add_cell(plan.cell + Vector2i(x, y), plan.data, false)
+	for unit: PlayerUnit in stands:
+		var area: Rect2i = stands[unit]
+		for x: int in range(area.position.x, area.end.x):
+			for y: int in range(area.position.y, area.end.y):
+				if result.walls[y * BuildGrid.GRID_SIZE + x] == 0.0:
+					result._close(Vector2i(x, y), unit.max_health() / mini(area.size.x, area.size.y))
 	var removed: Array[Rect2i] = []
 	for building: Node3D in left_out:
 		if not BuildGrid.is_walking(building):
@@ -45,11 +55,14 @@ static func create(left_out: Array[Node3D] = [], planned: Array[PlannedBuilding]
 ## Uses full health, not what is left of it, so that the way through a closed base
 ## doesn't change while it is being attacked.
 func _add_cell(cell: Vector2i, data: BuildingData, is_goal: bool) -> void:
-	var i := cell.y * BuildGrid.GRID_SIZE + cell.x
-	var depth := mini(data.footprint.x, data.footprint.y)
-	walls[i] = 1.0 + data.max_health * COST_PER_HEALTH / depth
+	_close(cell, data.max_health / mini(data.footprint.x, data.footprint.y))
+	if is_goal:
+		goal.append(cell.y * BuildGrid.GRID_SIZE + cell.x)
+
+
+## health is how much has to be broken through in this cell.
+func _close(cell: Vector2i, health: float) -> void:
+	walls[cell.y * BuildGrid.GRID_SIZE + cell.x] = 1.0 + health * COST_PER_HEALTH
 	for x: int in range(maxi(cell.x - 1, 0), mini(cell.x + 2, BuildGrid.GRID_SIZE)):
 		for y: int in range(maxi(cell.y - 1, 0), mini(cell.y + 2, BuildGrid.GRID_SIZE)):
 			tight[y * BuildGrid.GRID_SIZE + x] = 1
-	if is_goal:
-		goal.append(i)

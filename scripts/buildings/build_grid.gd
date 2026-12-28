@@ -29,6 +29,9 @@ signal building_settled(building_node: Node3D, data: BuildingData, cell: Vector2
 signal site_added(building_node: Node3D, data: BuildingData, cell: Vector2i)
 signal site_removed(building_node: Node3D)
 
+## Emitted when a unit has closed cells by standing on them, or opened them again.
+signal stands_changed
+
 ## Emitted when a building has become its next level. It never left the map.
 signal building_upgraded(building_node: Node3D, old_data: BuildingData, data: BuildingData)
 
@@ -58,6 +61,10 @@ var _health: Dictionary = {}
 
 # Buildings that are walking, so on no cell: building_node -> true
 var _walking: Dictionary = {}
+
+# Cells closed by the player's units: PlayerUnit -> Rect2i, and cell -> PlayerUnit
+var _stands: Dictionary = {}
+var _stood_on: Dictionary = {}
 
 # Buildings that are not finished, so on no cell either: building_node -> first cell
 var _sites: Dictionary = {}
@@ -170,6 +177,51 @@ func _is_walked_on(area: Rect2) -> bool:
 		if area.intersects(_area_of(walking)):
 			return true
 	return false
+
+
+# ---------------------------------------------------------------------------
+# Stands: where units close the natives' way. Only for natives. The player's units walk
+# past, and buildings can be put there, so is_free and fits don't count them.
+# ---------------------------------------------------------------------------
+
+## Close cells for the natives because a unit stands there.
+func take_stand(unit: PlayerUnit, cells: Rect2i) -> void:
+	_erase_stand(unit)
+	_stands[unit] = cells
+	for x: int in range(cells.position.x, cells.end.x):
+		for y: int in range(cells.position.y, cells.end.y):
+			_stood_on[Vector2i(x, y)] = unit
+	stands_changed.emit()
+
+
+## Open them again. Does nothing if the unit has none.
+func leave_stand(unit: PlayerUnit) -> void:
+	if _stands.has(unit):
+		_erase_stand(unit)
+		stands_changed.emit()
+
+
+func _erase_stand(unit: PlayerUnit) -> void:
+	if not _stands.has(unit):
+		return
+	_stands.erase(unit)
+	for cell: Vector2i in _stood_on.keys():
+		if _stood_on[cell] == unit:
+			_stood_on.erase(cell)
+
+
+func has_stand(unit: PlayerUnit) -> bool:
+	return _stands.has(unit)
+
+
+## The unit that closes a cell, or null.
+func stand_at(cell: Vector2i) -> PlayerUnit:
+	return _stood_on.get(cell)
+
+
+## All of them, as PlayerUnit -> Rect2i.
+func stands() -> Dictionary:
+	return _stands
 
 
 # ---------------------------------------------------------------------------
@@ -446,6 +498,8 @@ func reset() -> void:
 	_unique_placed.clear()
 	_health.clear()
 	_walking.clear()
+	_stands.clear()
+	_stood_on.clear()
 	_sites.clear()
 	_first_cells.clear()
 	closed_ground = PackedByteArray()

@@ -16,7 +16,7 @@ signal aiming_stopped
 signal building_spot_picked(at: Vector3)
 
 ## BUILDING_SPOT is for buildings: the click says where to gather or walk.
-enum Command { NONE, ATTACK, MOVE, STOP, HOLD, PATROL, BUILDING_SPOT }
+enum Command { NONE, ATTACK, MOVE, STOP, HOLD, PATROL, TURN, BUILDING_SPOT }
 
 
 ## An order that one unit carries out now or later.
@@ -91,6 +91,8 @@ func able_to(command: Command) -> Array[PlayerUnit]:
 				return unit.weapon != null
 			Command.MOVE, Command.PATROL:
 				return unit.mover.can_move()
+			Command.TURN:
+				return unit.block != null
 		return true)
 
 
@@ -100,9 +102,17 @@ func give(command: Command) -> bool:
 	stop_aiming()
 	var group := able_to(command)
 	if group.is_empty():
-		refused.emit("They can't fight." if command == Command.ATTACK else "They can't move.")
+		var reason := "They can't move."
+		if command == Command.ATTACK:
+			reason = "They can't fight."
+		elif command == Command.TURN:
+			reason = "They don't stand in a line."
+		refused.emit(reason)
 		return false
 	match command:
+		Command.TURN:
+			_dismiss(group)
+			unit_manager.order_turn(group)
 		Command.STOP:
 			_dismiss(group)
 			unit_manager.order_stop(group)
@@ -182,6 +192,10 @@ func _order(command: Command, at: Vector3, enemy: HordeUnit = null) -> void:
 		return
 	var works: Dictionary = {}   # spot -> true
 	var is_all_work := true
+	if command == Command.MOVE or (command == Command.ATTACK and enemy == null):
+		var leaving := group.filter(func(unit: PlayerUnit) -> bool:
+			return not (_is_queueing() and _is_busy(unit)))
+		unit_manager.make_room_for(leaving)
 	for i: int in range(group.size()):
 		var unit := group[i]
 		var order := Order.new(command, at, i, enemy)

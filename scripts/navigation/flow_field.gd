@@ -113,6 +113,12 @@ func building_ahead(at: Vector3) -> Vector2i:
 	return Vector2i(best % SIZE, best / SIZE)
 
 
+## Which way it goes down from a spot, or zero if nothing gets there.
+func way_at(at: Vector3) -> Vector2:
+	var i := _index(at)
+	return _surface_at(i).down[i]
+
+
 ## Move a body along for a moment.
 func step(body: FlowBody, delta: float) -> void:
 	var i := _index(body.position)

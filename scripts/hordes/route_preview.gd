@@ -1,7 +1,7 @@
 ## RoutePreview — while the player plans, shows the streams the next wave will form on
 ## its way to the Town Hall, as if the planned and unfinished buildings already
-## stood and the walking ones had arrived. If there is no way in, it marks the building that enemies will
-## break through.
+## stood, and the walking ones and the units that close the way had arrived. If there is no way
+## in, it marks what enemies will break through.
 ##
 ## It lets a few bodies per enemy type run down a FlowField made for the planned
 ## layout. Enemies move by the same code, so it can't disagree with them.
@@ -28,6 +28,7 @@ var placer: BuildingPlacer = null
 var horde_manager: HordeManager = null
 var walking_buildings: WalkingBuildings = null
 var construction: Construction = null
+var unit_manager: UnitManager = null
 
 ## The lines of all streams, and the color of each.
 var routes: Array[PackedVector3Array] = []
@@ -69,6 +70,8 @@ func _ready() -> void:
 
 	placer.plan_changed.connect(_request_refresh)
 	BuildGrid.buildings_changed.connect(_request_refresh)
+	BuildGrid.stands_changed.connect(_request_refresh)
+	unit_manager.stands_planned.connect(_request_refresh)
 	walking_buildings.destinations_changed.connect(_request_refresh)
 	BuildGrid.site_added.connect(
 		func(_building: Node3D, _data: BuildingData, _cell: Vector2i) -> void: _request_refresh())
@@ -151,7 +154,12 @@ func _start() -> void:
 		return planned.status == PlannedBuilding.Status.OK)
 	plan.append_array(construction.planned())
 	plan.append_array(walking_buildings.planned())
-	var layout := FlowLayout.create(walking_buildings.ordered_buildings(), plan)
+	var stands := unit_manager.planned_stands()
+	var layout := FlowLayout.create(walking_buildings.ordered_buildings(), plan, stands)
+	for area: Rect2i in stands.values():
+		for x: int in range(area.position.x, area.end.x):
+			for y: int in range(area.position.y, area.end.y):
+				footprints[Vector2i(x, y)] = area
 	for planned: PlannedBuilding in plan:
 		var area := planned.footprint()
 		for x: int in range(area.size.x):

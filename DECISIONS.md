@@ -12,6 +12,13 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 Evan asked for all open issues to be worked out and built on one branch, `issues-autonomy`, without anybody to ask, and to review the result afterwards. Evan's direction for it: a hybrid of 4X and roguelike, whose levels combine unit-based RTS and tower defense in the way of They Are Billions. Unless an entry says that Evan decided it, **everything in this section is Claude's pick and Unconfirmed**, the numbers included. [docs/ISSUE_REVIEW.md](docs/ISSUE_REVIEW.md) goes through it issue by issue. Evan had the branch merged into `main` later that day. The merge confirms none of the picks.
 
+### The player's units are mobile obstacles
+Units are vehicles and groups of individuals instead of single entities. Only very large ones, such as the Behemoth, are one creature, and they attack in large sweeps. Enemies stay swarms of single natives.
+- **Why:** it lets the player rebuild the enemies' way during play. Enemies come in such large numbers that they can be swarms. This replaces "natives don't leave their route for units, so units don't change it".
+- **Decided by Evan:** units close the way like a wall when they stand and open it when they walk. Squads come first, then vehicles, then the giant, and each step can be played before the next. The Behemoth's sweep must physically move the enemies it hits.
+- **Result so far:** Maulers, Spitters and Stalkers are squads. Vehicles (#29) and the giant (#30) are not built yet, so the other units don't close the way.
+- **Unconfirmed:** all numbers of the squads: 8 Maulers, 6 Spitters and 4 Stalkers, standing 4, 3 and 2 cells wide, with their costs, health and training time; and that the Militia decree and the War College give one squad of Maulers instead of three Maulers. That a guarding squad has to stand for two seconds before it closes the way again. That a squad stands across the way natives take there, shortens its line to fit a gap, and that further squads continue the line. That your own units walk past a standing squad, and a building can be put where one stands, which moves it aside. That a standing squad doesn't go after natives. That a squad loses members with its health, and Menders bring them back. The Turn order on T.
+
 ### Native villages will become single buildings that do something
 Each will send out units or have a function of its own. This will replace "Waves come from native settlements" and its villages of huts.
 - **Why:** Evan's request. No reason recorded.

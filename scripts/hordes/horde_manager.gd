@@ -114,6 +114,7 @@ func _ready() -> void:
 	_need_types_of(wave_plan.wave(0))
 	_crowds = _spawner.crowds_of(wave_plan.wave(0))
 	BuildGrid.buildings_changed.connect(_on_layout_changed)
+	BuildGrid.stands_changed.connect(_on_layout_changed)
 	BuildGrid.building_upgraded.connect(
 		func(_building: Node3D, _old: BuildingData, _data: BuildingData) -> void: _on_layout_changed())
 	Terrain.opened.connect(_on_opened)
@@ -339,9 +340,14 @@ func _move(u: HordeUnit, field: FlowField) -> void:
 	var ahead := field.building_ahead(u.position)
 	if ahead.x >= 0:
 		var building := BuildGrid.get_building(ahead)
-		if building == null:
+		var stander := BuildGrid.stand_at(ahead)
+		if building == null and stander == null:
 			return   # it fell a moment ago, and the field doesn't know yet
-		if BuildGrid.distance_to_building(building, u.position) <= u.weapon.ability.reach:
+		if building == null:
+			if stander.distance_to(u.position) <= u.weapon.ability.reach:
+				engage(u, stander)
+				return
+		elif BuildGrid.distance_to_building(building, u.position) <= u.weapon.ability.reach:
 			_enter_attack(u, building)
 			return
 	_step(u, field, time)
@@ -407,8 +413,9 @@ func _shoot_from_way(u: HordeUnit) -> void:
 	var target := unit_manager.nearest_in_reach(attack, from, height)
 	if target != null:
 		u.weapon.use()
-		ShotBeam.fire(effects_parent, from, target.position, attack.shot_color)
-		unit_manager.damage(target, attack.damage)
+		var spot := target.nearest_spot(from)
+		ShotBeam.fire(effects_parent, from, spot, attack.shot_color)
+		unit_manager.damage(target, attack.damage, spot)
 		return
 	var building := BuildGrid.nearest_building(from, attack.reach)
 	if building != null and attack.can_reach(from, height, BuildGrid.closest_spot(building, from)):
@@ -473,13 +480,16 @@ func _stop_attacking(u: HordeUnit) -> void:
 ## Fight one of the player's units until it is dead or out of reach, and then
 ## carry on with whatever it was doing before.
 func _update_fighting(u: HordeUnit, delta: float) -> void:
-	var offset := u.unit_target.position - u.drawn_position()
-	if not u.unit_target.is_alive() or offset.length() > u.data.unit_reach * LET_GO_FACTOR:
+	if not u.unit_target.is_alive() or (
+		u.unit_target.distance_to(u.drawn_position()) > u.data.unit_reach * LET_GO_FACTOR
+	):
 		u.unit_target = null
 		if u.attack_target == null:
 			u.state = HordeUnit.State.MOVING
 		return
 
+	var spot := u.unit_target.nearest_spot(u.drawn_position())
+	var offset := spot - u.drawn_position()
 	if offset.length_squared() > 0.0001:
 		u.facing = offset.normalized()
 	u.weapon.tick(delta)
@@ -490,9 +500,9 @@ func _update_fighting(u: HordeUnit, delta: float) -> void:
 			return
 		var attack := u.weapon.ability
 		var rise := (
-			Terrain.ground_height(u.unit_target.position) - Terrain.ground_height(u.position)
+			Terrain.ground_height(spot) - Terrain.ground_height(u.position)
 		)
-		unit_manager.damage(u.unit_target, attack.damage * attack.climb_force(rise))
+		unit_manager.damage(u.unit_target, attack.damage * attack.climb_force(rise), spot)
 
 
 func _enter_attack(u: HordeUnit, target: Node3D) -> void:
@@ -579,6 +589,11 @@ func _on_all_waves_completed() -> void:
 # ---------------------------------------------------------------------------
 # Public query
 # ---------------------------------------------------------------------------
+
+## Which way natives go at a spot, or zero if that isn't known.
+func way_at(at: Vector3) -> Vector2:
+	return Vector2.ZERO if _fields.is_empty() else (_fields.values()[0] as FlowField).way_at(at)
+
 
 ## False if walls or cliffs certainly separate two spots, because only one of them has
 ## an open way to the Town Hall. Much quicker than looking for a path that isn't there.

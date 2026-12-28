@@ -7,10 +7,15 @@ extends EntityData
 ## Seconds it takes to train.
 @export var train_time: float = 10.0
 
+## How many it consists of. They are ordered as one, share max_health, and each of them
+## attacks. With more than one it is a squad; see Squad.
+@export var members: int = 1
+
 ## How much of the supplies it takes up for as long as it lives.
 @export var population: int = 1
 
-## It goes after enemies that come this close to its post.
+## It goes after enemies that come this close to its post. One with a BlockAbility only
+## does so on its way.
 @export var guard_range: float = 8.0
 
 ## Radius of its body, and of the capsule it is without a model.

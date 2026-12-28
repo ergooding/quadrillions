@@ -66,9 +66,11 @@ const UNIT_ORDERS: Array[Array] = [
 		"Then click a native to go after it, or a spot to go there and fight whatever is on the way."],
 	[UnitOrders.Command.PATROL, "patrol", "P", "Patrol",
 		"Then click a spot. They go back and forth between here and there, and fight whatever they meet."],
+	[UnitOrders.Command.TURN, "turn", "T", "Turn",
+		"Squads line up the other way around."],
 ]
 ## Slot and letter of the button that opens the build menu while workers are selected.
-const BUILD_MENU_SLOT: int = 5
+const BUILD_MENU_SLOT: int = 6
 const BUILD_KEY: String = "B"
 const DEMOLISH_KEY: String = "X"
 
@@ -1210,7 +1212,10 @@ func _refresh_info() -> void:
 		var stats := PackedStringArray()
 		var attack := AttackAbility.of(unit.data)
 		if attack != null:
-			stats.append("Damage %s" % _number(attack.damage))
+			stats.append("Damage %s%s" % [
+				_number(attack.damage),
+				"" if unit.squad == null else " x %d" % unit.squad.members.size()
+			])
 			stats.append("Range %s" % _number(attack.reach))
 		var move := MoveAbility.of(unit.data)
 		if move != null:
@@ -1221,6 +1226,10 @@ func _refresh_info() -> void:
 			doing = "Attacking the %s." % unit.prey.data.display_name
 		elif unit.target != null:
 			doing = "Fighting."
+		elif BuildGrid.has_stand(unit):
+			doing = "Closing the way."
+		elif unit.block != null and not unit.is_under_way and not unit.mover.is_walking():
+			doing = "Lining up."
 		elif unit.order == PlayerUnit.Order.HOLD:
 			doing = "Holding its ground."
 		elif _construction.job_of(unit) != null:
@@ -1601,7 +1610,9 @@ func _is_dimmed(action: EntityData) -> bool:
 func _refresh_orders() -> void:
 	var is_open := are_orders_open()
 	for command: UnitOrders.Command in _order_buttons:
-		_order_buttons[command].visible = is_open
+		_order_buttons[command].visible = is_open and (
+			command != UnitOrders.Command.TURN or not _unit_orders.able_to(command).is_empty()
+		)
 	_build_menu_button.visible = is_open and _can_units_build()
 	if not is_open:
 		return

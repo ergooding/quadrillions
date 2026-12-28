@@ -14,4 +14,4 @@ cost = {"money": 60, "organic": 20}
 is_policy = false
 needs_level = 2
 cooldown = 180.0
-units = Array[ExtResource("unit_data")]([ExtResource("mauler"), ExtResource("mauler"), ExtResource("mauler")])
+units = Array[ExtResource("unit_data")]([ExtResource("mauler")])

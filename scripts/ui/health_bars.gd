@@ -45,7 +45,7 @@ func _draw_bars() -> void:
 	for unit: PlayerUnit in unit_manager.units:
 		_draw_bar(
 			Terrain.lift(unit.position) + Vector3(0.0, unit.data.height, 0.0),
-			unit.data.radius * 2.0, unit.hp / unit.max_health()
+			unit.data.radius * (2.0 if unit.squad == null else 5.0), unit.hp / unit.max_health()
 		)
 	for enemy: HordeUnit in horde_manager.units:
 		if enemy.state != HordeUnit.State.DEAD:

@@ -10,4 +10,4 @@ id = "war_college"
 display_name = "War College"
 description = "Trained maulers land with the settlers."
 cost = {"money": 150, "organic": 80}
-units = Array[ExtResource("unit_data")]([ExtResource("mauler"), ExtResource("mauler"), ExtResource("mauler")])
+units = Array[ExtResource("unit_data")]([ExtResource("mauler")])
