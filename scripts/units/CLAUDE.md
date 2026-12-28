@@ -23,10 +23,11 @@ If a type seems to need code of its own, what it does is probably a part that do
 - **A type with `members` is a squad.** Use `PlayerUnit.bodies`, `nearest_spot` and `distance_to` instead of its `position` wherever its real extent counts, such as damage, clicks and range. Members hit through their own `Weapon`.
 - A unit or member with a `flight` is being thrown and does nothing else until it stands again.
 - A weapon can be missing: `PlayerUnit.weapon` is null for a unit that can't attack. A `Mover` is always there, but `can_move` may be false.
-- **Work goes through tasks.** A system that puts units to work uses `UnitManager.send`, `hold` and `release`, as `Construction` and `Forestry` do. Give work only to a unit that `takes_work()`, and respect `was_sent`.
+- **Work goes through tasks.** A system that puts units to work uses `UnitManager.send`, `hold` and `release`, as `Construction`, `Forestry` and `Gathering` do. Give work only to a unit that `takes_work()`, and respect `was_sent`.
 - **Orders come from the player** through `UnitOrders`, which calls `order_move`, `order_attack`, `order_stop`, `order_hold` or `order_turn`. Before a group gets orders, call `make_room_for`, so that its units don't plan around the places they are leaving. An order comes before work, so a system that hands out work needs a `dismiss` that `UnitOrders` calls. For a new order, add it to `UnitOrders.Command` and `HUD.UNIT_ORDERS`, and to `PlayerUnit.Order` if units behave differently under it.
 - Whoever keeps a list of units must drop the dead ones, and use `release` on a unit whose work is done.
 - Units look around and find paths only in `_think`, every quarter of a second. Don't search for paths every frame.
 - Units walk on the navmesh, which has the same walls and gaps as the enemies' flow. Find new paths after `NavManager.navmesh_updated`, not after `BuildGrid.buildings_changed`.
 - Every unit takes up supplies (`population`). `Training` counts them, including those in a queue.
+- **Gatherers go to the deposit nearest to their node first.** Only an order of the player changes that. Forestry comes before gathering, so `Gathering` lets go of a unit that has a job there.
 - **Dense forest is only cleared where the player asks for it**, because forests are part of the defenses.

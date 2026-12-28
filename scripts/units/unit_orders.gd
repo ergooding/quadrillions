@@ -48,6 +48,7 @@ var selection: Selection = null
 var unit_manager: UnitManager = null
 var construction: Construction = null
 var forestry: Forestry = null
+var gathering: Gathering = null
 
 ## The order that waits for a click.
 var _aiming: Command = Command.NONE
@@ -260,8 +261,8 @@ func _order(command: Command, at: Vector3, enemy: HordeUnit = null) -> void:
 			at, Selection.ENEMY_COLOR if command == Command.ATTACK else Selection.OWN_COLOR)
 
 
-## Returns where the unit goes to work, or null if it doesn't. Workers and woodcutters take
-## the closest work to where they are sent.
+## Returns where the unit goes to work, or null if it doesn't. Workers, woodcutters
+## and gatherers take the closest work to where they are sent.
 func _carry_out(unit: PlayerUnit, order: Order) -> Variant:
 	var alone: Array[PlayerUnit] = [unit]
 	if order.enemy != null and order.enemy.state == HordeUnit.State.DEAD:
@@ -290,6 +291,8 @@ func _carry_out(unit: PlayerUnit, order: Order) -> Variant:
 					return site.position
 			elif FellAbility.of(unit.data) != null and forestry.order(alone, order.at):
 				return order.at
+			elif GatherAbility.of(unit.data) != null and gathering.order(alone, order.at):
+				return order.at
 	return null
 
 
@@ -307,6 +310,7 @@ func _is_busy(unit: PlayerUnit) -> bool:
 func _dismiss(group: Array[PlayerUnit]) -> void:
 	construction.dismiss(group)
 	forestry.dismiss(group)
+	gathering.dismiss(group)
 
 
 ## The ground at a screen position, or the site that is drawn there, or null.

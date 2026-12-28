@@ -29,7 +29,9 @@ A building, unit, enemy or scattered thing (rocks, trees) is what its parts make
 | `MendAbility`, `BurstAbility` | – | `UnitManager` | `HordeManager` | – |
 | `BroodAbility` | – | – | `HordeManager` | – |
 | `MoveAbility` | `WalkingBuildings` | `UnitManager` | `HordeManager` | – |
-| `IncomeAbility`, `ExtractAbility`, `SuppliesAbility` | `Economy` | – | – | – |
+| `IncomeAbility`, `SuppliesAbility` | `Economy` | – | – | – |
+| `ExtractAbility` | `Gathering` | – | – | – |
+| `GatherAbility` | – | `Gathering` | – | – |
 | `UpkeepAbility` | `Economy` | `Economy`, added up by `Training` | – | – |
 | `TrainAbility` | `Training` | – | – | – |
 | `ResearchAbility` | `Research` | – | – | – |
@@ -40,7 +42,7 @@ A building, unit, enemy or scattered thing (rocks, trees) is what its parts make
 | `FellAbility` | – | `Forestry` | – | – |
 | `BlockAbility` | always block | `UnitManager`, while they stand | – | `Terrain` |
 | `DigInAbility` | – | `UnitManager`, for a whole army | – | – |
-| `DepositAbility` | – | – | – | `Economy` |
+| `DepositAbility` | – | – | – | `Gathering` |
 | `FellableAbility` | – | – | – | `Forestry` |
 
 A part does nothing where the table has a dash. To use it there, extend a system first.

@@ -12,11 +12,23 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 Evan asked for all open issues to be worked out and built on one branch, `issues-autonomy`, without anybody to ask, and to review the result afterwards. Evan's direction for it: a hybrid of 4X and roguelike, whose levels combine unit-based RTS and tower defense in the way of They Are Billions. Unless an entry says that Evan decided it, **everything in this section is Claude's pick and Unconfirmed**, the numbers included. [docs/ISSUE_REVIEW.md](docs/ISSUE_REVIEW.md) goes through it issue by issue. Evan had the branch merged into `main` later that day. The merge confirms none of the picks.
 
+### Natives fall the way they were shot, and the smallest splat
+A native that is killed falls over in the direction of the shot. The smallest ones burst into a splat instead.
+- **Why:** Evan's request. No reason recorded.
+- **Result:** in `main`. It is only a look.
+- **Unconfirmed:** that they fall away from whoever hit them, not towards them. That of all types only the Skitter splats. That tall ones fall slower, bodies lie for 1.6 seconds and then sink, with at most 250 at once, and splats dry up within 9 seconds. That one killed by fire falls forwards. That a Skitter thrown by an explosion splats where it lands.
+
 ### Weapons have visible punch, above all towers
 Every weapon has its own kind of shot instead of a thin line: a flash that lights up the ground, smoke, tracers or a shell, recoil, and a hit that throws up sparks and dirt.
 - **Why:** Evan found that firing felt like Asteroids, and wants more visual punch from the towers.
 - **Result:** in `main`, for every building, unit and native that shoots.
 - **Unconfirmed:** all looks. That a shell from a Mortar (0.75 seconds) or a Lobber (0.6 seconds) now takes time to land, follows its target, and hurts only then; if the target dies first, it lands where that was. All other shots still hit at once, and only look as if they fly. That turrets snap to their target when they shoot. That splash damage no longer draws a ring.
+
+### Specialized workers gather the resources
+Every resource node (Stone Cutter, Forestry Station) comes with a specialized worker once it is built, and more can be built there. They are how resources are gathered. They bring them back to the node in batches, and can roam to any deposit around, but the nearest to their node comes first. This replaces extraction buildings that collect from the cells in reach by themselves.
+- **Why:** Evan's request. No reason recorded.
+- **Result:** in `main`. "Gathering" in [DESIGN.md](DESIGN.md) says how it works.
+- **Unconfirmed:** 6 stone or timber per batch and 8 seconds to gather it, so one worker beside its deposit brings in about 42 a minute, two about 84 and three about 126. A node used to bring in 60 to 90 a minute at a good spot and up to 150 at the best one. That another worker costs 30 money and 8 seconds, and that each takes up 1 of the supplies, the free one too. That nearest means the shortest walk from the node, around walls and cliffs. That a cell has room for one worker, so more of them go farther. That deposits still never run out. That the worker of the Forestry Station is the Woodcutter, who still clears dense forest where told to, and that the one of the Stone Cutter is a new Quarrier, a blue version of the Woodcutter's walker. That a right click sends selected ones to another deposit, until their next order. That workers whose node is gone help the nearest other one, and that a new node takes one of those in instead of bringing another, so that demolishing and rebuilding doesn't make free workers.
 
 ### Units are mobile obstacles, or stand alone and are cheap
 The player's units are split into two groups: those that serve as mobile obstacles, and those that stand alone. Mobile obstacles take upkeep while they live: some money every minute. Who can't pay has them fight worse, but never die. Cheap units have no upkeep.

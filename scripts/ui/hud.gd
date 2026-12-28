@@ -130,6 +130,7 @@ var _unit_manager: UnitManager = null
 var _training: Training = null
 var _construction: Construction = null
 var _forestry: Forestry = null
+var _gathering: Gathering = null
 var _upgrades: Upgrades = null
 var _improvements: Improvements = null
 var _unit_orders: UnitOrders = null
@@ -676,6 +677,7 @@ func setup(
 		training: Training,
 		construction: Construction,
 		forestry: Forestry,
+		gathering: Gathering,
 		upgrades: Upgrades,
 		improvements: Improvements,
 		unit_orders: UnitOrders,
@@ -688,6 +690,7 @@ func setup(
 	_training = training
 	_construction = construction
 	_forestry = forestry
+	_gathering = gathering
 	_upgrades = upgrades
 	_improvements = improvements
 	_unit_orders = unit_orders
@@ -1379,7 +1382,7 @@ func _refresh_info() -> void:
 	elif _selection.building != null:
 		var data: BuildingData = _selection.building.get_meta("building_data")
 		_show_building_type(
-			data, Economy.extracted_by(_selection.building),
+			data, _gathered_by(_selection.building),
 			Improvements.attack_of(_selection.building)
 		)
 		if BuildGrid.is_site(_selection.building):
@@ -1446,6 +1449,8 @@ func _refresh_info() -> void:
 			]
 		elif _forestry.has_job(unit):
 			doing = "Heading for the trees." if unit.mover.is_walking() else "Felling trees."
+		elif _gathering.job_of(unit) != null:
+			doing = _gathering_text(unit)
 		elif unit.order == PlayerUnit.Order.PATROL:
 			doing = "On patrol."
 		elif unit.is_under_way and unit.order == PlayerUnit.Order.ADVANCE:
@@ -1458,8 +1463,9 @@ func _refresh_info() -> void:
 			doing = "Walking to its post."
 		elif BuildAbility.of(unit.data) != null:
 			doing = "Waiting for something to build."
-		elif FellAbility.of(unit.data) != null:
-			doing = "Waiting."
+		elif GatherAbility.of(unit.data) != null:
+			doing = "Found no way to any %s and back." % (
+				Economy.display_name(GatherAbility.of(unit.data).resource).to_lower())
 		_description_label.text = "%s %s" % [doing, unit.data.description]
 		_show_health(unit.hp, unit.max_health())
 	else:
@@ -1565,6 +1571,14 @@ func _show_group(things: Array) -> void:
 		_show_health(hp, max_hp)
 
 
+func _gathering_text(unit: PlayerUnit) -> String:
+	var job := _gathering.job_of(unit)
+	if job.is_returning:
+		return "Bringing back %s." % Economy.describe(_gathering.loads()[unit])
+	var what := Economy.display_name(GatherAbility.of(unit.data).resource).to_lower()
+	return ("Heading for %s." if unit.mover.is_walking() else "Gathering %s.") % what
+
+
 ## Fill in how far along a building is that is not finished.
 func _show_site(building: Node3D) -> void:
 	var done := _construction.progress_of(building)
@@ -1628,9 +1642,17 @@ func _loot_text(data: EnemyData) -> String:
 	return text + "."
 
 
-## extracted is what this building collects from deposits, or would where it is
-## being placed. attack is what it shoots with, or null.
-func _show_building_type(data: BuildingData, extracted: Dictionary, attack: AttackAbility) -> void:
+## What the gatherers of a building bring in a minute, or will once it is finished.
+func _gathered_by(building: Node3D) -> Dictionary:
+	if BuildGrid.is_site(building):
+		return _gathering.expected_at(
+			building.get_meta("building_data"), BuildGrid.sites()[building])
+	return _gathering.income_of(building)
+
+
+## gathered is what this building's gatherers bring in a minute, or what the first one would
+## where it is being placed. attack is what it shoots with, or null.
+func _show_building_type(data: BuildingData, gathered: Dictionary, attack: AttackAbility) -> void:
 	_portrait.show_type(data)
 	_name_label.text = data.display_name
 	_name_label.add_theme_color_override("font_color", UiArt.TEXT)
@@ -1650,10 +1672,12 @@ func _show_building_type(data: BuildingData, extracted: Dictionary, attack: Atta
 	if income != null:
 		stats.append("+%s every %ss" % [Economy.describe(income.amounts), _number(income.interval)])
 	var extract := ExtractAbility.of(data)
-	if extract != null and extracted.is_empty():
-		stats.append("No free %s in reach" % Economy.display_name(extract.resource).to_lower())
+	if extract != null and gathered.is_empty():
+		stats.append("No free %s can be reached" % Economy.display_name(extract.resource).to_lower())
+	elif extract != null and gathered[extract.resource] == 0:
+		stats.append("Nobody is gathering for it")
 	elif extract != null:
-		stats.append("+%s every %ss" % [Economy.describe(extracted), _number(extract.interval)])
+		stats.append("About +%s a minute" % Economy.describe(gathered))
 	var move := MoveAbility.of(data)
 	if move != null:
 		stats.append("Speed %s" % _number(move.speed))

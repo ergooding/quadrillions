@@ -12,13 +12,13 @@ Rim worlds at the edge of an expanding sci-fi society. The settlers take organic
 | Resource | Used for | Comes from |
 |---|---|---|
 | Money | Building, training, research | Town Hall and Markets, passively; the Levy decree |
-| Stone | Building, research | Extraction (Stone Cutter, next to rocks) |
-| Timber | Building, training, research | Extraction (Forestry Station, next to trees); clearing dense forest |
+| Stone | Building, research | Gathered from rocks for a Stone Cutter |
+| Timber | Building, training, research | Gathered from trees for a Forestry Station; clearing dense forest |
 | Supplies | Supporting population (a limit, not spent) | Town Hall and Habitats |
 | Organic material | Training, research | Killed enemies |
 
-- **The player should not easily run dry.** Any resource can drop from enemies, scaled by enemy type. Base enemies always yield organic material plus a small amount of one other resource. Deposits never run out, and extraction buildings cost only money, which always comes in.
-- Extraction buildings collect from the deposit cells in reach. Building over a deposit covers it, and two buildings never share a cell. The inside of a deposit is in everybody's way, so extraction buildings go beside it and reach in.
+- **The player should not easily run dry.** Any resource can drop from enemies, scaled by enemy type. Base enemies always yield organic material plus a small amount of one other resource. Deposits never run out, and extraction buildings and their workers cost only money, which always comes in.
+- Stone and timber are gathered by workers of the extraction buildings; see "Gathering". Building over a deposit covers it.
 - Every unit takes up supplies from the moment it is ordered until it dies; large ones take up more. Without room, no more can be trained.
 - **When supplies fall short**, for example because a Habitat was lost or a policy ended, nobody dies. Units hit less hard, and training, building and extraction slow down, by more the more people go short, up to a floor that is reached when half go without. The supplies turn red, and their tooltip lists what it does. `shortage` in the map data has the numbers.
 - **Upkeep**: mobile obstacles (the squads and the Juggernaut) take money every minute for as long as they live, so an army is weighed against walls, which cost nothing to keep. It is collected every 5 seconds. If there isn't enough money, nobody dies and nothing stays owed, but they do half of their damage until it is paid again. The money turns red then, and its tooltip says what upkeep takes. Units that stand alone and workers have none.
@@ -40,7 +40,7 @@ Every run gets a new map of 192 by 192 cells, made from a number. The number is 
 - **Ramps are the only ways up and down.** Any slope steeper than a ramp is a cliff. Ramps are brown and stony, and can be built on, so they are good places to close or to guard.
 - **Cliffs, lakes, dense forests and rock outcrops are closed** to everybody, the player's units and enemies alike, and nothing can be built on them. So they split the swarms, and can be part of a maze.
 - **Kinds of trees**: loose trees are broad with flat caps, and dense forests are tall spires. So one can tell from above what blocks the way.
-- **Loose trees and rocks** don't stop anybody and can be built over. A Forestry Station beside a dense forest reaches into it. Harvesting never uses trees up. Within 14 cells of the middle only the starting deposits are in the way.
+- **Loose trees and rocks** don't stop anybody and can be built over. Dense forest can be gathered from at its edge. Gathering never uses trees up. Within 14 cells of the middle only the starting deposits are in the way.
 - **Dense forest can be cleared** by woodcutters; see below. That opens it for good, for enemies too. Rock outcrops can't be cleared.
 - **The ground looks finer than its cells**: colors have eight pixels per cell and ragged edges, and hills are smooth curves. While planning, the exact cells and the grid show.
 - **Buildings flatten the ground.** A building stands on a level plane, at the median height of the cells under it before anything was built. Over three cells around it, the ground slopes back to its natural height. A line of walls steps down a hill, because each wall has its own plane.
@@ -90,7 +90,7 @@ Building relative to other buildings only works if the player can see the rules,
 - **The building area**: everything must be placed within 28 cells of the Town Hall, or within 18 cells of a finished **Forward Operating Base**. That is measured from the middle of the building, and all of what is placed must be inside. A Forward Operating Base must be inside too, so the area grows outward step by step.
   - While planning, a blue line runs around the area. While placing, the ground outside is dark, on the minimap too, and what a Forward Operating Base would add, or an unfinished one will, is tinted blue.
   - Natives go for a Forward Operating Base like for other buildings. If it is lost, what was built around it stays and keeps working, but nothing new can be placed there.
-  - Units and buildings that walk can go anywhere. An extraction building must stand inside, but can reach deposits outside.
+  - Units and buildings that walk can go anywhere. An extraction building must stand inside, but its workers go to deposits outside.
 - **What you see is what you build**: `BuildingPlacer.plan` lists the buildings the next click or drag will place. The preview draws it and placing builds it.
 - **Walls are drawn as shapes.** While walls are being placed, the Defensive page also has:
   - **Line**: drag from end to end. It snaps to the closest of eight directions, and with Shift held it turns a corner.
@@ -132,6 +132,7 @@ The controls are those of Warcraft 3, with its default keys. **A letter presses 
 |---|---|
 | Space, Pause | Pause. In Warcraft 3 Space goes to the last alert, which is Enter here |
 | C, W, J, A, O, K | Stone Cutter, Wall, Juggernaut, Scatter Tower, Mortar, Forward Operating Base |
+| Q, W | Train a Quarrier at the Stone Cutter, or a Woodcutter at the Forestry Station |
 | D, S, N, F | Upgrade the damage, speed, range or fire of towers |
 | N, E, P | While placing walls: line, circle, part of a circle |
 | Q | While drawing circles: begin at the edge or at the center |
@@ -160,12 +161,22 @@ The controls are those of Warcraft 3, with its default keys. **A letter presses 
 - Removing a site gives its full cost back.
 - Workers need a way there, but can reach over one wall. They can shut themselves in or out.
 
-## Woodcutters
-- The Forestry Station trains woodcutters. They can't fight, and take up supplies like any unit.
-- **They only clear what the player points at**, because a forest can be part of the defenses. With the station selected, a right click on a dense forest puts its flag there, and all its woodcutters clear the dense forest within 4.5 cells of the flag. A right click anywhere else stops them and calls them there.
-- **Woodcutters can also be sent themselves.** A right click on a dense forest has the selected ones clear it within 4.5 cells, apart from their station's flag. A right click anywhere else moves them there, and then they go on with the forest at the flag, if any.
+## Gathering
+- **A Stone Cutter comes with a Quarrier, and a Forestry Station with a Woodcutter.** More can be trained there. They can't fight, natives attack them like any unit, and they take up supplies.
+- **They gather by themselves**: each goes to a deposit, works until it has a batch, and carries it to its node. Only what gets there counts. The load shows on their back.
+- **The deposit nearest to their node comes first**, by the way they have to walk. Every cell has room for one, so the next one goes a little farther, as far as it takes. A node close to its deposit brings in more.
+- **While placing a node**, an outline shows the deposit that its first worker will go to, and the panel says about how much that brings in a minute. With a node selected, it does so for all its workers.
+- **A right click on a deposit** sends selected gatherers there, and they go on around that spot until their next order. For Woodcutters, dense forest is the exception: they clear it.
+- Walls can shut gatherers off from their node. They keep what they carry, and go on once there is a way.
+- If a node is gone, its workers bring what they gather to the nearest other one. A new node takes in one of them instead of bringing another. Undo gives a node its workers back.
+- `resources/unit_data/` has the size of a batch and the time it takes.
+
+## Clearing forest
+- Woodcutters can also clear dense forest. That comes before gathering.
+- **They only clear what the player points at**, because a forest can be part of the defenses. With the station selected, a right click on a dense forest puts its flag there, and all its woodcutters clear the dense forest within 4.5 cells of the flag. A right click anywhere else stops them, and they gather again.
+- **Woodcutters can also be sent themselves.** A right click on a dense forest has the selected ones clear it within 4.5 cells, apart from their station's flag. A right click anywhere else moves them there, and then they go on with the forest at the flag, if any, or gather.
 - They start at the edges they can get to and work their way in. Several work on different cells side by side.
-- Each cell takes one woodcutter 4 seconds and yields 2 timber, once. The trees are gone after that, so a station that harvested them collects less. `resources/scenery/dense_trees.tres` has the numbers.
+- Each cell takes one woodcutter 4 seconds and yields 2 timber, once. The trees are gone after that, for gathering too. `resources/scenery/dense_trees.tres` has the numbers.
 - A cleared cell is ordinary ground: units and enemies can cross it, and it can be built on. Loose trees are left standing. Enemies change their ways as soon as a new one is quicker, and the route preview shows it.
 
 ## What buildings can be told to do
@@ -175,6 +186,7 @@ Selecting a building puts its own actions in place of the build menu. They follo
 |---|---|
 | Town Hall | Train workers, upgrade, government, repair |
 | Barracks, Flesh Vat, Grafting Hall | Train units, repair |
+| Stone Cutter, Forestry Station | Train gatherers, repair; the Stone Cutter also upgrades walls |
 | Laboratory | Research, by branch, and repair |
 | Launch Pad | Send resources up or bring them down, and repair |
 | Towers | Upgrade damage, speed or range, choose a target, repair |
@@ -195,6 +207,7 @@ Three kinds, each bad at what another is good at. All are on the Defensive page 
 
 - **Damage, speed and range are separate upgrades**, three levels each. Every tower gets its own, in any order, and can have all of them. Several can be worked on at once, and the tower goes on shooting. Level III needs Ballistics.
 - **Each has its own shot**: the Gun Tower fires its barrels in turn, the Scatter Tower a cone of pellets, and the Mortar a shell that can be seen flying. The shell follows its target and hurts only when it lands. Lobbers work the same way. All other shots hit at once.
+- **The dead fall away from the shot** that killed them. Skitters are too small for that and burst into a splat.
 - **Fire** is a fourth upgrade for the Scatter Tower, with one level, and needs Incendiaries.
 - More range doesn't change a Mortar's least range.
 - **Upgrades show on the tower**, one part per level: bone around the barrels for damage, flesh for speed, and a mast, an antenna and an eye for range.
@@ -327,7 +340,7 @@ Units are obstacles that walk, so that the player can rebuild the enemies' way a
 ## Armies
 An army is whatever is selected, or kept under a number. Units that are ordered to move, attack a spot, patrol or dig in together walk at the pace of the slowest.
 
-- **Dig in** turns an army into a ring that is closed all around. It takes at least one squad that can close the way. Workers and woodcutters can't dig in.
+- **Dig in** turns an army into a ring that is closed all around. It takes at least one squad that can close the way. Workers, woodcutters and quarriers can't dig in.
 - **The ring** is as wide as the lines of its squads allow. Those who fight hand to hand stand in it, the strongest towards the natives, and the others inside. If there are too few, some who shoot help out, or everybody spreads thinner. Cliffs, lakes, rocks and buildings are part of the ring, so an army closes less ground beside them.
 - **Before the click** the outline shows every place, and the route preview what the natives will do about it, also without pausing.
 - **Digging in takes 10 seconds** from when a unit is in its place. Then it takes 60% of the damage, and its shots reach 20% further. It still never lasts longer than a wall, so upgraded walls also help armies.
@@ -340,7 +353,7 @@ Selected units show their orders in place of the build menu. They work while pau
 
 | Order | Key | What it does |
 |---|---|---|
-| Move | M | Then click a spot. Units don't stop to fight until they get there. Workers and woodcutters take the closest work there |
+| Move | M | Then click a spot. Units don't stop to fight until they get there. Workers, woodcutters and quarriers take the closest work there |
 | Stop | S | Drop everything and guard this spot |
 | Hold | H | Stay exactly here, and fight only what is within reach |
 | Attack | A | Then click a native to go after it until it is dead, or a spot to go there and fight whatever comes near on the way |
@@ -351,13 +364,13 @@ Selected units show their orders in place of the build menu. They work while pau
 - **A right click** is Move, or Attack if it is on a native and any selected unit can fight. Units that can't fight then stay as they are.
 - **With Shift held**, Move, Attack and Patrol wait until a unit has done what it was told before. A worker finishes a building first. Any order without Shift drops those that wait.
 - After Attack, Move and Stop, units guard the spot where they ended up. Hold and Patrol last until the next order.
-- Workers and woodcutters told to stop or hold take no work until their next order, or until the flag of their building moves.
+- Workers, woodcutters and quarriers told to stop or hold take no work until their next order, or until the flag of their building moves.
 - Esc or a right click calls off an order that waits for a click.
 - **Build**: with workers selected, B opens the build menu.
 
 ## Abilities
-- What a building or unit can do is a list of parts in its data file, such as attack, move, build, income, extract, supplies, upkeep, train and territory (which lets the player build around it). A wall has none. Any building can have any mix of them, and buildings, units and enemies use the same attack.
-- Enemies have the move and attack parts. What is scattered over the map has parts too: rocks and trees can be collected from, solid outcrops and dense trees also block the way, and dense trees can be felled.
+- What a building or unit can do is a list of parts in its data file, such as attack, move, build, gather, income, extract, supplies, upkeep, train and territory (which lets the player build around it). A wall has none. Any building can have any mix of them, and buildings, units and enemies use the same attack.
+- Enemies have the move and attack parts. What is scattered over the map has parts too: rocks and trees can be gathered from, solid outcrops and dense trees also block the way, and dense trees can be felled.
 - **Everything is made of one material**: wood, rock, soil, water, metal or flesh. Materials have properties, such as how easily they burn. Fire depends on them.
 - The move part makes a building walk. It is not meant for the Town Hall.
 
@@ -406,4 +419,4 @@ Goal: prove the emergent-pathing mechanic is fun before building anything else a
 - Every placeholder gets a 1-line note on what it'd become if replaced with licensed/in-house art later — keeps the door open without doing the work now.
 
 ## Open questions and decisions
-Open questions are [issues](https://github.com/ergooding/quadrillions/issues): what workers do besides building (#21), among others. Choices already made, and why, are in [DECISIONS.md](DECISIONS.md).
+Open questions are [issues](https://github.com/ergooding/quadrillions/issues). Choices already made, and why, are in [DECISIONS.md](DECISIONS.md).

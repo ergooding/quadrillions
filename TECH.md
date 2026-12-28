@@ -67,7 +67,7 @@ Rationale:
 
 ### Abilities
 - `BuildingData`, `UnitData`, `EnemyData` and `SceneryData` all extend `EntityData`, which has a material and a list of `Ability` resources (`scripts/abilities/`). An ability holds only settings, shared by everything of the type.
-- Systems do the work for whatever has the ability: `TowerSystem` (buildings that attack), `WalkingBuildings` (buildings that move), `UnitManager` (units), `Economy` (income, extraction, supplies, upkeep), `Construction` (workers), `Forestry` (woodcutters), `Training`, `HordeManager` (enemies) and `Terrain` (scattered things that block). State during play is kept there, in `Weapon` and `Mover` objects for attacking and moving.
+- Systems do the work for whatever has the ability: `TowerSystem` (buildings that attack), `WalkingBuildings` (buildings that move), `UnitManager` (units), `Economy` (income, supplies, upkeep), `Construction` (workers), `Gathering` (units that gather, and the nodes they bring it to), `Forestry` (woodcutters), `Training`, `HordeManager` (enemies) and `Terrain` (scattered things that block). State during play is kept there, in `Weapon` and `Mover` objects for attacking and moving.
 - Whether a shot reaches its target is decided by `AttackAbility.can_reach`, for buildings and units alike. `RangeOutline` draws the same rule on the ground.
 - A squad is one `PlayerUnit` with a `Squad`, whose members have a position, a place in the line and a `Weapon` each. Only the leader finds paths; members follow the way it took. Twelve squads took about 1 ms per frame on the slow cloud machine, and more in the middle of a crowd of 2000 enemies.
 - The health of a building when nothing is broken is `BuildingData.full_health()`, which counts what has been researched. Don't use `max_health` for a building that is there.
@@ -75,7 +75,8 @@ Rationale:
 - A walking building is lifted off `BuildGrid` and settled again on arrival (`building_lifted`, `building_settled`). In between it keeps its health and stays registered. Walking buildings find their way with A* on the grid, because the navmesh only fits things as small as a native.
 - `Selection` keeps `buildings`, `units` (enemies) and `own_units`, of which only one has anything in it. `building`, `unit` and `own_unit` are the one that leads, whose type decides which commands show; Tab changes it. What only fits one type, such as training and upgrading, goes to `leading_buildings()`, and everything else to the whole list.
 - Keys are read in `main.gd`: first those that always work (`_press_general_key`), then the letters of the buttons that show (`_press_button_key`). The camera's keys are actions in `project.godot`.
-- `UnitOrders` turns buttons, keys and clicks into orders for the selected units, and takes them off their work first (`dismiss` in `Construction` and `Forestry`). `UnitManager` carries them out. `PlayerUnit.order` is the last order, and `takes_work` says whether a system may give the unit work. Orders given with Shift wait in `PlayerUnit.queued`, and `UnitOrders` hands out the next one when the unit has nothing left to do.
+- `UnitOrders` turns buttons, keys and clicks into orders for the selected units, and takes them off their work first (`dismiss` in `Construction`, `Forestry` and `Gathering`). `UnitManager` carries them out. `PlayerUnit.order` is the last order, and `takes_work` says whether a system may give the unit work. Orders given with Shift wait in `PlayerUnit.queued`, and `UnitOrders` hands out the next one when the unit has nothing left to do.
+- `Gathering` finds deposits by spreading out from the node over free cells, so the first it meets is the shortest walk. It stops there, which takes well under a millisecond near deposits, and about 230 ms if it has to go over the whole map in vain. Answers are kept until something is built, cleared or claimed. The preview while placing asks the same function.
 - `BuildHistory` keeps the undo and redo steps. It puts a building back as a site with its work already done, so it returns through the same signals as any finished building.
 - A placed building is first a site on `BuildGrid` (`site_added`, `site_removed`), and `Construction` sends workers to it. `building_registered` only fires once it is finished, so systems never see unfinished buildings. Its node stays the same, but is on no collision layer until then, so the navmesh ignores it.
 - `BuildingData.can_carry` lists what can be placed on top of a building, such as towers on a wall. `BuildingPlacer.mount` makes that an upgrade if the building stands, or changes the site (`site_changed`) if it doesn't. The node stays the same, so `BuildHistory` keeps its entry.
@@ -107,6 +108,10 @@ Rationale:
 - What a shot looks like is a `ShotLook`, the `look` of an `AttackAbility`. The files are in `resources/shot_looks/`. It decides nothing.
 - Flashes, streaks, smoke and chunks are instances of one MultiMesh. `shot_bit.gdshader` moves them from when they were made, so they cost nothing after that. The columns of their transforms hold speed, sizes and times, not a real transform. Only eight lights are shared by all flashes.
 - `TowerSystem` sends `fired` before it shoots, so that `BuildingLook` turns the turret first and `muzzle` is where the barrel really ends.
+
+### Deaths
+- `HordeManager.damage_unit` takes the way of the hit, and `strike` passes on that of the attack. Whatever hurts natives should give one, or they fall forwards.
+- One who dies on its feet gets a `Flight.fall` and joins `_bodies`, which are only drawn. A type with `splats` in its data goes to `Splats` instead: one MultiMesh of spots that a shader draws by their age. 700 deaths at once spend 5 ms on this, and 250 bodies cost up to 1.8 ms per step.
 
 ### Explosions
 - `Push` is a setting of `AttackAbility` and `BurstAbility`: how fast, how far, and how wide. With an `arc` below 360 it is a blow that sweeps to the front, for `HordeManager.push(at, push, facing)`.

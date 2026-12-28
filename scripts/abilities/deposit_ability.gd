@@ -1,5 +1,5 @@
-## DepositAbility — buildings with an ExtractAbility can collect a resource from it. For
-## scattered things only: Economy divides them among the buildings.
+## DepositAbility — units with a GatherAbility can gather a resource from it. For
+## scattered things only: Gathering divides them among the units.
 class_name DepositAbility
 extends Ability
 

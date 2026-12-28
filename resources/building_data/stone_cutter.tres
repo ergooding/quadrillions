@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="BuildingData" load_steps=9 format=3]
+[gd_resource type="Resource" script_class="BuildingData" load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
@@ -7,6 +7,14 @@
 [ext_resource type="Script" path="res://scripts/abilities/research_ability.gd" id="research"]
 [ext_resource type="Resource" path="res://resources/tech_data/masonry.tres" id="masonry"]
 
+[ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="unit_data"]
+[ext_resource type="Resource" path="res://resources/unit_data/quarrier.tres" id="quarrier"]
+[ext_resource type="Script" path="res://scripts/abilities/train_ability.gd" id="train"]
+
+[sub_resource type="Resource" id="TrainAbility"]
+script = ExtResource("train")
+units = Array[ExtResource("unit_data")]([ExtResource("quarrier")])
+
 [sub_resource type="Resource" id="ResearchAbility"]
 script = ExtResource("research")
 tree = ExtResource("masonry")
@@ -14,16 +22,14 @@ tree = ExtResource("masonry")
 [sub_resource type="Resource" id="ExtractAbility"]
 script = ExtResource("extract")
 resource = "stone"
-reach = 2
-per_cell = 1
-interval = 10.0
+worker = ExtResource("quarrier")
 
 [resource]
 script = ExtResource("1")
 id = "stone_cutter"
 display_name = "Stone Cutter"
 material = ExtResource("material")
-description = "Cuts stone from the rocks around it. More rocks in reach means more stone. Also makes all walls and towers stronger."
+description = "Comes with a Quarrier. Makes all walls and towers stronger."
 category = 0
 hotkey = "C"
 footprint = Vector2i(2, 2)
@@ -32,4 +38,4 @@ color = Color(0.45, 0.5, 0.6, 1.0)
 height = 1.2
 max_health = 30.0
 build_time = 15.0
-abilities = Array[ExtResource("ability")]([SubResource("ExtractAbility"), SubResource("ResearchAbility")])
+abilities = Array[ExtResource("ability")]([SubResource("ExtractAbility"), SubResource("TrainAbility"), SubResource("ResearchAbility")])

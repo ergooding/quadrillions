@@ -12,6 +12,7 @@ This needs no code if the parts exist: armor, shooting, mending, bursting and br
 
 - `EnemyData` holds what a type shares besides its parts, `HordeUnit` what one enemy is doing, and `HordeManager` does the rest.
 - **Movement is not here.** Enemies move with `FlowField.step`, and `RoutePreview` runs the same code. See [navigation](../navigation/CLAUDE.md).
+- **Pass the way of a hit** to `damage_unit`, because the dead fall that way. Set `splats` in the data of a type that is too small to fall over.
 - An enemy with a `flight` is being thrown and does nothing else. Whatever gives enemies something to do must skip it.
 - **What enemies go for** is decided by the flow alone: the Town Hall, and other buildings by their `target_distance`. Don't pick targets per enemy, or the preview would be wrong.
 - **Enemies don't leave their way** to fight the player's units. They fight what comes within `unit_reach` and go on. Otherwise the preview would be wrong. A unit that closes the way is attacked like a building, only where the way leads through it.

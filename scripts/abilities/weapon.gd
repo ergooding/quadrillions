@@ -54,6 +54,6 @@ func attack(
 	if ability.is_lobbed:
 		shots.launch(enemy, muzzle, at, damage(), ability)
 		return
-	horde.strike(enemy, at, damage(), ability)
+	horde.strike(enemy, at, damage(), ability, at - muzzle)
 	if ability.is_ranged():
 		shots.fire(muzzle, at, ability, side)

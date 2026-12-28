@@ -21,6 +21,7 @@ const COLORS: Dictionary = {
 const OUTSIDE: Array[String] = [
 	"habitat", "market", "laboratory", "launch_pad", "flesh_vat", "grafting_hall", "mortar",
 	"scatter_tower", "forward_base", "citadel", "palace", "behemoth", "lobber", "mender", "stalker", "martyr",
+	"quarrier",
 ]
 
 const PICTURES: Dictionary = {
@@ -37,6 +38,7 @@ const PICTURES: Dictionary = {
 	"citadel": "3 8 20 11 steel; 1 4 6 15 steel; 19 4 6 15 steel; 9 3 8 6 steel; 1 2 2 2 steel; 5 2 2 2 steel; 19 2 2 2 steel; 23 2 2 2 steel; 11 13 4 6 black!; 11 5 4 2 red!; 3 8 2 3 black!; 21 8 2 3 black!",
 	"palace": "2 10 22 9 pink; 4 6 4 4 gold; 18 6 4 4 gold; 9 4 8 6 white; 12 1 2 3 gold; 5 12 2 7 white; 9 12 2 7 white; 15 12 2 7 white; 19 12 2 7 white; 12 13 2 6 black!",
 	# Units
+	"quarrier": "8 9 8 7 blue; 9 4 6 5 sand; 8 2 8 3 steel; 13 6 1 1 black!; 9 16 2 3 dark; 13 16 2 3 dark; 16 10 3 2 blue; 19 4 1 10 wood; 16 2 7 2 steel; 15 4 2 1 steel!; 22 4 2 1 steel!; 1 13 6 6 stone; 3 11 4 2 stone",
 	"behemoth": "4 4 18 11 violet; 2 7 4 10 flesh; 20 7 4 10 flesh; 9 1 8 5 flesh; 10 3 2 1 gold!; 14 3 2 1 gold!; 6 15 5 4 dark; 15 15 5 4 dark; 7 7 12 2 sand; 7 10 12 2 sand",
 	"lobber": "7 8 10 8 green; 9 4 6 5 lime; 10 6 1 1 black!; 13 6 1 1 black!; 6 16 3 3 dark; 15 16 3 3 dark; 18 4 2 6 green; 19 1 5 4 lime",
 	"mender": "9 7 8 9 teal; 10 3 6 5 white; 11 5 1 1 black!; 14 5 1 1 black!; 9 16 2 3 dark; 15 16 2 3 dark; 20 5 2 8 red!; 17 8 8 2 red!",

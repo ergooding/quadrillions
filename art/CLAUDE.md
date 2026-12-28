@@ -16,7 +16,7 @@ bash art/export.sh             # all of them, or name scripts: bash art/export.s
 | `landscape.py` | Trees, rocks, crags, pebbles, grass and reeds |
 | `placeholder.py` | The stand-in for buildings without a model, one per footprint |
 | `motion.py` | Joints, steps and poses, shared by everything that moves |
-| `worker.py` | The worker and the woodcutter |
+| `worker.py` | The worker, the woodcutter and the quarrier |
 | `natives.py` | The enemies, and the stand-in for native buildings |
 | `abominations.py` | The player's fighting units |
 

@@ -213,7 +213,14 @@ static func _numbers(data: EntityData) -> String:
 		])
 	var extract := ExtractAbility.of(data)
 	if extract != null:
-		lines.append("Collects %s" % Economy.display_name(extract.resource).to_lower())
+		lines.append("Takes in %s" % Economy.display_name(extract.resource).to_lower())
+		if extract.worker != null:
+			lines.append("Comes with a %s" % extract.worker.display_name)
+	var gather := GatherAbility.of(data)
+	if gather != null:
+		lines.append("Gathers %d %s in %s seconds, and carries them back" % [
+			gather.batch, Economy.display_name(gather.resource).to_lower(), _number(gather.work_time)
+		])
 	var supplies := SuppliesAbility.of(data)
 	if supplies != null:
 		lines.append("Provides %d supplies" % supplies.amount)

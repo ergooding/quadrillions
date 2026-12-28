@@ -11,9 +11,7 @@
 [sub_resource type="Resource" id="ExtractAbility"]
 script = ExtResource("extract")
 resource = "timber"
-reach = 2
-per_cell = 1
-interval = 10.0
+worker = ExtResource("3")
 
 [sub_resource type="Resource" id="TrainAbility"]
 script = ExtResource("train")
@@ -24,7 +22,7 @@ script = ExtResource("1")
 id = "forestry_station"
 display_name = "Forestry Station"
 material = ExtResource("material")
-description = "Harvests nearby trees and trains woodcutters."
+description = "Comes with a Woodcutter."
 category = 0
 hotkey = "L"
 footprint = Vector2i(2, 2)

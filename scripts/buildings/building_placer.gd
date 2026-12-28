@@ -54,6 +54,7 @@ const SITE_COLOR := Color(0.95, 0.62, 0.20)
 # Injected by main.gd.
 var camera: Camera3D = null
 var buildings_parent: Node3D = null
+var gathering: Gathering = null
 var upgrades: Upgrades = null
 var improvements: Improvements = null
 var build_area: BuildArea = null
@@ -413,16 +414,17 @@ func _site_problem(data: BuildingData, cell: Vector2i) -> String:
 	if not BuildGrid.can_place(cell, data.footprint, data):
 		return "Can't build there."
 	var extract := ExtractAbility.of(data)
-	if extract != null and Economy.extracted_at(data, cell).is_empty():
-		return "There is no free %s in reach." % Economy.display_name(extract.resource).to_lower()
+	if extract != null and gathering.first_patch(data, cell) == null:
+		return "No free %s can be reached from there." % Economy.display_name(extract.resource).to_lower()
 	return ""
 
 
-## What the building being placed would collect from deposits where the cursor is.
+## What the gatherer that comes with the building being placed would bring in a minute, if it
+## were placed where the cursor is.
 func get_ghost_extraction() -> Dictionary:
 	if plan.is_empty():
 		return {}
-	return Economy.extracted_at(plan.back().data, plan.back().cell)
+	return gathering.expected_at(plan.back().data, plan.back().cell)
 
 
 ## True while the cursor is on a panel or button rather than the map.

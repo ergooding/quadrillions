@@ -32,6 +32,12 @@ const BRACED: float = 2.0
 const DEAD_LIES: float = 1.6
 const DEAD_SINKS: float = 1.2
 const SINK_SPEED: float = 0.5
+## How fast one who is shot dead starts to tip over, in radians per second, at a weight of 1,
+## and how fast it is knocked back.
+const KNOCK_OVER: float = 4.0
+const KNOCK_BACK: float = 1.8
+## What is left of the turn when the body hits the ground and bounces up a little.
+const BODY_BOUNCE: float = 0.22
 
 ## Along the ground, and upwards.
 var velocity: Vector3 = Vector3.ZERO
@@ -55,6 +61,8 @@ var _rest: float = 0.0
 var _is_down: bool = false
 var _time: float = 0.0
 var _lies: float = 0.0
+## For one who tips over with its feet on the ground: how high its middle is. Otherwise 0.
+var _tips_from: float = 0.0
 
 
 func _init(push: Vector3, margin: float, is_native: bool, keeps_line: bool = false) -> void:
@@ -64,6 +72,18 @@ func _init(push: Vector3, margin: float, is_native: bool, keeps_line: bool = fal
 	add(push)
 
 
+## The fall of one who was killed on its feet: it tips over towards a side, tall ones slower.
+static func fall(towards: Vector3, tall: float, weight: float, margin: float) -> Flight:
+	var result := Flight.new(Vector3.ZERO, margin, true)
+	var force := 1.0 / sqrt(maxf(weight, 0.3))
+	result.way = towards
+	result.velocity = towards * KNOCK_BACK * force
+	result._spin = KNOCK_OVER * force
+	result._rest = PI * 0.5
+	result._tips_from = tall * 0.5
+	return result
+
+
 ## Another push while it flies.
 func add(push: Vector3) -> void:
 	# Several at once don't send it into the clouds.
@@ -71,6 +91,7 @@ func add(push: Vector3) -> void:
 	velocity += push
 	velocity.y = up
 	velocity = velocity.limit_length(TOP_SPEED)
+	_tips_from = 0.0
 	var along := Vector3(push.x, 0.0, push.z)
 	if along.length_squared() > 0.0001:
 		way = along.normalized()
@@ -81,6 +102,11 @@ func add(push: Vector3) -> void:
 
 func is_flying() -> bool:
 	return not _is_down
+
+
+## False once it lies still, at least for now.
+func is_moving() -> bool:
+	return not _is_down or velocity != Vector3.ZERO
 
 
 ## False once it stands again.
@@ -114,6 +140,8 @@ func move(from: Vector3, delta: float) -> Vector3:
 
 ## The same for one who died: it stays down, and sinks.
 func move_dead(from: Vector3, delta: float) -> Vector3:
+	if _tips_from > 0.0:
+		return _tip_over(from, delta)
 	if not _is_down or velocity != Vector3.ZERO:
 		return move(from, delta)
 	_time += delta
@@ -121,6 +149,28 @@ func move_dead(from: Vector3, delta: float) -> Vector3:
 	if _time > DEAD_LIES:
 		height -= SINK_SPEED * delta
 	return from
+
+
+## Like a pole that falls: slowly at first. The body turns around its middle when it is drawn,
+## so that moves ahead, and the feet stay where they are.
+func _tip_over(from: Vector3, delta: float) -> Vector3:
+	_spin += GRAVITY / (_tips_from * 2.0) * sin(tilt) * delta
+	tilt += _spin * delta
+	if tilt >= _rest:
+		tilt = _rest
+		_spin *= -BODY_BOUNCE
+		if _spin > -0.8:
+			_tips_from = 0.0
+			_is_down = true
+			_time = 0.0
+			velocity = Vector3.ZERO
+			return from
+	velocity = velocity.move_toward(Vector3.ZERO, FRICTION * 0.4 * delta)
+	var knocked := velocity
+	velocity += way * cos(tilt) * _spin * _tips_from
+	var result := _slide(from, delta)
+	velocity = knocked
+	return result
 
 
 func _hit_ground() -> void:
