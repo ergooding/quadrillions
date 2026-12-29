@@ -1,6 +1,7 @@
 ## SoundMixer — the buses that all sound goes through, and what they do to it:
 ##
 ##   Alerts                       as they are
+##   Music                        as it is, too
 ##   Direct                       clear and full, only heard while something is selected
 ##   Drone <- Crowds, Voices      through a small microphone that loses detail with distance
 ##
@@ -10,6 +11,7 @@ class_name SoundMixer
 extends Node3D
 
 const ALERTS: StringName = &"Alerts"
+const MUSIC: StringName = &"Music"
 const DIRECT: StringName = &"Direct"
 const DRONE: StringName = &"Drone"
 const CROWDS: StringName = &"Crowds"
@@ -17,7 +19,8 @@ const VOICES: StringName = &"Voices"
 ## Each can only go to one before it. A later one is mixed first, so Voices has to come last for
 ## Crowds to hear it.
 const ORDER: Array[Array] = [
-	[ALERTS, &"Master"], [DIRECT, &"Master"], [DRONE, &"Master"], [CROWDS, DRONE], [VOICES, DRONE],
+	[ALERTS, &"Master"], [MUSIC, &"Master"], [DIRECT, &"Master"], [DRONE, &"Master"],
+	[CROWDS, DRONE], [VOICES, DRONE],
 ]
 ## The highest that anybody hears, in hertz.
 const ALL: float = 16000.0
@@ -29,7 +32,7 @@ var recipe: SoundRecipe = null
 var _low := AudioEffectHighPassFilter.new()
 var _high := AudioEffectLowPassFilter.new()
 var _drive := AudioEffectDistortion.new()
-var _wall := AudioEffectLowPassFilter.new()   # over the direct feed while the game is paused
+var _wall := AudioEffectLowPassFilter.new()   # over the direct feed and the music while the game is paused
 var _radio: AudioStreamPlayer3D = null
 
 var _muffled: float = 0.0
@@ -62,6 +65,7 @@ func _ready() -> void:
 	gain.gain = recipe.drone_gain
 	_set_effects(_bus(DRONE), [_low, _drive, _high, gain])
 	_set_effects(_bus(DIRECT), [_wall])
+	_set_effects(_bus(MUSIC), [_wall])
 	var give_way := AudioEffectCompressor.new()
 	give_way.sidechain = VOICES
 	give_way.threshold = -14.0
@@ -135,6 +139,8 @@ func update(ear: SoundEar, delta: float) -> void:
 	var less := -recipe.pause_less * _muffled - recipe.duck * _ducked
 	AudioServer.set_bus_volume_db(_bus(DRONE), less - recipe.feed_rest * ear.feed)
 	AudioServer.set_bus_volume_db(_bus(DIRECT), less + _db(ear.feed))
+	AudioServer.set_bus_volume_db(_bus(MUSIC), _db(Settings.amount(&"sound_music"))
+		- recipe.pause_less * _muffled - recipe.music_duck * _ducked)
 	AudioServer.set_bus_volume_db(_bus(ALERTS), _db(Settings.amount(&"sound_alerts")))
 	AudioServer.set_bus_volume_db(0, _db(Settings.amount(&"sound_volume")))
 

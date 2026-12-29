@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="SoundRecipe" load_steps=34 format=3]
+[gd_resource type="Resource" script_class="SoundRecipe" load_steps=33 format=3]
 
 [ext_resource type="Script" path="res://scripts/sound/sound_recipe.gd" id="sound_recipe"]
 [ext_resource type="Script" path="res://scripts/sound/crowd_layer.gd" id="crowd_layer"]
@@ -17,14 +17,13 @@
 [ext_resource type="AudioStream" path="res://resources/sounds/roar.wav" id="roar"]
 [ext_resource type="AudioStream" path="res://resources/sounds/radio.wav" id="radio"]
 [ext_resource type="AudioStream" path="res://resources/sounds/machine.wav" id="machine"]
-[ext_resource type="AudioStream" path="res://resources/sounds/breath.wav" id="breath"]
-[ext_resource type="AudioStream" path="res://resources/sounds/murmur.wav" id="murmur"]
 [ext_resource type="AudioStream" path="res://resources/sounds/alert_attack.wav" id="alert_attack"]
 [ext_resource type="AudioStream" path="res://resources/sounds/alert_home.wav" id="alert_home"]
 [ext_resource type="AudioStream" path="res://resources/sounds/alert_breach.wav" id="alert_breach"]
 [ext_resource type="AudioStream" path="res://resources/sounds/alert_lost.wav" id="alert_lost"]
 [ext_resource type="AudioStream" path="res://resources/sounds/alert_wave.wav" id="alert_wave"]
 [ext_resource type="AudioStream" path="res://resources/sounds/alert_fire.wav" id="alert_fire"]
+[ext_resource type="Resource" path="res://resources/sound_data/music/standing_watch.tres" id="music"]
 
 [sub_resource type="Resource" id="layer_swarm"]
 script = ExtResource("crowd_layer")
@@ -107,5 +106,4 @@ wave = SubResource("alert_wave_signal")
 fire = SubResource("alert_fire_signal")
 radio = ExtResource("radio")
 building = ExtResource("machine")
-unit = ExtResource("breath")
-native = ExtResource("murmur")
+music = ExtResource("music")

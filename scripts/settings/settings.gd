@@ -22,6 +22,7 @@ const DEFAULTS: Dictionary = {
 	&"feed_readout": false,    ## the recording lamp, clock and heading in the picture
 	&"feed_over_interface": false,
 	&"sound_volume": 0.7,      ## from 0 to 1, of everything; see SoundMixer
+	&"sound_music": 0.7,       ## the same, of the music alone
 	&"sound_alerts": 1.0,      ## the same, of alerts alone
 	&"sound_microphone": 1.0,  ## how much the drone's microphone does to the sound
 	&"sound_direct": true,     ## listen to what is selected directly; see BattleSound

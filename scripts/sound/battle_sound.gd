@@ -3,7 +3,7 @@
 ##
 ## HordeManager, UnitManager and Shots tell it what happens in a fight, and the rest it hears from
 ## signals. Its parts do the work: SoundVoices for what is heard once, CrowdSounds for the swarm,
-## SoundAlerts for what must never be missed, SoundEar for where the player listens from, and
+## SoundAlerts for what must never be missed, BattleMusic for the music, SoundEar for where the player listens from, and
 ## SoundMixer for what the microphones make of it. The numbers are in a SoundRecipe.
 class_name BattleSound
 extends Node
@@ -21,11 +21,14 @@ var ear := SoundEar.new()
 var voices := SoundVoices.new()
 var crowds := CrowdSounds.new()
 var alerts := SoundAlerts.new()
+var music := BattleMusic.new()
 var mixer := SoundMixer.new()
 
 ## What is always heard of the selected thing.
 var _own: AudioStreamPlayer3D = null
 var _switch: AudioStreamPlayer3D = null
+## Those whose steps are heard: who -> [where it was, how far it is from its next step].
+var _walks: Dictionary = {}
 
 
 func _ready() -> void:
@@ -44,6 +47,9 @@ func _ready() -> void:
 	alerts.recipe = recipe
 	alerts.ear = ear
 	alerts.fill(mixer)
+	music.recipe = recipe
+	music.horde_manager = horde_manager
+	music.fill(mixer)
 	_own = mixer.make_player(SoundMixer.DIRECT)
 	_own.volume_db = recipe.own_loudness
 	_switch = mixer.make_player(SoundMixer.ALERTS)
@@ -67,6 +73,9 @@ func _process(delta: float) -> void:
 	alerts.update(delta)
 	voices.update(delta)
 	crowds.update(delta)
+	music.update(delta, get_tree().paused)
+	if not get_tree().paused:
+		_hear_steps()
 
 
 # ---------------------------------------------------------------------------
@@ -93,19 +102,48 @@ func struck(data: EntityData, at: Vector3) -> void:
 func native_died(data: EnemyData, at: Vector3) -> void:
 	var usual := recipe.large_death if data.weight >= recipe.large_from else recipe.small_death
 	voices.hear(_death_of(data, usual), at)
+	music.stir()
 
 
 ## A native hit a building or a unit of the player's.
 func building_hit(at: Vector3) -> void:
 	voices.hear(recipe.blow_on_building, at)
+	music.stir()
 
 
 func unit_hit(data: UnitData, at: Vector3, is_dead: bool) -> void:
 	voices.hear(_death_of(data, recipe.large_death) if is_dead else recipe.blow_on_unit, at)
+	music.stir()
 
 
 static func _death_of(data: EntityData, usual: SoundKind) -> SoundKind:
 	return data.sound.death if data.sound != null and data.sound.death != null else usual
+
+
+# ---------------------------------------------------------------------------
+# Steps
+# ---------------------------------------------------------------------------
+
+## Only giants and walking buildings are heard as they walk, and nothing while they stand.
+func _hear_steps() -> void:
+	var before := _walks
+	_walks = {}
+	for unit: PlayerUnit in unit_manager.units:
+		if unit.data.sound != null and unit.data.sound.step != null and unit.flight == null:
+			_walk(unit, unit.position, unit.data.sound, before)
+	for building: Node3D in BuildGrid.walking_buildings():
+		var data: BuildingData = building.get_meta("building_data")
+		if data.sound != null and data.sound.step != null:
+			_walk(building, building.position, data.sound, before)
+
+
+func _walk(who: Object, at: Vector3, set: SoundSet, before: Dictionary) -> void:
+	var walk: Array = before.get(who, [at, set.step_length])
+	var left: float = walk[1] - Vector2(at.x - walk[0].x, at.z - walk[0].z).length()
+	if left <= 0.0:
+		left = set.step_length
+		voices.hear(set.step, at)
+	_walks[who] = [at, left]
 
 
 # ---------------------------------------------------------------------------
@@ -159,17 +197,13 @@ func _change_over(next: Variant) -> void:
 	if next == null:
 		return
 	ear.feed = 0.0
+	# Whoever moves is only heard by what it does.
+	var data: BuildingData = null if not next is Node3D else next.get_meta("building_data", null)
+	if data == null or MoveAbility.of(data) != null:
+		_own.stop()
+		return
 	var loop := recipe.building
-	var data: EntityData = null
-	if next is PlayerUnit:
-		loop = recipe.unit
-		data = next.data
-	elif next is HordeUnit:
-		loop = recipe.native
-		data = next.data
-	elif next is Node3D:
-		data = next.get_meta("building_data", null)
-	if data != null and data.sound != null and data.sound.own != null:
+	if data.sound != null and data.sound.own != null:
 		loop = data.sound.own
 	if _own.stream != loop or not _own.playing:
 		_own.stream = loop

@@ -80,11 +80,27 @@ extends Resource
 @export var feed_rest: float = 15.0
 ## Seconds it takes to change over.
 @export var feed_time: float = 0.2
-## What is always heard of a building, a unit and a native without a SoundSet, in decibels as loud as own_loudness.
+## What is always heard of a selected building that stands still and whose SoundSet names nothing.
 @export var building: AudioStream = null
-@export var unit: AudioStream = null
-@export var native: AudioStream = null
-@export var own_loudness: float = -7.0
+@export var own_loudness: float = -10.0
+
+@export_group("Music")
+@export var music: MusicPiece = null
+## How much is going on: every blow and death counts one, and in so many seconds a third is left.
+@export var heat_lasts: float = 6.0
+## It never gets more than this, so that a long fight is over as soon as a short one.
+@export var heat_most: float = 24.0
+## With so much of it there is a battle, until it falls below the second.
+@export var battle_from: float = 14.0
+@export var battle_until: float = 4.0
+## A mood stays for at least so many seconds before a calmer one.
+@export var mood_lasts: float = 10.0
+## Seconds for a layer to come in and to go.
+@export var layer_in: float = 2.5
+@export var layer_out: float = 6.0
+@export var music_loudness: float = -6.0
+## Decibels that it gives way to an alert by.
+@export var music_duck: float = 7.0
 
 @export_group("Pause")
 ## All but the alerts are muffled: only what lies between so many hertz is left, and so many

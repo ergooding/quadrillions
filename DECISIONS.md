@@ -21,6 +21,12 @@ An explosion shoves the drone away from it, and it rattles until it has settled.
 - **Result:** in `main`.
 - **Unconfirmed:** that it goes for all rows of the formation, so those who shoot also pass those who can't fight. That those in the way slow down to a quarter meanwhile. That whoever has arrived already stays where it is, and the others go around it. How early they step aside (6 cells) and how fast (60% of their speed).
 
+### Music follows the fight, and only giants make a noise as they move
+- **Decided by Evan:** music "somewhere between our current sounds and the starcraft 1 soundtrack for inspiration". After a sample: "i love the music approach and am very on board with it".
+- **Decided by Evan:** nothing smaller than one of the giants makes movement noises, and the giants sound more like RoboCop when he moves around. The noise that played while a unit was selected ("boom ssshk") was confusing. This replaces the sounds of their own that selected units and locals had in the direct feed.
+- **Result:** in `main`. One original piece in four layers, "Standing watch", which goes from calm over watchful to battle. The Behemoth, the Strider and walking buildings have servo steps, heard only while they walk. "Sound" in [DESIGN.md](DESIGN.md) describes both.
+- **Unconfirmed:** that walking buildings count as giants, that these steps are also heard when nothing is selected, and that a selected building that stands still keeps a quiet hum, now without a beat. When the mood changes, how loud the music is, that it doesn't go through the drone's microphone, gives way to alerts and is muffled while paused.
+
 ### The drone is quieter, and units, towers and locals sound like what they are
 - **Decided by Evan:** after hearing the first version, "the drone sounds are a little much", and some of it should feel more specific to the units involved. The direction stays: "i love the direction".
 - **Result:** in `main`. The hum of the rotors is gone, the hiss is about 18 decibels quieter, and the microphone distorts less and lets more through. Shots, blows by hand, deaths and the direct feed differ by who is involved, and a crowd by its civilization. "Sound" in [DESIGN.md](DESIGN.md) describes it.

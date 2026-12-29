@@ -1,10 +1,8 @@
-[gd_resource type="Resource" script_class="SoundSet" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="SoundSet" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/sound/sound_set.gd" id="script"]
-[ext_resource type="AudioStream" path="res://resources/sounds/own_brutes.wav" id="own"]
 [ext_resource type="Resource" path="res://resources/sound_data/maul.tres" id="strike"]
 
 [resource]
 script = ExtResource("script")
-own = ExtResource("own")
 strike = ExtResource("strike")

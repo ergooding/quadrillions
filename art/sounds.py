@@ -231,53 +231,17 @@ def radio():
 
 
 def machine():
-    """A building of the player's from inside: current, and a slow pump."""
+    """A building of the player's from inside: current, and air in the pipes. Nothing in it beats,
+    because a rhythm sounds like something that happens."""
     t = seconds(LOOP_SECONDS)
-    out = ring()
+    out = noise(LOOP_SECONDS, 250, 900) * 0.25
     for harmonic, loudness in [(1, 1.0), (2, 0.6), (3, 0.45), (4, 0.2), (7, 0.12)]:
         turns = round(55 * harmonic * LOOP_SECONDS)
         out += np.sin(2 * np.pi * turns * t / LOOP_SECONDS + harmonic) * loudness
-    beats = 5
-    for i in range(beats):
-        at = i * LOOP_SECONDS / beats
-        put(out, tone(0.35, 95, 48, 0.08) * fade(0.35, 0.01, 0.1), at, 3.0)
-        put(out, noise(0.6, 700, 3500) * fade(0.6, 0.12, 0.15), at + 0.45, 0.5)
-    return level(out, 0.12)
+    return level(out, 0.08)
 
 
-def breath():
-    """A unit of the player's: a respirator, a pulse and a joint that needs oil."""
-    out = ring()
-    for i in range(2):
-        at = i * LOOP_SECONDS / 2
-        put(out, noise(1.1, 700, 2600) * np.sin(np.pi * seconds(1.1) / 1.1) ** 2, at, 0.6)
-        put(out, noise(1.4, 250, 1300) * np.sin(np.pi * seconds(1.4) / 1.4) ** 2, at + 1.4, 0.9)
-        put(out, tone(0.3, 900, 1300, 0.2, "saw") * fade(0.3, 0.1, 0.08), at + 2.9, 0.12)
-    beats = 8
-    for i in range(beats):
-        for later, loudness in [(0.0, 1.0), (0.2, 0.7)]:
-            put(out, tone(0.16, 80, 45, 0.04) * fade(0.16, 0.008, 0.04),
-                i * LOOP_SECONDS / beats + later, 3.0 * loudness)
-    return level(out, 0.11)
-
-
-def murmur():
-    """A local from close by."""
-    out = ring()
-    at = 0.2
-    while at < LOOP_SECONDS - 0.4:
-        for _ in range(rng.integers(2, 6)):
-            pitch = rng.uniform(150, 210)
-            length = rng.uniform(0.1, 0.24)
-            put(out, voice(length, pitch, pitch * rng.uniform(0.85, 1.1), MOUTHS[rng.integers(3)]),
-                at, rng.uniform(0.6, 1.0))
-            at += length * 0.9
-        at += rng.uniform(0.4, 1.1)
-    put(out, noise(LOOP_SECONDS, 300, 1500) * 0.04, 0.0)
-    return level(out, 0.1)
-
-
-# What is heard of the selected thing. Shorter, because there are many of them.
+# What is heard of a selected building.
 OWN_SECONDS = 4.0
 
 
@@ -289,200 +253,12 @@ def beats_of(count):
     return [i * OWN_SECONDS / count for i in range(count)]
 
 
-def talk(out, count, low, high, loudness=0.8):
-    for _ in range(count):
-        pitch = rng.uniform(low, high)
-        put(out, voice(rng.uniform(0.1, 0.24), pitch, pitch * rng.uniform(0.85, 1.1),
-                       MOUTHS[rng.integers(3)]), rng.uniform(0, OWN_SECONDS), loudness)
-
-
 def breathe(out, count, length, low, high, loudness=0.8):
     """In and out, count times."""
     for at in beats_of(count):
         shape = np.sin(np.pi * seconds(length) / length) ** 2
         put(out, noise(length, high * 0.6, high * 1.6) * shape, at, loudness * 0.6)
         put(out, noise(length, low, high) * shape, at + OWN_SECONDS / count * 0.48, loudness)
-
-
-def pulse(out, count, pitch, loudness):
-    for at in beats_of(count):
-        for later, share in [(0.0, 1.0), (0.2, 0.7)]:
-            put(out, tone(0.18, pitch * 1.7, pitch, 0.04) * fade(0.18, 0.008, 0.045), at + later,
-                loudness * share)
-
-
-def own_city():
-    """Sandals, a bronze shield that knocks against its strap, and talk."""
-    out = own_ring()
-    talk(out, 7, 170, 260)
-    for at in beats_of(8):
-        put(out, noise(0.06, 600, 1800) * fade(0.06, 0.003, 0.015), at, 0.7)
-        put(out, ring_of(rng.uniform(1400, 1700), [1.0, 1.48, 2.1], 0.4, 0.1), at + 0.05, 0.22)
-    return level(out, 0.1)
-
-
-def own_kingdom():
-    """Mail, leather and talk."""
-    out = own_ring()
-    talk(out, 7, 130, 200)
-    for at in beats_of(7):
-        for _ in range(9):
-            f = rng.uniform(3000, 5500)
-            put(out, noise(0.03, f, f * 1.3) * fade(0.03, 0.001, 0.008),
-                at + rng.uniform(0, 0.16), rng.uniform(0.2, 0.6))
-        put(out, tone(0.12, 190, 240, 0.1, "saw") * fade(0.12, 0.05, 0.03), at + 0.2, 0.12)
-    return level(out, 0.1)
-
-
-def own_industry():
-    """Boots, a buckle, and talk through a scarf."""
-    out = own_ring()
-    talk(out, 7, 110, 170)
-    for at in beats_of(8):
-        put(out, noise(0.09, 130, 700) * fade(0.09, 0.002, 0.025), at, 1.0)
-        put(out, ring_of(2900, [1.0, 1.7], 0.06, 0.01), at + 0.04, 0.25)
-    return level(band(out, 90, 2600), 0.1)
-
-
-def own_clockwork():
-    """Gears that tick, one that is worn, and a spring."""
-    out = own_ring()
-    for i, at in enumerate(beats_of(32)):
-        put(out, ring_of(2300 if i % 2 else 1750, [1.0, 1.7, 2.6], 0.06, 0.012), at,
-            1.4 if i % 8 == 0 else 0.7)
-    for at in beats_of(4):
-        put(out, ring_of(420, [1.0, 1.48, 2.76], 0.5, 0.13), at, 0.8)
-        put(out, tone(0.3, 300, 520, 0.2, "saw") * fade(0.3, 0.15, 0.05), at + 0.5, 0.12)
-    return level(out, 0.1)
-
-
-def own_horse():
-    """Hooves, harness, and a snort."""
-    out = own_ring()
-    for at in beats_of(4):
-        for i in range(4):
-            put(out, hoof(1.0 if i % 2 else 0.75), at + i * 0.25, 1.4)
-            put(out, ring_of(rng.uniform(2600, 3400), [1.0, 1.5], 0.08, 0.02), at + i * 0.25, 0.2)
-    for at in (1.1, 3.2):
-        flutter = 0.5 + 0.5 * np.sin(2 * np.pi * 24 * seconds(0.45))
-        put(out, noise(0.45, 300, 1600) * flutter * fade(0.45, 0.04, 0.13), at, 0.7)
-    return level(out, 0.1)
-
-
-def own_ram():
-    """Wheels of wood under a heavy roof, and those who push."""
-    out = own_ring()
-    out += noise(OWN_SECONDS, 60, 260) * 0.5
-    for at in beats_of(5):
-        creak = tone(0.5, rng.uniform(260, 330), rng.uniform(340, 420), 0.3, "saw")
-        put(out, band(creak, 400, 1800) * fade(0.5, 0.2, 0.1), at, 0.6)
-        put(out, noise(0.12, 100, 500) * fade(0.12, 0.002, 0.03), at + 0.3, 1.0)
-        put(out, voice(0.35, 120, 90, MOUTHS[1]), at + 0.45, 0.7)
-    return level(out, 0.1)
-
-
-def own_boiler():
-    """Steam: it chugs, drips and hisses."""
-    out = own_ring()
-    for i, at in enumerate(beats_of(16)):
-        put(out, noise(0.16, 80, 500) * fade(0.16, 0.006, 0.04), at, 1.5 if i % 4 == 0 else 0.8)
-    for at in beats_of(2):
-        put(out, noise(0.7, 1800, 5500) * fade(0.7, 0.05, 0.2), at + 0.9, 0.35)
-        put(out, ring_of(520, [1.0, 2.76], 0.2, 0.04), at + 0.4, 0.5)
-    return level(out, 0.1)
-
-
-def own_brutes():
-    """Several that are too big for their lungs, with hydraulics in the arms."""
-    out = own_ring()
-    breathe(out, 3, 0.6, 120, 700, 0.7)
-    for _ in range(6):
-        pitch = rng.uniform(60, 95)
-        put(out, voice(rng.uniform(0.25, 0.5), pitch, pitch * 0.8, MOUTHS[1]),
-            rng.uniform(0, OWN_SECONDS), 1.1)
-    for at in beats_of(3):
-        put(out, noise(0.25, 1500, 4000) * fade(0.25, 0.02, 0.06), at + 0.7, 0.3)
-        put(out, ring_of(700, [1.0, 1.51, 2.37], 0.12, 0.03), at + 0.95, 0.5)
-    return level(out, 0.11)
-
-
-def own_beast():
-    """Quick, dry panting, and claws that can't stay still."""
-    out = own_ring()
-    breathe(out, 10, 0.17, 500, 1700, 0.9)
-    pulse(out, 10, 60, 1.2)
-    for _ in range(26):
-        put(out, noise(0.018, 2200, 4500) * fade(0.018, 0.001, 0.004),
-            rng.uniform(0, OWN_SECONDS), rng.uniform(0.3, 0.9))
-    return level(out, 0.11)
-
-
-def own_call():
-    """What the locals can't resist: two notes that beat against each other, almost a voice."""
-    out = own_ring()
-    length = 1.7
-    for at, pitch in [(0.0, 392), (2.0, 330)]:
-        shape = np.sin(np.pi * seconds(length) / length) ** 1.5
-        for detune, share in [(1.0, 1.0), (1.012, 0.8), (1.5, 0.4), (2.004, 0.25)]:
-            put(out, tone(length, pitch * detune * 0.94, pitch * detune, 0.3) * shape, at, share)
-    breathe(out, 2, 0.6, 300, 1200, 0.25)
-    return level(out, 0.1)
-
-
-def own_giant():
-    """One breath like a cave, and a heart that can be felt."""
-    out = own_ring()
-    breathe(out, 1, 1.7, 60, 420, 1.0)
-    pulse(out, 3, 34, 3.5)
-    put(out, voice(1.4, 42, 34, [(180, 1.0), (420, 0.6), (900, 0.2)]), 2.2, 1.6)
-    return level(out, 0.13)
-
-
-def own_pistons():
-    """Legs of steel: a hiss up, a thud down."""
-    out = own_ring()
-    for at in beats_of(4):
-        put(out, noise(0.4, 900, 4200) * fade(0.4, 0.12, 0.07), at, 0.5)
-        put(out, tone(0.3, 110, 48, 0.05) * fade(0.3, 0.002, 0.08), at + 0.5, 2.2)
-        put(out, ring_of(310, [1.0, 1.51, 2.37, 3.1], 0.5, 0.12), at + 0.5, 0.7)
-    return level(out, 0.12)
-
-
-def own_glands():
-    """Something in it is boiling."""
-    out = own_ring()
-    out += noise(OWN_SECONDS, 90, 380) * 0.15
-    for _ in range(95):
-        f = rng.uniform(140, 620)
-        put(out, tone(0.09, f, f * rng.uniform(1.4, 2.2), 0.05) * fade(0.09, 0.012, 0.022),
-            rng.uniform(0, OWN_SECONDS), rng.uniform(0.3, 1.0))
-    breathe(out, 2, 0.8, 200, 900, 0.3)
-    return level(out, 0.11)
-
-
-def own_cart():
-    """Wheels, a ratchet, and what is strapped on breathes."""
-    out = own_ring()
-    out += noise(OWN_SECONDS, 80, 340) * 0.3
-    for at in beats_of(24):
-        put(out, ring_of(1300, [1.0, 1.7], 0.04, 0.008), at, 0.6)
-    for at in beats_of(3):
-        creak = tone(0.35, 420, 560, 0.2, "saw")
-        put(out, band(creak, 500, 2200) * fade(0.35, 0.12, 0.08), at + 0.3, 0.3)
-    breathe(out, 2, 0.9, 250, 1100, 0.45)
-    return level(out, 0.1)
-
-
-def own_walker():
-    """Oil and air in small legs, and a tool that swings."""
-    out = own_ring()
-    for i, at in enumerate(beats_of(8)):
-        put(out, noise(0.14, 1300, 3800) * fade(0.14, 0.03, 0.03), at, 0.5)
-        put(out, tone(0.1, 330 if i % 2 else 280, 200, 0.03) * fade(0.1, 0.002, 0.025),
-            at + 0.16, 0.9)
-        put(out, ring_of(1900, [1.0, 1.51], 0.05, 0.01), at + 0.18, 0.4)
-    breathe(out, 2, 0.8, 300, 1300, 0.35)
-    return level(out, 0.1)
 
 
 def own_turret():
@@ -500,16 +276,15 @@ def own_turret():
 
 
 def own_works():
-    """A press, sparks, and a belt that runs."""
+    """A belt that runs, and sparks."""
     out = own_ring()
     out += noise(OWN_SECONDS, 70, 300) * 0.3
-    for at in beats_of(3):
-        put(out, tone(0.35, 120, 45, 0.05) * fade(0.35, 0.002, 0.09), at, 2.4)
-        put(out, ring_of(480, [1.0, 1.51, 2.37], 0.3, 0.07), at, 1.0)
-        put(out, noise(0.4, 1500, 4500) * fade(0.4, 0.05, 0.1), at + 0.3, 0.4)
     for at in beats_of(20):
         put(out, noise(0.05, 300, 1100) * fade(0.05, 0.003, 0.013), at, 0.5)
-    return level(out, 0.11)
+    for _ in range(14):
+        put(out, noise(0.03, 2000, 5000) * fade(0.03, 0.001, 0.008),
+            rng.uniform(0, OWN_SECONDS), rng.uniform(0.2, 0.6))
+    return level(out, 0.08)
 
 
 def own_laboratory():
@@ -528,25 +303,9 @@ def own_laboratory():
     return level(out, 0.1)
 
 
-def own_engine():
-    """A fortress that walks: an engine as large as a house."""
-    t = seconds(OWN_SECONDS)
-    out = own_ring()
-    for harmonic, loudness in [(1, 1.0), (2, 0.7), (3, 0.6), (5, 0.35)]:
-        out += np.sin(2 * np.pi * round(37 * harmonic * OWN_SECONDS) * t / OWN_SECONDS
-                      + harmonic) * loudness * 0.5
-    for i, at in enumerate(beats_of(26)):
-        put(out, noise(0.12, 70, 480) * fade(0.12, 0.004, 0.03), at, 1.2 if i % 2 else 0.8)
-    for at in beats_of(2):
-        put(out, tone(0.6, 75, 32, 0.08) * fade(0.6, 0.004, 0.16), at + 0.3, 3.0)
-        put(out, ring_of(190, [1.0, 1.51, 2.37, 3.1], 0.7, 0.16), at + 0.3, 0.8)
-    return level(out, 0.13)
 
-
-LOOPS = [march_city, march_kingdom, march_industry, swarm, roar, radio, machine, breath, murmur,
-         own_city, own_kingdom, own_industry, own_clockwork, own_horse, own_ram, own_boiler,
-         own_brutes, own_beast, own_call, own_giant, own_pistons, own_glands, own_cart, own_walker,
-         own_turret, own_works, own_laboratory, own_engine]
+LOOPS = [march_city, march_kingdom, march_industry, swarm, roar, radio, machine, own_turret, own_works,
+         own_laboratory]
 
 
 # --- Once --------------------------------------------------------------------------------------
@@ -883,6 +642,35 @@ def steam():
     return crush(out, 1.3)
 
 
+# Steps of the giants, and of nobody else.
+
+def servo_step(size=1.0):
+    """A motor whines up and down as the leg swings, and a metal foot comes down."""
+    swing = 0.26 * size ** 0.5
+    t = seconds(swing)
+    bend = 1.0 + 0.55 * np.sin(np.pi * np.minimum(t / swing * 1.15, 1.0)) ** 1.3
+    phase = np.cumsum(rng.uniform(300, 325) / size ** 0.6 * bend) / RATE
+    # Teeth that run over each other, above the turn of the motor itself.
+    whine = 0.6 * np.sin(2 * np.pi * phase) + 0.5 * np.sin(2 * np.pi * phase * 3) + 0.35 * np.sin(
+        2 * np.pi * phase * 5 + np.sin(2 * np.pi * phase)) + 0.2 * np.sin(2 * np.pi * phase * 9)
+    whine *= np.minimum(t / 0.03, 1.0) * np.minimum((swing - t) / 0.03, 1.0)
+    out = np.zeros(int((swing + 0.55) * RATE))
+    put_once(out, whine, 0.0, 0.42)
+    foot = ring_of(rng.uniform(265, 285) / size, [1.0, 1.51, 2.37, 3.6], 0.5, 0.075)
+    put_once(out, foot, swing - 0.01, 0.8)
+    put_once(out, tone(0.4, 130 / size ** 0.5, 48, 0.04) * fade(0.4, 0.001, 0.07 * size), swing - 0.01, 1.7)
+    put_once(out, noise(0.05, 700, 2600) * fade(0.05, 0.0008, 0.008), swing - 0.01, 0.5)
+    return crush(out, 1.2)
+
+
+def servo_step_large():
+    return servo_step(1.5)
+
+
+def servo_step_huge():
+    return servo_step(2.2)
+
+
 # Deaths: what is left of somebody falls down.
 
 def death_city():
@@ -965,7 +753,8 @@ def death_boiler():
 ONCE = [gun, gun_heavy, cannon, mortar, bow, spit, beam, landing, knock, knock_heavy, clash,
         clash_heavy, death, death_heavy, explosion, burst, collapse, switch, scatter, rifle,
         rifle_many, rail, great_gun, sling, heave, claw, claw_many, slash, slash_many, maul, shield, slam, piston,
-        spear, spear_many, sword, sword_many, butt, butt_many, gears, lance, ram, steam, death_city,
+        spear, spear_many, sword, sword_many, butt, butt_many, gears, lance, ram, steam, servo_step,
+        servo_step_large, servo_step_huge, death_city,
         death_kingdom, death_industry, death_clockwork, death_horse, death_timber, death_boiler]
 
 

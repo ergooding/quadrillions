@@ -4,8 +4,12 @@
 class_name SoundSet
 extends Resource
 
-## A loop that is heard while one of them is selected.
+## For a building that stands still: a loop that is heard while it is selected. Nothing in it
+## should beat or sound like something that happens. Units have none.
 @export var own: AudioStream = null
+## Each step, for giants and walking buildings only, and how many cells lie between two.
+@export var step: SoundKind = null
+@export var step_length: float = 1.0
 ## A blow by hand. Shots are in the ShotLook of the weapon.
 @export var strike: SoundKind = null
 @export var death: SoundKind = null

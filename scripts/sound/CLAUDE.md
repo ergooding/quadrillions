@@ -7,13 +7,16 @@
 | `SoundVoices` | what is heard once: shots, blows, deaths, explosions |
 | `CrowdSounds` | the natives, as a few crowds and never one by one |
 | `SoundAlerts` | what the player must never miss |
+| `BattleMusic` | the music, whose layers come and go with the mood of the fight |
 | `SoundEar` | where the player listens from: how loud something is, on which side, and whether the direct feed has it |
 | `SoundMixer` | the buses, and what the drone's microphone does |
 
 - **It only listens.** Nothing in the game may depend on it. It is null where nobody made one, so ask before you call it.
 - **Thousands fight at once, so nobody has a sound of their own.** Report that something happened with `hear`, which only writes it down. What happens at the same moment in the same place becomes one sound, `many` of its `SoundKind`. Never make a player per unit.
 - **A new sound that is heard once** is a `SoundKind` file in `resources/sound_data/`. A weapon names it in its `ShotLook`, who strikes by hand or dies in their `SoundSet`, and anything else gets a line in `SoundRecipe`.
-- **A new unit, building or native names a `SoundSet`** from `resources/sound_data/sets/` under `sound`: its loop for the direct feed, its blow and its death. Share one with whatever is alike, because everybody who uses the same `SoundKind` in a place is heard as one, and a voice is scarce. What a set leaves out comes from the recipe. Never ask for an id in code.
+- **A new unit, building or native names a `SoundSet`** from `resources/sound_data/sets/` under `sound`: its blow and its death. Share one with whatever is alike, because everybody who uses the same `SoundKind` in a place is heard as one, and a voice is scarce. What a set leaves out comes from the recipe. Never ask for an id in code.
+- **Nothing smaller than a giant makes a noise as it moves**, and nobody who can move has a loop. Evan found that confusing. Giants and walking buildings have a `step` in their `SoundSet`, a servo and a metal foot, which `BattleSound` plays as they walk. A loop (`own`) is for a building that stands still, and has no beat.
+- **Music** is a `MusicPiece` in `resources/sound_data/music/`. Its layers are exactly as long as each other, close without a gap, and say in which mood they are heard. [art/music.py](../../art/music.py) makes them. Original music only. `stir` counts blows and deaths, and that decides the mood.
 - **Crowds sound like their people** by the `march` of the `Civilization`, a `CrowdLayer`.
 - **The drone itself stays in the background.** Evan found the first version, with rotors and much hiss, "a little much". Don't make up for a missing sound with more of it.
 - **`weight` says what survives.** It decides who gets a voice when there are too few, and what is still heard from far away: small things go first, then shots, and masses, explosions and alerts stay. Think of the player who is zoomed out before you raise one.
