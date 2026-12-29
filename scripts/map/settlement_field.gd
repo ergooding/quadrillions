@@ -10,6 +10,8 @@ const COLLAPSE_TIME: float = 1.4
 var settlements: Array[Settlement] = []
 var native_buildings: NativeBuildings = null
 var civilization: Civilization = null
+## Says what is on screen, because only that is drawn.
+var camera_rig: CameraRig = null
 
 ## The square and outline of each, at y = 0 of the ground they stand on.
 var _squares: Dictionary = {}   # Settlement -> Node3D
@@ -51,9 +53,12 @@ func _process(delta: float) -> void:
 
 
 func _draw_buildings() -> void:
+	var area := camera_rig.area_in_view(HordeManager.TALLEST, HordeManager.OFF_SCREEN)
 	var shown: Array[NativeBuilding] = []
 	for building: NativeBuilding in native_buildings.standing + _falling.keys():
-		if building.settlement.is_revealed:
+		if building.settlement.is_revealed and area.has_point(
+			Vector2(building.position.x, building.position.z)
+		):
 			shown.append(building)
 	for model: PoseModel in _models.values():
 		model.begin()

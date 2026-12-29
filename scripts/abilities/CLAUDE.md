@@ -35,7 +35,7 @@ A building, unit, enemy or scattered thing (rocks, trees) is what its parts make
 | `NoticeAbility` | – | `Territories`, `Holding` | – | – |
 | `BurstAbility` | – | `UnitManager` | `HordeManager` | – |
 | `ShieldAbility` | – | – | `HordeManager` | – |
-| `ChargeAbility` | – | – | `FlowField.step` runs, `HordeManager` strikes; waves only | – |
+| `ChargeAbility` | – | – | `FlowCore::step` runs, `HordeManager` strikes; waves only | – |
 | `CrewAbility` | – | – | `HordeManager` | – |
 | `MoveAbility` | `WalkingBuildings` | `UnitManager` | `HordeManager` | – |
 | `IncomeAbility`, `SuppliesAbility` | `Economy` | – | – | – |

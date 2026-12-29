@@ -16,7 +16,7 @@ This needs no code if the parts exist: armor, shields, charges, shooting, mendin
 - **Each civilization fights its own way**, and a change to one must keep all three about equally strong: compare them against the same defenses. When you change how one fights, change its `tactics` and `answer`.
 - **Waves and groups name roles**, not types, so that they work for every civilization. Texts that are about all natives do so too: "heavy troops", "main hall".
 - `EnemyData` holds what a type shares besides its parts, `HordeUnit` what one enemy is doing, and `HordeManager` does the rest.
-- **Movement is not here.** Enemies move with `FlowField.step`, and `RoutePreview` runs the same code. See [navigation](../navigation/CLAUDE.md).
+- **Movement is not here.** Enemies move with `FlowField.move`, and `RoutePreview` goes the same steps with `follow`. See [navigation](../navigation/CLAUDE.md).
 - **Pass the way of a hit** to `damage_unit`, because the dead fall that way. Set `splats` in the data of a type that is too small to fall over.
 - An enemy with a `flight` is being thrown and does nothing else. Whatever gives enemies something to do must skip it.
 - **What enemies go for** is decided by the flow alone: the Town Hall, and other buildings by their `target_distance`. Don't pick targets per enemy, or the preview would be wrong.
@@ -28,7 +28,7 @@ This needs no code if the parts exist: armor, shields, charges, shooting, mendin
 - `CrowdShade` darkens the ground and the bodies in a crowd. A new material that should show it includes `crowd_shade.gdshaderinc` and is passed to `CrowdShade.follow`.
 - `HordeUnit.size` and `radius` are only looks. Where an enemy goes and what it reaches must not depend on them.
 - **Waves come from rules**, not from lists. `WavePlan` must give the same waves for the same seed and danger. It must not use the global `randf()`.
-- Thousands of enemies are updated every frame. Avoid work that compares all of them with each other, and don't make a node per enemy.
+- Thousands of enemies are updated every frame. Avoid work that compares all of them with each other, and don't make a node per enemy. Work for each of them that grows with the swarm belongs in one call to [native](../../native/CLAUDE.md) code.
 - **Loot:** base enemies, light troops included, always give organic material and a little of one other resource. Any resource may drop, and drops grow with the type.
 - **Waves are hordes from the second on**, dense, long and mostly weak natives, so that towers get to churn through them. Only the first is small, for a player with two or three towers. When you change `WaveSchedule`, check the number of natives, the seconds they set out over and how many come per settlement and second.
 - **Light troops are the swarm.** They are the `plain` role in every `wave_data` file. No other type may outnumber them.

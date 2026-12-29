@@ -1,8 +1,13 @@
 # Godot 4 editor cache
-.godot/
+/.godot/*
+# Without it, the first import doesn't know the classes of native/ yet.
+!/.godot/extension_list.cfg
 
 # Exported builds
 /build/
 
 # Written by Telemetry during every run
 /telemetry/
+
+# Written by scons
+.sconsign.dblite

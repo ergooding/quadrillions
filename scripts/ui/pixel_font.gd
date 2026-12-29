@@ -108,8 +108,13 @@ const GLYPHS: Dictionary = {
 
 
 ## Fill a font with each cell covering about scale x scale interface units, for a window with
-## so many pixels per unit. Can be done again when the window changes.
-static func fill(font: FontFile, scale: float, window_scale: float) -> void:
+## so many pixels per unit. Can be done again when the window changes. The letters get an edge
+## behind them for each offset, in interface units, in a color that is dark enough to stay so
+## whatever color the text has.
+static func fill(
+	font: FontFile, scale: float, window_scale: float, edges: Array[Vector2] = [],
+	edge_color: Color = Color.BLACK
+) -> void:
 	var line_height := roundi((CAP_HEIGHT + DESCENT + 2) * scale)
 	var size := Vector2i(line_height, 0)
 	var pixels := _pixels_per_cell(scale, window_scale)
@@ -127,12 +132,15 @@ static func fill(font: FontFile, scale: float, window_scale: float) -> void:
 	font.set_cache_ascent(0, line_height, (CAP_HEIGHT + 1) * scale)
 	font.set_cache_descent(0, line_height, (DESCENT + 1) * scale)
 
-	# All glyphs side by side, each with an empty cell around it for what sticks out.
+	# All glyphs side by side, each with empty cells around it for what sticks out.
+	var room := 1
+	for edge: Vector2 in edges:
+		room = maxi(room, 1 + ceili(maxf(absf(edge.x), absf(edge.y)) / unit))
 	var width := 0
 	for key: String in GLYPHS:
-		width += _cells_of(key).x + 2
+		width += _cells_of(key).x + room * 2
 	var image := Image.create(
-		width * pixels, (CAP_HEIGHT + DESCENT + 2) * pixels, false, Image.FORMAT_RGBA8)
+		width * pixels, (CAP_HEIGHT + DESCENT + room * 2) * pixels, false, Image.FORMAT_RGBA8)
 	var pens: Array[Image] = []
 	for i: int in range(SHADES):
 		pens.append(_make_pen(pixels, 1.0 - SHADE * i / (SHADES - 1.0)))
@@ -140,11 +148,11 @@ static func fill(font: FontFile, scale: float, window_scale: float) -> void:
 	var start := 0
 	for key: String in GLYPHS:
 		var glyph := key.unicode_at(0)
-		var drawn := _cells_of(key) + Vector2i(2, 2)
-		_draw_glyph(image, GLYPHS[key].split("/"), Vector2(start + 1, 1), pens, pixels)
+		var drawn := _cells_of(key) + Vector2i.ONE * room * 2
+		_draw_glyph(image, GLYPHS[key].split("/"), Vector2(start + room, room), pens, pixels)
 		font.set_glyph_advance(
-			0, line_height, glyph, Vector2((drawn.x - 2 + LETTER_GAP) * unit, 0.0))
-		font.set_glyph_offset(0, size, glyph, Vector2(-1.0, -CAP_HEIGHT - 1.0) * unit)
+			0, line_height, glyph, Vector2((drawn.x - room * 2 + LETTER_GAP) * unit, 0.0))
+		font.set_glyph_offset(0, size, glyph, Vector2(-room, -CAP_HEIGHT - room) * unit)
 		font.set_glyph_size(0, size, glyph, Vector2(drawn) * unit)
 		font.set_glyph_uv_rect(0, size, glyph, Rect2(Vector2(start, 0) * pixels, Vector2(drawn * pixels)))
 		font.set_glyph_texture_idx(0, size, glyph, 0)
@@ -155,8 +163,25 @@ static func fill(font: FontFile, scale: float, window_scale: float) -> void:
 	font.set_glyph_size(0, size, 32, Vector2.ZERO)
 	font.set_glyph_uv_rect(0, size, 32, Rect2())
 	font.set_glyph_texture_idx(0, size, 32, 0)
+	if not edges.is_empty():
+		image = _with_edges(image, edges, edge_color, pixels / unit)
 	font.set_texture_image(0, size, 0, image)
 	font.emit_changed()
+
+
+## The letters with their edge below them. offsets are in interface units of so many pixels.
+static func _with_edges(
+	letters: Image, offsets: Array[Vector2], color: Color, unit_pixels: float
+) -> Image:
+	var size := letters.get_size()
+	var area := Rect2i(Vector2i.ZERO, size)
+	var ink := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
+	ink.fill(color)
+	var result := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
+	for offset: Vector2 in offsets:
+		result.blend_rect_mask(ink, letters, area, Vector2i((offset * unit_pixels).round()))
+	result.blend_rect(letters, area, Vector2i.ZERO)
+	return result
 
 
 ## Pixels of the window per cell. A window smaller than the interface has none to spare.

@@ -39,6 +39,8 @@ var _placer: BuildingPlacer = null
 ## Darkens where nothing can be built. Null if it has to be made again.
 var _outside: ImageTexture = null
 var _refresh_left: float = 0.0
+## Where the camera was when the outline of the screen was drawn.
+var _shown_view: Transform3D = Transform3D()
 var _pings: Array[Dictionary] = []   # {pos: Vector2 in cells, age: float}
 
 
@@ -95,8 +97,13 @@ func _process(delta: float) -> void:
 		_refresh_image()
 	for ping_data: Dictionary in _pings:
 		ping_data.age += delta
+	var had_pings := not _pings.is_empty()
 	_pings = _pings.filter(func(p: Dictionary) -> bool: return p.age < PING_DURATION)
-	queue_redraw()
+	# In between, only what moves.
+	var view := camera.global_transform if camera != null else Transform3D()
+	if had_pings or view != _shown_view or _refresh_left == REFRESH_INTERVAL:
+		_shown_view = view
+		queue_redraw()
 
 
 func _refresh_image() -> void:
@@ -139,10 +146,29 @@ func _paint_ground() -> void:
 	_ground.fill(GROUND)
 	if horde_manager == null:
 		return
+	# The same as _paint_cell for each, but much quicker.
 	var map := horde_manager.map
+	var top := (map.recipe.levels - 1) * map.recipe.level_height
+	var pixels := PackedByteArray()
+	pixels.resize(BuildGrid.GRID_SIZE * BuildGrid.GRID_SIZE * 3)
+	var i := 0
 	for y: int in range(BuildGrid.GRID_SIZE):
 		for x: int in range(BuildGrid.GRID_SIZE):
-			_paint_cell(Vector2i(x, y))
+			var thing := map.scenery_types[map.scenery[i]]
+			var color := thing.color if thing != null else _ground_color(
+				map.types[map.kinds[i]].color, map.heights[i + y] / top)
+			pixels[i * 3] = color.r8
+			pixels[i * 3 + 1] = color.g8
+			pixels[i * 3 + 2] = color.b8
+			i += 1
+	_ground.set_data(
+		BuildGrid.GRID_SIZE, BuildGrid.GRID_SIZE, false, Image.FORMAT_RGB8, pixels)
+	for settlement: Settlement in map.settlements:
+		for cell: Vector2i in settlement.cover:
+			_paint_cell(cell)
+		if settlement.is_revealed and not settlement.is_destroyed:
+			_ground.fill_rect(Rect2i(settlement.area), SETTLEMENT)
+
 
 ## What stands on a cell, or else the ground.
 func _paint_cell(cell: Vector2i) -> void:
@@ -155,11 +181,14 @@ func _paint_cell(cell: Vector2i) -> void:
 		_ground.set_pixelv(cell, thing.color)
 		return
 	var tint := map.type_at(cell).color
-	# Higher ground is lighter.
 	var top := (map.recipe.levels - 1) * map.recipe.level_height
-	var height := map.heights[cell.y * (BuildGrid.GRID_SIZE + 1) + cell.x] / top
-	var color := (GROUND * lerpf(0.75, 1.7, height)).lerp(Color(tint, 1.0), tint.a)
-	_ground.set_pixelv(cell, Color(color, 1.0))
+	_ground.set_pixelv(
+		cell, _ground_color(tint, map.heights[cell.y * (BuildGrid.GRID_SIZE + 1) + cell.x] / top))
+
+
+## Higher ground is lighter. height is from 0 to 1.
+static func _ground_color(tint: Color, height: float) -> Color:
+	return Color((GROUND * lerpf(0.75, 1.7, height)).lerp(Color(tint, 1.0), tint.a), 1.0)
 
 
 func _paint_outside() -> ImageTexture:

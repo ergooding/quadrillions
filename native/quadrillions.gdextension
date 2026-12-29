@@ -1,0 +1,10 @@
+[configuration]
+
+entry_symbol = "quadrillions_init"
+compatibility_minimum = "4.3"
+reloadable = false
+
+[libraries]
+
+linux.x86_64 = "res://native/bin/quadrillions.linux.x86_64.so"
+windows.x86_64 = "res://native/bin/quadrillions.windows.x86_64.dll"

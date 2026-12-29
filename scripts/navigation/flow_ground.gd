@@ -42,16 +42,18 @@ static func create(map: MapData, enemy: EnemyData, run_seed: int) -> FlowGround:
 	result._bumps.fractal_type = FastNoiseLite.FRACTAL_NONE
 	result._bumps.frequency = 1.0 / BUMP_SIZE
 	result._bumps.seed = hash([run_seed, enemy.id])
-	result.cost.resize(size * size)
-	result.drag.resize(size * size)
-	result.slide.resize(size * size)
-	for y: int in range(size):
-		for x: int in range(size):
-			result._read_cell(map, x, y)
-	result.tight.resize(size * size)
-	for y: int in range(size):
-		for x: int in range(size):
-			result._find_tight(x, y)
+	# FlowCore does what _read_cell and _find_tight do, for all cells at once.
+	var drags := PackedFloat32Array()
+	var slides := PackedFloat32Array()
+	for type: TerrainType in map.types:
+		drags.append(result._drag_of(type))
+		slides.append(result._slide_of(type))
+	var ground := FlowCore.ground_for(
+		size, map.kinds, BuildGrid.closed_ground, drags, slides, result._bumps, enemy.wander)
+	result.cost = ground[0]
+	result.drag = ground[1]
+	result.slide = ground[2]
+	result.tight = ground[3]
 	return result
 
 
@@ -92,9 +94,17 @@ func _find_tight(x: int, y: int) -> void:
 func _read_cell(map: MapData, x: int, y: int) -> void:
 	var i := y * BuildGrid.GRID_SIZE + x
 	var type := map.types[map.kinds[i]]
-	drag[i] = maxf(0.25, 1.0 + (type.drag - 1.0) * _enemy.terrain_sensitivity)
-	slide[i] = type.slide * _enemy.terrain_sensitivity
+	drag[i] = _drag_of(type)
+	slide[i] = _slide_of(type)
 	cost[i] = 0.0
 	if not map.is_closed(Vector2i(x, y)):
 		var bump := clampf(_bumps.get_noise_2d(x, y) * 0.5 + 0.5, 0.0, 1.0)
 		cost[i] = drag[i] * (1.0 + _enemy.wander * bump)
+
+
+func _drag_of(type: TerrainType) -> float:
+	return maxf(0.25, 1.0 + (type.drag - 1.0) * _enemy.terrain_sensitivity)
+
+
+func _slide_of(type: TerrainType) -> float:
+	return type.slide * _enemy.terrain_sensitivity

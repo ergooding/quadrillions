@@ -8,6 +8,8 @@ signal completed
 
 ## A project that is started brings on the final assault within this many seconds.
 const ASSAULT_WARNING: float = 45.0
+## Seconds between two looks at how far along everything is.
+const CHECK_INTERVAL: float = 0.1
 
 const SAVED: Array[StringName] = [
 	&"is_last_wave_beaten", &"is_assault_beaten", &"has_project", &"_is_completed",
@@ -26,6 +28,7 @@ var is_assault_beaten: bool = false
 var has_project: bool = false
 
 var _is_completed: bool = false
+var _check_left: float = 0.0
 var _has_assault_come: bool = false
 
 
@@ -36,9 +39,11 @@ func _ready() -> void:
 		has_project = has_project or tech.is_project)
 
 
-func _process(_delta: float) -> void:
-	if _is_completed:
+func _process(delta: float) -> void:
+	_check_left -= delta
+	if _is_completed or _check_left > 0.0:
 		return
+	_check_left = CHECK_INTERVAL
 	var spawner := horde_manager.get_wave_spawner()
 	var is_assault_coming := spawner.is_spawning() and spawner.is_assault()
 	_has_assault_come = _has_assault_come or is_assault_coming

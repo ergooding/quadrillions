@@ -1,5 +1,5 @@
 ## ChargeAbility — gets faster on a straight way, and hits harder with the first blow after it.
-## A turn ends it. FlowField.step does the running, so that the route preview knows it, and
+## A turn ends it. FlowField does the running, so that the route preview knows it, and
 ## HordeManager the blow. For enemies on their way with a wave only.
 class_name ChargeAbility
 extends Ability

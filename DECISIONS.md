@@ -24,6 +24,13 @@ In Exploration, first contact starts a second countdown. When it runs out, all s
 
 ## 2026-12-28
 
+### The game got ten speed-ups, and its busiest code is in C++
+Finding the ways of natives and moving them is a GDExtension in `native/`. Natives off screen aren't drawn, level ground has fewer points, and the interface refreshes ten times a second.
+- **Decided by Evan:** to build all ten opportunities of [issue #45](https://github.com/ergooding/quadrillions/issues/45), C++ included, even though the game isn't slow yet.
+- **Why:** so that there is room for larger fights and, later, a bigger map.
+- **Result:** in `main`. Natives go exactly the same ways as before. The numbers are under "Telemetry" in [TECH.md](TECH.md).
+- **Unconfirmed:** that the built libraries for Windows and Linux are in the repository, so that nobody needs a compiler to play, and that there is no GDScript version to fall back on. That shadows change their detail in two steps instead of four. That the interface, the minimap and the goals of a mission are looked at every 0.1 seconds, and a building that is being placed every 0.2 seconds while the mouse is still.
+
 ### A run can be saved and gone on with
 F6 and F7 save and load quickly, a window on F5 has all saved games, and a run also saves itself.
 - **Decided by Evan:** that a game can be saved, before the work on performance begins.

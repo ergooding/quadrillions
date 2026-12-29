@@ -21,13 +21,14 @@ Rationale:
 - An elevator that works is a `Lift` in `NavManager.lifts`. `find_path` compares the direct way with ways over them and puts the ends of a ride into the path. `Elevators` moves whoever has a `ride`.
 - Enemies use flow fields (`scripts/navigation/flow_*.gd`):
   - `FlowGround`: terrain plus the run's seed, for one enemy type. Made once per run.
-  - `FlowLayout`: which cells buildings stand on, or would stand on, how hard they are to break through, and the height of the ground. `tight` marks the cells near something closed; everywhere else `step` can skip looking at the neighbors.
-  - `FlowField`: the heights for a ground and a layout, and `step`, which moves a `FlowBody`. `HordeManager` keeps one per enemy type and makes it again in the background when buildings change (about 60 ms on Evan's PC, and as much again for the ways through buildings). Until it is ready, enemies follow the old field but don't walk through new walls. `RoutePreview` makes its own.
+  - `FlowLayout`: which cells buildings stand on, or would stand on, how hard they are to break through, and the height of the ground. `tight` marks the cells near something closed; everywhere else a step can skip looking at the neighbors.
+  - `FlowField`: the heights for a ground and a layout, and the movement along them. `HordeManager` keeps one per enemy type and makes it again in the background when buildings change (about 6 ms on a slow cloud machine, and as much again for the ways through buildings, which are only made once somebody is shut in). Until it is ready, enemies follow the old field but don't walk through new walls. `RoutePreview` makes its own.
 - **Units that close the way** take a "stand" on `BuildGrid` (`take_stand`, `leave_stand`, `stands_changed`): a list of cells, from one end of the line to the other, that `FlowLayout` closes like a building with the unit's health. `is_free` ignores stands, so the player's own units and buildings aren't blocked by them, and the navmesh doesn't change. `StandPlanner` picks the cells of a line and `DigInPlanner` those of a ring. A unit with a `camp` digs in, and its cells are also `FlowLayout.targets`. `UnitManager.trial` is a ring that is only shown. `RoutePreview` uses `UnitManager.planned_stands`, which is where units will be once they have arrived.
-- Buildings that natives go for (`FlowLayout.targets`) are drains too, which start higher than the Town Hall by their `target_distance`. So finite heights no longer mean that there is an open way to the Town Hall; `FlowLayout.reaches` does.
+- Buildings that natives go for (`FlowLayout.targets`) are drains too, which start higher than the Town Hall by their `target_distance`. So finite heights don't mean that there is an open way to the Town Hall.
 - Heights spread from the Town Hall like a wave front (eikonal equation), so directions are smooth rather than limited to the grid's eight.
 - **Spillover**: a field is made with the crowds of the wave (`WaveSpawner.crowds_of`), counted by the room each native takes up (`EnemyData.room_taken`). It finds narrow gaps, works out how long the last of a crowd would wait there, and gives a share of the bodies (`FlowBody.spill`) a second set of heights in which the gap costs that much. No body looks at any other.
-- Anything that changes how enemies move belongs in `FlowField.step`, or the preview stops being true.
+- **The work is done in C++**: `FlowCore` makes the heights and moves everybody of a type at once (`move`), and `RoutePreview` goes the same steps with `follow`. `FlowField` hands it the numbers, which are only there. How to build it is in [native](native/CLAUDE.md).
+- Anything that changes how enemies move belongs in `FlowCore::step`, or the preview stops being true.
 - To repeat a run's map and streams, set `Terrain.next_seed` before the scene loads. For scripted runs that must go exactly the same, also turn off `HordeManager.flows_in_background`.
 
 ### Runs and debug mode
@@ -47,7 +48,7 @@ Rationale:
 - `MapGenerator` makes a `MapData` from a `MapRecipe` and a seed (about 0.1 s). A map that fails its checks is made again. A new layer goes after the ones it reads.
 - `Terrain` (autoload) holds the map of the run, and how buildings shape the ground. Heights belong to the corners of cells.
 - **Positions are flat**: everything is worked out with `y = 0`, and height is added when drawing, with `Terrain.lift` or `height_at`. Buildings stay at `y = 0` too, and only their `Look` child is raised. Markers use `Terrain.marker_material`, whose shader lifts them onto the ground. To find the ground under the cursor, use `Terrain.pick`.
-- The ground is drawn finer than the cells: `ground.gdshader` picks colors per sixteenth of a cell, and the mesh has four points per cell. The curves between corners are worked out twice, in `Terrain._height_in` and `ground_heights.gdshaderinc`, which must stay the same.
+- The ground is drawn finer than the cells: `ground.gdshader` picks colors per sixteenth of a cell, and the mesh has four points per cell where it isn't level (`GroundField`). Level cells away from water are two triangles. The curves between corners are worked out twice, in `Terrain._height_in` and `ground_heights.gdshaderinc`, which must stay the same.
 - Lakes are drawn by the ground's shader too. `main.gd` gives it a texture with the distance to the nearest shore, whose zero line is the coast. Lakes lie a little lower than `Terrain` says, which is only a look. Waves, foam and rings of rain use the weather's wind, rain and clock, so they stand still while the game is paused.
 - What is scattered over the map (`SceneryData`: rocks, trees, the dense kinds of both) is stored in `MapData.scenery` as one number per cell, not as objects. `SceneryField` draws it in chunks of 32 cells, so that what is off screen costs nothing. Ask `MapData` what is on a cell: `is_closed`, `resource_at`, `material_at`.
 - `Terrain.clear` takes away what stands on a cell, the only thing that changes the map during a run. Whatever keeps its own copy must listen: to `Terrain.cleared` for what stands there (deposits, drawing, minimap), and to `Terrain.opened` for where one can walk (the navmesh and `FlowGround`). `opened` only comes if the cell was closed, and `BuildGrid.buildings_changed` follows right after. `FlowGround` is replaced by a changed copy, because fields are made from it in the background.
@@ -71,7 +72,7 @@ Rationale:
 
 ### Civilizations
 - How each fights is made of parts that any type can have: `ShieldAbility`, `ChargeAbility`, and `builds_up` and `prefers_buildings` in `AttackAbility`. `Civilization.numbers` scales its waves, and `tactics` and `answer` are the texts about it.
-- A charge is counted in `FlowBody.run` by `FlowField.step`, from the way and distance only, so the route preview charges too.
+- A charge is counted in `FlowBody.run` by `FlowCore::step`, from the way and distance only, so the route preview charges too.
 - `HordeManager.shoot` is how natives and their buildings shoot. Shells of natives are `Shots.launch_at`, and land in `HordeManager.hit_player`.
 - A `Civilization` lists who fills each `Role`, its buildings and what stands in its square. Wave schedules (`WaveOption.role`) and groups (`GroupMember.role`) only name roles, and `WavePlan` and `Territories` look up who that is. So every world type works with every civilization.
 - `MapData.civilization` is the one of the run. It comes from `RunSetup.civilization`, which `Campaign` sets for each world, or from the seed of the map (`Civilization.of_seed`). Which one it is changes nothing else about the map.
@@ -87,17 +88,17 @@ Rationale:
 ### Horde rendering/perf
 - Horde units are data (position, health, state) driving `MultiMeshInstance3D` transforms — not one scene-tree node per unit — to keep hundreds/thousands of units cheap.
 - `HordeManager.MAX_UNITS` is 2000. Above `MOVED_AT_ONCE` (600), enemies take turns and move by a longer step. All attackers find enemies through a grid of buckets, never by going through the list.
-- Moving enemies in threads was tried and was no faster, because GDScript threads wait for each other. If 2000 isn't enough, move `FlowField.step` to C# or a GDExtension.
-- 2000 mixed enemies took about 18 ms per physics step on a slow cloud machine without a graphics card, and 1000 took 12 ms.
+- Moving enemies in threads was tried and was no faster, because GDScript threads wait for each other. So their steps are in C++ (`FlowCore`), all of a type in one call. What is left in GDScript is fighting, looking for targets and handing them to the graphics card.
+- Only those on screen are handed to the graphics card, except while paused, when the camera may go anywhere without another step.
 - Tasks in the `WorkerThreadPool` that Godot itself has to wait for are high priority. If low-priority ones fill the pool, baking the navmesh waits for them.
 - Combat/AI logic operates on the data layer; only a lightweight logical object exists per unit, no heavy per-unit scene nodes.
 
 ### Telemetry
 - `Telemetry` (`scripts/telemetry/`) puts a `TelemetryMark` behind every system, and the time between two marks belongs to the system between them. `TelemetryView` (F4) shows it, and `telemetry/*.jsonl` has every second of the last 20 runs. How to read those is in [its rules](scripts/telemetry/CLAUDE.md).
 - `scenes/benchmark.tscn` plays the same scenes every time and prints what they cost.
-- On 2026-12-28, on a slow cloud machine, scripts took about 1 ms per frame without natives, 20 to 30 ms with 2,000 on their way, and 30 ms with 2,000 in a fight. Three quarters or more of that is `HordeManager`: about half of all for moving and fighting, and a fifth to a quarter for handing them to the graphics card.
-- The picture had 3 to 4 million triangles. With its shadows, the ground made about half of them or more, and half or more of all were drawn for shadows. The interface made about 1,500 of the 3,800 draw calls. How long a real graphics card takes for it was not measured.
-- **A larger map** (`BuildGrid.GRID_SIZE`, tried with the same number of natives) barely changes the time of a frame in the scripts. What grows with its area: making a flow field, in the background (about 0.3 s at 192 cells, 0.65 s at 288, 1.2 s at 384, for each type of native), the navmesh, starting a run (4, 6 and 10 s), and the ground in view when zoomed out (2.0, 4.1 and 6.4 million triangles). `WeatherMaps` covers only 288 cells.
+- On 2026-12-28, on a slow cloud machine, scripts took about 0.6 ms per frame without natives, 8 ms with 2,000 on their way, and 24 to 30 ms with 2,000 in a fight. Before the ten changes of issue #45 it was 1, 19 to 25, and 32 to 41 ms. In a fight, about 11 ms are moving and fighting and 7 ms handing them to the graphics card.
+- The picture has 1.4 to 2 million triangles and 2,400 to 2,900 draw calls, before those changes 2.7 to 3.3 million and 3,300 to 4,400. How long a real graphics card takes for it was not measured.
+- **A larger map** (`BuildGrid.GRID_SIZE`, tried with the same number of natives) barely changes the time of a frame in the scripts. What grows with its area: making a flow field, in the background, the navmesh, starting a run (4 s at 192 cells, 6 at 288, 10 at 384), and the ground in view when zoomed out. The start was measured before flow fields and the ground became much cheaper. `WeatherMaps` covers only 288 cells.
 
 ### Building placement
 - Grid-snapped placement — simplest to reason about, fastest "is this navmesh-legal" checks.

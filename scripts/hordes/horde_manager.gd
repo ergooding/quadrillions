@@ -44,8 +44,13 @@ const MAX_UNITS: int = 2000
 ## further on, so that it doesn't show.
 const MOVED_AT_ONCE: int = 600
 
-## Every enemy checks only every so many frames whether it has room beside its way.
+## Every enemy checks only every so many frames whether somebody is near that it leaves its way for,
+## and the like.
 const FRAMES_PER_LOOK: int = 8
+
+## Enemies that are higher or further off the screen than this don't show, nor do their shadows.
+const TALLEST: float = 8.0
+const OFF_SCREEN: float = 8.0
 
 ## Slower than this, in cells per second, an enemy stands.
 const STANDING_SPEED: float = 0.15
@@ -113,6 +118,9 @@ var _frame: int = 0
 var _has_shields: bool = false
 var _widest_shield: float = 0.0
 
+## Whose turn it is to move in this frame, by type.
+var _moving: Dictionary = {}   # EnemyData -> Array[HordeUnit]
+
 ## Who leaves the way to attack a unit.
 var _holding := Holding.new()
 
@@ -135,6 +143,9 @@ var map: MapData = null
 
 ## The buildings of the natives, a child node.
 var native_buildings: NativeBuildings = null
+
+## Says what is on screen, because only that is drawn. Set by main.gd before add_child.
+var camera_rig: CameraRig = null
 
 ## Knows what the player sees. Set by main.gd. Nobody shoots or shows where it sees nothing.
 var vision: Vision = null
@@ -173,6 +184,12 @@ func _ready() -> void:
 	# Track Town Hall destruction.
 	BuildGrid.building_destroyed.connect(_on_building_destroyed)
 	BuildGrid.building_settled.connect(_on_building_settled)
+
+
+## The camera can go anywhere while time stands still, so everybody has to be there.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PAUSED and vision != null:
+		_draw_units(true)
 
 
 func _exit_tree() -> void:
@@ -290,7 +307,7 @@ func clear_units() -> void:
 	_compact_dead_units()
 	_bodies.clear()
 	splats.clear()
-	_draw_units()
+	_draw_units(true)
 
 
 # ---------------------------------------------------------------------------
@@ -387,9 +404,7 @@ static func _make_field(
 		i: int, grounds: Array[FlowGround], layout: FlowLayout, crowds: Array[Dictionary],
 		result: Array[FlowField]) -> void:
 	var at := Telemetry.now()
-	var field := FlowField.new(grounds[i], layout, crowds)
-	field.prepare_breach()
-	result[i] = field
+	result[i] = FlowField.new(grounds[i], layout, crowds)
 	Telemetry.note("flow field, in the background", at)
 
 
@@ -418,6 +433,9 @@ func _update_units(delta: float) -> void:
 			_update_one(u, i, turns, time)
 		else:
 			_update_one(u, i, turns, delta)
+	for data: EnemyData in _moving:
+		_move(_moving[data], _fields[data])
+	_moving.clear()
 
 
 func _update_one(u: HordeUnit, i: int, turns: int, delta: float) -> void:
@@ -431,11 +449,15 @@ func _update_one(u: HordeUnit, i: int, turns: int, delta: float) -> void:
 				_holding.send(u)
 			u.waited += delta
 			if (_frame + i) % turns == 0:
-				_move(u, _fields[u.data])
+				if not _moving.has(u.data):
+					_moving[u.data] = [] as Array[HordeUnit]
+				_moving[u.data].append(u)
 	elif u.state == HordeUnit.State.ATTACKING:
 		_update_attacking(u, delta)
 	if (_frame + i) % FRAMES_PER_LOOK == 0:
-		u.wanted_offset = u.preferred_offset if _has_room(u) else Vector3.ZERO
+		# Those of a wave look for themselves whenever they move.
+		if u.territory != null:
+			u.wanted_offset = u.preferred_offset if _has_room(u) else Vector3.ZERO
 		if u.state == HordeUnit.State.ATTACKING:
 			u.floor_height = Terrain.height_at(u.position + u.lateral_offset)
 	if u.data.mends or u.data.shoots:
@@ -462,54 +484,40 @@ func _run_off(u: HordeUnit, delta: float) -> void:
 	u.floor_height = Terrain.height_at(to + u.lateral_offset)
 
 
-func _move(u: HordeUnit, field: FlowField) -> void:
-	var time := u.waited
-	u.waited = 0.0
-	var ahead := field.building_ahead(u.position)
-	if ahead.x >= 0:
-		var building := BuildGrid.get_building(ahead)
-		var stander := BuildGrid.stand_at(ahead)
+## Move natives of one type along their way, or have them attack the building that closes it.
+func _move(moving: Array[HordeUnit], field: FlowField) -> void:
+	# Since it was their turn, others may have thrown, killed or engaged them.
+	moving = moving.filter(func(u: HordeUnit) -> bool:
+		return u.state == HordeUnit.State.MOVING and u.flight == null and u.goes_for == null)
+	var held := field.move(moving)
+	var closer: Array[HordeUnit] = []
+	for u: HordeUnit in held:
+		var building := BuildGrid.get_building(held[u])
+		var stander := BuildGrid.stand_at(held[u])
 		if building == null and stander == null:
-			return   # it fell a moment ago, and the field doesn't know yet
-		if building == null:
-			if stander.distance_to(u.position) <= u.weapon.ability.reach:
-				engage(u, stander, true)   # there is no other way
-				return
-		elif BuildGrid.distance_to_building(building, u.position) <= u.weapon.ability.reach:
+			u.waited = 0.0   # it fell a moment ago, and the field doesn't know yet
+		elif building == null and stander.distance_to(u.position) <= u.weapon.ability.reach:
+			u.waited = 0.0
+			engage(u, stander, true)   # there is no other way
+		elif building != null and (
+			BuildGrid.distance_to_building(building, u.position) <= u.weapon.ability.reach
+		):
 			_enter_attack(u, building)
-			return
-	_step(u, field, time)
+		else:
+			closer.append(u)
+	if not closer.is_empty():
+		field.move(closer, true)
 
 
-func _step(u: HordeUnit, field: FlowField, delta: float) -> void:
-	field.step(u, delta)
-	u.walked += u.velocity.length() * delta
-	if u.velocity.length_squared() > 0.01:
-		u.facing = u.velocity.normalized()
-	u.lateral_offset = u.lateral_offset.move_toward(u.wanted_offset, SPREAD_SPEED * delta)
-	u.floor_height = Terrain.height_at(u.position + u.lateral_offset)
-
-
-## True if a unit can be drawn at its preferred offset without cutting into a
-## building, here and a little further on.
+## True if one can be drawn at its preferred offset without cutting into a building, here and a
+## little further on.
 func _has_room(u: HordeUnit) -> bool:
-	if not _fields.has(u.data):
-		return true
-	var field: FlowField = _fields[u.data]
-	var spot := u.position + u.preferred_offset
-	for ahead: float in [0.0, 1.0]:
-		var at := spot + u.facing * ahead
-		for corner: Vector3 in [
-			Vector3(-1.0, 0.0, -1.0), Vector3(1.0, 0.0, -1.0),
-			Vector3(-1.0, 0.0, 1.0), Vector3(1.0, 0.0, 1.0),
-		]:
-			if not field.has_room(at + corner * u.data.radius):
-				return false
-	return true
+	return not _fields.has(u.data) or (_fields[u.data] as FlowField).has_room(
+		u.position, u.preferred_offset, u.facing, u.data.radius)
 
 
 # ---------------------------------------------------------------------------
-# Being thrown. This is the one thing that moves enemies apart from FlowField.step. It can't
+# Being thrown. This is the one thing that moves enemies apart from FlowField.move. It can't
 # change their way for good: they go on from where they land, by the same field.
 # ---------------------------------------------------------------------------
 
@@ -818,31 +826,25 @@ func _compact_dead_units() -> void:
 # Drawing
 # ---------------------------------------------------------------------------
 
-func _draw_units() -> void:
+## Only those on screen are drawn, unless everywhere.
+func _draw_units(everywhere: bool = false) -> void:
+	var area := (
+		Rect2(0.0, 0.0, BuildGrid.GRID_SIZE, BuildGrid.GRID_SIZE).grow(OFF_SCREEN) if everywhere
+		else camera_rig.area_in_view(TALLEST, OFF_SCREEN))
 	for model: PoseModel in _models.values():
 		model.begin()
-	for u: HordeUnit in units:
-		u.is_seen = vision.sees(u.position)
-		if not u.is_seen:
-			continue
-		var model: PoseModel = _models[u.data]
-		u.pose = _pose_of(u, model)
-		model.counts[u.pose] += 1
-	for u: HordeUnit in _bodies:
-		u.is_seen = vision.sees(u.position)
-		if not u.is_seen:
-			continue
-		var model: PoseModel = _models[u.data]
-		u.pose = _pose_of(u, model)
-		model.counts[u.pose] += 1
+	var shown: Array[HordeUnit] = []
+	for some: Array[HordeUnit] in [_bodies, units]:
+		for u: HordeUnit in some:
+			u.is_seen = vision.sees(u.position)
+			if u.is_seen and area.has_point(Vector2(u.position.x, u.position.z)):
+				var model: PoseModel = _models[u.data]
+				u.pose = _pose_of(u, model)
+				model.counts[u.pose] += 1
+				shown.append(u)
 	for model: PoseModel in _models.values():
 		model.make_room()
-	for u: HordeUnit in _bodies:
-		if u.is_seen:
-			_put_flying(u)
-	for u: HordeUnit in units:
-		if not u.is_seen:
-			continue
+	for u: HordeUnit in shown:
 		if u.flight != null:
 			_put_flying(u)
 			continue
@@ -1303,4 +1305,4 @@ func restore(saved: Dictionary, links: SaveLinks) -> void:
 func show_all() -> void:
 	index.fill(units)
 	index.add(native_buildings.standing)
-	_draw_units()
+	_draw_units(true)

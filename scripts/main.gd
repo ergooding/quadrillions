@@ -4,10 +4,6 @@
 extends Node3D
 
 const MAP_SIZE: int = BuildGrid.GRID_SIZE
-## Cells along each side of a tile of the ground.
-const GROUND_TILE: int = 24
-## Points of the ground's mesh per cell. The same as DETAIL in ground.gdshader.
-const GROUND_DETAIL: int = 4
 ## Pressing a group's number again within this many milliseconds looks at it.
 const DOUBLE_PRESS_TIME: int = 400
 ## Seconds of play between two games that save themselves.
@@ -66,6 +62,8 @@ var _ground_material: ShaderMaterial = null
 ## The terrain as the ground's shader gets it, one pixel per cell.
 var _terrain_tint: Image = null
 var _terrain_traits: Image = null
+## How many cells it is to the nearest shore. See _shore_image.
+var _shore: Image = null
 var _sun: DirectionalLight3D = null
 var _weather: Weather = null
 var _crowd_shade: CrowdShade = null
@@ -243,34 +241,11 @@ func _build_ground() -> void:
 	_ground_material.set_shader_parameter("painted", preload("res://resources/textures/ground.png"))
 	Terrain.drape(_ground_material)
 	_paint_terrain()
-	# Flat tiles that the shader lifts to the height of the ground, so that only what is
-	# on screen is drawn. Strips along the edges reach one cell over them, and the
-	# shader folds those down into the sides of the map.
-	var middle := MAP_SIZE * 0.5
-	for x: int in range(GROUND_TILE / 2, MAP_SIZE, GROUND_TILE):
-		for y: int in range(GROUND_TILE / 2, MAP_SIZE, GROUND_TILE):
-			var ground := _add_ground(Vector2(GROUND_TILE, GROUND_TILE), Vector2(x, y), GROUND_DETAIL)
-			ground.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			# Hills throw the same shadows with fewer points.
-			var hills := _add_ground(Vector2(GROUND_TILE, GROUND_TILE), Vector2(x, y), 2)
-			hills.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
-	for edge: float in [-0.5, MAP_SIZE + 0.5]:
-		_add_ground(Vector2(MAP_SIZE + 2, 1), Vector2(middle, edge), GROUND_DETAIL)
-		_add_ground(Vector2(1, MAP_SIZE + 2), Vector2(edge, middle), GROUND_DETAIL)
-
-
-func _add_ground(size: Vector2, at: Vector2, detail: int) -> MeshInstance3D:
-	var mesh := PlaneMesh.new()
-	mesh.size = size
-	mesh.subdivide_width = int(size.x) * detail - 1
-	mesh.subdivide_depth = int(size.y) * detail - 1
-	var ground := MeshInstance3D.new()
-	ground.mesh = mesh
-	ground.material_override = _ground_material
-	ground.position = Vector3(at.x, 0.0, at.y)
-	ground.extra_cull_margin = 12.0
-	add_child(ground)
-	return ground
+	var field := GroundField.new()
+	field.name = "Ground"
+	field.material = _ground_material
+	field.shore = _shore
+	add_child(field)
 
 
 ## Hand the terrain to the ground's shader, one pixel per cell.
@@ -280,11 +255,12 @@ func _paint_terrain() -> void:
 	for y: int in range(MAP_SIZE):
 		for x: int in range(MAP_SIZE):
 			_paint_cell(Vector2i(x, y))
+	_shore = _shore_image()
 	var tint := ImageTexture.create_from_image(_terrain_tint)
 	var traits := ImageTexture.create_from_image(_terrain_traits)
 	_ground_material.set_shader_parameter("terrain_tint", tint)
 	_ground_material.set_shader_parameter("terrain_traits", traits)
-	_ground_material.set_shader_parameter("shore", ImageTexture.create_from_image(_shore_image()))
+	_ground_material.set_shader_parameter("shore", ImageTexture.create_from_image(_shore))
 	_ground_material.set_shader_parameter("ground_tint", _setup.world_type.ground_tint)
 	_ground_material.set_shader_parameter("map_size", float(MAP_SIZE))
 	Terrain.cleared.connect(func(cells: Array[Vector2i]) -> void:
@@ -384,6 +360,7 @@ func _build_settlements() -> void:
 	field.settlements = _map.settlements
 	field.native_buildings = _horde_manager.native_buildings
 	field.civilization = _map.civilization
+	field.camera_rig = _camera_rig
 	add_child(field)
 
 
@@ -462,6 +439,9 @@ func _build_lighting() -> void:
 	_sun.rotation_degrees = Vector3(-50.0, 30.0, 0.0)
 	_sun.light_energy = 1.2
 	_sun.shadow_enabled = true
+	# Everything that throws a shadow is drawn again for each split.
+	_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	_sun.directional_shadow_split_1 = 0.25
 	_sun.directional_shadow_max_distance = 160.0
 	add_child(_sun)
 
@@ -606,6 +586,7 @@ func _build_horde_manager() -> void:
 	)
 	_horde_manager.wave_plan.least_assault = _setup.mission.least_assault
 	_horde_manager.map = _map
+	_horde_manager.camera_rig = _camera_rig
 	_shots = Shots.new()
 	_shots.name = "Shots"
 	_shots.process_mode = Node.PROCESS_MODE_PAUSABLE

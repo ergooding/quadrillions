@@ -24,7 +24,7 @@
 ## Must stay in sync
 
 - `Terrain._height_in` and `ground_heights.gdshaderinc` are the same formula. Change both.
-- `GROUND_DETAIL` in `main.gd` and `DETAIL` in `ground.gdshader` are the same number.
+- `DETAIL` in `ground_field.gd` and `DETAIL` in `ground.gdshader` are the same number.
 - **The terrain only changes through `Terrain.clear`.** Whatever keeps a copy must listen to `Terrain.cleared` for what stands there (`Economy`, the ground's textures, `SceneryField`, the minimap), or `Terrain.opened` for where one can walk (the navmesh, `FlowGround`).
 - The shape of the ground always follows from the natural heights and the buildings that stand, not from the order they were built in. A building never shapes ground beyond a cliff or a lake (`_spread_of`).
 

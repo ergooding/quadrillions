@@ -33,6 +33,8 @@ signal idle_worker_requested
 signal government_requested
 
 const TOP_HEIGHT: float = 40.0
+## Seconds after which everything shown is brought up to date.
+const REFRESH_INTERVAL: float = 0.1
 const MINIMAP_SIZE: float = 224.0
 const MARGIN: float = 14.0
 const SIDE_HEIGHT: float = MINIMAP_SIZE + MARGIN * 2.0
@@ -208,6 +210,7 @@ var _tooltip_body: Label = null
 var _tooltip_price: PriceRow = null
 ## The price in the tooltip, or null.
 var _pointed_price: Price = null
+var _refresh_left: float = 0.0
 var _tooltip_owner: Control = null
 var _tracker: FramedPanel = null
 var _tracker_label: Label = null
@@ -1296,6 +1299,7 @@ func _show_tooltip(parts: PackedStringArray, price: Price) -> void:
 	_tooltip_key.text = parts[1]
 	_tooltip_body.text = parts[2]
 	_pointed_price = price
+	_refresh_left = 0.0
 	_tooltip_price.show_price(price)
 	var y := 42.0
 	if _tooltip_price.visible:
@@ -1350,11 +1354,20 @@ func _process(delta: float) -> void:
 	_suggestion_left -= delta
 	if _message_left < 1.0:
 		_message_label.modulate.a = maxf(_message_left, 0.0)
-	refresh()
+	_refresh_left -= delta
+	if _refresh_left <= 0.0:
+		refresh()
+
+
+# What the player does shows at once.
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey or event is InputEventMouseButton:
+		_refresh_left = 0.0
 
 
 ## Bring everything shown up to date with the game.
 func refresh() -> void:
+	_refresh_left = REFRESH_INTERVAL
 	if _selection == null:
 		return
 
