@@ -50,7 +50,10 @@ func save() -> Dictionary:
 	var result := SaveLinks.pick(self, SAVED)
 	result.merge({
 		"world_type": SaveLinks.path_of(world_type), "civilization": SaveLinks.path_of(civilization),
-		"mission": SaveLinks.path_of(mission), "assets": SaveLinks.paths_of(assets),
+		"mission": SaveLinks.path_of(mission),
+		"assets": SaveLinks.paths_of(assets.map(
+			func(asset: FactionAsset) -> FactionAsset: return asset.original())),
+		"picks": assets.map(func(asset: FactionAsset) -> int: return asset.picks),
 	})
 	return result
 
@@ -62,4 +65,8 @@ static func restored(saved: Dictionary) -> RunSetup:
 	result.civilization = SaveLinks.data_at(saved["civilization"]) as Civilization
 	result.mission = SaveLinks.data_at(saved["mission"]) as MissionData
 	result.assets.assign(SaveLinks.all_at(saved["assets"]))
+	# Older saved games are from when every doctrine could be picked once.
+	var picks: Array = saved.get("picks", [])
+	for i: int in range(mini(result.assets.size(), picks.size())):
+		result.assets[i] = result.assets[i].at_pick(picks[i])
 	return result

@@ -143,11 +143,13 @@ Rationale:
 
 ### Progress, missions and government
 - `Progress` (autoload) knows the technologies of the run and all bonuses that apply. A system that uses a number asks `Progress.factor(stat)`, and never where a bonus comes from. `Research`, `Government`, the supplies shortage and the faction's assets only add and remove `StatBonus` lists.
+- `Government` counts the seconds each policy is in force. `DecreeData.step_after` makes a step of them and `bonuses_at` the bonuses of a step, for the effect, the card and the preview alike.
 - `MissionData.mode` is a `GameMode` with the settings `has_fog` and `waits_for_contact`.
 - `Mission` measures what the goals of a `MissionData` ask for. A goal is a resource with the numbers and the check.
 
 ### Campaign and orbit
 - `Campaign` is plain data with rules, saved as JSON in `user://campaign.json` after every change. `SectorScreen` only shows it. `Campaign.begin_new` replaces the saved one. Its seed makes the sector, and the file keeps what happened since. `Campaign.finish` settles an uprising first (`World.uprising`, the mission of the defense), then counts income, and then rolls for the next one with dice of its own.
+- `Campaign.doctrines` lists every pick, so a doctrine can be in it more than once. `held_doctrines` has each once, as the copy that `FactionAsset.at_pick` makes. Such a copy is no data file: `RunSetup` saves its `original` and the number of picks.
 - `Orbit` moves resources between a run and `RunSetup.stockpile`, which goes back to the campaign when the run ends.
 
 ### Handbook

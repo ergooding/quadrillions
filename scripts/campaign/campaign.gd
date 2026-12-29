@@ -30,8 +30,10 @@ var cycle: int = 1
 var charters: int = 0
 var stock: Dictionary = {}
 var worlds: Array[World] = []
+## Every pick, so one that was picked twice is in here twice. What they do now is in
+## held_doctrines.
 var doctrines: Array[FactionAsset] = []
-## The doctrines to pick one from, or none.
+## The doctrines to pick one from, or none. See after_pick for what a pick would give.
 var offer: Array[FactionAsset] = []
 var outcome: Outcome = Outcome.NONE
 ## The world an expedition is on, or -1, and what it took along.
@@ -250,9 +252,23 @@ func summary() -> String:
 # What the faction has
 # ---------------------------------------------------------------------------
 
+## Each doctrine once, as strong as its picks have made it.
+func held_doctrines() -> Array[FactionAsset]:
+	var result: Array[FactionAsset] = []
+	for i: int in range(doctrines.size()):
+		if doctrines.find(doctrines[i]) == i:
+			result.append(doctrines[i].at_pick(doctrines.count(doctrines[i])))
+	return result
+
+
+## What a doctrine would be after picking it now.
+func after_pick(doctrine: FactionAsset) -> FactionAsset:
+	return doctrine.at_pick(doctrines.count(doctrine) + 1)
+
+
 ## The doctrines, and the infrastructure of every held world.
 func assets() -> Array[FactionAsset]:
-	var result := doctrines.duplicate()
+	var result := held_doctrines()
 	for world: World in worlds:
 		if world.is_held() and world.asset != null:
 			result.append(world.asset)
@@ -288,7 +304,7 @@ func cargo_limit() -> int:
 ## What a world brings in every cycle while it is held.
 func yields_of(world: World) -> Dictionary:
 	var factor := world.asset.yield_factor if world.asset != null else 1.0
-	for asset: FactionAsset in doctrines:
+	for asset: FactionAsset in held_doctrines():
 		factor *= asset.yield_factor
 	var result: Dictionary = {}
 	for type: String in world.type.yields:
@@ -450,8 +466,8 @@ func build(world: World, asset: FactionAsset) -> String:
 func _offer_doctrines() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([campaign_seed, "doctrines", cycle])
-	var left := recipe.doctrines.filter(
-		func(doctrine: FactionAsset) -> bool: return doctrine not in doctrines)
+	var left := recipe.doctrines.filter(func(doctrine: FactionAsset) -> bool:
+		return doctrines.count(doctrine) < (doctrine.most_picks if doctrine.can_grow() else 1))
 	offer.clear()
 	while offer.size() < recipe.doctrines_offered and not left.is_empty():
 		offer.append(left.pop_at(rng.randi_range(0, left.size() - 1)))

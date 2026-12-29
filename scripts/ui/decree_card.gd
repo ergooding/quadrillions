@@ -12,6 +12,9 @@ var decree: DecreeData = null
 
 var _state: Government.State = Government.State.AVAILABLE
 var _status: String = ""
+## The step of a policy, or 0 while it isn't in force.
+var _step: int = 0
+var _shown_step: int = -1
 var _lines: Array[Label] = []
 
 
@@ -38,9 +41,7 @@ func _ready() -> void:
 		var pace := UiArt.label("every %d s" % int(decree.cooldown), UiArt.TEXT_DIM)
 		pace.position = Vector2(PAD + 60.0, PAD + LINE)
 		add_child(pace)
-	var y := PAD + HEAD
-	for effect: EffectLine in decree.effects():
-		y += _add_line(effect.text, effect.color(), y)
+	var y := _write_effects(1)
 	if not decree.cost.is_empty():
 		var price := PriceRow.new()
 		price.position = Vector2(PAD + 2.0, y + 4.0)
@@ -49,6 +50,18 @@ func _ready() -> void:
 		y += 4.0 + price.size.y
 	if y > size.y - STRIP:
 		push_warning("decree_card.gd: %s does too much for its card" % decree.display_name)
+
+
+## What it gives and takes at a step. Returns where that ends.
+func _write_effects(step: int) -> float:
+	_shown_step = step
+	for line: Label in _lines:
+		line.queue_free()
+	_lines.clear()
+	var y := PAD + HEAD
+	for effect: EffectLine in decree.effects(step):
+		y += _add_line(effect.text, effect.color(), y)
+	return y
 
 
 ## Returns the height it takes.
@@ -62,10 +75,14 @@ func _add_line(text: String, color: Color, y: float) -> float:
 	return label.get_minimum_size().y
 
 
-## Say how things stand, in a few words.
-func show_state(state: Government.State, status: String) -> void:
+## Say how things stand, in a few words. The step is what a policy is at or would start at.
+func show_state(state: Government.State, status: String, step: int) -> void:
 	_state = state
 	_status = status
+	_step = step if state == Government.State.IN_FORCE else 0
+	# Only policies have steps, and they cost nothing, so no price has to move.
+	if step != _shown_step:
+		_write_effects(step)
 	# What can't be had now steps back, but stays readable.
 	for line: Label in _lines:
 		line.modulate = Color(1.0, 1.0, 1.0, 1.0 if _is_open() else 0.6)
@@ -101,6 +118,11 @@ func _draw() -> void:
 
 	var tint := Color.WHITE if _is_open() else Color(0.42, 0.42, 0.46)
 	draw_texture(UiArt.icon(decree.id, decree.color), Vector2(PAD, PAD), tint)
+	if decree.is_policy:
+		for i: int in range(decree.most_steps):
+			var lamp := Rect2(PAD + 60.0 + i * 18.0, PAD + LINE + 6.0, 14.0, 8.0)
+			draw_rect(lamp, UiArt.OUTLINE)
+			draw_rect(lamp.grow(-2.0), UiArt.GOLD if i < _step else UiArt.METAL_DARK)
 	var font := UiArt.font(2)
 	draw_string(
 		font, Vector2(0.0, PAD + 17.0), "[%s]" % decree.hotkey, HORIZONTAL_ALIGNMENT_RIGHT,

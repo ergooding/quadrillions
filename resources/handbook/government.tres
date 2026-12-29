@@ -9,7 +9,7 @@ order = 160
 words = PackedStringArray("government", "policy", "policies", "decree", "decrees")
 text = "The Town Hall is also the seat of government. It issues decrees. F2 shows all of them, with what each gives and takes and what is in force. Point at one to see what it would change.
 
-- Policies stay in force until you take them back. Each gives something and takes something. There is only room for a few.
+- Policies stay in force until you take them back. Each gives something and takes something. There is only room for a few. The longer one is in force, the more it gives, in five steps. Taking it back loses them.
 - Orders happen at once, and can be repeated after a while.
 
 A Governor's Palace has room for the most policies. Decrees only count on the world they were issued on. What lasts for the whole campaign are doctrines."

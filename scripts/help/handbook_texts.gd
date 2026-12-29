@@ -39,6 +39,10 @@ static func create(data: Resource, types: Dictionary) -> HandbookArticle:
 			else "Happens at once, and again after %d seconds" % int(decree.cooldown),
 			", from its level %d on" % decree.needs_level if decree.needs_level > 1 else ""
 		])
+		if decree.is_policy:
+			result.add("Growth", (
+				"What it gives grows every %d minutes in force, up to step %d. What it takes stays the same. Taking it back loses its steps."
+				% [roundi(decree.step_time / 60.0), decree.most_steps]))
 	elif data is MissionData:
 		var mission := data as MissionData
 		result.summary = mission.brief()
@@ -58,6 +62,11 @@ static func create(data: Resource, types: Dictionary) -> HandbookArticle:
 		result.add("Effect", asset.effect_text() + ".")
 		if not asset.cost.is_empty():
 			result.add("Costs", "%s, out of the stockpile in orbit." % _amounts(asset.cost))
+		elif asset.can_grow():
+			result.add("Picked again", "\n".join(range(2, asset.most_picks + 1).map(
+				func(pick: int) -> String:
+					var stronger := asset.at_pick(pick)
+					return "- %s: %s." % [stronger.display_name, stronger.effect_text()])))
 	return result
 
 

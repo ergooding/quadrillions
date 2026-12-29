@@ -233,7 +233,7 @@ func _draw_top() -> void:
 func _show_assets() -> void:
 	_hide_hint()
 	_clear(_assets)
-	_add_asset_names("Doctrines", _campaign.doctrines)
+	_add_asset_names("Doctrines", _campaign.held_doctrines())
 	var built: Array[FactionAsset] = []
 	for world: World in _campaign.worlds:
 		if world.is_held() and world.asset != null:
@@ -328,13 +328,15 @@ func _show_outcome() -> void:
 
 func _show_offer() -> void:
 	_add_title("Pick a doctrine")
-	_add_text("The world is captured. What you pick helps for the rest of the campaign.", UiArt.TEXT_DIM)
+	_add_text("The world is captured. What you pick helps for the rest of the campaign. Picking one again makes it give more.", UiArt.TEXT_DIM)
 	for doctrine: FactionAsset in _campaign.offer:
 		_next_y += 8.0
-		_add_button(doctrine.display_name, func() -> void:
+		var now := _campaign.doctrines.count(doctrine)
+		var next := _campaign.after_pick(doctrine)
+		_add_button(next.display_name, func() -> void:
 			_campaign.pick_doctrine(doctrine)
 			_choose(_first_choice()))
-		_add_effects(doctrine)
+		_add_effects(next, doctrine.at_pick(now) if now > 0 else null)
 		_add_text(doctrine.description, UiArt.TEXT_DIM)
 	_begin_footer()
 	_end_footer()
@@ -473,9 +475,15 @@ func _build(world: World, asset: FactionAsset) -> void:
 		_end_footer()
 
 
-func _add_effects(asset: FactionAsset) -> void:
-	for effect: EffectLine in asset.effects():
-		_add_text(effect.text, effect.color())
+## With what it was before, if it only gets stronger.
+func _add_effects(asset: FactionAsset, before: FactionAsset = null) -> void:
+	var effects := asset.effects()
+	for i: int in range(effects.size()):
+		var text := effects[i].text
+		var old := before.effects()[i].text if before != null else text
+		if old != text and old.contains("%"):
+			text += ", up from %s" % old.get_slice(" ", 0)
+		_add_text(text, effects[i].color())
 
 
 func _add_title(text: String) -> void:

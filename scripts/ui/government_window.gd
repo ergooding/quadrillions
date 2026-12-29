@@ -44,7 +44,7 @@ func _ready() -> void:
 	var y := HEAD_HEIGHT
 	_add_slots(y)
 	y += SLOT_HEIGHT + GAP
-	_add_heading("Policies stay in force until you take them back", EDGE, y)
+	_add_heading("Policies stay in force and give more over time, until you take them back", EDGE, y)
 	y += HEADING
 	_add_cards(policies, COLUMNS, y)
 	y += policy_rows * (CARD_HEIGHT + GAP)
@@ -93,7 +93,9 @@ func _input(event: InputEvent) -> void:
 ## Show how things stand after something was decreed or refused.
 func refresh(message: String = "", color: Color = UiArt.TEXT) -> void:
 	for card: DecreeCard in _cards:
-		card.show_state(government.state_of(_data(), card.decree), _status_of(card.decree))
+		card.show_state(
+			government.state_of(_data(), card.decree), _status_of(card.decree),
+			government.step_of(card.decree))
 	for slot: Control in _slots:
 		slot.queue_redraw()
 	_refresh_totals()
@@ -166,7 +168,8 @@ func _draw_slot(slot: Control, index: int) -> void:
 	var lines := ["Room for a policy", "Pick one below"]
 	var color := UiArt.GREEN
 	if index < policies.size():
-		lines = [policies[index].display_name, "Click to take it back"]
+		lines = [policies[index].display_name, "Step %d of %d. Click to end it" % [
+			government.step_of(policies[index]), policies[index].most_steps]]
 		color = UiArt.GOLD
 		slot.draw_texture(UiArt.icon(policies[index].id, policies[index].color), Vector2(10.0, 6.0))
 		UiArt.draw_bevel(slot, rect.grow(-4.0), UiArt.GOLD, UiArt.GOLD)
@@ -260,7 +263,7 @@ func _refresh_totals() -> void:
 func _factor_after(stat: StatBonus.Stat) -> float:
 	if _pointed == null:
 		return Progress.factor(stat)
-	var bonuses := _pointed.decree.bonuses
+	var bonuses := _pointed.decree.bonuses_at(government.step_of(_pointed.decree))
 	match government.state_of(_data(), _pointed.decree):
 		Government.State.IN_FORCE:
 			bonuses = []
@@ -291,9 +294,15 @@ func _describe() -> void:
 	var problem := government.problem(_data(), decree)
 	var parts := PackedStringArray([decree.description])
 	if government.state_of(_data(), decree) == Government.State.IN_FORCE:
-		parts.append("Click to take it back.")
+		var step := government.step_of(decree)
+		parts.append("Click to take it back%s." % (
+			", which loses the %d steps it has gained" % (step - 1) if step > 2
+			else ", which loses the step it has gained" if step == 2 else ""))
 	elif problem != "":
 		parts.append(problem)
+	elif decree.is_policy:
+		parts.append("It reaches its full strength after %d minutes in force." % roundi(
+			decree.step_time * (decree.most_steps - 1) / 60.0))
 	var supplies := Economy.supplies_with(_factor_after(StatBonus.Stat.SUPPLIES))
 	var is_short := supplies < Economy.amount(Economy.SUPPLIES) and supplies < Economy.supplies_used
 	if is_short:
@@ -308,7 +317,8 @@ func _status_of(decree: DecreeData) -> String:
 		return "At work, %d s left" % government.time_left(decree)
 	match government.state_of(_data(), decree):
 		Government.State.IN_FORCE:
-			return "In force"
+			var wait := government.next_step_in(decree)
+			return "More in %d:%02d" % [wait / 60, wait % 60] if wait > 0 else "At full strength"
 		Government.State.LOCKED:
 			return "Needs %s" % _first_with_level(decree.needs_level)
 		Government.State.WAITING:

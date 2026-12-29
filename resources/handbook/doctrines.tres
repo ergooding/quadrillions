@@ -9,4 +9,6 @@ order = 210
 words = PackedStringArray("doctrine", "doctrines")
 text = "After every captured world the faction picks one of three doctrines. It lasts for the rest of the campaign.
 
+One that you have may be offered again. Picking it up to three times makes it give more, and it takes no more than before.
+
 Most give something and take something, so think of what you already have. The Cult of Flesh and Stone and Steel pull in opposite directions."

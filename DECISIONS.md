@@ -10,10 +10,16 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-29
 
+### Policies and doctrines deepen over time
+This is what makes the small bonuses add up over a run.
+- **Decided by Evan:** that a policy gains a small step every few minutes in force and loses them when it is taken back, and that a doctrine can be picked again to strengthen it. The other options were to pick one of three small bonuses regularly, or to only have smaller numbers.
+- **Result:** in `main`. "Government" and "Campaign" in [DESIGN.md](DESIGN.md) say how it works.
+- **Unconfirmed:** that only what they give grows, and what they take stays the same. For policies, a step every 3 minutes and five steps, each worth half of the first, so that the gain is three times as big after 12 minutes. That a policy which is taken back and issued again before time goes on keeps its steps, so that a wrong click costs nothing. That a message tells of every step. For doctrines, at most three picks, each worth as much as the first, with names like "Free Trade II". That Gunboat Diplomacy can only be picked once, because nothing it gives can grow.
+
 ### Policies and doctrines are small bonuses
 Each one changes a few percent. What is significant is what they add up to over a run.
 - **Decided by Evan:** that they were all big swings, and should be small, incremental bonuses instead.
-- **Result:** the numbers are in `main`, at about a quarter of what they were. Still open: what makes the small bonuses add up, because only one to three policies can be in force and a doctrine can be picked once (#11).
+- **Result:** the numbers are in `main`, at about a quarter of what they were. What makes them add up is in "Policies and doctrines deepen over time" above.
 - **Unconfirmed:** all numbers. Gains are 5 to 10% and losses 4 to 5%. Levy brings 40 money instead of 150, and Militia saves the timber of a squad of Maulers and the time to train it, instead of well over half of its price. That technologies, the upgrades of units and towers, and infrastructure keep their size. That supplies are rounded to the nearest whole, and that fractions of organic material from kills are saved up, because small bonuses would otherwise do nothing.
 
 ### Units and towers count their own kills
