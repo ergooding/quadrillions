@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://d2h83xxq0d7qv"
-path="res://.godot/imported/skitter.wav-7a733abfaafae2fd8d35e8a235f806c8.sample"
+uid="uid://cro2bwslhkik8"
+path="res://.godot/imported/slash_2.wav-6ca52778b82c8416e20c8b2ddd6d8c06.sample"
 
 [deps]
 
-source_file="res://resources/sounds/skitter.wav"
-dest_files=["res://.godot/imported/skitter.wav-7a733abfaafae2fd8d35e8a235f806c8.sample"]
+source_file="res://resources/sounds/slash_2.wav"
+dest_files=["res://.godot/imported/slash_2.wav-6ca52778b82c8416e20c8b2ddd6d8c06.sample"]
 
 [params]
 

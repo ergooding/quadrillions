@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="UnitData" load_steps=21 format=3]
+[gd_resource type="Resource" script_class="UnitData" load_steps=22 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/lure.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="unit_data"]
@@ -16,6 +16,7 @@
 [ext_resource type="Resource" path="res://resources/unit_upgrades/lure_decoy.tres" id="lure_decoy"]
 [ext_resource type="Resource" path="res://resources/unit_upgrades/lure_sting.tres" id="lure_sting"]
 [ext_resource type="Script" path="res://scripts/progress/unit_upgrade_data.gd" id="unit_upgrade_data"]
+[ext_resource type="Resource" path="res://resources/sound_data/sets/lure.tres" id="sound_set"]
 
 [sub_resource type="Resource" id="Move"]
 script = ExtResource("move_ability")
@@ -65,3 +66,4 @@ stride = 1.246
 model = ExtResource("model")
 abilities = Array[ExtResource("ability")]([SubResource("Move"), SubResource("Attack"), SubResource("Notice"), ExtResource("dig_in"), SubResource("Sight")])
 upgrades = Array[ExtResource("unit_upgrade_data")]([ExtResource("lure_thick_hide"), ExtResource("lure_louder"), ExtResource("lure_decoy"), ExtResource("lure_sting")])
+sound = ExtResource("sound_set")

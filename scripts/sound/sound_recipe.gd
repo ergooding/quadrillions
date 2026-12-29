@@ -52,16 +52,16 @@ extends Resource
 @export var far: float = 120.0
 ## The band that the microphone takes in, in hertz, near and far.
 @export var lowest_near: float = 130.0
-@export var lowest_far: float = 380.0
-@export var highest_near: float = 7500.0
-@export var highest_far: float = 1500.0
+@export var lowest_far: float = 320.0
+@export var highest_near: float = 10000.0
+@export var highest_far: float = 1900.0
 ## How much it overdrives, near and far, from 0 to 1.
-@export var drive_near: float = 0.04
-@export var drive_far: float = 0.3
+@export var drive_near: float = 0.0
+@export var drive_far: float = 0.16
 ## The sound of the antenna, in decibels, near and far.
 @export var radio: AudioStream = null
-@export var radio_near: float = -40.0
-@export var radio_far: float = -25.0
+@export var radio_near: float = -60.0
+@export var radio_far: float = -42.0
 ## How much something must matter to be heard from far away. See SoundKind.weight.
 @export_range(0.0, 1.0) var needed_far: float = 0.6
 ## How many sounds at once, near and far.
@@ -80,11 +80,11 @@ extends Resource
 @export var feed_rest: float = 15.0
 ## Seconds it takes to change over.
 @export var feed_time: float = 0.2
-## What is always heard of a building, a unit and a native, in decibels as loud as own_loudness.
+## What is always heard of a building, a unit and a native without a SoundSet, in decibels as loud as own_loudness.
 @export var building: AudioStream = null
 @export var unit: AudioStream = null
 @export var native: AudioStream = null
-@export var own_loudness: float = -14.0
+@export var own_loudness: float = -7.0
 
 @export_group("Pause")
 ## All but the alerts are muffled: only what lies between so many hertz is left, and so many

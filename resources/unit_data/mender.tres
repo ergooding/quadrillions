@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="UnitData" load_steps=23 format=3]
+[gd_resource type="Resource" script_class="UnitData" load_steps=24 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/mender.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="unit_data"]
@@ -17,6 +17,7 @@
 [ext_resource type="Resource" path="res://resources/unit_upgrades/mender_field_surgeon.tres" id="mender_field_surgeon"]
 [ext_resource type="Resource" path="res://resources/unit_upgrades/mender_growth.tres" id="mender_growth"]
 [ext_resource type="Script" path="res://scripts/progress/unit_upgrade_data.gd" id="unit_upgrade_data"]
+[ext_resource type="Resource" path="res://resources/sound_data/sets/cart.tres" id="sound_set"]
 
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move_ability")
@@ -67,3 +68,4 @@ stride = 0.712
 work_round = 3.0
 abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("BlockAbility"), SubResource("UpkeepAbility"), SubResource("MendAbility"), ExtResource("dig_in"), SubResource("SightAbility")])
 upgrades = Array[ExtResource("unit_upgrade_data")]([ExtResource("mender_glands"), ExtResource("mender_reach"), ExtResource("mender_field_surgeon"), ExtResource("mender_growth")])
+sound = ExtResource("sound_set")

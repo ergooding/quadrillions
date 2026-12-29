@@ -10,6 +10,11 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-29
 
+### The drone is quieter, and units, towers and locals sound like what they are
+- **Decided by Evan:** after hearing the first version, "the drone sounds are a little much", and some of it should feel more specific to the units involved. The direction stays: "i love the direction".
+- **Result:** in `main`. The hum of the rotors is gone, the hiss is about 18 decibels quieter, and the microphone distorts less and lets more through. Shots, blows by hand, deaths and the direct feed differ by who is involved, and a crowd by its civilization. "Sound" in [DESIGN.md](DESIGN.md) describes it.
+- **Unconfirmed:** that "drone sounds" means the hum, the hiss and the tinny microphone, by how much each is less, which types share a set of sounds, and all of the sounds, which are still stand-ins.
+
 ### Buildings can be turned, and show their front
 While a building is being placed, Q and E rotate it, and the player gets a good way to tell what its intended front is.
 - **Why:** Evan's request. No reason recorded.

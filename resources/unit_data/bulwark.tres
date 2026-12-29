@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="UnitData" load_steps=22 format=3]
+[gd_resource type="Resource" script_class="UnitData" load_steps=23 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/bulwark.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="1"]
@@ -18,6 +18,7 @@
 [ext_resource type="Script" path="res://scripts/progress/unit_upgrade_data.gd" id="unit_upgrade_data"]
 
 [ext_resource type="Script" path="res://scripts/abilities/armor_ability.gd" id="armor_ability"]
+[ext_resource type="Resource" path="res://resources/sound_data/sets/bulwark.tres" id="sound_set"]
 
 [sub_resource type="Resource" id="ArmorAbility"]
 script = ExtResource("armor_ability")
@@ -70,3 +71,4 @@ size = 1.0
 stride = 0.7
 abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("AttackAbility"), SubResource("ArmorAbility"), SubResource("BlockAbility"), ExtResource("dig_in"), SubResource("UpkeepAbility"), SubResource("SightAbility")])
 upgrades = Array[ExtResource("unit_upgrade_data")]([ExtResource("bulwark_thicker_shields"), ExtResource("bulwark_spikes"), ExtResource("bulwark_anchor"), ExtResource("bulwark_wide_stance")])
+sound = ExtResource("sound_set")

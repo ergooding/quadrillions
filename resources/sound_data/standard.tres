@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="SoundRecipe" load_steps=36 format=3]
+[gd_resource type="Resource" script_class="SoundRecipe" load_steps=34 format=3]
 
 [ext_resource type="Script" path="res://scripts/sound/sound_recipe.gd" id="sound_recipe"]
 [ext_resource type="Script" path="res://scripts/sound/crowd_layer.gd" id="crowd_layer"]
@@ -13,7 +13,6 @@
 [ext_resource type="Resource" path="res://resources/sound_data/large_death.tres" id="kind_large_death"]
 [ext_resource type="Resource" path="res://resources/sound_data/small_death.tres" id="kind_small_death"]
 [ext_resource type="Resource" path="res://resources/sound_data/switch.tres" id="kind_switch"]
-[ext_resource type="AudioStream" path="res://resources/sounds/skitter.wav" id="skitter"]
 [ext_resource type="AudioStream" path="res://resources/sounds/swarm.wav" id="swarm"]
 [ext_resource type="AudioStream" path="res://resources/sounds/roar.wav" id="roar"]
 [ext_resource type="AudioStream" path="res://resources/sounds/radio.wav" id="radio"]
@@ -26,16 +25,6 @@
 [ext_resource type="AudioStream" path="res://resources/sounds/alert_lost.wav" id="alert_lost"]
 [ext_resource type="AudioStream" path="res://resources/sounds/alert_wave.wav" id="alert_wave"]
 [ext_resource type="AudioStream" path="res://resources/sounds/alert_fire.wav" id="alert_fire"]
-
-[sub_resource type="Resource" id="layer_skitter"]
-script = ExtResource("crowd_layer")
-sound = ExtResource("skitter")
-loudness = -11.0
-begins = 1.0
-full = 8.0
-fades = 40.0
-gone = 160.0
-weight = 0.15
 
 [sub_resource type="Resource" id="layer_swarm"]
 script = ExtResource("crowd_layer")
@@ -109,7 +98,7 @@ small_death = ExtResource("kind_small_death")
 large_death = ExtResource("kind_large_death")
 collapse = ExtResource("kind_collapse")
 switch = ExtResource("kind_switch")
-crowd_layers = Array[ExtResource("crowd_layer")]([SubResource("layer_skitter"), SubResource("layer_swarm"), SubResource("layer_roar")])
+crowd_layers = Array[ExtResource("crowd_layer")]([SubResource("layer_swarm"), SubResource("layer_roar")])
 attack = SubResource("alert_attack_signal")
 home_attack = SubResource("alert_home_signal")
 breach = SubResource("alert_breach_signal")

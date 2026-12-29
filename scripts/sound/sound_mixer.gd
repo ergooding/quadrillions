@@ -48,8 +48,8 @@ func _ready() -> void:
 	_high.db = AudioEffectFilter.FILTER_24DB
 	_low.db = AudioEffectFilter.FILTER_12DB
 	# A little honk at both ends of the band, as small speakers and microphones have.
-	_high.resonance = 0.7
-	_low.resonance = 0.65
+	_high.resonance = 0.55
+	_low.resonance = 0.5
 	_wall.db = AudioEffectFilter.FILTER_12DB
 	_drive.mode = AudioEffectDistortion.MODE_ATAN
 	_drive.keep_hf_hz = ALL

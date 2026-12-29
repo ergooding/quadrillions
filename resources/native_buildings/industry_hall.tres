@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="NativeBuildingData" load_steps=11 format=3]
+[gd_resource type="Resource" script_class="NativeBuildingData" load_steps=12 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/industry_hall.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/hordes/native_building_data.gd" id="native_building_data"]
@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scripts/abilities/armor_ability.gd" id="armor_ability"]
 [ext_resource type="Script" path="res://scripts/abilities/send_ability.gd" id="send_ability"]
 [ext_resource type="Script" path="res://scripts/hordes/loot_choice.gd" id="loot_choice"]
+[ext_resource type="Resource" path="res://resources/sound_data/sets/industry_home.tres" id="sound_set"]
 
 [sub_resource type="Resource" id="ArmorAbility"]
 script = ExtResource("armor_ability")
@@ -37,3 +38,4 @@ color = Color(0.5, 0.42, 0.16, 1)
 loot = {"organic": 60}
 loot_choices = Array[ExtResource("loot_choice")]([SubResource("LootChoice")])
 abilities = Array[ExtResource("ability")]([SubResource("ArmorAbility"), SubResource("SendAbility")])
+sound = ExtResource("sound_set")

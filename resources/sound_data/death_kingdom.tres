@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SoundKind" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/sound/sound_kind.gd" id="script"]
+[ext_resource type="AudioStream" path="res://resources/sounds/death_kingdom_1.wav" id="death_kingdom_1"]
+[ext_resource type="AudioStream" path="res://resources/sounds/death_kingdom_2.wav" id="death_kingdom_2"]
+[ext_resource type="AudioStream" path="res://resources/sounds/death_kingdom_3.wav" id="death_kingdom_3"]
+[ext_resource type="AudioStream" path="res://resources/sounds/death_heavy_1.wav" id="death_heavy_1"]
+[ext_resource type="AudioStream" path="res://resources/sounds/death_heavy_2.wav" id="death_heavy_2"]
+[ext_resource type="AudioStream" path="res://resources/sounds/death_heavy_3.wav" id="death_heavy_3"]
+
+[resource]
+script = ExtResource("script")
+sounds = Array[AudioStream]([ExtResource("death_kingdom_1"), ExtResource("death_kingdom_2"), ExtResource("death_kingdom_3")])
+many = Array[AudioStream]([ExtResource("death_heavy_1"), ExtResource("death_heavy_2"), ExtResource("death_heavy_3")])
+many_from = 4
+loudness = -13.0
+weight = 0.12
+most = 3

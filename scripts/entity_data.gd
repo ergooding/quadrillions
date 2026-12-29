@@ -27,6 +27,9 @@ extends Resource
 ## differ from the others on the same page. See scripts/ui/CLAUDE.md.
 @export var hotkey: String = ""
 
+## What it sounds like, or null for what is usual. See scripts/sound/CLAUDE.md.
+@export var sound: SoundSet = null
+
 ## What one costs, as resource id -> amount, e.g. {"money": 30}. Any mix of the
 ## ids in Economy works, except supplies. Empty = free.
 @export var cost: Dictionary = {}

@@ -12,7 +12,7 @@
 script = ExtResource("script")
 sounds = Array[AudioStream]([ExtResource("clash_1"), ExtResource("clash_2"), ExtResource("clash_3")])
 many = Array[AudioStream]([ExtResource("clash_heavy_1"), ExtResource("clash_heavy_2"), ExtResource("clash_heavy_3")])
-loudness = -14.0
-weight = 0.2
+loudness = -16.0
+weight = 0.15
 most = 3
 many_from = 3

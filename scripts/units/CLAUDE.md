@@ -10,8 +10,8 @@ This needs no code, apart from an icon:
 2. List it in the `TrainAbility` of the building that trains it: the Factory for a mobile obstacle, the Barracks for one that stands alone. A building with more units than fit on its page puts some on one of its `pages`.
 3. Give it a `model` and its `stride`: see [art](../../art/CLAUDE.md). Without a model it is a capsule.
 4. Draw an icon for its `id` in `IconArt.PICTURES`.
-
 5. Give it an upgrade path: `upgrades` in its file, see below.
+6. Name a `SoundSet` as its `sound`: see [sound](../sound/CLAUDE.md). Without one it sounds like any other.
 
 ## Upgrades of a type
 
