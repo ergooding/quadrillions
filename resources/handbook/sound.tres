@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="HandbookPage" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/help/handbook_page.gd" id="handbook_page"]
+
+[resource]
+script = ExtResource("handbook_page")
+title = "Sound"
+order = 231
+words = PackedStringArray("direct feed", "alerts")
+text = "You hear the battle through the microphone of the drone that films it. From high up it only picks up masses, explosions and alerts. Zoom in to hear more.
+
+A crowd of locals is one sound that grows with its size. A roar means hundreds. Drums and bronze, hooves and mail, or boots and engines say whose army it is.
+
+Alerts are signals that you hear wherever the camera is, from the side where something happens. Two quick double beeps: something is under attack. A long row of fast beeps: it is the Town Hall. Three falling notes: a building is gone. Two beeps and a long, low one: a unit is lost. A rising horn: a wave is on its way. A quick warble: a fire has broken out. Enter takes the camera to where something last happened.
+
+Select something to get a direct feed: you hear it and what is around it from up close, and the rest of the battle only faintly. This ends when nothing is selected.
+
+You don't hear what the fog hides. The settings have the volume, and turn the direct feed off."

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="NativeBuildingData" load_steps=10 format=3]
+[gd_resource type="Resource" script_class="NativeBuildingData" load_steps=11 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/industry_guard.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/hordes/native_building_data.gd" id="native_building_data"]
@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scripts/abilities/guard_ability.gd" id="guard_ability"]
 [ext_resource type="Resource" path="res://resources/enemy_data/industry_soldier.tres" id="soldier"]
 [ext_resource type="Script" path="res://scripts/hordes/loot_choice.gd" id="loot_choice"]
+[ext_resource type="Resource" path="res://resources/sound_data/sets/industry_home.tres" id="sound_set"]
 
 [sub_resource type="Resource" id="GuardAbility"]
 script = ExtResource("guard_ability")
@@ -36,3 +37,4 @@ color = Color(0.5, 0.42, 0.16, 1)
 loot = {"organic": 40}
 loot_choices = Array[ExtResource("loot_choice")]([SubResource("LootChoice")])
 abilities = Array[ExtResource("ability")]([SubResource("GuardAbility")])
+sound = ExtResource("sound_set")

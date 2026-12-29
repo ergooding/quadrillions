@@ -13,7 +13,7 @@ signal unit_trained(unit: PlayerUnit)
 ## Emitted when a unit comes out of a building, trained there or not.
 signal unit_came_out(building: Node3D, unit: PlayerUnit)
 
-## How far in front of a building its flag starts out.
+## How far from the front of a building its flag starts out.
 const RALLY_DISTANCE: float = 2.5
 
 
@@ -248,16 +248,17 @@ func _on_building_registered(building: Node3D, data: BuildingData, cell: Vector2
 		return
 	var trainer := Trainer.new()
 	trainer.building = building
-	trainer.footprint = Rect2i(cell, data.footprint)
+	trainer.footprint = Rect2i(cell, BuildGrid.size_of(building))
 	trainer.rally = _on_map(
-		building.position + Vector3(0.0, 0.0, data.footprint.y * 0.5 + RALLY_DISTANCE)
+		building.position + BuildingData.ahead(BuildGrid.facing_of(building))
+		* (data.footprint.y * 0.5 + RALLY_DISTANCE)
 	)
 	_trainers[building] = trainer
 
 
-func _on_building_settled(building: Node3D, data: BuildingData, cell: Vector2i) -> void:
+func _on_building_settled(building: Node3D, _data: BuildingData, cell: Vector2i) -> void:
 	if _trainers.has(building):
-		_trainers[building].footprint = Rect2i(cell, data.footprint)
+		_trainers[building].footprint = Rect2i(cell, BuildGrid.size_of(building))
 
 
 func _on_building_destroyed(building: Node3D, _data: BuildingData) -> void:

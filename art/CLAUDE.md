@@ -10,6 +10,7 @@ bash art/export.sh             # all of them, or name scripts: bash art/export.s
 | Script | Makes |
 |---|---|
 | `textures.py` | The textures of everything, not in Blender: `python3 art/textures.py`, with numpy and Pillow |
+| `sounds.py` | The sounds, not in Blender either: `python3 art/sounds.py`, with numpy. See [sound](../scripts/sound/CLAUDE.md) |
 | `pack.py` | Smaller files, used by the export |
 | `kit.py` | Materials, shapes and the export, shared by all |
 | `town_hall.py` | The Town Hall and everything it can become |
@@ -44,7 +45,7 @@ Buildings are clean colony machines, onto which bone and flesh are grafted as th
 
 ## Rules
 
-- One unit is one cell. The front faces -Y, towards the player. A building stays within its footprint.
+- One unit is one cell. The front faces -Y, towards the player. On a building that is where its door is and units come out, and the game points an arrow at it. The player can turn buildings, so no side may be left bare. A building stays within its footprint.
 - What must move or appear by itself is a `part` with a name. `BuildingLook` lists the names and what they do.
 - There is one material for models, `building.gdshader`, and `swaying.gdshader` for plants, which reads the same data. Color, light, gloss and what breathes are stored in the mesh, so a new `mat` needs no work in the game, and thousands of pieces can be drawn at once.
 - Keep walls near 1,000 triangles, towers near 5,000 before improvements and 16,000 with all of them, and a pose of a unit near 4,000.
@@ -61,6 +62,7 @@ Buildings are clean colony machines, onto which bone and flesh are grafted as th
 - **Tiles of natives are clean**: brick, cut stone, shingles, riveted iron. Rust, dirt, moss, patches and veins are for the player and for nature.
 - A new tile is a function in `textures.py` and a name at the end of `SKINS` there and in `kit.py`. Set the number of slices in the `.import` file too.
 - Models are made whole. Damage comes from the shader, so don't model any wear.
+- **A tower must work inside a wall**, which hides everything below 1.26: put the turret and what upgrades add above that. No barrel may point along the view of the camera, 55 degrees up, or one only sees a hole.
 - A turret is a head on a neck. **What an improvement adds shows what it does**, in the same way on every turret, and one can count its levels: damage makes what it shoots bigger (a wider barrel, a mouth around it, a throat that shoots along), speed gives it hands that load it (one, two, and a heart that drives them), range gives it one more eye on a stalk per level and a longer barrel, and fire is a flame that burns at its mouth. All of it moves in `fire`. A part of an improvement can be called `speed_1_arm`: what comes after the level is free. Why: "Upgrades of towers show what they do" in [DECISIONS.md](../DECISIONS.md).
 - **The game draws models like a comic**: light in hard steps, strong colors, outlines. So shapes must read by their outline and by flat areas. Large bevels and clear edges show, and fine relief gets lost or turns into a tangle of lines. See "The comic look" in [TECH.md](../TECH.md).
 - **Flesh is gross.** It drips, blisters and stretches: use `drip`, `string`, `blister` and `sheet` from `kit.py`. Veins, blotches, the wet shine and the ripples come from the shader for everything of `flesh` or `skin`. The first level of a building stays a clean machine, so that the player sees the flesh take over. Why: "The style leans into gross body horror" in [DECISIONS.md](../DECISIONS.md).

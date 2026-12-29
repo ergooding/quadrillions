@@ -145,7 +145,8 @@ func workers_on(building: Node3D) -> int:
 func planned() -> Array[PlannedBuilding]:
 	var result: Array[PlannedBuilding] = []
 	for site: Site in _sites.values():
-		result.append(PlannedBuilding.new(site.data, site.cell, PlannedBuilding.Status.OK))
+		result.append(PlannedBuilding.new(
+			site.data, site.cell, PlannedBuilding.Status.OK, BuildGrid.facing_of(site.building)))
 	return result
 
 

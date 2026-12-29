@@ -25,6 +25,11 @@ var _tiles: MultiMesh = null
 var _extras: Node3D = null   # range and reach outlines
 var _range: RangeOutline = null   # the part of _extras for shots
 var _extras_data: BuildingData = null
+## What a single building will look like, and the arrow at its front. Walls have neither.
+var _model: BuildingLook = null
+var _front: FrontMark = null
+var _front_label: MapLabel = null
+var _model_of: Array = []   # what _model was made for: the type and which way it faces
 var _summary: MapLabel = null
 var _guide_labels: Array[MapLabel] = []
 
@@ -49,6 +54,8 @@ func _ready() -> void:
 	_summary = MapLabel.create(camera, UiArt.TEXT)
 	_summary.keep_on_screen = true
 	add_child(_summary)
+	_front_label = MapLabel.create(camera, FrontMark.COLOR)
+	add_child(_front_label)
 	for direction: Vector2i in DIRECTIONS:
 		var label := MapLabel.create(camera, GUIDE_COLOR)
 		add_child(label)
@@ -91,6 +98,7 @@ func _refresh() -> void:
 			footprints.append(planned.footprint())
 	Terrain.show_planned(footprints)
 	_refresh_extras(plan)
+	_refresh_model(plan)
 	_refresh_ghosts(plan)
 	var marks: Array = []   # [cell, color]
 	for cell: Vector2i in placer.guide:
@@ -106,6 +114,36 @@ func _refresh() -> void:
 		_tiles.set_instance_transform(i, Transform3D(Basis.IDENTITY, at + Vector3(0.0, 0.03, 0.0)))
 		_tiles.set_instance_color(i, marks[i][1])
 	_refresh_summary(plan)
+
+
+## Show the building itself and where its front is.
+func _refresh_model(plan: Array[PlannedBuilding]) -> void:
+	var last: PlannedBuilding = null if plan.is_empty() else plan.back()
+	if last != null and not last.data.has_front():
+		last = null
+	var wanted := [] if last == null else [last.data, last.facing]
+	if wanted != _model_of:
+		_model_of = wanted
+		if _model != null:
+			_model.queue_free()
+			_front.queue_free()
+			_model = null
+			_front = null
+		if last != null:
+			_model = BuildingLook.create(last.data, last.facing)
+			_model.process_mode = Node.PROCESS_MODE_DISABLED
+			add_child(_model)
+			_front = FrontMark.new(last.data, last.facing)
+			add_child(_front)
+	_front_label.shown_text = ""
+	if last == null:
+		return
+	_model.position = _floor_center(last)
+	_front.position = last.center()
+	# Next to a tower, the word would hide the distances.
+	if not _is_defense(last.data):
+		_front_label.show_at(
+			Terrain.lift(last.center() + FrontMark.label_spot(last.data, last.facing)), "Front")
 
 
 ## Where one would get on and off an elevator.
@@ -125,17 +163,18 @@ func _mark_lift(planned: PlannedBuilding, marks: Array) -> void:
 
 
 func _refresh_ghosts(plan: Array[PlannedBuilding]) -> void:
-	# A building that already stands there needs no ghost.
+	# A building that already stands there needs no ghost, and neither does one that shows its
+	# model, unless something is wrong. The cells below it tell that all is well.
 	var ghosts := plan.filter(func(planned: PlannedBuilding) -> bool:
-		return planned.status != PlannedBuilding.Status.ALREADY_BUILT)
+		return planned.status != PlannedBuilding.Status.ALREADY_BUILT and (
+			_model == null or planned.status != PlannedBuilding.Status.OK))
 	_ghosts.instance_count = ghosts.size()
 	for i: int in range(ghosts.size()):
 		var planned: PlannedBuilding = ghosts[i]
 		# Slightly bigger than the real thing, so the two don't flicker where
 		# they overlap.
-		_ghost_mesh.size = Vector3(
-			planned.data.footprint.x, planned.data.height + 0.02, planned.data.footprint.y
-		)
+		var cells := planned.footprint().size
+		_ghost_mesh.size = Vector3(cells.x, planned.data.height + 0.02, cells.y)
 		_ghosts.set_instance_transform(i, Transform3D(
 			Basis.IDENTITY, _floor_center(planned) + Vector3(0.0, planned.data.height * 0.5, 0.0)
 		))
@@ -154,8 +193,8 @@ func _floor_center(planned: PlannedBuilding) -> Vector3:
 func _mark_footprint(planned: PlannedBuilding, marks: Array) -> void:
 	var cells: Array[Vector2i] = []
 	var any_in_the_way := false
-	for x: int in range(planned.data.footprint.x):
-		for y: int in range(planned.data.footprint.y):
+	for x: int in range(planned.footprint().size.x):
+		for y: int in range(planned.footprint().size.y):
 			var cell := planned.cell + Vector2i(x, y)
 			cells.append(cell)
 			any_in_the_way = any_in_the_way or _is_in_the_way(cell)
@@ -182,7 +221,7 @@ func _refresh_guides(plan: Array[PlannedBuilding], marks: Array) -> void:
 	if plan.is_empty() or not _is_defense(plan.back().data):
 		return
 	var last: PlannedBuilding = plan.back()
-	var footprint := Rect2i(last.cell, last.data.footprint)
+	var footprint := last.footprint()
 	for i: int in range(DIRECTIONS.size()):
 		var gap := _gap_cells(footprint, DIRECTIONS[i], plan)
 		if gap.is_empty():
@@ -235,7 +274,7 @@ func _gap_cells(
 
 func _is_planned(cell: Vector2i, plan: Array[PlannedBuilding]) -> bool:
 	for planned: PlannedBuilding in plan:
-		if Rect2i(planned.cell, planned.data.footprint).has_point(cell):
+		if planned.footprint().has_point(cell):
 			return true
 	return false
 

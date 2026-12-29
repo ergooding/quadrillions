@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Civilization" load_steps=17 format=3]
+[gd_resource type="Resource" script_class="Civilization" load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://scripts/hordes/civilization.gd" id="civilization"]
 [ext_resource type="Script" path="res://scripts/hordes/enemy_data.gd" id="enemy_data"]
@@ -16,6 +16,18 @@
 [ext_resource type="Resource" path="res://resources/native_buildings/city_guard.tres" id="guard"]
 [ext_resource type="Resource" path="res://resources/native_buildings/city_house.tres" id="house"]
 [ext_resource type="PackedScene" path="res://resources/models/city_square.glb" id="square"]
+[ext_resource type="Script" path="res://scripts/sound/crowd_layer.gd" id="crowd_layer"]
+[ext_resource type="AudioStream" path="res://resources/sounds/march_city.wav" id="march_sound"]
+
+[sub_resource type="Resource" id="march"]
+script = ExtResource("crowd_layer")
+sound = ExtResource("march_sound")
+loudness = -8.0
+begins = 1.0
+full = 12.0
+fades = 250.0
+gone = 1200.0
+weight = 0.4
 
 [resource]
 script = ExtResource("civilization")
@@ -28,3 +40,4 @@ color = Color(0.95, 0.42, 0.1, 1)
 people = Array[ExtResource("enemy_data")]([ExtResource("runner"), ExtResource("soldier"), ExtResource("shooter"), ExtResource("bomber"), ExtResource("medic"), ExtResource("heavy"), ExtResource("leader")])
 buildings = Array[ExtResource("native_building_data")]([ExtResource("hall"), ExtResource("tower"), ExtResource("healer"), ExtResource("guard"), ExtResource("house")])
 square = ExtResource("square")
+march = SubResource("march")

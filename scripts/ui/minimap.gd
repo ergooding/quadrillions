@@ -114,12 +114,8 @@ func _refresh_image() -> void:
 		for node: Node in buildings_parent.get_children():
 			if not node.has_meta("building_data"):
 				continue   # the placement ghost
-			var data: BuildingData = node.get_meta("building_data")
-			var center: Vector3 = (node as Node3D).position
-			var corner := Vector2i(
-				roundi(center.x - data.footprint.x * 0.5), roundi(center.z - data.footprint.y * 0.5)
-			)
-			_image.fill_rect(Rect2i(corner, data.footprint), UiArt.GREEN)
+			_image.fill_rect(BuildGrid.footprint_at(
+				(node as Node3D).position, BuildGrid.size_of(node)), UiArt.GREEN)
 	var bounds := Rect2i(Vector2i.ZERO, _image.get_size())
 	if unit_manager != null:
 		for unit: PlayerUnit in unit_manager.units:

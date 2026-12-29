@@ -1,0 +1,159 @@
+## SoundMixer — the buses that all sound goes through, and what they do to it:
+##
+##   Alerts                       as they are
+##   Direct                       clear and full, only heard while something is selected
+##   Drone <- Crowds, Voices      through a small microphone that loses detail with distance
+##
+## Crowds give way for a moment whenever a voice is loud. BattleSound owns it. The buses stay when
+## a run ends, and the next one takes them over.
+class_name SoundMixer
+extends Node3D
+
+const ALERTS: StringName = &"Alerts"
+const DIRECT: StringName = &"Direct"
+const DRONE: StringName = &"Drone"
+const CROWDS: StringName = &"Crowds"
+const VOICES: StringName = &"Voices"
+## Each can only go to one before it. A later one is mixed first, so Voices has to come last for
+## Crowds to hear it.
+const ORDER: Array[Array] = [
+	[ALERTS, &"Master"], [DIRECT, &"Master"], [DRONE, &"Master"], [CROWDS, DRONE], [VOICES, DRONE],
+]
+## The highest that anybody hears, in hertz.
+const ALL: float = 16000.0
+## How far to the side something is at most, in degrees.
+const WIDEST: float = 60.0
+
+var recipe: SoundRecipe = null
+
+var _low := AudioEffectHighPassFilter.new()
+var _high := AudioEffectLowPassFilter.new()
+var _drive := AudioEffectDistortion.new()
+var _wall := AudioEffectLowPassFilter.new()   # over the direct feed while the game is paused
+var _radio: AudioStreamPlayer3D = null
+
+var _muffled: float = 0.0
+var _ducked: float = 0.0
+var _duck_left: float = 0.0
+
+
+func _ready() -> void:
+	for entry: Array in ORDER:
+		if AudioServer.get_bus_index(entry[0]) < 0:
+			AudioServer.add_bus()
+			AudioServer.set_bus_name(AudioServer.bus_count - 1, entry[0])
+		var bus := AudioServer.get_bus_index(entry[0])
+		AudioServer.set_bus_send(bus, entry[1])
+		_set_effects(bus, [])
+	_high.db = AudioEffectFilter.FILTER_24DB
+	_low.db = AudioEffectFilter.FILTER_12DB
+	# A little honk at both ends of the band, as small speakers and microphones have.
+	_high.resonance = 0.55
+	_low.resonance = 0.5
+	_wall.db = AudioEffectFilter.FILTER_12DB
+	_drive.mode = AudioEffectDistortion.MODE_ATAN
+	_drive.keep_hf_hz = ALL
+	# It turns itself down when it gets loud.
+	var gain := AudioEffectCompressor.new()
+	gain.threshold = -16.0
+	gain.ratio = 4.0
+	gain.attack_us = 4000.0
+	gain.release_ms = 220.0
+	gain.gain = recipe.drone_gain
+	_set_effects(_bus(DRONE), [_low, _drive, _high, gain])
+	_set_effects(_bus(DIRECT), [_wall])
+	var give_way := AudioEffectCompressor.new()
+	give_way.sidechain = VOICES
+	give_way.threshold = -14.0
+	give_way.ratio = 2.5
+	give_way.attack_us = 3000.0
+	give_way.release_ms = 160.0
+	_set_effects(_bus(CROWDS), [give_way])
+	var limiter := AudioEffectHardLimiter.new()
+	limiter.ceiling_db = -1.0
+	_set_effects(0, [limiter])
+
+	# Far below the map, though nothing depends on where it is: whatever plays is put around it,
+	# only to be on the left or right.
+	position = Vector3(0.0, -500.0, 0.0)
+	var listener := AudioListener3D.new()
+	add_child(listener)
+	listener.make_current()
+	_radio = make_player(DRONE)
+	_radio.stream = recipe.radio
+	_radio.play()
+
+
+func _exit_tree() -> void:
+	AudioServer.set_bus_volume_db(0, 0.0)
+	_set_effects(0, [])
+
+
+## A player that is only on a side, and as loud as it is told to be.
+func make_player(bus: StringName) -> AudioStreamPlayer3D:
+	var player := AudioStreamPlayer3D.new()
+	player.bus = bus
+	player.attenuation_model = AudioStreamPlayer3D.ATTENUATION_DISABLED
+	player.attenuation_filter_cutoff_hz = 20500.0   # off
+	player.panning_strength = 1.6
+	player.max_db = 6.0
+	player.area_mask = 0
+	player.position = Vector3.FORWARD
+	add_child(player)
+	return player
+
+
+## From -1 to 1.
+static func put(player: AudioStreamPlayer3D, side: float) -> void:
+	player.position = Vector3.FORWARD.rotated(Vector3.UP, -deg_to_rad(side * WIDEST))
+
+
+## Everything but the alerts gives way for so many seconds.
+func duck(time: float) -> void:
+	_duck_left = maxf(_duck_left, time)
+
+
+func update(ear: SoundEar, delta: float) -> void:
+	# In the settings, the player should hear what a change does.
+	var is_muffled := get_tree().paused and not SettingsWindow.is_open()
+	_muffled = move_toward(_muffled, 1.0 if is_muffled else 0.0, delta * 5.0)
+	_duck_left -= delta
+	_ducked = move_toward(_ducked, 1.0 if _duck_left > 0.0 else 0.0,
+		delta * (40.0 if _duck_left > 0.0 else 2.0))
+
+	var how := Settings.amount(&"sound_microphone")
+	var zoom := ear.zoom
+	var lowest := lerpf(20.0, _between(recipe.lowest_near, recipe.lowest_far, zoom), how)
+	# Or nothing would be left between the two.
+	_low.cutoff_hz = _between(lowest, minf(recipe.pause_lowest, lowest), _muffled)
+	var highest := _between(ALL, _between(recipe.highest_near, recipe.highest_far, zoom), how)
+	_high.cutoff_hz = _between(highest, minf(recipe.pause_highest, highest), _muffled)
+	_drive.drive = lerpf(recipe.drive_near, recipe.drive_far, zoom) * how
+	_radio.volume_db = lerpf(recipe.radio_near, recipe.radio_far, zoom) + _db(how)
+	_wall.cutoff_hz = _between(ALL, recipe.pause_highest, _muffled)
+
+	var less := -recipe.pause_less * _muffled - recipe.duck * _ducked
+	AudioServer.set_bus_volume_db(_bus(DRONE), less - recipe.feed_rest * ear.feed)
+	AudioServer.set_bus_volume_db(_bus(DIRECT), less + _db(ear.feed))
+	AudioServer.set_bus_volume_db(_bus(ALERTS), _db(Settings.amount(&"sound_alerts")))
+	AudioServer.set_bus_volume_db(0, _db(Settings.amount(&"sound_volume")))
+
+
+static func _bus(id: StringName) -> int:
+	return AudioServer.get_bus_index(id)
+
+
+static func _db(share: float) -> float:
+	return linear_to_db(maxf(share, 0.0001))
+
+
+## Between two frequencies, in even steps for the ear.
+static func _between(from: float, to: float, share: float) -> float:
+	return from * pow(to / from, share)
+
+
+static func _set_effects(bus: int, effects: Array) -> void:
+	while AudioServer.get_bus_effect_count(bus) > 0:
+		AudioServer.remove_bus_effect(bus, 0)
+	for effect: AudioEffect in effects:
+		AudioServer.add_bus_effect(bus, effect)

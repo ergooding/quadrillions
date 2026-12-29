@@ -68,7 +68,7 @@ func _cells_to_mark() -> Array[Vector2i]:
 		if not placer.plan.is_empty():
 			var planned := placer.plan.back() as PlannedBuilding
 			if ExtractAbility.of(planned.data) != null:
-				var patch := gathering.first_patch(planned.data, planned.cell)
+				var patch := gathering.first_patch(planned.data, planned.footprint())
 				if patch != null:
 					result.append(patch.cell)
 		return result

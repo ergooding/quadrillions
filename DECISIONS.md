@@ -15,6 +15,24 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 - **Result:** in `main`.
 - **Unconfirmed:** that it goes for all rows of the formation, so those who shoot also pass those who can't fight. That those in the way slow down to a quarter meanwhile. That whoever has arrived already stays where it is, and the others go around it. How early they step aside (6 cells) and how fast (60% of their speed).
 
+### The drone is quieter, and units, towers and locals sound like what they are
+- **Decided by Evan:** after hearing the first version, "the drone sounds are a little much", and some of it should feel more specific to the units involved. The direction stays: "i love the direction".
+- **Result:** in `main`. The hum of the rotors is gone, the hiss is about 18 decibels quieter, and the microphone distorts less and lets more through. Shots, blows by hand, deaths and the direct feed differ by who is involved, and a crowd by its civilization. "Sound" in [DESIGN.md](DESIGN.md) describes it.
+- **Unconfirmed:** that "drone sounds" means the hum, the hiss and the tinny microphone, by how much each is less, which types share a set of sounds, and all of the sounds, which are still stand-ins.
+
+### Buildings can be turned, and show their front
+While a building is being placed, Q and E rotate it, and the player gets a good way to tell what its intended front is.
+- **Why:** Evan's request. No reason recorded.
+- **Result:** in `main`. "Planning and building" in [DESIGN.md](DESIGN.md) says how it works.
+- **Unconfirmed:** that E turns with the clock and Q against it, by quarters, and that the direction stays for the next building. That Q and E keep their meaning for walls, which look the same from everywhere. The white arrow and the word "Front", that the building itself shows while it is placed instead of a green block, and that the arrow also shows on a selected building, unless that shoots or walks. That the front is where the flag starts, so that units come out there. That an elevator can't be turned, because it always has the cliff behind it, and that a building that walked stays the way it went.
+
+### The battle is heard through the drone's microphone
+Sound has to portray the chaos and destruction of a great many at once, and still be legible.
+- **Decided by Evan:** a tinny drone microphone that depends on distance: the further out the camera is, the more details are lost to it. Clicking on something gives a direct feed of the sound from its perspective.
+- **Agreed by Evan:** crowds as a few sounds that grow with their size, a limited number of single sounds of which the closest and heaviest win, alerts that always get through, and everything muffled while paused.
+- **Result:** a first version in `main`, with stand-in sounds. "Sound" in [DESIGN.md](DESIGN.md) describes it.
+- **Unconfirmed:** all sounds and numbers. That the direct feed lasts as long as something is selected, and with several selected is that of the one that leads. Which things have an alert. That what the fog hides isn't heard. That the volume starts at 70%. That the settings have pages now, because they no longer fit on one.
+
 ### Built issues are closed, and what is left moves to new ones
 - **Decided by Evan:** "anything that points to a future state should be moved to a new issue but anything else that's been implemented can be closed".
 - **Why:** Evan is generally very happy with things as they are, and thinks it is a good spot to continue iterating.
@@ -77,6 +95,13 @@ Everything a player reads says "locals" instead of "natives", such as "No locals
 Towers that touch at a corner already close up with a piece of wall, but the grey post from before that was still drawn on top, as high as the towers.
 - **Decided by Evan:** nothing about the look; Evan asked why the boxes were there.
 - **Unconfirmed:** that corners between other buildings keep a post, since they are closed to locals. It is now a thin post of the wall instead of a grey box, and never higher than a wall.
+
+### The Mortar stands above a wall
+Its turret, its upgrades and its shells are on a turning deck above the crest of a wall, and its barrel is steeper.
+- **Decided by Evan:** to rework it, because in a wall it looked strange and lost a lot of its detail.
+- **Why it did:** its turret began at a third of the height of a wall, which swallowed it. And its barrel pointed straight at the camera, so that one mostly saw a hole.
+- **Result:** in `main`. Only the looks: what it reaches and hits is as before. It replaces "That the Mortar stays low" below.
+- **Unconfirmed:** that it is now about as tall as the other towers, and that it is blue, so that each tower has one color.
 
 ### Upgrades of towers show what they do
 Each upgrade adds something that does the job it is bought for, instead of only more flesh and bone.
@@ -318,7 +343,7 @@ Units that are sent somewhere together line up by what they do: those who fight 
 Their barrels are above the top of a wall, and the whole tower is about as tall as a Gun Tower.
 - **Decided by Evan:** that they were not tall enough next to walls.
 - **Result:** in `main`. Only the looks: what they reach and hit is as before.
-- **Unconfirmed:** how much taller. That the Mortar stays low, because it shoots up.
+- **Unconfirmed:** how much taller. That the Mortar stays low, because it shoots up (**replaced** by "The Mortar stands above a wall").
 
 ### Portraits have the comic look too
 The turning models beside the description and in the handbook are drawn like the game: the same light, shadows and dark lines.

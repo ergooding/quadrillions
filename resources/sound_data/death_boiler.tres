@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SoundKind" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/sound/sound_kind.gd" id="script"]
+[ext_resource type="AudioStream" path="res://resources/sounds/death_boiler_1.wav" id="death_boiler_1"]
+[ext_resource type="AudioStream" path="res://resources/sounds/death_boiler_2.wav" id="death_boiler_2"]
+[ext_resource type="AudioStream" path="res://resources/sounds/death_boiler_3.wav" id="death_boiler_3"]
+
+[resource]
+script = ExtResource("script")
+sounds = Array[AudioStream]([ExtResource("death_boiler_1"), ExtResource("death_boiler_2"), ExtResource("death_boiler_3")])
+loudness = -7.0
+weight = 0.5
+most = 3

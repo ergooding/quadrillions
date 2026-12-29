@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="UnitData" load_steps=24 format=3]
+[gd_resource type="Resource" script_class="UnitData" load_steps=25 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/lobber.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="unit_data"]
@@ -18,6 +18,7 @@
 [ext_resource type="Resource" path="res://resources/unit_upgrades/lobber_fire_shells.tres" id="lobber_fire_shells"]
 [ext_resource type="Resource" path="res://resources/unit_upgrades/lobber_tar.tres" id="lobber_tar"]
 [ext_resource type="Script" path="res://scripts/progress/unit_upgrade_data.gd" id="unit_upgrade_data"]
+[ext_resource type="Resource" path="res://resources/sound_data/sets/glands.tres" id="sound_set"]
 
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move_ability")
@@ -72,3 +73,4 @@ size = 1.0
 stride = 0.712
 abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("BlockAbility"), SubResource("UpkeepAbility"), SubResource("AttackAbility"), ExtResource("dig_in"), SubResource("SightAbility")])
 upgrades = Array[ExtResource("unit_upgrade_data")]([ExtResource("lobber_bigger_shells"), ExtResource("lobber_loader"), ExtResource("lobber_fire_shells"), ExtResource("lobber_tar")])
+sound = ExtResource("sound_set")

@@ -1,15 +1,17 @@
 ## SettingsWindow — everything in Settings, with what each does. It takes effect at once, and
-## the world behind the window isn't darkened, so the player sees what it does.
+## the world behind the window isn't darkened, so the player sees what it does. Each heading in
+## ROWS is a page.
 class_name SettingsWindow
 extends ModalWindow
 
-const WINDOW_SIZE := Vector2(620.0, 680.0)
+const WINDOW_SIZE := Vector2(620.0, 420.0)
 const ROW: float = 26.0
+const TAB_HEIGHT: float = 28.0
 ## What the size of the interface can be, in the order of clicks.
 const SIZES: Array[float] = [1.0, 0.9, 0.8, 0.7, 0.6]
 const CONTROL_SIZE := Vector2(200.0, 24.0)
 
-## A heading alone, or an id in Settings, its name, what it does, and for a slider its
+## The name of a page alone, or an id in Settings, its name, what it does, and for a slider its
 ## lowest and highest value.
 const ROWS: Array[Array] = [
 	["Drone feed"],
@@ -22,22 +24,33 @@ const ROWS: Array[Array] = [
 	[&"feed_glass", "Glass", "The bowed rim of the tube, and a reflection on it.", 0.0, 1.0],
 	[&"feed_readout", "Camera readout", "Clock, heading and height, written into the picture."],
 	[&"feed_over_interface", "Over the interface", "Off keeps buttons and text sharp, and only the world looks like that."],
-	["Saving, window and camera"],
+	["Sound"],
+	[&"sound_volume", "Volume", "Everything there is to hear.", 0.0, 1.0],
+	[&"sound_alerts", "Alerts", "The signals for an attack, a loss, a fire or a new wave.", 0.0, 1.0],
+	[&"sound_microphone", "Drone microphone", "How tinny the battle sounds, and how much of it gets lost as you zoom out.", 0.0, 1.0],
+	[&"sound_direct", "Direct feed", "You hear what you select from up close, and the rest of the battle only faintly."],
+	["Game"],
 	[&"autosave", "Autosave", "Saves the run every five minutes, and when you leave it."],
 	[&"full_screen", "Full screen", "Fill the whole screen."],
 	[&"interface_size", "Interface size", "Smaller panels and letters leave more of the map open."],
 	[&"edge_panning", "Move at the edges", "The camera moves while the cursor is at an edge of the window."],
 	[&"pan_speed", "Camera speed", "For the arrow keys and the edges of the window.", 0.25, 2.5],
 	[&"camera_sway", "Camera wobble", "It swings like a drone that settles, each time it has moved.", 0.0, 1.0],
-	["Performance and records"],
-	[&"show_performance", "Show it (F4)", "What takes how much of the time of every frame."],
-	[&"record_performance", "Record it", "Writes it into the folder telemetry of the game, for every run. It stays on this computer."],
+	["Records"],
+	[&"show_performance", "Show performance (F4)", "What takes how much of the time of every frame."],
+	[&"record_performance", "Record performance", "Writes it into the folder telemetry of the game, for every run. It stays on this computer."],
 	[&"record_fights", "Record fights", "Who fought whom and where, for balancing. At most 100 MB, the oldest runs go first. It stays on this computer."],
 ]
 
 static var _open: SettingsWindow = null
 
 var _foot: Label = null
+## A Control with the rows of each page, and the button that shows it.
+var _pages: Array[Control] = []
+var _tabs: Array[ConsoleButton] = []
+
+## The page that was open last.
+static var _last_page: int = 0
 
 
 static func open(tree: SceneTree) -> void:
@@ -55,18 +68,30 @@ func _ready() -> void:
 	layer = 40
 	make_plate(WINDOW_SIZE, "Settings")
 	shade.color.a = 0.0
-	plate.screens = [Rect2(EDGE, HEAD_HEIGHT, -EDGE, -EDGE)]
+	plate.screens = [Rect2(EDGE, HEAD_HEIGHT + TAB_HEIGHT + 6.0, -EDGE, -EDGE)]
 	var defaults := add_right_button("Defaults", 106.0, Settings.reset)
 	defaults.offset_left -= 16.0
-	var y := HEAD_HEIGHT + 8.0
+	var top := HEAD_HEIGHT + TAB_HEIGHT + 16.0
+	var y := top
+	var longest := top
 	for row: Array in ROWS:
+		if row.size() == 1:
+			_add_page(row[0])
+			y = top
+			continue
 		_add_row(row, y)
 		y += ROW
+		longest = maxf(longest, y)
 	_foot = UiArt.label("", UiArt.TEXT_DIM)
 	_foot.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_foot.size.x = WINDOW_SIZE.x - (EDGE + 14.0) * 2.0
-	_foot.position = Vector2(EDGE + 14.0, y + 4.0)
+	_foot.position = Vector2(EDGE + 14.0, longest + 10.0)
 	plate.add_child(_foot)
+	var width := (WINDOW_SIZE.x - EDGE * 2.0) / _tabs.size()
+	for i: int in range(_tabs.size()):
+		_tabs[i].position = Vector2(EDGE + i * width, HEAD_HEIGHT)
+		_tabs[i].size = Vector2(width - 4.0, TAB_HEIGHT)
+	_show_page(mini(_last_page, _pages.size() - 1))
 
 
 func _exit_tree() -> void:
@@ -74,13 +99,31 @@ func _exit_tree() -> void:
 	Settings.save()
 
 
+func _add_page(title: String) -> void:
+	var page := Control.new()
+	page.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	plate.add_child(page)
+	var tab := ConsoleButton.new()
+	tab.text = title
+	tab.pressed.connect(_show_page.bind(_pages.size()))
+	plate.add_child(tab)
+	_pages.append(page)
+	_tabs.append(tab)
+
+
+func _show_page(number: int) -> void:
+	_last_page = number
+	_foot.text = ""
+	for i: int in range(_pages.size()):
+		_pages[i].visible = i == number
+		_tabs[i].active = i == number
+
+
+## Add a row to the last page.
 func _add_row(row: Array, y: float) -> void:
-	var is_heading := row.size() == 1
-	var label := UiArt.label(row[0] if is_heading else row[1], UiArt.GOLD if is_heading else UiArt.TEXT)
-	label.position = Vector2(EDGE + (14.0 if is_heading else 30.0), y + 5.0)
-	plate.add_child(label)
-	if is_heading:
-		return
+	var label := UiArt.label(row[1], UiArt.TEXT)
+	label.position = Vector2(EDGE + 14.0, y + 5.0)
+	_pages.back().add_child(label)
 	var control: Control = null
 	if row[0] == &"interface_size":
 		control = _size_choice()
@@ -92,7 +135,7 @@ func _add_row(row: Array, y: float) -> void:
 	control.position = Vector2(WINDOW_SIZE.x - EDGE * 2.0 - CONTROL_SIZE.x, y)
 	control.mouse_entered.connect(func() -> void: _foot.text = row[2])
 	control.mouse_exited.connect(func() -> void: _foot.text = "")
-	plate.add_child(control)
+	_pages.back().add_child(control)
 
 
 func _switch(id: StringName) -> ConsoleButton:

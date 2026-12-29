@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SoundKind" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/sound/sound_kind.gd" id="script"]
+[ext_resource type="AudioStream" path="res://resources/sounds/bow_1.wav" id="bow_1"]
+[ext_resource type="AudioStream" path="res://resources/sounds/bow_2.wav" id="bow_2"]
+[ext_resource type="AudioStream" path="res://resources/sounds/bow_3.wav" id="bow_3"]
+
+[resource]
+script = ExtResource("script")
+sounds = Array[AudioStream]([ExtResource("bow_1"), ExtResource("bow_2"), ExtResource("bow_3")])
+loudness = -15.0
+weight = 0.15
+most = 3

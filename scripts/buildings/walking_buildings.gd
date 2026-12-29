@@ -234,8 +234,11 @@ func _advance(walker: Walker, delta: float) -> void:
 		look.position.y = Terrain.plane_height(
 			Rect2i(walker.destination, walker.data.footprint)
 		)
+		# It stays the way it went.
+		building.set_meta("facing", BuildingData.facing_towards(walker.mover.facing))
 		BuildGrid.settle_building(building, walker.destination)
 		BuildingLook.of(building).walk(false)
+		BuildingLook.of(building).face(BuildGrid.facing_of(building))
 	else:
 		_outdated = true   # someone else took the spot
 

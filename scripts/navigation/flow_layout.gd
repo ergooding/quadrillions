@@ -41,8 +41,8 @@ static func create(
 	var added: Array[Rect2i] = []
 	for plan: PlannedBuilding in planned:
 		added.append(plan.footprint())
-		for x: int in range(plan.data.footprint.x):
-			for y: int in range(plan.data.footprint.y):
+		for x: int in range(plan.footprint().size.x):
+			for y: int in range(plan.footprint().size.y):
 				var cell := plan.cell + Vector2i(x, y)
 				types[cell] = plan.data
 				result._add_cell(cell, plan.data, false)

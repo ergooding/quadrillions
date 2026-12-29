@@ -1,6 +1,7 @@
-[gd_resource type="Resource" script_class="ShotLook" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="ShotLook" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/effects/shot_look.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/sound_data/gun.tres" id="sound"]
 
 [resource]
 script = ExtResource("1")
@@ -15,3 +16,4 @@ kick = 0.2
 rock = 4.0
 impact = 0.85
 sparks = 10
+sound = ExtResource("sound")

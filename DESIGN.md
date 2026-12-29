@@ -99,11 +99,23 @@ The game can look as if a drone sent it by antenna to a television of the 1980s:
 - **F3 turns it on and off**, and its strength fades it in and out.
 - It changes nothing about the game. The picture isn't bent, so clicks land on what is under the cursor.
 
+## Sound
+The player hears the battle through the microphone of the drone that films it. It has to carry the chaos of thousands and still say what is going on, so nobody in a crowd has a sound of their own.
+- **Crowds**: locals who are close together are one sound, which grows from footsteps over a babble to a roar with how many they are, and gets louder when they fight. The march says whose they are: City-States have sandals, bronze and a drum, Kingdoms mail and hooves, and Industry boots in step and engines. At most four crowds are heard at once.
+- **Shots, blows, deaths and explosions** share a limited number of places. The closest and heaviest go first, and what happens at the same moment in the same place becomes one heavier sound.
+- **Everything sounds like what it is.** Each kind of gun has a sound of its own, and so has each way to strike: a Mauler's claws, a Breaker's maul, a Behemoth's arm, spears, swords, clockwork and boilers. What is hit is heard as well. The dead sound like what they carried, such as a bronze shield that rolls away or a boiler that bursts.
+- **Alerts** always get through, whatever the camera shows, and come from the side where it happens: something is under attack, the Town Hall is, a building falls, a unit is lost, a wave sets out, a fire breaks out. Each has a rhythm of its own. Everything else gives way for a moment.
+- **The microphone is tinny, and loses more the further out the camera is.** First the small sounds go, then shots, until masses, explosions and alerts are left in a narrow band. The drone itself is hardly heard: no rotors, and only a faint hiss from high up.
+- **The direct feed**: whatever is selected is heard from where it stands, clear and full, with what happens within nine cells of it and a sound of its own: the breath of a Behemoth, the glands of a Spitter, the motor of a tower, the gears of a clockwork walker. The rest of the battle is faint meanwhile. With several selected, it is the one that leads. It lasts as long as the selection.
+- **While the game is paused**, all but the alerts is muffled.
+- What the fog hides isn't heard.
+
 ## Settings
 F10 or the menu open the settings, which pause the game. They take effect at once, and are kept for the next time.
 - **Drone feed**: on or off, strength, interference (how bad the reception is), glow, afterimage, softness, glass, the readout, and whether it lies over the interface or only over the world.
 - **Interface size**: from 100% down to 60%, so that panels and letters take less of the window and more of the map shows.
 - **Saving, window and camera**: whether runs save themselves, full screen, whether the edges of the window move the camera, how fast it moves, and how much it wobbles: like a drone, the camera leans into each movement and swings for about a second where it stops. While the ground is dragged along it stays under the cursor.
+- **Sound**: the volume, that of alerts, how much the drone's microphone does, and whether the direct feed is on.
 - **Performance**: whether it shows what takes the time of every frame, and whether it writes that down for every run.
 
 ## Weather
@@ -133,6 +145,8 @@ Building relative to other buildings only works if the player can see the rules,
   - **Part of a circle**: the same, with the edge where the wall starts. Then go around, either way, and click where it ends. The rest of the circle shows as a guide.
   - **Edge first**: a button beside the circles swaps the first two clicks, so that the first sets the edge and the second the center. The circle then goes exactly through the first cell. The choice stays until it is changed.
   - Every shape is closed: each wall touches the next at a side or a corner. Where something is in the way it leaves a hole, and walls that are there already are kept and not paid again. Right click or Esc drops the shape. Placing walls always starts with the line.
+- **Turning**: while a building is being placed, E turns it by a quarter with the clock and Q against it. The next one starts the way the last one was left. A building that is wider than deep, such as the Barracks, takes up other cells when it is turned. Walls can't be turned, and an elevator turns by itself, with the cliff behind it.
+- **The front**: while placing, the building itself shows where it would stand, with a white arrow and the word "Front" on the side that is its front. A selected building has the arrow too, unless it shoots or walks and so turns by itself. The flag of a building that trains starts out at its front, so units come out there until the flag is moved. A building that walked stays the way it went.
 - **Distances**: while a wall or tower is being placed, blue tiles and a number show the free cells to the next wall or tower, built or not, in each of the four directions, up to 10. Other buildings show no distances, and none are shown to them.
 - **Route preview**: while placing or paused, arrows show the streams the next wave will form, in a color per enemy type, as if the planned and unfinished buildings stood. It moves bodies by the same code as the enemies, so it can't disagree with them. If there is no way in, it marks the building they will break through.
 - Sealing the map is allowed. Enemies then break through the weakest point.
@@ -164,6 +178,7 @@ The controls are those of Warcraft 3, with its default keys. **A letter presses 
 | M, S, H, A, P | Move, Stop, Hold, Attack, Patrol; see "Orders" |
 | Shift with an order | After the orders the unit already has |
 | B, then a letter | Build: F Habitat (Farm), B Barracks, L Forestry Station (Lumber Mill), T Gun Tower (Scout Tower), S Laboratory (Blacksmith), V Market (Arcane Vault), G Launch Pad (Gryphon Aviary), R Factory |
+| Q, E while placing a building | Turn it. For walls, these are the edge first and the circle |
 | P, U, R, Y | Train a worker, upgrade, repair, rally point |
 | Esc | One step back: calls off what is being placed or ordered, takes back the last unit in training, the last upgrade or research of a building, or lets go of the selection. With nothing of that left, it opens the menu, and closes it again |
 | F8 or the key left of 1, Backspace | The next idle worker, the Town Hall |

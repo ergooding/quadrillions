@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="SoundKind" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/sound/sound_kind.gd" id="script"]
+[ext_resource type="AudioStream" path="res://resources/sounds/switch.wav" id="switch"]
+
+[resource]
+script = ExtResource("script")
+sounds = Array[AudioStream]([ExtResource("switch")])
+loudness = -20.0

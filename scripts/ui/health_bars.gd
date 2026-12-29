@@ -39,7 +39,7 @@ func _draw_bars() -> void:
 		var data: BuildingData = node.get_meta("building_data")
 		var box := placer.building_box(node)
 		_draw_bar(
-			box.get_center() + Vector3(0.0, box.size.y * 0.5, 0.0), data.footprint.x * 0.8,
+			box.get_center() + Vector3(0.0, box.size.y * 0.5, 0.0), box.size.x * 0.8,
 			BuildGrid.get_health(node) / data.full_health()
 		)
 	for unit: PlayerUnit in unit_manager.units:

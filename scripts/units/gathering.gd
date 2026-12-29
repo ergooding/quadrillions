@@ -144,19 +144,19 @@ func left_around(resource: String, cells: Rect2i) -> int:
 	return result
 
 
-## Where the first gatherer of a building placed at a cell would work, or null if none
+## Where the first gatherer of a building placed on some cells would work, or null if none
 ## could get to a deposit from there.
-func first_patch(data: BuildingData, cell: Vector2i) -> Patch:
-	return _patch_near(ExtractAbility.of(data).resource, Rect2i(cell, data.footprint))
+func first_patch(data: BuildingData, area: Rect2i) -> Patch:
+	return _patch_near(ExtractAbility.of(data).resource, area)
 
 
 ## What the gatherer that comes with a building would bring in a minute, if the building were
-## placed at a cell. Empty if it can't get to any deposit.
-func expected_at(data: BuildingData, cell: Vector2i) -> Dictionary:
+## placed on some cells. Empty if it can't get to any deposit.
+func expected_at(data: BuildingData, area: Rect2i) -> Dictionary:
 	var extract := ExtractAbility.of(data)
 	if extract == null or extract.worker == null:
 		return {}
-	var patch := first_patch(data, cell)
+	var patch := first_patch(data, area)
 	if patch == null:
 		return {}
 	return {extract.resource: roundi(_per_minute(extract.worker, patch))}

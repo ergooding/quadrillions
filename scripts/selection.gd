@@ -601,16 +601,14 @@ func _refresh_marks() -> void:
 		if not wanted.has(thing):
 			_unmark(thing)
 	# Things of one type share their meshes, because there can be hundreds.
-	var made: Dictionary = {}   # data of the type -> Node3D
+	var made: Dictionary = {}   # [data of the type, which way it faces] -> Node3D
 	for thing: Variant in things:
 		if _markers.has(thing):
 			continue
 		var data: Resource = thing.get_meta("building_data") if thing is Node3D else thing.data
-		if not made.has(data):
-			made[data] = _make_mark(thing, data)
-		else:
-			made[data] = made[data].duplicate()
-		var marker: Node3D = made[data]
+		var kind := [data, BuildGrid.facing_of(thing) if thing is Node3D else 0]
+		made[kind] = made[kind].duplicate() if made.has(kind) else _make_mark(thing, data)
+		var marker: Node3D = made[kind]
 		marker.position = _ground_position(thing)
 		add_child(marker)
 		_markers[thing] = marker
@@ -621,7 +619,12 @@ func _refresh_marks() -> void:
 
 func _make_mark(thing: Variant, data: Resource) -> Node3D:
 	if thing is Node3D:
-		return make_outline(Vector2((data as BuildingData).footprint), OWN_COLOR)
+		var type := data as BuildingData
+		var outline := make_outline(Vector2(BuildGrid.size_of(thing)), OWN_COLOR)
+		# What shoots or walks turns by itself.
+		if type.has_front() and AttackAbility.of(type) == null and MoveAbility.of(type) == null:
+			outline.add_child(FrontMark.new(type, BuildGrid.facing_of(thing)))
+		return outline
 	if data is UnitData and data.members > 1:
 		# One ring for each member, which _mark_members puts in place.
 		var root := Node3D.new()

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="SoundSet" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/sound/sound_set.gd" id="script"]
+[ext_resource type="AudioStream" path="res://resources/sounds/own_pistons.wav" id="own"]
+[ext_resource type="Resource" path="res://resources/sound_data/piston.tres" id="strike"]
+[ext_resource type="Resource" path="res://resources/sound_data/collapse.tres" id="death"]
+
+[resource]
+script = ExtResource("script")
+own = ExtResource("own")
+strike = ExtResource("strike")
+death = ExtResource("death")

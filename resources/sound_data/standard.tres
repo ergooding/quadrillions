@@ -1,0 +1,111 @@
+[gd_resource type="Resource" script_class="SoundRecipe" load_steps=34 format=3]
+
+[ext_resource type="Script" path="res://scripts/sound/sound_recipe.gd" id="sound_recipe"]
+[ext_resource type="Script" path="res://scripts/sound/crowd_layer.gd" id="crowd_layer"]
+[ext_resource type="Script" path="res://scripts/sound/sound_alert.gd" id="sound_alert"]
+[ext_resource type="Resource" path="res://resources/sound_data/blow_on_building.tres" id="kind_blow_on_building"]
+[ext_resource type="Resource" path="res://resources/sound_data/blow_on_unit.tres" id="kind_blow_on_unit"]
+[ext_resource type="Resource" path="res://resources/sound_data/burst.tres" id="kind_burst"]
+[ext_resource type="Resource" path="res://resources/sound_data/collapse.tres" id="kind_collapse"]
+[ext_resource type="Resource" path="res://resources/sound_data/explosion.tres" id="kind_explosion"]
+[ext_resource type="Resource" path="res://resources/sound_data/gun.tres" id="kind_gun"]
+[ext_resource type="Resource" path="res://resources/sound_data/landing.tres" id="kind_landing"]
+[ext_resource type="Resource" path="res://resources/sound_data/large_death.tres" id="kind_large_death"]
+[ext_resource type="Resource" path="res://resources/sound_data/small_death.tres" id="kind_small_death"]
+[ext_resource type="Resource" path="res://resources/sound_data/switch.tres" id="kind_switch"]
+[ext_resource type="AudioStream" path="res://resources/sounds/swarm.wav" id="swarm"]
+[ext_resource type="AudioStream" path="res://resources/sounds/roar.wav" id="roar"]
+[ext_resource type="AudioStream" path="res://resources/sounds/radio.wav" id="radio"]
+[ext_resource type="AudioStream" path="res://resources/sounds/machine.wav" id="machine"]
+[ext_resource type="AudioStream" path="res://resources/sounds/breath.wav" id="breath"]
+[ext_resource type="AudioStream" path="res://resources/sounds/murmur.wav" id="murmur"]
+[ext_resource type="AudioStream" path="res://resources/sounds/alert_attack.wav" id="alert_attack"]
+[ext_resource type="AudioStream" path="res://resources/sounds/alert_home.wav" id="alert_home"]
+[ext_resource type="AudioStream" path="res://resources/sounds/alert_breach.wav" id="alert_breach"]
+[ext_resource type="AudioStream" path="res://resources/sounds/alert_lost.wav" id="alert_lost"]
+[ext_resource type="AudioStream" path="res://resources/sounds/alert_wave.wav" id="alert_wave"]
+[ext_resource type="AudioStream" path="res://resources/sounds/alert_fire.wav" id="alert_fire"]
+
+[sub_resource type="Resource" id="layer_swarm"]
+script = ExtResource("crowd_layer")
+sound = ExtResource("swarm")
+loudness = -7.0
+begins = 12.0
+full = 60.0
+fades = 400.0
+gone = 1500.0
+weight = 0.45
+
+[sub_resource type="Resource" id="layer_roar"]
+script = ExtResource("crowd_layer")
+sound = ExtResource("roar")
+loudness = 1.0
+begins = 60.0
+full = 450.0
+weight = 1.0
+
+[sub_resource type="Resource" id="alert_attack_signal"]
+script = ExtResource("sound_alert")
+sound = ExtResource("alert_attack")
+loudness = -3.0
+rank = 1
+wait = 9.0
+
+[sub_resource type="Resource" id="alert_home_signal"]
+script = ExtResource("sound_alert")
+sound = ExtResource("alert_home")
+loudness = 0.0
+rank = 4
+wait = 9.0
+
+[sub_resource type="Resource" id="alert_breach_signal"]
+script = ExtResource("sound_alert")
+sound = ExtResource("alert_breach")
+loudness = -1.0
+rank = 3
+wait = 5.0
+
+[sub_resource type="Resource" id="alert_lost_signal"]
+script = ExtResource("sound_alert")
+sound = ExtResource("alert_lost")
+loudness = -2.0
+rank = 2
+wait = 5.0
+
+[sub_resource type="Resource" id="alert_wave_signal"]
+script = ExtResource("sound_alert")
+sound = ExtResource("alert_wave")
+loudness = -2.0
+rank = 2
+wait = 5.0
+
+[sub_resource type="Resource" id="alert_fire_signal"]
+script = ExtResource("sound_alert")
+sound = ExtResource("alert_fire")
+loudness = -3.0
+rank = 1
+wait = 9.0
+
+[resource]
+script = ExtResource("sound_recipe")
+shot = ExtResource("kind_gun")
+landing = ExtResource("kind_landing")
+explosion = ExtResource("kind_explosion")
+burst = ExtResource("kind_burst")
+blow_on_building = ExtResource("kind_blow_on_building")
+blow_on_unit = ExtResource("kind_blow_on_unit")
+small_death = ExtResource("kind_small_death")
+large_death = ExtResource("kind_large_death")
+collapse = ExtResource("kind_collapse")
+switch = ExtResource("kind_switch")
+crowd_layers = Array[ExtResource("crowd_layer")]([SubResource("layer_swarm"), SubResource("layer_roar")])
+attack = SubResource("alert_attack_signal")
+home_attack = SubResource("alert_home_signal")
+breach = SubResource("alert_breach_signal")
+unit_lost = SubResource("alert_lost_signal")
+wave = SubResource("alert_wave_signal")
+fire = SubResource("alert_fire_signal")
+radio = ExtResource("radio")
+building = ExtResource("machine")
+unit = ExtResource("breath")
+native = ExtResource("murmur")

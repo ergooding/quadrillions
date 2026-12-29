@@ -50,6 +50,9 @@ class Shell:
 ## Set by main.gd. Whoever a shell hits is hurt through it.
 var horde_manager: HordeManager = null
 
+## Hears what is shot, or null. Set by main.gd.
+var sounds: BattleSound = null
+
 ## The look of whatever has none of its own.
 var _plain := ShotLook.new()
 var _bits: MultiMesh = null
@@ -145,6 +148,8 @@ func _physics_process(delta: float) -> void:
 				shell.enemy, shell.to, shell.damage, shell.ability, shell.to - shell.from,
 				shell.count)
 		if shell.ability.push == null:
+			if sounds != null:
+				sounds.landed(shell.to)
 			_hit(
 				Terrain.lift(shell.to) + Vector3.UP * HIT_HEIGHT, Vector3.DOWN,
 				_look_of(shell.ability), shell.ability.shot_color, 0.0)
@@ -163,6 +168,8 @@ func _look_of(attack: AttackAbility) -> ShotLook:
 func fire(muzzle: Vector3, at: Vector3, attack: AttackAbility, side: Vector3 = Vector3.ZERO) -> void:
 	var look := _look_of(attack)
 	var color := attack.shot_color
+	if sounds != null:
+		sounds.shot(muzzle, look)
 	var hit := Terrain.lift(at) + Vector3.UP * HIT_HEIGHT
 	var way := muzzle.direction_to(hit)
 	_flash(muzzle, way, look, color)
@@ -236,6 +243,8 @@ func launch(
 	shell.at = muzzle
 	shell.before = muzzle
 	_shells.append(shell)
+	if sounds != null:
+		sounds.shot(muzzle, _look_of(attack))
 	_flash(muzzle, (_way_of(shell, 0.05) - muzzle).normalized(), _look_of(attack), attack.shot_color)
 
 

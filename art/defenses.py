@@ -354,40 +354,55 @@ burst = lambda t: ((0, 0, 0), (0, 0, 0), (1 + .8 * cycle(t, [(0, 0), (.06, 1, "o
 moves("fire", .7, **GRAFTS, damage_3_low=swallow, fire_1_l=burst, fire_1_r=burst, **ARMS)
 export("scatter_tower")
 
+# Everything that matters about the mortar stands on a deck above the crest of a wall, which is 1.26
+# high and would swallow it. Its barrel is steeper than the camera looks down, or the player would
+# only see a hole.
+DECK = 1.28
+
 reset(.7)
-cyl(hull2, 0, 0, 0, .47, .14, .45, n=8, turn=E8, bevel=.03)
-cyl(hull, 0, 0, .14, .4, .3, .38, n=8, turn=E8, bevel=.02)
-for i in range(8):                                # armor that opens around it like petals
-    a = i * math.pi / 4
-    if i != 2:
-        box(tint if i % 2 else pale, *at(.42, a, .10), .09, .32, .46, .03, (0, .16, a), top=.62)
-        box(hull2, *at(.475, a, .10), .06, .12, .20, .02, (0, .16, a))
-for x, y in ((-.12, .36), (.12, .36), (0, .42)):
-    cyl(paint, x, y, .14, .065, .24, n=10); cyl(hull2, x, y, .38, .062, .12, .01, n=10, bevel=0)
-with part("turret", (0, 0, .46)):                 # a throat that points at the sky
-    cyl(hull2, 0, 0, 0, .32, .08, n=16)
-    for s in SIDES:
-        box(hull, s * .25, .03, .06, .1, .42, .4, .04, topy=.5); rod(tint, (s * .24, .03, .36), (s * .33, .03, .36), .085)
-    box(hull, 0, .24, .06, .40, .20, .30, .05, top=.7); box(hull2, 0, -.22, .06, .30, .12, .15, .03, top=.8); lens(0, -.285, .15, .05)
+cyl(hull2, 0, 0, 0, .49, .14, .46, n=8, turn=E8, bevel=.03)
+cyl(hull, 0, 0, .14, .43, .80, .38, n=8, turn=E8, bevel=.02)
+cyl(tint, 0, 0, .50, .44, .10, .435, n=8, turn=E8, bevel=.02)
+cyl(black, 0, 0, .94, .34, .34, n=12, bevel=0)
+for i in range(4):                                # shells in the open magazine of each side
+    a = i * math.pi / 2
+    box(black, *at(.385, a, .62), .06, .25, .30, .01, (0, -.05, a)); box(paint, *at(.40, a, .16), .06, .22, .26, .02, (0, -.05, a), top=.8)
+    for q in SIDES:
+        x, y, z = at(.41, a, .63); x -= math.sin(a) * q * .058; y += math.cos(a) * q * .058
+        cyl(gold, x, y, z, .046, .15, n=8); cyl(red, x, y, z + .15, .046, .10, .010, n=8, bevel=0)
+for i in range(8):                                # armor that opens around the deck like petals
+    a = i * math.pi / 4 + E8
+    box(tint if i % 2 else pale, *at(.415, a, .93), .07, .30, .36, .03, (0, .20, a), top=.86)
+    box(hull2, *at(.465, a, .95), .05, .10, .20, .02, (0, .20, a))
+with part("turret", (0, 0, DECK)):                # a throat that points at the sky, on a turning deck
+    cyl(hull2, 0, 0, -.06, .40, .08, n=16); cyl(pale, 0, 0, .02, .385, .035, .37, n=16)
+    for s in SIDES:                               # the cheeks it hangs in
+        box(hull, s * .245, .03, .05, .10, .46, .36, .04, topy=.45); box(tint, s * .30, .03, .07, .03, .30, .16, .01, topy=.6)
+        rod(tint, (s * .22, .03, .33), (s * .335, .03, .33), .095, n=12); rod(chrome, (s * .33, .03, .33), (s * .35, .03, .33), .045, n=8)
+    box(hull2, 0, -.27, .05, .34, .12, .14, .03, top=.8); lens(0, -.335, .13, .055)
+    for x in (-.13, 0, .13):                      # the next shells, behind it
+        cyl(gold, x, .31, .05, .058, .17, n=8); cyl(red, x, .31, .22, .058, .12, .010, n=8, bevel=0)
+    box(hull, 0, .37, .05, .44, .06, .16, .02)
 with part("barrel", parent="turret"):
-    d = Vector((0, -.62, .785))
-    p = Vector((0, .06, .3))
-    ball(hull2, *(p - d * .1), .21, seg=16); rod(hull, p - d * .08, p + d * .62, .19, .165, n=16)
-    for q in (.10, .24, .38):                     # it can swallow
-        rod(hull2, p + d * q, p + d * (q + .07), .205 - q * .05, n=16)
-    rod(pale, p + d * .54, p + d * .70, .19, .225, n=16); rod(black, p + d * .69, p + d * .705, .165, n=16)
+    d = Vector((0, -.34, .94)).normalized()
+    p = Vector((0, .05, .27))
+    LONG = .60
+    ball(hull2, *(p - d * .06), .185, seg=16); rod(hull, p - d * .06, p + d * (LONG - .08), .165, .142, n=16)
+    for q in (.06, .16, .31):                     # it can swallow
+        rod(tint if q > .1 else hull2, p + d * q, p + d * (q + (.10 if q > .1 else .06)), .186 - q * .05, n=16)
+    rod(pale, p + d * (LONG - .14), p + d * LONG, .165, .200, n=16); rod(black, p + d * (LONG - .01), p + d * (LONG + .005), .150, n=16)
     for s in SIDES:
-        rod(chrome, (s * .13, -.22, .06), p + d * .3 + Vector((s * .13, 0, 0)), .03, n=8)
-d, up = Vector((0, -.62, .785)), Vector((0, .785, .62))
-end = Vector((0, .06, .3)) + d * .70
+        rod(hull2, (s * .13, -.25, .06), Vector((s * .13, -.25, .06)).lerp(p + d * .34 + Vector((s * .12, 0, 0)), .55), .042, n=8); rod(chrome, (s * .13, -.25, .06), p + d * .34 + Vector((s * .12, 0, 0)), .026, n=8)
+up = Vector((0, d.z, -d.y))
+end = p + d * LONG
 ring = lambda a, r, l: end + Vector((math.cos(a) * r, 0, 0)) + up * math.sin(a) * r + d * l
 ARMS.clear()
 with part("damage_1", parent="barrel"):           # a wider barrel, for wider shells
-    rod(hull, p + d * .22, p + d * .64, .225, .245, n=16); rod(paint, p + d * .34, p + d * .41, .252, n=16); rod(hull2, p + d * .60, end + d * .05, .262, .300, n=16); rod(black, end + d * .04, end + d * .058, .225, n=16)
+    rod(hull, p + d * .16, p + d * .54, .205, .225, n=16); rod(paint, p + d * .28, p + d * .35, .232, n=16); rod(hull2, p + d * .50, end + d * .05, .240, .275, n=16); rod(black, end + d * .04, end + d * .058, .210, n=16)
 with part("damage_2", parent="barrel"):           # with a mouth around it
-    crown(lambda a, out, ahead: ring(a, .285 * out, ahead - .06), .066, 8, 1.05)
+    crown(lambda a, out, ahead: ring(a, .265 * out, ahead - .06), .060, 8, 1.0)
 with part("damage_3", p + d * .06, parent="barrel"):   # and a sac that swells before it spits
-    ball(flesh, 0, 0, 0, .34, (1.12, .95, .92), lump=.22, seg=18); ball(core, 0, .06, .20, .20, (1.15, 1, .7), seg=12)
+    ball(flesh, 0, 0, 0, .31, (1.05, .95, .92), lump=.22, seg=18); ball(core, 0, .06, .20, .20, (1.15, 1, .7), seg=12)
     for x, y, z, r in ((.33, -.05, .10, .10), (-.34, .04, .06, .12), (.22, .22, .16, .09), (-.16, .26, .10, .10)):
         ball(slime, x, y, z, r, seg=9)
 for n_, q in ((1, 1), (2, -1)):                   # baskets of shells on both sides, and trays that lead into it
@@ -395,14 +410,14 @@ for n_, q in ((1, 1), (2, -1)):                   # baskets of shells on both si
         box(hull, q * .44, .34, .02, .24, .30, .20, .03); box(hull2, q * .32, .26, .06, .16, .14, .12, .02); box(paint, q * .44, .34, .10, .25, .31, .05, .01)
         for i in range(4):
             x, y = q * .44 - .055 + .11 * (i % 2), .27 + .14 * (i // 2); cyl(paint, x, y, .18, .062, .12, n=8); cyl(hull2, x, y, .30, .060, .09, .012, n=8)
-        box(hull2, q * .34, -.10, .50, .26, .26, .06, .02, (.35, 0, 0)); box(black, q * .38, -.10, .555, .14, .20, .015, 0, (.35, 0, 0))
+        box(hull2, q * .33, -.12, .62, .22, .24, .05, .02, (.35, 0, 0)); box(black, q * .36, -.12, .668, .13, .18, .015, 0, (.35, 0, 0)); rod(hull2, (q * .33, -.10, .60), (q * .27, .02, .36), .035, n=7)
 
 
 def bomb():
     ball(paint, 0, -.02, 0, .085, seg=9); rod(hull2, (0, .02, 0), (0, .15, 0), .045, .06, n=8)
 
 
-serve = lambda t: cycle(t, [(0, (-.12, .70)), (.14, (-.12, .70)), (.36, (.36, .52)), (.50, (.36, .52)), (.74, (.12, 1.22)), (.93, (-.12, .70), "in")])
+serve = lambda t: cycle(t, [(0, (-.20, .92)), (.14, (-.20, .92)), (.36, (.36, .52)), (.50, (.36, .52)), (.74, (.10, 1.24)), (.93, (-.20, .92), "in")])
 arm(1, 1, (.44, .10, .42), serve, 48, a=.46, b=.44, k=1.25, load=bomb, holds=lambda t: .48 < t < .94)
 arm(2, -1, (-.44, .10, .42), lambda t: serve((t + .5) % 1), 48, a=.46, b=.44, k=1.25, load=bomb, holds=lambda t: .48 < (t + .5) % 1 < .94)
 heart((0, .46, .34), 1.0, [(.38, .10, .42), (-.38, .10, .42)])
@@ -410,7 +425,7 @@ for n_, (x, y, h, r) in enumerate(((.25, .22, .34, .115), (-.25, .24, .62, .125)
     stalk(n_, x, y, .40, h, r)
     with part("range_%d_tube" % n_, parent="barrel"):
         q = end + d * .13 * (n_ - 1)
-        rod(hull2, q - d * .02, q + d * .13, .205, .200, n=16); rod(bone, q + d * .08, q + d * .135, .232, .226, n=16); rod(black, q + d * .13, q + d * .142, .165, n=16)
+        rod(hull2, q - d * .02, q + d * .13, .182, .178, n=16); rod(bone, q + d * .08, q + d * .135, .212, .206, n=16); rod(black, q + d * .13, q + d * .142, .150, n=16)
 
 
 def spit(t):

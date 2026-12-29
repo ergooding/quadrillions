@@ -2051,7 +2051,7 @@ func _loot_text(data: EnemyData) -> String:
 func _gathered_by(building: Node3D) -> Dictionary:
 	if BuildGrid.is_site(building):
 		return _gathering.expected_at(
-			building.get_meta("building_data"), BuildGrid.sites()[building])
+			building.get_meta("building_data"), BuildGrid.footprint_of(building))
 	return _gathering.income_of(building)
 
 

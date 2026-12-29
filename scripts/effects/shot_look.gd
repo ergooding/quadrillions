@@ -37,6 +37,10 @@ extends Resource
 @export var impact: float = 0.4
 @export var sparks: int = 5
 
+@export_group("Sound")
+## What each shot sounds like, or null for a plain one. See BattleSound.
+@export var sound: SoundKind = null
+
 
 ## The same shots, but thicker, and with more of a flash and a hit, by this factor.
 func enlarged(by: float) -> ShotLook:

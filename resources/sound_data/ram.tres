@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SoundKind" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/sound/sound_kind.gd" id="script"]
+[ext_resource type="AudioStream" path="res://resources/sounds/ram_1.wav" id="ram_1"]
+[ext_resource type="AudioStream" path="res://resources/sounds/ram_2.wav" id="ram_2"]
+[ext_resource type="AudioStream" path="res://resources/sounds/ram_3.wav" id="ram_3"]
+
+[resource]
+script = ExtResource("script")
+sounds = Array[AudioStream]([ExtResource("ram_1"), ExtResource("ram_2"), ExtResource("ram_3")])
+loudness = -5.0
+weight = 0.6
+most = 2

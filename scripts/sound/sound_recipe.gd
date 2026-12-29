@@ -1,0 +1,94 @@
+## SoundRecipe — which sounds the game has and how they are mixed. The file is
+## resources/sound_data/standard.tres. BattleSound and its parts read it.
+class_name SoundRecipe
+extends Resource
+
+@export_group("Once")
+## For shots whose ShotLook names none.
+@export var shot: SoundKind = null
+@export var landing: SoundKind = null
+@export var explosion: SoundKind = null
+## A native bursts, or something like that.
+@export var burst: SoundKind = null
+@export var blow_on_building: SoundKind = null
+@export var blow_on_unit: SoundKind = null
+@export var small_death: SoundKind = null
+## For natives with at least this weight, and for the player's units.
+@export var large_death: SoundKind = null
+@export var large_from: float = 3.0
+@export var collapse: SoundKind = null
+## The feed changes over to somebody, or back.
+@export var switch: SoundKind = null
+
+@export_group("Crowds")
+@export var crowd_layers: Array[CrowdLayer] = []
+## How many crowds are heard at once.
+@export var most_crowds: int = 4
+## Natives this close to each other are one crowd, in cells, from close by and from far away.
+@export var crowd_width_near: float = 12.0
+@export var crowd_width_far: float = 50.0
+## What one that stands around at home counts, compared to one that is coming.
+@export var idle_share: float = 0.15
+## Decibels more for a crowd that fights, all of it.
+@export var fury: float = 4.0
+
+@export_group("Alerts")
+@export var attack: SoundAlert = null
+## The Town Hall is under attack.
+@export var home_attack: SoundAlert = null
+@export var breach: SoundAlert = null
+@export var unit_lost: SoundAlert = null
+@export var wave: SoundAlert = null
+@export var fire: SoundAlert = null
+## Decibels less for one about something that is in the middle of the view anyway.
+@export var in_view_less: float = 5.0
+## Decibels that everything else gives way by.
+@export var duck: float = 11.0
+
+@export_group("Microphone")
+## Distance of the camera, in cells, up to which all of it is heard, and from which on nearly
+## all detail is lost.
+@export var near: float = 14.0
+@export var far: float = 120.0
+## The band that the microphone takes in, in hertz, near and far.
+@export var lowest_near: float = 130.0
+@export var lowest_far: float = 320.0
+@export var highest_near: float = 10000.0
+@export var highest_far: float = 1900.0
+## How much it overdrives, near and far, from 0 to 1.
+@export var drive_near: float = 0.0
+@export var drive_far: float = 0.16
+## The sound of the antenna, in decibels, near and far.
+@export var radio: AudioStream = null
+@export var radio_near: float = -60.0
+@export var radio_far: float = -42.0
+## How much something must matter to be heard from far away. See SoundKind.weight.
+@export_range(0.0, 1.0) var needed_far: float = 0.6
+## How many sounds at once, near and far.
+@export var voices_near: int = 16
+@export var voices_far: int = 6
+## Everything from far away is this much quieter, in decibels.
+@export var far_less: float = 2.0
+## Decibels that the microphone adds to all of it.
+@export var drone_gain: float = 9.0
+
+@export_group("Direct feed")
+## What is this close to the one that was clicked, in cells, is heard clearly.
+@export var feed_reach: float = 9.0
+@export var feed_voices: int = 10
+## The rest of the battle is so much quieter meanwhile, in decibels.
+@export var feed_rest: float = 15.0
+## Seconds it takes to change over.
+@export var feed_time: float = 0.2
+## What is always heard of a building, a unit and a native without a SoundSet, in decibels as loud as own_loudness.
+@export var building: AudioStream = null
+@export var unit: AudioStream = null
+@export var native: AudioStream = null
+@export var own_loudness: float = -7.0
+
+@export_group("Pause")
+## All but the alerts are muffled: only what lies between so many hertz is left, and so many
+## decibels are taken away.
+@export var pause_lowest: float = 60.0
+@export var pause_highest: float = 480.0
+@export var pause_less: float = 5.0
