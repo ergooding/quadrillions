@@ -517,6 +517,93 @@ def heave():
     return out
 
 
+# The same from up close, for the direct feed: a crack that hits, a chest full of bass, and the
+# ground that answers. The drone's microphone could take in none of that.
+
+def blast(length, crack, punch, boom, tail, bright=9000):
+    """Crack: how sharp it begins. Punch: (loudness, pitch, decay) of the blow. Boom: the same of
+    what rolls after it. Tail: (loudness, decay) of the echo."""
+    snap = noise(length, 1500, bright) * fade(length, 0.0002, 0.009) * 0.5
+    snap += noise(length, 400, 3500) * fade(length, 0.0004, 0.028) * 0.35
+    loudness, pitch, decay = punch
+    out = crush(tone(length, pitch * 4, pitch, 0.012) * fade(length, 0.0004, decay), 2.2) * loudness
+    loudness, pitch, decay = boom
+    # Overtones, so that small speakers have some of it too.
+    low = tone(length, pitch * 1.7, pitch, 0.09)
+    out += (low + 0.35 * low ** 3 + 0.2 * np.abs(low)) * fade(length, 0.012, decay) * loudness
+    loudness, decay = tail
+    out += noise(length, 60, 700) * fade(length, 0.03, decay) * loudness
+    # On top, or the bass would flatten it.
+    return crush(out - np.mean(out), 1.7) + snap * crack
+
+
+def gun_close():
+    return blast(0.6, 1.7, (1.5, rng.uniform(88, 100), 0.045), (0.6, 58, 0.08), (0.16, 0.12))
+
+
+def rifle_close():
+    return blast(0.8, 2.4, (1.1, rng.uniform(105, 120), 0.03), (0.4, 62, 0.07), (0.2, 0.18), 13000)
+
+
+def scatter_close():
+    out = blast(0.9, 1.6, (1.9, rng.uniform(70, 78), 0.07), (1.0, 48, 0.13), (0.3, 0.15), 6500)
+    for at in (0.3, 0.42):
+        put_once(out, ring_of(620, [1.0, 1.51, 2.37], 0.1, 0.018), at, 0.2)
+    return out
+
+
+def rail_close():
+    out = blast(1.2, 2.0, (1.6, 80, 0.06), (0.9, 45, 0.16), (0.2, 0.2), 11000)
+    return out + ring_of(rng.uniform(150, 165), [1.0, 1.51, 2.37, 3.6], 1.2, 0.2) * 0.25
+
+
+def cannon_close():
+    return blast(1.6, 1.5, (2.0, rng.uniform(58, 66), 0.1), (1.6, 39, 0.27), (0.4, 0.3), 7000)
+
+
+def mortar_close():
+    """A hollow thump out of a tube."""
+    out = blast(1.3, 0.6, (2.0, rng.uniform(72, 80), 0.09), (1.5, 43, 0.2), (0.25, 0.2), 4000)
+    return out + tone(1.3, 215, 180, 0.1) * fade(1.3, 0.002, 0.07) * 0.35
+
+
+def great_gun_close():
+    out = blast(2.8, 1.8, (2.2, 48, 0.16), (2.1, 31, 0.5), (0.6, 0.55), 7000)
+    put_once(out, noise(1.6, 50, 500) * fade(1.6, 0.15, 0.4), 0.5, 0.22)
+    return out
+
+
+def explosion_close():
+    out = blast(2.6, 1.9, (2.1, rng.uniform(50, 58), 0.13), (2.0, 34, 0.42), (0.7, 0.45), 8000)
+    for _ in range(26):
+        at = rng.uniform(0.25, 1.7)
+        put_once(out, noise(0.05, 500, 5000) * fade(0.05, 0.0005, 0.01), at,
+                 rng.uniform(0.04, 0.2) * (1.0 - at / 2.2))
+    return out
+
+
+def burst_close():
+    out = blast(1.1, 1.0, (1.8, rng.uniform(75, 88), 0.08), (1.3, 45, 0.18), (0.4, 0.14), 4500)
+    for _ in range(12):
+        put_once(out, tone(0.06, rng.uniform(250, 700), 150, 0.02) * fade(0.06, 0.002, 0.016),
+                 rng.uniform(0.08, 0.6), 0.2)
+    return out
+
+
+def landing_close():
+    return blast(0.8, 0.9, (1.8, rng.uniform(66, 75), 0.07), (1.0, 44, 0.13), (0.4, 0.12), 3500)
+
+
+def collapse_close():
+    out = np.zeros(int(2.8 * RATE))
+    for i in range(6):
+        at = rng.uniform(0, 1.2)
+        put_once(out, landing_close(), at, 1.0 - at * 0.5)
+    put_once(out, collapse(), 0.05, 0.7)
+    put_once(out, tone(2.2, 60, 29, 0.4) * fade(2.2, 0.05, 0.5), 0.1, 1.2)
+    return crush(out, 1.3)
+
+
 # Blows by hand: what somebody strikes with. What it hits is heard as well.
 
 def claw():
@@ -855,7 +942,9 @@ ONCE = [gun, gun_heavy, cannon, mortar, bow, spit, beam, landing, knock, knock_h
         step_heavy,
         step_heavy_many, step_light, step_light_many, step_claws, step_claws_many, step_wet,
         step_wet_many, step_walker, step_walker_many, step_wheel, step_wheel_many, death_city,
-        death_kingdom, death_industry, death_clockwork, death_horse, death_timber, death_boiler]
+        death_kingdom, death_industry, death_clockwork, death_horse, death_timber, death_boiler, gun_close, rifle_close,
+        scatter_close, rail_close, cannon_close, mortar_close, great_gun_close, explosion_close,
+        burst_close, landing_close, collapse_close]
 
 
 # --- Alerts ------------------------------------------------------------------------------------

@@ -44,7 +44,7 @@ func is_in_feed(at: Vector3) -> bool:
 ## away in the direct feed.
 func loss(at: Vector3, in_feed: bool, is_own: bool = false) -> float:
 	if in_feed:
-		var near := _flat(at - subject_at).length() / 4.0
+		var near := _flat(at - subject_at).length() / 5.0
 		var result := -linear_to_db(1.0 + near * near * 0.6)
 		return maxf(result, -recipe.feed_own_less) if is_own else result
 	var away := _flat(at - _spot).length() / _half_view

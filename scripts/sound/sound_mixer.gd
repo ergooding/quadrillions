@@ -64,7 +64,13 @@ func _ready() -> void:
 	gain.release_ms = 220.0
 	gain.gain = recipe.drone_gain
 	_set_effects(_bus(DRONE), [_low, _drive, _high, gain])
-	_set_effects(_bus(DIRECT), [_wall])
+	# Slow enough to let the crack of a gun through before it holds back what follows.
+	var press := AudioEffectCompressor.new()
+	press.threshold = -8.0
+	press.ratio = 3.0
+	press.attack_us = 12000.0
+	press.release_ms = 140.0
+	_set_effects(_bus(DIRECT), [press, _wall])
 	_set_effects(_bus(MUSIC), [_wall])
 	var give_way := AudioEffectCompressor.new()
 	give_way.sidechain = VOICES

@@ -74,7 +74,9 @@ extends Resource
 
 @export_group("Direct feed")
 ## What is this close to the one that was clicked, in cells, is heard clearly.
-@export var feed_reach: float = 9.0
+@export var feed_reach: float = 14.0
+## So much louder, in decibels, is what a SoundKind has as close.
+@export var close_louder: float = 11.0
 @export var feed_voices: int = 16
 ## Others who are selected lose at most so many decibels, however far they are from the leader.
 @export var feed_own_less: float = 8.0

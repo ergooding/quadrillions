@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="SoundKind" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="SoundKind" load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/sound/sound_kind.gd" id="script"]
 [ext_resource type="AudioStream" path="res://resources/sounds/rifle_1.wav" id="rifle_1"]
@@ -7,6 +7,9 @@
 [ext_resource type="AudioStream" path="res://resources/sounds/rifle_many_1.wav" id="rifle_many_1"]
 [ext_resource type="AudioStream" path="res://resources/sounds/rifle_many_2.wav" id="rifle_many_2"]
 [ext_resource type="AudioStream" path="res://resources/sounds/rifle_many_3.wav" id="rifle_many_3"]
+[ext_resource type="AudioStream" path="res://resources/sounds/rifle_close_1.wav" id="rifle_close_1"]
+[ext_resource type="AudioStream" path="res://resources/sounds/rifle_close_2.wav" id="rifle_close_2"]
+[ext_resource type="AudioStream" path="res://resources/sounds/rifle_close_3.wav" id="rifle_close_3"]
 
 [resource]
 script = ExtResource("script")
@@ -16,3 +19,4 @@ many_from = 4
 loudness = -10.0
 weight = 0.35
 most = 4
+close = Array[AudioStream]([ExtResource("rifle_close_1"), ExtResource("rifle_close_2"), ExtResource("rifle_close_3")])

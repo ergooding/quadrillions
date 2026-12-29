@@ -10,6 +10,9 @@ extends Resource
 ## heavier sound, and not several of the light ones.
 @export var many: Array[AudioStream] = []
 @export var many_from: int = 4
+## Instead of both in the direct feed: the full weight of it, which the drone can't take in. Guns
+## and whatever explodes have one.
+@export var close: Array[AudioStream] = []
 ## In decibels, close by.
 @export var loudness: float = -6.0
 ## How much it matters, from 0 to 1. What matters more is heard first when there is too much, and

@@ -21,6 +21,11 @@ An explosion shoves the drone away from it, and it rattles until it has settled.
 - **Result:** in `main`.
 - **Unconfirmed:** that it goes for all rows of the formation, so those who shoot also pass those who can't fight. That those in the way slow down to a quarter meanwhile. That whoever has arrived already stays where it is, and the others go around it. How early they step aside (6 cells) and how fast (60% of their speed).
 
+### Guns and explosions boom in the direct feed
+- **Decided by Evan:** the difference between the sound with nothing selected and with something selected should be greater: deep booms and percussive cracks from guns and explosives when selected, and the tinny, descriptive sounds of before when not.
+- **Result:** in `main`. Every gun and explosion has a second sound that only the direct feed plays.
+- **Unconfirmed:** that the direct feed reaches 14 cells instead of 9, so that it takes in more of the fight, and that arrows, slings, spit and blows by hand stay as they were.
+
 ### The giants' steps are lower, and simpler in numbers
 - **Decided by Evan:** the sounds of the giants were "a bit too squeaky" and "a little obnoxious when you have a lot of them".
 - **Result:** in `main`. The motor is more than an octave lower, without its high overtones.
