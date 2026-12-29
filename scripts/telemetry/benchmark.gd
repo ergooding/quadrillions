@@ -160,13 +160,9 @@ func _print_summary(what: String, found: Dictionary) -> void:
 func _picture() -> void:
 	get_tree().paused = true
 	var sun: DirectionalLight3D = _main.get_node("Sun")
-	var ground: Array[Node] = _main.get_children().filter(
-		func(node: Node) -> bool: return node is MeshInstance3D)
 	var switches: Array[Array] = [
 		["Shadows", func(on: bool) -> void: sun.shadow_enabled = on],
-		["Ground", func(on: bool) -> void:
-			for node: MeshInstance3D in ground:
-				node.visible = on],
+		["Ground", _show.bind("Ground")],
 		["Trees, rocks and grass", _show.bind("Scenery")],
 		["Native settlements", _show.bind("Settlements")],
 		["Weather", _show.bind("Weather")],

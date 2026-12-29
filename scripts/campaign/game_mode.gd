@@ -12,3 +12,7 @@ extends Resource
 
 ## No wave comes until the player has found the first settlement.
 @export var waits_for_contact: bool = false
+
+## Seconds from then until all other settlements know about the player as well. Destroying the
+## ones that know before that keeps the others from sending waves.
+@export var warning_time: float = 300.0

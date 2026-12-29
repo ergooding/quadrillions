@@ -25,6 +25,7 @@ class Entry:
 	var data: BuildingData
 	## The improvements it had then, as Improvements.levels_of gives them.
 	var improvements: Dictionary = {}
+	var kills: int = 0
 	## The standing node, or null while the building is gone.
 	var node: Node3D = null
 	## What it was like when it was last removed.
@@ -202,6 +203,7 @@ func _describe(step: Step) -> String:
 ## stands again as soon as time goes on.
 func _put_back(entry: Entry) -> void:
 	entry.node = placer.put_site(entry.data, entry.cell, entry.first_level)
+	KillCount.of_building(entry.node).kills = entry.kills
 	if not entry.improvements.is_empty():
 		Improvements.set_levels(entry.node, entry.improvements)
 	_entries[entry.node] = entry
@@ -249,6 +251,7 @@ func _on_building_removing(node: Node3D) -> void:
 		return
 	entry.data = node.get_meta("building_data")
 	entry.improvements = Improvements.levels_of(node)
+	entry.kills = KillCount.of_building(node).kills
 	# A walking building may no longer be where it was placed.
 	entry.cell = BuildGrid.footprint_at(node.position, entry.data.footprint).position
 	entry.progress = construction.progress_of(node)

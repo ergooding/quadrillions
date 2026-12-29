@@ -6,7 +6,7 @@
 [sub_resource type="Resource" id="Bonus"]
 script = ExtResource("stat_bonus")
 stat = 3
-factor = 0.85
+factor = 0.96
 
 [resource]
 script = ExtResource("faction_asset")
@@ -14,4 +14,4 @@ id = "appeasement"
 display_name = "Appeasement"
 description = "Pay the natives to look away."
 bonuses = Array[ExtResource("stat_bonus")]([SubResource("Bonus")])
-danger_factor = 0.88
+danger_factor = 0.97

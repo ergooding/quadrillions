@@ -40,4 +40,5 @@ model = ExtResource("model")
 height = 1.0
 size = 0.75
 stride = 1.0
+work_round = 2.4
 abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("BuildAbility"), SubResource("SightAbility")])

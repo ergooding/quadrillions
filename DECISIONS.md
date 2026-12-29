@@ -8,6 +8,39 @@ What was decided, when and why, newest first.
 
 Add an entry when a choice is made. If a later choice replaces it, add a new entry and note that on the old one, rather than rewriting it. Entries are Evan's decisions, or suggestions Evan agreed to. Details Claude picked that Evan hasn't confirmed are marked **Unconfirmed**.
 
+## 2026-12-29
+
+### Policies and doctrines are small bonuses
+Each one changes a few percent. What is significant is what they add up to over a run.
+- **Decided by Evan:** that they were all big swings, and should be small, incremental bonuses instead.
+- **Result:** the numbers are in `main`, at about a quarter of what they were. Still open: what makes the small bonuses add up, because only one to three policies can be in force and a doctrine can be picked once (#11).
+- **Unconfirmed:** all numbers. Gains are 5 to 10% and losses 4 to 5%. Levy brings 40 money instead of 150, and Militia saves the timber of a squad of Maulers and the time to train it, instead of well over half of its price. That technologies, the upgrades of units and towers, and infrastructure keep their size. That supplies are rounded to the nearest whole, and that fractions of organic material from kills are saved up, because small bonuses would otherwise do nothing.
+
+### Units and towers count their own kills
+Every unit and every tower keeps count of the natives it has killed.
+- **Decided by Evan:** that individual units and towers track their own kills.
+- **Result:** in `main`. The number stands among the stats of whatever is selected, and is saved with the run.
+- **Unconfirmed:** that a squad counts as one unit, and a selected group shows the sum. That a tower keeps its number through upgrades, and when its removal is undone. That native buildings don't count, as in the number of all kills, and that nobody gets those who die in a fire.
+
+### The campaign starts small and gets harder
+The first couple of worlds have 1 to 3 native settlements, and the natives get stronger the further the player moves through the campaign.
+- **Decided by Evan:** that five settlements are a lot, that the first couple of worlds should have 1 to 3, and that the difficulty ramps up through the campaign.
+- **Result:** in `main`. It changes three to five settlements per map, in "Waves come from native settlements", for the campaign.
+- **Unconfirmed:** 1 or 2 settlements in the outer ring, 2 or 3 in the second, 3 or 4 in the third, 4 or 5 in the fourth and 5 on The Cradle. That the outer ring has natives at 64% strength instead of 80%, and each ring adds 30 points instead of 26, so that The Cradle stays as it was. That the sector shows the number of settlements. That a single run outside the campaign still has three to five.
+
+### A settlement that is found warns the others, unless it is destroyed first
+In Exploration, first contact starts a second countdown. When it runs out, all settlements know about the player and waves can come from any of them. If the settlement that was found is destroyed before that, the others send nobody until the player finds one of them. This replaces that later waves come from settlements that weren't found, in the entry about first contact below.
+- **Decided by Evan:** all of that.
+- **Result:** in `main`. A loaded game also no longer forgets that the natives were found already.
+- **Unconfirmed:** 5 minutes for the countdown, beside the 60 seconds to the first wave. That "destroyed" means every building. That whoever is found in the meantime sends natives too, and has to be destroyed as well, without more time on the countdown. That finding the next settlement starts both countdowns again, while the waves go on from the size they had. That the countdown shows in the box with the mission. That starting a project still tells all of them.
+
+### Movements show what somebody or something does
+What moves tells a story that ends in its job, with moments of rest in between, instead of swaying all the time. Buildings run while they have something to do and stand still otherwise.
+- **Why:** Evan finds most animations "kinda nonsensical undulations", fun and more effective than expected, but wants to see more purposeful ones. Remodeling is fine for it.
+- **Decided by Evan:** to go this way for units and for buildings, after seeing clips of the Mauler, the Spitter, the worker, the Stone Cutter, the Gun Tower and the Town Hall.
+- **Result:** those six are in `main`. The other units and the natives follow in [issue #46](https://github.com/ergooding/quadrillions/issues/46). Units no longer rise and sink, and their flesh no longer ripples; that of buildings still does, as in "The style leans into gross body horror".
+- **Unconfirmed:** what each of them does. That a unit fills the whole time between two blows with what it does with its catch and how it winds up. That the Stone Cutter saws two rocks for every batch a Quarrier brings, and that its first model looks like it does. That a tower without a target looks to one side and then to the other, and that the dish of the Town Hall turns in steps.
+
 ## 2026-12-28
 
 ### The Juggernaut can be selected and ordered together with units
@@ -34,6 +67,13 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 - **Decided by Evan:** that a right drag pans while a right click still gives orders, also with units selected. It replaces the rule about right-drag under the controls of Warcraft 3.
 - **Result:** in `main`.
 - **Unconfirmed:** that an order is given when the button is let go, for where it went down. That it is a drag after 6 pixels, or 24 within the first 0.18 seconds, so that a slip of the mouse doesn't swallow an order.
+
+### The game got ten speed-ups, and its busiest code is in C++
+Finding the ways of natives and moving them is a GDExtension in `native/`. Natives off screen aren't drawn, level ground has fewer points, and the interface refreshes ten times a second.
+- **Decided by Evan:** to build all ten opportunities of [issue #45](https://github.com/ergooding/quadrillions/issues/45), C++ included, even though the game isn't slow yet.
+- **Why:** so that there is room for larger fights and, later, a bigger map.
+- **Result:** in `main`. Natives go exactly the same ways as before. The numbers are under "Telemetry" in [TECH.md](TECH.md).
+- **Unconfirmed:** that the built libraries for Windows and Linux are in the repository, so that nobody needs a compiler to play, and that there is no GDScript version to fall back on. That shadows change their detail in two steps instead of four. That the interface, the minimap and the goals of a mission are looked at every 0.1 seconds, and a building that is being placed every 0.2 seconds while the mouse is still.
 
 ### A run can be saved and gone on with
 F6 and F7 save and load quickly, a window on F5 has all saved games, and a run also saves itself.
@@ -276,7 +316,7 @@ In Exploration, natives come from specific buildings in bases out in the wild. A
 - **Why:** Evan wants the player to have to explore, with time to build up the base meanwhile.
 - **Decided by Evan:** a base is contacted as soon as the player sees it. The player may wait forever before that, and playing will show whether it is too safe. Unexplored land shows its shape under dark fog, and only the natives are hidden. (Changed since: see "Fog has two levels".)
 - **Result:** in `main` (#32 to #38), for the Exploration mode only.
-- **Unconfirmed:** how far everything sees. That what was explored but isn't in sight now is half dark and hides natives, but not buildings that were found. 60 seconds from the contact to the first wave, which comes from the base that was found. That later waves add the nearest bases, also unknown ones; the preview then says that some come from a settlement that wasn't found. That starting a project counts as contact with all bases.
+- **Unconfirmed:** how far everything sees. That what was explored but isn't in sight now is half dark and hides natives, but not buildings that were found. 60 seconds from the contact to the first wave, which comes from the base that was found. That later waves add the nearest bases, also unknown ones (changed since: see "A settlement that is found warns the others"); the preview then says that some come from a settlement that wasn't found. That starting a project counts as contact with all bases.
 
 ## 2026-12-27
 
@@ -450,7 +490,7 @@ They are targets like the Town Hall, but at a lower priority.
 ### Policies have a window of their own
 It shows at a glance what every policy does, and what is in force now.
 - **Why:** Evan's request, for a more robust menu than the page of buttons.
-- **Result:** in `main`. "Government" in [DESIGN.md](DESIGN.md) says how it works. It replaces the page of buttons at the Town Hall. The rules and numbers of the policies did not change.
+- **Result:** in `main`. "Government" in [DESIGN.md](DESIGN.md) says how it works. It replaces the page of buttons at the Town Hall. The rules and numbers of the policies did not change then; for the numbers see "Policies and doctrines are small bonuses" above.
 - **Unconfirmed:** that time stands still while it is open; F2, and the button at the top left; that orders and the faction's doctrines are in the same window; that it adds up all bonuses and previews a choice; and that a full government refuses another policy, instead of swapping one out.
 
 ### The game is geared toward mazing

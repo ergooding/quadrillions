@@ -259,6 +259,14 @@ func assets() -> Array[FactionAsset]:
 	return result
 
 
+## How many settlements the natives have on a world. It stays the same for a world.
+func settlements_of(world: World) -> int:
+	var amount := recipe.settlements[mini(world.ring, recipe.settlements.size() - 1)]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([world.run_seed, "settlements"])
+	return rng.randi_range(amount.x, amount.y)
+
+
 ## How strong the natives of a world are now. 1 is like a skirmish.
 func danger_of(world: World) -> float:
 	var danger := (
@@ -353,6 +361,7 @@ func launch(world: World, cargo: Dictionary) -> RunSetup:
 	setup.is_defense = world.is_rising()
 	setup.run_seed = world.run_seed
 	setup.danger = danger_of(world)
+	setup.settlements = settlements_of(world)
 	setup.cargo = expedition_cargo.duplicate()
 	setup.stockpile = stock.duplicate()
 	setup.assets = assets()

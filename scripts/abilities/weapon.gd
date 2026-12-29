@@ -25,6 +25,9 @@ var stat: int = -1
 ## What its owner costs to keep, or null. Unpaid, it does less damage.
 var upkeep: UpkeepAbility = null
 
+## Counts what it kills, or null. Set by its owner.
+var count: KillCount = null
+
 
 ## How many times its damage it does and how many times as fast it is, from what its owner is
 ## going through. See UnitTraits.
@@ -93,19 +96,19 @@ func attack(
 		side: Vector3 = Vector3.ZERO) -> void:
 	use()
 	if ability.is_lobbed:
-		shots.launch(enemy, muzzle, at, damage(), ability)
+		shots.launch(enemy, muzzle, at, damage(), ability, count)
 		return
 	if ability.line > 0.0:
-		var end := horde.pierce(muzzle, at, damage(), ability)
+		var end := horde.pierce(muzzle, at, damage(), ability, count)
 		shots.fire(muzzle, end, ability, side)
 		return
 	var others := horde.others_in_reach(muzzle, enemy, ability)
-	horde.strike(enemy, at, damage(), ability, at - muzzle)
+	horde.strike(enemy, at, damage(), ability, at - muzzle, count)
 	if ability.is_ranged():
 		shots.fire(muzzle, at, ability, side)
 	for other: HordeUnit in others:
 		var spot := other.spot_towards(muzzle)
-		horde.strike(other, spot, damage(), ability, spot - muzzle)
+		horde.strike(other, spot, damage(), ability, spot - muzzle, count)
 		if ability.is_ranged():
 			shots.fire(muzzle, spot, ability, side)
 

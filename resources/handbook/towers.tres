@@ -15,4 +15,6 @@ text = "There are three kinds, and each is bad at what another is good at.
 
 Damage, speed and range are upgraded one by one, for each tower by itself, up to level III. A tower can have all of them, work on several at once, and goes on shooting meanwhile. The lamps on a button show the level.
 
+Every tower and unit counts the natives it has killed. Select it to see the number.
+
 With several towers of a kind selected, a click upgrades the ones that are furthest behind."

@@ -21,10 +21,6 @@ var targets: Dictionary = {}
 ## The height of the ground at every corner of a cell; see Terrain.
 var corners: PackedFloat32Array = PackedFloat32Array()
 
-var _reaches: PackedByteArray = PackedByteArray()
-## The fields of all types are made at the same time.
-var _lock: Mutex = Mutex.new()
-
 
 ## The buildings that stand now, without some of them, and with planned ones. stands are the
 ## cells that units close, as PlayerUnit -> Array[Vector2i]. Those of units that dig in, or are
@@ -112,35 +108,3 @@ func _close(cell: Vector2i, health: float) -> void:
 	for x: int in range(maxi(cell.x - 1, 0), mini(cell.x + 2, BuildGrid.GRID_SIZE)):
 		for y: int in range(maxi(cell.y - 1, 0), mini(cell.y + 2, BuildGrid.GRID_SIZE)):
 			tight[y * BuildGrid.GRID_SIZE + x] = 1
-
-
-## Per cell: 1 if it is connected to the Town Hall by open ground. Found once for all enemy
-## types, because the same cells are closed to all of them.
-func reaches(ground: FlowGround) -> PackedByteArray:
-	_lock.lock()
-	if _reaches.is_empty():
-		_reaches = _find_reaches(ground)
-	_lock.unlock()
-	return _reaches
-
-
-func _find_reaches(ground: FlowGround) -> PackedByteArray:
-	const SIZE: int = BuildGrid.GRID_SIZE
-	var result := PackedByteArray()
-	result.resize(SIZE * SIZE)
-	var found := goal.duplicate()
-	for i: int in found:
-		result[i] = 1
-	var at := 0
-	while at < found.size():
-		var i := found[at]
-		at += 1
-		var x := i % SIZE
-		for next: int in [i - 1 if x > 0 else -1, i + 1 if x < SIZE - 1 else -1, i - SIZE, i + SIZE]:
-			if (
-				next >= 0 and next < SIZE * SIZE and result[next] == 0
-				and walls[next] == 0.0 and ground.cost[next] > 0.0
-			):
-				result[next] = 1
-				found.append(next)
-	return result

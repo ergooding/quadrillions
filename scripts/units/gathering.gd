@@ -16,8 +16,12 @@ extends Node
 ## Emitted when there is nothing left to gather around a node.
 signal used_up(node: Node3D)
 
+## Emitted when a gatherer has brought a batch to its node.
+signal delivered(node: Node3D)
+
 ## How far around a node its deposits are counted, in cells.
 const NEARBY: int = 18
+const SIZE: int = BuildGrid.GRID_SIZE
 
 ## Seconds between two looks for work.
 const THINK_INTERVAL: float = 0.25
@@ -72,6 +76,8 @@ var _claimed: Dictionary = {}  # cell -> the PlayerUnit that works there
 var _waits: Dictionary = {}    # PlayerUnit -> seconds until it looks for work again
 var _due: Dictionary = {}      # node that is built in -> UnitData that can't get out yet
 var _found: Dictionary = {}    # what _patch_near was asked -> its answer, while it holds
+## Resource id -> 1 for every cell with a deposit of it, for Flood.
+var _deposits: Dictionary = {}
 var _left_near: Dictionary = {}   # node -> what is left around it, counted a moment ago
 var _told: Dictionary = {}     # node with nothing left around it -> true
 var _count_left: float = 0.0
@@ -88,7 +94,7 @@ func _ready() -> void:
 			_add_node(building, data))
 	BuildGrid.building_unregistered.connect(_on_building_unregistered)
 	BuildGrid.buildings_changed.connect(func() -> void: _found.clear())
-	Terrain.cleared.connect(func(_cells: Array[Vector2i]) -> void: _found.clear())
+	Terrain.cleared.connect(_on_cleared)
 	NavManager.navmesh_updated.connect(func() -> void: _waits.clear())
 
 
@@ -276,6 +282,8 @@ func _bring_back(unit: PlayerUnit, job: Job) -> bool:
 
 func _deliver(unit: PlayerUnit) -> void:
 	Economy.deliver(_loads[unit])
+	if is_instance_valid(_jobs[unit].node):
+		delivered.emit(_jobs[unit].node)
 	_loads.erase(unit)
 	_drop(unit)
 	if not unit.takes_work() or not _find_job(unit):
@@ -483,60 +491,66 @@ func _patch_near(resource: String, area: Rect2i, is_open: bool = false) -> Patch
 ## Spread out from an area over the cells one can walk on, the nearest first, until there is
 ## a deposit beside one. Walls and cliffs are in the way as they are for the units.
 func _search(resource: String, area: Rect2i, is_open: bool) -> Patch:
-	var seen: Dictionary = {}
-	# The cells to look at next, by how far they are, in turns.
-	var rounds: Array[Array] = []
-	for i: int in range(RIDE + 1):
-		rounds.append([])
-	var rides: Dictionary = {}   # cell at one end of an elevator -> cell at the other
-	for lift: Lift in NavManager.lifts:
-		var foot := BuildGrid.world_to_cell(lift.foot)
-		var head := BuildGrid.world_to_cell(lift.head)
-		rides[foot] = head
-		rides[head] = foot
+	var starts := PackedInt32Array()
 	if is_open:
 		var first := area.position
 		if _is_deposit(first, resource) and not _claimed.has(first):
 			for side: Vector2i in SIDES:
 				if BuildGrid.is_free(first + side):
 					return _make_patch(first, first + side, 0)
-		rounds[0].append(first if BuildGrid.is_free(first) else BuildGrid.nearest_free_cell(first))
+		starts.append(_number_of(first if BuildGrid.is_free(first) else BuildGrid.nearest_free_cell(first)))
 	else:
 		for x: int in range(area.position.x, area.end.x):
-			rounds[0].append(Vector2i(x, area.position.y - 1))
-			rounds[0].append(Vector2i(x, area.end.y))
+			starts.append(_number_of(Vector2i(x, area.position.y - 1)))
+			starts.append(_number_of(Vector2i(x, area.end.y)))
 		for y: int in range(area.position.y, area.end.y):
-			rounds[0].append(Vector2i(area.position.x - 1, y))
-			rounds[0].append(Vector2i(area.end.x, y))
-	var walked := 0
-	var empty_rounds := 0
-	while empty_rounds < rounds.size():
-		var cells: Array = rounds[walked % rounds.size()]
-		rounds[walked % rounds.size()] = []
-		empty_rounds = empty_rounds + 1 if cells.is_empty() else 0
+			starts.append(_number_of(Vector2i(area.position.x - 1, y)))
+			starts.append(_number_of(Vector2i(area.end.x, y)))
+	var rides := PackedInt32Array()
+	for lift: Lift in NavManager.lifts:
+		rides.append(_number_of(BuildGrid.world_to_cell(lift.foot)))
+		rides.append(_number_of(BuildGrid.world_to_cell(lift.head)))
+	if not _deposits.has(resource):
+		_deposits[resource] = _deposits_of(resource)
+	var taken := PackedInt32Array()
+	for cell: Vector2i in _claimed:
+		taken.append(_number_of(cell))
+	var occupied := PackedInt32Array()
+	for cell: Vector2i in BuildGrid.occupied_cells():
+		occupied.append(_number_of(cell))
+	var found := Flood.nearest(
+		SIZE, BuildGrid.closed_ground, occupied, _deposits[resource], taken, starts,
+		Rect2i() if is_open else area, rides, PackedInt32Array([STRAIGHT, DIAGONAL, RIDE]))
+	if found.is_empty():
+		return null
+	return _make_patch(_cell_of(found[0]), _cell_of(found[1]), found[2])
+
+
+## 1 for every cell with a deposit of a resource.
+func _deposits_of(resource: String) -> PackedByteArray:
+	var result := PackedByteArray()
+	result.resize(SIZE * SIZE)
+	for i: int in range(SIZE * SIZE):
+		if Terrain.map.resource_at(_cell_of(i)) == resource:
+			result[i] = 1
+	return result
+
+
+func _on_cleared(cells: Array[Vector2i]) -> void:
+	_found.clear()
+	for resource: String in _deposits:
 		for cell: Vector2i in cells:
-			if seen.has(cell) or not BuildGrid.is_free(cell) or (not is_open and area.has_point(cell)):
-				continue
-			seen[cell] = true
-			if rides.has(cell):
-				rounds[(walked + RIDE) % rounds.size()].append(rides[cell])
-			var open: Array[bool] = [false, false, false, false]
-			for i: int in range(SIDES.size()):
-				var next := cell + SIDES[i]
-				if not is_open and area.has_point(next):
-					continue
-				if not _claimed.has(next) and _is_deposit(next, resource):
-					return _make_patch(next, cell, walked)
-				open[i] = BuildGrid.is_free(next)
-				if open[i] and not seen.has(next):
-					rounds[(walked + STRAIGHT) % rounds.size()].append(next)
-			for i: int in range(2):
-				for j: int in range(2, 4):
-					var next := cell + SIDES[i] + SIDES[j]
-					if open[i] and open[j] and not seen.has(next):
-						rounds[(walked + DIAGONAL) % rounds.size()].append(next)
-		walked += 1
-	return null
+			_deposits[resource][_number_of(cell)] = (
+				1 if Terrain.map.resource_at(cell) == resource else 0)
+
+
+## Cells as Flood counts them, row by row, or -1 off the map.
+static func _number_of(cell: Vector2i) -> int:
+	return cell.y * SIZE + cell.x if BuildGrid.contains(cell) else -1
+
+
+static func _cell_of(number: int) -> Vector2i:
+	return Vector2i(number % SIZE, number / SIZE)
 
 
 static func _make_patch(cell: Vector2i, stand: Vector2i, walked: int) -> Patch:

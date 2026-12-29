@@ -40,7 +40,7 @@ Every run gets a new map of 192 by 192 cells, made from a number. The number is 
   3. **Ground**: cliffs where it is steep, lakes and mire where it is low and wet.
   4. **Forests**: on damp ground, with loose trees at the edge and dense forest inside.
   5. **Rock outcrops**: beside cliffs and here and there in the open, with loose rocks at the edge and solid rock inside. There is always a solid deposit of both stone and timber near the middle.
-  6. **Native settlements**: three to five, on level ground with many deposits around it, or on flat, firm land by a lake. They clear the ground they settle on, lie at least 75 cells from the middle and keep their distance from each other, and there is always a way between them and the Town Hall. The better the spot, the more buildings; see "Native buildings".
+  6. **Native settlements**: three to five, or as many as the world of a campaign says, on level ground with many deposits around it, or on flat, firm land by a lake. They clear the ground they settle on, lie at least 75 cells from the middle and keep their distance from each other, and there is always a way between them and the Town Hall. The better the spot, the more buildings; see "Native buildings".
   7. **Territories** of large natives, eight in the wild and one beside about half of the settlements.
 - **Ramps are the only ways up and down**, except for elevators and units that climb. Any slope steeper than a ramp is a cliff. Ramps are brown and stony, and can be built on, so they are good places to close or to guard.
 - **Cliffs, lakes, dense forests and rock outcrops are closed** to natives and to almost all units (see "Ways to move"), and nothing can be built on them. So they split the swarms, and can be part of a maze.
@@ -262,6 +262,7 @@ Three kinds, each bad at what another is good at. All are on the Defensive page 
 - **Damage, speed and range are separate upgrades**, three levels each. Every tower gets its own, in any order, and can have all of them. Several can be worked on at once, and the tower goes on shooting. Level III needs Ballistics.
 - **Each has its own shot**: the Gun Tower fires its barrels in turn, the Scatter Tower a cone of pellets, and the Mortar a shell that can be seen flying. The shell follows its target and hurts only when it lands. Lobbers work the same way. All other shots hit at once.
 - **The player's units die in different ways**: they fall, swell up and burst, are torn to pieces by explosions and heavy blows, or burn. Giants stagger and come crashing down.
+- **Units and towers count their own kills.** The number stands among the stats of what is selected, and for several it is the sum. A squad counts as one. Deaths by fire are nobody's, and native buildings don't count.
 - **Dead natives fall away from the shot** that killed them. Light troops are too small for that and burst into a splat.
 - **Fire** is a fourth upgrade for the Scatter Tower, with one level, and needs Incendiaries.
 - More range doesn't change a Mortar's least range.
@@ -297,8 +298,8 @@ A Laboratory works out one technology at a time, for money and other resources. 
 ## Government
 The Town Hall issues decrees, and higher levels bring more of them.
 
-- **Policies** stay in force until they are taken back. Each gives something and takes something: Rationing, Martial Law, Forced Labor and Flesh Tithe. There is room for one, for two in Town Hall III and for three in the Governor's Palace.
-- **Orders** happen at once and can be repeated after a while: Levy brings money and slows income for 90 seconds, and Militia calls a squad of Maulers to the flag.
+- **Policies** stay in force until they are taken back. Each gives something and takes something: Rationing, Martial Law, Forced Labor and Flesh Tithe. Each changes only a few percent. There is room for one, for two in Town Hall III and for three in the Governor's Palace.
+- **Orders** happen at once and can be repeated after a while: Levy brings a little money and slows income for 90 seconds, and Militia calls a squad of Maulers to the flag at once, for the price of one without the timber.
 - **One window shows all of it**: F2, the Policies button at the top left, or G at the Town Hall. Every policy and order is a card with what it gives in green, what it takes in red, what it costs, and whether it can be issued now. Above them are the places for policies, filled, free or still closed, with what opens them.
 - **It shows what a choice would do.** The window adds up all bonuses, technologies and doctrines included, and pointing at a card shows what the click would change. It warns when that would leave too few supplies. Pointing at a total says where it comes from.
 - Time stands still while the window is open. The names in blue open the handbook. The lamps on the Policies button show how many policies are in force, and how many there is room for.
@@ -379,7 +380,8 @@ In Exploration, everything beyond what the player's buildings and units see is i
 - **Unexplored land** is fully hidden, on the minimap too. What showed around the landing zone before the landing counts as explored.
 - **Explored land out of sight** is dark, but its shape shows: cliffs, lakes, forests and rocks. Natives only show where somebody sees them, and their buildings once they were found.
 - **The first contact** is the moment a building or unit sees any part of a settlement. It is announced, marked on the minimap, and starts the countdown to the first wave, which comes from there. Until then the player may take as long as they want.
-- **Later waves come from more settlements**, also from ones that weren't found. The route preview only shows the streams of known ones, and says so if there are others.
+- **It warns the others** within 5 minutes; the countdown shows in the box with the mission. Until then only settlements that the player has found send waves. If all of those are destroyed first, with every building, the rest know nothing: no more waves come until the player finds the next one, which starts both countdowns again. The waves then go on from the size they had.
+- **Once they are warned, waves come from more settlements**, also from ones that weren't found. The route preview only shows the streams of known ones, and says so if there are others.
 - `SightAbility` sets how far something sees. Stalkers and Striders see furthest of the units.
 
 ## Fire
@@ -546,12 +548,12 @@ It starts as a clean piece of Town Hall on legs. Flesh and bone take it over wit
 ## Campaign
 Between runs the player looks at a sector of thirteen worlds: four rings of three, and the Cradle in the middle, where the natives come from. A campaign lasts five expeditions at least, so it is a run of its own rather than an endless one, and it is saved after every step. There is one campaign at a time. **New campaign** in the menu replaces it for good, and asks first if an expedition was already sent and the campaign isn't over.
 
-- **Expeditions**: the player picks a world next to one that is held, or in the outer ring, and up to 150 of each resource from the stockpile to take along. Every world shows its kind, its mission, its danger and what it yields before that. Each ring further in is more dangerous, and every expedition makes the whole sector a little more so.
+- **Expeditions**: the player picks a world next to one that is held, or in the outer ring, and up to 150 of each resource from the stockpile to take along. Every world shows its kind, its mission, its danger and what it yields before that. Each ring further in is more dangerous: the natives are stronger and have more settlements, from one or two in the outer ring to five on The Cradle. Every expedition makes the whole sector a little more dangerous.
 - **The screen is made for comparing worlds**: what each brings in and pays shows as icons, and the strength of its natives as a bar, and on the map for worlds in reach. Cargo stays in sight above the button to launch, with a warning if going there means losing another world. Pointing at a doctrine or infrastructure shows what it does.
 - **New worlds are explored**: in fog, with one of these missions: Purge (drive the natives out), Claim (finish a project), Harvest, Quarry (destroy a settlement and ship timber or stone) or Flesh Trade (ship organic material). The Cradle asks for a project and to beat the assault.
 - **Kinds of world**: Verdant, Highlands, Fenland and Barrens differ in their land, weather, natives and missions. Worlds in the outer ring belong to city-states, The Cradle to industrial nations, and each ring between has all three civilizations.
 - **A captured world** yields resources to the stockpile after every expedition, and has room for one piece of infrastructure: an Orbital Dock, Refinery, War College, Gene Archive or Garrison.
-- **Doctrines**: after each capture, the player picks one of three. They last for the campaign, and most give something and take something.
+- **Doctrines**: after each capture, the player picks one of three. They last for the campaign, and most give something and take something, a few percent each.
 - **Orbit**: the Launch Pad sends resources from a world up to the stockpile and brings them down. What was sent up is safe, even if the world is lost. That is also how a skirmish can save up for an emergency.
 - **Uprisings**: after an expedition, the natives of a held world may rise up. The next expedition can defend it, with the whole map in view and 7 or 10 waves to hold out, for a reward. If the player goes elsewhere or fails, the world and its infrastructure are lost, but no charter. It can be captured again.
 - **Losing**: a lost expedition to a new world costs what was taken along and one of three charters. One that was left can be gone on with where it was saved, or started over as it was sent. Without charters the campaign is over. Taking the Cradle wins it.

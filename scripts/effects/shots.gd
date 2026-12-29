@@ -35,6 +35,8 @@ class Shell:
 	var enemy: HordeUnit = null
 	var ability: AttackAbility = null
 	var damage: float = 0.0
+	## Of whoever shot it, or null.
+	var count: KillCount = null
 	## A native shot it. It lands where it was aimed at, so whoever walks on gets away.
 	var is_of_natives: bool = false
 	var age: float = 0.0
@@ -137,7 +139,8 @@ func _physics_process(delta: float) -> void:
 			horde_manager.hit_player(shell.to, shell.damage, shell.ability)
 		else:
 			horde_manager.strike(
-				shell.enemy, shell.to, shell.damage, shell.ability, shell.to - shell.from)
+				shell.enemy, shell.to, shell.damage, shell.ability, shell.to - shell.from,
+				shell.count)
 		if shell.ability.push == null:
 			_hit(
 				Terrain.lift(shell.to) + Vector3.UP * HIT_HEIGHT, Vector3.DOWN,
@@ -216,12 +219,14 @@ func launch_at(muzzle: Vector3, at: Vector3, damage: float, attack: AttackAbilit
 ## Send off a shell in a high arc. It lands on the enemy after the air_time of the attack, or
 ## if that one has died, where it was. Only then does it hurt anybody.
 func launch(
-		enemy: HordeUnit, muzzle: Vector3, at: Vector3, damage: float, attack: AttackAbility) -> void:
+		enemy: HordeUnit, muzzle: Vector3, at: Vector3, damage: float, attack: AttackAbility,
+		count: KillCount = null) -> void:
 	var shell := Shell.new()
 	shell.from = muzzle
 	shell.to = at
 	shell.enemy = enemy
 	shell.damage = damage
+	shell.count = count
 	shell.ability = attack
 	shell.at = muzzle
 	shell.before = muzzle

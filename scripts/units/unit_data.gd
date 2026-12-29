@@ -22,6 +22,9 @@ extends EntityData
 ## For one that does, BlockAbility.holds counts. See Holding.
 @export var draws: int = 2
 
+## Seconds for one round of its work, such as building or felling, as its model shows it.
+@export var work_round: float = 0.56
+
 ## Radius of its body, and of the capsule it is without a model.
 @export var radius: float = 0.35
 

@@ -64,7 +64,9 @@ func _stomp(building: Node3D) -> void:
 	# First, so that those it kills fly too.
 	if stomp.push != null:
 		horde_manager.push(at, stomp.push)
-	horde_manager.blast(at, stomp.radius, stomp.damage * Progress.factor(StatBonus.Stat.TOWER_DAMAGE))
+	horde_manager.blast(
+		at, stomp.radius, stomp.damage * Progress.factor(StatBonus.Stat.TOWER_DAMAGE),
+		KillCount.of_building(building))
 	stomped.emit(building, stomp)
 
 

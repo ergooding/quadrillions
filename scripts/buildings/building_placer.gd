@@ -48,6 +48,9 @@ enum Step {
 	GOING_AROUND,
 }
 
+## Milliseconds after which the plan is made again even if the cursor rests.
+const PLAN_LASTS: int = 200
+
 ## Color of the outline around a building that is not finished.
 const SITE_COLOR := Color(0.95, 0.62, 0.20)
 
@@ -86,6 +89,11 @@ var _turn: float = 0.0
 var plan: Array[PlannedBuilding] = []
 ## Cells that only help with drawing a circle: its center, and all of it for a part.
 var guide: Array[Vector2i] = []
+
+## Everything about the pointer and the shape that the plan was made for, and when, in milliseconds.
+## See _keep_plan_fresh.
+var _planned_for: Array = []
+var _planned_at: int = 0
 
 # Map: building_node -> BuildingData it was first placed as, which tells what it cost.
 var _placed_data: Dictionary = {}
@@ -179,7 +187,7 @@ func _process(_delta: float) -> void:
 			point_at(get_viewport().get_mouse_position())
 		elif not is_drawing():
 			_is_pointing = false
-		_update_plan()
+		_keep_plan_fresh()
 
 
 # The end of a drag is read here, because _unhandled_input never hears of it when
@@ -333,7 +341,20 @@ func _build_plan() -> bool:
 # The plan
 # ---------------------------------------------------------------------------
 
+## Make the plan again if something else is pointed at. If not, only every now and then, because
+## what stands around, or how much money there is, may have changed. A click always makes it anew.
+func _keep_plan_fresh() -> void:
+	var made_for := [
+		_active_data, _is_pointing, _cell, tool, _step, _start, _center, _radius, _start_angle,
+		_turn, is_drawing() and _is_turning_corner(),
+	]
+	if made_for != _planned_for or Time.get_ticks_msec() - _planned_at >= PLAN_LASTS:
+		_planned_for = made_for
+		_update_plan()
+
+
 func _update_plan() -> void:
+	_planned_at = Time.get_ticks_msec()
 	var new_plan := _make_plan()
 	var new_guide := _make_guide()
 	var changed := new_plan.size() != plan.size() or new_guide != guide
@@ -704,6 +725,7 @@ func save(links: SaveLinks) -> Array[Dictionary]:
 			"health": BuildGrid.get_health(building),
 			"full_health": data.full_health(),
 			"levels": Improvements.save_levels(building),
+			"kills": KillCount.of_building(building).kills,
 		})
 	return result
 
@@ -730,6 +752,7 @@ func restore(saved: Array, links: SaveLinks) -> void:
 		if first != null:
 			_placed_cell[building] = row["placed_at"]
 		Improvements.restore_levels(building, row["levels"])
+		KillCount.of_building(building).kills = row.get("kills", 0)
 		BuildingLook.of(building).show_levels(Improvements.levels_of(building))
 		links.set_number(building, row["link"])
 

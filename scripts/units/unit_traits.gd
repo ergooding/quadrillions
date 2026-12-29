@@ -122,4 +122,4 @@ func _land(unit: PlayerUnit) -> void:
 	_horde.exploded.emit(unit.position, landing.push, unit.data.color)
 	_horde.blast(
 		unit.position, landing.push.radius,
-		landing.damage * Progress.factor(StatBonus.Stat.UNIT_DAMAGE))
+		landing.damage * Progress.factor(StatBonus.Stat.UNIT_DAMAGE), unit.count)

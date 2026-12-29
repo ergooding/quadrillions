@@ -25,7 +25,7 @@ If a type seems to need code of its own, what it does is probably a part that do
 ## Rules
 
 - `UnitData` holds what every unit of a type shares, `PlayerUnit` what one unit is doing. `UnitManager` moves, fights with and draws all of them.
-- Every type is drawn by a `PoseModel`, which has one `MultiMesh` per pose. Enemies use the same. `pose_of_attack` times a blow so that it is quick and shows when it lands. Whoever puts a unit to work calls `show_work` while it works.
+- Every type is drawn by a `PoseModel`, which has one `MultiMesh` per pose. Enemies use the same. `pose_of_attack` times a blow so that it shows when it lands, and `pose_of_idle` is for who has nothing to do. `work_round` in the data file says how long a round of work takes. Whoever puts a unit to work calls `show_work` while it works.
 - **A type is a mobile obstacle or stands alone.** One that stands alone, such as the Stalker, has no `BlockAbility` and no `members`, and must stay much cheaper than a squad, so that losing it doesn't matter.
 - **Mobile obstacles** have an `UpkeepAbility`. A type with a `BlockAbility` closes cells while it stands and must leave them (`BuildGrid.leave_stand`) as soon as it walks or dies. `holds` says how many natives fight it at a time. Its place comes from `StandPlanner`, and the outline, the route preview and the unit itself must all use the same one.
 - **Vehicles and giants** have a square `BlockAbility` and a `travel` with a `width` to match. For those, use `PlayerUnit.width()` and `StandPlanner.find_square`.

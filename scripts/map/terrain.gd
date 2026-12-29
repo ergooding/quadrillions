@@ -25,6 +25,9 @@ signal opened(cells: Array[Vector2i])
 ## Emitted when something was gathered from a cell and there is some left.
 signal gathered_from(cell: Vector2i)
 
+## Emitted when the ground is drawn in another shape, also for buildings that are only planned.
+signal drawn
+
 const SIZE: int = BuildGrid.GRID_SIZE
 ## Corners along each side.
 const CORNERS: int = SIZE + 1
@@ -62,13 +65,14 @@ func _ready() -> void:
 	)
 
 
-## Start a run on a new map. Without a civilization, the seed picks one.
-func begin(recipe: MapRecipe, civilization: Civilization = null) -> void:
+## Start a run on a new map. Without a civilization, the seed picks one, and without a number of
+## settlements the map decides.
+func begin(recipe: MapRecipe, civilization: Civilization = null, settlements: int = 0) -> void:
 	while next_seed == 0:
 		next_seed = randi_range(1, 999999)
 	if civilization == null:
 		civilization = Civilization.of_seed(next_seed)
-	var new_map := MapGenerator.generate(recipe, civilization, next_seed)
+	var new_map := MapGenerator.generate(recipe, civilization, next_seed, settlements)
 	next_seed = 0
 	begin_on(new_map)
 
@@ -188,6 +192,11 @@ func is_cliff_between(from: Vector3, to: Vector3) -> bool:
 	return false
 
 
+## The height of the highest ground.
+func highest() -> float:
+	return _highest
+
+
 ## The heights of all corners as they are now.
 func heights() -> PackedFloat32Array:
 	refresh()
@@ -276,6 +285,11 @@ func _extend_reach(cell: Vector2i) -> void:
 ## The height the ground is drawn at.
 func height_at(at: Vector3) -> float:
 	return _height_in(_shown, at)
+
+
+## The heights of all corners as they are drawn, for FlowCore, which works out many at once.
+func shown_heights() -> PackedFloat32Array:
+	return _shown
 
 
 ## A spot on flat ground, moved to where it is drawn.
@@ -375,6 +389,7 @@ func _draw() -> void:
 	_texture.update(Image.create_from_data(
 		CORNERS, CORNERS, false, Image.FORMAT_RF, _shown.to_byte_array()
 	))
+	drawn.emit()
 
 
 ## The footprints that are in only one of two sets.
@@ -477,7 +492,7 @@ func _is_at_fixed_ground(x: int, y: int) -> bool:
 
 ## The height at a spot: smooth curves through the corners around it. Where the corners
 ## of a cell are level, so is all of it. The same as ground_height in
-## ground_heights.gdshaderinc, which draws the ground.
+## ground_heights.gdshaderinc, which draws the ground, and as FlowCore::height_in.
 static func _height_in(from: PackedFloat32Array, at: Vector3) -> float:
 	if from.is_empty():
 		return 0.0

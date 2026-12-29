@@ -34,6 +34,7 @@ This file has the rules for everything. How to apply them to units, buildings an
 | Buildings, placing, construction, upgrades, undo | [scripts/buildings](scripts/buildings/CLAUDE.md) |
 | Enemies, waves, native buildings and territories, the route preview | [scripts/hordes](scripts/hordes/CLAUDE.md) |
 | How enemies and units find their way, elevators | [scripts/navigation](scripts/navigation/CLAUDE.md) |
+| Anything in C++, or its libraries | [native](native/CLAUDE.md) |
 | Fog of war, what the player sees | [scripts/vision](scripts/vision/CLAUDE.md) |
 | Map generation, terrain, trees and rocks | [scripts/map](scripts/map/CLAUDE.md) |
 | Resources and costs | [scripts/economy](scripts/economy/CLAUDE.md) |

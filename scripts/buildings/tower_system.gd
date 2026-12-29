@@ -96,6 +96,7 @@ func _on_building_registered(building: Node3D, data: BuildingData, _cell: Vector
 	var attack := Improvements.attack_of(building)
 	if attack != null:
 		_weapons[building] = Weapon.new(attack, StatBonus.Stat.TOWER_DAMAGE, UpkeepAbility.of(data))
+		_weapons[building].count = KillCount.of_building(building)
 
 
 func _on_building_upgraded(building: Node3D, _old_data: BuildingData, data: BuildingData) -> void:

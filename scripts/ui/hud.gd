@@ -33,6 +33,8 @@ signal idle_worker_requested
 signal government_requested
 
 const TOP_HEIGHT: float = 40.0
+## Seconds after which everything shown is brought up to date.
+const REFRESH_INTERVAL: float = 0.1
 const MINIMAP_SIZE: float = 224.0
 const MARGIN: float = 14.0
 const SIDE_HEIGHT: float = MINIMAP_SIZE + MARGIN * 2.0
@@ -208,6 +210,7 @@ var _tooltip_body: Label = null
 var _tooltip_price: PriceRow = null
 ## The price in the tooltip, or null.
 var _pointed_price: Price = null
+var _refresh_left: float = 0.0
 var _tooltip_owner: Control = null
 var _tracker: FramedPanel = null
 var _tracker_label: Label = null
@@ -1151,8 +1154,11 @@ func _refresh_tracker() -> void:
 	var lines := PackedStringArray([GameRun.setup.title + ": " + _mission.data.display_name])
 	lines.append_array(_mission.status())
 	if _wave_spawner.waits_for_contact:
-		lines.append("The natives don't come until you find them.")
+		lines.append("No natives come until you find a settlement.")
 	elif not _wave_spawner.is_done():
+		var warning := _wave_spawner.time_to_warning()
+		if warning >= 0.0:
+			lines.append("Others are warned in %s, unless you destroy those you found." % clock(warning))
 		lines.append("%s: %s" % [
 			"Now" if _wave_spawner.is_spawning() else "Next",
 			_wave_spawner.current_wave().describe()
@@ -1293,6 +1299,7 @@ func _show_tooltip(parts: PackedStringArray, price: Price) -> void:
 	_tooltip_key.text = parts[1]
 	_tooltip_body.text = parts[2]
 	_pointed_price = price
+	_refresh_left = 0.0
 	_tooltip_price.show_price(price)
 	var y := 42.0
 	if _tooltip_price.visible:
@@ -1347,11 +1354,20 @@ func _process(delta: float) -> void:
 	_suggestion_left -= delta
 	if _message_left < 1.0:
 		_message_label.modulate.a = maxf(_message_left, 0.0)
-	refresh()
+	_refresh_left -= delta
+	if _refresh_left <= 0.0:
+		refresh()
+
+
+# What the player does shows at once.
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey or event is InputEventMouseButton:
+		_refresh_left = 0.0
 
 
 ## Bring everything shown up to date with the game.
 func refresh() -> void:
+	_refresh_left = REFRESH_INTERVAL
 	if _selection == null:
 		return
 
@@ -1455,7 +1471,7 @@ func _wave_text() -> String:
 	if not _wave_spawner.enabled:
 		return "Waves are off"
 	if _wave_spawner.waits_for_contact:
-		return "No natives found"
+		return "No natives alerted"
 	if _wave_spawner.are_natives_beaten():
 		return "No more waves"
 	if _wave_spawner.is_done():
@@ -1464,9 +1480,16 @@ func _wave_text() -> String:
 	var title := "FINAL ASSAULT" if _wave_spawner.is_assault() else "Wave %d" % number
 	var wait := _wave_spawner.time_to_next_wave()
 	if wait >= 0.0:
-		var seconds := ceili(wait)
-		return "%s in %d:%02d" % [title, seconds / 60, seconds % 60]
+		if _wave_spawner.current_senders().is_empty():
+			return "Nobody left to send"
+		return "%s in %s" % [title, clock(wait)]
 	return "%s: %d natives" % [title, _wave_spawner.current_wave_size()]
+
+
+## A time that is left, as minutes and seconds.
+static func clock(time: float) -> String:
+	var seconds := ceili(time)
+	return "%d:%02d" % [seconds / 60, seconds % 60]
 
 
 ## Fill the middle screen with the building being placed, or the selection.
@@ -1491,6 +1514,8 @@ func _refresh_info() -> void:
 			_show_site(_selection.building)
 		else:
 			_show_health(BuildGrid.get_health(_selection.building), data.full_health())
+			if _can_kill(_selection.building):
+				_show_stats(_stats_label.text + "    " + _kills_text([_selection.building]))
 			if TrainAbility.of(data) != null:
 				training = _show_queue(_training.queue_of(_selection.building))
 			var note := _work_text(_selection.building)
@@ -1523,6 +1548,8 @@ func _refresh_info() -> void:
 		var upkeep := UpkeepAbility.of(unit.data)
 		if upkeep != null:
 			stats.append("-%s/min" % Economy.describe(upkeep.per_minute))
+		if _can_kill(unit):
+			stats.append(_kills_text([unit]))
 		_show_stats("    ".join(stats))
 		var doing := "On guard."
 		if unit.ride != null:
@@ -1674,6 +1701,9 @@ func _show_group(things: Array) -> void:
 		notes.append("Upgrading %d of %d" % [upgrading, things.size()])
 	if in_training > 0:
 		notes.append("Training %d units" % in_training)
+	var fighters := things.filter(_can_kill)
+	if not fighters.is_empty():
+		notes.append(_kills_text(fighters))
 	_show_stats("    ".join(notes))
 	if sites == things.size():
 		_shown_health = built / sites
@@ -1683,6 +1713,25 @@ func _show_group(things: Array) -> void:
 		_health_bar.queue_redraw()
 	else:
 		_show_health(hp, max_hp)
+
+
+## Whether a unit or building of the player has anything to hurt natives with.
+static func _can_kill(thing: Variant) -> bool:
+	if thing is PlayerUnit:
+		return thing.weapon != null
+	if not thing is Node3D or BuildGrid.is_site(thing):
+		return false
+	return (
+		Improvements.attack_of(thing) != null
+		or StompAbility.of(thing.get_meta("building_data")) != null)
+
+
+## What several units or buildings have killed together.
+static func _kills_text(things: Array) -> String:
+	var kills := 0
+	for thing: Variant in things:
+		kills += (KillCount.of_building(thing) if thing is Node3D else thing.count as KillCount).kills
+	return "Killed %d" % kills
 
 
 func _gathering_text(unit: PlayerUnit) -> String:

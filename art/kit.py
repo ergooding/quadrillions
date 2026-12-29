@@ -2,6 +2,7 @@
 
 One unit is one cell of the game. The front faces -Y, which is towards the player in the game.
 """
+from pack import pack
 import bpy, math, os, random
 from mathutils import Vector, noise
 from mathutils.bvhtree import BVHTree
@@ -22,6 +23,7 @@ def reset(detail=1.0, worn=True):
     global DETAIL, WORN
     DETAIL, WORN = detail, worn
     PARTS.clear()
+    MOVES.clear()
     for o in list(bpy.data.objects):
         bpy.data.objects.remove(o)
 
@@ -283,6 +285,29 @@ def at(r, a, z):
     return r * math.cos(a), r * math.sin(a), z
 
 
+# --- movement -----------------------------------------------------------------------
+
+def ease(t):
+    t = max(0.0, min(1.0, t))
+    return t * t * (3 - 2 * t)
+
+
+def cycle(t, moments):
+    """A number or spot at t in a round of moments: (when, what, how it gets there). "in" speeds up,
+    like a blow, "out" slows down, like what is thrown, and otherwise it does both. Give the same
+    what twice to hold still, which is what makes a movement readable."""
+    first = moments[0]
+    moments = moments + [(1 + first[0], first[1]) + first[2:]]
+    t = t if t >= first[0] else t + 1
+    for a, b in zip(moments, moments[1:]):
+        if a[0] <= t <= b[0]:
+            u = (t - a[0]) / max(b[0] - a[0], 1e-6)
+            how = b[2] if len(b) > 2 else ""
+            u = u ** 2.5 if how == "in" else 1 - (1 - u) ** 2.5 if how == "out" else ease(u)
+            x, y = [Vector(q[1]) if isinstance(q[1], (tuple, Vector)) else q[1] for q in (a, b)]
+            return x + (y - x) * u
+
+
 # --- parts and export -------------------------------------------------------------
 
 class part:
@@ -306,6 +331,39 @@ RAYS = []
 for i in range(20):                           # spread over the half sphere above a surface
     z = 1 - (i + .5) / 20 * .92
     RAYS.append((math.sqrt(1 - z * z) * math.cos(i * 2.399963), math.sqrt(1 - z * z) * math.sin(i * 2.399963), z))
+
+
+MOVES = {}              # name of a movement -> (its seconds, {part: a function})
+
+
+def moves(name, seconds, **parts):
+    """A movement of the model being made, for things whose parts are rigid. For each part a function
+    of how far through it is, which returns how far it is moved, turned and scaled: ((x, y, z),
+    (x, y, z), size). A size can be a number or one for each side."""
+    MOVES[name] = (seconds, parts)
+
+
+def _move(made, scale):
+    """Turn the MOVES into animations with the same names in the game."""
+    scene.render.fps = 30
+    for name, (seconds, parts) in MOVES.items():
+        count = round(seconds * 30)
+        for title, how in parts.items():
+            o = made[title]
+            at, turn, size = o.location.copy(), o.rotation_euler.copy(), o.scale.copy()
+            o.animation_data_create().action = bpy.data.actions.new(name + "_" + title)
+            for i in range(count + 1):
+                far, turned, large = how(i / count)
+                large = (large,) * 3 if isinstance(large, (int, float)) else large
+                o.location, o.rotation_euler, o.scale = at + Vector(far) * scale, [a + b for a, b in zip(turn, turned)], [max(s, .001) for s in large]
+                for what in ("location", "rotation_euler", "scale"):
+                    o.keyframe_insert(what, frame=i)
+            track = o.animation_data.nla_tracks.new()
+            track.name = name
+            track.strips.new(name, 0, o.animation_data.action).name = name
+            track.mute = False
+            o.animation_data.action = None
+            o.location, o.rotation_euler, o.scale = at, turn, size
 
 
 def _shade(verts, faces, ground):
@@ -399,7 +457,9 @@ def export(name, scale=1.0, ground=0.0):
         scene.collection.objects.link(o)
         o.name = o["part"]
         del o["part"]
+    _move(made, scale)
     path = os.path.abspath(os.path.join(MODELS, name + ".glb"))
-    bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", export_materials="NONE", export_animations=False,
+    bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", export_materials="NONE", export_animations=bool(MOVES), export_animation_mode="NLA_TRACKS", export_force_sampling=False,
                               export_vertex_color="ACTIVE", export_active_vertex_color_when_no_material=True, export_yup=True)
+    pack(path)
     print("MADE", name, "parts:", len(made), "triangles:", count, "KB:", os.path.getsize(path) // 1024)

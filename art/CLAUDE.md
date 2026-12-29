@@ -10,8 +10,10 @@ bash art/export.sh             # all of them, or name scripts: bash art/export.s
 | Script | Makes |
 |---|---|
 | `textures.py` | The textures of everything, not in Blender: `python3 art/textures.py`, with numpy and Pillow |
+| `pack.py` | Smaller files, used by the export |
 | `kit.py` | Materials, shapes and the export, shared by all |
 | `town_hall.py` | The Town Hall and everything it can become |
+| `works.py` | The buildings that make something: the Stone Cutter |
 | `defenses.py` | The wall and the three towers |
 | `juggernaut.py` | All levels of the Juggernaut, whose legs the game puts together |
 | `landscape.py` | Trees, rocks, their stumps and rubble, crags, pebbles, grass and reeds |
@@ -45,7 +47,12 @@ Buildings are clean colony machines, onto which bone and flesh are grafted as th
 - What must move or appear by itself is a `part` with a name. `BuildingLook` lists the names and what they do.
 - There is one material for models, `building.gdshader`, and `swaying.gdshader` for plants, which reads the same data. Color, light, gloss and what breathes are stored in the mesh, so a new `mat` needs no work in the game, and thousands of pieces can be drawn at once.
 - Keep walls near 1,000 triangles, towers near 5,000 before improvements and 15,000 with all of them, and a pose of a unit near 4,000.
-- **What moves is one mesh per pose**: `walk_00` and on, `attack_00` and on, `work_00` and on, and `idle`. Pose 0 of an attack is the moment it lands, and at 35% of the poses it must be back at rest, because the game stands idle from there until the next swing (`person` in `cult.py` sees to that). Make creatures with `creature` in `motion.py`, which prints the `stride` for the data file. A wrong stride makes feet slide.
+- **What moves is one mesh per pose**: `walk_00` and on, `attack_00` and on, `work_00` and on, and `idle`, `idle_01` and on. Make creatures with `person` in `cult.py` or `creature` in `motion.py`, which print the `stride` for the data file. A wrong stride makes feet slide.
+- **A movement tells a story**, such as grab, tear loose, eat, wind up. Write it with `p.do(rest, act=[...], idle=[...])`: the moments of a part between two blows or in a round of work, and in a round of idling. Pose 0 of an attack is the moment it lands. Let blows speed up (`"in"`) and throws slow down (`"out"`), hold still before and after, and give each story one big gesture, because small ones are lost from the game's camera. Why: "Movements show what somebody or something does" in [DECISIONS.md](../DECISIONS.md).
+- A type with `idles` fills all of the time between two blows. One without them is made the old way, with `key`: at 35% of the poses it must be back at rest, because the game stands idle from there until the next swing.
+- **What moves on a building** by itself is a named motion made with `moves` in `kit.py`, a function of time per part: `train`, `research`, `batch`, `done` or `fire`. `BuildingLook` says when each plays. It must begin and end the same, because the building rests there.
+- Nothing may float: whatever sits beside a machine needs a bracket, a rod or a hose that one can see.
+- `export` packs every file (`pack.py`), so poses cost less than half of what they would. Keep a unit near 15 MB.
 - **What an upgrade adds to a unit** is made inside `with p.graft("1"):`, at the end of the function, from the same joints as the rest. It is only added, never taken away, and must be seen from the game's camera.
 - **Every material shows a tile of `skins.png`**: the one that `SURFACE` in `kit.py` has for its name, or the `skin` it is given. Shapes from `kit.py` lay the tile on by themselves, along a limb and around it, so that it stays in place when the limb moves. What shines, `black` and the faces of natives stay plain. A tile holds light and dark, not the color, so use one there is before you paint another.
 - **What is painted reads from afar as nothing**, because it blurs. What must be seen from the game's camera is still a shape or a color.

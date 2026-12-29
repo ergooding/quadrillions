@@ -23,8 +23,6 @@ signal sweep_begun(unit: PlayerUnit, attack: AttackAbility, way: Vector3)
 ## Hard cap on units alive at once, across all types.
 const MAX_UNITS: int = 200
 
-## Rounds of work per second, to draw it.
-const WORK_SPEED: float = 1.8
 ## Slower than this, in world units per second, a unit stands.
 const STANDING_SPEED: float = 0.3
 
@@ -372,7 +370,7 @@ func damage(
 	if not unit.is_alive():
 		var ability := BurstAbility.of(unit.data)
 		if ability != null:
-			_go_off(unit.position, ability)
+			_go_off(unit.position, ability, unit.count)
 
 
 ## Hurt every unit around a spot, and everybody of a squad that is in it.
@@ -456,12 +454,13 @@ func nearest_in_reach(attack: AttackAbility, from: Vector3, height: float) -> Pl
 	return nearest
 
 
-func _go_off(at: Vector3, ability: BurstAbility) -> void:
+func _go_off(at: Vector3, ability: BurstAbility, count: KillCount) -> void:
 	if ability.push != null:
 		horde_manager.explode(at, ability.push, ability.color)
 	else:
 		horde_manager.burst.emit(at, ability.radius, ability.color)
-	horde_manager.blast(at, ability.radius, ability.damage * Progress.factor(StatBonus.Stat.UNIT_DAMAGE))
+	horde_manager.blast(
+		at, ability.radius, ability.damage * Progress.factor(StatBonus.Stat.UNIT_DAMAGE), count)
 	if ability.ignites:
 		horde_manager.ignited.emit(at, ability.radius, 1.0, false)
 	_traits.scatter(at, ability)
@@ -697,7 +696,7 @@ func _swing(unit: PlayerUnit, weapon: Weapon, delta: float) -> void:
 	weapon.tick(delta)
 	if weapon.has_landed:
 		var before := horde_manager.felled
-		horde_manager.sweep(unit.position, weapon.aim, weapon.damage(), weapon.ability)
+		horde_manager.sweep(unit.position, weapon.aim, weapon.damage(), weapon.ability, unit.count)
 		_traits.feed(unit, horde_manager.felled - before)
 
 
@@ -988,7 +987,7 @@ func _attack(unit: PlayerUnit) -> void:
 		var ability := BurstAbility.of(unit.data)
 		if ability != null and ability.on_contact:
 			unit.hp = 0.0
-			_go_off(unit.position, ability)
+			_go_off(unit.position, ability, unit.count)
 			return
 		var before := horde_manager.felled
 		weapon.attack(
@@ -1131,11 +1130,11 @@ func _pose_of(unit: PlayerUnit, model: PoseModel, delta: float) -> int:
 		unit.walked += moved
 		return model.pose_of("walk", unit.walked / unit.data.stride)
 	if unit.work_shown > 0.0:
-		unit.worked += WORK_SPEED * delta
+		unit.worked += delta / unit.data.work_round
 		return model.pose_of("work", unit.worked)
 	if unit.weapon_shown != null and not unit.weapon_shown.is_ready():
-		return model.pose_of_attack(unit.weapon_shown)
-	return model.pose_of("idle", 0.0)
+		return model.pose_of_attack(unit.weapon_shown, unit.place)
+	return model.pose_of_idle(unit.place)
 
 
 func _pose_of_member(
@@ -1149,9 +1148,10 @@ func _pose_of_member(
 	if moved > STANDING_SPEED * delta:
 		member.walked += moved
 		return model.pose_of("walk", member.walked / data.stride)
+	var who := float(member.get_instance_id() % 7)
 	if member.weapon != null and not member.weapon.is_ready():
-		return model.pose_of_attack(member.weapon)
-	return model.pose_of("idle", 0.0)
+		return model.pose_of_attack(member.weapon, who)
+	return model.pose_of_idle(who)
 
 
 ## Those who fly kick, each at a moment of their own.

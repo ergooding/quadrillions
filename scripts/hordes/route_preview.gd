@@ -22,8 +22,6 @@ const MOST_LINES: int = 80
 ## Bodies are moved in steps of this many seconds, for at most so many steps.
 const TIME_STEP: float = 1.0 / 30.0
 const MAX_STEPS: int = 6000
-## Distance between the points kept of a line.
-const POINT_SPACING: float = 0.4
 
 # Injected by main.gd before add_child.
 var camera: Camera3D = null
@@ -81,6 +79,7 @@ func _ready() -> void:
 	placer.plan_changed.connect(_request_refresh)
 	horde_manager.native_buildings.destroyed.connect(
 		func(_building: NativeBuilding) -> void: _request_refresh())
+	horde_manager.get_wave_spawner().others_warned.connect(_request_refresh)
 	vision.settlement_found.connect(func(_settlement: Settlement) -> void: _request_refresh())
 	BuildGrid.buildings_changed.connect(_request_refresh)
 	BuildGrid.stands_changed.connect(_request_refresh)
@@ -245,26 +244,16 @@ static func _follow_stream(
 	for i: int in range(stream.starts.size()):
 		var start: Vector3 = stream.starts[i]
 		var lane := i % lanes
-		var body := FlowBody.new()
-		body.position = start
-		body.lane = float(lane) / lanes
-		# In another order, so that those who go around a crowd are in different lanes.
-		body.spill = (lane * 3 % LINES % lanes + 0.5) / lanes
-		body.speed = stream.speed
-		var line := PackedVector3Array([start])
-		for moment: int in range(MAX_STEPS):
-			var ahead := field.building_ahead(body.position)
-			if ahead.x >= 0 and _distance_to_cell(body.position, ahead) <= stream.reach:
-				if layout.targets.has(ahead.y * BuildGrid.GRID_SIZE + ahead.x):
-					stream.targets.append(ahead)
-				elif not field.is_open(body.position):
-					stream.ends.append(ahead)
-				break
-			field.step(body, TIME_STEP)
-			if line[-1].distance_squared_to(body.position) >= POINT_SPACING * POINT_SPACING:
-				line.append(body.position)
-		line.append(body.position)
-		stream.lines.append(line)
+		# The spill is in another order, so that those who go around a crowd are in different lanes.
+		var line := field.follow(
+			start, float(lane) / lanes, (lane * 3 % LINES % lanes + 0.5) / lanes, stream.speed,
+			stream.reach, TIME_STEP, MAX_STEPS)
+		if line.end.x >= 0:
+			if layout.targets.has(line.end.y * BuildGrid.GRID_SIZE + line.end.x):
+				stream.targets.append(line.end)
+			elif line.is_shut_in:
+				stream.ends.append(line.end)
+		stream.lines.append(line.points)
 	Telemetry.note("route preview, in the background", at)
 
 
@@ -273,11 +262,6 @@ func _marked_as(unit: PlayerUnit) -> RefCounted:
 	if unit_manager.trial != null and unit_manager.trial.posts.has(unit):
 		return unit_manager.trial.camp
 	return unit if unit.camp == null else unit.camp
-
-
-static func _distance_to_cell(at: Vector3, cell: Vector2i) -> float:
-	var spot := Vector2(at.x, at.z)
-	return spot.distance_to(spot.clamp(Vector2(cell), Vector2(cell + Vector2i.ONE)))
 
 
 func _finish() -> void:

@@ -1,3 +1,5 @@
 *.sh text eol=lf
 *.glb binary
 *.import text eol=lf
+*.dll binary
+*.so binary

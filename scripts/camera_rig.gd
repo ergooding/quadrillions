@@ -123,6 +123,28 @@ func get_camera() -> Camera3D:
 	return _camera
 
 
+## A part of the map that has everything on screen in it, up to a height above the ground, and as
+## far around that as asked for. It is only a rectangle, so there is more in it than shows.
+func area_in_view(height: float, margin: float) -> Rect2:
+	var result := Rect2()
+	var top := Terrain.highest() + height
+	var screen := _camera.get_viewport().get_visible_rect().size
+	for i: int in range(4):
+		var corner := screen * Vector2(i % 2, i / 2)
+		var from := _camera.project_ray_origin(corner)
+		var way := _camera.project_ray_normal(corner)
+		var near := 0.0
+		var far := _camera.far
+		if way.y < 0.0:
+			near = maxf(from.y - top, 0.0) / -way.y
+			far = minf(maxf(from.y, 0.0) / -way.y, far)
+		for distance: float in [near, far]:
+			var at := from + way * distance
+			var spot := Rect2(at.x, at.z, 0.0, 0.0)
+			result = spot if i == 0 and distance == near else result.merge(spot)
+	return result.grow(margin)
+
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_MOUSE_EXIT or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		_cursor_inside = false

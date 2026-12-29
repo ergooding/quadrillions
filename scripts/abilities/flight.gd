@@ -202,7 +202,7 @@ func _hit_ground() -> void:
 		_lies = 0.0
 
 
-## Each direction on its own, as in FlowField.step. There is only something to look at when
+## Each direction on its own, as in FlowCore::step. There is only something to look at when
 ## its edge or its middle gets to another cell.
 func _slide(from: Vector3, delta: float) -> Vector3:
 	if velocity.x != 0.0:

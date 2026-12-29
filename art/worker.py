@@ -54,5 +54,73 @@ def crew(p, tool, face):
         blob(tint, sh + V((s * .02, 0, .045)), .085, (1.1, 1.1, .6), B.Rc, 0, 8)
 
 
-for name, tool, face in (("worker", "claw", "round"), ("woodcutter", "saw", "long"), ("quarrier", "drill", "flat")):
+def builder(p):
+    """The worker. Its crane takes a plate from the rack on its back, swings it over its shoulder and
+    presses it into place. Then it hammers it down with three blows."""
+    hits = (.60, .73, .86)
+    def beat(up, down, rest):                 # what follows the hammer
+        out = [(0, rest), (.46, rest)]
+        for h in hits:
+            out += [(h - .05, up), (h, down, "in"), (h + .03, down)]
+        return out + [(.97, rest)]
+    look = [(0, 0), (.08, 0), (.16, .8), (.34, .8), (.44, -.7), (.62, -.7), (.72, 0)]
+    tap = [(0, 0), (.74, 0), (.80, 1), (.84, 0, "in"), (.90, 1), (.94, 0, "in")]
+    bow = p.do(.10, beat(.12, .46, .22)); drop = p.do(0, [(0, .02), (.14, .10), (.24, 0), (.40, .14), (.90, .14)])
+    B = body(p, .52, .36, .08, .22, .035, .035, p.do(0, [(0, .25), (.10, .25), (.36, -.1), (.50, 0), (.90, 0)], [(a, b * .3) for a, b, *_ in look]), bow, 0, drop)
+    for s in (-1, 1):
+        leg(p, s, B.h(s * .11, 0, -.01), .19, (.10 * s if p.stands else 0) + .02, .27, .27, .085, hide, .25, shin=True)
+        piston(B.h(s * .19, .10, .06), B.h(s * .16, .02, -.14), .030)
+    blob(hide, B.pel, .125, (1.2, .95, .8), B.Rp, .06, 10); collar(B.pel + V((0, 0, .07)), B.mid - B.pel, .135, .06)
+    blob(hide, B.mid, .14, (1.1, .95, 1.1), B.Rc, .06, 10); blob(hide, B.c(0, .01, .01), .17, (1.25, .85, .85), B.Rc, .06, 11)
+    f = frame(B.c(0, -.145, -.05), B.way(0, -1, .02), B.way(0, 0, 1)); chip(tint, f, 0, -.02, 0, .23, .30, .04, .92); maw(f[0] + f[3] * .045 + f[2] * .03, f[3], .06, 7)
+    H = turned(p.do(0, [(0, .5), (.10, .5), (.30, 0), (.90, 0)], look), p.do(.05, [(0, 0), (.10, 0), (.36, .45), (.90, .45)], [(0, .05)])); hd = B.c(0, -.07, .27); q = lambda *z: hd + H @ V(z); tube(hide, [B.c(0, .02, .12), hd], [.075, .065], 6)
+    blob(hide, hd, .115, (1, 1.05, 1), H, .05, 10); eyes([q(-.05, -.105, .01), q(.05, -.105, .01), q(0, -.115, .045)], .024); tube(gum, [q(0, -.10, -.04), q(0, -.16, -.10), q(.03, -.13, -.17)], [.03, .026, .012], 5)
+    ball(tint, *q(0, .01, .035), .135, (1, 1, .85), H.to_euler(), seg=12, cut=0); box(tint, *q(0, -.10, .03), .24, .12, .025, 0, H.to_euler(), top=.8)
+    # The pump with its tanks, and the rack of plates below them
+    greeble(B.c(0, .20, .02), B.way(0, 1, 0), .28, .26, .06, 41, 7, up=B.way(0, 0, 1))
+    for s in (-1, 1):
+        sac(B.c(s * .12, .27, .12), .075, scale=(1, 1, 1.3)); slop(B.c(s * .12, .27, .26), B.c(s * .21, .06, .14), .024, -.05, False)
+    rack = lambda z: B.c(.02, .38, z)
+    def plate(c, out, up, k=1.0):
+        g = frame(c, out, up); chip(hull, g, 0, 0, -.045, .36 * k, .25 * k, .09); chip(tint, g, 0, 0, .046, .10, .26 * k, .012); chip(night, g, 0, 0, -.057, .24 * k, .18 * k, .012)
+    f = frame(rack(-.27), B.way(0, 0, 1), B.way(0, 1, 0)); chip(chrome, f, 0, 0, -.03, .42, .30, .05)
+    for s in (-1, 1):
+        rod(chrome, rack(-.27) + B.way(s * .20, .12, 0), rack(.02) + B.way(s * .20, .12, 0), .018, n=5)
+    for i in range(3 if p.act is None or p.act < .06 or p.act > .92 else 2):
+        plate(rack(-.17 + .11 * i), B.way(0, 0, 1), B.way(0, 1, 0))
+    # The crane, and what it holds
+    base, spot = B.c(.17, .14, .18), V((.02, -.60, .09))
+    high = B.c(.24, .30, .62); top = rack(.24)
+    tip = p.do(high, [(0, top + V((0, 0, .02))), (.06, top), (.10, top), (.22, B.c(.16, .02, .74)), (.36, spot + V((0, .02, .36)), "out"), (.42, spot + V((0, 0, .21)), "in"), (.48, spot + V((0, 0, .21))), (.58, B.c(.34, .02, .60)), (.88, B.c(.34, .02, .60))], [(0, high)])
+    e = bend(base, tip, .42, .46, (.35, .25, 1)); ax = V((1, 0, 0))
+    ball(night, *base, .055, seg=7); rod(tint, base, e, .044, .034, n=6); rod(chrome, e, tip, .036, .028, n=6); hinge(e, ax, .054, .14)
+    piston(base + B.way(0, .08, .04), mix(e, tip, .30) + V((0, .02, .05)), .034); slop(base + V((.03, .06, 0)), mix(e, tip, .5) + V((.03, 0, .04)), .020, .06, False, m=hose)
+    down = p.do(V((0, -.1, -1)), [(0, B.way(0, 0, -1)), (.10, B.way(0, 0, -1)), (.22, (0, .5, -.9)), (.36, (0, -.1, -1)), (.48, (0, 0, -1)), (.60, (0, -.2, -1)), (.88, (0, -.2, -1))])
+    grip(tip, down, ax, p.do(.3, [(0, 0), (.06, 0), (.10, .8), (.43, .8), (.48, 0), (.60, .6), (.88, .6)]), .58)
+    if p.act is not None:
+        if .08 < p.act < .43:
+            plate(tip + down.normalized() * .24, -down, (0, 1, 0))
+        elif .43 <= p.act:
+            sunk = sum(.03 for h in hits if p.act >= h); plate(spot - V((0, 0, sunk + max(0, p.act - .93) * .6)), (0, 0, 1), (0, 1, 0))
+            for h in hits:
+                if 0 <= p.act - h < .05:
+                    for i in range(8):
+                        a = i * TAU / 8 + .3; d = V((math.cos(a), math.sin(a), .55)); k = .7 if p.act - h < .025 else 1
+                        spike(orange, spot + d * .15 * k, spot + d * .34 * k, .022)
+    # Its hands: one steadies the plate, and the other has the hammer
+    for s in (-1, 1):
+        sh = B.c(s * .20, 0, .06); swing = hang(p, s, sh, .09, .17, .22, .16)
+        if s < 0:
+            wr = p.do(swing, [(0, (-.26, -.24, .56)), (.30, (-.26, -.24, .56)), (.44, (-.17, -.46, .26)), (.92, (-.17, -.46, .26))], [(0, (-.06, -.32, .62))])
+        else:
+            wr = p.do(swing, beat(V((.30, -.14, 1.06)), V((.11, -.42, .38)), V((.28, -.26, .60))), [(a, V((.10, -.34, .70 + .13 * b))) for a, b, *_ in tap])
+        e2, w2, a2 = arm(hide, sh, wr, .245, .245, (s, .6, -.1), .055, steel=s < 0); hand(hide, wr, w2, a2, .10, 3, .8 if s > 0 else .3, .2, thumb=False)
+        blob(tint, sh + V((s * .02, 0, .045)), .085, (1.1, 1.1, .6), B.Rc, 0, 8)
+        if s > 0:
+            o = p.do(V((0, -1, .35)), beat(V((-.1, .35, 1)), V((-.25, -1, -.12)), V((0, -1, .5))), [(0, (-1, -.25, .15))]).normalized(); c = wr + V((0, 0, -.05)); far = c + o * .24
+            rod(chrome, c - o * .06, far, .020, n=5); side = o.cross(V((1, 0, 0))).normalized(); rod(night, far - side * .10, far + side * .10, .060, n=8); rod(tint, far - side * .035, far + side * .035, .066, n=8)
+
+
+person("worker", builder, (.32, .48, .13), "work", 12, 30, idles=10)
+for name, tool, face in (("woodcutter", "saw", "long"), ("quarrier", "drill", "flat")):
     person(name, lambda p, t=tool, f=face: crew(p, t, f), (.32, .48, .13), "work", 12, 8)

@@ -10,6 +10,8 @@ signal wave_started(index: int, size: int)
 signal all_waves_completed
 ## Fires for each individual unit that should be spawned (used by HordeManager).
 signal spawn_unit(data: EnemyData, position: Vector3)
+## Fires when a settlement that was met has had the time to warn all others.
+signal others_warned
 
 ## The waves to run. Must be set before this node is added to the tree.
 var plan: WavePlan = null
@@ -21,8 +23,13 @@ var has_room: Callable = Callable()
 ## Turn this off to hold the waves back. The time until the next one stops too.
 var enabled: bool = true
 ## True until the player has met the natives, if the mode of the run says that they wait for
-## that. The time until the first wave stands still. See make_contact.
+## that, or has met them and destroyed every settlement that knew. The time until the next wave
+## stands still. See make_contact.
 var waits_for_contact: bool = false
+## Whether waves may come from settlements that the player hasn't met.
+var do_all_know: bool = true
+## Seconds until they do. Runs from the first contact on. See time_to_warning.
+var warning_left: float = 0.0
 
 # ---------------------------------------------------------------------------
 # Runtime state
@@ -31,23 +38,32 @@ var _wave_index: int = 0
 ## Units of the current wave still to spawn, in spawn order.
 var _to_spawn: Array[EnemyData] = []
 var _spawn_accumulator: float = 0.0
-## The settlements in the order in which waves come from them: whoever was met first, and then
-## the nearest first. Empty for only the nearest first.
+## The settlements that the player has met, in that order. Waves come from the first of them,
+## and then from the nearest first. Empty once they are destroyed before they could warn others.
 var _met: Array[Settlement] = []
 var _state: int = 0   # 0=waiting_first, 1=between_waves, 2=spawning, 3=done
 
 var _timer: float = 0.0
+## Seconds from a contact to the wave that follows.
+var _first_delay: float = 0.0
+## Set by wait_for_contact.
+var _warning_time: float = 0.0
 
 
 func _ready() -> void:
-	_timer = plan.wave(0).delay_before
+	_first_delay = plan.wave(0).delay_before
+	_timer = _first_delay
 	_state = 0   # waiting for first wave
 	native_buildings.destroyed.connect(_on_building_destroyed)
+	native_buildings.settlement_destroyed.connect(_on_settlement_destroyed)
 
 
 func _process(delta: float) -> void:
 	if not enabled or waits_for_contact:
 		return
+	_tick_warning(delta)
+	if _state < 2 and current_senders().is_empty() and not are_natives_beaten():
+		return   # those who know have nobody left to send
 	match _state:
 		0:  # Waiting for first wave
 			_timer -= delta
@@ -94,6 +110,15 @@ func _tick_spawn(delta: float) -> void:
 		_advance_to_next_wave()
 
 
+func _tick_warning(delta: float) -> void:
+	if time_to_warning() < 0.0:
+		return
+	warning_left -= delta
+	if warning_left <= 0.0:
+		do_all_know = true
+		others_warned.emit()
+
+
 func _advance_to_next_wave() -> void:
 	var next_index: int = _wave_index + 1
 	if wave_count() > 0 and next_index >= wave_count():
@@ -105,6 +130,8 @@ func _advance_to_next_wave() -> void:
 	_wave_index = next_index
 	_timer = plan.wave(next_index).delay_before
 	_state = 1
+	if is_assault():
+		do_all_know = true   # it comes from all of them
 
 
 # ---------------------------------------------------------------------------
@@ -174,13 +201,16 @@ func current_enemy_types() -> Array[EnemyData]:
 
 
 ## The buildings that a wave sets out from: all that stand in as many settlements as the wave
-## says. Settlements that can't send anybody any more don't count.
+## says. Settlements that can't send anybody any more don't count, nor those that don't know
+## about the player.
 func senders_of(wave: WaveData) -> Array[NativeBuilding]:
 	var result: Array[NativeBuilding] = []
 	var settlements := _met.duplicate()
-	for settlement: Settlement in map.settlements:
-		if settlement not in settlements:
-			settlements.append(settlement)
+	if do_all_know:
+		settlements = _met.slice(0, 1)
+		for settlement: Settlement in map.settlements:
+			if settlement not in settlements:
+				settlements.append(settlement)
 	var left := wave.settlements
 	for settlement: Settlement in settlements:
 		var senders := settlement.senders()
@@ -198,12 +228,50 @@ func are_natives_beaten() -> bool:
 	return native_buildings.sender_count() == 0
 
 
+## Hold the waves back until the player meets the natives. The first settlement that is met
+## warns the others after so many seconds.
+func wait_for_contact(warning_time: float) -> void:
+	waits_for_contact = true
+	do_all_know = false
+	_warning_time = warning_time
+	warning_left = warning_time
+
+
 ## The player has met the natives of a settlement, or with null all of them. From now on the
-## time until the first wave runs, and it comes from there.
+## time until the next wave runs, and it comes from there.
 func make_contact(settlement: Settlement) -> void:
-	if settlement != null and _met.is_empty():
-		_met = [settlement]
+	if settlement == null:
+		do_all_know = true
+	elif settlement not in _met:
+		_met.append(settlement)
 	waits_for_contact = false
+
+
+## Seconds until every settlement knows about the player, or -1.0 if there is nothing to warn
+## of or nobody to be warned.
+func time_to_warning() -> float:
+	if do_all_know or waits_for_contact or is_done():
+		return -1.0
+	var is_anybody_unaware := map.settlements.any(func(settlement: Settlement) -> bool:
+		return settlement not in _met and not settlement.is_destroyed)
+	return warning_left if is_anybody_unaware else -1.0
+
+
+## If nobody who knows about the player is left, the others go on as if nothing had happened,
+## until the player meets one of them.
+func _on_settlement_destroyed(_settlement: Settlement) -> void:
+	if do_all_know or waits_for_contact or is_done():
+		return
+	if not _met.all(func(met: Settlement) -> bool: return met.is_destroyed):
+		return
+	if is_spawning():
+		_to_spawn.clear()
+		_advance_to_next_wave()
+		if do_all_know or is_done():
+			return
+	_met.clear()
+	_timer = _first_delay
+	wait_for_contact(_warning_time)
 
 
 ## With fewer buildings to send them, fewer natives come from the next wave on.
@@ -250,6 +318,8 @@ func save() -> Dictionary:
 		"time_left": _timer,
 		"enabled": enabled,
 		"waits_for_contact": waits_for_contact,
+		"do_all_know": do_all_know,
+		"warning_left": warning_left,
 		"plan": plan.save(_wave_index),
 	}
 
@@ -264,3 +334,6 @@ func restore(saved: Dictionary) -> void:
 	_timer = saved["time_left"]
 	enabled = saved["enabled"]
 	waits_for_contact = saved["waits_for_contact"]
+	# In older games everybody knew from the first contact on.
+	do_all_know = saved.get("do_all_know", not waits_for_contact)
+	warning_left = saved.get("warning_left", _warning_time)

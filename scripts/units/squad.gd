@@ -66,13 +66,16 @@ var members: Array[Member] = []
 
 ## What they fight with, or null.
 var _attack: AttackAbility = null
+## Of the whole squad.
+var _count: KillCount = null
 ## Where the leader has walked, the oldest point first.
 var _trail: PackedVector3Array = PackedVector3Array()
 var _is_in_line: bool = false
 
 
-func _init(p_data: UnitData, at: Vector3) -> void:
+func _init(p_data: UnitData, at: Vector3, count: KillCount) -> void:
 	data = p_data
+	_count = count
 	_attack = AttackAbility.of(data)
 	for i: int in range(data.members):
 		_add_member(at)
@@ -255,6 +258,7 @@ func _add_member(at: Vector3) -> void:
 	member.place = at
 	if _attack != null:
 		member.weapon = Weapon.new(_attack, StatBonus.Stat.UNIT_DAMAGE, UpkeepAbility.of(data))
+		member.weapon.count = _count
 		# They don't all strike at the same moment.
 		member.weapon.cooldown = randf() * _attack.interval
 	members.append(member)

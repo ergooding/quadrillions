@@ -8,6 +8,7 @@
 - **The same recipe and seed always give the same map.** Get chance from `_noise`, or from a `RandomNumberGenerator` with a seed made from the map's, never from the global `randf()`.
 - **Ground is level or a ramp, and all else is a cliff.** Heights come only from `_make_plateaus` and `_make_ramps`, which also make sure that every plateau is connected to the middle one. What must stay off ramps asks `_kept_clear`.
 - **Whatever can close a way comes before `_find_reach`.** Settlements clear their ground, so reach is worked out again after them.
+- **A campaign says how many settlements a map has** (`CampaignRecipe.settlements`), and a single run leaves it to the recipe. Every recipe must have room for five.
 - **Settlements lie far out** (`settlement_distance`), so that exploring takes time. Territories come after them, and both must keep clear of wherever the Town Hall can land.
 - **Deposits hold amounts**, one per cell in `MapData` and added up per `Deposit`. Take from them only with `Terrain.take`, which clears a cell once it is empty. What a type of scenery holds is in its `DepositAbility`.
 - **Finds** (scenery with a `FindAbility`) are listed in the recipe, loose or guarded. Give a new one a model that can be told from rocks from far away, `remains`, and the gold color for the minimap.
@@ -23,7 +24,7 @@
 ## Must stay in sync
 
 - `Terrain._height_in` and `ground_heights.gdshaderinc` are the same formula. Change both.
-- `GROUND_DETAIL` in `main.gd` and `DETAIL` in `ground.gdshader` are the same number.
+- `DETAIL` in `ground_field.gd` and `DETAIL` in `ground.gdshader` are the same number.
 - **The terrain only changes through `Terrain.clear`.** Whatever keeps a copy must listen to `Terrain.cleared` for what stands there (`Economy`, the ground's textures, `SceneryField`, the minimap), or `Terrain.opened` for where one can walk (the navmesh, `FlowGround`).
 - The shape of the ground always follows from the natural heights and the buildings that stand, not from the order they were built in. A building never shapes ground beyond a cliff or a lake (`_spread_of`).
 

@@ -10,4 +10,4 @@ id = "gunboats"
 display_name = "Gunboat Diplomacy"
 description = "Every expedition lands with the plans for heavy guns."
 techs = Array[ExtResource("tech_data")]([ExtResource("ballistics")])
-cargo = -50
+cargo = -15

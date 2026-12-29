@@ -34,7 +34,13 @@ const ICON_SHOWN := Vector2i(52, 44)
 ## Hard pixels everywhere: Evan doesn't want anything smoothed.
 const FILTER := CanvasItem.TEXTURE_FILTER_NEAREST
 
+## The dark edge of text that is drawn on the map: where it lies, in interface units.
+const EDGES: Array[Vector2] = [
+	Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1), Vector2(1, 1), Vector2(2, 2),
+]
+
 static var _fonts: Dictionary = {}     # scale -> FontFile
+static var _edged_fonts: Dictionary = {}   # the same with a dark edge around the letters
 static var _filled_for: float = 0.0    # the scale of the window that they were drawn for
 static var _icons: Dictionary = {}     # name -> ImageTexture
 static var _metal: ImageTexture = null
@@ -44,20 +50,37 @@ static var _shade_down: GradientTexture2D = null
 
 
 static func font(scale: float = 2.0) -> FontFile:
-	if not _fonts.has(scale):
-		if _fonts.is_empty():
+	return _font_in(_fonts, scale)
+
+
+## The same letters with a dark edge, for draw_text.
+static func edged_font(scale: float = 2.0) -> FontFile:
+	return _font_in(_edged_fonts, scale)
+
+
+static func _font_in(fonts: Dictionary, scale: float) -> FontFile:
+	if not fonts.has(scale):
+		if _fonts.is_empty() and _edged_fonts.is_empty():
 			_window().size_changed.connect(_refill_fonts)
-		_fonts[scale] = FontFile.new()
-		PixelFont.fill(_fonts[scale], scale, _window_scale())
-	return _fonts[scale]
+		fonts[scale] = FontFile.new()
+		_fill(fonts, scale)
+	return fonts[scale]
+
+
+static func _fill(fonts: Dictionary, scale: float) -> void:
+	var edges: Array[Vector2] = []
+	if is_same(fonts, _edged_fonts):
+		edges = EDGES
+	PixelFont.fill(fonts[scale], scale, _window_scale(), edges, Color(OUTLINE, 0.8))
 
 
 ## The letters are drawn for the pixels of the window, so they change with it.
 static func _refill_fonts() -> void:
 	if is_equal_approx(_filled_for, _window_scale()):
 		return
-	for scale: float in _fonts:
-		PixelFont.fill(_fonts[scale], scale, _window_scale())
+	for fonts: Dictionary in [_fonts, _edged_fonts]:
+		for scale: float in fonts:
+			_fill(fonts, scale)
 	_filled_for = _window_scale()
 
 
@@ -95,12 +118,7 @@ static func style_label(result: Label, color: Color, scale: float = 2.0) -> void
 static func draw_text(
 	item: CanvasItem, text: String, at: Vector2, color: Color, scale: float = 2.0
 ) -> float:
-	var letters := font(scale)
-	for offset: Vector2 in [
-		Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1), Vector2(1, 1), Vector2(2, 2)
-	]:
-		item.draw_string(letters, at + offset, text, HORIZONTAL_ALIGNMENT_LEFT, -1,
-			letters.fixed_size, Color(OUTLINE, 0.8))
+	var letters := edged_font(scale)
 	item.draw_string(letters, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, letters.fixed_size, color)
 	return text_width(text, scale)
 

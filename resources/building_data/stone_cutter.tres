@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="BuildingData" load_steps=15 format=3]
+[gd_resource type="Resource" script_class="BuildingData" load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
@@ -11,6 +11,7 @@
 [ext_resource type="Resource" path="res://resources/unit_data/quarrier.tres" id="quarrier"]
 [ext_resource type="Script" path="res://scripts/abilities/train_ability.gd" id="train"]
 [ext_resource type="Script" path="res://scripts/abilities/sight_ability.gd" id="sight_ability"]
+[ext_resource type="PackedScene" path="res://resources/models/stone_cutter.glb" id="model"]
 
 [sub_resource type="Resource" id="TrainAbility"]
 script = ExtResource("train")
@@ -40,6 +41,7 @@ hotkey = "C"
 footprint = Vector2i(2, 2)
 cost = {"money": 50}
 color = Color(0.45, 0.5, 0.6, 1.0)
+model = ExtResource("model")
 height = 1.2
 max_health = 30.0
 build_time = 15.0
