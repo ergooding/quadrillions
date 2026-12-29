@@ -321,6 +321,7 @@ The goals:
 - Where a mission doesn't end by itself, waves keep coming and growing, so that waiting doesn't pay.
 - **Destroy** one or all native settlements. The tracker counts them, but doesn't say where they are.
 - Losing the Town Hall loses the run in every mission.
+- **The end of a mission shows stats**, won or lost: the time it took, the first contact, units trained and lost, natives killed, and for each settlement when it was found and destroyed. Paused time doesn't count.
 
 ## How enemies move
 Enemies flow to the Town Hall like water down a drain. Every cell has a height, which is how long it takes to get to the Town Hall from there, and enemies run downhill.

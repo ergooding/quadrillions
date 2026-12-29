@@ -8,7 +8,9 @@ extends Node
 ## Emitted when a building's flag has been put somewhere else.
 signal rally_moved(building: Node3D, at: Vector3)
 
-## Emitted when a unit comes out of the building that trained it.
+## Emitted when a unit that was trained and paid for comes out, after unit_came_out.
+signal unit_trained(unit: PlayerUnit)
+## Emitted when a unit comes out of a building, trained there or not.
 signal unit_came_out(building: Node3D, unit: PlayerUnit)
 
 ## Units that can be waiting in one building, including the one in training.
@@ -178,7 +180,7 @@ func _finish(trainer: Trainer) -> void:
 	var exit := _exit_cell(trainer)
 	if not BuildGrid.contains(exit):
 		return   # built in on all sides, so the unit waits inside
-	_spawn(trainer, trainer.queue.pop_front(), exit)
+	unit_trained.emit(_spawn(trainer, trainer.queue.pop_front(), exit))
 	_start_next(trainer)
 
 
@@ -196,11 +198,12 @@ func let_out(building: Node3D, data: UnitData) -> bool:
 	return true
 
 
-func _spawn(trainer: Trainer, data: UnitData, exit: Vector2i) -> void:
+func _spawn(trainer: Trainer, data: UnitData, exit: Vector2i) -> PlayerUnit:
 	var unit := unit_manager.spawn(
 		data, BuildGrid.cell_to_world_center(exit, Vector2i.ONE), trainer.building, trainer.rally
 	)
 	unit_came_out.emit(trainer.building, unit)
+	return unit
 
 
 func _start_next(trainer: Trainer) -> void:

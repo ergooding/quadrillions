@@ -10,6 +10,12 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-29
 
+### The end of a mission shows stats
+The screen at the end of a run shows how long it took, when the first contact was, how many units were trained and lost, and when each settlement was destroyed.
+- **Decided by Evan:** basic stats when a mission is done, such as the time to first contact, the time to the destruction of each settlement, units trained and killed, and the overall time.
+- **Result:** in `main`. They are saved with the run.
+- **Unconfirmed:** that "units killed" shows both the player's units that were lost and the natives that were killed. That each settlement has the time it was found, the time it was destroyed and the difference. That paused time doesn't count. That "trained" leaves out units that come for free, while "lost" counts them. That a lost mission shows the stats too, and Waves leaves out what was found, because everything is known there.
+
 ### Policies and doctrines deepen over time
 This is what makes the small bonuses add up over a run.
 - **Decided by Evan:** that a policy gains a small step every few minutes in force and loses them when it is taken back, and that a doctrine can be picked again to strengthen it. The other options were to pick one of three small bonuses regularly, or to only have smaller numbers.
