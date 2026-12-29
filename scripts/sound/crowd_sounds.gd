@@ -1,5 +1,5 @@
-## CrowdSounds — the natives as a few crowds, each a sound that grows from skittering to a roar with
-## how many they are. None of them makes a sound of its own as it walks. While something is
+## CrowdSounds — the natives as a few crowds, each a sound that grows from footsteps to a roar
+## with how many they are. None of them makes a sound of its own as it walks. While something is
 ## selected, those around that are one more crowd, in the direct feed. BattleSound owns it.
 class_name CrowdSounds
 extends RefCounted
@@ -38,6 +38,8 @@ var recipe: SoundRecipe = null
 var ear: SoundEar = null
 var horde_manager: HordeManager = null
 
+## Those of the recipe, and the march of whoever lives here.
+var _layers: Array[CrowdLayer] = []
 var _crowds: Array[Crowd] = []
 var _near: Crowd = null
 var _squares: Dictionary = {}
@@ -46,10 +48,14 @@ var _next: int = 0
 
 
 func fill(mixer: SoundMixer) -> void:
+	_layers = recipe.crowd_layers.duplicate()
+	var people := horde_manager.map.civilization if horde_manager.map != null else null
+	if people != null and people.march != null:
+		_layers.append(people.march)
 	for i: int in range(recipe.most_crowds + 1):
 		var crowd := Crowd.new()
 		crowd.in_feed = i == recipe.most_crowds
-		for layer: CrowdLayer in recipe.crowd_layers:
+		for layer: CrowdLayer in _layers:
 			var player := mixer.make_player(SoundMixer.DIRECT if crowd.in_feed else SoundMixer.CROWDS)
 			player.stream = layer.sound
 			crowd.players.append(player)
@@ -161,7 +167,7 @@ func _play(crowd: Crowd, delta: float) -> void:
 	crowd.side = lerpf(crowd.side, ear.side(crowd.at, crowd.in_feed), minf(weight * 3.0, 1.0))
 	var loss := ear.loss(crowd.at, crowd.in_feed) + recipe.fury * crowd.fury
 	for i: int in range(crowd.players.size()):
-		var layer := recipe.crowd_layers[i]
+		var layer := _layers[i]
 		var player := crowd.players[i]
 		var share := layer.share_of(crowd.count)
 		if not crowd.in_feed:

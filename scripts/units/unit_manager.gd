@@ -369,7 +369,7 @@ func damage(
 		var by := horde_manager.attacker if blow == null or blow.cause != Blow.Cause.FIRE else null
 		recorder.took(by, unit.data, minf(taken, unit.hp), taken >= unit.hp, at)
 	if horde_manager.sounds != null and (blow == null or blow.cause != Blow.Cause.FIRE):
-		horde_manager.sounds.unit_hit(at, taken >= unit.hp)
+		horde_manager.sounds.unit_hit(unit.data, at, taken >= unit.hp)
 	unit.hp -= taken
 	unit.blow = blow if blow != null else Blow.new()
 	unit.blow.force = taken * unit.data.members / unit.max_health()
@@ -705,7 +705,13 @@ func _swing(unit: PlayerUnit, weapon: Weapon, delta: float) -> void:
 	if weapon.has_landed:
 		var before := horde_manager.felled
 		horde_manager.sweep(unit.position, weapon.aim, weapon.damage(), weapon.ability, unit.count)
+		_sound_strike(unit, weapon)
 		_traits.feed(unit, horde_manager.felled - before)
+
+
+func _sound_strike(unit: PlayerUnit, weapon: Weapon, from: Vector3 = unit.position) -> void:
+	if horde_manager.sounds != null and not weapon.ability.is_ranged():
+		horde_manager.sounds.struck(unit.data, from)
 
 
 ## What it walks through breaks down, and leaves the way open for everybody.
@@ -959,6 +965,7 @@ func _attack_as_squad(unit: PlayerUnit) -> void:
 		):
 			member.weapon.attack(
 				member.target, at, horde_manager, shots, _muzzle_of(unit.data, member.position, at))
+			_sound_strike(unit, member.weapon, member.position)
 
 
 ## Where a shot at a spot leaves somebody.
@@ -1000,6 +1007,7 @@ func _attack(unit: PlayerUnit) -> void:
 		var before := horde_manager.felled
 		weapon.attack(
 			unit.target, at, horde_manager, shots, _muzzle_of(unit.data, unit.position, at))
+		_sound_strike(unit, weapon)
 		_traits.feed(unit, horde_manager.felled - before)
 
 

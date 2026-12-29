@@ -727,6 +727,8 @@ func _update_attacking(u: HordeUnit, delta: float) -> void:
 		var attack := u.weapon.ability
 		if attack.is_ranged():
 			shots.fire(_muzzle_of(u, u.attack_target.position), u.attack_target.position, attack)
+		elif sounds != null:
+			sounds.struck(u.data, u.position)
 		_hit_or_splash(
 			u.attack_target, BuildGrid.closest_spot(u.attack_target, u.position),
 			u.weapon.damage() * _charge_force(u) * attack.climb_force(_climb_to(u, u.attack_target)),
@@ -806,6 +808,8 @@ func _update_fighting(u: HordeUnit, delta: float) -> void:
 		var foe := u.unit_target   # when it bursts, it throws this one away from it
 		if attack.is_ranged():
 			shots.fire(_muzzle_of(u, spot), spot, attack)
+		elif sounds != null:
+			sounds.struck(u.data, u.position)
 		var force := _charge_force(u)
 		unit_manager.damage(
 			foe, u.weapon.damage() * force * attack.climb_force(rise), spot,

@@ -12,7 +12,10 @@
 
 - **It only listens.** Nothing in the game may depend on it. It is null where nobody made one, so ask before you call it.
 - **Thousands fight at once, so nobody has a sound of their own.** Report that something happened with `hear`, which only writes it down. What happens at the same moment in the same place becomes one sound, `many` of its `SoundKind`. Never make a player per unit.
-- **A new sound that is heard once** is a `SoundKind` file in `resources/sound_data/`. A weapon names it in its `ShotLook`, and anything else gets a line in `SoundRecipe`.
+- **A new sound that is heard once** is a `SoundKind` file in `resources/sound_data/`. A weapon names it in its `ShotLook`, who strikes by hand or dies in their `SoundSet`, and anything else gets a line in `SoundRecipe`.
+- **A new unit, building or native names a `SoundSet`** from `resources/sound_data/sets/` under `sound`: its loop for the direct feed, its blow and its death. Share one with whatever is alike, because everybody who uses the same `SoundKind` in a place is heard as one, and a voice is scarce. What a set leaves out comes from the recipe. Never ask for an id in code.
+- **Crowds sound like their people** by the `march` of the `Civilization`, a `CrowdLayer`.
+- **The drone itself stays in the background.** Evan found the first version, with rotors and much hiss, "a little much". Don't make up for a missing sound with more of it.
 - **`weight` says what survives.** It decides who gets a voice when there are too few, and what is still heard from far away: small things go first, then shots, and masses, explosions and alerts stay. Think of the player who is zoomed out before you raise one.
 - **A new alert needs a good reason.** Each has a rhythm and a melody that no other has, a `rank` for when two come at once, and a `wait`. It should mean that the player may want to do something.
 - **What the player can't see isn't heard.** `SoundVoices` asks `Vision`, and `CrowdSounds` skips whoever isn't `is_seen`. Alerts are about the player's own things.

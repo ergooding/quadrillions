@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=13 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=14 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/kingdom_runner.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/hordes/enemy_data.gd" id="enemy_data"]
@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scripts/hordes/loot_choice.gd" id="loot_choice"]
 [ext_resource type="Resource" path="res://resources/materials/flesh.tres" id="flesh"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+[ext_resource type="Resource" path="res://resources/sound_data/sets/kingdom_people.tres" id="sound_set"]
 
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move_ability")
@@ -59,3 +60,4 @@ loot = {"organic": 1}
 loot_choices = Array[ExtResource("loot_choice")]([SubResource("LootChoice"), SubResource("LootChoice2"), SubResource("LootChoice3")])
 color = Color(0.62, 0.07, 0.09, 1)
 abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("AttackAbility")])
+sound = ExtResource("sound_set")

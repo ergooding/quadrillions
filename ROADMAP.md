@@ -18,7 +18,7 @@ The game can be played from the menu to the end of a campaign. Most of it was bu
 | **Saved games, settings, handbook** | In |
 | **Look**: models for all units and buildings, the comic look, the drone feed, animations | A first version of everything, which Evan is going through |
 | **Interface** | Rebuilt on 2026-12-28 and 29 to leave room for the map, with a layout for ultrawide screens. Guiding players toward better ways to play is open ([#43](https://github.com/ergooding/quadrillions/issues/43)) |
-| **Sound** | A first version with stand-in sounds, which Evan hasn't judged yet ([#51](https://github.com/ergooding/quadrillions/issues/51)). No music, and nothing for the interface or weather |
+| **Sound** | A second version with stand-in sounds, quieter about the drone and different for each kind of unit after what Evan said about the first ([#51](https://github.com/ergooding/quadrillions/issues/51)). No music, and nothing for the interface or weather |
 | **A download** | None yet. The game runs from the source ([#52](https://github.com/ergooding/quadrillions/issues/52)) |
 
 ## What comes next

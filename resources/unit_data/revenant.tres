@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="UnitData" load_steps=21 format=3]
+[gd_resource type="Resource" script_class="UnitData" load_steps=22 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/revenant.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="unit_data"]
@@ -16,6 +16,7 @@
 [ext_resource type="Resource" path="res://resources/unit_upgrades/revenant_undying.tres" id="revenant_undying"]
 [ext_resource type="Resource" path="res://resources/unit_upgrades/revenant_terror.tres" id="revenant_terror"]
 [ext_resource type="Script" path="res://scripts/progress/unit_upgrade_data.gd" id="unit_upgrade_data"]
+[ext_resource type="Resource" path="res://resources/sound_data/sets/beast.tres" id="sound_set"]
 
 [sub_resource type="Resource" id="Move"]
 script = ExtResource("move_ability")
@@ -64,3 +65,4 @@ stride = 1.615
 model = ExtResource("model")
 abilities = Array[ExtResource("ability")]([SubResource("Move"), SubResource("Attack"), SubResource("Leech"), ExtResource("dig_in"), SubResource("Sight")])
 upgrades = Array[ExtResource("unit_upgrade_data")]([ExtResource("revenant_hunger"), ExtResource("revenant_sinew"), ExtResource("revenant_undying"), ExtResource("revenant_terror")])
+sound = ExtResource("sound_set")

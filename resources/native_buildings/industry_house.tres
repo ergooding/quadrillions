@@ -1,9 +1,10 @@
-[gd_resource type="Resource" script_class="NativeBuildingData" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="NativeBuildingData" load_steps=6 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/industry_house.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/hordes/native_building_data.gd" id="native_building_data"]
 [ext_resource type="Resource" path="res://resources/materials/rock.tres" id="rock"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+[ext_resource type="Resource" path="res://resources/sound_data/sets/industry_home.tres" id="sound_set"]
 
 [resource]
 script = ExtResource("native_building_data")
@@ -20,3 +21,4 @@ model = ExtResource("model")
 height = 1.5
 color = Color(0.5, 0.42, 0.16, 1)
 loot = {"organic": 10, "money": 25}
+sound = ExtResource("sound_set")

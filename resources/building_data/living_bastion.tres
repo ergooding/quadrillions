@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="BuildingData" load_steps=26 format=3]
+[gd_resource type="Resource" script_class="BuildingData" load_steps=27 format=3]
 
 [ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="building_data"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
@@ -16,6 +16,7 @@
 [ext_resource type="Resource" path="res://resources/tech_data/symbiosis.tres" id="tech"]
 [ext_resource type="Resource" path="res://resources/building_data/walking_citadel.tres" id="walking_citadel"]
 [ext_resource type="Script" path="res://scripts/abilities/sight_ability.gd" id="sight_ability"]
+[ext_resource type="Resource" path="res://resources/sound_data/sets/fortress.tres" id="sound_set"]
 
 [sub_resource type="Resource" id="AttackAbility"]
 script = ExtResource("attack")
@@ -84,3 +85,4 @@ height = 3.4
 model = ExtResource("model")
 max_health = 1500.0
 abilities = Array[ExtResource("ability")]([SubResource("AttackAbility"), SubResource("MoveAbility"), SubResource("ArmorAbility"), SubResource("MendAbility"), SubResource("StompAbility"), SubResource("TerritoryAbility"), SubResource("UpkeepAbility"), SubResource("SightAbility")])
+sound = ExtResource("sound_set")

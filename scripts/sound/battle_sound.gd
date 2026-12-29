@@ -83,9 +83,16 @@ func landed(at: Vector3) -> void:
 	voices.hear(recipe.landing, at)
 
 
+## Somebody strikes by hand. What they hit is heard as well.
+func struck(data: EntityData, at: Vector3) -> void:
+	if data.sound != null:
+		voices.hear(data.sound.strike, at)
+
+
 ## A native died.
 func native_died(data: EnemyData, at: Vector3) -> void:
-	voices.hear(recipe.large_death if data.weight >= recipe.large_from else recipe.small_death, at)
+	var usual := recipe.large_death if data.weight >= recipe.large_from else recipe.small_death
+	voices.hear(_death_of(data, usual), at)
 
 
 ## A native hit a building or a unit of the player's.
@@ -93,8 +100,12 @@ func building_hit(at: Vector3) -> void:
 	voices.hear(recipe.blow_on_building, at)
 
 
-func unit_hit(at: Vector3, is_dead: bool) -> void:
-	voices.hear(recipe.large_death if is_dead else recipe.blow_on_unit, at)
+func unit_hit(data: UnitData, at: Vector3, is_dead: bool) -> void:
+	voices.hear(_death_of(data, recipe.large_death) if is_dead else recipe.blow_on_unit, at)
+
+
+static func _death_of(data: EntityData, usual: SoundKind) -> SoundKind:
+	return data.sound.death if data.sound != null and data.sound.death != null else usual
 
 
 # ---------------------------------------------------------------------------
@@ -149,10 +160,17 @@ func _change_over(next: Variant) -> void:
 		return
 	ear.feed = 0.0
 	var loop := recipe.building
+	var data: EntityData = null
 	if next is PlayerUnit:
 		loop = recipe.unit
+		data = next.data
 	elif next is HordeUnit:
 		loop = recipe.native
+		data = next.data
+	elif next is Node3D:
+		data = next.get_meta("building_data", null)
+	if data != null and data.sound != null and data.sound.own != null:
+		loop = data.sound.own
 	if _own.stream != loop or not _own.playing:
 		_own.stream = loop
 		_own.play(randf() * loop.get_length())

@@ -30,6 +30,8 @@ const ALL: Array[String] = [
 @export var color: Color = Color.WHITE
 ## One for every Role, in that order.
 @export var people: Array[EnemyData] = []
+## What a crowd of its people sounds like on the march, besides their voices.
+@export var march: CrowdLayer = null
 ## What its settlements are made of.
 @export var buildings: Array[NativeBuildingData] = []
 ## What stands in the middle of a settlement.
