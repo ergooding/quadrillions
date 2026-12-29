@@ -560,7 +560,6 @@ func _explain(action: EntityData) -> PackedStringArray:
 			]
 	elif action is TechData:
 		var tech := action as TechData
-		title = "%s%s" % ["Project: " if tech.is_project else "", title]
 		var effect := StatBonus.describe_all(tech.bonuses)
 		if tech is UnitUpgradeData:
 			title = "Upgrade: %s" % title
@@ -569,10 +568,9 @@ func _explain(action: EntityData) -> PackedStringArray:
 			text = "Stop this and get its full cost back."
 		else:
 			var problem := _research.problem(tech)
-			text = "%s%s%s%s" % [
+			text = "%s%s%s" % [
 				problem + " " if problem != "" else "", tech.description,
 				" %s." % effect if effect != "" else "",
-				" Starting it brings on the final assault!" if tech.is_project else "",
 			]
 	elif action is ShipmentData:
 		var shipment := action as ShipmentData

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="TechTree" load_steps=19 format=3]
+[gd_resource type="Resource" script_class="TechTree" load_steps=16 format=3]
 
 [ext_resource type="Resource" path="res://resources/tech_data/apotheosis.tres" id="apotheosis"]
 [ext_resource type="Script" path="res://scripts/progress/tech_tree.gd" id="tech_tree"]
@@ -6,19 +6,16 @@
 [ext_resource type="Resource" path="res://resources/tech_data/siegecraft.tres" id="siegecraft"]
 [ext_resource type="Resource" path="res://resources/tech_data/incendiaries.tres" id="incendiaries"]
 [ext_resource type="Resource" path="res://resources/tech_data/rangefinding.tres" id="rangefinding"]
-[ext_resource type="Resource" path="res://resources/tech_data/orbital_lance.tres" id="orbital_lance"]
 [ext_resource type="Resource" path="res://resources/tech_data/grafting.tres" id="grafting"]
 [ext_resource type="Resource" path="res://resources/tech_data/symbiosis.tres" id="symbiosis"]
 [ext_resource type="Resource" path="res://resources/tech_data/musculature.tres" id="musculature"]
 [ext_resource type="Resource" path="res://resources/tech_data/quickening.tres" id="quickening"]
-[ext_resource type="Resource" path="res://resources/tech_data/progenitor.tres" id="progenitor"]
 [ext_resource type="Resource" path="res://resources/tech_data/supply_lines.tres" id="supply_lines"]
 [ext_resource type="Resource" path="res://resources/tech_data/commerce.tres" id="commerce"]
 [ext_resource type="Resource" path="res://resources/tech_data/prefabrication.tres" id="prefabrication"]
 [ext_resource type="Resource" path="res://resources/tech_data/deep_extraction.tres" id="deep_extraction"]
-[ext_resource type="Resource" path="res://resources/tech_data/planetary_charter.tres" id="planetary_charter"]
 [ext_resource type="Script" path="res://scripts/progress/tech_data.gd" id="tech_data"]
 
 [resource]
 script = ExtResource("tech_tree")
-techs = Array[ExtResource("tech_data")]([ExtResource("ballistics"), ExtResource("siegecraft"), ExtResource("incendiaries"), ExtResource("rangefinding"), ExtResource("orbital_lance"), ExtResource("grafting"), ExtResource("musculature"), ExtResource("symbiosis"), ExtResource("apotheosis"), ExtResource("quickening"), ExtResource("progenitor"), ExtResource("supply_lines"), ExtResource("commerce"), ExtResource("prefabrication"), ExtResource("deep_extraction"), ExtResource("planetary_charter")])
+techs = Array[ExtResource("tech_data")]([ExtResource("ballistics"), ExtResource("siegecraft"), ExtResource("incendiaries"), ExtResource("rangefinding"), ExtResource("grafting"), ExtResource("musculature"), ExtResource("symbiosis"), ExtResource("apotheosis"), ExtResource("quickening"), ExtResource("supply_lines"), ExtResource("commerce"), ExtResource("prefabrication"), ExtResource("deep_extraction")])

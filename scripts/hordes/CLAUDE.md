@@ -34,7 +34,7 @@ This needs no code if the parts exist: armor, shields, charges, shooting, mendin
 - **Light troops are the swarm.** They are the `plain` role in every `wave_data` file. No other type may outnumber them.
 - Waves start from the native buildings with a `SendAbility`, from more settlements as the run goes on, the first one contacted first and then the nearest. The strength of a wave shrinks with the share of senders that still stand.
 - **Only settlements that know about the player send waves**: those that were met, until `do_all_know`. Ask `WaveSpawner.senders_of`, not the map.
-- **Without contact there are no waves** in a mode that `waits_for_contact`. Whatever starts waves early, such as a project, counts as contact.
+- **Without contact there are no waves** in a mode that `waits_for_contact`.
 - **Who lives in a territory has a `territory`** and is no raider: don't count it for waves, wins or crowds (`HordeManager.raider_count`).
 - **A native building** is a `NativeBuilding`, a `HordeUnit` that stands still, so everything can hit it. Targets are picked among natives first and buildings last. A new type is a file in `resources/native_buildings/` with a model and a place in a `Civilization`.
 - **Groups that hold a post** are files in `resources/native_groups/`. One with heavy troops or a war machine needs a `home_distance`, so that it isn't near the start.

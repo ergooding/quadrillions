@@ -333,8 +333,6 @@ func _start_economy() -> void:
 	Economy.add(_setup.cargo)
 	for asset: FactionAsset in _setup.assets:
 		Progress.set_bonuses(asset, asset.bonuses)
-		for tech: TechData in asset.techs:
-			Progress.learn(tech)
 	if _is_loading():
 		Progress.restore(_saved["progress"])
 
@@ -582,7 +580,6 @@ func _build_horde_manager() -> void:
 		_setup.world_type.waves, _map.civilization, _map.run_seed, _setup.danger,
 		_setup.mission.wave_count()
 	)
-	_horde_manager.wave_plan.least_assault = _setup.mission.least_assault
 	_horde_manager.map = _map
 	_horde_manager.camera_rig = _camera_rig
 	_shots = Shots.new()
@@ -767,7 +764,6 @@ func _build_progress() -> void:
 	_mission.process_mode = Node.PROCESS_MODE_PAUSABLE
 	_mission.data = _setup.mission
 	_mission.horde_manager = _horde_manager
-	_mission.research = _research
 	_mission.orbit = _orbit
 	add_child(_mission)
 
@@ -981,8 +977,6 @@ func _wire_signals() -> void:
 	Progress.unit_upgraded.connect(func(_id: String) -> void: Handbook.forget())
 	_research.learned.connect(func(tech: TechData) -> void:
 		_tell("%s is known." % tech.display_name))
-	_research.project_started.connect(func(_tech: TechData) -> void:
-		_tell("The locals have noticed. They are coming from every side!", UiArt.RED))
 	_orbit.delivered.connect(func(_building: Node3D, shipment: ShipmentData) -> void:
 		_tell("%d %s reached %s." % [
 			shipment.amount, Economy.display_name(shipment.resource).to_lower(),

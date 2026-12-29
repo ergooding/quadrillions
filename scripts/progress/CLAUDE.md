@@ -1,8 +1,9 @@
 # Research, government and bonuses
 
 - **`Progress` is the only place to ask** what is unlocked (`knows`, or `problem` for why something is not) and how strong something is (`factor`). It is an autoload, and `GameRun` resets it.
+- **Nothing may skip a step of the ramp**, by Evan's decision: no technology, decree, doctrine, infrastructure or find gives something that the player would have to unlock first, or ends a world early. Making a step quicker or cheaper is fine, if it is small.
 - **A new bonus** is a `StatBonus` in a data file. For a number that can't change yet, add it to `StatBonus.Stat` and `NAMES`, and have the system that uses it ask `Progress.factor`. Don't write to the data of buildings or units.
-- **A technology** is a file in `resources/tech_data/` and a line in `tree.tres`. What it unlocks names it in `needs_tech`. Each branch fits on one page of the HUD and ends in a project. A few technologies that belong to another building get a tree of their own without pages (`has_pages`), like `masonry.tres` of the Stone Cutter.
+- **A technology** is a file in `resources/tech_data/` and a line in `tree.tres`. What it unlocks names it in `needs_tech`. Each branch fits on one page of the HUD. A few technologies that belong to another building get a tree of their own without pages (`has_pages`), like `masonry.tres` of the Stone Cutter.
 - **Upgrades of units** are technologies too (`UnitUpgradeData`), in `resources/unit_upgrades/`. See [the units](../units/CLAUDE.md).
 - **A decree** is a file in `resources/decree_data/`, listed in the `GovernAbility` of every level of the Town Hall. A policy must take something as well as give something, and both are small: gains of 5 to 10%, losses of 4 to 5%. The same goes for doctrines. Only the gains grow, in steps for a policy and with every pick for a doctrine, so judge a new one at its full strength too: three times the gain.
 - **Small bonuses must not get lost in rounding.** Where a number becomes whole, save up the rest for the next time.

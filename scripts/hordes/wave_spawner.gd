@@ -153,18 +153,6 @@ func is_assault() -> bool:
 	return plan.is_assault(_wave_index)
 
 
-## Make the next wave the final assault, which comes within so many seconds.
-func call_assault(within: float) -> void:
-	if _state == 3:
-		return
-	make_contact(null)   # they all know now
-	if _state == 2:
-		plan.call_assault(_wave_index + 1)
-		return
-	plan.call_assault(_wave_index)
-	_timer = minf(_timer, within)
-
-
 ## How much of a wave comes from where, as FlowField wants it. See EnemyData.room_taken.
 func crowds_of(wave: WaveData) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []

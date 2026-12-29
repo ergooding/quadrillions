@@ -11,10 +11,6 @@ extends Resource
 ## All of them have to be reached.
 @export var goals: Array[MissionGoal] = []
 
-## An assault that is called early is at least as strong as with this many waves before it, so
-## that preparing in peace doesn't make it small.
-@export var least_assault: int = 0
-
 ## What the quartermaster teaches during it, or null. Only the first expedition of a campaign
 ## gets it, see Campaign.lesson.
 @export var tutorial: TutorialData = null
