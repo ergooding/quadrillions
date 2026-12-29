@@ -298,8 +298,8 @@ A Laboratory works out one technology at a time, for money and other resources. 
 ## Government
 The Town Hall issues decrees, and higher levels bring more of them.
 
-- **Policies** stay in force until they are taken back. Each gives something and takes something: Rationing, Martial Law, Forced Labor and Flesh Tithe. There is room for one, for two in Town Hall III and for three in the Governor's Palace.
-- **Orders** happen at once and can be repeated after a while: Levy brings money and slows income for 90 seconds, and Militia calls a squad of Maulers to the flag.
+- **Policies** stay in force until they are taken back. Each gives something and takes something: Rationing, Martial Law, Forced Labor and Flesh Tithe. Each changes only a few percent. There is room for one, for two in Town Hall III and for three in the Governor's Palace.
+- **Orders** happen at once and can be repeated after a while: Levy brings a little money and slows income for 90 seconds, and Militia calls a squad of Maulers to the flag at once, for the price of one without the timber.
 - **One window shows all of it**: F2, the Policies button at the top left, or G at the Town Hall. Every policy and order is a card with what it gives in green, what it takes in red, what it costs, and whether it can be issued now. Above them are the places for policies, filled, free or still closed, with what opens them.
 - **It shows what a choice would do.** The window adds up all bonuses, technologies and doctrines included, and pointing at a card shows what the click would change. It warns when that would leave too few supplies. Pointing at a total says where it comes from.
 - Time stands still while the window is open. The names in blue open the handbook. The lamps on the Policies button show how many policies are in force, and how many there is room for.
@@ -550,7 +550,7 @@ Between runs the player looks at a sector of thirteen worlds: four rings of thre
 - **New worlds are explored**: in fog, with one of these missions: Purge (drive the natives out), Claim (finish a project), Harvest, Quarry (destroy a settlement and ship timber or stone) or Flesh Trade (ship organic material). The Cradle asks for a project and to beat the assault.
 - **Kinds of world**: Verdant, Highlands, Fenland and Barrens differ in their land, weather, natives and missions. Worlds in the outer ring belong to city-states, The Cradle to industrial nations, and each ring between has all three civilizations.
 - **A captured world** yields resources to the stockpile after every expedition, and has room for one piece of infrastructure: an Orbital Dock, Refinery, War College, Gene Archive or Garrison.
-- **Doctrines**: after each capture, the player picks one of three. They last for the campaign, and most give something and take something.
+- **Doctrines**: after each capture, the player picks one of three. They last for the campaign, and most give something and take something, a few percent each.
 - **Orbit**: the Launch Pad sends resources from a world up to the stockpile and brings them down. What was sent up is safe, even if the world is lost. That is also how a skirmish can save up for an emergency.
 - **Uprisings**: after an expedition, the natives of a held world may rise up. The next expedition can defend it, with the whole map in view and 7 or 10 waves to hold out, for a reward. If the player goes elsewhere or fails, the world and its infrastructure are lost, but no charter. It can be captured again.
 - **Losing**: a lost expedition to a new world costs what was taken along and one of three charters. One that was left can be gone on with where it was saved, or started over as it was sent. Without charters the campaign is over. Taking the Cradle wins it.

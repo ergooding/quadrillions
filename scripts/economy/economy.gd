@@ -114,9 +114,10 @@ func amount(type: String) -> int:
 	return _amounts.get(type, 0)
 
 
-## The supplies there would be with a bonus.
+## The supplies there would be with a bonus. Rounded, or a loss of a few percent would always
+## cost a whole one.
 func supplies_with(factor: float) -> int:
-	return floori(_supplies_total * factor)
+	return roundi(_supplies_total * factor)
 
 
 func add(amounts: Dictionary) -> void:

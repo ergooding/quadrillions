@@ -86,6 +86,8 @@ var felled: float = 0.0
 
 ## The dead who are still flying, falling or lying there. They are only drawn.
 var _bodies: Array[HordeUnit] = []
+## Organic material from bonuses that wasn't paid out yet, less than one.
+var _organic_rest: float = 0.0
 
 ## Where each enemy type flows. Made again in the background once buildings have
 ## changed; until that is done, enemies follow the old field around the new walls.
@@ -1203,9 +1205,12 @@ func _tear_down(building: NativeBuilding) -> void:
 func _yield(unit: HordeUnit) -> void:
 	var loot := unit.data.roll_loot()
 	if loot.has(Economy.ORGANIC):
-		loot[Economy.ORGANIC] = roundi(
-			loot[Economy.ORGANIC] * Progress.factor(StatBonus.Stat.ORGANIC_LOOT)
+		# A few percent of one kill is less than one whole, so the rest waits for the next.
+		var due: float = (
+			loot[Economy.ORGANIC] * Progress.factor(StatBonus.Stat.ORGANIC_LOOT) + _organic_rest
 		)
+		loot[Economy.ORGANIC] = floori(due + 0.0001)
+		_organic_rest = due - loot[Economy.ORGANIC]
 	Economy.add(loot)
 	unit_looted.emit(unit.drawn_position(), loot)
 

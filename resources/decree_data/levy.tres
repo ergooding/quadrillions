@@ -6,7 +6,7 @@
 [sub_resource type="Resource" id="Bonus"]
 script = ExtResource("stat_bonus")
 stat = 3
-factor = 0.6
+factor = 0.9
 
 [resource]
 script = ExtResource("decree_data")
@@ -19,5 +19,5 @@ is_policy = false
 needs_level = 1
 cooldown = 180.0
 bonuses = Array[ExtResource("stat_bonus")]([SubResource("Bonus")])
-yields = {"money": 150}
+yields = {"money": 40}
 duration = 90.0

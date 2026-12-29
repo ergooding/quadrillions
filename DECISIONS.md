@@ -10,6 +10,12 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-29
 
+### Policies and doctrines are small bonuses
+Each one changes a few percent. What is significant is what they add up to over a run.
+- **Decided by Evan:** that they were all big swings, and should be small, incremental bonuses instead.
+- **Result:** the numbers are in `main`, at about a quarter of what they were. Still open: what makes the small bonuses add up, because only one to three policies can be in force and a doctrine can be picked once (#11).
+- **Unconfirmed:** all numbers. Gains are 5 to 10% and losses 4 to 5%. Levy brings 40 money instead of 150, and Militia saves the timber of a squad of Maulers and the time to train it, instead of well over half of its price. That technologies, the upgrades of units and towers, and infrastructure keep their size. That supplies are rounded to the nearest whole, and that fractions of organic material from kills are saved up, because small bonuses would otherwise do nothing.
+
 ### Units and towers count their own kills
 Every unit and every tower keeps count of the natives it has killed.
 - **Decided by Evan:** that individual units and towers track their own kills.
@@ -452,7 +458,7 @@ They are targets like the Town Hall, but at a lower priority.
 ### Policies have a window of their own
 It shows at a glance what every policy does, and what is in force now.
 - **Why:** Evan's request, for a more robust menu than the page of buttons.
-- **Result:** in `main`. "Government" in [DESIGN.md](DESIGN.md) says how it works. It replaces the page of buttons at the Town Hall. The rules and numbers of the policies did not change.
+- **Result:** in `main`. "Government" in [DESIGN.md](DESIGN.md) says how it works. It replaces the page of buttons at the Town Hall. The rules and numbers of the policies did not change then; for the numbers see "Policies and doctrines are small bonuses" above.
 - **Unconfirmed:** that time stands still while it is open; F2, and the button at the top left; that orders and the faction's doctrines are in the same window; that it adds up all bonuses and previews a choice; and that a full government refuses another policy, instead of swapping one out.
 
 ### The game is geared toward mazing

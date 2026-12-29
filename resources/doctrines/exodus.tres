@@ -8,13 +8,13 @@
 [sub_resource type="Resource" id="Bonus"]
 script = ExtResource("stat_bonus")
 stat = 5
-factor = 1.15
+factor = 1.05
 
 [resource]
 script = ExtResource("faction_asset")
 id = "exodus"
 display_name = "Exodus"
-description = "Whole families land with every expedition."
+description = "One more pair of hands lands with every expedition."
 bonuses = Array[ExtResource("stat_bonus")]([SubResource("Bonus")])
-units = Array[ExtResource("unit_data")]([ExtResource("worker"), ExtResource("worker")])
-yield_factor = 0.8
+units = Array[ExtResource("unit_data")]([ExtResource("worker")])
+yield_factor = 0.95
