@@ -161,6 +161,8 @@ The controls are those of Warcraft 3, with its default keys. **A letter presses 
 | Alt | Health bars over everything, and what is left in deposits |
 | F9, F10 | Mission (quests); settings, in place of the menu, which pauses |
 
+**One unit or walking building shows a tile for each of its stats**: damage, attacks a second, range, speed, armor, healing and so on, as they are now. Green is what upgrades and research add, red is what a shortage takes. Lamps behind the name of a unit show the upgrades of its type, and pointing at a tile, the lamps or the portrait explains them.
+
 **What is selected shows as icons**, each with its health, if it is more than one thing. The type that leads has gold frames, and the portrait and the commands are for it. Small lamps show the upgrades of a tower, one column for each. From 19 things on, each type is one icon with a number. Buildings that go up show how far they are in gold.
 
 | Only in this game | |
