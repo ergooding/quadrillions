@@ -86,6 +86,13 @@ Towers that touch at a corner already close up with a piece of wall, but the gre
 - **Decided by Evan:** nothing about the look; Evan asked why the boxes were there.
 - **Unconfirmed:** that corners between other buildings keep a post, since they are closed to locals. It is now a thin post of the wall instead of a grey box, and never higher than a wall.
 
+### The Mortar stands above a wall
+Its turret, its upgrades and its shells are on a turning deck above the crest of a wall, and its barrel is steeper.
+- **Decided by Evan:** to rework it, because in a wall it looked strange and lost a lot of its detail.
+- **Why it did:** its turret began at a third of the height of a wall, which swallowed it. And its barrel pointed straight at the camera, so that one mostly saw a hole.
+- **Result:** in `main`. Only the looks: what it reaches and hits is as before. It replaces "That the Mortar stays low" below.
+- **Unconfirmed:** that it is now about as tall as the other towers, and that it is blue, so that each tower has one color.
+
 ### Upgrades of towers show what they do
 Each upgrade adds something that does the job it is bought for, instead of only more flesh and bone.
 - **Decided by Evan:** that the upgrades get "the same treatment" as the movements of units and buildings, "so they make a bit more visual sense".
@@ -326,7 +333,7 @@ Units that are sent somewhere together line up by what they do: those who fight 
 Their barrels are above the top of a wall, and the whole tower is about as tall as a Gun Tower.
 - **Decided by Evan:** that they were not tall enough next to walls.
 - **Result:** in `main`. Only the looks: what they reach and hit is as before.
-- **Unconfirmed:** how much taller. That the Mortar stays low, because it shoots up.
+- **Unconfirmed:** how much taller. That the Mortar stays low, because it shoots up (**replaced** by "The Mortar stands above a wall").
 
 ### Portraits have the comic look too
 The turning models beside the description and in the handbook are drawn like the game: the same light, shadows and dark lines.
