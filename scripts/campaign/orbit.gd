@@ -35,7 +35,7 @@ func _process(delta: float) -> void:
 				stockpile[shipment.resource] = amount(shipment.resource) + shipment.amount
 				sent[shipment.resource] = sent.get(shipment.resource, 0) + shipment.amount
 			else:
-				Economy.add({shipment.resource: shipment.amount})
+				Economy.gain_from(building, {shipment.resource: shipment.amount})
 			delivered.emit(building, shipment)
 
 

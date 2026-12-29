@@ -16,6 +16,17 @@ Each upgrade adds something that does the job it is bought for, instead of only 
 - **Result:** the Gun Tower, the Scatter Tower and the Mortar. It replaces the teeth, muscles and horns of before.
 - **Unconfirmed:** what each of them shows. Damage: a wider barrel, a mouth around it, and a throat that shoots along, and the shots, flashes and hits get bigger too. Speed: an arm that loads it, a second one, and a heart that drives them. Range: one more eye on a stalk per level, and a longer barrel. Fire: a flame that burns at its mouth and flares up with every shot.
 
+### A video record of the game's progress
+- **Decided by Evan:** to keep a small video record of incremental progress throughout.
+- **Result:** in `main`. [docs/progress](docs/progress/README.md) has eight clips so far, from the first prototype on, and a script that films any commit.
+- **Unconfirmed:** that every clip shows the same scene, eight seconds long and under 2 MB. Which versions were picked. That agents add a clip when the game looks or plays visibly different, at most one a day.
+
+### Every gain floats up over its source
+Whenever the player gets a resource, the amount floats up from where it comes from.
+- **Decided by Evan:** that gathering should be more visibly obvious, that any increase of a resource shows, similar to what kills yield, and that it floats over the source.
+- **Result:** in `main`, for gathered batches, the income of buildings, finds, felled trees, shipments from orbit, orders that yield something, supplies, and costs that are given back. Finds and felled trees no longer share the faint counters under "What is gained adds up in faint counters", which now only has kills.
+- **Unconfirmed:** that the source of a gathered batch is the node it is brought to, since that is when it counts, and not the rock or tree. That gains are fully opaque and rise for 2 seconds, unlike the loot of kills, which stays a faint counter in place. That what one building gives within 0.75 seconds shows as one number. That costs given back and new supplies show too.
+
 ### Units and natives can catch fire
 One by one, also within a squad. They burn on after they have left the fire.
 - **Decided by Evan:** that individual units can be set on fire, that it shows on them, and that the flames do damage.

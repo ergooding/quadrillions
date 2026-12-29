@@ -74,7 +74,7 @@ func cancel(building: Node3D) -> Dictionary:
 	var refund := next_of(building).cost
 	_forget(building)
 	BuildingLook.of(building).cancel_change()
-	Economy.add(refund)
+	Economy.gain_from(building, refund)
 	return refund
 
 

@@ -281,9 +281,9 @@ func _bring_back(unit: PlayerUnit, job: Job) -> bool:
 
 
 func _deliver(unit: PlayerUnit) -> void:
-	Economy.deliver(_loads[unit])
-	if is_instance_valid(_jobs[unit].node):
-		delivered.emit(_jobs[unit].node)
+	var node: Node3D = _jobs[unit].node
+	Economy.deliver(node, _loads[unit])
+	delivered.emit(node)
 	_loads.erase(unit)
 	_drop(unit)
 	if not unit.takes_work() or not _find_job(unit):
