@@ -10,6 +10,18 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-29
 
+### Towers are far stronger than units, and waves come further apart
+Towers and units have different jobs. Units fight each other for longer, on excursions between the waves. Only towers can deal with a large surge.
+- **Decided by Evan:** a huge difference in power between towers and units, more time between waves to allow for excursions, more drawn out fights between units, and that large surges can only be dealt with by towers, or withstood by certain vehicles and groups of units.
+- **Result:** a first pass in `main`. In scripted fights the same sides win about as often as before, but take two to three times as long. Nine towers stop a fourth wave that breaks an army of twelve squads and vehicles.
+- **Unconfirmed:** all numbers.
+  - Natives have three times the health and do the same damage as before.
+  - Gun Tower 30 damage (was 5). Scatter Tower 10 (was 3.5), with a splash of 2 (was 1.6). Mortar 120 (was 20), with a splash of 2.5 (was 2). The Town Hall's own gun as a Citadel 70 (was 14).
+  - Units that stand alone have about three times the health. Squads and vehicles have between 1.2 and 2.7 times as much, because walls must stay stronger. To make up for it, armor takes 2 off every hit on Bulwarks and 1 on Maulers, and Maulers do 7 damage (was 5).
+  - What bursts or stomps, and walking buildings, do three times the damage, which only keeps up with the natives. Fire does about twice as much.
+  - 120 seconds before the first wave (was 60), 240 between waves (was 120) and 300 before the final assault (was 180). This replaces the times in "More time between waves". Waves grow by a third more, because the player has more time to build: about 240, 630 and 1,100 natives in the second, fourth and sixth, where it was 190, 480 and 860. This replaces the sizes in "The heavy hordes come early".
+  - Guards come out of a settlement every 45 seconds (was 18), because each lasts longer.
+
 ### Upgrades of towers show what they do
 Each upgrade adds something that does the job it is bought for, instead of only more flesh and bone.
 - **Decided by Evan:** that the upgrades get "the same treatment" as the movements of units and buildings, "so they make a bit more visual sense".

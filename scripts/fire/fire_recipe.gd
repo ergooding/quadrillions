@@ -19,7 +19,7 @@ extends Resource
 
 @export_group("Harm")
 ## Damage per second to units and natives that stand in it.
-@export var damage: float = 8.0
+@export var damage: float = 16.0
 ## Damage per second to a building that burns, as a share of its full health.
 @export var building_damage: float = 0.03
 ## A burning building goes out this many times faster while it is being repaired.
@@ -27,7 +27,7 @@ extends Resource
 
 @export_group("Burning bodies")
 ## Damage per second to one who is on fire. Armor doesn't help against it.
-@export var body_damage: float = 3.0
+@export var body_damage: float = 5.0
 ## The same as a share of its full health, on top of that, so that giants feel it too.
 @export var body_damage_share: float = 0.015
 ## Chance per second that somebody standing in a fire catches it, if they were perfect fuel.

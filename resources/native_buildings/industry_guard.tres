@@ -12,7 +12,7 @@
 script = ExtResource("guard_ability")
 enemy = ExtResource("soldier")
 count = 4
-interval = 18.0
+interval = 45.0
 most = 8
 
 [sub_resource type="Resource" id="LootChoice"]

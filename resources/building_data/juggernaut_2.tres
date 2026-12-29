@@ -17,7 +17,7 @@
 
 [sub_resource type="Resource" id="AttackAbility"]
 script = ExtResource("attack")
-damage = 14.0
+damage = 42.0
 interval = 1.0
 reach = 8.0
 shot_color = Color(1, 0.45, 0.3, 1)
@@ -35,7 +35,7 @@ radius = 3.0
 
 [sub_resource type="Resource" id="StompAbility"]
 script = ExtResource("stomp")
-damage = 8.0
+damage = 24.0
 radius = 2.4
 interval = 4.0
 push = SubResource("StompPush")

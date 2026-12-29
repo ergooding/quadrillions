@@ -36,6 +36,7 @@ Types and numbers live here, so that a new building, unit or enemy needs little 
 - `id` is lowercase with underscores, and unique. Only the levels of one building share an id.
 - `hotkey` must be free: see the list in [the interface rules](../scripts/ui/CLAUDE.md). It has to differ from the others on the same page.
 - **Walls must be stronger than units.** The health of a unit, times all bonuses and upgrades, stays below that of a wall. `UnitData.full_health` stops at 95% of one.
+- **Towers are far stronger than units.** Units and natives fight each other for a long time, and only towers stop a large wave. Keep that apart when you change damage or health: more health for natives needs more damage for towers, not for units.
 - Costs use the ids in `Economy`, and never supplies.
 - **At least one fighting unit costs no organic material** and needs no research, because a run starts without any.
 - Numbers you picked yourself are **Unconfirmed** in [DECISIONS.md](../DECISIONS.md). Check that `description` still fits after changing them.

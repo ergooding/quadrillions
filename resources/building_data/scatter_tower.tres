@@ -15,11 +15,11 @@
 
 [sub_resource type="Resource" id="AttackAbility"]
 script = ExtResource("attack_ability")
-damage = 3.5
+damage = 10.0
 interval = 0.7
 reach = 6.5
 shot_color = Color(1, 0.6, 0.2, 1)
-splash = 1.6
+splash = 2.0
 look = ExtResource("look")
 
 [sub_resource type="Resource" id="SightAbility"]

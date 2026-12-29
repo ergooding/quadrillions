@@ -22,12 +22,12 @@ radius = 4.0
 
 [sub_resource type="Resource" id="AttackAbility"]
 script = ExtResource("attack_ability")
-damage = 20.0
+damage = 120.0
 interval = 3.2
 reach = 13.0
 shot_color = Color(1, 0.7, 0.35, 1)
 least_reach = 4.5
-splash = 2.0
+splash = 2.5
 is_lobbed = true
 push = SubResource("Push")
 look = ExtResource("look")

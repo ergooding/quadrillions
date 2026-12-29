@@ -16,7 +16,7 @@ radius = 4.0
 
 [sub_resource type="Resource" id="Added1"]
 script = ExtResource("landing_ability")
-damage = 14.0
+damage = 42.0
 push = SubResource("Push")
 
 [resource]
