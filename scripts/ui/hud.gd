@@ -1514,7 +1514,7 @@ func _refresh_info() -> void:
 		_show_stats(stats + ("    " + _stats_label.text if _stats_label.text != "" else ""))
 		_health_bar.visible = false
 	elif _selection.all().size() > 1:
-		_show_group(_selection.all())
+		_show_group()
 	elif _selection.building != null:
 		var data: BuildingData = _selection.building.get_meta("building_data")
 		_show_building_type(
@@ -1671,7 +1671,7 @@ func _work_text(building: Node3D) -> String:
 
 
 ## Fill in several things that are selected together.
-func _show_group(things: Array) -> void:
+func _show_group() -> void:
 	var lead: Variant = _selection.leader()
 	var data := SelectionIcons.Cell.data_of(lead)
 	var alike := _selection.alike(lead)
@@ -1679,13 +1679,14 @@ func _show_group(things: Array) -> void:
 	_name_label.text = "%d x %s" % [alike.size(), data.display_name]
 	_name_label.add_theme_color_override(
 		"font_color", UiArt.RED if _selection.unit != null else UiArt.TEXT)
-	var types: Array[Array] = []
+	var subgroups := _selection.subgroups()
 	var leading := 0
-	for type: Variant in _selection.types():
-		types.append(_selection.alike(type))
-		if types.back().has(lead):
-			leading = types.size() - 1
-	_icons.show_types(types, leading, _condition_of)
+	for i: int in range(subgroups.size()):
+		var type := SelectionIcons.Cell.data_of(subgroups[i][0]) as EntityData
+		if type == data and subgroups[i].has(lead):
+			leading = i
+		_icon_studio.add(type)   # natives and later levels have no button that asked for one
+	_icons.show_types(subgroups, leading, _condition_of)
 
 	# About those that lead.
 	var notes := PackedStringArray()

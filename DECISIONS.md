@@ -55,6 +55,12 @@ What moves tells a story that ends in its job, with moments of rest in between, 
 
 ## 2026-12-28
 
+### What is selected shows as icons, like in Warcraft 3
+A selection of several things is rows of icons with their health instead of a list in words, and the player hops between its subgroups.
+- **Decided by Evan:** to go towards Warcraft 3 and They Are Billions, that hopping between subgroups is important, and the look, after seeing pictures of a trial.
+- **Result:** in `main`. Tab already changed the type that leads, but it could hardly be seen.
+- **Unconfirmed:** what clicks on the icons do: the first makes a type lead, the next selects only that one, and Shift takes it out. That there is room for 18 icons, and beyond that every type is one icon with a number. That a single unit or building looks as before.
+
 ### Towers are only alike with the same upgrades
 - **Decided by Evan:** that towers count as alike only if they are on the same upgrade level. It adds to "Several things can be selected at once", where the level already had to match for buildings.
 - **Result:** in `main`, for a double click, Tab and the upgrade buttons.

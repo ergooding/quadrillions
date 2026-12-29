@@ -23,6 +23,7 @@ class Cell extends BaseButton:
 	## For each improvement of a building, how far it is and how far it can go.
 	var levels: Array[Vector2i] = []
 	var _shown: Array = []
+	var _picture: Texture2D = null
 
 	func _init() -> void:
 		focus_mode = Control.FOCUS_NONE
@@ -46,12 +47,14 @@ class Cell extends BaseButton:
 		health = sum / things.size()
 		levels.clear()
 		if first is Node3D and not is_site:
-			var data := data_of(first) as BuildingData
-			for what_: ImprovementData in data.improvements:
-				levels.append(Vector2i(Improvements.level_of(first, what_), what_.steps.size()))
+			for each: ImprovementData in (data_of(first) as BuildingData).improvements:
+				levels.append(Vector2i(Improvements.level_of(first, each), each.steps.size()))
 			if levels.all(func(level: Vector2i) -> bool: return level.x == 0):
 				levels.clear()
-		var now := [data_of(first), things.size(), leads, is_stack, is_site, snappedf(health, 0.02), levels.duplicate()]
+		var data := data_of(first) as EntityData
+		_picture = UiArt.icon(data.id, data.color)
+		# The picture of a type can still be on its way.
+		var now := [_picture, things.size(), leads, is_stack, is_site, snappedf(health, 0.02), levels.duplicate()]
 		if now != _shown:
 			_shown = now
 			queue_redraw()
@@ -60,12 +63,8 @@ class Cell extends BaseButton:
 		var rect := Rect2(Vector2.ZERO, size)
 		draw_rect(rect, UiArt.OUTLINE)
 		draw_rect(rect.grow(-1.0), UiArt.METAL_DARK)
-		var data := data_of(things[0])
-		var color: Color = data.color if data is EntityData else Color.GRAY
-		var picture := UiArt.icon(data.id, color)
-		var at := Vector2(3.0, 3.0)
-		draw_texture_rect(
-			picture, Rect2(at, picture.get_size()), false,
+		draw_texture(
+			_picture, Vector2(3.0, 3.0),
 			Color.WHITE if leads or is_hovered() else Color(0.62, 0.62, 0.64))
 		var bar := Rect2(3.0, size.y - 9.0, size.x - 6.0, 7.0)
 		draw_rect(bar, UiArt.OUTLINE)

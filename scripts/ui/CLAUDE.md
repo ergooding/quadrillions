@@ -9,7 +9,7 @@ The style is that of Warcraft 2 and StarCraft 1, a little finer, towards Diablo 
 - **The HUD only shows and asks.** It sends a signal, and `main.gd` decides what happens.
 - **A selected building offers only its own actions**, and the build menu is hidden. Add actions in `BuildingActions.of`, based on the building's [parts](../abilities/CLAUDE.md), not on its id. If there are more than eight, group them in an `ActionPage`.
 - **Selected units offer their orders**, listed in `HUD.UNIT_ORDERS`, in place of the build menu. Workers have a button to open it.
-- **Commands act on everything selected**, not just the first. What only fits one type, such as an upgrade, is for the type that leads.
+- **Commands act on everything selected**, not just the first. What only fits one type, such as an upgrade, is for the type that leads, which `SelectionIcons` frames in gold.
 - **Everything works while paused**, except leaving time to pass.
 - Buttons must not take focus, or Space would press them instead of pausing. `ConsoleButton` sees to that.
 - **A window over the game** is a `ModalWindow`. Use one for what has to be compared side by side, such as policies, and buttons for the rest. What something gives is `UiArt.GREEN` and what it takes `UiArt.RED`, always with a plus or minus too.
