@@ -39,7 +39,8 @@ destroying the locals' buildings, and the campaign puts both together.
 GOOD TO KNOW
 
 - This is an early version. There will be bugs, and the balance isn't done.
-- Saved games are in %APPDATA%\Quadrillions, from an earlier name of the game, and may not work with later versions.
+- Saved games are in %APPDATA%\Quadrillions, named after what the game was called before.
+  They may not work with later versions.
 - The game doesn't go online or send anything. It writes down how your fights went in
   %APPDATA%\Quadrillions\telemetry. If something is slow or feels unfair, that folder helps
   to find out why, if you want to send it along.

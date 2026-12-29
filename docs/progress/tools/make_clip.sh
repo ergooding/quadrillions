@@ -22,10 +22,11 @@ cat > "$copy/clip/clip.tscn" <<'SCENE'
 [node name="Clip" type="Node"]
 script = ExtResource("1")
 SCENE
-# A name of its own gives it its own saves and settings. The window stays off the screen.
+# A folder of its own gives it its own saves and settings. The window stays off the screen.
 cat > "$copy/override.cfg" <<'CONFIG'
 [application]
 config/name="TerrorTopia clips"
+config/custom_user_dir_name="Godot/app_userdata/TerrorTopia clips"
 
 [display]
 window/size/no_focus=true
