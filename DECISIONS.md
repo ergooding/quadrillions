@@ -10,6 +10,10 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-29
 
+### A video record of the game's progress
+- **Decided by Evan:** to keep a small video record of incremental progress throughout.
+- **Result:** in `main`. [docs/progress](docs/progress/README.md) has eight clips so far, from the first prototype on, and a script that films any commit.
+- **Unconfirmed:** that every clip shows the same scene, eight seconds long and under 2 MB. Which versions were picked. That agents add a clip when the game looks or plays visibly different, at most one a day.
 ### Every gain floats up over its source
 Whenever the player gets a resource, the amount floats up from where it comes from.
 - **Decided by Evan:** that gathering should be more visibly obvious, that any increase of a resource shows, similar to what kills yield, and that it floats over the source.

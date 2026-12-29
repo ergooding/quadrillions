@@ -103,4 +103,5 @@ GODOT=/c/code/billions-clone/tools/godot/Godot_v4.3-stable_win64_console.exe
 1. The game loads without script errors, and your change is tested.
 2. `DECISIONS.md` has an entry for each choice Evan made, with your own picks marked **Unconfirmed**. An entry it replaces says so.
 3. `DESIGN.md`, `TECH.md` and the `CLAUDE.md` of each folder you touched match what you changed.
-4. The issue is up to date: labeled `in progress` while you work, closed when all of it is in `main`, or commented with what is left. New ideas have their own issue.
+4. If the game looks or plays visibly different, it gets a clip in the [video record](docs/progress/README.md#adding-a-clip), at most one a day. This comes after the push.
+5. The issue is up to date: labeled `in progress` while you work, closed when all of it is in `main`, or commented with what is left. New ideas have their own issue.
