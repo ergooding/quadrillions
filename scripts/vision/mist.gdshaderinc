@@ -1,0 +1,24 @@
+// The mist that lies over land nobody has explored, and at the horizon. FogLook and the sky share it, so
+// that they join without a seam.
+
+#include "res://scripts/weather/weather.gdshaderinc"
+
+// Seen from the side, and from right above. Linear colors, so they look lighter on screen than the
+// numbers suggest.
+uniform vec3 mist_color = vec3(0.105, 0.140, 0.196);
+uniform vec3 mist_from_above = vec3(0.0065, 0.0078, 0.0120);
+
+// Billows that the wind carries along, from 0 to 1. They must only depend on where the mist is, never on
+// the land in it.
+float mist_billows(vec3 at) {
+	vec2 spot = at.xz + at.y * vec2(1.3, -0.9) - weather_drift * 0.6;
+	float large = textureLod(weather_noise, spot / 110.0, 1.5).r;
+	float small = textureLod(weather_noise, (spot + at.y * vec2(-0.7, 1.1)) / 37.0, 2.0).r;
+	return clamp((large * 0.65 + small * 0.35 - 0.5) * 2.2 + 0.5, 0.0, 1.0);
+}
+
+// The color of the mist at a spot, seen along a direction. Flat tones with hard edges, like the clouds.
+vec3 mist_at(vec3 at, vec3 along) {
+	float tone = floor(mist_billows(at) * 3.0 + 0.5) / 3.0;
+	return mix(mist_color, mist_from_above, smoothstep(0.02, 0.55, -along.y)) * mix(0.70, 1.25, tone);
+}

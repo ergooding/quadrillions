@@ -385,6 +385,7 @@ func _make_fog(texture: Texture2D) -> FogLook:
 	var look := FogLook.new()
 	look.name = "FogLook"
 	look.texture = texture
+	look.weather = _weather
 	return look
 
 

@@ -15,6 +15,8 @@ uniform vec3 fallen = vec3(0.0);
 uniform vec3 direction = vec3(0.0, -1.0, 0.0);
 uniform float streak = 0.6;
 uniform float map_size = 192.0;
+// Where the fog of war is: 1 is unexplored, 0.86 out of sight. See Weather.hide_rain.
+uniform sampler2D fog : filter_nearest, repeat_disable, hint_default_transparent;
 
 varying float strength;
 
@@ -30,9 +32,10 @@ vec4 random(uint number) {
 void vertex() {
 	vec4 drop = random(uint(INSTANCE_ID));
 	vec3 at = box_center + (fract(drop.xyz + fallen - box_center / box_size) - 0.5) * box_size;
+	float dark = textureLod(fog, at.xz / map_size, 0.0).a;
 	bool on_map = at.xz == clamp(at.xz, vec2(0.0), vec2(map_size));
 	// Even light rain is easy to see.
-	if (!on_map || drop.w >= sqrt(weather_at(at.xz).g)) {
+	if (!on_map || dark > 0.93 || drop.w >= sqrt(weather_at(at.xz).g)) {
 		POSITION = vec4(0.0, 0.0, -2.0, 1.0);   // out of sight
 		strength = 0.0;
 	} else {
@@ -42,7 +45,7 @@ void vertex() {
 		vec3 side = normalize(cross(direction, to_camera));
 		vec3 world = at + side * VERTEX.x * width + direction * VERTEX.y * streak;
 		// Drops right in front of the camera would be thick bars.
-		strength = smoothstep(2.5, 7.0, length(to_camera));
+		strength = smoothstep(2.5, 7.0, length(to_camera)) * (dark > 0.4 ? 0.4 : 1.0);
 		VERTEX = (VIEW_MATRIX * vec4(world, 1.0)).xyz;
 		POSITION = PROJECTION_MATRIX * vec4(VERTEX, 1.0);
 	}

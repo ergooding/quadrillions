@@ -1,7 +1,11 @@
 // The comic look: light falls in hard steps instead of fading over a surface, shade is cool,
 // and what is glossy has one hard glint. Whatever includes this is lit that way. Outlines draws
 // the lines. They tell models from the ground by ROUGHNESS, so models stay at OUTLINED or
-// below, and the ground and grass above it.
+// below, and the ground and grass above it. What is glossy but no model, like wet ground, stays at a
+// ROUGHNESS of 1 and defines CEL_ROUGHNESS, which is how rough the light finds it.
+#ifndef CEL_ROUGHNESS
+#define CEL_ROUGHNESS ROUGHNESS
+#endif
 
 const float OUTLINED = 0.9;
 
@@ -22,6 +26,6 @@ void light() {
 	float lit = step(0.12, facing) * HALF_LIGHT + step(0.42, facing) * (1.0 - HALF_LIGHT);
 	lit *= step(0.5, ATTENUATION);
 	DIFFUSE_LIGHT += lit * SUNLIGHT * LIGHT_COLOR / PI + (1.0 - lit) * SHADE;
-	float glint = pow(max(dot(NORMAL, normalize(LIGHT + VIEW)), 0.0), mix(160.0, 14.0, ROUGHNESS));
-	SPECULAR_LIGHT += step(0.5, glint) * step(ROUGHNESS, 0.8) * step(0.01, lit) * GLINT * LIGHT_COLOR / PI;
+	float glint = pow(max(dot(NORMAL, normalize(LIGHT + VIEW)), 0.0), mix(160.0, 14.0, CEL_ROUGHNESS));
+	SPECULAR_LIGHT += step(0.5, glint) * step(CEL_ROUGHNESS, 0.8) * step(0.01, lit) * GLINT * LIGHT_COLOR / PI;
 }

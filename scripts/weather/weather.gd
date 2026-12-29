@@ -85,6 +85,7 @@ func _ready() -> void:
 	detail.generate_mipmaps()
 	_noise = ImageTexture.create_from_image(detail)
 
+	_build_sky()
 	_build_shade()
 	_build_rain()
 	_build_clouds()
@@ -115,6 +116,17 @@ func follow(material: ShaderMaterial) -> ShaderMaterial:
 	material.set_shader_parameter("weather_noise", _noise)
 	_set_maps(material)
 	return material
+
+
+## Stop that again.
+func unfollow(material: ShaderMaterial) -> void:
+	_materials.erase(material)
+
+
+## No rain shows where a picture of the map has never been explored, and little where nobody is now. See
+## FogLook. With null it shows everywhere.
+func hide_rain(fog: Texture2D) -> void:
+	_rain_material.set_shader_parameter("fog", fog)
 
 
 ## A material for plants, which sway in the wind. Say how high above the ground the
@@ -201,6 +213,20 @@ func _image() -> Image:
 # Clouds and rain
 # ---------------------------------------------------------------------------
 
+func _build_sky() -> void:
+	var quad := QuadMesh.new()
+	quad.size = Vector2(2.0, 2.0)
+	var material := ShaderMaterial.new()
+	material.shader = preload("res://scripts/weather/sky.gdshader")
+	material.set_shader_parameter("bottom", recipe.cloud_height)
+	var node := MeshInstance3D.new()
+	node.name = "Sky"
+	node.mesh = quad
+	node.material_override = follow(material)
+	_never_cull(node)
+	add_child(node)
+
+
 func _build_shade() -> void:
 	var quad := QuadMesh.new()
 	quad.size = Vector2(2.0, 2.0)
@@ -223,7 +249,8 @@ func _build_rain() -> void:
 	_rain_material = ShaderMaterial.new()
 	_rain_material.shader = preload("res://scripts/weather/rain.gdshader")
 	_rain_material.set_shader_parameter("map_size", float(BuildGrid.GRID_SIZE))
-	_rain_material.render_priority = Material.RENDER_PRIORITY_MIN + 1
+	# In front of the mist, or it would vanish where there is no land behind it.
+	_rain_material.render_priority = FogLook.PRIORITY
 	_rain = MultiMeshInstance3D.new()
 	_rain.name = "Rain"
 	_rain.multimesh = drops

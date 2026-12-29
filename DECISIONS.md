@@ -10,6 +10,12 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-29
 
+### Unexplored land lies in mist, under a sky
+Seen from low down, the world ends in a sky with the clouds of the weather, and mist covers the land that was never explored. This changes how "Fog has two levels" looks, not what shows.
+- **Why:** Evan looked across the map from close to the ground, where the rain vanished against black, and asked for a skybox and for fog of war over undiscovered land that would otherwise be visible.
+- **Result:** in `main`. The dark band that Evan saw on wet ground from there is gone too: the outlines took it for a model.
+- **Unconfirmed:** that the mist is nearly black from above and gray from the side, and drifts with the wind. That it stands higher than anything on the map, so that no outline shows above it, but never hides explored land behind it. That mist also lies around the map, in every mode. That rain only falls where the land was explored, and is faint where nobody is now. All colors.
+
 ### TerrorTopia 0.1.0 is on GitHub
 - **Decided by Evan:** to publish a release with what the game has now, for everybody. This replaces "not to publish it on GitHub yet" in "A version for friends, called Quadrillions".
 - **Result:** a [release](https://github.com/ergooding/quadrillions/releases) for Windows, from the commit with the tutorial (097ea7d), before the combat numbers are balanced again.
@@ -481,6 +487,7 @@ Each unit that closes the way holds a small number of natives of a wave. Once it
 Land that was never explored is fully hidden. Explored land that is out of sight looks as unexplored land did before. This replaces "Unexplored land shows its shape under dark fog" in the entry about fog and first contact below.
 - **Why:** Evan's request. No reason recorded.
 - **Result:** in `main`, on the map and the minimap.
+- **Status:** since 2026-12-29 unexplored land is covered by mist instead of black.
 - **Unconfirmed:** that the landing screen shows the land around the landing zone, as far as a building area could reach (58 cells from the middle), and hides the rest; and that this land counts as explored after the landing. That amounts of deposits only show for explored land. That the mark of an order shows over the fog.
 
 ### Natives chase the player's units

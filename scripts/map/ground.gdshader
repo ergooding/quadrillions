@@ -49,6 +49,10 @@ const float TILE = 16.0;
 #include "res://scripts/map/ground_heights.gdshaderinc"
 #include "res://scripts/weather/weather.gdshaderinc"
 #include "res://scripts/effects/crowd_shade.gdshaderinc"
+// How rough the light finds the ground. ROUGHNESS itself stays at 1, or Outlines would take wet ground
+// and water for models, and paint them black where they are seen from low down.
+varying float dullness;
+#define CEL_ROUGHNESS dullness
 #include "res://scripts/effects/cel.gdshaderinc"
 
 varying vec2 cell;
@@ -341,6 +345,7 @@ void fragment() {
 		shown = mix(shown, area_color, area_line(cell) * max(planning, placing) * 0.85);
 	}
 	ALBEDO = vivid(shown, 1.12) * 1.1;
-	ROUGHNESS = 1.0 - gloss;
+	dullness = 1.0 - gloss;
+	ROUGHNESS = 1.0;
 	SPECULAR = mix(0.1, 0.5, max(water, gloss));
 }
