@@ -10,10 +10,16 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-29
 
+### Built issues are closed, and what is left moves to new ones
+- **Decided by Evan:** "anything that points to a future state should be moved to a new issue but anything else that's been implemented can be closed".
+- **Why:** Evan is generally very happy with things as they are, and thinks it is a good spot to continue iterating.
+- **Result:** 21 issues are closed. What was left in them is in #48 (balance), #49 (large swarms on a real PC) and #50 (held worlds).
+- **Unconfirmed:** that this also applies to issues from now on. That picks marked **Unconfirmed** in this file stay so, because Evan spoke about the whole and not about each of them. Sound (#51) and a version to download (#52) are an agent's suggestions.
+
 ### The roadmap says where the game stands
 - **Decided by Evan:** that the documentation and the progress reporting in the repository are brought up to date.
 - **Result:** in `main`. [ROADMAP.md](ROADMAP.md) has the state of each part and what is left, instead of the milestones from before the first prototype. The goals and the stand-in art of the first prototype are gone from `DESIGN.md`.
-- **Unconfirmed:** that the roadmap has this job, and the order of what comes next in it. That issues whose work is in `main` without Evan's word on it stay open with the label `awaits review`.
+- **Unconfirmed:** that the roadmap has this job, and the order of what comes next in it.
 
 ### A layout for ultrawide screens
 The panels were in opposite corners and grew with the height of the screen.
