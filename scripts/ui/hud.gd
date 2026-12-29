@@ -896,6 +896,7 @@ func _refresh_task() -> void:
 		if button == null and not _placer.is_placing():
 			spot = _trainer_of(what)
 	_arrow.camera = _camera_rig.get_camera()
+	_arrow.placer = _placer
 	_arrow.point_at(button, spot)
 	_task_overlay.show_task(shown, hint)
 
