@@ -4,6 +4,9 @@
 extends Control
 
 ## Both stand on the edge of the window like the panels of the HUD, with part of their frame beyond.
+## Where the quartermaster talks, from the left and the bottom: between the worlds.
+const COMMS_LEFT: float = 124.0
+const COMMS_ROOM: float = 112.0
 const SIDE_WIDTH: float = 480.0
 const TOP_HEIGHT: float = 40.0
 const BOTTOM_HEIGHT: float = 120.0
@@ -38,6 +41,8 @@ var _scroll: ScrollContainer = null
 var _page: Control = null
 ## Always in sight below it: the cargo, warnings and the button to launch.
 var _footer: Control = null
+var _comms: CommsPanel = null
+var _talked_about: TutorialStep = null
 var _launch: ConsoleButton = null
 ## Which of the two the next thing goes in, and how far down.
 var _target: Control = null
@@ -336,7 +341,7 @@ func _show_outcome() -> void:
 func _show_offer() -> void:
 	_add_title("Pick a doctrine")
 	if _campaign.has_just_learned():
-		_show_note(_campaign.lesson().mission.tutorial.homecoming)
+		_show_note(_campaign.lesson().mission.tutorial, _campaign.lesson().mission.tutorial.homecoming)
 	_add_text("The world is captured. What you pick helps for the rest of the campaign. Picking one again makes it give more.", UiArt.TEXT_DIM)
 	for doctrine: FactionAsset in _campaign.offer:
 		_next_y += 8.0
@@ -359,7 +364,7 @@ func _show_world() -> void:
 	if not world.is_held():
 		_add_text(world.type.description, UiArt.TEXT_DIM)
 	if _campaign.is_lesson(world):
-		_show_note(world.mission.tutorial.departure)
+		_show_note(world.mission.tutorial, world.mission.tutorial.departure)
 	_next_y += 4.0
 	var yields := _campaign.yields_of(world)
 	if not yields.is_empty():
@@ -385,11 +390,17 @@ func _show_world() -> void:
 	_show_departure(world)
 
 
-## What the quartermaster has to say, and below it what to do.
-func _show_note(note: TutorialStep) -> void:
-	_add_heading(note.title, "The quartermaster")
-	_add_text(note.words)
-	_add_text(note.task, UiArt.GREEN)
+## What to do. The quartermaster talks about it once, over the map.
+func _show_note(tutorial: TutorialData, note: TutorialStep) -> void:
+	_add_text(note.detail, UiArt.GOLD)
+	if _talked_about == note:
+		return
+	_talked_about = note
+	if _comms == null:
+		_comms = CommsPanel.new()
+		add_child(_comms)
+		_comms.position = Vector2(COMMS_LEFT, size.y - COMMS_ROOM)
+	_comms.say(tutorial.speaker, note.lines)
 
 
 ## The kind of world on the left, and how it stands on the right.

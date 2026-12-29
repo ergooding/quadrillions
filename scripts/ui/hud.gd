@@ -27,6 +27,8 @@ signal restart_requested(run_seed: int)
 ## The player wants to leave the run.
 signal menu_requested
 signal saves_requested
+## The player has had enough of the tutorial.
+signal end_lesson_requested
 ## The player pointed at a spot on the minimap.
 signal location_picked(world_pos: Vector3)
 ## The player gave an order on the minimap, with whether it was a right click.
@@ -136,8 +138,6 @@ const RESOURCE_HELP: Dictionary = {
 	Economy.ORGANIC: "Taken from dead locals. Turned into abominations, and needed for some research.",
 }
 
-## Milliseconds between two changes of the button that the tutorial points at.
-const BLINK_TIME: int = 400
 ## Seconds a message stays before fading out.
 const MESSAGE_TIME: float = 5.0
 ## Large words flash this often, take this many seconds to come or go, and then stay for a while.
@@ -266,8 +266,13 @@ var _alert_seen_at: int = -ALERT_STEP_TIME
 var _idle_button: ConsoleButton = null
 var _government_button: ConsoleButton = null
 var _is_tracker_hidden: bool = false
-## The building or unit that the tutorial is about, or null. See point_to.
-var _pointed_to: EntityData = null
+## What the player is asked to do right now, or null.
+var task: PlayerTask = null
+## For whoever has something to say to the player.
+var comms: CommsPanel = null
+var _task_list: TaskList = null
+var _task_overlay: TaskOverlay = null
+var _arrow: PointerArrow = null
 var _kill_count: int = 0
 var _message_left: float = 0.0
 var _attack_warning_left: float = 0.0
@@ -290,6 +295,7 @@ func _ready() -> void:
 	_build_command_panel()
 	_build_messages()
 	_build_tracker()
+	_build_task()
 	_build_tooltip()
 	_arrange()
 	_root.resized.connect(_arrange)
@@ -873,29 +879,54 @@ func toggle_tracker() -> void:
 	_tracker.visible = _mission != null and not _is_tracker_hidden
 
 
-func is_tracker_hidden() -> bool:
-	return _is_tracker_hidden
+## Point at what comes next for the task: the button itself, the one that leads there, or the
+## building that has it.
+func _refresh_task() -> void:
+	var shown := null if _is_tracker_hidden else task
+	var what: EntityData = null if shown == null or shown.is_done else shown.points_to
+	var button: Control = null
+	var spot: Node3D = null
+	var hint := ""
+	if what is BuildingData and _placer.get_active_data() == null:
+		button = _way_to_building(what)
+		if button == null and is_building_selected():
+			hint = "Click empty ground first."
+	elif what is UnitData:
+		button = _way_to_action(what)
+		if button == null and not _placer.is_placing():
+			spot = _trainer_of(what)
+	_arrow.camera = _camera_rig.get_camera()
+	_arrow.point_at(button, spot)
+	_task_overlay.show_task(shown, hint)
 
 
-## Let the button of a building or unit blink, or the one that leads there. Null stops it.
-func point_to(what: EntityData) -> void:
-	_pointed_to = what
-	_refresh_pointing()
+## The button to press next to place a building, or null.
+func _way_to_building(data: BuildingData) -> ConsoleButton:
+	if is_category_open():
+		return _build_buttons.get(data) if _open_category == data.category else _back_button
+	for button: ConsoleButton in [_category_buttons.get(data.category), _build_menu_button]:
+		if button != null and button.visible:
+			return button
+	return null
 
 
-func _refresh_pointing() -> void:
-	var is_lit := _pointed_to != null and Time.get_ticks_msec() / BLINK_TIME % 2 == 0
-	var building := _pointed_to as BuildingData
-	_build_menu_button.is_pointed_at = is_lit and building != null
-	for category: int in _category_buttons:
-		_category_buttons[category].is_pointed_at = (
-			is_lit and building != null and building.category == category)
-	for data: BuildingData in _build_buttons:
-		_build_buttons[data].is_pointed_at = is_lit and data == building
+## The button to press next for something that the selected building can do, or null.
+func _way_to_action(what: EntityData) -> ConsoleButton:
 	var actions := open_actions()
-	for slot: int in range(_action_buttons.size()):
-		_action_buttons[slot].is_pointed_at = (
-			is_lit and slot < actions.size() and actions[slot] == _pointed_to)
+	for slot: int in range(mini(actions.size(), _action_buttons.size())):
+		var page := actions[slot] as ActionPage
+		if actions[slot] == what or page != null and page.entries.has(what):
+			return _action_buttons[slot]
+	return null
+
+
+## A building that trains a unit, unless one is selected, or null.
+func _trainer_of(unit: UnitData) -> Node3D:
+	for building: Node3D in BuildGrid.standing_buildings():
+		var training := TrainAbility.of(building.get_meta("building_data"))
+		if training != null and unit in training.units and not BuildGrid.is_site(building):
+			return building
+	return null
 
 
 ## Add a panel of a special mode, below the tooltips.
@@ -1088,7 +1119,9 @@ func _build_wave_clock(row: Control) -> void:
 ## Everything that isn't part of playing. Time stands still while it is open.
 func open_menu() -> void:
 	var menu := GameMenu.new()
+	menu.has_lesson = task != null and GameRun.setup.is_lesson
 	menu.saves_requested.connect(saves_requested.emit)
+	menu.end_lesson_requested.connect(end_lesson_requested.emit)
 	menu.restart_requested.connect(restart_requested.emit)
 	menu.leave_requested.connect(menu_requested.emit)
 	add_child(menu)
@@ -1352,6 +1385,24 @@ func _build_tracker() -> void:
 		_tracker.add_child(label)
 
 
+## Who talks to the player at the top left, and what they are to do.
+func _build_task() -> void:
+	comms = CommsPanel.new()
+	comms.position = Vector2(6.0, TOP_HEIGHT + 6.0)
+	_root.add_child(comms)
+	_task_overlay = TaskOverlay.new()
+	_task_overlay.offset_top = TOP_HEIGHT + 42.0   # below the word that time stands still
+	_task_overlay.visible = false
+	_root.add_child(_task_overlay)
+	_task_list = TaskList.new()
+	_task_list.position.x = 10.0
+	_task_list.size.x = TRACKER_WIDTH - 20.0
+	_tracker.add_child(_task_list)
+	_arrow = PointerArrow.new()
+	_arrow.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_root.add_child(_arrow)
+
+
 func _refresh_tracker() -> void:
 	if _mission == null:
 		return
@@ -1375,7 +1426,9 @@ func _refresh_tracker() -> void:
 	if _tracker_label.text != text:
 		_tracker_label.text = text
 		_tracker_label.size.y = 0.0
-	_tracker_label.position.y = _tracker_title.position.y + _tracker_title.get_minimum_size().y + 2.0
+	_task_list.position.y = _tracker_title.position.y + _tracker_title.get_minimum_size().y + 2.0
+	_task_list.show_task(task)
+	_tracker_label.position.y = _task_list.position.y + _task_list.size.y
 	_tracker.offset_bottom = (
 		_tracker.offset_top + _tracker_label.position.y + _tracker_label.get_minimum_size().y + 8.0)
 
@@ -1562,7 +1615,7 @@ func refresh() -> void:
 
 	_refresh_info()
 	_refresh_commands()
-	_refresh_pointing()
+	_refresh_task()
 	_refresh_drains()
 	_refresh_tracker()
 	_suggest_news()

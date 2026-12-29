@@ -23,8 +23,9 @@ const ZONE_WIDTH: float = 0.3
 var zone: LandingZone = null
 var camera_rig: CameraRig = null
 var ground_material: ShaderMaterial = null
-## What the quartermaster says about landing, or null.
+## What the tutorial has about landing, or null, and who says it.
 var note: TutorialStep = null
+var speaker: Speaker = null
 
 var _cell: Vector2i = Vector2i(-1, -1)
 var _problem: String = ""
@@ -69,7 +70,10 @@ func _build_panel() -> void:
 	panel.screens = [Rect2(10.0, 10.0, -10.0, -10.0)]
 	_layer.add_child(panel)
 	_add_label(panel, "Choose where to land", UiArt.GOLD, 18.0)
-	_add_label(panel, "Click in the yellow zone. The bright\nground is where you can build then.", UiArt.TEXT_DIM, 42.0)
+	_add_label(
+		panel, note.detail if note != null
+		else "Click in the yellow zone. The bright\nground is where you can build then.",
+		UiArt.GOLD if note != null else UiArt.TEXT_DIM, 42.0)
 	_survey_label = _add_label(panel, "", UiArt.TEXT, 94.0)
 	_survey_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_survey_label.size.x = PANEL_SIZE.x - 40.0
@@ -81,12 +85,10 @@ func _build_panel() -> void:
 	panel.add_child(button)
 
 	if note != null:
-		var words := TutorialPanel.new()
-		words.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-		_layer.add_child(words)
-		words.show_step(note)
-		words.position = Vector2(
-			get_viewport().get_visible_rect().size.x - TutorialPanel.WIDTH - 14.0, 14.0)
+		var comms := CommsPanel.new()
+		_layer.add_child(comms)
+		comms.position = Vector2(PANEL_SIZE.x + 28.0, 14.0)
+		comms.say(speaker, note.lines)
 
 	_message_label = UiArt.label("", UiArt.RED)
 	_message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

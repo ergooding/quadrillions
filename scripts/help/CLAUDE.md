@@ -30,3 +30,14 @@ Everything that is told in the game, and not explained, has one narrator: **a de
 - No sexual violence, and nobody who could be a child gets hurt. Names, ranks and phrases are our own, not from other games, films or books.
 - **What explains the game stays plain**: descriptions, numbers, tooltips, messages and the articles on how to play. A player must never have to decode a joke to learn a rule.
 - Look at the links that a story gets. A word such as "wave" turns into one, and can point to the wrong thing.
+
+### Comms lines
+What the quartermaster says out loud, through the [comms](../comms/CLAUDE.md), is the same person but much shorter. The rules above about three to five sentences and jokes in every one are for the stories. Evan found the first notes too long, and that they read like a language model.
+
+> We need stone.
+> The Quarrier licks each rock first. Let him.
+> Your workers do the building. Don't help. We lost a man to the east corner.
+
+- **Two or three lines, up to about 80 letters each.** Each says one thing.
+- **One joke at most**, and a step without one is fine. The first line says what is going on.
+- **Plain, short sentences, as spoken.** No "X is made of Y and Z", no lists of three, no "which I call", and no clever last sentence that sums it up.

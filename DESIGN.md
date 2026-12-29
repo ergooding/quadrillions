@@ -163,7 +163,7 @@ The map gets as much of the window as possible.
 - **The top bar** has everything that counts at any time: resources, the pause button, the next wave with the health of the Town Hall below it, the number of units, locals and kills, policies, the handbook and the menu.
 - **At the bottom** are the minimap on the left and the commands on the right. What is selected or being placed shows beside the commands, and only while there is something.
 - **On an ultrawide screen**, more than twice as wide as high, what is selected is in the middle instead, the commands stay on the right, and the minimap in its corner is larger. Panels and letters are only as large as on a screen with 1080 lines, so the rest goes to the map.
-- **The mission** is a small sheet at the top right, which F9 hides.
+- **The mission** is a small sheet at the top right, which F9 hides, together with the task over the map if there is one.
 - **The menu** stops time and has saved games, settings, the handbook, another map or the way out, and a list of keys. Pausing with Space opens nothing, so that it doesn't get in the way of planning.
 
 ## Controls
@@ -607,9 +607,11 @@ Between runs the player looks at a sector of thirteen worlds: four rings of thre
 **New campaign** opens a window with a box to tick: "New to TerrorTopia?". It is ticked from the start for whoever never had a campaign. With it, the middle world of the outer ring is a Novitiate, a world to learn on, and the others can only be reached once it is captured.
 
 - **The world is small and forgiving**: one settlement of five buildings, weaker locals, smaller waves that come further apart, a single patrol, and more resources at the start, with enough organic material for a first army. The mission is the usual one, to destroy the settlement.
-- **The quartermaster explains it** in a note at the top left, in fifteen steps: the camera, pausing, stone, timber, supplies, towers, a wall with a gap, the Barracks, a scout, first contact, the first wave, the Factory, two squads, eight Marksmen, and the settlement. Notes before the expedition, at the landing and after the capture explain the campaign.
-- **Each note has two parts**: what the quartermaster has to say, and below it in gold what to do and with which keys. The button it is about blinks.
-- **It goes on by itself** once the step is done and there was time to read, or at once with "Go on". What was done early counts. The player can do anything else at any time, hide the note with F9, or end the lesson.
+- **There are fifteen lessons**: the camera, pausing, stone, timber, supplies, towers, a wall with a gap, the Barracks, a scout, first contact, the first wave, the Factory, two squads, eight Marksmen, and the settlement. Notes before the expedition, at the landing and after the capture explain the campaign.
+- **The task stands over the map** in a few words, such as "Build a Stone Cutter", and an arrow points at the button to press next, or at the building to click.
+- **The box of the mission has the details**: the lesson with how to do it and the keys, how far along it is, and the last two with a tick.
+- **The quartermaster comments** at the top left, two or three short lines, one after the other. A click goes on to the next. Afterwards only the picture stays, and a click on it shows the last lines again. It never stops the game, and nothing one has to know is only said there.
+- **It goes on by itself** once the task is done and the quartermaster has finished. What was done early counts. The player can do anything else at any time, hide the task with F9, or end the lessons in the menu.
 - **Losing it costs no charter.** It can be tried again as often as needed.
 - Once captured it is a world like any other, only easier, and a retaken one has no lesson.
 

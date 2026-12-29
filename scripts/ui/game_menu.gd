@@ -5,6 +5,8 @@ class_name GameMenu
 extends ModalWindow
 
 signal saves_requested
+## Only if it has_lesson, and the player means it.
+signal end_lesson_requested
 ## The player wants to start over on the map with this seed, or on a new one if it is 0.
 signal restart_requested(run_seed: int)
 ## Back to the main menu, or to the sector.
@@ -21,6 +23,9 @@ const KEYS: Array[Array] = [
 	["F8", "idle worker"], ["Backspace", "Town Hall"], ["Enter", "last alert"],
 	["Alt", "health, deposits"], ["Ctrl+Z", "undo building"], ["F9", "hide the mission"],
 ]
+
+## True while the tutorial goes on. Set it before adding the window.
+var has_lesson: bool = false
 
 var _number: LineEdit = null
 var _next_y: float = HEAD_HEIGHT + 12.0
@@ -42,6 +47,8 @@ func _ready() -> void:
 		SettingsWindow.open(get_tree())
 		_step_aside_for(SettingsWindow._open))
 	_add_choice("Handbook  [F1]", func() -> void: HandbookWindow.open(get_tree()))
+	if has_lesson:
+		_add_choice("End the lessons", _ask_to_end_lesson)
 	_next_y += 12.0
 	if GameRun.setup.is_expedition:
 		_add_line(GameRun.setup.title, UiArt.GOLD)
@@ -80,6 +87,15 @@ func _add_line(text: String, color: Color = UiArt.TEXT_DIM) -> void:
 	label.position = Vector2(EDGE + 14.0, _next_y)
 	plate.add_child(label)
 	_next_y += 24.0
+
+
+func _ask_to_end_lesson() -> void:
+	_step_aside_for(ConfirmWindow.ask(
+		get_parent(), "End the lessons?",
+		"The quartermaster stops explaining for the rest of this world. The world and its goal stay the same.",
+		"End them", "Go on with them", func() -> void:
+			end_lesson_requested.emit()
+			close()))
 
 
 ## Which map this is. Another number can be typed in.

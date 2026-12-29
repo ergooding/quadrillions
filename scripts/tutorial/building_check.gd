@@ -10,3 +10,8 @@ func count(_tutorial: Tutorial) -> int:
 		return (
 			(node.get_meta("building_data") as BuildingData).id == building.id
 			and not BuildGrid.is_site(node))).size()
+
+
+func count_underway(_tutorial: Tutorial) -> int:
+	return BuildGrid.sites().keys().filter(func(node: Node3D) -> bool:
+		return (node.get_meta("building_data") as BuildingData).id == building.id).size()

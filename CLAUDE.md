@@ -44,6 +44,7 @@ This file has the rules for everything. How to apply them to units, buildings an
 | Missions, their goals and the game modes | [scripts/missions](scripts/missions/CLAUDE.md) |
 | The campaign, worlds and orbit | [scripts/campaign](scripts/campaign/CLAUDE.md) |
 | The tutorial | [scripts/tutorial](scripts/tutorial/CLAUDE.md) |
+| Somebody talking to the player | [scripts/comms](scripts/comms/CLAUDE.md) |
 | The in-game handbook, and any text for players | [scripts/help](scripts/help/CLAUDE.md) |
 | Models of buildings and units | [art](art/CLAUDE.md) |
 | Saving and loading a run, or anything new that a run keeps | [scripts/saves](scripts/saves/CLAUDE.md) |
