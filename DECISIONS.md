@@ -71,6 +71,12 @@ What moves tells a story that ends in its job, with moments of rest in between, 
 
 ## 2026-12-28
 
+### The stats of a tower are tiles
+Damage, speed, range and fire each have a tile with an icon, a large number and lamps for the upgrade levels, instead of a line of text.
+- **Decided by Evan:** that how a tower shows its stats needed serious improvement.
+- **Result:** in `main`, for every type with such upgrades.
+- **Unconfirmed:** the layout. That speed is shots a second rather than the seconds between them, so that more is better everywhere. That the damage counts what research and policies add. That kills and the target stand above the tiles, and the description only shows while placing.
+
 ### What is selected shows as icons, like in Warcraft 3
 A selection of several things is rows of icons with their health instead of a list in words, and the player hops between its subgroups.
 - **Decided by Evan:** to go towards Warcraft 3 and They Are Billions, that hopping between subgroups is important, and the look, after seeing pictures of a trial.
