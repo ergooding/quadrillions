@@ -99,6 +99,12 @@ What moves tells a story that ends in its job, with moments of rest in between, 
 
 ## 2026-12-28
 
+### Single units show their stats as tiles too
+Damage, attacks a second, range, speed, armor, healing and so on each have a tile, like for a tower.
+- **Decided by Evan:** to give single units the same tiles as towers.
+- **Result:** in `main`, also for walking buildings such as the Juggernaut.
+- **Unconfirmed:** which stats there are. That upgrades of the type are lamps behind the name. That the numbers count shortages, in red. That those who fight hand to hand have no range. That the description is a tooltip of the portrait when the tiles leave no room for it.
+
 ### The stats of a tower are tiles
 Damage, speed, range and fire each have a tile with an icon, a large number and lamps for the upgrade levels, instead of a line of text.
 - **Decided by Evan:** that how a tower shows its stats needed serious improvement.

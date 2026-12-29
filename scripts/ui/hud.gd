@@ -183,8 +183,12 @@ var _description_label: Label = null
 var _help: Control = null
 ## What is selected as icons, if it is more than one thing.
 var _icons: SelectionIcons = null
-## How a selected tower fights, what it goes for or is busy with, and its kills.
+## What the one selected unit or tower can do, what it goes for or is busy with, and its kills.
 var _stat_tiles: StatTiles = null
+## What a selected unit is doing.
+var _doing: String = ""
+## Lamps behind the name of a unit, for the upgrades of its type.
+var _path_lamps: Control = null
 var _aim_label: Label = null
 var _kills_label: Label = null
 var _queue_row: Control = null
@@ -1056,6 +1060,13 @@ func _build_info_panel() -> void:
 		_attach_tooltip_from(tile, _explain_tile.bind(tile))
 	_aim_label = UiArt.label("", UiArt.TEXT_DIM, 1.5)
 	_kills_label = UiArt.label("", UiArt.GOLD)
+	_path_lamps = Control.new()
+	_path_lamps.size = Vector2(36.0, 12.0)
+	_path_lamps.position.y = 14.0
+	_path_lamps.visible = false
+	_path_lamps.draw.connect(_draw_path_lamps)
+	screen.add_child(_path_lamps)
+	_attach_tooltip_from(_path_lamps, _explain_path)
 	for right: Array in [[_kills_label, 8.0], [_aim_label, 35.0]]:
 		var label: Label = right[0]
 		label.anchor_left = 1.0
@@ -1065,6 +1076,9 @@ func _build_info_panel() -> void:
 		label.offset_top = right[1]
 		label.visible = false
 		screen.add_child(label)
+	_aim_label.anchor_left = 0.0
+	_aim_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_aim_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 
 	_help = Control.new()
 	_help.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1094,6 +1108,8 @@ func _build_info_panel() -> void:
 	_portrait.offset_top = MARGIN
 	_portrait.offset_bottom = MARGIN + PORTRAIT_SIZE.y
 	panel.add_child(_portrait)
+	_portrait.mouse_filter = Control.MOUSE_FILTER_PASS
+	_attach_tooltip_from(_portrait, _explain_portrait)
 
 
 ## The units a building is training, and how far along the first one is.
@@ -1341,6 +1357,9 @@ func _attach_tooltip_from(control: Control, explain: Callable, price: Callable =
 
 ## The tooltip is as high as what it says.
 func _show_tooltip(parts: PackedStringArray, price: Price) -> void:
+	if parts[0] == "":
+		_tooltip.visible = false
+		return
 	_tooltip_title.text = parts[0]
 	_tooltip_key.text = parts[1]
 	_tooltip_body.text = parts[2]
@@ -1581,26 +1600,6 @@ func _refresh_info() -> void:
 		_portrait.show_type(unit.data)
 		_name_label.text = unit.data.display_name
 		_name_label.add_theme_color_override("font_color", UiArt.TEXT)
-		var stats := PackedStringArray()
-		var attack := unit.attack()
-		if attack != null:
-			stats.append("Damage %s%s" % [
-				_number(attack.damage),
-				" to all in front" if attack.is_sweep()
-				else "" if unit.squad == null else " x %d" % unit.squad.members.size()
-			])
-			stats.append("Range %s" % _number(attack.reach))
-		var move := MoveAbility.of(unit.data)
-		if move != null:
-			stats.append("Speed %s" % _number(move.speed))
-		var upkeep := UpkeepAbility.of(unit.data)
-		if upkeep != null:
-			stats.append("-%s/min" % Economy.describe(upkeep.per_minute))
-		if _can_kill(unit):
-			stats.append(_kills_text([unit]))
-		if _burning.is_burning(unit):
-			stats.append("On fire!")
-		_show_stats("    ".join(stats))
 		var doing := "On guard."
 		if unit.ride != null:
 			doing = (
@@ -1648,7 +1647,7 @@ func _refresh_info() -> void:
 		elif GatherAbility.of(unit.data) != null:
 			doing = "Found no way to any %s and back." % (
 				Economy.display_name(GatherAbility.of(unit.data).resource).to_lower())
-		_description_label.text = "%s %s" % [doing, unit.data.description]
+		_doing = doing
 		_show_health(unit.hp, unit.max_health())
 	else:
 		has_subject = false
@@ -1677,33 +1676,90 @@ func _refresh_info() -> void:
 		_stats_label.position = Vector2(26.0 + UiArt.text_width(_name_label.text, 3), 8.0)
 
 
-## Show how a selected tower fights as tiles, in place of its stats and description.
+## Show what a selected unit, tower or walking building can do as tiles, in place of stats and
+## description.
 func _show_tiles(is_single: bool) -> void:
 	var building := _selection.building if is_single else null
-	var is_shown := (
-		building != null and not BuildGrid.is_site(building)
-		and Improvements.attack_of(building) != null
-		and not (building.get_meta("building_data") as BuildingData).improvements.is_empty())
+	var unit := _selection.own_unit if is_single else null
+	var data: BuildingData = null if building == null else building.get_meta("building_data")
+	var is_tower := data != null and not data.improvements.is_empty()
+	var is_shown := unit != null or (
+		data != null and not BuildGrid.is_site(building) and Improvements.attack_of(building) != null
+		and (is_tower or MoveAbility.of(data) != null) and TrainAbility.of(data) == null)
 	for part: Control in [_stat_tiles, _aim_label, _kills_label]:
 		part.visible = is_shown
-	# What it goes for can take a long line.
+	_path_lamps.visible = unit != null and not unit.data.upgrades.is_empty()
+	# What it does can take a long line.
 	_health_bar.size.x = 100.0 if is_shown else 170.0
 	if not is_shown:
 		return
 	_health_label.position.x = 122.0
 	_stats_label.visible = false
 	_description_label.visible = false
-	_stat_tiles.show_building(building, _improvements.jobs_of(building))
-	_kills_label.text = _kills_text([building])
-	var repair := _repair_text(building)
-	_aim_label.text = repair if repair != "" else (
-		"Target: %s" % TowerSystem.AIM_NAMES[_tower_system.aim_of(building)])
+	var facts := PackedStringArray()
+	var upkeep := UpkeepAbility.of(data if unit == null else unit.data)
+	if upkeep != null:
+		facts.append("-%s/min" % Economy.describe(upkeep.per_minute))
+	if unit == null:
+		_stat_tiles.show_building(building, _improvements.jobs_of(building))
+		facts.append(_kills_text([building]))
+		# The tiles of a tower show how its upgrades are going.
+		var work := _repair_text(building) if is_tower else _work_text(building)
+		_aim_label.text = work if work != "" else (
+			"Target: %s" % TowerSystem.AIM_NAMES[_tower_system.aim_of(building)])
+	else:
+		_stat_tiles.show_unit(unit)
+		if _can_kill(unit):
+			facts.append(_kills_text([unit]))
+		_aim_label.text = ("On fire! %s" % _doing) if _burning.is_burning(unit) else _doing
+		_path_lamps.position.x = 24.0 + UiArt.text_width(_name_label.text, 3)
+		_path_lamps.queue_redraw()
+	_aim_label.add_theme_color_override(
+		"font_color", UiArt.RED if unit != null and _burning.is_burning(unit) else UiArt.TEXT_DIM)
+	_kills_label.text = "   ".join(facts)
+	_aim_label.offset_left = _health_label.position.x + _health_label.get_minimum_size().x + 12.0
+
+
+## A lamp for each step of the upgrades of the selected type of unit, lit for those it has.
+func _draw_path_lamps() -> void:
+	if _selection == null or _selection.own_unit == null:
+		return
+	var data := _selection.own_unit.data
+	var steps := 0
+	for upgrade: UnitUpgradeData in data.upgrades:
+		steps = maxi(steps, upgrade.level)
+	for i: int in range(steps):
+		var lamp := Rect2(i * 12.0, 0.0, 10.0, 10.0)
+		_path_lamps.draw_rect(lamp, UiArt.OUTLINE)
+		_path_lamps.draw_rect(lamp.grow(-1.0), UiArt.GOLD if i < Progress.upgrades_of(data.id).size()
+			else UiArt.METAL_LIGHT.darkened(0.45))
+
+
+## What the one that leads the selection is, because the tiles leave no room for that.
+func _explain_portrait() -> PackedStringArray:
+	var lead: Variant = _selection.leader() if _placer.get_active_data() == null else null
+	if lead == null:
+		return PackedStringArray(["", "", ""])
+	var data := SelectionIcons.Cell.data_of(lead) as EntityData
+	return PackedStringArray([data.display_name, "", data.description])
+
+
+func _explain_path() -> PackedStringArray:
+	if _selection.own_unit == null:
+		return PackedStringArray(["", "", ""])   # it has just died
+	var parts := PackedStringArray()
+	for upgrade: UnitUpgradeData in Progress.upgrades_of(_selection.own_unit.data.id):
+		var effect := upgrade.effect_text()
+		parts.append("%s%s." % [upgrade.level_name(), " (%s)" % effect if effect != "" else ""])
+	return PackedStringArray([
+		"Upgrades", "", " ".join(parts) if not parts.is_empty()
+		else "None yet. The building that trains this type makes them, for all of them at once."])
 
 
 func _explain_tile(tile: StatTiles.Tile) -> PackedStringArray:
 	var what := tile.what
 	if what == null:
-		return PackedStringArray([tile.title, "", ""])
+		return PackedStringArray([tile.title, "", tile.help])
 	var text := what.description
 	if tile.level > 0:
 		text += " Now %s." % what.steps[tile.level - 1].describe()
