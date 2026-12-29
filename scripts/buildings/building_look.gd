@@ -19,7 +19,10 @@
 ## A model can also have movements of its own, made with `moves` in art/kit.py:
 ##   train, research        over and over while the building does that
 ##   batch                  for what its gatherers bring in, BATCH_ROUNDS times each
+##   run                    over and over as long as the building stands and does nothing else
 ##   done                   once, when a unit comes out
+##   launch, away, land     once when its rocket leaves, over and over while it is gone, and once
+##                          when it comes back
 ##   fire                   once with every shot, until the next one is loaded
 class_name BuildingLook
 extends Node3D
@@ -93,6 +96,8 @@ var _mover: AnimationPlayer = null
 ## The movement it repeats now, or "", and how many more rounds it has for what came in.
 var _work: String = ""
 var _rounds: int = 0
+## How fast it does its rounds, so that several of a type don't move as one.
+var _pace: float = randf_range(0.88, 1.12)
 ## Seconds for looking around, and since the last shot.
 var _clock: float = randf() * SCAN_TIME
 var _calm: float = CALM_AFTER
@@ -444,7 +449,7 @@ func shoot_at(target: Vector3) -> void:
 		_next._aim = _aim
 
 
-## What it is busy with: "train", "research" or "" for nothing. It always finishes a round it began.
+## What it is busy with: "train", "research", "run", "away" or "" for nothing. It always finishes a round it began.
 func show_work(motion: String) -> void:
 	if motion == _work:
 		return
@@ -463,19 +468,23 @@ func _go_on() -> void:
 	if _mover == null or _mover.is_playing():
 		return
 	if _work != "" and _mover.has_animation(_work):
-		_play(_work)
+		_play(_work, _pace)
 	elif _rounds > 0:
 		_rounds -= 1
 		_play("batch")
 
 
-## It has finished something, such as a unit.
-func show_done() -> void:
-	_play("done")
+func has_motion(motion: String) -> bool:
+	return _mover != null and _mover.has_animation(motion)
+
+
+## Something happened that has a movement of its own, such as "done", "launch" or "land".
+func show_once(motion: String) -> void:
+	_play(motion)
 
 
 func _play(motion: String, speed: float = 1.0) -> void:
-	if _mover == null or not _mover.has_animation(motion):
+	if not has_motion(motion):
 		return
 	_mover.stop()
 	_mover.play(motion, -1.0, speed)

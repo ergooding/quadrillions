@@ -13,7 +13,8 @@ bash art/export.sh             # all of them, or name scripts: bash art/export.s
 | `pack.py` | Smaller files, used by the export |
 | `kit.py` | Materials, shapes and the export, shared by all |
 | `town_hall.py` | The Town Hall and everything it can become |
-| `works.py` | The buildings that make something: the Stone Cutter |
+| `works.py` | The buildings that make something: the Stone Cutter, Forestry Station, Market and Habitat |
+| `halls.py` | The buildings that train, research and launch: Barracks, Factory, Laboratory, Forward Operating Base, Launch Pad |
 | `defenses.py` | The wall and the three towers |
 | `juggernaut.py` | All levels of the Juggernaut, whose legs the game puts together |
 | `landscape.py` | Trees, rocks, their stumps and rubble, crags, pebbles, grass and reeds |
@@ -50,7 +51,8 @@ Buildings are clean colony machines, onto which bone and flesh are grafted as th
 - **What moves is one mesh per pose**: `walk_00` and on, `attack_00` and on, `work_00` and on, and `idle`, `idle_01` and on. Make creatures with `person` in `cult.py` or `creature` in `motion.py`, which print the `stride` for the data file. A wrong stride makes feet slide.
 - **A movement tells a story**, such as grab, tear loose, eat, wind up. Write it with `p.do(rest, act=[...], idle=[...])`: the moments of a part between two blows or in a round of work, and in a round of idling. Pose 0 of an attack is the moment it lands. Let blows speed up (`"in"`) and throws slow down (`"out"`), hold still before and after, and give each story one big gesture, because small ones are lost from the game's camera. Why: "Movements show what somebody or something does" in [DECISIONS.md](../DECISIONS.md).
 - A type with `idles` fills all of the time between two blows. One without them is made the old way, with `key`: at 35% of the poses it must be back at rest, because the game stands idle from there until the next swing.
-- **What moves on a building** by itself is a named motion made with `moves` in `kit.py`, a function of time per part: `train`, `research`, `batch`, `done` or `fire`. `BuildingLook` says when each plays. It must begin and end the same, because the building rests there.
+- **What moves on a building** by itself is a named motion made with `moves` in `kit.py`, a function of time per part: `train`, `research`, `run`, `batch`, `done`, `launch`, `away`, `land` or `fire`. `BuildingLook` says when each plays. It must begin and end the same, because the building rests there. A part rests the way it is at the beginning of the first movement that has it, so give a part a size of 0 there if it only shows while something happens.
+- **Show the work where the camera sees it**: something 1 high hides 0.7 behind it. Put the action at the front or on top, and what is high at the back.
 - Nothing may float: whatever sits beside a machine needs a bracket, a rod or a hose that one can see.
 - `export` packs every file (`pack.py`), so poses cost less than half of what they would. Keep a unit near 15 MB.
 - **What an upgrade adds to a unit** is made inside `with p.graft("1"):`, at the end of the function, from the same joints as the rest. It is only added, never taken away, and must be seen from the game's camera.

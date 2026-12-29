@@ -339,16 +339,24 @@ MOVES = {}              # name of a movement -> (its seconds, {part: a function}
 def moves(name, seconds, **parts):
     """A movement of the model being made, for things whose parts are rigid. For each part a function
     of how far through it is, which returns how far it is moved, turned and scaled: ((x, y, z),
-    (x, y, z), size). A size can be a number or one for each side."""
+    (x, y, z), size). A size can be a number or one for each side. A part rests the way it is at the
+    beginning of the first movement that has it."""
     MOVES[name] = (seconds, parts)
 
 
 def _move(made, scale):
     """Turn the MOVES into animations with the same names in the game."""
     scene.render.fps = 30
-    for name, (seconds, parts) in MOVES.items():
-        count = round(seconds * 30)
+    first = {}                                # part -> how it is when the first movement that has it begins
+    for seconds, parts in MOVES.values():
         for title, how in parts.items():
+            first.setdefault(title, how(0))
+    # The last one wins where nothing plays, and that has to be the first.
+    for name, (seconds, parts) in reversed(MOVES.items()):
+        count = round(seconds * 30)
+        # The others wait as they are, whatever a movement before this one did to them.
+        waiting = {title: lambda t, pose=pose: pose for title, pose in first.items() if title not in parts}
+        for title, how in {**parts, **waiting}.items():
             o = made[title]
             at, turn, size = o.location.copy(), o.rotation_euler.copy(), o.scale.copy()
             o.animation_data_create().action = bpy.data.actions.new(name + "_" + title)
@@ -364,6 +372,11 @@ def _move(made, scale):
             track.mute = False
             o.animation_data.action = None
             o.location, o.rotation_euler, o.scale = at, turn, size
+    for title, (far, turned, large) in first.items():
+        o = made[title]
+        o.location += Vector(far) * scale
+        o.rotation_euler = [a + b for a, b in zip(o.rotation_euler, turned)]
+        o.scale = [max(s, .001) for s in ((large,) * 3 if isinstance(large, (int, float)) else large)]
 
 
 def _shade(verts, faces, ground):
@@ -463,3 +476,12 @@ def export(name, scale=1.0, ground=0.0):
                               export_vertex_color="ACTIVE", export_active_vertex_color_when_no_material=True, export_yup=True)
     pack(path)
     print("MADE", name, "parts:", len(made), "triangles:", count, "KB:", os.path.getsize(path) // 1024)
+
+
+def build_all(makers):
+    """Make and export models, by name, or only those that ONLY in the environment names."""
+    only = os.environ.get("ONLY", "").split()
+    for name, make in makers.items():
+        if not only or name in only:
+            make()
+            export(name)

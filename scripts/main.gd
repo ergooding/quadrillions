@@ -749,7 +749,6 @@ func _build_progress() -> void:
 	_research.name = "Research"
 	_research.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(_research)
-	_looks.follow(_training, _gathering, _research)
 
 	_government = Government.new()
 	_government.name = "Government"
@@ -766,6 +765,7 @@ func _build_progress() -> void:
 	_orbit.process_mode = Node.PROCESS_MODE_PAUSABLE
 	_orbit.stockpile = _setup.stockpile.duplicate()
 	add_child(_orbit)
+	_looks.follow(_training, _gathering, _research, _orbit)
 
 	_mission = Mission.new()
 	_mission.name = "Mission"

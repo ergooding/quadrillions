@@ -12,6 +12,7 @@
 [ext_resource type="Script" path="res://scripts/abilities/train_ability.gd" id="train"]
 [ext_resource type="Resource" path="res://resources/materials/rock.tres" id="material"]
 [ext_resource type="Script" path="res://scripts/abilities/sight_ability.gd" id="sight_ability"]
+[ext_resource type="PackedScene" path="res://resources/models/barracks.glb" id="model"]
 
 [sub_resource type="Resource" id="TrainAbility"]
 script = ExtResource("train")
@@ -35,6 +36,7 @@ hotkey = "B"
 footprint = Vector2i(3, 2)
 cost = {"money": 50, "stone": 10, "timber": 20}
 color = Color(0.42, 0.30, 0.55, 1.0)
+model = ExtResource("model")
 height = 1.7
 max_health = 80.0
 build_time = 25.0

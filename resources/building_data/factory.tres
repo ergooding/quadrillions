@@ -18,6 +18,7 @@
 [ext_resource type="Script" path="res://scripts/abilities/train_ability.gd" id="train_ability"]
 [ext_resource type="Script" path="res://scripts/abilities/sight_ability.gd" id="sight_ability"]
 [ext_resource type="Resource" path="res://resources/materials/metal.tres" id="metal"]
+[ext_resource type="PackedScene" path="res://resources/models/factory.glb" id="model"]
 
 [sub_resource type="Resource" id="Vehicles"]
 script = ExtResource("action_page")
@@ -60,6 +61,7 @@ cost = {"money": 100, "stone": 30, "timber": 30}
 footprint = Vector2i(3, 3)
 build_time = 25.0
 color = Color(0.6, 0.25, 0.3, 1)
+model = ExtResource("model")
 height = 1.9
 max_health = 120.0
 abilities = Array[ExtResource("ability")]([SubResource("TrainAbility"), SubResource("SightAbility"), SubResource("ResearchAbility")])
