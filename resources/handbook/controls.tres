@@ -25,7 +25,7 @@ Orders:
 Buildings:
 
 - With a Worker selected, B opens the build menu, and then a letter picks the building, such as B for the Barracks, R for the Factory, H for the Elevator, F for the Habitat (the Farm) or T for a Gun Tower. With nothing selected the build menu is open already.
-- A click places one building. Hold Shift to place more. E and Q turn it, and the white arrow shows its front. Towers and walls go on without it, until a right click or Esc. Walls have N for a line, E for a circle and P for a part of a circle. Q swaps whether circles begin at the center or the edge.
+- A click places one building. Hold Shift to place more. Hold the button and drag, or press E and Q, to turn it, and the white arrow shows its front. Towers and walls go on without it, until a right click or Esc. Walls have N for a line, E for a circle and P for a part of a circle. Q swaps whether circles begin at the center or the edge.
 - Q trains a Quarrier at the Stone Cutter, and W a Woodcutter at the Forestry Station.
 - U upgrades, and towers have D for damage, S for speed and N for range. R repairs, Y sets the rally point, and X pressed twice demolishes. Esc takes back the last unit in training, an upgrade or research.
 

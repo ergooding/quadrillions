@@ -1070,7 +1070,7 @@ func _on_build_requested(data: BuildingData) -> void:
 			data.display_name, "rocks" if extract.resource == Economy.STONE else "trees"
 		]
 	if data.can_turn():
-		hint += " Q and E turn it."
+		hint += " Drag, Q or E to turn."
 	var missing := Economy.missing(data.cost)
 	if not missing.is_empty():
 		hint = "Not enough %s for a %s yet." % [" or ".join(missing), data.display_name]
@@ -1294,9 +1294,9 @@ func _on_demolish_requested() -> void:
 
 
 ## Take back the last building, line or circle of walls or removal, or do it again. A shape
-## that is still being drawn is only given up.
+## that is still being drawn, or a building that is held to turn it, is only given up.
 func _on_undo_requested(redo: bool) -> void:
-	if _placer.is_drawing():
+	if _placer.has_begun():
 		_placer.cancel_step()
 		return
 	var result := _history.redo() if redo else _history.undo()

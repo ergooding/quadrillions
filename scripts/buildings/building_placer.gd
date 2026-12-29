@@ -1,7 +1,7 @@
 ## BuildingPlacer — attached to the main scene.
 ## Works out what the player is about to build, places it on left-click, and
 ## removes buildings. A click places one building and is done, or goes on with more of
-## them while Shift is held. Towers always go on (BuildingData.is_repeated) until the player
+## them while Shift is held. Dragging before the button is let go turns its front to the cursor. Towers always go on (BuildingData.is_repeated) until the player
 ## stops, and so do walls, which are drawn as lines and circles.
 ## main.gd calls cancel_step on right-click and Esc. PlacementPreview draws the plan.
 class_name BuildingPlacer
@@ -40,13 +40,19 @@ enum Tool {
 	PART_CIRCLE,
 }
 
-## How far the player is with a shape.
+## How far the player is with a shape or with turning a building.
 enum Step {
 	NONE,
+	## The button is held on a building: it stays there, and its front turns to the cursor.
+	TURNING,
 	## To the second point, either with the button held or by clicking there.
 	STRETCHING,
 	GOING_AROUND,
 }
+
+## How far the cursor must be dragged to turn a building, in cells. A click that slips a little
+## leaves it as it is.
+const TURN_DISTANCE: float = 1.5
 
 ## Milliseconds after which the plan is made again even if the cursor rests.
 const PLAN_LASTS: int = 200
@@ -77,6 +83,12 @@ var from_edge: bool = false
 ## Which way the front of what is placed looks, see BuildingData.AHEAD. It stays as the player
 ## left it. An elevator turns by itself; see facing_at.
 var facing: int = 0
+
+# While turning: where on the map the button went down, which way the building faced then, and
+# whether more of them are wanted after it.
+var _held_spot := Vector3.ZERO
+var _held_facing: int = 0
+var _goes_on: bool = false
 
 # The shape being drawn: the cell where the button went down, and for circles the center in
 # cells, the radius, the angle where it starts and how far it goes around from there.
@@ -131,6 +143,7 @@ func turn(quarters: int) -> bool:
 	if _active_data == null or not _active_data.can_turn():
 		return false
 	facing = posmod(facing + quarters, 4)
+	_held_facing = facing
 	if _is_pointing:
 		aim_at(_spot)
 	_update_plan()
@@ -186,6 +199,11 @@ func set_from_edge(value: bool) -> void:
 
 ## True while a line or circle of walls is being drawn.
 func is_drawing() -> bool:
+	return has_begun() and _step != Step.TURNING
+
+
+## True between the first click and the end of a shape, and while the button is held on a building.
+func has_begun() -> bool:
 	return _step != Step.NONE
 
 
@@ -210,7 +228,7 @@ func _process(_delta: float) -> void:
 	if _active_data != null:
 		if not _is_over_interface():
 			point_at(get_viewport().get_mouse_position())
-		elif not is_drawing():
+		elif not has_begun():
 			_is_pointing = false
 		_keep_plan_fresh()
 
@@ -222,7 +240,7 @@ func _input(event: InputEvent) -> void:
 		return
 	var button := event as InputEventMouseButton
 	if button.button_index == MOUSE_BUTTON_LEFT and not button.pressed:
-		release()
+		release(button.shift_pressed)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -233,9 +251,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		press(button.shift_pressed)
 
 
-## Give up the shape being drawn, or else stop placing.
+## Give up the shape being drawn or the building being turned, or else stop placing.
 func cancel_step() -> void:
-	if is_drawing():
+	if has_begun():
+		if _step == Step.TURNING:
+			facing = _held_facing
 		_step = Step.NONE
 		_update_plan()
 	else:
@@ -248,8 +268,8 @@ func point_at(screen_pos: Vector2) -> void:
 		camera.project_ray_origin(screen_pos), camera.project_ray_normal(screen_pos)
 	)
 	if hit == null:
-		# Above the horizon. A shape keeps the end it had.
-		_is_pointing = is_drawing()
+		# Above the horizon. A shape keeps the end it had, and a building its front.
+		_is_pointing = has_begun()
 		return
 	aim_at(hit)
 
@@ -258,6 +278,12 @@ func point_at(screen_pos: Vector2) -> void:
 func aim_at(spot: Vector3) -> void:
 	_is_pointing = true
 	_spot = spot
+	if _step == Step.TURNING:
+		var way := spot - _held_spot
+		way.y = 0.0
+		var is_dragged := way.length() >= TURN_DISTANCE * BuildGrid.CELL_SIZE
+		facing = BuildingData.facing_towards(way) if is_dragged else _held_facing
+		spot = _held_spot
 	# Center the footprint on the cursor.
 	_cell = BuildGrid.footprint_at(
 		spot, _active_data.turned(facing if _active_data.can_turn() else 0)).position
@@ -279,8 +305,8 @@ func aim_at(spot: Vector3) -> void:
 		_turn += angle_difference(_start_angle + _turn, arm.angle())
 
 
-## The mouse button went down: place a building, or start or end a shape. With go_on, more
-## of the same building can be placed after it.
+## The mouse button went down: hold a building to turn it, or start or end a shape. What can't
+## be turned is placed at once. With go_on, more of the same building can be placed after it.
 func press(go_on: bool = false) -> void:
 	_update_plan()
 	if plan.is_empty():
@@ -296,18 +322,34 @@ func press(go_on: bool = false) -> void:
 		_step = Step.STRETCHING
 		_is_held = true
 		_update_plan()
-	elif _build_plan() and not go_on and not _active_data.is_repeated:
+	elif _active_data.can_turn():
+		_held_spot = _spot
+		_held_facing = facing
+		_goes_on = go_on
+		_step = Step.TURNING
+		_is_held = true
+	else:
+		_place_one(go_on)
+
+
+func _place_one(go_on: bool) -> void:
+	if _build_plan() and not go_on and not _active_data.is_repeated:
 		_active_data = null
 		_is_pointing = false
 		_update_plan()
 		placement_done.emit()
 
 
-## The mouse button was let go. After a drag that is the second point. After a click, that
-## still has to be clicked, except for lines, which are a single wall then.
-func release() -> void:
+## The mouse button was let go: place the building that was held. For a shape, after a drag that
+## is the second point. After a click, that still has to be clicked, except for lines, which are
+## a single wall then. More of the same building can follow if Shift is held now or was before.
+func release(go_on: bool = false) -> void:
 	_is_held = false
-	if _step == Step.STRETCHING:
+	if _step == Step.TURNING:
+		_update_plan()
+		_step = Step.NONE
+		_place_one(go_on or _goes_on)
+	elif _step == Step.STRETCHING:
 		_end_stretching()
 
 

@@ -58,6 +58,12 @@ While a building is being placed, Q and E rotate it, and the player gets a good 
 - **Result:** in `main`. "Planning and building" in [DESIGN.md](DESIGN.md) says how it works.
 - **Unconfirmed:** that E turns with the clock and Q against it, by quarters, and that the direction stays for the next building. That Q and E keep their meaning for walls, which look the same from everywhere. The white arrow and the word "Front", that the building itself shows while it is placed instead of a green block, and that the arrow also shows on a selected building, unless that shoots or walks. That the front is where the flag starts, so that units come out there. That an elevator can't be turned, because it always has the cliff behind it, and that a building that walked stays the way it went.
 
+### Dragging while placing chooses which way a building faces
+Click, hold and drag while building selects the orientation.
+- **Why:** Evan's request. No reason recorded.
+- **Result:** in `main`, next to Q and E. "Turning" in [DESIGN.md](DESIGN.md) says how it works.
+- **Unconfirmed:** that the building stays where the button went down and its front turns to the cursor, that this takes a drag of one and a half cells, that a building is therefore placed when the button is let go and no longer when it goes down, and that a right click or Esc during the drag gives it up without placing.
+
 ### The battle is heard through the drone's microphone
 Sound has to portray the chaos and destruction of a great many at once, and still be legible.
 - **Decided by Evan:** a tinny drone microphone that depends on distance: the further out the camera is, the more details are lost to it. Clicking on something gives a direct feed of the sound from its perspective.
