@@ -56,6 +56,7 @@ var _history: BuildHistory = null
 var _map: MapData = null
 var _popups: LootPopups = null
 var _game_over_screen: GameOverScreen = null
+var _stats: RunStats = RunStats.new()
 var _route_preview: RoutePreview = null
 ## Only there in debug mode.
 var _debug_mode: DebugMode = null
@@ -792,8 +793,6 @@ func _build_game_over_screen() -> void:
 	_game_over_screen = GameOverScreen.new()
 	_game_over_screen.name = "GameOverScreen"
 	add_child(_game_over_screen)
-	# Connect kill counter so the overlay knows total kills at game-end.
-	_horde_manager.unit_killed.connect(_game_over_screen.record_kill)
 
 
 func _build_selection() -> void:
@@ -964,6 +963,9 @@ func _wire_signals() -> void:
 	_horde_manager.get_wave_spawner().others_warned.connect(_on_others_warned)
 	_vision.settlement_found.connect(_on_settlement_found)
 	_horde_manager.core_destroyed.connect(_on_core_destroyed)
+	_horde_manager.unit_killed.connect(func() -> void: _stats.kills += 1)
+	_training.unit_trained.connect(func(_unit: PlayerUnit) -> void: _stats.trained += 1)
+	_unit_manager.unit_lost.connect(func(_unit: PlayerUnit) -> void: _stats.lost += 1)
 
 
 # ---------------------------------------------------------------------------
@@ -973,6 +975,7 @@ func _wire_signals() -> void:
 ## The first one that the player finds wakes the natives up.
 func _on_settlement_found(settlement: Settlement) -> void:
 	var spawner := _horde_manager.get_wave_spawner()
+	_stats.found[_map.settlements.find(settlement)] = _played
 	_hud.ping(settlement.middle())
 	if spawner.waits_for_contact:
 		spawner.make_contact(settlement)
@@ -986,7 +989,8 @@ func _on_settlement_found(settlement: Settlement) -> void:
 		_tell("You have found another settlement of the natives.", UiArt.RED)
 
 
-func _on_settlement_destroyed(_settlement: Settlement) -> void:
+func _on_settlement_destroyed(settlement: Settlement) -> void:
+	_stats.destroyed[_map.settlements.find(settlement)] = _played
 	if _horde_manager.get_wave_spawner().waits_for_contact:
 		_tell("Settlement destroyed. The others were never warned.")
 	else:
@@ -1129,10 +1133,13 @@ func _repair() -> void:
 				else "Repairs take a worker, and all of yours were told to stay where they are.")
 
 
-## Have the selected towers go for the next kind of target.
+## Have the selected towers go for the next kind of target, whatever their upgrades.
 func _aim() -> void:
 	var next := (_tower_system.aim_of(_selection.building) + 1) % TowerSystem.AIM_NAMES.size()
-	for building: Node3D in _selection.leading_buildings():
+	var data: BuildingData = _selection.building.get_meta("building_data")
+	for building: Node3D in _selection.buildings:
+		if building.get_meta("building_data") != data or BuildGrid.is_site(building):
+			continue
 		_tower_system.set_aim(building, next as TowerSystem.Aim)
 	_hud.show_message("Target: %s." % TowerSystem.AIM_NAMES[next])
 
@@ -1435,7 +1442,7 @@ func _end_run(is_won: bool) -> void:
 	_freeze_for_game_over()
 	if _setup.is_expedition and Campaign.current != null:
 		Campaign.current.finish(is_won, _orbit.stockpile)
-	_game_over_screen.show_result(is_won, _setup, _mission.current_wave())
+	_game_over_screen.show_result(is_won, _setup, _mission.current_wave(), _stats, _played)
 
 
 ## Stop camera, building and pause input too once the run has ended.
@@ -1666,7 +1673,7 @@ func _describe_run() -> Dictionary:
 		"groups": _selection.save(links),
 		"camera": _camera_rig.save(),
 		"interface": _hud.save(),
-		"kills": _game_over_screen.kills(),
+		"stats": _stats.save(),
 		"debug": _debug_mode.save() if _debug_mode != null else {},
 	}
 
@@ -1700,6 +1707,8 @@ func _restore_run() -> void:
 	Economy.restore(_saved["economy"], _links)
 	BuildingPlacer.restore_health(_saved["buildings"], _links)
 	_played = _saved["played"]
+	# Older games only have the kills.
+	_stats.restore(_saved.get("stats", {"kills": _saved.get("kills", 0)}))
 	_saved_at = _played
 	_autosave_at = _played + AUTOSAVE_TIME
 
@@ -1709,7 +1718,6 @@ func _show_restored_run() -> void:
 	_selection.restore(_saved["groups"], _links)
 	_camera_rig.restore(_saved["camera"])
 	_hud.restore(_saved["interface"])
-	_game_over_screen.set_kills(_saved["kills"])
 	if _debug_mode != null and not _saved["debug"].is_empty():
 		_debug_mode.restore(_saved["debug"])
 	_vision.look_now()

@@ -1653,7 +1653,6 @@ func _work_text(building: Node3D) -> String:
 
 ## Fill in several things that are selected together.
 func _show_group(things: Array) -> void:
-	var counts: Dictionary = {}   # data of the type -> how many
 	var hp := 0.0
 	var max_hp := 0.0
 	var sites := 0
@@ -1662,7 +1661,6 @@ func _show_group(things: Array) -> void:
 	var in_training := 0
 	for thing: Variant in things:
 		var data: Resource = thing.get_meta("building_data") if thing is Node3D else thing.data
-		counts[data] = counts.get(data, 0) + 1
 		if thing is Node3D and BuildGrid.is_site(thing):
 			sites += 1
 			built += _construction.progress_of(thing)
@@ -1675,9 +1673,8 @@ func _show_group(things: Array) -> void:
 			)
 			in_training += _training.queue_of(thing).size()
 
-	var types := counts.keys()
-	var lead: Variant = _selection.building if _selection.building != null else (
-		_selection.own_unit if _selection.own_unit != null else _selection.unit)
+	var types := _selection.types()
+	var lead: Variant = _selection.leader()
 	var first: Resource = lead.get_meta("building_data") if lead is Node3D else lead.data
 	_portrait.show_type(first)
 	_name_label.add_theme_color_override(
@@ -1688,10 +1685,10 @@ func _show_group(things: Array) -> void:
 		_description_label.text = _loot_text(first) if first is EnemyData else first.description
 	else:
 		# The type whose commands show. Tab goes to the next one.
-		_name_label.text = "%d x %s" % [counts[first], first.display_name]
+		_name_label.text = _count_text(lead)
 		var parts := PackedStringArray()
-		for data: Resource in types:
-			parts.append("%d x %s" % [counts[data], data.display_name])
+		for thing: Variant in types:
+			parts.append(_count_text(thing))
 		_description_label.text = "Selected: %s. [Tab] for the next type." % ", ".join(parts)
 
 	var notes := PackedStringArray()
@@ -1713,6 +1710,15 @@ func _show_group(things: Array) -> void:
 		_health_bar.queue_redraw()
 	else:
 		_show_health(hp, max_hp)
+
+
+## How many of a type are selected, such as "3 x Gun Tower (Damage II)".
+func _count_text(thing: Variant) -> String:
+	var data: Resource = thing.get_meta("building_data") if thing is Node3D else thing.data
+	var levels := Improvements.describe_levels(thing) if thing is Node3D else ""
+	return "%d x %s%s" % [
+		_selection.alike(thing).size(), data.display_name,
+		" (%s)" % levels if levels != "" else ""]
 
 
 ## Whether a unit or building of the player has anything to hurt natives with.

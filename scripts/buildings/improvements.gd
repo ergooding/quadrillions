@@ -63,6 +63,20 @@ static func level_of(building: Node3D, what: ImprovementData) -> int:
 	return building.get_meta(LEVELS, {}).get(what, 0)
 
 
+## Whether two buildings are equally far with every improvement.
+static func have_same_levels(a: Node3D, b: Node3D) -> bool:
+	return a.get_meta(LEVELS, {}) == b.get_meta(LEVELS, {})
+
+
+## Such as "Damage II, Range I", in the order of the buttons, or "" for none.
+static func describe_levels(building: Node3D) -> String:
+	var parts := PackedStringArray()
+	for what: ImprovementData in (building.get_meta("building_data") as BuildingData).improvements:
+		if level_of(building, what) > 0:
+			parts.append(what.level_name(level_of(building, what)))
+	return ", ".join(parts)
+
+
 static func set_levels(building: Node3D, levels: Dictionary) -> void:
 	building.set_meta(LEVELS, levels)
 	building.set_meta(ATTACK, _improve(AttackAbility.of(building.get_meta("building_data")), levels))

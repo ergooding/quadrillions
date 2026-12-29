@@ -16,6 +16,12 @@ A few sentences about who they are and where they come from, in their article un
 - **Result:** all 17 units of the player and all 21 natives have one.
 - **Unconfirmed:** the texts. That the cult is cheerful about what it does, while the natives are bakers, clockmakers and students who had other plans. That buildings have none.
 
+### The end of a mission shows stats
+The screen at the end of a run shows how long it took, when the first contact was, how many units were trained and lost, and when each settlement was destroyed.
+- **Decided by Evan:** basic stats when a mission is done, such as the time to first contact, the time to the destruction of each settlement, units trained and killed, and the overall time.
+- **Result:** in `main`. They are saved with the run.
+- **Unconfirmed:** that "units killed" shows both the player's units that were lost and the natives that were killed. That each settlement has the time it was found, the time it was destroyed and the difference. That paused time doesn't count. That "trained" leaves out units that come for free, while "lost" counts them. That a lost mission shows the stats too, and Waves leaves out what was found, because everything is known there.
+
 ### Policies and doctrines deepen over time
 This is what makes the small bonuses add up over a run.
 - **Decided by Evan:** that a policy gains a small step every few minutes in force and loses them when it is taken back, and that a doctrine can be picked again to strengthen it. The other options were to pick one of three small bonuses regularly, or to only have smaller numbers.
@@ -54,6 +60,11 @@ What moves tells a story that ends in its job, with moments of rest in between, 
 - **Unconfirmed:** what each of them does. That a unit fills the whole time between two blows with what it does with its catch and how it winds up. That the Stone Cutter saws two rocks for every batch a Quarrier brings, and that its first model looks like it does. That a tower without a target looks to one side and then to the other, and that the dish of the Town Hall turns in steps.
 
 ## 2026-12-28
+
+### Towers are only alike with the same upgrades
+- **Decided by Evan:** that towers count as alike only if they are on the same upgrade level. It adds to "Several things can be selected at once", where the level already had to match for buildings.
+- **Result:** in `main`, for a double click, Tab and the upgrade buttons.
+- **Unconfirmed:** that all of damage, speed, range and fire have to be at the same level, because towers have no level of their own, rather than their sum. That an upgrade still being worked on doesn't count yet. That choosing a target still goes to all selected towers of that kind.
 
 ### The Juggernaut can be selected and ordered together with units
 - **Decided by Evan:** that the Juggernaut can be part of a selection of units. It replaces that buildings and units never mix, under "Several things can be selected at once".

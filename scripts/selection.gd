@@ -131,13 +131,24 @@ func leading_buildings() -> Array[Node3D]:
 	return buildings.filter(func(node: Node3D) -> bool: return _are_alike(node, first))
 
 
-## One of each type that is selected.
+## One of each type that is selected. Buildings at different levels are different types, those
+## of their improvements included.
 func types() -> Array:
 	var result: Array = []
 	for thing: Variant in all():
 		if not result.any(func(other: Variant) -> bool: return _are_alike(thing, other)):
 			result.append(thing)
 	return result
+
+
+## All that is selected of the same type as something.
+func alike(first: Variant) -> Array:
+	return all().filter(func(thing: Variant) -> bool: return _are_alike(thing, first))
+
+
+## The one of what is selected whose type leads, or null.
+func leader() -> Variant:
+	return _lead
 
 
 ## Have the next type lead, or with step -1 the one before.
@@ -425,13 +436,14 @@ func _is_there(thing: Variant) -> bool:
 	return true   # buildings say so themselves; see _on_building_gone
 
 
-## True for two things of the same type. Every level of a building is a type of its
-## own, and one that is not finished yet is not like one that is.
+## True for two things of the same type. Every level of a building is a type of its own, and so
+## is every combination of its improvements. One that is not finished yet is not like one that is.
 static func _are_alike(a: Variant, b: Variant) -> bool:
 	if a is Node3D and b is Node3D:
 		return (
 			a.get_meta("building_data") == b.get_meta("building_data")
 			and BuildGrid.is_site(a) == BuildGrid.is_site(b)
+			and Improvements.have_same_levels(a, b)
 		)
 	return not a is Node3D and not b is Node3D and a.data == b.data
 
