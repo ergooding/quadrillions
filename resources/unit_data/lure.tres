@@ -49,6 +49,7 @@ story = "Cantor Ivy was given the voice of the God in a smaller size, after her 
 hotkey = "L"
 needs_tech = ExtResource("grafting")
 cost = {"money": 40, "organic": 10}
+is_retired = true
 train_time = 8.0
 population = 1
 guard_range = 4.0

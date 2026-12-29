@@ -5,8 +5,9 @@ extends Resource
 ## The civilization of the world says who that is.
 @export var role: Civilization.Role = Civilization.Role.RUNNER
 
-## How much of a wave's threat one takes up. A foot soldier is 1.
-@export var threat: float = 1.0
+## How many times its worth it takes up of a wave's strength, for what is more dangerous than its
+## size says.
+@export var counts_as: float = 1.0
 
 ## The first wave it can be in, counted from 1.
 @export var from_wave: int = 1

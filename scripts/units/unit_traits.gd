@@ -36,7 +36,8 @@ func update(delta: float) -> void:
 		if burst.left <= 0.0:
 			_horde.burst.emit(burst.at, burst.ability.radius * SEED_SIZE, burst.ability.color)
 			_horde.blast(burst.at, burst.ability.radius * SEED_SIZE, (
-				burst.ability.damage * SEED_DAMAGE * Progress.factor(StatBonus.Stat.UNIT_DAMAGE)))
+				burst.ability.damage * SEED_DAMAGE * Progress.factor(StatBonus.Stat.UNIT_DAMAGE)),
+				burst.ability.types)
 	_seeds = _seeds.filter(func(burst: Seed) -> bool: return burst.left > 0.0)
 
 
@@ -122,4 +123,5 @@ func _land(unit: PlayerUnit) -> void:
 	_horde.exploded.emit(unit.position, landing.push, unit.data.color)
 	_horde.blast(
 		unit.position, landing.push.radius,
-		landing.damage * Progress.factor(StatBonus.Stat.UNIT_DAMAGE), unit.count)
+		landing.damage * Progress.factor(StatBonus.Stat.UNIT_DAMAGE), LandingAbility.TYPES,
+		unit.count)

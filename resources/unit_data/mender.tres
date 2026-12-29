@@ -51,6 +51,7 @@ story = "Mother Vell has returned nine hundred of the Faithful to the slaughter,
 hotkey = "M"
 needs_tech = ExtResource("symbiosis")
 cost = {"money": 120, "timber": 30, "organic": 50}
+is_retired = true
 train_time = 28.0
 population = 4
 guard_range = 8.0

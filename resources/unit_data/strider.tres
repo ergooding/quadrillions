@@ -1,12 +1,12 @@
-[gd_resource type="Resource" script_class="UnitData" load_steps=30 format=3]
+[gd_resource type="Resource" script_class="UnitData" load_steps=28 format=3]
 
+[ext_resource type="Resource" path="res://resources/tech_data/musculature.tres" id="musculature"]
 [ext_resource type="PackedScene" path="res://resources/models/strider.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="unit_data"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="Script" path="res://scripts/abilities/move_ability.gd" id="move_ability"]
 [ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack_ability"]
 [ext_resource type="Script" path="res://scripts/abilities/push.gd" id="push"]
-[ext_resource type="Script" path="res://scripts/abilities/armor_ability.gd" id="armor_ability"]
 [ext_resource type="Script" path="res://scripts/abilities/block_ability.gd" id="block"]
 [ext_resource type="Script" path="res://scripts/abilities/upkeep_ability.gd" id="upkeep"]
 [ext_resource type="Script" path="res://scripts/abilities/sight_ability.gd" id="sight_ability"]
@@ -14,7 +14,6 @@
 [ext_resource type="Resource" path="res://resources/parts/dig_in.tres" id="dig_in"]
 [ext_resource type="Resource" path="res://resources/travel/legs.tres" id="travel"]
 [ext_resource type="Resource" path="res://resources/shot_looks/bolt.tres" id="look"]
-[ext_resource type="Resource" path="res://resources/tech_data/grafting.tres" id="grafting"]
 [ext_resource type="Resource" path="res://resources/unit_upgrades/strider_pistons.tres" id="strider_pistons"]
 [ext_resource type="Resource" path="res://resources/unit_upgrades/strider_heavy_gun.tres" id="strider_heavy_gun"]
 [ext_resource type="Resource" path="res://resources/unit_upgrades/strider_climber.tres" id="strider_climber"]
@@ -45,14 +44,11 @@ at_close = SubResource("Arm")
 look = ExtResource("look")
 shot_color = Color(0.55, 0.95, 1.0, 1)
 
-[sub_resource type="Resource" id="ArmorAbility"]
-script = ExtResource("armor_ability")
-
 [sub_resource type="Resource" id="BlockAbility"]
 script = ExtResource("block")
 line_length = 2
 is_square = true
-holds = 5
+holds = 12
 
 [sub_resource type="Resource" id="UpkeepAbility"]
 script = ExtResource("upkeep")
@@ -67,11 +63,11 @@ script = ExtResource("unit_data")
 id = "strider"
 display_name = "Strider"
 material = ExtResource("metal")
-description = "A giant from the waist up, on four legs of pistons. Wades through mire and climbs cliffs, but not while it fights. An arm sweeps what comes close."
+description = "A giant from the waist up, on four legs of pistons. Wades through mire and climbs cliffs, but not while it fights. Crowds have to go around it."
 story = "Canon Bartle lost his legs in a siege, and was issued four from a mining rig, which had lost its miner. The legs are the senior partner and attend services without him. He has asked us to put on record that the cliff was their decision. Grease them weekly and thank each by name: they are Prudence, Prudence, Mercy, and the bad one."
 hotkey = "W"
-needs_tech = ExtResource("grafting")
-cost = {"money": 230, "stone": 60, "organic": 90}
+needs_tech = ExtResource("musculature")
+cost = {"money": 320, "stone": 80, "organic": 100}
 train_time = 48.0
 population = 7
 guard_range = 9.0
@@ -81,6 +77,6 @@ model = ExtResource("model")
 height = 2.4
 size = 1.0
 stride = 1.2
-abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("AttackAbility"), SubResource("ArmorAbility"), SubResource("BlockAbility"), SubResource("UpkeepAbility"), ExtResource("dig_in"), SubResource("SightAbility")])
+abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("AttackAbility"), SubResource("BlockAbility"), SubResource("UpkeepAbility"), ExtResource("dig_in"), SubResource("SightAbility")])
 upgrades = Array[ExtResource("unit_upgrade_data")]([ExtResource("strider_pistons"), ExtResource("strider_heavy_gun"), ExtResource("strider_climber"), ExtResource("strider_stomp")])
 sound = ExtResource("sound_set")

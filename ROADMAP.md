@@ -10,7 +10,8 @@ The game can be played from the menu to the end of a campaign. Most of it was bu
 |---|---|
 | **The maze**: walls as lines and circles, towers, a preview of the enemies' ways, planning while paused | In, and the core of the game |
 | **Swarms**: up to 2000 at once, three civilizations with seven roles each | In. Smooth on a gaming PC with up to 499 at once; more is only measured on a slow cloud machine ([#49](https://github.com/ergooding/quadrillions/issues/49)) |
-| **The player's side**: 14 kinds of units for armies, the Juggernaut, armies, upgrades for everything | In |
+| **The player's side**: four kinds of units for armies in sizes up to a tower's worth, the Juggernaut up to ten towers', armies, upgrades for everything | In. Ten more kinds are set aside until each has a job |
+| **Damage and armor**: six physical types of damage, three kinds of armor | In, only tested by scripts. Elements such as ice and acid come later |
 | **Economy**: five resources, gathering, deposits that run out, upkeep | In. Income still needs balancing ([#48](https://github.com/ergooding/quadrillions/issues/48)) |
 | **Research and government** | In |
 | **Maps**: generated from layers, with height, weather and fire | In. A larger map is wanted ([#44](https://github.com/ergooding/quadrillions/issues/44)) |
@@ -26,7 +27,7 @@ The game can be played from the menu to the end of a campaign. Most of it was bu
 
 Nothing here is promised, and the order isn't decided.
 
-1. **Balance from played runs** ([#48](https://github.com/ergooding/quadrillions/issues/48)): a first pass made towers far stronger than units and waves further apart. Every fight is recorded now, so the numbers can follow from real runs. The combat numbers are in [tables](resources/combat/README.md).
+1. **Balance from played runs** ([#48](https://github.com/ergooding/quadrillions/issues/48)): everything has a size measured in Gun Towers now, and costs, waves and unlocks follow it, but nobody has played it yet. Every fight is recorded now, so the numbers can follow from real runs. The combat numbers are in [tables](resources/combat/README.md).
 2. **A larger map** ([#44](https://github.com/ergooding/quadrillions/issues/44)), and **measuring the largest swarms** on a real PC ([#49](https://github.com/ergooding/quadrillions/issues/49)).
 3. **An interface that leads to better ways to play** ([#43](https://github.com/ergooding/quadrillions/issues/43)).
 4. **Held worlds**: whether they keep running while the player is away ([#50](https://github.com/ergooding/quadrillions/issues/50)).

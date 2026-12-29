@@ -3,6 +3,8 @@
 class_name ThornsAbility
 extends Ability
 
+const TYPES: PackedInt32Array = [ArmorAbility.Damage.PIERCE]
+
 ## Damage to the attacker for every hit.
 @export var damage: float = 3.0
 

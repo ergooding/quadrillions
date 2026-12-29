@@ -64,6 +64,7 @@ story = "There is a waiting list, and Postulant Wick has been at the top of it s
 hotkey = "T"
 needs_tech = ExtResource("symbiosis")
 cost = {"money": 70, "timber": 10, "organic": 50}
+is_retired = true
 train_time = 18.0
 population = 3
 guard_range = 8.0

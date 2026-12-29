@@ -6,7 +6,7 @@ extends RefCounted
 
 ## How much longer a way around may be, in cells of plain ground, to save breaking
 ## through one point of health. Only matters where every way is closed.
-const COST_PER_HEALTH: float = 0.25
+const COST_PER_HEALTH: float = 0.0625
 
 ## Per cell: 0 if free, or else what it costs to break through.
 var walls: PackedFloat32Array = PackedFloat32Array()

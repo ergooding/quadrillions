@@ -360,15 +360,15 @@ func _physics_process(delta: float) -> void:
 
 
 ## Take health from a unit, less what its armor stops. Enemies call this. at is where it is hit,
-## which says who falls first in a squad. blow says how they die if this kills them. pierced is
-## the share of its armor that this goes through.
+## which says who falls first in a squad. blow says how they die if this kills them. types are
+## those of the damage, as ArmorAbility.Damage. None goes through armor.
 func damage(
 		unit: PlayerUnit, amount: float, at: Vector3 = unit.position, blow: Blow = null,
-		pierced: float = 0.0) -> void:
+		types: PackedInt32Array = []) -> void:
 	if not unit.is_alive():
 		return
 	var taken := unit.damage_share() * AttackAbility.damage_to(
-		unit.data, amount, pierced, BuildGrid.has_stand(unit))
+		unit.data, amount, types, 0.0, BuildGrid.has_stand(unit))
 	var recorder := horde_manager.recorder
 	if recorder != null:
 		var by := horde_manager.attacker if blow == null or blow.cause != Blow.Cause.FIRE else null
@@ -387,18 +387,18 @@ func damage(
 
 
 ## Hurt every unit around a spot, and everybody of a squad that is in it.
-func blast(at: Vector3, radius: float, amount: float) -> void:
+func blast(at: Vector3, radius: float, amount: float, types: PackedInt32Array) -> void:
 	for unit: PlayerUnit in units:
 		if unit.squad == null:
 			var spot := unit.nearest_spot(at)
 			if spot.distance_to(at) <= radius:
-				damage(unit, amount, spot, Blow.new(Blow.Cause.BLAST, spot - at))
+				damage(unit, amount, spot, Blow.new(Blow.Cause.BLAST, spot - at), types)
 			continue
 		# Nobody can lose more than their own share of the health.
 		var most := unit.max_health() / unit.data.members
 		for spot: Vector3 in unit.bodies():
 			if spot.distance_to(at) <= radius:
-				damage(unit, minf(amount, most), spot, Blow.new(Blow.Cause.BLAST, spot - at))
+				damage(unit, minf(amount, most), spot, Blow.new(Blow.Cause.BLAST, spot - at), types)
 
 
 ## Throw the units around a spot, or for a sweep those in front of whoever strikes there. In a
@@ -473,7 +473,8 @@ func _go_off(at: Vector3, ability: BurstAbility, count: KillCount) -> void:
 	else:
 		horde_manager.burst.emit(at, ability.radius, ability.color)
 	horde_manager.blast(
-		at, ability.radius, ability.damage * Progress.factor(StatBonus.Stat.UNIT_DAMAGE), count)
+		at, ability.radius, ability.damage * Progress.factor(StatBonus.Stat.UNIT_DAMAGE),
+		ability.types, count)
 	if ability.ignites:
 		horde_manager.ignited.emit(at, ability.radius, 1.0, true)
 	_traits.scatter(at, ability)
@@ -842,8 +843,8 @@ func _choose_target(unit: PlayerUnit) -> HordeUnit:
 	var near_post: Array[HordeUnit] = []
 	var in_reach: HordeUnit = null
 	var in_reach_distance := INF
-	# A unit that closes the way doesn't leave it to chase anybody.
-	var chases := unit.block == null or advances
+	# Most of those who close the way don't leave it to chase anybody.
+	var chases := unit.block == null or unit.block.chases or advances
 	var height := Terrain.ground_height(unit.position)
 	var looks := maxf(
 		middle.distance_to(unit.position) + unit.data.guard_range,
@@ -890,6 +891,7 @@ func _choose_target(unit: PlayerUnit) -> HordeUnit:
 		var path := NavManager.find_path(from, goal, unit.travel)
 		if _leads_to(path, from, goal, unit):
 			unit.mover.follow(path)
+			BuildGrid.leave_stand(unit)
 			return enemy
 	return null
 
@@ -1059,16 +1061,21 @@ func _separate(delta: float) -> void:
 		for j: int in range(units.size()):
 			if i == j or units[j].squad != null:
 				continue
+			# Heavier armor stands its ground: the lighter one makes room.
+			if ArmorAbility.kind_of(units[j].data) < ArmorAbility.kind_of(unit.data):
+				continue
 			var offset := unit.position - units[j].position
 			var room := unit.data.radius + units[j].data.radius
 			if offset.length_squared() >= room * room:
 				continue
 			if offset.length_squared() < 0.0001:
 				offset = Vector3.RIGHT.rotated(Vector3.UP, i * 2.4)
-			if unit.march != null and unit.march == units[j].march and (
-				Formation.row_of(unit) != Formation.row_of(units[j])
+			if (ArmorAbility.kind_of(unit.data) == ArmorAbility.Kind.LIGHT and unit.mover.is_walking()) or (
+				unit.march != null and unit.march == units[j].march and (
+					Formation.row_of(unit) != Formation.row_of(units[j])
+				)
 			):
-				# Those who pass each other don't hold each other up.
+				# Those who pass each other don't hold each other up, and light ones slip past anybody.
 				offset -= unit.mover.facing * offset.dot(unit.mover.facing)
 				if offset.length_squared() < 0.0001:
 					continue

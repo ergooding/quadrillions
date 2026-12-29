@@ -10,14 +10,14 @@
 [sub_resource type="Resource" id="Change1"]
 script = ExtResource("ability_change")
 part = "ArmorAbility"
-property = "amount"
-plus = 1.0
+property = "more"
+plus = 0.1
 
 [resource]
 script = ExtResource("unit_upgrade_data")
 id = "mauler_hide"
 display_name = "Hide"
-description = "Thick hide over the shoulders takes another 1 off every hit."
+description = "Thick hide over the shoulders takes another tenth off every hit."
 icon = "plate"
 hotkey = "H"
 cost = {"money": 180, "stone": 40, "organic": 70}

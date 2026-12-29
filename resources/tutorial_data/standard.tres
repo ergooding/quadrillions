@@ -1,5 +1,7 @@
-[gd_resource type="Resource" script_class="TutorialData" load_steps=53 format=3]
+[gd_resource type="Resource" script_class="TutorialData" load_steps=57 format=3]
 
+[ext_resource type="Script" path="res://scripts/tutorial/tech_check.gd" id="tech_check"]
+[ext_resource type="Resource" path="res://resources/tech_data/grafting.tres" id="grafting"]
 [ext_resource type="Script" path="res://scripts/tutorial/tutorial_data.gd" id="data_script"]
 [ext_resource type="Script" path="res://scripts/tutorial/tutorial_step.gd" id="step_script"]
 [ext_resource type="Resource" path="res://resources/speakers/quartermaster.tres" id="quartermaster"]
@@ -16,8 +18,8 @@
 [ext_resource type="Resource" path="res://resources/unit_data/stalker.tres" id="stalker"]
 [ext_resource type="Script" path="res://scripts/tutorial/settlement_check.gd" id="settlement_check"]
 [ext_resource type="Script" path="res://scripts/tutorial/wave_check.gd" id="wave_check"]
-[ext_resource type="Resource" path="res://resources/building_data/factory.tres" id="factory"]
-[ext_resource type="Resource" path="res://resources/unit_data/mauler.tres" id="mauler"]
+[ext_resource type="Resource" path="res://resources/building_data/laboratory.tres" id="laboratory"]
+[ext_resource type="Resource" path="res://resources/unit_data/breaker.tres" id="breaker"]
 [ext_resource type="Resource" path="res://resources/unit_data/marksman.tres" id="marksman"]
 
 [sub_resource type="Resource" id="departure"]
@@ -178,44 +180,57 @@ detail = "Press Space to see its way as arrows. Add walls and towers along it if
 lines = PackedStringArray("They've seen us. They're coming, in a very neat line.", "Whatever falls is organic material. We'll need it.")
 check = SubResource("wave_check")
 
-[sub_resource type="Resource" id="factory_check"]
+[sub_resource type="Resource" id="laboratory_check"]
 script = ExtResource("building_check")
-building = ExtResource("factory")
+building = ExtResource("laboratory")
 
-[sub_resource type="Resource" id="factory"]
+[sub_resource type="Resource" id="laboratory"]
 script = ExtResource("step_script")
-id = "factory"
-title = "Build a Factory"
-detail = "Open Military [M] and pick the Factory [R]."
-lines = PackedStringArray("The dead go into the Factory, and squads come out.", "I've lent you a barrel to start with. I'd like the barrel back.")
-check = SubResource("factory_check")
-points_to = ExtResource("factory")
+id = "laboratory"
+title = "Build a Laboratory"
+detail = "Open Civic [I] and pick the Laboratory [S]. Research there opens better troops, towers and buildings."
+lines = PackedStringArray("The dead go to Canon Bartle in the Laboratory, who asks them what they'd like to be.", "Knock before you go in. The door was a deacon.")
+check = SubResource("laboratory_check")
+points_to = ExtResource("laboratory")
+
+[sub_resource type="Resource" id="research_check"]
+script = ExtResource("tech_check")
+tech = ExtResource("grafting")
+
+[sub_resource type="Resource" id="research"]
+script = ExtResource("step_script")
+id = "research"
+title = "Research Grafting"
+detail = "Click the Laboratory, open Flesh [L] and pick Grafting [G]. It takes organic material."
+lines = PackedStringArray("Grafting is how one arm becomes several.", "I've lent you a barrel to start with. I'd like the barrel back.")
+check = SubResource("research_check")
+points_to = ExtResource("grafting")
 
 [sub_resource type="Resource" id="army_check"]
 script = ExtResource("unit_check")
-unit = ExtResource("mauler")
-amount = 2
+unit = ExtResource("breaker")
+amount = 4
 
 [sub_resource type="Resource" id="army"]
 script = ExtResource("step_script")
 id = "army"
-title = "Train 2 squads of Maulers"
-detail = "Click the Factory and train 2 squads of Maulers [M]."
-lines = PackedStringArray("Maulers stand in the way. They're good at it.", "If a big wave comes, get them home behind the towers.")
+title = "Train 4 Breakers"
+detail = "Click the Barracks and train 4 Breakers [B]."
+lines = PackedStringArray("Breakers stand in the way. They're good at it. They also eat walls.", "If a big wave comes, get them home behind the towers.")
 check = SubResource("army_check")
-points_to = ExtResource("mauler")
+points_to = ExtResource("breaker")
 
 [sub_resource type="Resource" id="marksmen_check"]
 script = ExtResource("unit_check")
 unit = ExtResource("marksman")
-amount = 8
+amount = 12
 
 [sub_resource type="Resource" id="marksmen"]
 script = ExtResource("step_script")
 id = "marksmen"
-title = "Train 8 Marksmen"
-detail = "Build a second Habitat for more supplies. Then click the Barracks and train 8 Marksmen [M]. Up close and alone they are lost."
-lines = PackedStringArray("Marksmen shoot from behind the Maulers. Keep them there.", "They can't blink, so somebody does it for them.")
+title = "Train 12 Marksmen"
+detail = "Build a second Habitat for more supplies. Then click the Barracks and train 12 Marksmen [M]. Up close they are lost against blades."
+lines = PackedStringArray("Marksmen shoot from behind the Breakers. Keep them there.", "They can't blink, so somebody does it for them.")
 check = SubResource("marksmen_check")
 points_to = ExtResource("marksman")
 
@@ -237,4 +252,4 @@ speaker = ExtResource("quartermaster")
 departure = SubResource("departure")
 landing = SubResource("landing")
 homecoming = SubResource("homecoming")
-steps = Array[ExtResource("step_script")]([SubResource("look"), SubResource("pause"), SubResource("stone"), SubResource("timber"), SubResource("supplies"), SubResource("towers"), SubResource("walls"), SubResource("barracks"), SubResource("scout"), SubResource("contact"), SubResource("wave"), SubResource("factory"), SubResource("army"), SubResource("marksmen"), SubResource("conquest")])
+steps = Array[ExtResource("step_script")]([SubResource("look"), SubResource("pause"), SubResource("stone"), SubResource("timber"), SubResource("supplies"), SubResource("towers"), SubResource("walls"), SubResource("barracks"), SubResource("scout"), SubResource("contact"), SubResource("wave"), SubResource("laboratory"), SubResource("research"), SubResource("army"), SubResource("marksmen"), SubResource("conquest")])

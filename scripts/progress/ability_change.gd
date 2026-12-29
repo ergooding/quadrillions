@@ -14,7 +14,7 @@ const NAMES: Dictionary = {
 	"AttackAbility.interval": "attack speed",
 	"AttackAbility.at_close:damage": "damage up close",
 	"AttackAbility.against_buildings": "damage to buildings",
-	"ArmorAbility.amount": "armor",
+	"ArmorAbility.more": "armor against everything",
 	"AttackAbility.salvo": "targets at once",
 	"NoticeAbility.distance": "range of its call",
 	"LeechAbility.share": "healing from kills",
@@ -60,6 +60,8 @@ func describe() -> String:
 	var title: String = NAMES.get("%s.%s" % [part, property], "")
 	if title == "":
 		return ""
+	if part == "ArmorAbility":
+		return "%+d%% %s" % [roundi(plus * 100.0), title]
 	if plus != 0.0:
 		return "%s %s" % [("%+.1f" % plus).trim_suffix(".0"), title]
 	# Less time between two attacks is more speed.

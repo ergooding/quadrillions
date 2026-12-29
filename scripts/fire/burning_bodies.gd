@@ -197,12 +197,12 @@ func step(time: float) -> void:
 		if torch.native != null:
 			horde_manager.damage_unit(
 				torch.native, time * recipe.body_damage_to(torch.data().max_health),
-				Vector3.ZERO, null, null, 1.0)
+				Vector3.ZERO)
 		else:
 			unit_manager.damage(
 				torch.unit, time * recipe.body_damage_to(
 					torch.unit.max_health() / torch.unit.data.members),
-				at, Blow.new(Blow.Cause.FIRE), 1.0)
+				at, Blow.new(Blow.Cause.FIRE))
 		if torch.left <= 0.0:
 			_torches.erase(body)
 	_forget_the_dead()

@@ -55,6 +55,7 @@ story = "Provost Gulla has not been able to close her mouth since her ordination
 hotkey = "L"
 needs_tech = ExtResource("grafting")
 cost = {"money": 150, "timber": 40, "organic": 50}
+is_retired = true
 train_time = 32.0
 population = 5
 guard_range = 8.0

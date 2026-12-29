@@ -6,35 +6,31 @@
 [sub_resource type="Resource" id="Soldier"]
 script = ExtResource("wave_option")
 role = 1
-threat = 1.0
 from_wave = 1
 weight = 1.0
 
 [sub_resource type="Resource" id="Runner"]
 script = ExtResource("wave_option")
 role = 0
-threat = 0.33
 from_wave = 1
 weight = 1.0
 
 [sub_resource type="Resource" id="Shooter"]
 script = ExtResource("wave_option")
 role = 2
-threat = 1.8
 from_wave = 3
 weight = 2.0
 
 [sub_resource type="Resource" id="Bomber"]
 script = ExtResource("wave_option")
 role = 3
-threat = 2.5
+counts_as = 2.0
 from_wave = 4
 weight = 1.0
 
 [sub_resource type="Resource" id="Leader"]
 script = ExtResource("wave_option")
 role = 6
-threat = 25.0
 from_wave = 5
 weight = 1.0
 leads_every = 5

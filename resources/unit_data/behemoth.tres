@@ -1,10 +1,9 @@
-[gd_resource type="Resource" script_class="UnitData" load_steps=28 format=3]
+[gd_resource type="Resource" script_class="UnitData" load_steps=26 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/behemoth.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="unit_data"]
 [ext_resource type="Script" path="res://scripts/abilities/move_ability.gd" id="move_ability"]
 [ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack_ability"]
-[ext_resource type="Script" path="res://scripts/abilities/armor_ability.gd" id="armor_ability"]
 [ext_resource type="Resource" path="res://resources/materials/flesh.tres" id="flesh"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="Resource" path="res://resources/parts/dig_in.tres" id="dig_in"]
@@ -38,9 +37,6 @@ arc = 160.0
 wind_up = 1.0
 push = SubResource("Push")
 
-[sub_resource type="Resource" id="ArmorAbility"]
-script = ExtResource("armor_ability")
-
 [sub_resource type="Resource" id="SightAbility"]
 script = ExtResource("sight_ability")
 radius = 12.0
@@ -65,6 +61,7 @@ story = "The Twice-Blessed Ambrose went into the vat as eleven sextons and a for
 hotkey = "B"
 needs_tech = ExtResource("musculature")
 cost = {"money": 340, "stone": 40, "organic": 200}
+is_retired = true
 train_time = 70.0
 population = 10
 guard_range = 10.0
@@ -74,6 +71,6 @@ model = ExtResource("model")
 height = 4.46
 size = 2.35
 stride = 1.852
-abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("BlockAbility"), SubResource("UpkeepAbility"), SubResource("AttackAbility"), SubResource("ArmorAbility"), ExtResource("dig_in"), SubResource("SightAbility")])
+abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("BlockAbility"), SubResource("UpkeepAbility"), SubResource("AttackAbility"), ExtResource("dig_in"), SubResource("SightAbility")])
 upgrades = Array[ExtResource("unit_upgrade_data")]([ExtResource("behemoth_muscle"), ExtResource("behemoth_plating"), ExtResource("behemoth_quake"), ExtResource("behemoth_devourer")])
 sound = ExtResource("sound_set")

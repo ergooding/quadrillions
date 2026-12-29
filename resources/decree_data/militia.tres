@@ -1,17 +1,18 @@
-[gd_resource type="Resource" script_class="DecreeData" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="DecreeData" load_steps=5 format=3]
 
+[ext_resource type="Resource" path="res://resources/unit_data/marksman.tres" id="marksman"]
+[ext_resource type="Resource" path="res://resources/unit_data/stalker.tres" id="stalker"]
 [ext_resource type="Script" path="res://scripts/progress/decree_data.gd" id="decree_data"]
-[ext_resource type="Resource" path="res://resources/unit_data/mauler.tres" id="mauler"]
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="unit_data"]
 
 [resource]
 script = ExtResource("decree_data")
 id = "militia"
 display_name = "Militia"
-description = "Call the reserve of maulers to the flag at once."
+description = "Call the reserve of eight Stalkers and four Marksmen to the flag at once."
 hotkey = "I"
 cost = {"money": 160, "organic": 80}
 is_policy = false
 needs_level = 2
 cooldown = 180.0
-units = Array[ExtResource("unit_data")]([ExtResource("mauler")])
+units = Array[ExtResource("unit_data")]([ExtResource("stalker"), ExtResource("stalker"), ExtResource("stalker"), ExtResource("stalker"), ExtResource("stalker"), ExtResource("stalker"), ExtResource("stalker"), ExtResource("stalker"), ExtResource("marksman"), ExtResource("marksman"), ExtResource("marksman"), ExtResource("marksman")])

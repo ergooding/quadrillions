@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="BuildingData" load_steps=23 format=3]
+[gd_resource type="Resource" script_class="BuildingData" load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="building_data"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
@@ -7,11 +7,10 @@
 [ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack"]
 [ext_resource type="Resource" path="res://resources/shot_looks/cannon.tres" id="look"]
 [ext_resource type="Script" path="res://scripts/abilities/move_ability.gd" id="move"]
-[ext_resource type="Script" path="res://scripts/abilities/armor_ability.gd" id="armor"]
 [ext_resource type="Script" path="res://scripts/abilities/stomp_ability.gd" id="stomp"]
 [ext_resource type="Script" path="res://scripts/abilities/push.gd" id="push"]
 [ext_resource type="Script" path="res://scripts/abilities/upkeep_ability.gd" id="upkeep"]
-[ext_resource type="Resource" path="res://resources/tech_data/musculature.tres" id="tech"]
+[ext_resource type="Resource" path="res://resources/tech_data/symbiosis.tres" id="tech"]
 [ext_resource type="Resource" path="res://resources/building_data/leviathan.tres" id="leviathan"]
 [ext_resource type="Script" path="res://scripts/abilities/sight_ability.gd" id="sight_ability"]
 [ext_resource type="Resource" path="res://resources/sound_data/sets/fortress.tres" id="sound_set"]
@@ -23,9 +22,6 @@ look = ExtResource("look")
 
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move")
-
-[sub_resource type="Resource" id="ArmorAbility"]
-script = ExtResource("armor")
 
 [sub_resource type="Resource" id="StompPush"]
 script = ExtResource("push")
@@ -54,13 +50,14 @@ material = ExtResource("metal")
 category = 1
 hotkey = "V"
 needs_tech = ExtResource("tech")
+needs_level = 3
 upgrades = Array[ExtResource("building_data")]([ExtResource("leviathan")])
-cost = {"money": 220, "stone": 40, "organic": 220}
+cost = {"money": 1200, "stone": 200, "organic": 600}
 footprint = Vector2i(2, 2)
 build_time = 40.0
 repair_time = 40.0
 color = Color(0.7, 0.16, 0.24, 1)
 height = 3.1
 model = ExtResource("model")
-abilities = Array[ExtResource("ability")]([SubResource("AttackAbility"), SubResource("MoveAbility"), SubResource("ArmorAbility"), SubResource("StompAbility"), SubResource("UpkeepAbility"), SubResource("SightAbility")])
+abilities = Array[ExtResource("ability")]([SubResource("AttackAbility"), SubResource("MoveAbility"), SubResource("StompAbility"), SubResource("UpkeepAbility"), SubResource("SightAbility")])
 sound = ExtResource("sound_set")

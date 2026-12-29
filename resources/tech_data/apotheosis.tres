@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="TechData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/progress/tech_data.gd" id="tech_data"]
+[ext_resource type="Resource" path="res://resources/tech_data/symbiosis.tres" id="symbiosis"]
+
+[resource]
+script = ExtResource("tech_data")
+id = "apotheosis"
+display_name = "Apotheosis"
+description = "Lets one of the great forms of the Juggernaut grow into its last. There can only be one of those at a time."
+story = "The God is said to have been the size of a chapel once, and to have found it cramped. Canon Bartle's legs sat on the committee and voted in favor twice. We have ordered nine hundred yards of tendon, a second furnace and a longer table, because the last one to be raised still comes to supper, and it seems unkind to feed it through the window."
+icon = "leviathan"
+hotkey = "A"
+cost = {"money": 1500, "stone": 500, "organic": 500}
+branch = 1
+research_time = 120.0
+requires = Array[ExtResource("tech_data")]([ExtResource("symbiosis")])

@@ -21,6 +21,9 @@ extends Resource
 ## Chance that a hit starts a fire, if that is more than the attack has by itself.
 @export var ignites: float = 0.0
 
+## Its hits do these types of damage instead, as ArmorAbility.Damage. Empty changes nothing.
+@export var types: PackedInt32Array = []
+
 
 ## Such as "+50% damage".
 func describe() -> String:
@@ -30,4 +33,6 @@ func describe() -> String:
 			parts.append("%+d%% %s" % [roundi((change[0] - 1.0) * 100.0), change[1]])
 	if ignites > 0.0:
 		parts.append("sets fire to forests")
+	if not types.is_empty():
+		parts.append("%s damage" % ArmorAbility.describe(types))
 	return ", ".join(parts)

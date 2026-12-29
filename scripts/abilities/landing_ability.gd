@@ -3,6 +3,8 @@
 class_name LandingAbility
 extends Ability
 
+const TYPES: PackedInt32Array = [ArmorAbility.Damage.CRUSH]
+
 @export var damage: float = 10.0
 ## How it throws them, and how far that reaches. The player's units aren't moved.
 @export var push: Push = null

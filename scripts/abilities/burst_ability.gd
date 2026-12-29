@@ -5,6 +5,8 @@ extends Ability
 
 ## Damage to everything of the other side within radius, in world units.
 @export var damage: float = 20.0
+## See AttackAbility.types.
+@export var types: PackedInt32Array = []
 @export var radius: float = 2.0
 
 ## It throws everybody around it, on both sides, or null.

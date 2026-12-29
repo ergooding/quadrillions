@@ -141,7 +141,7 @@ Rationale:
 - `Upgrades` swaps a building's data for that of its next level (`building_upgraded`). A system that keeps something from the data must listen to that.
 - `Improvements` takes single things about a building further (`BuildingData.improvements`, `building_improved`). The levels are kept on the building's node, together with a copy of its `AttackAbility` that has them worked in. For a building that is there, ask `Improvements.attack_of(building)`, not `AttackAbility.of(data)`.
 - Every enemy type needs a `MoveAbility` and an `AttackAbility`. How it flows and what it drops stays in `EnemyData`.
-- Rules about combat that several kinds share are in the parts: `AttackAbility.can_reach` (range, high ground, cliffs), `damage_to` (armor) and `climb_force`.
+- Rules about combat that several kinds share are in the parts: `AttackAbility.can_reach` (range, high ground, cliffs), `damage_to` (types of damage and armor) and `climb_force`.
 - `Price` is what something costs: resources, supplies, time and upkeep. Buttons, tooltips, decree cards and the top bar all show the same one, drawn by `PriceRow` or `ConsoleButton`.
 - `StatTiles` shows what one selected unit, tower or walking building can do, a tile for each of its parts that has a number worth comparing. A new part gets its tile in `_other_stats`. It finds the improvement for a stat by what its steps change, so a new one needs no code there.
 - `GameMenu` is the menu during a run. It steps aside for the windows it opens, and must be closed with `leave` before the scene changes, or the next one would start paused.

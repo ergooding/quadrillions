@@ -5,6 +5,8 @@ extends Ability
 
 ## Damage to every enemy within radius, in world units from the middle of the building.
 @export var damage: float = 10.0
+## See AttackAbility.types.
+@export var types: PackedInt32Array = []
 @export var radius: float = 2.5
 
 ## Seconds between two stamps.

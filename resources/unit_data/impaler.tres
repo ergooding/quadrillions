@@ -59,6 +59,7 @@ story = "Spikewright Osmund hears heartbeats, and it has spoiled every feast he 
 hotkey = "I"
 needs_tech = ExtResource("grafting")
 cost = {"money": 180, "stone": 50, "organic": 60}
+is_retired = true
 train_time = 36.0
 population = 5
 guard_range = 8.0

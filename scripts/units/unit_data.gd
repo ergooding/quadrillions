@@ -4,6 +4,9 @@
 class_name UnitData
 extends EntityData
 
+## It can't be trained for now and the handbook leaves it out, but saved games with it still work.
+@export var is_retired: bool = false
+
 ## Seconds it takes to train.
 @export var train_time: float = 10.0
 

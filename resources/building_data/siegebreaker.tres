@@ -10,7 +10,7 @@
 [ext_resource type="Script" path="res://scripts/abilities/move_ability.gd" id="move"]
 [ext_resource type="Script" path="res://scripts/abilities/stomp_ability.gd" id="stomp"]
 [ext_resource type="Script" path="res://scripts/abilities/upkeep_ability.gd" id="upkeep"]
-[ext_resource type="Resource" path="res://resources/tech_data/siegecraft.tres" id="tech"]
+[ext_resource type="Resource" path="res://resources/tech_data/symbiosis.tres" id="tech"]
 [ext_resource type="Resource" path="res://resources/building_data/worldbreaker.tres" id="worldbreaker"]
 [ext_resource type="Script" path="res://scripts/abilities/sight_ability.gd" id="sight_ability"]
 [ext_resource type="Resource" path="res://resources/sound_data/sets/fortress.tres" id="sound_set"]
@@ -56,8 +56,9 @@ material = ExtResource("metal")
 category = 1
 hotkey = "S"
 needs_tech = ExtResource("tech")
+needs_level = 3
 upgrades = Array[ExtResource("building_data")]([ExtResource("worldbreaker")])
-cost = {"money": 250, "stone": 120, "organic": 100}
+cost = {"money": 1200, "stone": 400, "organic": 400}
 footprint = Vector2i(2, 2)
 build_time = 40.0
 repair_time = 40.0

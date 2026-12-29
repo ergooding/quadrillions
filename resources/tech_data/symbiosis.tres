@@ -1,15 +1,16 @@
 [gd_resource type="Resource" script_class="TechData" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/progress/tech_data.gd" id="tech_data"]
-[ext_resource type="Resource" path="res://resources/tech_data/grafting.tres" id="grafting"]
+[ext_resource type="Resource" path="res://resources/tech_data/musculature.tres" id="musculature"]
 
 [resource]
 script = ExtResource("tech_data")
 id = "symbiosis"
 display_name = "Symbiosis"
-description = "Lets a Barracks train Revenants and a Factory build Menders and Martyrs. Opens the third upgrade of every unit, one of two."
+description = "Lets a Juggernaut II grow into one of its three great forms. Opens the third upgrade of every unit, one of two."
 hotkey = "S"
-cost = {"money": 100, "organic": 100}
+cost = {"money": 400, "organic": 250}
+needs_level = 3
 branch = 1
 research_time = 55.0
-requires = Array[ExtResource("tech_data")]([ExtResource("grafting")])
+requires = Array[ExtResource("tech_data")]([ExtResource("musculature")])

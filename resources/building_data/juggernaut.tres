@@ -1,5 +1,6 @@
-[gd_resource type="Resource" script_class="BuildingData" load_steps=16 format=3]
+[gd_resource type="Resource" script_class="BuildingData" load_steps=17 format=3]
 
+[ext_resource type="Resource" path="res://resources/building_data/factory.tres" id="factory"]
 [ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack"]
@@ -36,9 +37,10 @@ material = ExtResource("material")
 description = "A gun platform on legs. It can grow into something far worse. Right-click the map to make it walk. Blocks the way only while it stands."
 category = 1
 hotkey = "J"
+needs_building = ExtResource("factory")
 footprint = Vector2i(2, 2)
 upgrades = Array[ExtResource("1")]([ExtResource("juggernaut_2")])
-cost = {"money": 100, "stone": 20, "timber": 30, "organic": 40}
+cost = {"money": 60, "stone": 10, "timber": 10, "organic": 20}
 color = Color(0.66, 0.30, 0.36, 1.0)
 height = 2.6
 model = ExtResource("model")

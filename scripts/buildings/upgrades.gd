@@ -57,6 +57,8 @@ func order(building: Node3D, next: BuildingData) -> String:
 		return "It is already being upgraded."
 	if Progress.problem(next) != "":
 		return Progress.problem(next)
+	if next.is_only_one and _has_the_only_one():
+		return "There can only be one of these at a time."
 	var missing := Economy.missing(next.cost)
 	if not Economy.try_spend(next.cost):
 		return "Not enough %s. The upgrade costs %s." % [
@@ -65,6 +67,13 @@ func order(building: Node3D, next: BuildingData) -> String:
 	_time_left[building] = next.build_time
 	_next[building] = next
 	return ""
+
+
+## True if there is one of those of which there can only be one, or one is on its way.
+func _has_the_only_one() -> bool:
+	var types := BuildGrid.buildings_by_age().map(
+		func(building: Node3D) -> BuildingData: return building.get_meta("building_data"))
+	return (types + _next.values()).any(func(data: BuildingData) -> bool: return data.is_only_one)
 
 
 ## Stop upgrading a building and give back what it cost. Returns those amounts.

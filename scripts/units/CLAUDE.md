@@ -7,7 +7,7 @@ A unit is a data file made of parts. Read [the building blocks](../abilities/CLA
 This needs no code, apart from an icon:
 
 1. Copy a file in `resources/unit_data/` and give it a new `id`, stats and parts, and a row in `resources/combat/units.csv` for its combat numbers. See [the data file rules](../../resources/CLAUDE.md).
-2. List it in the `TrainAbility` of the building that trains it: the Factory for a mobile obstacle, the Barracks for one that stands alone. A building with more units than fit on its page puts some on one of its `pages`.
+2. List it in the `TrainAbility` of the building that trains it: the Barracks up to medium size, the Factory for larger ones. Each new size needs a new step (`needs_tech`, `needs_level` or `needs_building`). A building with more units than fit on its page puts some on one of its `pages`.
 3. Give it a `model` and its `stride`: see [art](../../art/CLAUDE.md). Without a model it is a capsule.
 4. Draw an icon for its `id` in `IconArt.PICTURES`.
 5. Give it an upgrade path: `upgrades` in its file, see below.
@@ -26,8 +26,9 @@ If a type seems to need code of its own, what it does is probably a part that do
 
 - `UnitData` holds what every unit of a type shares, `PlayerUnit` what one unit is doing. `UnitManager` moves, fights with and draws all of them.
 - Every type is drawn by a `PoseModel`, which has one `MultiMesh` per pose. Enemies use the same. `pose_of_attack` times a blow so that it shows when it lands, and `pose_of_idle` is for who has nothing to do. `work_round` in the data file says how long a round of work takes. Whoever puts a unit to work calls `show_work` while it works.
-- **A type is a mobile obstacle or stands alone.** One that stands alone, such as the Stalker, has no `BlockAbility` and no `members`, and must stay much cheaper than a squad, so that losing it doesn't matter.
-- **Mobile obstacles** have an `UpkeepAbility`. A type with a `BlockAbility` closes cells while it stands and must leave them (`BuildGrid.leave_stand`) as soon as it walks or dies. `holds` says how many natives fight it at a time. Its place comes from `StandPlanner`, and the outline, the route preview and the unit itself must all use the same one.
+- **Whether a type closes the way follows from its armor**: `CombatTables` gives those with medium or heavy armor a `BlockAbility` if their file has none. Light ones have none and slip past others.
+- **A unit that is no longer offered** keeps its file with `is_retired`, so that saved games with it load. Take it out of every `TrainAbility`.
+- **Large units and squads** have an `UpkeepAbility`. A type with a `BlockAbility` closes cells while it stands and must leave them (`BuildGrid.leave_stand`) as soon as it walks or dies. `holds` says how many natives fight it at a time. Its place comes from `StandPlanner`, and the outline, the route preview and the unit itself must all use the same one.
 - **Vehicles and giants** have a square `BlockAbility` and a `travel` with a `width` to match. For those, use `PlayerUnit.width()` and `StandPlanner.find_square`.
 - **How a unit gets around is its `Travel`** (`resources/travel/`), a setting of `MoveAbility`. Always pass it to `NavManager.find_path`. Units sent together share one that suits them all (`PlayerUnit.together`).
 - **A unit on an elevator has a `ride`** and is moved by `Elevators` only. Whatever moves units or gives them something to do must skip it, as it does one with a `flight`.

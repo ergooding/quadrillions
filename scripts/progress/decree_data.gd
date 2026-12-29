@@ -9,9 +9,6 @@ extends EntityData
 
 @export var is_policy: bool = false
 
-## The GovernAbility must be of this level.
-@export var needs_level: int = 1
-
 ## While it is in force. For a policy, this is its first step; see bonuses_at.
 @export var bonuses: Array[StatBonus] = []
 

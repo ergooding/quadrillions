@@ -36,8 +36,16 @@ extends Resource
 
 ## The technology that must be known before it can be built, trained or upgraded to, or null.
 @export var needs_tech: TechData = null
+## The level that the Town Hall must have for that, and a building that must stand, or null.
+@export var needs_level: int = 0
+@export var needs_building: BuildingData = null
 
 @export var max_health: float = 50.0
+
+## How many Gun Towers one is worth, all of a squad together, or 0 for what has no size. And whether
+## one alone can break a wall. CombatTables sets both, from the size and the job.
+var worth: float = 0.0
+var breaks_walls: bool = false
 
 ## Its model, made by the scripts in art/. Without one, a building gets a stand-in with its
 ## icon, and everything else a capsule.

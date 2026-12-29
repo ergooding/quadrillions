@@ -79,14 +79,14 @@ func _make_wave(index: int) -> WaveData:
 	var assault := is_assault(index)
 	if assault:
 		index = maxi(index, least_assault)
-	var threat := _danger * _strength * _civilization.numbers * (
-		_schedule.first_threat + _schedule.more_each_wave * index
+	var strength := _danger * _strength * _civilization.numbers * (
+		_schedule.first_strength + _schedule.more_each_wave * index
 		+ _schedule.more_squared * index * index
 	)
 	if assault:
-		threat *= _schedule.assault_strength
+		strength *= _schedule.assault_strength
 	var result := WaveData.new()
-	var left := threat
+	var left := strength
 
 	# Leaders come on top of the plain ones, but can't make up the whole wave.
 	var choices: Array[WaveOption] = []
@@ -96,18 +96,18 @@ func _make_wave(index: int) -> WaveData:
 		if option.leads_every == 0:
 			choices.append(option)
 		elif assault or (index + 1) % option.leads_every == 0:
-			var leaders := clampi(roundi(threat * 0.25 / option.threat), 1, 12)
+			var leaders := clampi(roundi(strength * 0.25 / _worth_of(option)), 1, 12)
 			left -= _add(result, option, leaders)
 
-	var special := minf(threat * (1.0 - _schedule.plain_share), maxf(left, 0.0))
+	var special := minf(strength * (1.0 - _schedule.plain_share), maxf(left, 0.0))
 	var kinds := mini(rng.randi_range(1, _schedule.most_kinds), choices.size())
 	if assault:
 		kinds = choices.size()
 	for i: int in range(kinds):
 		var option := _pick(choices, rng)
 		choices.erase(option)
-		left -= _add(result, option, roundi(special / kinds / option.threat))
-	_add(result, _schedule.plain, maxi(roundi(left / _schedule.plain.threat), 1))
+		left -= _add(result, option, roundi(special / kinds / _worth_of(option)))
+	_add(result, _schedule.plain, maxi(roundi(left / _worth_of(_schedule.plain)), 1))
 
 	result.spawn_rate = maxf(
 		_schedule.spawn_rate, result.total_count() / _schedule.longest_spawn
@@ -123,7 +123,12 @@ func _make_wave(index: int) -> WaveData:
 	return result
 
 
-## Returns the threat that was added.
+## How much strength one of a role takes up.
+func _worth_of(option: WaveOption) -> float:
+	return maxf(_civilization.who(option.role).worth, 0.001) * option.counts_as
+
+
+## Returns the strength that was added.
 func _add(result: WaveData, option: WaveOption, how_many: int) -> float:
 	if how_many <= 0:
 		return 0.0
@@ -131,7 +136,7 @@ func _add(result: WaveData, option: WaveOption, how_many: int) -> float:
 	entry.enemy = _civilization.who(option.role)
 	entry.count = how_many
 	result.entries.append(entry)
-	return how_many * option.threat
+	return how_many * _worth_of(option)
 
 
 static func _pick(choices: Array[WaveOption], rng: RandomNumberGenerator) -> WaveOption:

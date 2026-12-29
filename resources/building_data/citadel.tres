@@ -29,7 +29,7 @@ radius = 28.0
 
 [sub_resource type="Resource" id="IncomeAbility"]
 script = ExtResource("income_ability")
-amounts = {"money": 25}
+amounts = {"money": 12}
 interval = 5.0
 
 [sub_resource type="Resource" id="SuppliesAbility"]
@@ -64,7 +64,7 @@ description = "The heart of your settlement. If it falls, the world is lost. Thi
 material = ExtResource("metal")
 category = 0
 hotkey = "C"
-cost = {"money": 450, "stone": 350, "timber": 100}
+cost = {"money": 900, "stone": 700, "timber": 200}
 footprint = Vector2i(3, 3)
 build_time = 70.0
 repair_cost = {"money": 60, "stone": 30, "timber": 30}

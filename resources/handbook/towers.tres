@@ -6,10 +6,10 @@
 script = ExtResource("handbook_page")
 title = "Towers"
 order = 105
-words = PackedStringArray("Tower", "towers", "tower", "Upgrade: Damage", "Upgrade: Speed", "Upgrade: Range", "Upgrade: Fire")
+words = PackedStringArray("Tower", "towers", "tower", "Upgrade: Damage", "Upgrade: Speed", "Upgrade: Range", "Upgrade: Fire", "Upgrade: Piercing")
 text = "There are three kinds, and each is bad at what another is good at.
 
-- The Gun Tower hits a single local hard. Use it against heavy troops and war machines.
+- The Gun Tower hits a single local hard. Its bullets are poor against heavy armor, until it gets the Piercing upgrade (P), which needs Ballistics. Then use it against heavy troops and war machines.
 - The Scatter Tower hurts everything around its target a little. Use it where they come in crowds, but not against armor.
 - The Mortar drops heavy shells on whole groups from far away, but can't hit anything close. Put it behind the others. Its explosions throw everybody around them, yours too, but never over a wall or a cliff.
 

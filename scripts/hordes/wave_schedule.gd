@@ -1,9 +1,10 @@
 ## WaveSchedule — resource with the rules that waves are made by. WavePlan makes them for a
-## run. A wave has an amount of threat, which is divided over enemy types.
+## run. A wave has a strength, which is divided over enemy types by what each is worth: see
+## EntityData.worth.
 class_name WaveSchedule
 extends Resource
 
-## Every wave has these for at least plain_share of its threat.
+## Every wave has these for at least plain_share of its strength.
 @export var plain: WaveOption = null
 @export_range(0.0, 1.0) var plain_share: float = 0.5
 
@@ -11,12 +12,12 @@ extends Resource
 @export var options: Array[WaveOption] = []
 @export var most_kinds: int = 3
 
-@export_group("Threat")
-## Threat of the first wave, and how it goes up: with the number of waves before it, and
+@export_group("Strength")
+## Strength of the first wave, in Gun Towers, and how it goes up: with the number of waves before it, and
 ## with the square of that number.
-@export var first_threat: float = 12.0
-@export var more_each_wave: float = 120.0
-@export var more_squared: float = 0.5
+@export var first_strength: float = 0.36
+@export var more_each_wave: float = 3.6
+@export var more_squared: float = 0.015
 ## The final assault is so many times as strong as a wave at that time.
 @export var assault_strength: float = 2.2
 

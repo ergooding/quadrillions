@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="HandbookPage" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/help/handbook_page.gd" id="handbook_page"]
+
+[resource]
+script = ExtResource("handbook_page")
+title = "Armor and damage"
+order = 82
+words = PackedStringArray("armor", "light armor", "medium armor", "heavy armor", "damage types")
+text = "There are six types of damage, and every armor is good against some and bad against others. Select somebody and point at the armor to see its numbers.
+
+Shots:
+
+- Generic ballistic: bullets and scatter shot. Good against light armor, poor against heavy armor and buildings.
+- Piercing ballistic: the bullets of a Gun Tower with the Piercing upgrade. Good against medium and heavy armor, poor against light armor.
+- Explosive: mortars, shells and powder. Good against buildings and medium armor.
+
+By hand:
+
+- Slash: blades. Good against light armor, poor against everything else.
+- Pierce: spears and spikes. Good against medium armor, poor against light armor and buildings.
+- Crush: hammers, mauls and feet. Good against heavy armor and buildings, poor against light armor.
+
+A weapon with two types does half of its damage in each. Fire is none of these, and no armor helps against it.
+
+The kind of armor follows from the size, and also says how firmly somebody stands:
+
+- Light: slips past others and holds nobody up.
+- Medium: holds its ground, and a few locals with it. Lighter ones make room for it.
+- Heavy: a barrier. Crowds go around it.
+
+Single types differ from their kind. Marksmen wear light armor that stops much of a bullet, and next to nothing of a blade. Breakers are the other way around: blades hardly bother them, and spears do."

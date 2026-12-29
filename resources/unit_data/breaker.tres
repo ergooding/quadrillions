@@ -24,6 +24,7 @@ weight = 1.8
 
 [sub_resource type="Resource" id="AttackAbility"]
 script = ExtResource("attack_ability")
+arc = 180.0
 
 [sub_resource type="Resource" id="SightAbility"]
 script = ExtResource("sight_ability")
@@ -34,10 +35,10 @@ script = ExtResource("unit_data")
 id = "breaker"
 display_name = "Breaker"
 material = ExtResource("flesh")
-description = "Stands alone. Its maul goes through armor, and does twice the damage to the locals' buildings."
+description = "Stands alone and holds its ground. Its maul sweeps whoever is in front of it, crushes armor, and does twice the damage to the locals' buildings."
 story = "Mason-Penitent Orla built forty towers before her conversion, and has eaten thirty-eight of them. She says that the flavor is all in the mortar. The maul was cast from the bells of her own village and still rings when it lands, which her mother finds very moving, being the handle. Oil her mother once a month."
 hotkey = "B"
-cost = {"money": 60, "organic": 25}
+cost = {"money": 40, "organic": 10}
 train_time = 12.0
 needs_tech = ExtResource("grafting")
 population = 2

@@ -108,6 +108,8 @@ static func _load() -> void:
 		for data: Resource in types[folder[0]]:
 			if data is MissionData and (data as MissionData).is_retired:
 				continue
+			if data is UnitData and (data as UnitData).is_retired:
+				continue
 			if data is TechTree:
 				continue
 			var made := HandbookTexts.create(data, types)

@@ -17,11 +17,7 @@
 [ext_resource type="Resource" path="res://resources/unit_upgrades/mauler_wall_of_flesh.tres" id="mauler_wall_of_flesh"]
 [ext_resource type="Script" path="res://scripts/progress/unit_upgrade_data.gd" id="unit_upgrade_data"]
 
-[ext_resource type="Script" path="res://scripts/abilities/armor_ability.gd" id="armor_ability"]
 [ext_resource type="Resource" path="res://resources/sound_data/sets/brutes.tres" id="sound_set"]
-
-[sub_resource type="Resource" id="ArmorAbility"]
-script = ExtResource("armor_ability")
 
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move")
@@ -53,6 +49,7 @@ description = "Eight brutes in a line, each with a hydraulic claw for an arm. Lo
 story = "Sergeant-Penitent Oss was fitted with the Holy Piston during his lunch, which he was permitted to finish through the new mouth. He has since eaten two gatehouses, a bell and most of a choir in the God's name, and complains that the bell repeats on him. When the arm seizes, warm it gently and tell him he is still handsome. The last man who didn't is in there with the choir."
 hotkey = "M"
 cost = {"money": 160, "timber": 60, "organic": 80}
+is_retired = true
 train_time = 40.0
 population = 6
 guard_range = 8.0
@@ -62,6 +59,6 @@ model = ExtResource("model")
 height = 1.05
 size = 0.78
 stride = 0.726
-abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("AttackAbility"), SubResource("ArmorAbility"), SubResource("BlockAbility"), ExtResource("dig_in"), SubResource("UpkeepAbility"), SubResource("SightAbility")])
+abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("AttackAbility"), SubResource("BlockAbility"), ExtResource("dig_in"), SubResource("UpkeepAbility"), SubResource("SightAbility")])
 upgrades = Array[ExtResource("unit_upgrade_data")]([ExtResource("mauler_iron_fists"), ExtResource("mauler_hide"), ExtResource("mauler_frenzy"), ExtResource("mauler_wall_of_flesh")])
 sound = ExtResource("sound_set")

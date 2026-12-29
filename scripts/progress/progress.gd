@@ -51,7 +51,20 @@ func known_count() -> int:
 
 ## Why something can't be built, trained or upgraded to yet, or "".
 func problem(data: EntityData) -> String:
+	var hall := BuildGrid.get_unique("town_hall")
+	if data.needs_level > (0 if hall == null else hall_level(hall)):
+		return "Upgrade the Town Hall to level %d first." % data.needs_level
+	if data.needs_building != null and not BuildGrid.buildings_by_age().any(
+		func(building: Node3D) -> bool:
+			return building.get_meta("building_data") == data.needs_building and (
+				not BuildGrid.is_site(building))):
+		return "Build a %s first." % data.needs_building.display_name
 	return tech_problem(data.needs_tech)
+
+
+static func hall_level(hall: Node3D) -> int:
+	var govern := GovernAbility.of(hall.get_meta("building_data"))
+	return 0 if govern == null else govern.level
 
 
 ## The same for what needs a technology, which may be null.

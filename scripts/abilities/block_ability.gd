@@ -16,6 +16,10 @@ extends Ability
 @export var settle_time: float = 2.0
 
 
+## It leaves its place for whoever comes near, unless it is told to hold it, and closes the way again
+## when it is back.
+@export var chases: bool = false
+
 ## So many natives of a wave attack it before the others go around it. See Holding.
 @export var holds: int = 0
 

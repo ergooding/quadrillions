@@ -1,19 +1,9 @@
-[gd_resource type="Resource" script_class="BuildingData" load_steps=25 format=3]
+[gd_resource type="Resource" script_class="BuildingData" load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="building_data"]
-[ext_resource type="Script" path="res://scripts/buildings/action_page.gd" id="action_page"]
-[ext_resource type="Script" path="res://scripts/entity_data.gd" id="entity_data"]
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="unit_data"]
-[ext_resource type="Resource" path="res://resources/unit_data/mauler.tres" id="mauler"]
-[ext_resource type="Resource" path="res://resources/unit_data/bulwark.tres" id="bulwark"]
 [ext_resource type="Script" path="res://scripts/abilities/research_ability.gd" id="research"]
-[ext_resource type="Resource" path="res://resources/unit_data/spitter.tres" id="spitter"]
 [ext_resource type="Resource" path="res://resources/unit_data/strider.tres" id="strider"]
-[ext_resource type="Resource" path="res://resources/unit_data/behemoth.tres" id="behemoth"]
-[ext_resource type="Resource" path="res://resources/unit_data/lobber.tres" id="lobber"]
-[ext_resource type="Resource" path="res://resources/unit_data/mender.tres" id="mender"]
-[ext_resource type="Resource" path="res://resources/unit_data/martyr.tres" id="martyr"]
-[ext_resource type="Resource" path="res://resources/unit_data/impaler.tres" id="impaler"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="Script" path="res://scripts/abilities/train_ability.gd" id="train_ability"]
 [ext_resource type="Script" path="res://scripts/abilities/sight_ability.gd" id="sight_ability"]
@@ -21,28 +11,10 @@
 [ext_resource type="PackedScene" path="res://resources/models/factory.glb" id="model"]
 [ext_resource type="Resource" path="res://resources/sound_data/sets/works.tres" id="sound_set"]
 
-[sub_resource type="Resource" id="Vehicles"]
-script = ExtResource("action_page")
-id = "vehicles"
-display_name = "Vehicles"
-description = "Machines on wheels that close the way: siege guns, field surgeries and rolling bombs."
-hotkey = "V"
-entries = Array[ExtResource("entity_data")]([ExtResource("lobber"), ExtResource("impaler"), ExtResource("mender"), ExtResource("martyr")])
-
-[sub_resource type="Resource" id="Giants"]
-script = ExtResource("action_page")
-id = "giants"
-display_name = "Giants"
-description = "Single ones that are wider than a cell, and sweep what comes close off its feet."
-hotkey = "G"
-icon = "behemoth"
-entries = Array[ExtResource("entity_data")]([ExtResource("strider"), ExtResource("behemoth")])
-
 [sub_resource type="Resource" id="TrainAbility"]
 script = ExtResource("train_ability")
 queue_size = 12
-units = Array[ExtResource("unit_data")]([ExtResource("bulwark"), ExtResource("mauler"), ExtResource("spitter"), ExtResource("strider"), ExtResource("behemoth"), ExtResource("lobber"), ExtResource("impaler"), ExtResource("mender"), ExtResource("martyr")])
-pages = Array[ExtResource("action_page")]([SubResource("Vehicles"), SubResource("Giants")])
+units = Array[ExtResource("unit_data")]([ExtResource("strider")])
 
 [sub_resource type="Resource" id="SightAbility"]
 script = ExtResource("sight_ability")
@@ -55,9 +27,10 @@ script = ExtResource("research")
 script = ExtResource("building_data")
 id = "factory"
 display_name = "Factory"
-description = "Puts together the abominations that close the way: squads, vehicles and giants."
+description = "Puts together what is too large for the Barracks: Juggernauts can be built once it stands, and it trains Striders."
 material = ExtResource("metal")
 category = 1
+needs_level = 2
 hotkey = "R"
 cost = {"money": 100, "stone": 30, "timber": 30}
 footprint = Vector2i(3, 3)

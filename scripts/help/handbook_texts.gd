@@ -87,8 +87,14 @@ static func _add_price(result: HandbookArticle, data: EntityData) -> void:
 	var upkeep := UpkeepAbility.of(data)
 	if upkeep != null:
 		result.add("Upkeep", "%s a minute." % _amounts(upkeep.per_minute))
+	var needs := PackedStringArray()
 	if data.needs_tech != null:
-		result.add("Needs", data.needs_tech.display_name)
+		needs.append(data.needs_tech.display_name)
+	if data.needs_building != null:
+		needs.append(data.needs_building.display_name)
+	if data.needs_level > 0:
+		needs.append("Town Hall level %d" % data.needs_level)
+	result.add("Needs", ", ".join(needs))
 
 
 static func _add_building(result: HandbookArticle, data: BuildingData, types: Dictionary) -> void:
@@ -213,9 +219,11 @@ static func _push_line(push: Push) -> String:
 
 
 static func _attack_line(attack: AttackAbility) -> String:
-	return "%s %s every %s seconds, at a range of %s%s%s" % [
+	return "%s %s%s every %s seconds, at a range of %s%s%s" % [
 		"Sweeps everybody in front of it for" if attack.is_sweep() else "Damage",
-		_number(attack.damage), _number(attack.interval), _number(attack.reach),
+		_number(attack.damage),
+		"" if attack.types.is_empty() else " " + ArmorAbility.describe(attack.types),
+		_number(attack.interval), _number(attack.reach),
 		", but not closer than %s" % _number(attack.least_reach) if attack.least_reach > 0.0 else "",
 		", after winding up for %s seconds" % _number(attack.wind_up) if attack.wind_up > 0.0 else ""
 	]
@@ -304,8 +312,9 @@ static func _numbers(data: EntityData) -> String:
 		lines[0] += ", shared by %d members, who attack one by one" % data.members
 	var block := BlockAbility.of(data)
 	if block != null and data is UnitData:
-		lines.append("Closes up to %d cells to locals: at once where you send it, and after %s seconds where it stops by itself" % [
-			block.cell_count(), _number(block.settle_time)
+		lines.append("Closes %s to locals: at once where you send it, and after %s seconds where it stops by itself" % [
+			"one cell" if block.cell_count() == 1 else "up to %d cells" % block.cell_count(),
+			_number(block.settle_time)
 		])
 		lines.append("Holds up to %d locals at a time, while the rest go around it" % block.holds)
 	var attack := AttackAbility.of(data)
@@ -319,8 +328,6 @@ static func _numbers(data: EntityData) -> String:
 			lines.append(_push_line(attack.push))
 		if attack.is_lobbed:
 			lines.append("Shoots in a high arc, over cliffs")
-		if attack.pierces >= 1.0:
-			lines.append("Goes through armor")
 		if attack.against_buildings != 1.0:
 			lines.append("Does %s times the damage to the locals' buildings" % _number(attack.against_buildings))
 		if attack.line > 0.0:
@@ -335,11 +342,14 @@ static func _numbers(data: EntityData) -> String:
 			lines.append("Can start a fire, and set those it hits on fire")
 	var armor := ArmorAbility.of(data)
 	if armor != null:
-		if armor.amount > 0.0:
-			lines.append("Armor takes %s off every hit" % _number(armor.amount))
+		if armor.kind != ArmorAbility.Kind.BUILDING:
+			lines.append("%s armor. It takes %s" % [
+				ArmorAbility.KIND_NAMES[armor.kind], armor.summary()])
 		if armor.standing > 0.0:
-			lines.append("Armor takes %s off every hit while it closes the way" % _number(
-				armor.amount + armor.standing))
+			lines.append("Armor takes %d%% more off every hit while it closes the way" % roundi(
+				armor.standing * 100.0))
+	if data.breaks_walls:
+		lines.append("Can break a wall alone")
 	var shield := ShieldAbility.of(data)
 	if shield != null:
 		lines.append("Takes %d%% off direct shots at %s within %s. Several add up to %d%% at most. Shells, explosions and blows get through" % [

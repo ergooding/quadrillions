@@ -65,7 +65,13 @@ class Tile extends Control:
 		elif size.x >= ROOM_FOR_SMALL_ICON:
 			var small := Vector2(UiArt.ICON_SIZE)
 			draw_texture_rect(_icon, Rect2(Vector2(size.x - small.x - 4.0, 5.0), small), false)
-		UiArt.draw_text(self, _value, Vector2(x, 27.0), UiArt.TEXT, 3.0)
+		# A word may need smaller letters than a number.
+		var room := size.x - x - 4.0 - (
+			UiArt.ICON_SIZE.x + 4.0 if size.x < ROOM_FOR_ICON and size.x >= ROOM_FOR_SMALL_ICON else 0.0)
+		var scale := 3.0
+		while scale > 1.5 and _value.to_int() == 0 and UiArt.text_width(_value, scale) > room:
+			scale -= 0.5
+		UiArt.draw_text(self, _value, Vector2(x, 27.0), UiArt.TEXT, scale)
 		if _note != "":
 			UiArt.draw_text(self, _note, Vector2(x, 43.0), UiArt.TEXT_DIM, 1.5)
 		UiArt.draw_text(
@@ -141,6 +147,15 @@ func _show(
 # Each is a title, an icon and a value, and if there are any a note, the gain over a new one in
 # percent, the improvement that changes it, and what it means.
 
+## What each kind of armor means besides, in the order of ArmorAbility.Kind.
+const ARMOR_HELP: Array[String] = [
+	" Light bodies squeeze past others, and hold nobody up.",
+	" Medium bodies hold their ground, and a few locals with it.",
+	" Heavy bodies are a barrier that crowds go around.",
+	"",
+]
+
+
 static func _stats_of_building(building: Node3D) -> Array[Dictionary]:
 	var data: BuildingData = building.get_meta("building_data")
 	var attack := Improvements.attack_of(building)
@@ -203,7 +218,8 @@ static func _stats_of_attack(
 		{
 			"title": "Damage", "icon": "heavy_shot", "value": UiArt.number(damage), "note": note,
 			"gain": _gain(damage, plain.damage),
-			"help": "What a hit does, less the armor of who is hit.%s%s" % [
+			"help": "What a hit does%s, less the armor of who is hit against that.%s%s" % [
+				"" if attack.types.is_empty() else ", as %s damage" % ArmorAbility.describe(attack.types),
 				" It hits everybody in front at once." if attack.is_sweep()
 				else " Each of the squad hits by itself." if members > 1
 				else " It also hurts everybody close to who is hit." if attack.splash > 0.0 else "",
@@ -237,13 +253,14 @@ static func _other_stats(
 			"help": "How many cells it walks in a second on open ground.",
 		})
 	var armor: ArmorAbility = _find(parts, ArmorAbility)
-	if armor != null:
+	if armor != null and armor.kind != ArmorAbility.Kind.BUILDING:
 		result.append({
-			"title": "Armor", "icon": "plate",
-			"value": UiArt.number(armor.amount + (armor.standing if stands else 0.0)),
-			"note": "" if armor.standing == 0.0 or stands else "+%s still" % UiArt.number(armor.standing),
-			"help": "So much is taken off every hit.%s" % (
-				"" if armor.standing == 0.0 else " It has more while it stands and closes the way."),
+			"title": "Armor", "icon": "plate", "value": ArmorAbility.KIND_NAMES[armor.kind],
+			"note": "" if armor.standing == 0.0 or stands else "+%d%% still" % roundi(
+				armor.standing * 100.0),
+			"help": "It takes %s.%s%s" % [
+				armor.summary(stands), ARMOR_HELP[armor.kind],
+				"" if armor.standing == 0.0 else " It has more while it stands and closes the way."],
 		})
 	var mend: MendAbility = _find(parts, MendAbility)
 	if mend != null:

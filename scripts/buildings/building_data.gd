@@ -56,6 +56,15 @@ enum Category { CIVIC, MILITARY, DEFENSIVE }
 @export var unique: bool = false
 
 
+## True for what is built to close the way, and carries towers.
+func is_wall() -> bool:
+	return not can_carry.is_empty()
+
+
+## True if only one of all that have this may exist at a time (the last forms of the Juggernaut).
+@export var is_only_one: bool = false
+
+
 ## The ways a building can face, as its front does, clockwise. Its "facing" is a place in this
 ## list. BuildGrid.facing_of tells that of a building.
 const AHEAD: Array[Vector3] = [Vector3.BACK, Vector3.LEFT, Vector3.FORWARD, Vector3.RIGHT]

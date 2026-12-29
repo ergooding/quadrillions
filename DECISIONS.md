@@ -10,6 +10,26 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-29
 
+### Everybody who fights has a size, measured in Gun Towers
+Health and damage follow from a size and a job instead of being set one by one. "Sizes" in [DESIGN.md](DESIGN.md) has the table. This changes the numbers of the first balance pass below, and with them "Combat numbers are in tables of their own".
+- **Decided by Evan:** the sizes, from a hundredth of a tower to ten towers, and that specializations go on top. That health and damage follow from how long a group takes to bring down a tower. That prices grow with the size. That the weakest local needs to be three to beat the weakest of the player's units. That everybody can damage a wall, but only large to huge and huge ones, and some specializations, can break one alone.
+- **Decided by Evan:** a lone attacker wears a wall down to a tenth of its health but no further.
+- **Result:** in `main`. `sizes.csv` and `jobs.csv` in [resources/combat](resources/combat/README.md) make the numbers. Waves are measured in towers as well, and are about as hard for the same towers as before.
+- **Unconfirmed:** the job of each type and its time to bring down a tower (60 to 300 seconds). That a second attacker counts if it hit the wall within four seconds. That war machines, fire carriers and the Breaker break walls alone. That buildings have four times the health, and settlements kept theirs, so that early troops can still take one. All prices, and that the Town Hall and Markets bring in about half as much money. That fire carriers and medics take up twice their worth in a wave.
+
+### Six types of damage, and armor against each
+"Armor and damage" in [DESIGN.md](DESIGN.md) has the table. This replaces armor as a number that is taken off every hit, and answers what "Combat numbers are in tables of their own" left open.
+- **Decided by Evan:** ballistic generic, piercing and explosive; melee slash, crush and pierce. Slash and pierce exclude each other, and crush stands alone or goes with either. That a weapon with two types inflicts both.
+- **Decided by Evan:** armor is light, medium or heavy after the size, unless a specialization changes that, and has values against each type of damage. It also says how much room somebody takes and how firmly they hold it: light squeezes past everything, heavy makes barriers that shape crowds.
+- **Decided by Evan:** fire, ice and other elements will be a layer on top, later.
+- **Result:** in `main`. Piercing is an upgrade of the Gun Tower.
+- **Unconfirmed:** all shares in `armor.csv`. That a weapon with two types does half of its damage in each. That a small spear pierces: Evan wrote "crush", which looked like a slip. That Piercing needs Ballistics. That a Breaker closes one cell, holds four locals and leaves its place for those who come near, and that its maul sweeps. That heavy locals don't shape their own crowd.
+
+### Each size of unit needs a new step, and unused units are set aside
+- **Decided by Evan:** both, because the first Laboratory with Grafting already gave the player enough to withstand and attack anything, and not all units felt useful.
+- **Result:** in `main`. Barracks, Grafting, Town Hall II with the Factory, Musculature, Town Hall III with Symbiosis, Apotheosis. The ten units that Evan never trained in two recorded missions can't be trained (`is_retired`). This changes "each group has its building": the Barracks trains Breakers, which close the way, and the Factory only the Strider.
+- **Unconfirmed:** which step each unit needs. Apotheosis, a new technology, and that only one last form of the Juggernaut can stand at a time. That Militia and the War College bring Stalkers and Marksmen instead of Maulers. That the tutorial teaches the Laboratory, Grafting and Breakers instead of the Factory and Maulers.
+
 ### Unexplored land lies in mist, under a sky
 Seen from low down, the world ends in a sky with the clouds of the weather, and mist covers the land that was never explored. This changes how "Fog has two levels" looks, not what shows.
 - **Why:** Evan looked across the map from close to the ground, where the rain vanished against black, and asked for a skybox and for fog of war over undiscovered land that would otherwise be visible.
@@ -49,7 +69,7 @@ This also counts on The Cradle, and whatever else the mission asks for. Claim, w
 - **Decided by Evan:** that health, armor, damage, blast radius and the like are in their own config files, so that they are easy to tune and ratios for the balance can be worked out.
 - **Result:** in `main`: four tables in [resources/combat](resources/combat/README.md). All numbers are the same as before.
 - **Unconfirmed:** CSV tables with a row per type, rather than a file per type, so that types can be compared and Excel opens them. That speed, healing, stomps and shields are in them too, and upgrades, prices and waves are not. That a change counts from the next run on, and that a mistake in a table is shown in red when a run starts.
-- **Open:** damage types, which the game doesn't have.
+- **Open:** damage types. Answered by "Six types of damage, and armor against each".
 
 ### The game is called TerrorTopia
 - **Decided by Evan:** TerrorTopia, "for the time being". This replaces the name in "A version for friends, called Quadrillions".
@@ -519,7 +539,7 @@ A building only shapes ground that one can get to from it without crossing a cli
 - **Unconfirmed:** that the base unit is the Stalker, which now costs 15 money instead of 10 money and 5 organic material. A proposal for more units will look at this again.
 
 ### The Factory builds obstacles, and the Barracks trains individual units
-Units that close the way are built at a Factory, and individual units stay at the Barracks.
+Units that close the way are built at a Factory, and individual units stay at the Barracks. Changed by "Each size of unit needs a new step, and unused units are set aside".
 - **Why:** Evan: part of the balance is that the game needs a more robust unit set.
 - **Result:** in `main`. The Factory replaces the Flesh Vat and the Grafting Hall, whose units all close the way by now. The Barracks has only the Stalker so far; more units are an open issue.
 - **Unconfirmed:** that there is one Factory for all of them, and that squads, the Strider and the Behemoth count as obstacles, because all of them close the way. That it needs no research, so that squads are there from the start, and that Grafting now unlocks the Lobber, Strider and Behemoth, and Symbiosis the Mender and Martyr. The prices: 100 money, 30 stone and 30 timber for the Factory, and 50, 10 and 20 for the Barracks instead of 80, 20 and 30. The vehicles on a page of their own (V). The letters R for the Factory and H for the Elevator, whose E was also that of circles of walls.

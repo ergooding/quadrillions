@@ -4,6 +4,9 @@ The numbers that decide fights, side by side. Open a table in Excel or any text 
 
 | Table | One row is |
 |---|---|
+| [sizes.csv](sizes.csv) | a size: what it is worth in Gun Towers, its kind of armor, and whether it breaks walls alone |
+| [jobs.csv](jobs.csv) | a job, which goes on top of a size |
+| [armor.csv](armor.csv) | a kind of armor, with what it takes off each type of damage, and the cells it closes |
 | [units.csv](units.csv) | a unit the player trains |
 | [buildings.csv](buildings.csv) | a building of the player, or one level of it: towers, walls, Juggernauts and the rest |
 | [natives.csv](natives.csv) | a native. The three civilizations have the same seven roles |
@@ -11,21 +14,41 @@ The numbers that decide fights, side by side. Open a table in Excel or any text 
 
 If something is wrong in a table, a run says so in red above the console when it starts, with the row and the column. That number then doesn't count.
 
+## How health and damage are worked out
+
+The Gun Tower without upgrades is the measure: its health and its damage per second are in `buildings.csv`. For a type with a `size` and a `job`, an empty `health` or `damage` is worked out:
+
+- **Health** is its worth × the damage per second of a tower × `siege_time`. So a tower takes that long to kill as many as are worth one tower.
+- **Damage** is such that they take `siege_time` seconds to bring the tower down, with what the armor of buildings does to their type of damage counted in, times the `damage_share` of the job.
+
+So `siege_time` is the dial between tough and slow (300) and frail and quick (60). To give one type its own number, fill in the cell. A whole size or job is changed in its own table.
+
+| Column of `jobs.csv` | Meaning |
+|---|---|
+| `siege_time` | Seconds that a group worth one tower takes to bring one down |
+| `damage_share` | 0.5 for those who hit many at once |
+| `breaks_walls` | `yes` if one alone can break a wall |
+| `heavier` | So many kinds of armor heavier than its size says |
+
+In `armor.csv` and in the `against_...` columns, 25 means a quarter less damage and -25 a quarter more. `closes` is how many cells wide somebody blocks the way, and `holds` how many locals fight it at a time. Both only count for units that have no `BlockAbility` in their file.
+
 ## Columns
 
-Distances are in cells, times in seconds. **An empty cell means that it doesn't have that.** Only the armor of something that has none can simply be filled in. For the rest it needs the part in its data file first, such as an attack.
+Distances are in cells, times in seconds. **An empty cell means that it doesn't have that.** An empty `health` or `damage` of a type with a size is worked out, see above. For the rest it needs the part in its data file first, such as an attack.
 
 | Column | Meaning |
 |---|---|
 | `type` | The name of its data file. Don't change it |
+| `size`, `job` | Rows of `sizes.csv` and `jobs.csv`. Without a size, `health` and `damage` must be filled in |
 | `health` | Of the whole squad, for units with `members`. No unit gets more than 95% of a wall, whatever is set here |
 | `members` | How many a squad has. Each of them attacks |
-| `armor` | Taken off every hit, but never more than 80% of the hit. Many light hits suffer more from it than a few heavy ones |
+| `armor_type` | `light`, `medium`, `heavy` or `building`, if it isn't the one of its size |
+| `against_...` | What its armor takes off this type of damage, if it isn't what its kind does. Never more than 80% in all |
+| `damage_type` | `generic`, `piercing`, `explosive`, `slash`, `pierce` or `crush`, or two with a plus, such as `crush+slash`, which do half of the damage each. `close_type`, `burst_type` and `stomp_type` are the same for those |
 | `damage`, `interval`, `range` | Damage of one hit, time between two, and how far it reaches. For a squad, that is for each member |
 | `least_range` | It can't hit anything closer than this |
 | `blast_radius` | Everybody this close to what was hit takes the same damage |
 | `throw_radius` | How far the explosion throws people. That is also how large it looks, and doesn't hurt anybody |
-| `armor_pierced` | The share of armor that it ignores, from 0 to 1 |
 | `against_buildings` | How many times its damage it does to buildings of the natives |
 | `close_...` | Its second attack, for what is right beside it (Strider) |
 | `burst_...` | What happens when it blows up |
@@ -33,8 +56,6 @@ Distances are in cells, times in seconds. **An empty cell means that it doesn't 
 | `heal_...` | Health it gives to everybody of its side in the radius, every interval |
 | `shield_share`, `shield_radius` | The share of direct shots that it keeps off those near it, from 0 to 1 |
 | `speed` | Cells per second |
-
-There are no damage types. What a hit takes off depends only on its damage and the armor.
 
 ## Not in the tables
 

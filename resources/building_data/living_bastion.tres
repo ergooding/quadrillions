@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="BuildingData" load_steps=27 format=3]
+[gd_resource type="Resource" script_class="BuildingData" load_steps=25 format=3]
 
 [ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="building_data"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
@@ -7,7 +7,6 @@
 [ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack"]
 [ext_resource type="Resource" path="res://resources/shot_looks/cannon.tres" id="look"]
 [ext_resource type="Script" path="res://scripts/abilities/move_ability.gd" id="move"]
-[ext_resource type="Script" path="res://scripts/abilities/armor_ability.gd" id="armor"]
 [ext_resource type="Script" path="res://scripts/abilities/mend_ability.gd" id="mend"]
 [ext_resource type="Script" path="res://scripts/abilities/stomp_ability.gd" id="stomp"]
 [ext_resource type="Script" path="res://scripts/abilities/push.gd" id="push"]
@@ -25,9 +24,6 @@ look = ExtResource("look")
 
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move")
-
-[sub_resource type="Resource" id="ArmorAbility"]
-script = ExtResource("armor")
 
 [sub_resource type="Resource" id="MendAbility"]
 script = ExtResource("mend")
@@ -63,13 +59,14 @@ material = ExtResource("metal")
 category = 1
 hotkey = "B"
 needs_tech = ExtResource("tech")
+needs_level = 3
 upgrades = Array[ExtResource("building_data")]([ExtResource("walking_citadel")])
-cost = {"money": 220, "stone": 200, "organic": 120}
+cost = {"money": 1100, "stone": 500, "organic": 400}
 footprint = Vector2i(2, 2)
 build_time = 40.0
 repair_time = 40.0
 color = Color(0.36, 0.5, 0.6, 1)
 height = 3.4
 model = ExtResource("model")
-abilities = Array[ExtResource("ability")]([SubResource("AttackAbility"), SubResource("MoveAbility"), SubResource("ArmorAbility"), SubResource("MendAbility"), SubResource("StompAbility"), SubResource("TerritoryAbility"), SubResource("UpkeepAbility"), SubResource("SightAbility")])
+abilities = Array[ExtResource("ability")]([SubResource("AttackAbility"), SubResource("MoveAbility"), SubResource("MendAbility"), SubResource("StompAbility"), SubResource("TerritoryAbility"), SubResource("UpkeepAbility"), SubResource("SightAbility")])
 sound = ExtResource("sound_set")

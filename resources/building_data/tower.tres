@@ -1,5 +1,6 @@
-[gd_resource type="Resource" script_class="BuildingData" load_steps=15 format=3]
+[gd_resource type="Resource" script_class="BuildingData" load_steps=16 format=3]
 
+[ext_resource type="Resource" path="res://resources/improvement_data/piercing.tres" id="piercing"]
 [ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="building_data"]
 [ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack_ability"]
 [ext_resource type="Resource" path="res://resources/materials/wood.tres" id="wood"]
@@ -26,7 +27,7 @@ radius = 14.0
 script = ExtResource("building_data")
 id = "tower"
 display_name = "Gun Tower"
-description = "Hits one local at a time, and hard. The answer to what is large or armored."
+description = "Hits one local at a time, and hard. Piercing bullets make it the answer to what is large or armored."
 material = ExtResource("wood")
 category = 2
 is_repeated = true
@@ -34,7 +35,7 @@ hotkey = "T"
 cost = {"money": 30, "stone": 10, "timber": 20}
 footprint = Vector2i(1, 1)
 build_time = 4.0
-improvements = Array[ExtResource("improvement_data")]([ExtResource("damage"), ExtResource("speed"), ExtResource("range")])
+improvements = Array[ExtResource("improvement_data")]([ExtResource("damage"), ExtResource("speed"), ExtResource("range"), ExtResource("piercing")])
 repair_time = 10.0
 color = Color(0.9, 0.15, 0.15, 1)
 model = ExtResource("model")

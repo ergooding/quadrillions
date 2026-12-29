@@ -10,6 +10,9 @@ const SHOT_RANGE: float = 2.0
 @export var damage: float = 5.0
 @export var interval: float = 1.0
 
+## The types of damage it does, as ArmorAbility.Damage. Several share the damage equally.
+@export var types: PackedInt32Array = []
+
 ## How close an enemy must be to be hit, in world units. Below about 1.5 it can't
 ## reach over a wall.
 @export var reach: float = 1.1
@@ -54,9 +57,7 @@ const SHOT_RANGE: float = 2.0
 ## What it fights with instead when something is close enough for that, or null. For units only.
 @export var at_close: AttackAbility = null
 
-## The share of armor that it goes through, from 0 to 1, and how many times its damage it does
-## to native buildings. For the player's units only.
-@export_range(0.0, 1.0) var pierces: float = 0.0
+## How many times its damage it does to native buildings. For the player's units only.
 @export var against_buildings: float = 1.0
 
 ## A shot flies on for its whole reach, and hits everybody this close to its line. 0 stops at
@@ -149,12 +150,17 @@ func climb_force(rise: float) -> float:
 	return clampf(1.0 - climb_loss * rise, LEAST_FORCE, 1.0)
 
 
-## What a hit does to something of a type, after its armor. pierced is the share of the armor
-## that it goes through. stands is true for a unit that closes the way.
+## What a hit does to something of a type, after its armor. With several types of damage, each
+## does an equal part and meets the armor against it. With none, as for fire, no armor helps.
+## pierced is the share of the armor that it goes through. stands is true for a unit that closes
+## the way.
 static func damage_to(
-		data: EntityData, amount: float, pierced: float = 0.0, stands: bool = false) -> float:
-	var armor := ArmorAbility.of(data)
+		data: EntityData, amount: float, types: PackedInt32Array, pierced: float = 0.0,
+		stands: bool = false) -> float:
+	var armor := ArmorAbility.of(data) if not types.is_empty() else null
 	if armor == null:
 		return amount
-	var stopped := armor.amount + (armor.standing if stands else 0.0)
-	return maxf(amount - stopped * (1.0 - pierced), amount * (1.0 - ArmorAbility.MOST))
+	var taken := 0.0
+	for type: int in types:
+		taken += 1.0 - armor.share_against(type, stands, pierced)
+	return amount * taken / types.size()

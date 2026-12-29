@@ -64,6 +64,12 @@ const LET_GO_FACTOR: float = 1.25
 
 ## For those that prefer other buildings, walls are this much further away than they are.
 const WALLS_LAST: float = 1000.0
+
+## One attacker who doesn't break walls can't take more from a wall than down to this share of its
+## health. Two can, if both have hit it within so many seconds. The hits are kept on the wall.
+const WALL_HOLDS: float = 0.1
+const TOGETHER: float = 4.0
+const WALL_HITS: StringName = &"wall_hits"
 ## Shields that stop at least this share of a shot glint.
 const SHOWN_COVER: float = 0.3
 
@@ -158,6 +164,10 @@ var recorder: FightRecorder = null
 var sounds: BattleSound = null
 ## The type of whoever hurts the player's side now. Set right before a native does.
 var attacker: EntityData = null
+## The instance id of that one, to tell one attacker from several.
+var attacker_id: int = 0
+## Seconds that the fight has gone on.
+var _time: float = 0.0
 
 ## WaveSpawner child node.
 var _spawner: WaveSpawner = null
@@ -208,6 +218,7 @@ func _exit_tree() -> void:
 
 func _physics_process(delta: float) -> void:
 	_frame += 1
+	_time += delta
 	var at := Telemetry.now()
 	_refresh_fields()
 	at = Telemetry.lap(&"HordeManager/fields", at)
@@ -614,6 +625,7 @@ func shoot(shooter: HordeUnit) -> bool:
 	var from := shooter.drawn_position()
 	var height := Terrain.ground_height(from)
 	attacker = shooter.data
+	attacker_id = shooter.get_instance_id()
 	var attack := shooter.weapon.ability
 	var target := unit_manager.nearest_in_reach(attack, from, height)
 	var building: Node3D = null
@@ -640,7 +652,8 @@ func shoot(shooter: HordeUnit) -> bool:
 			hit_player(spot, shooter.weapon.damage(), attack)
 		else:
 			unit_manager.damage(
-				target, shooter.weapon.damage(), spot, Blow.new(Blow.Cause.HIT, spot - from))
+				target, shooter.weapon.damage(), spot, Blow.new(Blow.Cause.HIT, spot - from),
+				attack.types)
 	else:
 		return false
 	return true
@@ -650,17 +663,17 @@ func _hit_or_splash(building: Node3D, spot: Vector3, damage: float, attack: Atta
 	if attack.splash > 0.0:
 		hit_player(spot, damage, attack)
 	else:
-		hit_building(building, damage)
+		hit_building(building, damage, attack.types)
 
 
 ## An attack of a native lands at a spot, and hurts what the player has there. Shots does this
 ## when a shell comes down.
 func hit_player(at: Vector3, damage: float, attack: AttackAbility) -> void:
 	for building: Node3D in BuildGrid.buildings_around(at, attack.splash):
-		hit_building(building, damage)
+		hit_building(building, damage, attack.types)
 	if attack.push != null:
 		explode(at, attack.push, attack.shot_color)
-	unit_manager.blast(at, attack.splash, damage)
+	unit_manager.blast(at, attack.splash, damage, attack.types)
 	if attack.ignites > 0.0:
 		ignited.emit(at, attack.splash, attack.ignites, false)
 
@@ -724,6 +737,7 @@ func _update_attacking(u: HordeUnit, delta: float) -> void:
 			_die(u, false)
 			return
 		attacker = u.data
+		attacker_id = u.get_instance_id()
 		var attack := u.weapon.ability
 		if attack.is_ranged():
 			shots.fire(_muzzle_of(u, u.attack_target.position), u.attack_target.position, attack)
@@ -748,16 +762,31 @@ func _charge_force(u: HordeUnit) -> float:
 	return charge.blow
 
 
-## Take health from a building, less what its armor stops.
-func hit_building(building: Node3D, damage: float) -> void:
+## Take health from a building, less what its armor stops. attacker does this. Alone it can't bring
+## down a wall, unless it is one that breaks them.
+func hit_building(building: Node3D, damage: float, types: PackedInt32Array) -> void:
 	var data: BuildingData = building.get_meta("building_data")
-	var taken := AttackAbility.damage_to(data, damage)
+	var taken := AttackAbility.damage_to(data, damage, types)
 	var left := BuildGrid.get_health(building)
+	if data.is_wall() and not _can_break(building):
+		taken = clampf(left - data.full_health() * WALL_HOLDS, 0.0, taken)
 	if recorder != null and left > 0.0:
 		recorder.took(attacker, data, minf(taken, left), taken >= left, building.position)
 	if sounds != null and left > 0.0:
 		sounds.building_hit(building.position)
 	BuildGrid.damage_building(building, taken)
+
+
+## True if whoever attacks a wall now can bring it down: by itself, or because somebody else has hit
+## it a moment ago.
+func _can_break(wall: Node3D) -> bool:
+	var hits: Dictionary = wall.get_meta(WALL_HITS, {})   # instance id of an attacker -> when
+	for id: int in hits.keys():
+		if _time - hits[id] > TOGETHER:
+			hits.erase(id)
+	hits[attacker_id] = _time
+	wall.set_meta(WALL_HITS, hits)
+	return hits.size() > 1 or attacker == null or attacker.breaks_walls
 
 
 func _bursts_on_contact(u: HordeUnit) -> bool:
@@ -801,6 +830,7 @@ func _update_fighting(u: HordeUnit, delta: float) -> void:
 			_die(u, false)
 			return
 		attacker = u.data
+		attacker_id = u.get_instance_id()
 		var attack := u.weapon.ability
 		var rise := (
 			Terrain.ground_height(spot) - Terrain.ground_height(u.position)
@@ -813,12 +843,12 @@ func _update_fighting(u: HordeUnit, delta: float) -> void:
 		var force := _charge_force(u)
 		unit_manager.damage(
 			foe, u.weapon.damage() * force * attack.climb_force(rise), spot,
-			Blow.new(Blow.Cause.HIT, spot - u.drawn_position()))
+			Blow.new(Blow.Cause.HIT, spot - u.drawn_position()), attack.types)
 		var thorns := ThornsAbility.of(foe.data)
 		if thorns != null and not attack.is_ranged():
 			damage_unit(
 				u, thorns.damage * Progress.factor(StatBonus.Stat.UNIT_DAMAGE),
-				u.position - foe.position, null, foe.count)
+				u.position - foe.position, null, foe.count, 0.0, ThornsAbility.TYPES)
 
 
 func _enter_attack(u: HordeUnit, target: Node3D) -> void:
@@ -1121,10 +1151,12 @@ func sweep(
 
 
 ## Hurt every enemy around a spot.
-func blast(at: Vector3, radius: float, damage: float, count: KillCount = null) -> void:
+func blast(
+		at: Vector3, radius: float, damage: float, types: PackedInt32Array,
+		count: KillCount = null) -> void:
 	for unit: HordeUnit in index.around(at, radius):
 		if unit.spot_towards(at).distance_to(at) <= radius:
-			damage_unit(unit, damage, unit.drawn_position() - at, null, count)
+			damage_unit(unit, damage, unit.drawn_position() - at, null, count, 0.0, types)
 
 
 ## Throw everybody around a spot, on both sides, and show the explosion. It hurts nobody.
@@ -1168,10 +1200,12 @@ func _forget_targets(unit: HordeUnit) -> void:
 ## player gets its loot. Others call this instead of changing the enemy.
 ## way is where it was hit towards, if anywhere: that is how it falls.
 ## attack is what it was hit with, if that matters, and count is that of whoever did it, if that
-## is one of the player's. pierced is the share of its armor that it goes through anyway.
+## is one of the player's. pierced is the share of its armor that it goes through anyway. types
+## are those of the damage if there is no attack, as ArmorAbility.Damage. None goes through armor.
 func damage_unit(
 		unit: HordeUnit, amount: float, way: Vector3 = Vector3.ZERO,
-		attack: AttackAbility = null, count: KillCount = null, pierced: float = 0.0) -> void:
+		attack: AttackAbility = null, count: KillCount = null, pierced: float = 0.0,
+		types: PackedInt32Array = []) -> void:
 	if unit.state == HordeUnit.State.DEAD:
 		return
 	if attack != null and unit.is_building():
@@ -1179,12 +1213,13 @@ func damage_unit(
 	if unit.marked_for > 0.0:
 		amount *= 1.0 + unit.marked_by
 	if _has_shields and ShieldAbility.stops(attack) and not unit.is_building():
-		var stopped := _covered(unit) * (1.0 - minf(attack.pierces, 1.0))
+		var stopped := _covered(unit)
 		amount *= 1.0 - stopped
 		if stopped >= SHOWN_COVER and unit.is_seen:
 			shots.glint(unit.drawn_position(), unit.data.height)
-	pierced += unit.corroded + (attack.pierces if attack != null else 0.0)
-	var taken := AttackAbility.damage_to(unit.data, amount, minf(pierced, 1.0))
+	var taken := AttackAbility.damage_to(
+		unit.data, amount, types if attack == null else attack.types,
+		minf(pierced + unit.corroded, 1.0))
 	if recorder != null:
 		recorder.dealt(count, unit.data, minf(taken, unit.hp), taken >= unit.hp, unit.position)
 	unit.hp -= taken
@@ -1260,6 +1295,7 @@ func _die(unit: HordeUnit, looted: bool, way: Vector3 = Vector3.ZERO) -> void:
 	if ability != null:
 		unit.flight = null   # nothing is left of it
 		attacker = unit.data
+		attacker_id = unit.get_instance_id()
 		_go_off(at, ability)
 	elif unit.flight == null:
 		_leave_body(unit, way)
@@ -1268,12 +1304,12 @@ func _die(unit: HordeUnit, looted: bool, way: Vector3 = Vector3.ZERO) -> void:
 ## An enemy bursts, and hurts what the player has around it.
 func _go_off(at: Vector3, ability: BurstAbility) -> void:
 	for building: Node3D in BuildGrid.buildings_around(at, ability.radius):
-		hit_building(building, ability.damage)
+		hit_building(building, ability.damage, ability.types)
 	if ability.push != null:
 		explode(at, ability.push, ability.color)
 	else:
 		burst.emit(at, ability.radius, ability.color)
-	unit_manager.blast(at, ability.radius, ability.damage)
+	unit_manager.blast(at, ability.radius, ability.damage, ability.types)
 	if ability.ignites:
 		ignited.emit(at, ability.radius, 1.0, false)
 	if ability.burns > 0.0:

@@ -1,13 +1,14 @@
-[gd_resource type="Resource" script_class="FactionAsset" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="FactionAsset" load_steps=5 format=3]
 
+[ext_resource type="Resource" path="res://resources/unit_data/marksman.tres" id="marksman"]
+[ext_resource type="Resource" path="res://resources/unit_data/stalker.tres" id="stalker"]
 [ext_resource type="Script" path="res://scripts/campaign/faction_asset.gd" id="faction_asset"]
-[ext_resource type="Resource" path="res://resources/unit_data/mauler.tres" id="mauler"]
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="unit_data"]
 
 [resource]
 script = ExtResource("faction_asset")
 id = "war_college"
 display_name = "War College"
-description = "Trained maulers land with every expedition."
+description = "Six trained Marksmen and two Stalkers land with every expedition."
 cost = {"money": 150, "organic": 80}
-units = Array[ExtResource("unit_data")]([ExtResource("mauler")])
+units = Array[ExtResource("unit_data")]([ExtResource("stalker"), ExtResource("stalker"), ExtResource("marksman"), ExtResource("marksman"), ExtResource("marksman"), ExtResource("marksman"), ExtResource("marksman"), ExtResource("marksman")])

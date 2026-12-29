@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="HandbookPage" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/help/handbook_page.gd" id="handbook_page"]
+
+[resource]
+script = ExtResource("handbook_page")
+title = "Sizes"
+order = 81
+words = PackedStringArray("size", "sizes")
+text = "Everybody who fights has a size, and the size says how much they are worth against a Gun Tower without any help.
+
+- Small: a hundred light locals bring down one Gun Tower, or fifty Stalkers, Marksmen or foot soldiers.
+- Medium: ten Breakers, or five heavy troops or Juggernauts.
+- Large: one Strider or one war machine is a match for one tower.
+- Very large: worth five towers. Colossal: worth ten.
+
+What a unit is made for changes how it does that. One that is made to take hits is tougher and slower about it, and one that is made to strike is over sooner, for better or worse. Three light locals beat a single Stalker or Marksman, and two don't.
+
+Everybody can damage a Wall. But a single attacker only wears it down to a tenth of its health, and a second one has to help to break it. Those who are very large or made for sieges break one alone: war machines and those who carry fire or powder among the locals, and the Breaker and the great Juggernauts on your side."

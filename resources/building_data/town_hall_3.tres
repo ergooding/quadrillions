@@ -26,7 +26,7 @@ radius = 28.0
 
 [sub_resource type="Resource" id="IncomeAbility"]
 script = ExtResource("income_ability")
-amounts = {"money": 40}
+amounts = {"money": 20}
 interval = 5.0
 
 [sub_resource type="Resource" id="SuppliesAbility"]
@@ -54,7 +54,7 @@ display_name = "Town Hall III"
 description = "The heart of your settlement. If it falls, the world is lost. This one is all business."
 material = ExtResource("metal")
 category = 0
-cost = {"money": 500, "stone": 200, "timber": 200}
+cost = {"money": 1000, "stone": 400, "timber": 400}
 footprint = Vector2i(3, 3)
 build_time = 60.0
 repair_cost = {"money": 60, "stone": 30, "timber": 30}

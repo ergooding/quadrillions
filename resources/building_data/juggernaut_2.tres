@@ -1,5 +1,6 @@
-[gd_resource type="Resource" script_class="BuildingData" load_steps=22 format=3]
+[gd_resource type="Resource" script_class="BuildingData" load_steps=23 format=3]
 
+[ext_resource type="Resource" path="res://resources/tech_data/musculature.tres" id="musculature"]
 [ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="building_data"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="PackedScene" path="res://resources/models/juggernaut_2.glb" id="model"]
@@ -48,8 +49,9 @@ display_name = "Juggernaut II"
 description = "Flesh has taken over the machine. It stomps on what comes near, and can grow in three directions."
 material = ExtResource("metal")
 category = 1
+needs_tech = ExtResource("musculature")
 upgrades = Array[ExtResource("building_data")]([ExtResource("siegebreaker"), ExtResource("living_bastion"), ExtResource("ravager")])
-cost = {"money": 150, "stone": 40, "organic": 80}
+cost = {"money": 240, "stone": 80, "organic": 80}
 footprint = Vector2i(2, 2)
 build_time = 25.0
 repair_time = 30.0

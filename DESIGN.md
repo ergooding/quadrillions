@@ -28,7 +28,7 @@ The locals are civilizations at different levels of technology, none of which tr
 - **Every gain shows where it comes from**, such as "+6" with the icon of the resource. It floats up over the building or the spot: over the node when a gatherer brings a batch, over the Town Hall and Markets when they pay, over felled trees and finds, and over what is demolished or cancelled when its cost comes back. New supplies show over the Habitat.
 - **What kills yield** adds up in a faint counter over the fight instead, one line per resource, which fades once nothing more comes in.
 - **Prices** stand on the buttons and large in their tooltips, with an icon per resource, and red for what is short. While the player points at something or places it, the top bar shows what it would take under each amount. Otherwise it shows the upkeep per minute there.
-- **Upkeep**: mobile obstacles (squads, vehicles, giants and the Juggernaut) take money every minute for as long as they live, so an army is weighed against walls, which cost nothing to keep. It is collected every 5 seconds. If there isn't enough money, nobody dies and nothing stays owed, but they do half of their damage until it is paid again. The money turns red then, and its tooltip says what upkeep takes. Units that stand alone and workers have none.
+- **Upkeep**: the Strider and the Juggernaut take money every minute for as long as they live, so an army is weighed against walls, which cost nothing to keep. It is collected every 5 seconds. If there isn't enough money, nobody dies and nothing stays owed, but they do half of their damage until it is paid again. The money turns red then, and its tooltip says what upkeep takes. Units that stand alone and workers have none.
 - **Markets** bring in money, but every further one brings in a fifth less than the one before, so that income doesn't snowball.
 - Numbers live in data files: costs and income in `resources/building_data/`, drops in `resources/enemy_data/`, starting amounts in `resources/map_data/`.
 
@@ -103,7 +103,7 @@ The game can look as if a drone sent it by antenna to a television of the 1980s:
 The player hears the battle through the microphone of the drone that films it. It has to carry the chaos of thousands and still say what is going on, so nobody in a crowd has a sound of their own.
 - **Crowds**: locals who are close together are one sound, which grows from footsteps over a babble to a roar with how many they are, and gets louder when they fight. The march says whose they are: City-States have sandals, bronze and a drum, Kingdoms mail and hooves, and Industry boots in step and engines. At most four crowds are heard at once.
 - **Shots, blows, deaths and explosions** share a limited number of places. The closest and heaviest go first, and what happens at the same moment in the same place becomes one heavier sound.
-- **Everything sounds like what it is.** Each kind of gun has a sound of its own, and so has each way to strike: a Mauler's claws, a Breaker's maul, a Behemoth's arm, spears, swords, clockwork and boilers. What is hit is heard as well. The dead sound like what they carried, such as a bronze shield that rolls away or a boiler that bursts.
+- **Everything sounds like what it is.** Each kind of gun has a sound of its own, and so has each way to strike: a Stalker's claws, a Breaker's maul, a Strider's arm, spears, swords, clockwork and boilers. What is hit is heard as well. The dead sound like what they carried, such as a bronze shield that rolls away or a boiler that bursts.
 - **Alerts** always get through, whatever the camera shows, and come from the side where it happens: something is under attack, the Town Hall is, a building falls, a unit is lost, a wave sets out, a fire breaks out. Each has a rhythm of its own. Everything else gives way for a moment.
 - **The microphone is tinny, and loses more the further out the camera is.** First the small sounds go, then shots, until masses, explosions and alerts are left in a narrow band. The drone itself is hardly heard: no rotors, and only a faint hiss from high up.
 - **The direct feed**: whatever is selected is heard from where it stands, clear and full, with what happens within fourteen cells of it. Guns and explosions have their whole weight there, with hard cracks and deep booms, while the drone only catches a tinny version of them. A building that stands still also has a quiet hum of its own, such as the motor of a tower. Units and locals have none while they stand, because a noise that goes on by itself is confusing. The rest of the battle is faint meanwhile. With several selected, it is the one that leads. It lasts as long as the selection.
@@ -201,7 +201,6 @@ The controls are those of Warcraft 3, with its default keys. **A letter presses 
 |---|---|
 | Space, Pause | Pause. In Warcraft 3 Space goes to the last alert, which is Enter here |
 | C, W, J, A, O, K, H | Stone Cutter, Wall, Juggernaut, Scatter Tower, Mortar, Forward Operating Base, Elevator |
-| V | At the Factory: the page with the vehicles |
 | Q, W | Train a Quarrier at the Stone Cutter, or a Woodcutter at the Forestry Station |
 | D, S, N, F | Upgrade the damage, speed, range or fire of towers |
 | N, E, P | While placing walls: line, circle, part of a circle |
@@ -293,7 +292,7 @@ Three kinds, each bad at what another is good at. All are on the Defensive page 
 
 | Tower | Hits | Good against | Weak against |
 |---|---|---|---|
-| **Gun Tower** | one local, hard | what is large or armored | crowds |
+| **Gun Tower** | one local, hard | large ones, with Piercing also armored ones | crowds, and heavy armor without Piercing |
 | **Scatter Tower** | everything close to its target, a little | crowds | armor, and it has the shortest range |
 | **Mortar** (needs Siegecraft) | a whole group, very hard, over cliffs | crowds far away | what is closer than its least range, and fast locals |
 
@@ -302,7 +301,7 @@ Three kinds, each bad at what another is good at. All are on the Defensive page 
 - **The player's units die in different ways**: they fall, swell up and burst, are torn to pieces by explosions and heavy blows, or burn. Giants stagger and come crashing down.
 - **Units and towers count their own kills.** The number stands among the stats of what is selected, and for several it is the sum. A squad counts as one. Deaths by fire are nobody's, and local buildings don't count.
 - **Dead locals fall away from the shot** that killed them. Light troops are too small for that and burst into a splat.
-- **Fire** is a fourth upgrade for the Scatter Tower, with one level, and needs Incendiaries.
+- **Piercing** is a fourth upgrade for the Gun Tower, with one level, and needs Ballistics. Its bullets then do piercing damage: far more to heavy armor, more to medium, and less to light. **Fire** is one for the Scatter Tower, with one level, and needs Incendiaries.
 - More range doesn't change a Mortar's least range.
 - **Upgrades show on the tower**, and what is added does the job: wider barrels with a mouth around them for damage, whose shots look bigger too, arms that load it for speed, one eye on a stalk per level and longer barrels for range, and a flame at the mouth for fire.
 - **A group** of the same kind is upgraded together. A click takes the ones that are furthest behind one level further. The lamps on the button show their level.
@@ -310,8 +309,8 @@ Three kinds, each bad at what another is good at. All are on the Defensive page 
 
 ## Upgrades
 - A building's data file can name its next levels, which are building types of their own with the same `id` and footprint. **If there are several, the player picks one of them**, and the others are out for that building. An upgrade costs resources and time but no workers, and the building keeps working meanwhile. Stopping it gives the full cost back.
-- **The Town Hall** goes to II, and from there one of three ways:
-  - **Town Hall III** brings in the most money and gets a second policy.
+- **The Town Hall** goes to II, which the Factory and Musculature need, and from there one of three ways:
+  - **Town Hall III** brings in the most money, gets a second policy, and is needed for the great forms of the Juggernaut.
   - **The Citadel** has by far the most health, and shoots.
   - **The Governor's Palace** has room for the largest population and three policies.
 - **Towers** have no levels. Damage, speed and range are upgraded one by one; see "Towers".
@@ -326,19 +325,19 @@ A Laboratory works out one technology at a time, for money and other resources. 
 | Branch | Technologies | Project |
 |---|---|---|
 | Arms | Siegecraft (Mortar), Ballistics (level III of tower upgrades), then Rangefinding and Incendiaries (Fire for Scatter Towers) | Orbital Lance |
-| Flesh | Grafting (Breaker, Lure, Lobber, Impaler, Strider, second upgrades of units), then Musculature (Behemoth), Symbiosis (Revenant, Mender, Martyr, third upgrades of units) and Quickening | The Progenitor |
+| Flesh | Grafting (Breaker, second upgrades of units), Musculature (Strider, Juggernaut II; needs Town Hall II), Symbiosis (Siegebreaker, Living Bastion and Ravager, third upgrades of units; needs Town Hall III), Apotheosis (their last forms), and Quickening | The Progenitor |
 | Colony | Supply Lines (Launch Pad), then Prefabrication, Deep Extraction and Commerce | Planetary Charter |
 
 - **Walls are upgraded at the Stone Cutter**: Dressed Stone, Buttresses and Steel Core, one after the other, make all walls and towers stronger, up to two and a half times. The Laboratory isn't needed for them.
 - **The tree is the same on every world**, so that it can be planned, and it starts over on every world. The world, the mission and what the faction brings along make the difference.
-- **A project** needs its whole branch, costs a lot and takes three minutes. Starting one brings on the final assault, and finishing it wins missions that ask for it. So the tree is also a choice of how to win.
+- **A project** needs its whole branch (the Progenitor can do without Apotheosis), costs a lot and takes three minutes. Starting one brings on the final assault, and finishing it wins missions that ask for it. So the tree is also a choice of how to win.
 
 ## Government
 The Town Hall issues decrees, and higher levels bring more of them.
 
 - **Policies** stay in force until they are taken back. Each gives something and takes something: Rationing, Martial Law, Forced Labor and Flesh Tithe. Each changes only a few percent at first. There is room for one, for two in Town Hall III and for three in the Governor's Palace.
 - **Policies deepen**: every 3 minutes in force, what a policy gives grows a step, up to three times the first after 12 minutes. What it takes stays the same. Taking it back loses the steps, except if it is issued again before time goes on. The card shows the steps as lamps, what it gives now and at most, and when the next step comes.
-- **Orders** happen at once and can be repeated after a while: Levy brings a little money and slows income for 90 seconds, and Militia calls a squad of Maulers to the flag at once, for the price of one without the timber.
+- **Orders** happen at once and can be repeated after a while: Levy brings a little money and slows income for 90 seconds, and Militia calls eight Stalkers and four Marksmen to the flag at once.
 - **One window shows all of it**: F2, the Policies button in the top bar, or G at the Town Hall. Every policy and order is a card with what it gives in green, what it takes in red, what it costs, and whether it can be issued now. Above them are the places for policies, filled, free or still closed, with what opens them.
 - **It shows what a choice would do.** The window adds up all bonuses, technologies and doctrines included, and pointing at a card shows what the click would change. It warns when that would leave too few supplies. Pointing at a total says where it comes from.
 - Time stands still while the window is open. The names in blue open the handbook. The lamps on the Policies button show how many policies are in force, and how many there is room for.
@@ -366,14 +365,14 @@ Enemies flow to the Town Hall like water down a drain. Every cell has a height, 
 
 - **There are no dead ends.** The flow goes around buildings and through gaps, and always leads on. Walls are only attacked where every way is closed.
 - **Other buildings are targets too**, at a lower priority than the Town Hall. Locals go for one if the way to it is at least 30 cells shorter than the way to the Town Hall (`target_distance` in a building's data file), and go on once it is gone. So buildings outside a long maze, or along it, need protection. The route preview outlines what they attack first. Walls are never targets, and neither are towers that are part of a wall.
-- **Weakest point**: in a closed base, the way in is the one that costs the least time, counting the full health of what stands in it. Damage doesn't change it, so the preview stays true during an attack. **Walls are stronger than any unit**, and than most buildings, so a gap closed by a squad gives way first unless it is a long way around. Towers are as strong as walls.
+- **Weakest point**: in a closed base, the way in is the one that costs the least time, counting the full health of what stands in it. Damage doesn't change it, so the preview stays true during an attack. **Walls are stronger than any unit**, and than most buildings, so a gap closed by a unit gives way first unless it is a long way around. Towers are as strong as walls.
 - **Momentum**: enemies take time to turn, so they swing wide around corners. Each type has its own.
 - **Terrain**: climbing takes longer, and mire is slow to cross, so streams bend around both if that is quicker. Ramps push enemies downhill. Because buildings flatten the ground, they change this too. The player's units don't feel any of it. Each enemy type can feel terrain more or less.
 - **Lanes**: every enemy keeps to a lane of its own and swings from side to side, so that a stream is several cells wide instead of a line. `spread` in an enemy's data file decides how wide. After running into something, it goes straight on for a second. The route preview shows seven of the lanes.
 - **Seeds**: every run has a new seed, which bends the ways of each enemy type differently. The same seed and layout always give the same streams.
 - **Waves come from the main halls of the local settlements**, which are outlined in red and shown on the minimap once they are known. The first two waves come from the one nearest to the Town Hall by foot, the next two from the nearest two and so on, and the final assault from all of them. Nothing can be built on a settlement. When some of its main halls are destroyed, waves get smaller by their share, and without any left, no more waves come.
 - **Time to prepare**: 120 seconds before the first wave (in Exploration, counted from finding the first settlement), 240 before each of the next and 300 before the final assault, counted from when the last enemy of a wave has set out.
-- **What is in a wave** follows from rules rather than a list. Every wave has an amount of threat that grows with its number and with the danger of the world. The first is small, and from the second on they are hordes that keep the towers firing: about 240 locals, then 430, then 630 and more. They set out over 40 seconds. About half of it is light troops, by far the most numerous. The rest is divided over up to three other types, picked by the seed of the run. The files in `resources/wave_data/` have the rules for each kind of world.
+- **What is in a wave** follows from rules rather than a list. Every wave has a strength, measured in Gun Towers (see "Sizes"), that grows with its number and with the danger of the world. Each local takes up what its size is worth, and fire carriers and medics twice that. The first is small, and from the second on they are hordes that keep the towers firing: about 240 locals, then 430, then 630 and more. They set out over 40 seconds. About half of it is light troops, by far the most numerous. The rest is divided over up to three other types, picked by the seed of the run. The files in `resources/wave_data/` have the rules for each kind of world.
 - **Crowds spill over.** If more of a wave comes to a gap than can get through, those who would have to wait take another way in, as long as that is quicker than waiting and at most half as long again. Small and fast locals take up less room. Who goes where depends on their lane and on how large the wave is, not on who happens to stand there, so the route preview shows it.
 
 ## The locals
@@ -389,11 +388,11 @@ A run outside the campaign gets one by its map number. How a civilization fights
 |---|---|---|---|
 | Light troops | Runner, Skirmisher, Scout | The swarm: small, fast and weak, spread wide, and most of every wave | Very little money, stone or timber |
 | Foot soldiers | Spear Guard, Man-at-Arms, Fusilier | Tougher than light troops. Attack what closes their way | A little money, stone, timber or supplies |
-| Heavy troops | Bronze Automaton, Knight, Steam Walker | Armor takes something off every hit, so light shots hardly count | A lot of stone or money |
+| Heavy troops | Bronze Automaton, Knight, Steam Walker | Medium armor, five to a tower. Best met with Piercing bullets, explosions and spears | A lot of stone or money |
 | Shooters | Archer, Crossbowman, Machine Gunner | Shoot at buildings and units beside their way, without stopping | Timber or money |
 | Fire carriers | Oil Bearer, Powder Carter, Gas Carrier | Burst when they die or get to a building, and set fire to what burns | Money, or more organic material |
 | Medics | Physician, Surgeon, Field Medic | Heal those around them | Money or supplies |
-| War machines | Sun Mirror, Covered Ram, Steam Tank | Lead the largest armies, and a crew of light troops gets out when they are destroyed | Money, and a lot of stone, timber or supplies |
+| War machines | Sun Mirror, Covered Ram, Steam Tank | Lead the largest armies, are a match for a tower, break a wall alone, and a crew of light troops gets out when they are destroyed | Money, and a lot of stone, timber or supplies |
 
 - None of them leaves its way for anything, so the route preview stays true for all of them.
 - The mix differs by world: heavy troops in the Highlands, even more light troops in the Barrens, fire carriers in the Fenland.
@@ -444,34 +443,61 @@ The shells of a Mortar, a Martyr and a fire carrier explode. That throws everybo
 - **A standing squad goes on closing the way** while its members are thrown, and they walk back into line.
 - The route preview doesn't show explosions, as it doesn't show fights.
 
+## Sizes
+Everybody who fights has a size, which says how much of a Gun Tower without upgrades they are worth. Health and damage follow from it, and prices grow with it.
+
+| Size | Worth | The player's | The locals' |
+|---|---|---|---|
+| Small | 1/100 | | Light troops |
+| Small to medium | 1/50 | Stalker, Marksman | Foot soldiers, shooters, fire carriers, medics |
+| Medium | 1/10 | Breaker | |
+| Medium to large | 1/5 | Juggernaut | Heavy troops |
+| Large | 1 | Strider, Juggernaut II | War machines |
+| Large to huge | 5 | Siegebreaker, Living Bastion, Ravager | |
+| Huge | 10 | Worldbreaker, Walking Citadel, Leviathan | |
+
+- **A job goes on top.** It says how long a group that is worth one tower takes to bring one down: from one minute, for those made to strike, to five, for those made to take hits, who are tougher for it. Those who hit many at once do half the damage.
+- **Three light locals beat one Stalker or Marksman**, and two don't.
+- **Everybody can damage a wall, but few can break one alone.** A single attacker only wears it down to a tenth of its health. As soon as a second one has hit it within four seconds, it can fall. Large to huge ones, and those made for sieges, break it alone: war machines, fire carriers and the Breaker.
+- **Each size needs a step of its own**: nothing, then Grafting, the Factory with Town Hall II, Musculature, Symbiosis with Town Hall III, and Apotheosis. Of the last forms of the Juggernaut there can only be one at a time.
+
+## Armor and damage
+There are six physical types of damage. Every armor takes a share off each, or adds to it.
+
+| Damage | Who does it | Light | Medium | Heavy | Buildings |
+|---|---|---|---|---|---|
+| Generic ballistic | Bullets, scatter shot, arrows | 25% more | 25% less | 50% less | 50% less |
+| Piercing ballistic | A Gun Tower with Piercing | 25% less | 25% more | 50% more | 25% less |
+| Explosive | Mortars, shells, powder | the same | 25% more | the same | 50% more |
+| Slash | Blades, claws | 25% more | 25% less | 50% less | 50% less |
+| Pierce | Spears | 25% less | 50% more | the same | 50% less |
+| Crush | Mauls, fists, feet | 25% less | the same | 25% more | 25% more |
+
+- **A type can differ from its armor.** Marksmen stop half of every bullet and take half as much again from blades. Breakers are the other way around, and weak against spears.
+- **A weapon with two types** does half of its damage in each, such as a Knight with hooves and lance. Slash and pierce never go together, and crush can go with either.
+- **Fire is not one of them**, and no armor helps against it.
+- **The kind of armor also says how firmly somebody stands.** Light bodies slip past others and hold nobody up. Medium ones hold their ground, close one cell and occupy four locals. Heavy ones close two by two cells and occupy twelve, so crowds go around them. Lighter units make room for heavier ones, and not the other way around.
+
 ## Training and units
-- **Towers and units have different jobs.** A Gun Tower does about seven times the damage of a Stalker, and kills most light locals with one shot. Units take their time: a fight against locals of about the same strength lasts from 15 seconds to a minute. So units are for excursions between the waves and for holding a gap, and only towers stop a large wave. Bulwarks withstand one the longest, but don't kill it.
+- **Towers and units have different jobs.** One Gun Tower is worth fifty Stalkers or one Strider. Units take their time, so they are for excursions between the waves and for holding a gap, and only towers stop a large wave.
 - A building trains the units listed in the `TrainAbility` in its data file; the units themselves are in `resources/unit_data/`.
 - Up to 12 units wait in the queue of a Barracks or Factory, and five in that of any other building (`queue_size` of the `TrainAbility`), the one in training included. They are paid for when ordered, also while paused, and taking one out or demolishing the building gives the full cost back. If locals destroy the building, its queue is lost.
 - **Flag**: a building's units gather around its flag and guard that spot. Moving the flag only counts for units trained after that. Those that are out already stay where they are.
-- **Guarding**: units go after locals that come near their post, but not by a long way around walls, and then walk back. Units obey the same walls and gaps as locals. A squad that closes the way stays in its line, and its members only fight what is next to it or in range.
-- **Locals of a wave attack units that close the way** before they go around. Each such unit holds a few at a time (`holds` in its data file: 8 for Maulers, 3 for a Lobber), from up to 16 cells away. The others follow the path around it, which is what the route preview shows, and once one falls, the next comes. Units that don't close the way draw two at a time (`draws`), Workers included. Whoever touches a unit fights it.
+- **Guarding**: units go after locals that come near their post, but not by a long way around walls, and then walk back. Units obey the same walls and gaps as locals. A Breaker leaves the cell it closes to do so, and Hold keeps it there. Strider and squads stay where they are.
+- **Locals of a wave attack units that close the way** before they go around. Each such unit holds a few at a time (4 for a Breaker, 12 for a Strider), from up to 16 cells away. The others follow the path around it, which is what the route preview shows, and once one falls, the next comes. Units that don't close the way draw two at a time (`draws`), Workers included. Whoever touches a unit fights it.
 - **Every local can attack every unit and building.** Once its target is dead, out of reach, or behind walls or cliffs, it takes the nearest one that it can get to. If walls shut everybody in, it goes for the walls. Locals can't use elevators, so a ride shakes them off.
-- **Two groups**: mobile obstacles close the way and are an investment. Units that stand alone don't close it, and are cheap enough to be sent ahead through the territories and lost.
-- **Each group has its building**: a Factory for everything that closes the way, and a Barracks for individual units. Both can be built from the start. What a Factory can build grows with research.
+- **Small units don't close the way** and are cheap enough to be sent ahead through the territories and lost. Larger ones do, and are an investment.
+- **The Barracks** trains Stalkers, Marksmen and Breakers and can be built from the start. **The Factory** needs Town Hall II. It trains Striders, and Juggernauts can be built once it stands.
 - **The abominations** are people of the cult, rebuilt with the organic material, pneumatics and chrome:
 
 | Building | Unit | What it is for |
 |---|---|---|
 | Barracks | Marksman | Stands alone behind the line and shoots far. Frail. Needs no research |
-| | Breaker | Stands alone. Its maul goes through armor and wrecks the locals' buildings. Needs Grafting |
-| | Lure | Stands alone and hardly fights. Locals notice it from twice as far, and follow it twice as long. Needs Grafting |
-| | Revenant | Stands alone. Strong, and heals from what it kills. Needs Symbiosis |
+| | Breaker | Holds its ground. Its maul sweeps those in front of it and wrecks the locals' buildings. Needs Grafting |
 | | Stalker | Stands alone. The cheapest and fastest, sees far, for exploring. The base unit: it costs only money, so it can be trained before any local was killed |
-| Factory | Bulwark | Four shields that close four cells. The toughest squad, holds twelve locals, and costs no organic material, but hardly hits back |
-| | Mauler | A squad of eight that closes four cells and fights hand to hand |
-| | Spitter | A squad of six that closes three cells and shoots over walls, but is frail |
-| | Behemoth | A giant, three cells wide: slow, armored and very tough. Sweeps locals off their feet |
-| | Lobber | A vehicle. Throws acid in a high arc at whole groups, but nothing close |
-| | Impaler | A vehicle. Drives a spike through one large target at a time, from far away |
-| | Strider | A walker that climbs cliffs. Shoots, and sweeps what comes close |
-| | Mender | A vehicle. Heals the units around it and brings fallen members of squads back, but doesn't fight |
-| | Martyr | A vehicle. Rolls in and bursts |
+| Factory | Strider | A walker that climbs cliffs. Shoots, and sweeps what comes close. Needs Musculature |
+
+**Ten units are set aside** until each has a job among the sizes: Mauler, Bulwark, Spitter, Lobber, Impaler, Lure, Revenant, Mender, Martyr and Behemoth. They can't be trained and aren't in the handbook, but their files are kept, and saved games with them work. What this file says about squads, vehicles and the Behemoth is about them.
 
 ### Upgrades of units
 Every type has three steps. The third needs Symbiosis and is a choice: only one of the two can be made in a run.
@@ -579,16 +605,17 @@ It starts as a clean piece of Town Hall on legs. Flesh and bone take it over wit
 
 | Level | Needs | What it is |
 |---|---|---|
-| Juggernaut II | | More health and damage, and it stomps |
-| Siegebreaker | Siegecraft | One huge gun, whose shells hurt and throw a group |
-| Worldbreaker | Incendiaries | The longest range and hardest hit of all. Sets fire to forests |
-| Living Bastion | Symbiosis | Armor. Heals buildings and units around it, and the player can build around it |
-| Walking Citadel | Prefabrication | The same, but far stronger, with four times the health of a wall |
-| Ravager | Musculature | A fast beast with six legs that tramples the swarm |
-| Leviathan | Quickening | Faster than most locals. Its stomps kill and throw whole groups |
+| Juggernaut II | Musculature | More health and damage, and it stomps |
+| Siegebreaker | Symbiosis, Town Hall III | One huge gun, whose shells hurt and throw a group |
+| Worldbreaker | Apotheosis | The longest range and hardest hit of all. Sets fire to forests |
+| Living Bastion | Symbiosis, Town Hall III | The toughest of the three. Heals buildings and units around it, and the player can build around it |
+| Walking Citadel | Apotheosis | The same, but far stronger |
+| Ravager | Symbiosis, Town Hall III | A fast beast with six legs that tramples the swarm |
+| Leviathan | Apotheosis | Faster than most locals. Its stomps kill and throw whole groups |
 
 - **It stomps** when locals come close, which hurts all of them around it and throws them. The player's own units stay on their feet.
-- Armor takes something off every hit, as it does for units. Healing is free, and works on walls and towers too.
+- **There can only be one last form at a time**, one that is still being worked on included.
+- Healing is free, and works on walls and towers too.
 
 ## Campaign
 Between runs the player looks at a sector of thirteen worlds: four rings of three, and the Cradle in the middle, where the locals come from. A campaign lasts five expeditions at least, so it is a run of its own rather than an endless one, and it is saved after every step. There is one campaign at a time. **New campaign** in the menu replaces it for good, and asks first if an expedition was already sent and the campaign isn't over.
@@ -608,7 +635,7 @@ Between runs the player looks at a sector of thirteen worlds: four rings of thre
 **New campaign** opens a window with a box to tick: "New to TerrorTopia?". It is ticked from the start for whoever never had a campaign. With it, the middle world of the outer ring is a Novitiate, a world to learn on, and the others can only be reached once it is captured.
 
 - **The world is small and forgiving**: one settlement of five buildings, weaker locals, smaller waves that come further apart, a single patrol, and more resources at the start, with enough organic material for a first army. The mission is the usual one, to destroy the settlement.
-- **There are fifteen lessons**: the camera, pausing, stone, timber, supplies, towers, a wall with a gap, the Barracks, a scout, first contact, the first wave, the Factory, two squads, eight Marksmen, and the settlement. Notes before the expedition, at the landing and after the capture explain the campaign.
+- **There are sixteen lessons**: the camera, pausing, stone, timber, supplies, towers, a wall with a gap, the Barracks, a scout, first contact, the first wave, the Laboratory, Grafting, four Breakers, twelve Marksmen, and the settlement. Notes before the expedition, at the landing and after the capture explain the campaign.
 - **The task stands over the map** in a few words, such as "Build a Stone Cutter", and an arrow points at the button to press next, or at the building to click, which then has a frame and its name. If that is out of view, the arrow is at the edge and shows where to go.
 - **The box of the mission has the details**: the lesson with how to do it and the keys, how far along it is, and the last two with a tick.
 - **The quartermaster comments** at the top left, two or three short lines, one after the other. A click goes on to the next. Afterwards only the picture stays, and a click on it shows the last lines again. It never stops the game, and nothing one has to know is only said there.

@@ -88,7 +88,7 @@ func problem(tech: TechData) -> String:
 		for needed: TechData in missing:
 			names.append(needed.display_name)
 		return "Research %s first." % " and ".join(names)
-	return ""
+	return Progress.problem(tech)
 
 
 ## Stop a building's research and give back what it cost. Returns those amounts.

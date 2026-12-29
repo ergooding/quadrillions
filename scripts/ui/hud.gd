@@ -895,6 +895,10 @@ func _refresh_task() -> void:
 		button = _way_to_action(what)
 		if button == null and not _placer.is_placing():
 			spot = _trainer_of(what)
+	elif what is TechData:
+		button = _way_to_action(what)
+		if button == null and not _placer.is_placing():
+			spot = _first_that(func(data: BuildingData) -> bool: return _researches(data, what))
 	_arrow.camera = _camera_rig.get_camera()
 	_arrow.placer = _placer
 	_arrow.point_at(button, spot)
@@ -923,9 +927,20 @@ func _way_to_action(what: EntityData) -> ConsoleButton:
 
 ## A building that trains a unit, unless one is selected, or null.
 func _trainer_of(unit: UnitData) -> Node3D:
+	return _first_that(func(data: BuildingData) -> bool:
+		var training := TrainAbility.of(data)
+		return training != null and unit in training.units)
+
+
+func _researches(data: BuildingData, tech: TechData) -> bool:
+	var ability := ResearchAbility.of(data)
+	return ability != null and ability.tree != null and tech in ability.tree.techs
+
+
+## A finished building whose data passes a test, or null.
+func _first_that(fits: Callable) -> Node3D:
 	for building: Node3D in BuildGrid.standing_buildings():
-		var training := TrainAbility.of(building.get_meta("building_data"))
-		if training != null and unit in training.units and not BuildGrid.is_site(building):
+		if not BuildGrid.is_site(building) and fits.call(building.get_meta("building_data")):
 			return building
 	return null
 
@@ -2162,8 +2177,9 @@ func _show_building_type(data: BuildingData, gathered: Dictionary, attack: Attac
 	_description_label.text = data.description
 	var stats := PackedStringArray()
 	if attack != null:
-		stats.append("Damage %s%s" % [
+		stats.append("Damage %s%s%s" % [
 			_number(attack.damage),
+			"" if attack.types.is_empty() else " " + ArmorAbility.describe(attack.types),
 			" within %s" % _number(attack.splash) if attack.splash > 0.0 else ""
 		])
 		stats.append("Range %s%s" % [
@@ -2188,9 +2204,8 @@ func _show_building_type(data: BuildingData, gathered: Dictionary, attack: Attac
 	if move != null:
 		stats.append("Speed %s" % _number(move.speed))
 	var armor := ArmorAbility.of(data)
-	if armor != null:
-		stats.append("Armor %s" % _number(armor.amount + (
-			armor.standing if _is_standing() else 0.0)))
+	if armor != null and armor.kind != ArmorAbility.Kind.BUILDING:
+		stats.append("%s armor" % ArmorAbility.KIND_NAMES[armor.kind])
 	var elevator := ElevatorAbility.of(data)
 	if elevator != null:
 		stats.append("Carries %d at a time" % elevator.room)

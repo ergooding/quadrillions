@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="BuildingData" load_steps=26 format=3]
+[gd_resource type="Resource" script_class="BuildingData" load_steps=24 format=3]
 
 [ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="building_data"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
@@ -7,13 +7,12 @@
 [ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack"]
 [ext_resource type="Resource" path="res://resources/shot_looks/heavy_bolt.tres" id="look"]
 [ext_resource type="Script" path="res://scripts/abilities/move_ability.gd" id="move"]
-[ext_resource type="Script" path="res://scripts/abilities/armor_ability.gd" id="armor"]
 [ext_resource type="Script" path="res://scripts/abilities/mend_ability.gd" id="mend"]
 [ext_resource type="Script" path="res://scripts/abilities/stomp_ability.gd" id="stomp"]
 [ext_resource type="Script" path="res://scripts/abilities/push.gd" id="push"]
 [ext_resource type="Script" path="res://scripts/abilities/territory_ability.gd" id="territory"]
 [ext_resource type="Script" path="res://scripts/abilities/upkeep_ability.gd" id="upkeep"]
-[ext_resource type="Resource" path="res://resources/tech_data/prefabrication.tres" id="tech"]
+[ext_resource type="Resource" path="res://resources/tech_data/apotheosis.tres" id="tech"]
 [ext_resource type="Script" path="res://scripts/abilities/sight_ability.gd" id="sight_ability"]
 [ext_resource type="Resource" path="res://resources/sound_data/sets/fortress.tres" id="sound_set"]
 
@@ -24,9 +23,6 @@ look = ExtResource("look")
 
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move")
-
-[sub_resource type="Resource" id="ArmorAbility"]
-script = ExtResource("armor")
 
 [sub_resource type="Resource" id="MendAbility"]
 script = ExtResource("mend")
@@ -61,12 +57,13 @@ description = "A Citadel that got up and walks. It heals every wall around it."
 material = ExtResource("metal")
 category = 1
 needs_tech = ExtResource("tech")
-cost = {"money": 450, "stone": 450, "organic": 250}
+is_only_one = true
+cost = {"money": 1400, "stone": 600, "organic": 500}
 footprint = Vector2i(2, 2)
 build_time = 70.0
 repair_time = 60.0
 color = Color(0.3, 0.55, 0.75, 1)
 height = 4.6
 model = ExtResource("model")
-abilities = Array[ExtResource("ability")]([SubResource("AttackAbility"), SubResource("MoveAbility"), SubResource("ArmorAbility"), SubResource("MendAbility"), SubResource("StompAbility"), SubResource("TerritoryAbility"), SubResource("UpkeepAbility"), SubResource("SightAbility")])
+abilities = Array[ExtResource("ability")]([SubResource("AttackAbility"), SubResource("MoveAbility"), SubResource("MendAbility"), SubResource("StompAbility"), SubResource("TerritoryAbility"), SubResource("UpkeepAbility"), SubResource("SightAbility")])
 sound = ExtResource("sound_set")

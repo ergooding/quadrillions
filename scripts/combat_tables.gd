@@ -2,6 +2,9 @@
 ## units, buildings and natives, at the start of every run and before the Handbook is written. The
 ## README there says what each column means. A number that has a column is only in the table,
 ## never in the .tres, so whatever else shows numbers of these must call ensure first.
+##
+## Health and damage mostly follow from the size and the job of a type, measured in Gun Towers:
+## see _measure. A number in their own cells comes before that.
 class_name CombatTables
 extends RefCounted
 
@@ -19,14 +22,12 @@ const TABLES: Dictionary = {
 static var _columns: Dictionary = {
 	"health": [null, "max_health"],
 	"members": [null, "members"],
-	"armor": [ArmorAbility, "amount", 0.0],
 	"damage": [AttackAbility, "damage"],
 	"interval": [AttackAbility, "interval"],
 	"range": [AttackAbility, "reach"],
 	"least_range": [AttackAbility, "least_reach", 0.0],
 	"blast_radius": [AttackAbility, "splash", 0.0],
 	"throw_radius": [AttackAbility, "push:radius"],
-	"armor_pierced": [AttackAbility, "pierces", 0.0],
 	"against_buildings": [AttackAbility, "against_buildings", 1.0],
 	"close_damage": [AttackAbility, "at_close:damage"],
 	"close_interval": [AttackAbility, "at_close:interval"],
@@ -48,7 +49,23 @@ static var _columns: Dictionary = {
 }
 ## Numbers that can't be 0, because something is divided by them or would never die.
 const ABOVE_ZERO: Array[String] = [
-	"health", "members", "interval", "close_interval", "stomp_interval", "heal_interval"]
+	"health", "members", "interval", "close_interval", "stomp_interval", "heal_interval",
+	"worth", "siege_time"]
+## What the size and the job say if the cell is empty.
+const MEASURED: Array[String] = ["health", "damage"]
+## The types of damage in the tables, in the order of ArmorAbility.Damage, and the kinds of armor,
+## in that of ArmorAbility.Kind.
+const DAMAGE_TYPES: Array[String] = ["generic", "piercing", "explosive", "slash", "pierce", "crush"]
+const ARMOR_TYPES: Array[String] = ["light", "medium", "heavy", "building"]
+## What the types in a column are for.
+static var _type_columns: Dictionary = {
+	"damage_type": [AttackAbility, "types"],
+	"close_type": [AttackAbility, "at_close:types"],
+	"burst_type": [BurstAbility, "types"],
+	"stomp_type": [StompAbility, "types"],
+}
+## Columns that _measure reads.
+const OTHER_COLUMNS: Array[String] = ["size", "job", "armor_type"]
 
 ## What is wrong in the tables, such as "units.csv, mauler, damage: "abc" isn't a number". The
 ## first one is shown when a run starts.
@@ -56,6 +73,14 @@ static var problems := PackedStringArray()
 
 ## Keeps the data files in memory, so that everybody who loads one gets the one with the numbers.
 static var _data: Dictionary = {}   # EntityData -> true
+
+## The rows of the tables that others refer to: name -> column -> cell.
+static var _sizes: Dictionary = {}
+static var _jobs: Dictionary = {}
+static var _armors: Dictionary = {}
+## The Gun Tower that everything is measured by.
+static var _tower_health: float = 1.0
+static var _tower_per_second: float = 1.0
 
 
 ## Put the numbers in, unless that was done before. A run that goes on keeps the ones it has.
@@ -68,10 +93,51 @@ static func ensure() -> void:
 ## by then.
 static func apply() -> void:
 	problems.clear()
+	_sizes = _rows_of("sizes.csv", ["worth"])
+	_jobs = _rows_of("jobs.csv", ["siege_time", "damage_share", "heavier"])
+	_armors = _rows_of("armor.csv", DAMAGE_TYPES + ["closes", "holds"])
+	for kind: String in ARMOR_TYPES:
+		if not _armors.has(kind):
+			problems.append("armor.csv: \"%s\" has no row" % kind)
+			_armors[kind] = {}
+	var tower: Dictionary = _rows_of("buildings.csv", []).get("tower", {})
+	_tower_health = maxf(float(tower.get("health", "1")), 1.0)
+	_tower_per_second = maxf(float(tower.get("damage", "1")), 0.1) / maxf(
+		float(tower.get("interval", "1")), 0.1)
 	for table: String in TABLES:
 		_apply_table(table + ".csv", "res://resources/%s/" % TABLES[table])
 	for problem: String in problems:
 		push_error("Combat tables: " + problem)
+
+
+## A table that others refer to. The numbers in these columns must be there.
+static func _rows_of(table: String, numbers: Array) -> Dictionary:
+	var result: Dictionary = {}
+	var file := FileAccess.open(FOLDER + table, FileAccess.READ)
+	if file == null:
+		problems.append("%s can't be read" % table)
+		return result
+	var header := _cells(file.get_csv_line())
+	while not file.eof_reached():
+		var cells := _cells(file.get_csv_line())
+		if cells[0] == "":
+			continue
+		var row := _row(header, cells)
+		for column: String in numbers:
+			var cell: String = row.get(column, "")
+			if not cell.is_valid_float() or column in ABOVE_ZERO and cell.to_float() <= 0.0:
+				problems.append("%s, %s, %s: \"%s\" isn't a number that fits" % [
+					table, cells[0], column, cell])
+				row[column] = "1"
+		result[cells[0]] = row
+	return result
+
+
+static func _row(header: PackedStringArray, cells: PackedStringArray) -> Dictionary:
+	var result: Dictionary = {}
+	for i: int in range(header.size()):
+		result[header[i]] = cells[i] if i < cells.size() else ""
+	return result
 
 
 static func _apply_table(table: String, folder: String) -> void:
@@ -81,27 +147,93 @@ static func _apply_table(table: String, folder: String) -> void:
 		return
 	var header := _cells(file.get_csv_line())
 	for i: int in range(1, header.size()):
-		if header[i] != "" and not _columns.has(header[i]):
+		if header[i] != "" and not (
+			_columns.has(header[i]) or _type_columns.has(header[i]) or header[i] in OTHER_COLUMNS
+			or header[i].trim_prefix("against_") in DAMAGE_TYPES
+		):
 			problems.append("%s: there is no column \"%s\"" % [table, header[i]])
 	var missing := {}
 	for name: String in _names_in(folder):
 		missing[name] = true
 	while not file.eof_reached():
-		var row := _cells(file.get_csv_line())
-		if row[0] == "":
+		var cells := _cells(file.get_csv_line())
+		if cells[0] == "":
 			continue   # an empty line
-		if not missing.erase(row[0]):
-			problems.append("%s: \"%s\" is unknown or there twice" % [table, row[0]])
+		if not missing.erase(cells[0]):
+			problems.append("%s: \"%s\" is unknown or there twice" % [table, cells[0]])
 			continue
-		var data := load(folder + row[0] + ".tres") as EntityData
+		var data := load(folder + cells[0] + ".tres") as EntityData
 		_data[data] = true
-		for i: int in range(1, header.size()):
-			if _columns.has(header[i]):
-				var problem := _set_number(data, header[i], row[i] if i < row.size() else "")
-				if problem != "":
-					problems.append("%s, %s, %s: %s" % [table, row[0], header[i], problem])
+		var row := _row(header, cells)
+		var measured: bool = row.get("size", "") != ""
+		var found := PackedStringArray()
+		for column: String in header:
+			var problem := ""
+			if _type_columns.has(column):
+				problem = _set_types(data, column, row[column])
+			elif _columns.has(column) and not (
+				measured and row[column] == "" and column in MEASURED):
+				problem = _set_number(data, column, row[column])
+			if problem != "":
+				found.append("%s: %s" % [column, problem])
+		found.append_array(_set_armor(data, row))
+		found.append_array(_measure(data, row))
+		for problem: String in found:
+			problems.append("%s, %s, %s" % [table, cells[0], problem])
 	for name: String in missing:
 		problems.append("%s: \"%s\" has no row" % [table, name])
+
+
+## Health and damage from the size and the job. A group that is worth one Gun Tower takes the
+## tower down in the siege time of the job, and the tower would need as long for the group. What
+## the armor of buildings takes off its type of damage is made up for. Returns what is wrong.
+static func _measure(data: EntityData, row: Dictionary) -> PackedStringArray:
+	data.worth = 0.0
+	data.breaks_walls = false
+	if row.get("size", "") == "":
+		return []
+	if not _sizes.has(row["size"]) or not _jobs.has(row.get("job", "")):
+		return ["size, job: \"%s, %s\" isn't in sizes.csv and jobs.csv" % [
+			row["size"], row.get("job", "")]]
+	var size: Dictionary = _sizes[row["size"]]
+	var job: Dictionary = _jobs[row["job"]]
+	var one := float(size["worth"])
+	var siege_time := float(job["siege_time"])
+	data.worth = one * (data.members if data is UnitData else 1)
+	data.breaks_walls = "yes" in [size.get("breaks_walls", ""), job.get("breaks_walls", "")]
+	if row.get("health", "") == "":
+		data.max_health = roundf(data.worth * _tower_per_second * siege_time)
+	var attack := data.find_part(AttackAbility) as AttackAbility
+	if attack != null and row.get("damage", "") == "":
+		if attack.types.is_empty():
+			return ["damage_type: it needs one, or a number for its damage"]
+		var let_through := 0.0
+		for type: int in attack.types:
+			let_through += 1.0 - float(_armors["building"].get(DAMAGE_TYPES[type], "0")) * 0.01
+		attack.damage = snappedf(
+			one * _tower_health / siege_time * float(job["damage_share"]) * attack.interval
+			/ (let_through / attack.types.size()), 0.01)
+	return []
+
+
+## Such as "crush+slash". Returns what is wrong, or "".
+static func _set_types(data: EntityData, column: String, cell: String) -> String:
+	var types := PackedInt32Array()
+	for name: String in cell.split("+", false):
+		var type := DAMAGE_TYPES.find(name.strip_edges())
+		if type < 0:
+			return "\"%s\" isn't a type of damage" % name
+		types.append(type)
+	var holder: Resource = data.find_part(_type_columns[column][0])
+	var steps: PackedStringArray = _type_columns[column][1].split(":")
+	for i: int in steps.size() - 1:
+		holder = holder.get(steps[i]) if holder != null else null
+	if holder == null:
+		return "" if cell == "" else "it has nothing that this is for"
+	if cell == "":
+		return "a type of damage is missing"
+	holder.set(steps[-1], types)
+	return ""
 
 
 ## Returns what is wrong with a cell, or "". Then the number stays what it was, which is the default
@@ -114,9 +246,6 @@ static func _set_number(data: EntityData, column: String, cell: String) -> Strin
 	var number := cell.to_float()
 	if number < 0.0 or cell != "" and number == 0.0 and column in ABOVE_ZERO:
 		return "%s is too low" % cell
-	if kind == ArmorAbility:
-		_set_armor(data, number)
-		return ""
 	var holder: Resource = data if kind == null else data.find_part(kind)
 	for i: int in steps.size() - 1:
 		holder = holder.get(steps[i]) if holder != null else null
@@ -130,16 +259,44 @@ static func _set_number(data: EntityData, column: String, cell: String) -> Strin
 	return ""
 
 
-## Everything can have armor, so the table alone says who does.
-static func _set_armor(data: EntityData, amount: float) -> void:
+## Everything gets the armor of its size, or that of buildings without one. The job can make it a
+## kind heavier, and cells of its own change single values. How firmly a unit holds its
+## ground comes with it, unless its data file says that itself.
+static func _set_armor(data: EntityData, row: Dictionary) -> PackedStringArray:
+	var found := PackedStringArray()
+	var kind := ARMOR_TYPES.find(row.get("armor_type", ""))
+	if kind < 0:
+		if row.get("armor_type", "") != "":
+			found.append("armor_type: \"%s\" is unknown" % row["armor_type"])
+		kind = ArmorAbility.Kind.BUILDING if data is BuildingData or data is NativeBuildingData else (
+			ArmorAbility.Kind.LIGHT)
+		if _sizes.has(row.get("size", "")):
+			kind = maxi(ARMOR_TYPES.find(_sizes[row["size"]].get("armor_type", "")), 0)
+			kind = mini(
+				kind + int(_jobs.get(row.get("job", ""), {}).get("heavier", "0")),
+				ArmorAbility.Kind.HEAVY)
 	var armor := data.find_part(ArmorAbility) as ArmorAbility
-	if amount == 0.0:
-		data.abilities.erase(armor)
-		return
 	if armor == null:
 		armor = ArmorAbility.new()
 		data.abilities.append(armor)
-	armor.amount = amount
+	armor.kind = kind as ArmorAbility.Kind
+	var usual: Dictionary = _armors[ARMOR_TYPES[kind]]
+	var against := PackedFloat32Array()
+	for type: String in DAMAGE_TYPES:
+		var cell: String = row.get("against_" + type, "")
+		if cell != "" and not cell.is_valid_float():
+			found.append("against_%s: \"%s\" isn't a number" % [type, cell])
+			cell = ""
+		against.append(float(cell if cell != "" else usual.get(type, "0")) * 0.01)
+	armor.against = against
+	if data is UnitData and row.get("size", "") != "" and (
+		data.find_part(BlockAbility) == null and int(usual.get("closes", "0")) > 0):
+		var block := BlockAbility.new()
+		block.line_length = int(usual["closes"])
+		block.holds = int(usual["holds"])
+		block.chases = true
+		data.abilities.append(block)
+	return found
 
 
 static func _cells(line: PackedStringArray) -> PackedStringArray:

@@ -66,7 +66,7 @@ func _stomp(building: Node3D) -> void:
 		horde_manager.push(at, stomp.push)
 	horde_manager.blast(
 		at, stomp.radius, stomp.damage * Progress.factor(StatBonus.Stat.TOWER_DAMAGE),
-		KillCount.of_building(building))
+		stomp.types, KillCount.of_building(building))
 	stomped.emit(building, stomp)
 
 

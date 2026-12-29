@@ -9,7 +9,7 @@ A building is a data file made of parts. Read [the building blocks](../abilities
 3. Set `category`, which is its page in the build menu. A page has room for eight, and the Defensive page for four, because the shapes for drawing walls take the rest.
 4. Draw an icon for its `id` in `IconArt.PICTURES`.
 5. Without a `model`, it gets a stand-in in its `color` with its icon on the roof. To make a model, see [art](../../art/CLAUDE.md).
-6. If it must be researched first, set `needs_tech`.
+6. If it must be researched first, set `needs_tech`. `needs_level` asks for a level of the Town Hall, `needs_building` for another building, and `is_only_one` allows one of all buildings that have it.
 
 **A next level** is a file of its own with the same `id` and `footprint`, listed in `upgrades` of the level before. If there are several, the player picks one. Its `cost` is the price of the upgrade. `icon` names a picture of its own if the level is a different kind, such as the Citadel.
 

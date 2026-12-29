@@ -48,6 +48,7 @@ story = "Lay-Brother Moss has died four times in the service, and is entitled to
 hotkey = "V"
 needs_tech = ExtResource("symbiosis")
 cost = {"money": 140, "organic": 70}
+is_retired = true
 train_time = 24.0
 population = 3
 guard_range = 10.0

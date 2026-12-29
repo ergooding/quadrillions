@@ -11,13 +11,13 @@
 script = ExtResource("ability_change")
 part = "ArmorAbility"
 property = "standing"
-plus = 3.0
+plus = 0.2
 
 [resource]
 script = ExtResource("unit_upgrade_data")
 id = "bulwark_anchor"
 display_name = "Anchor"
-description = "While it closes the way, armor takes 3 more off every hit."
+description = "While it closes the way, armor takes a fifth more off every hit."
 icon = "plate"
 hotkey = "A"
 cost = {"money": 260, "stone": 60, "organic": 130}
