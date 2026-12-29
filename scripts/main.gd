@@ -691,6 +691,7 @@ func _build_units() -> void:
 	_walking_buildings.name = "WalkingBuildings"
 	_walking_buildings.process_mode = Node.PROCESS_MODE_PAUSABLE
 	_walking_buildings.horde_manager = _horde_manager
+	_walking_buildings.tower_system = _tower_system
 	add_child(_walking_buildings)
 
 	_repairs = Repairs.new()
@@ -837,6 +838,7 @@ func _build_selection() -> void:
 	_unit_orders.construction = _construction
 	_unit_orders.forestry = _forestry
 	_unit_orders.gathering = _gathering
+	_unit_orders.walking_buildings = _walking_buildings
 	add_child(_unit_orders)
 
 
@@ -959,7 +961,6 @@ func _wire_signals() -> void:
 		], UiArt.RED))
 	_mission.completed.connect(_on_mission_completed)
 	_camera_rig.right_clicked.connect(_on_right_clicked)
-	_camera_rig.right_click_orders = _is_right_click_order
 	_unit_orders.building_spot_picked.connect(_send_buildings)
 	_hud.spot_ordered.connect(_on_spot_ordered)
 	_hud.idle_worker_requested.connect(_select_idle_worker)
@@ -1062,6 +1063,8 @@ func _on_action_requested(action: EntityData) -> void:
 			CommandData.Kind.RALLY:
 				_unit_orders.wait_for_buildings()
 				_hud.show_message("Click where they should gather. Right-click to stop.", UiArt.GOLD, true)
+			CommandData.Kind.WALK when not _selection.own_units.is_empty():
+				_on_order_requested(UnitOrders.Command.MOVE)
 			CommandData.Kind.WALK:
 				_unit_orders.wait_for_buildings()
 				_hud.show_message("Click where to walk to. Right-click to stop.", UiArt.GOLD, true)
@@ -1311,19 +1314,6 @@ func _cancel_work() -> bool:
 	return false
 
 
-## True if a right click on the map would do something, so that it shouldn't move the camera.
-func _is_right_click_order() -> bool:
-	return (
-		(_debug_mode != null and _debug_mode.is_placing())
-		or _unit_orders.is_aiming() or _placer.is_placing() or _selection.own_unit != null
-		or _selection.buildings.any(func(building: Node3D) -> bool:
-			var data: BuildingData = building.get_meta("building_data")
-			return not BuildGrid.is_site(building) and (
-				MoveAbility.of(data) != null or TrainAbility.of(data) != null
-			))
-	)
-
-
 ## A right click on the map. For selected units, see UnitOrders.
 func _on_right_clicked(screen_pos: Vector2) -> void:
 	if _debug_mode != null and _debug_mode.is_placing():
@@ -1332,6 +1322,8 @@ func _on_right_clicked(screen_pos: Vector2) -> void:
 		_unit_orders.stop_aiming()
 	elif _placer.is_placing():
 		_placer.cancel_step()
+	elif not _selection.own_units.is_empty():
+		_unit_orders.right_click(screen_pos)
 	elif _selection.building != null:
 		var camera := _camera_rig.get_camera()
 		var at: Variant = Terrain.pick(
@@ -1340,15 +1332,13 @@ func _on_right_clicked(screen_pos: Vector2) -> void:
 		if at == null:
 			return
 		_send_buildings(at)
-	elif _selection.own_unit != null:
-		_unit_orders.right_click(screen_pos)
 
 
 ## An order given on the minimap.
 func _on_spot_ordered(at: Vector3, is_right: bool) -> void:
 	if is_right and _unit_orders.is_aiming():
 		_unit_orders.stop_aiming()
-	elif _unit_orders.is_aiming() or _selection.own_unit != null:
+	elif _unit_orders.is_aiming() or not _selection.own_units.is_empty():
 		_unit_orders.order_at(at)
 	elif _selection.building != null:
 		_send_buildings(at)
@@ -1357,10 +1347,7 @@ func _on_spot_ordered(at: Vector3, is_right: bool) -> void:
 ## Send off the selected buildings that can walk, or else move the flags of those that train
 ## units.
 func _send_buildings(at: Vector3) -> void:
-	var walkers: Array[Node3D] = []
-	for building: Node3D in _selection.buildings:
-		if not BuildGrid.is_site(building) and MoveAbility.of(building.get_meta("building_data")) != null:
-			walkers.append(building)
+	var walkers := _selection.walkers()
 	if not walkers.is_empty():
 		var refusal := _walking_buildings.order_all(walkers, at)
 		if refusal != "":
@@ -1659,6 +1646,8 @@ func _describe_run() -> Dictionary:
 		"progress": Progress.save(),
 		"government": _government.save(),
 		"buildings": _placer.save(links),
+		# Before the units, who also save what they share with it.
+		"walking": _walking_buildings.save(links),
 		"units": _unit_manager.save(links),
 		"natives": _horde_manager.save(links),
 		"repairs": _repairs.save(links),
@@ -1667,7 +1656,6 @@ func _describe_run() -> Dictionary:
 		"improvements": _improvements.save(links),
 		"powers": _powers.save(links),
 		"towers": _tower_system.save(links),
-		"walking": _walking_buildings.save(links),
 		"elevators": _elevators.save(links),
 		"training": _training.save(links),
 		"forestry": _forestry.save(links),
@@ -1700,8 +1688,8 @@ func _restore_run() -> void:
 	_improvements.restore(_saved["improvements"], _links)
 	_powers.restore(_saved["powers"], _links)
 	_tower_system.restore(_saved["towers"], _links)
-	_walking_buildings.restore(_saved["walking"], _links)
 	_unit_manager.restore(_saved["units"], _links)
+	_walking_buildings.restore(_saved["walking"], _links)
 	_elevators.restore(_saved["elevators"], _links)
 	_horde_manager.restore(_saved["natives"], _links)
 	_training.restore(_saved["training"], _links)

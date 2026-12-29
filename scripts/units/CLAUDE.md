@@ -38,6 +38,9 @@ If a type seems to need code of its own, what it does is probably a part that do
 - A weapon can be missing: `PlayerUnit.weapon` is null for a unit that can't attack. A `Mover` is always there, but `can_move` may be false.
 - **Work goes through tasks.** A system that puts units to work uses `UnitManager.send`, `hold` and `release`, as `Construction`, `Forestry` and `Gathering` do. Give work only to a unit that `takes_work()`, and respect `was_sent`.
 - **Orders come from the player** through `UnitOrders`, which calls `order_move`, `order_attack`, `order_stop`, `order_hold` or `order_turn`. Before a group gets orders, call `make_room_for`, so that its units don't plan around the places they are leaving. An order comes before work, so a system that hands out work needs a `dismiss` that `UnitOrders` calls. For a new order, add it to `UnitOrders.Command` and `HUD.UNIT_ORDERS`, and to `PlayerUnit.Order` if units behave differently under it.
+- **`UnitOrders` also sends walking buildings** that are selected with units, through `WalkingBuildings.order_all`. A new order must say in `walkers_for` whether they take part.
+- **Places come from `Shelter`**, or units end up on the other side of a wall. Don't pick a spot near another by distance alone.
+- **Moving a flag doesn't move units.** It only says where the next ones go.
 - **Who stands in front is decided by parts**, in `Formation.row_of`: whether a type closes the way, attacks and shoots. A new type falls into a row by itself. Don't check for its id.
 - Whoever keeps a list of units must drop the dead ones, and use `release` on a unit whose work is done.
 - Units look around and find paths only in `_think`, every quarter of a second. Don't search for paths every frame.

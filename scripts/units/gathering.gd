@@ -90,7 +90,6 @@ func _ready() -> void:
 	BuildGrid.buildings_changed.connect(func() -> void: _found.clear())
 	Terrain.cleared.connect(func(_cells: Array[Vector2i]) -> void: _found.clear())
 	NavManager.navmesh_updated.connect(func() -> void: _waits.clear())
-	training.rally_moved.connect(_on_rally_moved)
 
 
 func _physics_process(delta: float) -> void:
@@ -454,13 +453,6 @@ func _let_out_due() -> void:
 	for node: Node3D in _due.keys():
 		if training.let_out(node, _due[node]):
 			_due.erase(node)
-
-
-## The flag calls the gatherers of a building, wherever they were sent before.
-func _on_rally_moved(building: Node3D, _at: Vector3) -> void:
-	for unit: PlayerUnit in _spots.keys():
-		if unit.trainer_id == building.get_instance_id():
-			_spots.erase(unit)
 
 
 # ---------------------------------------------------------------------------

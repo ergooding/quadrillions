@@ -58,6 +58,12 @@ func set_aim(building: Node3D, aim: Aim) -> void:
 		_aims[building] = aim
 
 
+## True if a building has something in reach to shoot at.
+func has_target(building: Node3D) -> bool:
+	var weapon: Weapon = _weapons.get(building)
+	return weapon != null and _choose_enemy(building, weapon.ability) != null
+
+
 ## The enemy that a building can hit and wants to hit most, or null.
 func _choose_enemy(building: Node3D, attack: AttackAbility) -> HordeUnit:
 	var from := building.position

@@ -3,6 +3,8 @@
 ##
 ## Attack, Move and Patrol first wait for a click on the map or the minimap. With Shift held,
 ## an order comes after those a unit already has. UnitManager carries the orders out.
+## Buildings that can walk and are selected with units get the same orders, as far as they can
+## follow them; see walkers_for.
 ## Work and orders never overlap: whoever gets an order is taken off its work here.
 ## Runs while the game is paused, so that orders can be planned.
 class_name UnitOrders
@@ -25,8 +27,6 @@ enum Command { NONE, ATTACK, MOVE, STOP, HOLD, PATROL, TURN, DIG_IN, BUILDING_SP
 class Order:
 	var command: Command
 	var at: Vector3
-	## Which place around the spot is this unit's.
-	var place: int
 	## What to attack, or null.
 	var enemy: HordeUnit
 	## The speed of the slowest of those who got it together.
@@ -38,10 +38,9 @@ class Order:
 	## Where everybody goes to dig in, or null.
 	var plan: DigInPlan = null
 
-	func _init(p_command: Command, p_at: Vector3, p_place: int, p_enemy: HordeUnit) -> void:
+	func _init(p_command: Command, p_at: Vector3, p_enemy: HordeUnit) -> void:
 		command = p_command
 		at = p_at
-		place = p_place
 		enemy = p_enemy
 
 	## False if it is to attack somebody who is dead already. Then it comes to nothing.
@@ -50,7 +49,7 @@ class Order:
 
 	func save(unit: PlayerUnit, links: SaveLinks) -> Dictionary:
 		return {
-			"command": command, "at": at, "place": place, "enemy": links.number_of(enemy),
+			"command": command, "at": at, "enemy": links.number_of(enemy),
 			"pace": pace, "together": Travel.save_together(together),
 			"formation": formation.save_for(unit, links),
 			"plan": plan.save_for(unit, links) if plan != null else {},
@@ -58,7 +57,7 @@ class Order:
 
 	static func restored(unit: PlayerUnit, saved: Dictionary, links: SaveLinks) -> Order:
 		var result := Order.new(
-			saved["command"], saved["at"], saved["place"], links.native(saved["enemy"]))
+			saved["command"], saved["at"], links.native(saved["enemy"]))
 		result.pace = saved["pace"]
 		result.together = Travel.restore_together(saved["together"])
 		result.formation = Formation.restored_for(unit, saved["formation"], links)
@@ -75,6 +74,7 @@ var unit_manager: UnitManager = null
 var construction: Construction = null
 var forestry: Forestry = null
 var gathering: Gathering = null
+var walking_buildings: WalkingBuildings = null
 
 ## The order that waits for a click.
 var _aiming: Command = Command.NONE
@@ -149,12 +149,29 @@ func able_to(command: Command) -> Array[PlayerUnit]:
 		return true)
 
 
+## The selected buildings that can follow an order. They close the way where they stand, so they
+## don't patrol, and they have no place in a ring that is dug in.
+func walkers_for(command: Command) -> Array[Node3D]:
+	match command:
+		Command.MOVE, Command.STOP, Command.HOLD:
+			return selection.walkers()
+		Command.ATTACK:
+			return selection.walkers().filter(func(building: Node3D) -> bool:
+				return Improvements.attack_of(building) != null)
+	return []
+
+
+## True if anybody selected can follow an order.
+func can_follow(command: Command) -> bool:
+	return not able_to(command).is_empty() or not walkers_for(command).is_empty()
+
+
 ## Give the selected units an order, or wait for a click if it needs one. Returns false
 ## if none of them can follow it.
 func give(command: Command) -> bool:
 	stop_aiming()
 	var group := able_to(command)
-	if group.is_empty():
+	if not can_follow(command):
 		var reason := "They can't move."
 		if command == Command.ATTACK:
 			reason = "They can't fight."
@@ -176,9 +193,11 @@ func give(command: Command) -> bool:
 		Command.STOP:
 			_dismiss(group)
 			unit_manager.order_stop(group)
+			walking_buildings.stop(walkers_for(command))
 		Command.HOLD:
 			_dismiss(group)
 			unit_manager.order_hold(group)
+			walking_buildings.stop(walkers_for(command))
 		_:
 			_aiming = command
 			Input.set_default_cursor_shape(Input.CURSOR_CROSS)
@@ -196,7 +215,7 @@ func wait_for_buildings() -> void:
 ## all of them.
 func right_click(screen_pos: Vector2) -> void:
 	var enemy := selection.enemy_at(screen_pos)
-	if enemy != null and not able_to(Command.ATTACK).is_empty():
+	if enemy != null and can_follow(Command.ATTACK):
 		_order(Command.ATTACK, enemy.drawn_position(), enemy)
 		return
 	var at: Variant = _spot_at(screen_pos)
@@ -247,7 +266,8 @@ static func _is_queueing() -> bool:
 ## fight the way there.
 func _order(command: Command, at: Vector3, enemy: HordeUnit = null) -> void:
 	var group := able_to(command)
-	if group.is_empty():
+	var walkers := walkers_for(command)
+	if group.is_empty() and walkers.is_empty():
 		refused.emit("They can't fight." if command == Command.ATTACK else "They can't move.")
 		return
 	if command == Command.ATTACK and enemy == null:
@@ -258,20 +278,22 @@ func _order(command: Command, at: Vector3, enemy: HordeUnit = null) -> void:
 		if plan == null:
 			refused.emit("There is no room to dig in.")
 			return
-	var pace := INF
-	if command != Command.ATTACK or enemy == null:
-		for unit: PlayerUnit in group:
-			pace = minf(pace, unit.mover.speed)
-	var together := _travel_of(group) if pace < INF else null
+	var pace := walking_buildings.speed_of(walkers)
+	for unit: PlayerUnit in group:
+		pace = minf(pace, unit.mover.speed)
+	var together := _travel_of(group, walkers) if enemy == null else null
 	var works: Dictionary = {}   # spot -> true
 	var is_all_work := true
 	if command == Command.MOVE or (command == Command.ATTACK and enemy == null):
 		var leaving := group.filter(func(unit: PlayerUnit) -> bool:
 			return not (_is_queueing() and _is_busy(unit)))
 		unit_manager.make_room_for(leaving)
-	var formation := Formation.new(group, at, _front_of(command, group, at))
+	var front := _front_of(command, group, at)
+	var middle := Shelter.snap(at)
+	var formation := Formation.new(group, middle, front)
+	formation.march.together = together
 	for unit: PlayerUnit in formation.order:
-		var order := Order.new(command, at, formation.place_of(unit), enemy)
+		var order := Order.new(command, at, enemy)
 		order.formation = formation
 		order.pace = pace
 		order.together = together
@@ -285,6 +307,15 @@ func _order(command: Command, at: Vector3, enemy: HordeUnit = null) -> void:
 			works[work] = true
 		else:
 			is_all_work = false
+	if not walkers.is_empty():
+		is_all_work = false
+		var spot := middle
+		if enemy == null and not group.is_empty():
+			spot = formation.spot_behind(middle, front, walking_buildings.depth_of(walkers))
+		var refusal := walking_buildings.order_all(
+			walkers, spot, pace, command == Command.ATTACK, _is_queueing(), formation.march)
+		if refusal != "":
+			refused.emit(refusal)
 	for work: Vector3 in works:
 		selection.show_order(work, Selection.RANGE_COLOR)
 	if not is_all_work:
@@ -314,8 +345,12 @@ func _front_of(command: Command, group: Array[PlayerUnit], at: Vector3) -> Vecto
 
 
 ## What ground everybody of a group can cross, or null if they all travel alike.
-static func _travel_of(group: Array[PlayerUnit]) -> Travel:
+func _travel_of(group: Array[PlayerUnit], walkers: Array[Node3D]) -> Travel:
 	var kinds: Array[Travel] = []
+	for building: Node3D in walkers:
+		var travel := walking_buildings.travel_of(building)
+		if travel not in kinds:
+			kinds.append(travel)
 	for unit: PlayerUnit in group:
 		if unit.travel != null and unit.travel not in kinds:
 			kinds.append(unit.travel)
@@ -333,6 +368,7 @@ func _carry_out(unit: PlayerUnit, order: Order) -> Variant:
 		unit_manager.order_dig_in(unit, order.plan)
 		unit.mover.pace = order.pace
 		unit.together = order.together
+		unit.march = order.formation.march
 		return null
 	var spot := order.formation.spot_of(unit)
 	var front := order.formation.front
@@ -341,15 +377,15 @@ func _carry_out(unit: PlayerUnit, order: Order) -> Variant:
 			if order.enemy != null:
 				unit_manager.order_attack(alone, order.enemy)
 			else:
-				unit_manager.order_move(alone, spot, true, order.place, front)
+				unit_manager.order_move(alone, spot, true, front)
 			unit.mover.pace = order.pace
 			unit.together = order.together
 		Command.PATROL:
-			unit_manager.order_patrol(alone, spot, order.place)
+			unit_manager.order_patrol(alone, spot)
 			unit.mover.pace = order.pace
 			unit.together = order.together
 		Command.MOVE:
-			unit_manager.order_move(alone, spot, false, order.place, front)
+			unit_manager.order_move(alone, spot, false, front)
 			unit.mover.pace = order.pace
 			unit.together = order.together
 			if BuildAbility.of(unit.data) != null:

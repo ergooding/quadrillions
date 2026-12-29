@@ -135,10 +135,7 @@ func dismiss(woodcutters: Array[PlayerUnit]) -> void:
 func _on_rally_moved(building: Node3D, at: Vector3) -> void:
 	if not trains_woodcutters(building.get_meta("building_data")):
 		return
-	# The flag calls all of them, wherever they were sent before.
-	for unit: PlayerUnit in _own_areas.keys():
-		if unit.trainer_id == building.get_instance_id():
-			_own_areas.erase(unit)
+	# It is where the station works, but those who were sent somewhere themselves stay there.
 	var cell := BuildGrid.world_to_cell(at)
 	if Terrain.is_fellable(cell):
 		_areas[building.get_instance_id()] = cell

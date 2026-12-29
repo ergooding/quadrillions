@@ -150,13 +150,12 @@ func rally_of(building: Node3D) -> Vector3:
 	return building.position if trainer == null else trainer.rally
 
 
-## Move a building's flag. The units it has trained move along.
+## Move a building's flag. Only units that it trains from now on go there.
 func set_rally(building: Node3D, at: Vector3) -> void:
 	var trainer: Trainer = _trainers.get(building)
 	if trainer == null:
 		return
 	trainer.rally = _on_map(at)
-	unit_manager.move_posts(building, trainer.rally)
 	rally_moved.emit(building, trainer.rally)
 
 

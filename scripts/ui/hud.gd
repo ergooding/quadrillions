@@ -1867,7 +1867,7 @@ func _number(value: float) -> String:
 
 ## True while something is selected that can be demolished.
 func can_demolish() -> bool:
-	return not _placer.is_placing() and _selection.buildings.any(
+	return not _placer.is_placing() and is_building_selected() and _selection.buildings.any(
 		func(building: Node3D) -> bool:
 			return not (building.get_meta("building_data") as BuildingData).unique)
 
@@ -2025,7 +2025,7 @@ func _refresh_orders() -> void:
 		) or (command == UnitOrders.Command.DIG_IN and is_dug_in)
 		if button.active != active:
 			button.active = active
-		var dimmed := _unit_orders.able_to(command).is_empty()
+		var dimmed := not _unit_orders.can_follow(command)
 		if button.dimmed != dimmed:
 			button.dimmed = dimmed
 

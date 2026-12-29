@@ -56,9 +56,9 @@ var prey: HordeUnit = null
 ## True after the player told it to stop or hold. It takes no work until its next order.
 var is_off_duty: bool = false
 
-## The building that trained it, as an instance id, and which place around that
-## building's rally flag is this unit's.
+## The building that trained it, as an instance id.
 var trainer_id: int = 0
+## Differs between units, so that they don't all look the same while they are thrown.
 var place: int = 0
 
 ## The enemy it is fighting or going after, or null.

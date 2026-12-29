@@ -2,7 +2,7 @@
 ## The rig is a pivot that follows the height of the ground; the Camera3D child orbits around it.
 ## The mouse wheel zooms towards the cursor, and dragging with the middle button rotates and
 ## tilts. With Ctrl held, that drag pulls the ground along instead, and so does one with the
-## right button while a right click has nothing to order. The rest works like in Warcraft 3:
+## right button. The rest works like in Warcraft 3:
 ## the arrow keys and the edges of the window pan, Insert and Delete rotate, and Page Up and
 ## Page Down zoom. On top of that, Home and End tilt.
 ##
@@ -11,8 +11,7 @@
 class_name CameraRig
 extends Node3D
 
-## The right button was pressed, or if right_click_orders says no, was let go without
-## dragging. Anything a right click should do must listen to this, not to the button.
+## The right button was let go without dragging, with where it was pressed. Anything a right click should do must listen to this, not to the button.
 signal right_clicked(screen_pos: Vector2)
 
 ## Pan speed in world units/second. Slower close to the ground and faster from high up.
@@ -58,8 +57,12 @@ const SHAKE_TIME: float = 0.35
 const SHAKE_SPEED: float = 70.0
 ## How quickly the view follows the height of the ground below it.
 const HEIGHT_SMOOTHING: float = 5.0
-## How far the cursor may slip during a right click, in interface units.
+## A right click becomes a drag once the cursor has moved this far, in interface units, and the
+## button was held for so many milliseconds. A quick click may slip further, so that it isn't
+## lost as an order.
 const CLICK_SLOP: float = 6.0
+const CLICK_TIME: int = 180
+const QUICK_CLICK_SLOP: float = 24.0
 ## Below this angle under the horizon, in radians, the ground is too far away to
 ## follow the cursor exactly. See _drag_point().
 const SHALLOW_ANGLE: float = 0.26
@@ -71,9 +74,6 @@ const SAVED: Array[StringName] = [
 
 ## Area the pivot may move in, on X and Z. Set by main.gd before add_child.
 var bounds: Rect2 = Rect2()
-## Says whether a right click would be an order now. Then it counts from the moment the
-## button goes down, and doesn't pan. Set by main.gd.
-var right_click_orders: Callable = Callable()
 ## How far above the window's middle the pivot appears, as a share of half the
 ## window height. Centers the view in the part the interface leaves open.
 var view_shift: float = 0.0
@@ -103,6 +103,7 @@ var _cursor_inside: bool = false  # the cursor is in the window, and has moved t
 var _right_held: bool = false     # right button went down on the map
 var _panning: bool = false        # and has moved far enough to be a drag
 var _pan_from: Vector2 = Vector2.ZERO   # cursor position panned up to so far
+var _right_since: int = 0         # when the right button went down
 
 
 func _ready() -> void:
@@ -164,7 +165,9 @@ func _input(event: InputEvent) -> void:
 			_target_yaw -= deg_to_rad(motion.relative.x * drag_sensitivity)
 			_add_tilt(motion.relative.y * drag_sensitivity)
 		if _right_held:
-			_panning = _panning or motion.position.distance_to(_pan_from) > CLICK_SLOP
+			var is_quick := Time.get_ticks_msec() - _right_since < CLICK_TIME
+			_panning = _panning or motion.position.distance_to(_pan_from) > (
+				QUICK_CLICK_SLOP if is_quick else CLICK_SLOP)
 			if _panning:
 				_drag_ground(_pan_from, motion.position)
 				_pan_from = motion.position
@@ -175,7 +178,7 @@ func _input(event: InputEvent) -> void:
 		elif mb.button_index == MOUSE_BUTTON_RIGHT and _right_held:
 			_right_held = false
 			if not _panning:
-				right_clicked.emit(mb.position)
+				right_clicked.emit(_pan_from)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -191,12 +194,10 @@ func _unhandled_input(event: InputEvent) -> void:
 				_pulling = mb.is_command_or_control_pressed()
 				_drag_from = mb.position
 			MOUSE_BUTTON_RIGHT:
-				if right_click_orders.is_valid() and right_click_orders.call():
-					right_clicked.emit(mb.position)
-					return
 				_right_held = true
 				_panning = false
 				_pan_from = mb.position
+				_right_since = Time.get_ticks_msec()
 
 
 func _handle_pan(delta: float) -> void:

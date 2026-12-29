@@ -10,6 +10,31 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-28
 
+### The Juggernaut can be selected and ordered together with units
+- **Decided by Evan:** that the Juggernaut can be part of a selection of units. It replaces that buildings and units never mix, under "Several things can be selected at once".
+- **Result:** in `main`, for every building that can walk, at every level. Such a group can be boxed, added to with Shift and kept under a number, and Move, Attack, Stop and Hold go to all of it.
+- **Unconfirmed:** that a box takes a Juggernaut with the units, and leaves towers and walls out as soon as one is in it. That the units lead the selection, and Tab goes to the Juggernaut and its upgrades. That it stands behind the others. That with Attack it stops on the way while something is in reach, and doesn't chase a native that moves away. That it takes no part in Patrol and Dig in, and stays where it is.
+
+### Groups stop on the side of the walls they were sent to
+- **Decided by Evan:** that units sent somewhere lean towards staying in the same protected area when they stop.
+- **Result:** in `main`, for Move, Attack and Patrol, for units gathering at a flag, and for walking buildings.
+- **Unconfirmed:** that what counts is how far it is to walk, and that an opening of up to three cells counts as a gap, which costs as much as 12 more cells. That units move closer together, to about half the usual distance, before anybody goes to the other side. That a click on a wall means the side that is closer to the cursor.
+
+### A moved flag only counts for units trained after it
+- **Decided by Evan:** that setting a rally point doesn't move units that are out already. It replaces that moving the flag calls all units of the building.
+- **Result:** in `main`, for all units.
+- **Unconfirmed:** that the flag of a Forestry Station on a dense forest still tells all its woodcutters what to clear, unless they were sent somewhere themselves, because it marks work rather than a place to gather.
+
+### Groups stay together on the way
+- **Decided by Evan:** that units given an order together stay together and keep their places by role, even if that means going as slow as the slowest. It adds to "Groups arrange themselves", where only those in the back waited for those in front.
+- **Result:** in `main`, also when a group is sent after a single native, and with a Juggernaut in it, which now takes the same way as the units.
+- **Unconfirmed:** that those who are ahead slow down to a quarter of their speed at most, while those behind hurry. That nobody waits for units that are more than 16 cells behind the rest. That a unit stops waiting within 6 cells of its enemy.
+
+### Right-drag always moves the camera
+- **Decided by Evan:** that a right drag pans while a right click still gives orders, also with units selected. It replaces the rule about right-drag under the controls of Warcraft 3.
+- **Result:** in `main`.
+- **Unconfirmed:** that an order is given when the button is let go, for where it went down. That it is a drag after 6 pixels, or 24 within the first 0.18 seconds, so that a slip of the mouse doesn't swallow an order.
+
 ### A run can be saved and gone on with
 F6 and F7 save and load quickly, a window on F5 has all saved games, and a run also saves itself.
 - **Decided by Evan:** that a game can be saved, before the work on performance begins.
@@ -535,7 +560,7 @@ Dragging with the middle button turns and tilts the camera again, and the wheel 
 - **Unconfirmed:**
   - Space still pauses, though in Warcraft 3 it goes to the last alert, because pausing is central here. Enter goes to the alert.
   - Which buildings count as each other's counterpart, and the keys for what Warcraft 3 doesn't have. So the Mortar has O, because C, the Cannon Tower's key, is the Stone Cutter's.
-  - Right-drag still moves the camera, but only while a right click has nothing to order. Otherwise a slip of the mouse would swallow orders.
+  - Right-drag still moves the camera, but only while a right click has nothing to order. Otherwise a slip of the mouse would swallow orders. (Replaced on 2026-12-28 by "Right-drag always moves the camera".)
   - The build menu keeps its three pages and stays open while nothing is selected. Warcraft 3 has one page, and only for workers.
   - Walls go on after a click without Shift; other buildings don't. Towers do too since later that day, see "Towers go on being placed until the player stops".
   - Esc takes back training, upgrades and research, but never removes an unfinished building as it does in Warcraft 3, and X must be pressed twice, both because of "Upgrading a tower must never cost a tower".
@@ -822,7 +847,7 @@ Civic holds buildings like the Town Hall, Military the Barracks and factories, a
 - **Unconfirmed:** the Stone Cutter and Timber Harvester are Civic.
 
 ### Right-drag pans the camera, and right click is for Move
-- **Status:** since 2026-12-27 right-drag pans only while nothing that takes a right click is selected.
+- **Status:** right-drag always pans again since 2026-12-28, see "Right-drag always moves the camera".
 
 A right click without dragging is kept for ordering units to move (#3).
 
