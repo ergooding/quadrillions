@@ -725,6 +725,7 @@ func save(links: SaveLinks) -> Array[Dictionary]:
 			"health": BuildGrid.get_health(building),
 			"full_health": data.full_health(),
 			"levels": Improvements.save_levels(building),
+			"kills": KillCount.of_building(building).kills,
 		})
 	return result
 
@@ -751,6 +752,7 @@ func restore(saved: Array, links: SaveLinks) -> void:
 		if first != null:
 			_placed_cell[building] = row["placed_at"]
 		Improvements.restore_levels(building, row["levels"])
+		KillCount.of_building(building).kills = row.get("kills", 0)
 		BuildingLook.of(building).show_levels(Improvements.levels_of(building))
 		links.set_number(building, row["link"])
 

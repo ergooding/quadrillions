@@ -794,7 +794,7 @@ func _update_fighting(u: HordeUnit, delta: float) -> void:
 		if thorns != null and not attack.is_ranged():
 			damage_unit(
 				u, thorns.damage * Progress.factor(StatBonus.Stat.UNIT_DAMAGE),
-				u.position - foe.position)
+				u.position - foe.position, null, foe.count)
 
 
 func _enter_attack(u: HordeUnit, target: Node3D) -> void:
@@ -1000,9 +1000,10 @@ func engage_building(building: Node3D) -> void:
 ## Let an attack hit an enemy that is at a spot, and those around it if it does that.
 ## unit is null if the one that was shot at has died. TowerSystem and UnitManager do this
 ## through Weapon, and Shots when a shell lands. way is where the attack was going, for how
-## those it kills fall.
+## those it kills fall. count is of whoever attacks, as in damage_unit.
 func strike(
-		unit: HordeUnit, at: Vector3, damage: float, attack: AttackAbility, way: Vector3) -> void:
+		unit: HordeUnit, at: Vector3, damage: float, attack: AttackAbility, way: Vector3,
+		count: KillCount = null) -> void:
 	# Before anybody is hurt, so that the dead fly too.
 	if attack.push != null:
 		explode(at, attack.push, attack.shot_color)
@@ -1011,15 +1012,18 @@ func strike(
 			if other != unit and other.spot_towards(at).distance_to(at) <= attack.splash:
 				# What explodes knocks everybody away from it.
 				damage_unit(
-					other, damage, way if attack.push == null else other.drawn_position() - at, attack)
+					other, damage, way if attack.push == null else other.drawn_position() - at, attack,
+					count)
 	if unit != null:
-		damage_unit(unit, damage, way, attack)
+		damage_unit(unit, damage, way, attack, count)
 	if attack.ignites > 0.0:
 		ignited.emit(at, attack.splash, attack.ignites, true)
 
 
 ## A shot from a muzzle past a spot hits everybody along its line. Returns where it ends.
-func pierce(muzzle: Vector3, at: Vector3, damage: float, attack: AttackAbility) -> Vector3:
+func pierce(
+		muzzle: Vector3, at: Vector3, damage: float, attack: AttackAbility,
+		count: KillCount = null) -> Vector3:
 	var from := Vector3(muzzle.x, 0.0, muzzle.z)
 	var way := Vector3(at.x, 0.0, at.z) - from
 	var end := from + way.normalized() * maxf(attack.reach, way.length())
@@ -1032,7 +1036,7 @@ func pierce(muzzle: Vector3, at: Vector3, damage: float, attack: AttackAbility) 
 			Terrain.ground_height(spot) - Terrain.ground_height(from) > AttackAbility.CLIFF_RISE
 			and Terrain.is_cliff_between(from, spot)
 		):
-			strike(unit, spot, damage, attack, way)
+			strike(unit, spot, damage, attack, way, count)
 	return Vector3(end.x, Terrain.ground_height(end) + 0.5, end.z)
 
 
@@ -1081,20 +1085,22 @@ func distract(from: PlayerUnit, to: PlayerUnit) -> void:
 
 
 ## A sweep of somebody at a spot lands: it throws and hurts every enemy in front of them.
-func sweep(from: Vector3, facing: Vector3, damage: float, attack: AttackAbility) -> void:
+func sweep(
+		from: Vector3, facing: Vector3, damage: float, attack: AttackAbility,
+		count: KillCount = null) -> void:
 	# Before anybody is hurt, so that the dead fly too.
 	if attack.push != null:
 		push(from, attack.push, facing)
 	for unit: HordeUnit in index.around(from, attack.reach):
 		if attack.is_in_sweep(from, facing, unit.spot_towards(from)):
-			damage_unit(unit, damage, unit.drawn_position() - from, attack)
+			damage_unit(unit, damage, unit.drawn_position() - from, attack, count)
 
 
 ## Hurt every enemy around a spot.
-func blast(at: Vector3, radius: float, damage: float) -> void:
+func blast(at: Vector3, radius: float, damage: float, count: KillCount = null) -> void:
 	for unit: HordeUnit in index.around(at, radius):
 		if unit.spot_towards(at).distance_to(at) <= radius:
-			damage_unit(unit, damage, unit.drawn_position() - at)
+			damage_unit(unit, damage, unit.drawn_position() - at, null, count)
 
 
 ## Throw everybody around a spot, on both sides, and show the explosion. It hurts nobody.
@@ -1137,10 +1143,11 @@ func _forget_targets(unit: HordeUnit) -> void:
 ## Take health from an enemy, less what its armor stops. When none is left it dies and the
 ## player gets its loot. Others call this instead of changing the enemy.
 ## way is where it was hit towards, if anywhere: that is how it falls.
-## attack is what it was hit with, if that matters.
+## attack is what it was hit with, if that matters, and count is that of whoever did it, if that
+## is one of the player's.
 func damage_unit(
 		unit: HordeUnit, amount: float, way: Vector3 = Vector3.ZERO,
-		attack: AttackAbility = null) -> void:
+		attack: AttackAbility = null, count: KillCount = null) -> void:
 	if unit.state == HordeUnit.State.DEAD:
 		return
 	if attack != null and unit.is_building():
@@ -1165,6 +1172,8 @@ func damage_unit(
 		if unit.hp <= 0.0:
 			_tear_down(unit)
 	elif unit.hp <= 0.0:
+		if count != null:
+			count.kills += 1
 		_die(unit, true, way)
 
 

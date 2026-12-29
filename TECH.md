@@ -115,6 +115,7 @@ Rationale:
 - What an upgrade adds to a look is in the same model, as `graft1_walk_00` and so on. `PoseModel.show_grafts` puts it into the mesh of each pose, so it costs no more to draw.
 - **What a hit does besides damage** is a `HitEffect`, set as `on_hit` of an attack or in an `AuraAbility`: slow, mark, corrode, stun, drag or frighten. `HordeManager.affect` gives it to a native, `HordeUnit` counts it down, and a slowed native gets less time per frame, so that it does everything slower.
 - **What units do by themselves** besides fighting is in `UnitTraits`: auras, packs, frenzy, leeching, doubles, getting up again, landing and seeds. `UnitManager` tells it when somebody looks around, is hurt or kills.
+- Every unit and building has a `KillCount`. It goes along with each attack, from the `Weapon` or whatever else hurts natives, down to `HordeManager.damage_unit`, which adds to it.
 - A sweep is an `AttackAbility` with an `arc` and a `wind_up`. `Weapon` keeps the time, `HordeManager.sweep` hits and throws everybody in the arc when it lands, and `SweepMark` draws it.
 - To ask a type for an ability, use `AttackAbility.of(data)`, which gives null if it has none. Don't check a type's id.
 - A walking building is lifted off `BuildGrid` and settled again on arrival (`building_lifted`, `building_settled`). In between it keeps its health and stays registered. Walking buildings find their way with A* on the grid, because the navmesh only fits things as small as a native.

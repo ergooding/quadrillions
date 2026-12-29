@@ -72,6 +72,9 @@ var close_weapon: Weapon = null
 ## The one it used last.
 var weapon_shown: Weapon = null
 
+## What it has killed, all members of a squad together.
+var count: KillCount = KillCount.new()
+
 ## What ground it crosses and how, or null.
 var travel: Travel = null
 ## The same for the group it was sent with, or null: they only take ways that all of them can.
@@ -147,17 +150,19 @@ func _init(p_data: UnitData) -> void:
 	var attack := AttackAbility.of(data)
 	if attack != null:
 		weapon = Weapon.new(attack, StatBonus.Stat.UNIT_DAMAGE, UpkeepAbility.of(data))
+		weapon.count = count
 		weapon_shown = weapon
 		if attack.at_close != null:
 			close_weapon = Weapon.new(
 				attack.at_close, StatBonus.Stat.UNIT_DAMAGE, UpkeepAbility.of(data))
+			close_weapon.count = count
 	if mover.can_move():
 		travel = mover.ability.travel
 	block = BlockAbility.of(data)
 	dig_in = DigInAbility.of(data)
 	notice = NoticeAbility.of(data)
 	if data.members > 1:
-		squad = Squad.new(data, position)
+		squad = Squad.new(data, position, count)
 
 
 ## Stay as hurt as it is, now that it may have more or less health at most.
@@ -341,7 +346,7 @@ func takes_work() -> bool:
 func save(links: SaveLinks) -> Dictionary:
 	var result := SaveLinks.pick(self, SAVED)
 	result.merge({
-		"trainer": links.number_of_id(trainer_id),
+		"trainer": links.number_of_id(trainer_id), "kills": count.kills,
 		"prey": links.number_of(prey), "target": links.number_of(target),
 		"stand": stand, "closes": BuildGrid.stands().get(self, []),
 		"mover": SaveLinks.pick(mover, [&"speed", &"pace", &"held", &"facing"]),
@@ -363,6 +368,7 @@ func restore(saved: Dictionary, links: SaveLinks) -> void:
 	SaveLinks.put(self, SAVED, saved)
 	keep_share()   # in case its type has another health by now
 	trainer_id = links.id_of(saved["trainer"])
+	count.kills = saved.get("kills", 0)
 	prey = links.native(saved["prey"])
 	target = links.native(saved["target"])
 	if order == Order.ATTACK and prey == null:

@@ -10,6 +10,12 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-29
 
+### Units and towers count their own kills
+Every unit and every tower keeps count of the natives it has killed.
+- **Decided by Evan:** that individual units and towers track their own kills.
+- **Result:** in `main`. The number stands among the stats of whatever is selected, and is saved with the run.
+- **Unconfirmed:** that a squad counts as one unit, and a selected group shows the sum. That a tower keeps its number through upgrades, and when its removal is undone. That native buildings don't count, as in the number of all kills, and that nobody gets those who die in a fire.
+
 ### The campaign starts small and gets harder
 The first couple of worlds have 1 to 3 native settlements, and the natives get stronger the further the player moves through the campaign.
 - **Decided by Evan:** that five settlements are a lot, that the first couple of worlds should have 1 to 3, and that the difficulty ramps up through the campaign.

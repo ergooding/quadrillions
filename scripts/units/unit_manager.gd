@@ -380,7 +380,7 @@ func damage(
 	if not unit.is_alive():
 		var ability := BurstAbility.of(unit.data)
 		if ability != null:
-			_go_off(unit.position, ability)
+			_go_off(unit.position, ability, unit.count)
 
 
 ## Hurt every unit around a spot, and everybody of a squad that is in it.
@@ -464,12 +464,13 @@ func nearest_in_reach(attack: AttackAbility, from: Vector3, height: float) -> Pl
 	return nearest
 
 
-func _go_off(at: Vector3, ability: BurstAbility) -> void:
+func _go_off(at: Vector3, ability: BurstAbility, count: KillCount) -> void:
 	if ability.push != null:
 		horde_manager.explode(at, ability.push, ability.color)
 	else:
 		horde_manager.burst.emit(at, ability.radius, ability.color)
-	horde_manager.blast(at, ability.radius, ability.damage * Progress.factor(StatBonus.Stat.UNIT_DAMAGE))
+	horde_manager.blast(
+		at, ability.radius, ability.damage * Progress.factor(StatBonus.Stat.UNIT_DAMAGE), count)
 	if ability.ignites:
 		horde_manager.ignited.emit(at, ability.radius, 1.0, false)
 	_traits.scatter(at, ability)
@@ -721,7 +722,7 @@ func _swing(unit: PlayerUnit, weapon: Weapon, delta: float) -> void:
 	weapon.tick(delta)
 	if weapon.has_landed:
 		var before := horde_manager.felled
-		horde_manager.sweep(unit.position, weapon.aim, weapon.damage(), weapon.ability)
+		horde_manager.sweep(unit.position, weapon.aim, weapon.damage(), weapon.ability, unit.count)
 		_traits.feed(unit, horde_manager.felled - before)
 
 
@@ -1008,7 +1009,7 @@ func _attack(unit: PlayerUnit) -> void:
 		var ability := BurstAbility.of(unit.data)
 		if ability != null and ability.on_contact:
 			unit.hp = 0.0
-			_go_off(unit.position, ability)
+			_go_off(unit.position, ability, unit.count)
 			return
 		var before := horde_manager.felled
 		weapon.attack(

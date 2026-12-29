@@ -1514,6 +1514,8 @@ func _refresh_info() -> void:
 			_show_site(_selection.building)
 		else:
 			_show_health(BuildGrid.get_health(_selection.building), data.full_health())
+			if _can_kill(_selection.building):
+				_show_stats(_stats_label.text + "    " + _kills_text([_selection.building]))
 			if TrainAbility.of(data) != null:
 				training = _show_queue(_training.queue_of(_selection.building))
 			var note := _work_text(_selection.building)
@@ -1546,6 +1548,8 @@ func _refresh_info() -> void:
 		var upkeep := UpkeepAbility.of(unit.data)
 		if upkeep != null:
 			stats.append("-%s/min" % Economy.describe(upkeep.per_minute))
+		if _can_kill(unit):
+			stats.append(_kills_text([unit]))
 		_show_stats("    ".join(stats))
 		var doing := "On guard."
 		if unit.ride != null:
@@ -1697,6 +1701,9 @@ func _show_group(things: Array) -> void:
 		notes.append("Upgrading %d of %d" % [upgrading, things.size()])
 	if in_training > 0:
 		notes.append("Training %d units" % in_training)
+	var fighters := things.filter(_can_kill)
+	if not fighters.is_empty():
+		notes.append(_kills_text(fighters))
 	_show_stats("    ".join(notes))
 	if sites == things.size():
 		_shown_health = built / sites
@@ -1706,6 +1713,25 @@ func _show_group(things: Array) -> void:
 		_health_bar.queue_redraw()
 	else:
 		_show_health(hp, max_hp)
+
+
+## Whether a unit or building of the player has anything to hurt natives with.
+static func _can_kill(thing: Variant) -> bool:
+	if thing is PlayerUnit:
+		return thing.weapon != null
+	if not thing is Node3D or BuildGrid.is_site(thing):
+		return false
+	return (
+		Improvements.attack_of(thing) != null
+		or StompAbility.of(thing.get_meta("building_data")) != null)
+
+
+## What several units or buildings have killed together.
+static func _kills_text(things: Array) -> String:
+	var kills := 0
+	for thing: Variant in things:
+		kills += (KillCount.of_building(thing) if thing is Node3D else thing.count as KillCount).kills
+	return "Killed %d" % kills
 
 
 func _gathering_text(unit: PlayerUnit) -> String:
