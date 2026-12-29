@@ -1,14 +1,18 @@
-## SavesWindow — the saved games: load or delete one, and during a run also save it, under a new
-## name or over an older game. main.gd opens it with what saves the run, and MainMenu without.
+## SavesWindow — the saved games. The last quicksave and the last one that the game made by itself
+## stand side by side at the top, and below them the player's own and the older ones. During a run
+## it also saves that, under a new name or over an older game. main.gd opens it with what saves the run, and MainMenu without.
 class_name SavesWindow
 extends ModalWindow
 
-const WINDOW_SIZE := Vector2(720.0, 600.0)
+const WINDOW_SIZE := Vector2(720.0, 660.0)
+const CARD_HEIGHT: float = 158.0
 const ROW_HEIGHT: float = 62.0
 const KIND_NAMES: Dictionary = {
 	SavedGames.Kind.QUICK: "Quicksave", SavedGames.Kind.AUTO: "Autosave",
-	SavedGames.Kind.LEFT: "Left behind",
+	SavedGames.Kind.LEFT: "When you left",
 }
+## What the game saves by itself.
+const SYSTEM_KINDS: Array = [SavedGames.Kind.AUTO, SavedGames.Kind.LEFT]
 
 static var _open: SavesWindow = null
 
@@ -20,6 +24,8 @@ var loss: String = ""
 
 var _name: LineEdit = null
 var _list: VBoxContainer = null
+## The two at the top.
+var _cards: Control = null
 var _foot: Label = null
 
 
@@ -81,6 +87,11 @@ func _ready() -> void:
 	if saver.is_valid():
 		_build_saving(top)
 		top += 42.0
+	_cards = Control.new()
+	_cards.position = Vector2(EDGE + 10.0, top)
+	_cards.size = Vector2(WINDOW_SIZE.x - (EDGE + 10.0) * 2.0, CARD_HEIGHT)
+	plate.add_child(_cards)
+	top += CARD_HEIGHT + 8.0
 	var scroll := ScrollContainer.new()
 	scroll.set_anchors_preset(Control.PRESET_FULL_RECT)
 	scroll.offset_left = EDGE + 10.0
@@ -121,16 +132,73 @@ func _build_saving(y: float) -> void:
 
 
 func _refresh() -> void:
-	for child: Node in _list.get_children():
-		_list.remove_child(child)
-		child.queue_free()
+	for parent: Node in [_list, _cards]:
+		for child: Node in parent.get_children():
+			parent.remove_child(child)
+			child.queue_free()
 	var games := SavedGames.all()
-	for head: Dictionary in games:
-		_list.add_child(_make_row(head))
-	if games.is_empty():
-		_list.add_child(UiArt.label("No game is saved yet.", UiArt.TEXT_DIM))
+	var quick := games.filter(func(head: Dictionary) -> bool:
+		return head["kind"] == SavedGames.Kind.QUICK)
+	var system := games.filter(func(head: Dictionary) -> bool: return head["kind"] in SYSTEM_KINDS)
+	var own := games.filter(func(head: Dictionary) -> bool:
+		return head["kind"] == SavedGames.Kind.NAMED)
+	_add_card(0, "Last quicksave", "None yet. F6 makes one.", quick)
+	_add_card(1, "Last system save", "None yet.", system)
+	_add_section("Your saves", own)
+	if own.is_empty():
+		_list.add_child(UiArt.label("None yet.", UiArt.TEXT_DIM))
+	if system.size() > 1:
+		_add_section("Older system saves", system.slice(1))
 	if _name != null:
 		_name.text = _free_name(games)
+
+
+## The newest of some games on a plate of its own, on the left or on the right.
+func _add_card(place: int, title: String, missing: String, games: Array) -> void:
+	var card := FramedPanel.new()
+	card.rivets = false
+	card.screens = [Rect2(8.0, 8.0, -8.0, -52.0)]
+	card.size = Vector2((_cards.size.x - 10.0) * 0.5, CARD_HEIGHT)
+	card.position.x = place * (card.size.x + 10.0)
+	_cards.add_child(card)
+	var lines: Array[Array] = [[title, UiArt.GOLD]]
+	if games.is_empty():
+		lines.append([missing, UiArt.TEXT_DIM])
+	elif SavedGames.problem(games[0]) != "":
+		lines.append([_when(games[0]["saved_at"]), UiArt.TEXT])
+		lines.append(["From another version.", UiArt.TEXT_DIM])
+	else:
+		var head: Dictionary = games[0]
+		var facts := _facts(head)
+		lines.append([_when(head["saved_at"]), UiArt.TEXT])
+		lines.append([", ".join(facts.slice(0, -1)), UiArt.TEXT_DIM])
+		lines.append([facts[-1], UiArt.TEXT_DIM])
+	for i: int in range(lines.size()):
+		var label := UiArt.label(lines[i][0], lines[i][1])
+		label.position = Vector2(16.0, 14.0 + i * 24.0)
+		label.size.x = card.size.x - 32.0
+		label.clip_text = true
+		card.add_child(label)
+	var button := ConsoleButton.new()
+	button.text = "Load"
+	button.position = Vector2(14.0, CARD_HEIGHT - 46.0)
+	button.size = Vector2(card.size.x - 28.0, 32.0)
+	button.dimmed = games.is_empty() or SavedGames.problem(games[0]) != ""
+	button.pressed.connect(func() -> void:
+		if games.is_empty():
+			_say(missing)
+		else:
+			load_game(self, games[0], loss, _say))
+	card.add_child(button)
+
+
+func _add_section(title: String, games: Array) -> void:
+	var heading := UiArt.label(title, UiArt.GOLD)
+	heading.custom_minimum_size.y = 30.0
+	heading.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	_list.add_child(heading)
+	for head: Dictionary in games:
+		_list.add_child(_make_row(head))
 
 
 ## Its name and what it is about, with what can be done with it on the right.
@@ -177,12 +245,17 @@ func _add_choice(row: Control, text: String, place: int, action: Callable) -> Co
 static func _about(head: Dictionary) -> String:
 	if SavedGames.problem(head) != "":
 		return "%s. From an older or newer version of the game." % _when(head["saved_at"])
-	var parts := PackedStringArray([_when(head["saved_at"]), head["title"]])
+	return "%s, %s" % [_when(head["saved_at"]), ", ".join(_facts(head))]
+
+
+## Which run it is and how far along.
+static func _facts(head: Dictionary) -> PackedStringArray:
+	var parts := PackedStringArray([head["title"]])
 	if head["is_debug"]:
 		parts.append("debug mode")
 	parts.append("wave %d" % head["wave"] if head["wave"] > 0 else "no contact yet")
 	parts.append("%s played" % duration(head["played"]))
-	return ", ".join(parts)
+	return parts
 
 
 ## A date and time as the player's clock shows it.

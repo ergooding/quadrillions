@@ -66,7 +66,7 @@ const TRACKER_WIDTH: float = 330.0
 const CATEGORIES: Array[Array] = [
 	[BuildingData.Category.CIVIC, "civic", "Civic", "Buildings that run and supply the settlement.", "I"],
 	[BuildingData.Category.MILITARY, "military", "Military", "Buildings that raise your forces.", "M"],
-	[BuildingData.Category.DEFENSIVE, "defensive", "Defensive", "Walls and towers that hold the natives back.", "D"],
+	[BuildingData.Category.DEFENSIVE, "defensive", "Defensive", "Walls and towers that hold the locals back.", "D"],
 ]
 ## Orders for selected units, in button order: [command, icon, key, name, what it does].
 ## The keys and the order are those of Warcraft 3.
@@ -78,13 +78,13 @@ const UNIT_ORDERS: Array[Array] = [
 	[UnitOrders.Command.HOLD, "hold", "H", "Hold",
 		"Stay exactly here, and only fight what comes within reach. Workers wait for your next order."],
 	[UnitOrders.Command.ATTACK, "attack", "A", "Attack",
-		"Then click a native to go after it, or a spot to go there and fight whatever is on the way."],
+		"Then click a local to go after it, or a spot to go there and fight whatever is on the way."],
 	[UnitOrders.Command.PATROL, "patrol", "P", "Patrol",
 		"Then click a spot. They go back and forth between here and there, and fight whatever they meet."],
 	[UnitOrders.Command.TURN, "turn", "T", "Turn",
 		"Squads line up the other way around."],
 	[UnitOrders.Command.DIG_IN, "dig_in", "D", "Dig in",
-		"Then click a spot. They form a closed ring there that is harder to break and shoots further, but takes time to dig and to leave. Natives go for it like for a building."],
+		"Then click a spot. They form a closed ring there that is harder to break and shoots further, but takes time to dig and to leave. Locals go for it like for a building."],
 ]
 ## Slot and letter of the button that opens the build menu while workers are selected.
 const BUILD_MENU_SLOT: int = 7
@@ -114,7 +114,7 @@ const RESOURCE_HELP: Dictionary = {
 	Economy.STONE: "Cut from rocks by a Stone Cutter. Builds walls and towers.",
 	Economy.TIMBER: "Cut from trees by a Forestry Station. Builds towers and trains units.",
 	Economy.SUPPLIES: "Used / available. Every unit takes up supplies. The Town Hall and Habitats provide them. If there are too few, everybody works and fights worse.",
-	Economy.ORGANIC: "Taken from dead natives. Turned into abominations, and needed for some research.",
+	Economy.ORGANIC: "Taken from dead locals. Turned into abominations, and needed for some research.",
 }
 
 ## Seconds a message stays before fading out.
@@ -441,7 +441,7 @@ func _explain(action: EntityData) -> PackedStringArray:
 		title = "Train %s" % title
 		var block := BlockAbility.of(unit)
 		if block != null:
-			text += " Mobile obstacle: closes up to %d cells, and holds %d natives at a time." % [
+			text += " Mobile obstacle: closes up to %d cells, and holds %d locals at a time." % [
 				block.cell_count(), block.holds]
 	elif action is BuildingData:
 		var next := action as BuildingData
@@ -1216,7 +1216,7 @@ func _refresh_tracker() -> void:
 	var lines := PackedStringArray([GameRun.setup.title + ": " + _mission.data.display_name])
 	lines.append_array(_mission.status())
 	if _wave_spawner.waits_for_contact:
-		lines.append("No natives come until you find a settlement.")
+		lines.append("No locals come until you find a settlement.")
 	elif not _wave_spawner.is_done():
 		var warning := _wave_spawner.time_to_warning()
 		if warning >= 0.0:
@@ -1440,7 +1440,7 @@ func refresh() -> void:
 	_minimap.view_top = TOP_HEIGHT / window_height
 	_minimap.view_bottom = 1.0 - CENTER_HEIGHT / window_height
 
-	_enemies_label.text = "Units %d    Natives %d    Killed %d" % [
+	_enemies_label.text = "Units %d    Locals %d    Killed %d" % [
 		_unit_manager.units.size(), _horde_manager.raider_count(), _kill_count
 	]
 	_wave_label.text = _wave_text()
@@ -1538,7 +1538,7 @@ func _wave_text() -> String:
 	if not _wave_spawner.enabled:
 		return "Waves are off"
 	if _wave_spawner.waits_for_contact:
-		return "No natives alerted"
+		return "No locals alerted"
 	if _wave_spawner.are_natives_beaten():
 		return "No more waves"
 	if _wave_spawner.is_done():
@@ -1550,7 +1550,7 @@ func _wave_text() -> String:
 		if _wave_spawner.current_senders().is_empty():
 			return "Nobody left to send"
 		return "%s in %s" % [title, clock(wait)]
-	return "%s: %d natives" % [title, _wave_spawner.current_wave_size()]
+	return "%s: %d locals" % [title, _wave_spawner.current_wave_size()]
 
 
 ## A time that is left, as minutes and seconds.

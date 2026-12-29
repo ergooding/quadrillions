@@ -108,7 +108,7 @@ func show_result(
 		_add_row(["First contact", _time_of(stats.first_contact())])
 	_add_row(["Units trained", str(stats.trained)])
 	_add_row(["Units lost", str(stats.lost)])
-	_add_row(["Natives killed", str(stats.kills)])
+	_add_row(["Locals killed", str(stats.kills)])
 	_add_settlements(stats, setup.mission.mode.has_fog)
 	_plate.offset_top = -(_next_y + FOOT) * 0.5
 	_plate.offset_bottom = (_next_y + FOOT) * 0.5

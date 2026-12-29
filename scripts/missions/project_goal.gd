@@ -22,6 +22,6 @@ func status(mission: Mission) -> String:
 
 func brief() -> String:
 	return (
-		"Finish the project at the end of any branch of the tech tree. The natives answer"
+		"Finish the project at the end of any branch of the tech tree. The locals answer"
 		+ " it with an assault from every side%s." % (", which must be beaten" if beat_assault else "")
 	)

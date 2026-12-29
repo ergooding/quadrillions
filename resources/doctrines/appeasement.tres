@@ -12,6 +12,6 @@ factor = 0.96
 script = ExtResource("faction_asset")
 id = "appeasement"
 display_name = "Appeasement"
-description = "Pay the natives to look away."
+description = "Pay the locals to look away."
 bonuses = Array[ExtResource("stat_bonus")]([SubResource("Bonus")])
 danger_factor = 0.97

@@ -27,6 +27,9 @@ var _grids: Dictionary = {}   # id of a Travel -> WayGrid
 ## The live NavigationRegion3D node. Set by main.gd after it creates the node.
 var nav_region: NavigationRegion3D = null
 
+## Which ground hangs together on the navmesh that is in use. Null until there is one.
+var _areas: OpenAreas = null
+
 ## The open ground, as triangles.
 var _ground: PackedVector3Array = PackedVector3Array()
 
@@ -58,6 +61,7 @@ func _ready() -> void:
 ## Terrain has started.
 func register_nav_region(region: NavigationRegion3D) -> void:
 	nav_region = region
+	_areas = null
 	_grids.clear()
 	_ground = _open_ground()
 
@@ -81,6 +85,8 @@ func _do_bake() -> void:
 	_bake_started = Telemetry.now()
 	var source := NavigationMeshSourceGeometryData3D.new()
 	source.add_faces(_ground, Transform3D.IDENTITY)
+	var closed := BuildGrid.closed_ground.duplicate()
+	closed.resize(BuildGrid.GRID_SIZE * BuildGrid.GRID_SIZE)   # it may still be empty
 	for footprint: Rect2i in BuildGrid.standing_footprints():
 		var from := footprint.position
 		var to := footprint.end
@@ -88,13 +94,17 @@ func _do_bake() -> void:
 			Vector3(from.x, 0.0, from.y), Vector3(to.x, 0.0, from.y),
 			Vector3(to.x, 0.0, to.y), Vector3(from.x, 0.0, to.y),
 		]), -1.0, 2.0, false)
+		for y: int in range(from.y, to.y):
+			for x: int in range(from.x, to.x):
+				closed[y * BuildGrid.GRID_SIZE + x] = 1
+	var areas := OpenAreas.new(closed, BuildGrid.GRID_SIZE)
 	# This runs on a background thread.
 	NavigationServer3D.bake_from_source_geometry_data_async(
-		nav_region.navigation_mesh, source, _on_bake_finished.bind(nav_region)
+		nav_region.navigation_mesh, source, _on_bake_finished.bind(nav_region, areas)
 	)
 
 
-func _on_bake_finished(region: NavigationRegion3D) -> void:
+func _on_bake_finished(region: NavigationRegion3D, areas: OpenAreas) -> void:
 	_is_baking = false
 	Telemetry.note("navmesh, in the background", _bake_started)
 	if _rebake_needed:
@@ -108,6 +118,7 @@ func _on_bake_finished(region: NavigationRegion3D) -> void:
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	if nav_region == region:
+		_areas = areas
 		navmesh_updated.emit()
 
 
@@ -170,12 +181,51 @@ func _find_walk(from: Vector3, to: Vector3, travel: Travel) -> PackedVector3Arra
 		return PackedVector3Array()   # the run has only just started
 	# A building may have been placed on top of who is asking. Step out of it first.
 	var start := standable(from)
+	# If there is no way, go to where it would end. Searching for one goes over the whole map.
+	if _areas != null:
+		var area := _areas.area_at(BuildGrid.world_to_cell(start))
+		var goal := _areas.area_at(BuildGrid.world_to_cell(to))
+		if area != OpenAreas.NONE and area != goal:
+			to = _areas.nearest_in(area, to)
 	var path := NavigationServer3D.map_get_path(map, start, to, true)
 	for i: int in range(path.size()):
 		path[i].y = 0.0
 	if start != from:
 		path.insert(0, start)
 	return path
+
+
+## False if somebody certainly can't get so close to a rectangle of cells, also not over elevators.
+## It takes far less time than find_path. True can still mean that there is no way, and always is
+## the answer for those who don't travel like people on foot.
+func may_reach(from: Vector3, cells: Rect2i, reach: float, travel: Travel = null) -> bool:
+	if _areas == null or (travel != null and not travel.is_plain()):
+		return true
+	var own := _areas.area_at(BuildGrid.world_to_cell(standable(from)))
+	if own == OpenAreas.NONE:
+		return true
+	var within := {own: true}
+	var has_grown := travel == null or travel.rides
+	while has_grown:
+		has_grown = false
+		for lift: Lift in lifts:
+			var foot := _areas.area_at(BuildGrid.world_to_cell(lift.foot))
+			var head := _areas.area_at(BuildGrid.world_to_cell(lift.head))
+			if foot == OpenAreas.NONE or head == OpenAreas.NONE:
+				continue   # it stands where the navmesh doesn't know it yet
+			if within.has(foot) != within.has(head):
+				within[foot] = true
+				within[head] = true
+				has_grown = true
+	var around := cells.grow(ceili(reach))
+	for y: int in range(around.position.y, around.end.y):
+		for x: int in range(around.position.x, around.end.x):
+			var gap := Vector2(
+				maxi(maxi(cells.position.x - x - 1, x - cells.end.x), 0),
+				maxi(maxi(cells.position.y - y - 1, y - cells.end.y), 0))
+			if gap.length() <= reach and within.has(_areas.area_at(Vector2i(x, y))):
+				return true
+	return false
 
 
 func _grid_for(travel: Travel) -> WayGrid:
@@ -295,6 +345,7 @@ func standable(at: Vector3, travel: Travel = null) -> Vector3:
 ## it changes the scene.
 func reset() -> void:
 	nav_region = null
+	_areas = null
 	lifts.clear()
 	_grids.clear()
 	_bake_pending = false

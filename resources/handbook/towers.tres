@@ -9,12 +9,12 @@ order = 105
 words = PackedStringArray("Tower", "towers", "tower", "Upgrade: Damage", "Upgrade: Speed", "Upgrade: Range", "Upgrade: Fire")
 text = "There are three kinds, and each is bad at what another is good at.
 
-- The Gun Tower hits a single native hard. Use it against heavy troops and war machines.
+- The Gun Tower hits a single local hard. Use it against heavy troops and war machines.
 - The Scatter Tower hurts everything around its target a little. Use it where they come in crowds, but not against armor.
 - The Mortar drops heavy shells on whole groups from far away, but can't hit anything close. Put it behind the others. Its explosions throw everybody around them, yours too, but never over a wall or a cliff.
 
 Damage, speed and range are upgraded one by one, for each tower by itself, up to level III. A tower can have all of them, work on several at once, and goes on shooting meanwhile. The lamps on a button show the level.
 
-Every tower and unit counts the natives it has killed. Select it to see the number.
+Every tower and unit counts the locals it has killed. Select it to see the number.
 
 With several towers of a kind selected, a click upgrades the ones that are furthest behind."

@@ -22,9 +22,11 @@ const DEFAULTS: Dictionary = {
 	&"full_screen": false,
 	&"edge_panning": true,
 	&"pan_speed": 1.0,         ## times the speed of the camera
+	&"camera_sway": 0.3,       ## from 0 to 1, see CameraSway
 	&"autosave": true,         ## every few minutes of play; see main.gd
 	&"show_performance": false,
 	&"record_performance": true, ## see Telemetry
+	&"record_fights": true,      ## see FightRecorder
 }
 
 var _values: Dictionary = DEFAULTS.duplicate()

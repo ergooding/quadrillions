@@ -17,6 +17,6 @@ factor = 1.06
 script = ExtResource("faction_asset")
 id = "harvesters"
 display_name = "Harvesters"
-description = "Everything on a world has a use, and the natives notice."
+description = "Everything on a world has a use, and the locals notice."
 bonuses = Array[ExtResource("stat_bonus")]([SubResource("Bonus"), SubResource("Bonus2")])
 danger_factor = 1.02

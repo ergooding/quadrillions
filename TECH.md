@@ -17,6 +17,7 @@ Rationale:
 
 ### Navigation / pathing (the core mechanic)
 - The navmesh is for the player's units on foot only. `NavManager` makes it straight from the grid: the map's open ground, with the buildings cut out. It is flat and doesn't read the scene, so buildings have no collision shapes. Baking takes about 0.1 to 0.2 seconds in the background.
+- `OpenAreas` is made with every navmesh and used as long as that is (about 2 ms on a slow cloud machine). It says which open cells hang together. Without it, finding out that there is no way took 15 ms per search, against 0.3 ms for finding one: 15 workers with 8 sites they couldn't get to stopped the game for up to 1 s, every 2 s. Now it is 3 ms. A `WayGrid` doesn't have this yet.
 - `Travel` (`resources/travel/`) says what ground a unit crosses, how fast, and how wide it is. For all but those on foot, `NavManager` makes a `WayGrid` the first time it is asked (100 to 170 ms on a slow cloud machine), and keeps it up to date. A way takes 5 to 15 ms across the map. Units look for one only every quarter of a second at most.
 - An elevator that works is a `Lift` in `NavManager.lifts`. `find_path` compares the direct way with ways over them and puts the ends of a ride into the path. `Elevators` moves whoever has a `ride`.
 - Enemies use flow fields (`scripts/navigation/flow_*.gd`):
@@ -99,6 +100,11 @@ Rationale:
 - On 2026-12-28, on a slow cloud machine, scripts took about 0.6 ms per frame without natives, 8 ms with 2,000 on their way, and 24 to 30 ms with 2,000 in a fight. Before the ten changes of issue #45 it was 1, 19 to 25, and 32 to 41 ms. In a fight, about 11 ms are moving and fighting and 7 ms handing them to the graphics card.
 - The picture has 1.4 to 2 million triangles and 2,400 to 2,900 draw calls, before those changes 2.7 to 3.3 million and 3,300 to 4,400. How long a real graphics card takes for it was not measured.
 - **A larger map** (`BuildGrid.GRID_SIZE`, tried with the same number of natives) barely changes the time of a frame in the scripts. What grows with its area: making a flow field, in the background, the navmesh, starting a run (4 s at 192 cells, 6 at 288, 10 at 384), and the ground in view when zoomed out. The start was measured before flow fields and the ground became much cheaper. `WeatherMaps` covers only 288 cells.
+
+### Records of fights
+- `FightRecorder` (`scripts/records/`) writes who hurt whom, where everybody was and what was built, for every run the player starts, into `telemetry/fights`. An hour of play took about 0.3 MB when tried with waves of up to 860 natives. All records together stay below 100 MB, and the oldest go first (`RecordFolder`, which does the same for `Telemetry`).
+- `HordeManager`, `UnitManager` and `Fire` report every hit. `KillCount.by` and `HordeManager.attacker` say who did it. It made no difference that could be measured with 2,000 natives in a fight.
+- `scenes/records.tscn` lists the runs with every wave, tells the course of one, and draws it on the map.
 
 ### Building placement
 - Grid-snapped placement — simplest to reason about, fastest "is this navmesh-legal" checks.

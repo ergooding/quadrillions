@@ -13,7 +13,7 @@
 script = ExtResource("world_type")
 id = "fenland"
 display_name = "Fenland"
-description = "Lakes and mire, with fog that never lifts. Little burns in the rain, except what the natives bring along."
+description = "Lakes and mire, with fog that never lifts. Little burns in the rain, except what the locals bring along."
 color = Color(0.3, 0.55, 0.6, 1)
 map_recipe = ExtResource("fenland")
 weather = ExtResource("wet")

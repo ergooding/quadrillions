@@ -10,7 +10,7 @@ words = PackedStringArray("high ground", "cliff", "cliffs", "climbing")
 text = "Shots reach further the lower the target is, so a tower on a hill outranges one below it. The outline around a selected tower shows the real area.
 
 - Cliffs stop direct shots, from both sides. A Mortar and a Lobber shoot over them.
-- Natives that climbed to what they attack hit less hard.
-- The brown ramps are the only ways between levels for natives. Close or guard one to decide where they go. Your own units can also use an Elevator, and a Strider climbs.
-- Natives can't cross cliffs, lakes, dense forest and rock outcrops, so they are walls that cost nothing.
+- Locals that climbed to what they attack hit less hard.
+- The brown ramps are the only ways between levels for locals. Close or guard one to decide where they go. Your own units can also use an Elevator, and a Strider climbs.
+- Locals can't cross cliffs, lakes, dense forest and rock outcrops, so they are walls that cost nothing.
 - Buildings flatten the ground they stand on."

@@ -315,7 +315,7 @@ func _show_outcome() -> void:
 	_add_text("THE SECTOR IS YOURS" if is_won else "THE LAST CHARTER IS GONE", UiArt.GREEN if is_won else UiArt.RED)
 	_add_text(
 		"The Cradle has fallen in cycle %d. The rim is settled." % _campaign.cycle if is_won
-		else "Nobody will pay for another expedition. The worlds go back to the natives."
+		else "Nobody will pay for another expedition. The worlds go back to the locals."
 	)
 	_add_button("New campaign", func() -> void:
 		Campaign.begin_new()
@@ -364,7 +364,7 @@ func _show_world() -> void:
 	for goal: MissionGoal in mission.goals:
 		_add_text(goal.brief())
 
-	_add_heading("Natives: %s" % world.civilization.display_name)
+	_add_heading("Locals: %s" % world.civilization.display_name)
 	_add_strength(_campaign.danger_of(world))
 	_add_right(str(_campaign.settlements_of(world)), UiArt.TEXT)
 	_add_text("Settlements", UiArt.TEXT_DIM)

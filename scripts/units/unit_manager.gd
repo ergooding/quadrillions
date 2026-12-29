@@ -364,6 +364,10 @@ func damage(
 		return
 	var taken := unit.damage_share() * AttackAbility.damage_to(
 		unit.data, amount, pierced, BuildGrid.has_stand(unit))
+	var recorder := horde_manager.recorder
+	if recorder != null:
+		var by := horde_manager.attacker if blow == null or blow.cause != Blow.Cause.FIRE else null
+		recorder.took(by, unit.data, minf(taken, unit.hp), taken >= unit.hp, at)
 	unit.hp -= taken
 	unit.blow = blow if blow != null else Blow.new()
 	unit.blow.force = taken * unit.data.members / unit.max_health()

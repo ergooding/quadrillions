@@ -87,7 +87,7 @@ func effects() -> Array[EffectLine]:
 		result.append(EffectLine.new("start knowing %s" % tech.display_name, true))
 	if danger_factor != 1.0:
 		result.append(EffectLine.new(
-			"%s natives" % StatBonus.percent(danger_factor), danger_factor < 1.0))
+			"%s locals" % StatBonus.percent(danger_factor), danger_factor < 1.0))
 	if cargo != 0:
 		result.append(EffectLine.new("%+d cargo of each kind" % cargo, cargo > 0))
 	if yield_factor != 1.0:

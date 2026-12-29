@@ -284,6 +284,9 @@ func _can_get_to(worker: PlayerUnit, site: Site) -> bool:
 	var reach := BuildAbility.of(worker.data).reach
 	if BuildGrid.distance_to_building(site.building, worker.position) <= reach:
 		return true
+	if not NavManager.may_reach(
+			worker.position, BuildGrid.footprint_of(site.building), reach, worker.travel):
+		return false
 	var end := unit_manager.end_of_way(worker, site.building.position)
 	return BuildGrid.distance_to_building(site.building, end) <= reach
 

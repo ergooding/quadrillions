@@ -42,7 +42,7 @@ A system that acts on buildings listens to `BuildGrid` and keeps its own state p
 
 - `BuildingLook` is the child "Look" of every building: its model, what moves, and how it goes up. It decides nothing. `BuildingLooks` tells it what the systems do: training, research, batches that come in, launches and shots. One with the movement `run` works for as long as it stands. A building without a movement for it just stands there.
 - **Every building goes up in the same way**: a lattice shows what is planned, and the building fills it from the ground up inside a `Scaffold`. An upgrade does the same with the next level. This works for any model, so don't make one for a single type.
-- **Walls must link**, to all eight neighbors and also as sites. A model links if it has the parts `post`, `arm`, `diagonal` and `straight`. What a wall can carry gets the wall's arms (`BuildingLook.join_wall`).
+- **Walls must link**, to all eight neighbors and also as sites. A model links if it has the parts `post`, `arm`, `diagonal` and `straight`. What a wall can carry gets the wall's arms (`BuildingLook.join_wall`). Where two buildings touch only at a corner and don't both have an arm (`BuildingLooks.are_joined`), `CornerJoints` puts a post, never higher than a wall.
 
 ## Rules
 

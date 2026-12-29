@@ -11,7 +11,7 @@
 script = ExtResource("world_type")
 id = "cradle"
 display_name = "The Cradle"
-description = "The oldest world of the natives, and the best defended. Whoever holds it holds the sector."
+description = "The oldest world of the locals, and the best defended. Whoever holds it holds the sector."
 color = Color(0.85, 0.25, 0.35, 1)
 map_recipe = ExtResource("highlands")
 weather = ExtResource("standard")

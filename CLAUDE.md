@@ -47,6 +47,7 @@ This file has the rules for everything. How to apply them to units, buildings an
 | Saving and loading a run, or anything new that a run keeps | [scripts/saves](scripts/saves/CLAUDE.md) |
 | Settings and the drone feed | [scripts/settings](scripts/settings/CLAUDE.md) |
 | Speed, and what takes the time of a frame | [scripts/telemetry](scripts/telemetry/CLAUDE.md) |
+| Records of fights, and reading them to balance the game | [scripts/records](scripts/records/CLAUDE.md) |
 | Weather | [scripts/weather](scripts/weather/CLAUDE.md) |
 | Interface, icons, keys | [scripts/ui](scripts/ui/CLAUDE.md) |
 | Data files (`.tres`) | [resources](resources/CLAUDE.md) |

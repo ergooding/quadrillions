@@ -167,7 +167,7 @@ static func _stats_of_building(building: Node3D) -> Array[Dictionary]:
 		result.append({
 			"title": "Stomp", "icon": "blast", "value": UiArt.number(stomp.damage * force),
 			"note": "in %ss" % UiArt.number(stomp.interval),
-			"help": "Hurts all natives around its feet, once in so many seconds.",
+			"help": "Hurts all locals around its feet, once in so many seconds.",
 		})
 	return result
 

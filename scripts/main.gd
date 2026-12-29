@@ -72,6 +72,7 @@ var _crowd_shade: CrowdShade = null
 var _shots: Shots = null
 var _vision: Vision = null
 var _finds: Finds = null
+var _recorder: FightRecorder = null
 
 # How far the build grid has faded in, from 0 to 1.
 var _grid_shown: float = 0.0
@@ -203,6 +204,7 @@ func _ready() -> void:
 	NavManager.request_bake()
 	if _is_loading():
 		_show_restored_run()
+	_build_recorder()
 	Telemetry.note("start: all else", at)
 	_watch_performance()
 	_is_ready = true
@@ -831,6 +833,8 @@ func _build_selection() -> void:
 func _build_previews() -> void:
 	var joints := CornerJoints.new()
 	joints.name = "CornerJoints"
+	joints.looks = _looks
+	joints.wall = _building_types.filter(func(data: BuildingData) -> bool: return data.is_drawn)[0]
 	add_child(joints)
 
 	var placement := PlacementPreview.new()
@@ -897,6 +901,24 @@ func _build_debug_mode() -> void:
 	add_child(_debug_mode)
 
 
+## After everything stands, and after a loaded run is back.
+func _build_recorder() -> void:
+	_recorder = FightRecorder.new()
+	_recorder.name = "FightRecorder"
+	_recorder.process_mode = Node.PROCESS_MODE_PAUSABLE
+	_recorder.setup = _setup
+	_recorder.map = _map
+	_recorder.horde_manager = _horde_manager
+	_recorder.unit_manager = _unit_manager
+	_recorder.training = _training
+	_recorder.research = _research
+	_recorder.government = _government
+	_recorder.vision = _vision
+	_recorder.played = _played
+	add_child(_recorder)
+	_horde_manager.recorder = _recorder
+
+
 func _wire_signals() -> void:
 	# Not before the run has started, or everything that a saved one had would float up.
 	Economy.gained.connect(_popups.show_gain)
@@ -931,7 +953,7 @@ func _wire_signals() -> void:
 	_research.learned.connect(func(tech: TechData) -> void:
 		_tell("%s is known." % tech.display_name))
 	_research.project_started.connect(func(_tech: TechData) -> void:
-		_tell("The natives have noticed. They are coming from every side!", UiArt.RED))
+		_tell("The locals have noticed. They are coming from every side!", UiArt.RED))
 	_orbit.delivered.connect(func(_building: Node3D, shipment: ShipmentData) -> void:
 		_tell("%d %s reached %s." % [
 			shipment.amount, Economy.display_name(shipment.resource).to_lower(),
@@ -982,13 +1004,13 @@ func _on_settlement_found(settlement: Settlement) -> void:
 	if spawner.waits_for_contact:
 		spawner.make_contact(settlement)
 		var warning := spawner.time_to_warning()
-		_tell("The natives have seen you, and will come." if warning < 0.0 else (
-			"The natives have seen you. They warn the others in %s." % HUD.clock(warning)), UiArt.RED)
+		_tell("The locals have seen you, and will come." if warning < 0.0 else (
+			"The locals have seen you. They warn the others in %s." % HUD.clock(warning)), UiArt.RED)
 	elif not spawner.do_all_know:
 		spawner.make_contact(settlement)
 		_tell("Another settlement has seen you. It will attack too.", UiArt.RED)
 	else:
-		_tell("You have found another settlement of the natives.", UiArt.RED)
+		_tell("You have found another settlement of the locals.", UiArt.RED)
 
 
 func _on_settlement_destroyed(settlement: Settlement) -> void:
@@ -1000,7 +1022,7 @@ func _on_settlement_destroyed(settlement: Settlement) -> void:
 
 
 func _on_others_warned() -> void:
-	_tell("Every native settlement knows about you now.", UiArt.RED)
+	_tell("Every settlement of the locals knows about you now.", UiArt.RED)
 
 
 ## Back to where the run was started from.
@@ -1164,7 +1186,7 @@ func _on_order_requested(command: UnitOrders.Command) -> void:
 	if _unit_orders.give(command) and _unit_orders.is_aiming():
 		var hint := "Click where to go."
 		if command == UnitOrders.Command.ATTACK:
-			hint = "Click a native, or a spot to fight your way to."
+			hint = "Click a local, or a spot to fight your way to."
 		elif command == UnitOrders.Command.PATROL:
 			hint = "Click the other end of the patrol."
 		elif command == UnitOrders.Command.DIG_IN:
@@ -1409,7 +1431,7 @@ func _on_wave_started(index: int, size: int) -> void:
 	if index == 0:
 		_hud.flash("The locals have been alerted to your presence")
 	if not _placer.is_placing():
-		_hud.show_message("%s %d natives approaching!" % [
+		_hud.show_message("%s %d locals approaching!" % [
 			"The final assault!" if _horde_manager.get_wave_spawner().is_assault()
 			else "Wave %d:" % (index + 1), size
 		], UiArt.RED)
@@ -1441,6 +1463,7 @@ func _end_run(is_won: bool) -> void:
 	if _is_over:
 		return
 	_is_over = true
+	_recorder.finish(is_won)
 	_freeze_for_game_over()
 	if _setup.is_expedition and Campaign.current != null:
 		Campaign.current.finish(is_won, _orbit.stockpile)

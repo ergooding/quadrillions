@@ -22,6 +22,29 @@ Towers and units have different jobs. Units fight each other for longer, on excu
   - 120 seconds before the first wave (was 60), 240 between waves (was 120) and 300 before the final assault (was 180). This replaces the times in "More time between waves". Waves grow by a third more, because the player has more time to build: about 240, 630 and 1,100 natives in the second, fourth and sixth, where it was 190, 480 and 860. This replaces the sizes in "The heavy hordes come early".
   - Guards come out of a settlement every 45 seconds (was 18), because each lasts longer.
 
+### The load menu starts with the last quicksave and the last system save
+They stand side by side at the top of the saved games, each with its own button to load it.
+- **Decided by Evan:** that saves are split between "last quicksave" and "last system save" in an obvious way.
+- **Result:** in `main`, in a run, in the main menu and at the end of a run.
+- **Unconfirmed:** that a system save is any that the game makes by itself, so an autosave or the one from leaving, whichever is newer. That the player's own saves come below, and older system saves last. That these two have no button to delete them.
+
+### The camera settles like a drone
+Each time the camera has moved, it swings a little until it is still.
+- **Decided by Evan:** the wobble, like a drone settling in a spot, and that it can be configured.
+- **Result:** in `main`, as "Camera wobble" in the settings. 0 turns it off.
+- **Unconfirmed:** that it starts at 30%, and is there without the drone feed too. That it takes about a second to settle, and that turning and zooming cause it too. That it doesn't drift while nothing moves, and doesn't start while the player drags the view with the mouse, only when they let go.
+
+### The enemies are called locals
+Everything a player reads says "locals" instead of "natives", such as "No locals alerted".
+- **Decided by Evan:** the word. Evan hates the term "natives", and the new one must read well in short messages.
+- **Result:** messages, tooltips, the Handbook, `DESIGN.md` and the README, and a rule in [scripts/help/CLAUDE.md](scripts/help/CLAUDE.md#words). Older entries here keep the old word.
+- **Unconfirmed:** that code, data ids and notes for developers keep `native`.
+
+### No more grey boxes between towers
+Towers that touch at a corner already close up with a piece of wall, but the grey post from before that was still drawn on top, as high as the towers.
+- **Decided by Evan:** nothing about the look; Evan asked why the boxes were there.
+- **Unconfirmed:** that corners between other buildings keep a post, since they are closed to locals. It is now a thin post of the wall instead of a grey box, and never higher than a wall.
+
 ### Upgrades of towers show what they do
 Each upgrade adds something that does the job it is bought for, instead of only more flesh and bone.
 - **Decided by Evan:** that the upgrades get "the same treatment" as the movements of units and buildings, "so they make a bit more visual sense".
@@ -110,6 +133,12 @@ What moves tells a story that ends in its job, with moments of rest in between, 
 - **Unconfirmed:** what each of them does, and how the eight new buildings look. That the Habitat, the Market and the Forward Operating Base work all the time, because they always earn or watch something. That a unit fills the whole time between two blows with what it does with its catch and how it winds up. That the Stone Cutter saws two rocks for every batch a Quarrier brings, and that its first model looks like it does. That a tower without a target looks to one side and then to the other, and that the dish of the Town Hall turns in steps.
 
 ## 2026-12-28
+
+### Fights are recorded, to balance them together
+Every run writes down who hurt whom and where, who was where on what ground, and what was built, lost and in stock.
+- **Decided by Evan:** to collect combat data with positions, so that rounds and how they felt can be talked about and balanced. It has to be able to run all the time without filling the hard drive.
+- **Result:** in `main`. Records take at most 100 MB, and the oldest go first. The records of the frame times got a limit in bytes too.
+- **Unconfirmed:** the 100 MB, that it is on by default with a switch in the settings, that natives are counted per square of two by two cells every second of a fight instead of followed one by one, and that runs under a minute without a fight aren't kept.
 
 ### Single units show their stats as tiles too
 Damage, attacks a second, range, speed, armor, healing and so on each have a tile, like for a tower.
@@ -275,7 +304,7 @@ All natives can attack all of the player's units and buildings, and look for ano
 
 ### The natives are civilizations, and the player is the monster
 The player is the sci-fi monster species that consumes the universe. The natives are civilizations that don't travel through space, with varying degrees of technology, and they look civilized. This replaces the flesh, hide and bone they had, and that natives never wear metal.
-- **Why:** Evan wants to avoid anything that equates "natives" with "savages".
+- **Why:** Evan wants to avoid anything that equates "natives" with "savages". They are called locals since 2026-12-29.
 - **Applies to** looks, names and text. Nothing about natives may show them as tribal, animal or lesser, at any level of technology.
 - **Decided by Evan:** to keep all three civilizations from the samples, as different enemies: city-states, kingdoms and industrial nations.
 - **Result:** in `main`. Each has seven kinds of soldiers and machines, five kinds of buildings, and names of its own.

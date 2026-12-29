@@ -90,10 +90,12 @@ var _target_tilt: float = 0.0   # degrees added to the automatic pitch
 # Smoothed values actually shown.
 var _distance: float = 22.0
 var _tilt: float = 0.0
+var _shown_position: Vector3 = Vector3.ZERO   # in the frame before; drags move it in between
 var _pivot_roof: float = 0.0    # height of the ground or building under the pivot
 var _camera_roof: float = 0.0   # the same under the camera
 var _ground: float = 0.0        # height of the ground under the pivot
 
+var _sway := CameraSway.new()
 var _shake: float = 0.0         # how hard it shakes now, from 0 to 1
 
 var _dragging: bool = false       # middle button went down on the map
@@ -113,6 +115,7 @@ func _ready() -> void:
 	add_child(_camera)
 	_ground = Terrain.height_at(position)
 	position.y = _ground
+	_shown_position = position
 	_pivot_roof = _roof_height(global_position)
 	_camera_roof = _ground
 	_place_camera(1.0)
@@ -156,6 +159,9 @@ func _process(delta: float) -> void:
 		_handle_rotate(delta)
 		_handle_zoom(delta)
 
+	var before := _shown_position
+	var yaw_before := rotation.y
+	var distance_before := _distance
 	var weight := 1.0 - exp(-smoothing * delta)
 	_ground = lerpf(_ground, Terrain.height_at(position), 1.0 - exp(-HEIGHT_SMOOTHING * delta))
 	position = position.lerp(_target_position, weight)
@@ -164,11 +170,16 @@ func _process(delta: float) -> void:
 	_distance = lerpf(_distance, _target_distance, weight)
 	_tilt = lerpf(_tilt, _target_tilt, weight)
 	_place_camera(weight)
+	_shown_position = position
+	_sway.advance(delta, CameraSway.movement(
+		position - before, rotation.y, rotation.y - yaw_before, log(_distance / distance_before),
+		_distance, delta), _panning or _dragging, Settings.amount(&"camera_sway"))
+	var swayed := _sway.apply(_camera, _distance)
 	_shake = maxf(_shake - delta / SHAKE_TIME, 0.0)
 	var swing := _shake * _shake * MOST_SHAKE * _distance
 	var time := Time.get_ticks_msec() * 0.001 * SHAKE_SPEED
-	_camera.h_offset = sin(time) * swing
-	_camera.v_offset = sin(time * 1.3 + 1.0) * swing
+	_camera.h_offset = swayed.x + sin(time) * swing
+	_camera.v_offset = swayed.y + sin(time * 1.3 + 1.0) * swing
 
 
 # Drag movement is read here rather than in _unhandled_input so that a drag

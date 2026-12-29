@@ -9,7 +9,7 @@ order = 225
 words = PackedStringArray("saved game", "quicksave", "autosave", "Autosave")
 text = "F6 makes a quicksave, and F7 loads it. There is only one, so the next one takes its place.
 
-F5 or the button at the top left opens all of your saved games. There you can save under a name of your own, replace an older game, load or delete one. The main menu has them too.
+F5 or the button at the top left opens all of your saved games. There you can save under a name of your own, replace an older game, load or delete one. The last quicksave and the last system save, which the game made by itself, are at the top. The main menu has them too.
 
 - A run also saves itself every few minutes, and when you leave it or close the game. The last three of each stay. The settings turn that off.
 - A loaded game stands still until you press Space.
