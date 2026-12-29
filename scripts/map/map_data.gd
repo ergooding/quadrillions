@@ -44,6 +44,9 @@ var territories: Array[Territory] = []
 ## it leaves.
 var cleared: Dictionary = {}
 
+## How deep the water is in every cell, worked out when it is first asked for.
+var _depths: PackedFloat32Array = PackedFloat32Array()
+
 const SAVED: Array[StringName] = [
 	&"run_seed", &"home", &"heights", &"kinds", &"scenery", &"amounts", &"deposit_of",
 	&"reachable", &"cleared",
@@ -84,7 +87,63 @@ func drop_at(cell: Vector2i) -> float:
 	return highest - lowest
 
 
-## The same for all cells at once, as 1 or 0.
+## How deep the water is in a cell, in world units, or 0 on land. It gets one deeper with every
+## cell from the shore.
+func depth_at(cell: Vector2i) -> float:
+	if _depths.is_empty():
+		_depths = distances(water_cells(), 0)
+	return _depths[cell.y * BuildGrid.GRID_SIZE + cell.x]
+
+
+## The same at any spot, even between the middles of cells.
+func depth_near(at: Vector3) -> float:
+	var spot := Vector2(at.x, at.z) - Vector2.ONE * 0.5
+	var first := Vector2i(spot.floor())
+	var share := spot - Vector2(first)
+	var last := Vector2i.ONE * (BuildGrid.GRID_SIZE - 1)
+	var of := func(x: int, y: int) -> float:
+		return depth_at((first + Vector2i(x, y)).clamp(Vector2i.ZERO, last))
+	return lerpf(
+		lerpf(of.call(0, 0), of.call(1, 0), share.x),
+		lerpf(of.call(0, 1), of.call(1, 1), share.x), share.y)
+
+
+## 1 for every cell under water, and 0 for the others.
+func water_cells() -> PackedByteArray:
+	var result := PackedByteArray()
+	result.resize(kinds.size())
+	for i: int in range(kinds.size()):
+		result[i] = 1 if types[kinds[i]].material.is_liquid else 0
+	return result
+
+
+## For every cell, about how far the nearest one with a value is.
+static func distances(cells: PackedByteArray, value: int) -> PackedFloat32Array:
+	var result := PackedFloat32Array()
+	result.resize(cells.size())
+	for i: int in range(cells.size()):
+		result[i] = 0.0 if cells[i] == value else 99.0
+	# There and back again. Each pass looks at the neighbors it has already been to.
+	for back: bool in [false, true]:
+		var way := -1 if back else 1
+		for step: int in range(cells.size()):
+			var i := cells.size() - 1 - step if back else step
+			var x := i % BuildGrid.GRID_SIZE
+			var behind := x - way
+			var has_behind := behind >= 0 and behind < BuildGrid.GRID_SIZE
+			var above := i - way * BuildGrid.GRID_SIZE
+			if has_behind:
+				result[i] = minf(result[i], result[i - way] + 1.0)
+			if above >= 0 and above < cells.size():
+				result[i] = minf(result[i], result[above] + 1.0)
+				if has_behind:
+					result[i] = minf(result[i], result[above - way] + 1.414)
+				if x + way >= 0 and x + way < BuildGrid.GRID_SIZE:
+					result[i] = minf(result[i], result[above + way] + 1.414)
+	return result
+
+
+## True for each cell that nobody can cross, as 1 or 0.
 func closed_cells() -> PackedByteArray:
 	var blocks := scenery_types.map(func(thing: SceneryData) -> bool:
 		return thing != null and BlockAbility.of(thing) != null)

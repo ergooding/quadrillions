@@ -495,13 +495,14 @@ Every type has three steps. The third needs Symbiosis and is a choice: only one 
 Nothing makes a unit as tough as a wall: 95% of one is the most.
 
 ## Ways to move
-| Way | Who | Mire | Cliffs | Dense forest | Needs a gap of |
-|---|---|---|---|---|---|
-| On foot | Squads, Stalkers, all workers | Half speed | No | No | 1 cell |
-| Wheels | Lobber, Impaler, Mender, Martyr | No | No, and slow on ramps | No | 2 cells |
-| Legs | Strider | Yes | Climbs one level, slowly and without fighting | No | 2 cells |
-| Giant | Behemoth | Yes | No | Tramples a way that stays open for everybody | 3 cells |
+| Way | Who | Mire | Cliffs | Water | Dense forest | Needs a gap of |
+|---|---|---|---|---|---|---|
+| On foot | Squads, Stalkers, all workers | Half speed | No | No | No | 1 cell |
+| Wheels | Lobber, Impaler, Mender, Martyr | No | No, and slow on ramps | No | No | 2 cells |
+| Legs | Strider | Yes | Climbs one level, slowly and without fighting | Up to 2 deep, at 60% speed | No | 2 cells |
+| Giant | Behemoth | Yes | No | Up to 2 deep, at 60% speed | Tramples a way that stays open for everybody | 3 cells |
 
+- **Water gets one deeper with every cell from the shore.** While planning, water that is up to 2 deep is pale, and deeper water is dark. Those who wade sink in and can fight, but don't stay: they stop on the shore.
 - Units that are sent together take a way that all of them can take, if there is one.
 - If somebody can't get all the way, a message says so and what stops them.
 

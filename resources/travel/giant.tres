@@ -6,8 +6,9 @@
 script = ExtResource("travel")
 id = "giant"
 display_name = "As a giant"
-limits = "It needs room for three cells, and doesn't cross cliffs or lakes."
+limits = "It needs room for three cells, and doesn't cross cliffs or water deeper than 2."
 width = 3
-paces = {}
+paces = {"lake": 0.6}
 climbs = 0.0
+wades = 2.0
 breaks = {"dense_trees": 0.3}

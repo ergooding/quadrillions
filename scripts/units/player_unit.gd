@@ -14,6 +14,9 @@ enum Order {
 	HOLD,     ## fight what it can reach, but never leave its post
 }
 
+## Those who wade sink in no further than this share of their height.
+const UNDER_WATER: float = 0.45
+
 ## What a saved game has of it as it is. save adds the rest.
 const SAVED: Array[StringName] = [
 	&"position", &"hp", &"_full", &"post", &"has_task", &"task_spot", &"was_sent",
@@ -265,7 +268,10 @@ func is_winding_up() -> bool:
 func shown_at(spot: Vector3) -> Vector3:
 	if ride != null and ride.is_aboard:
 		return Vector3(spot.x, ride.height, spot.z)
-	return Terrain.lift(spot)
+	var result := Terrain.lift(spot)
+	if travel != null and travel.wades > 0.0:
+		result.y -= minf(Terrain.map.depth_near(spot), data.height * UNDER_WATER)
+	return result
 
 
 ## How far a spot is from it: from the cells it closes, or else from the nearest of it.

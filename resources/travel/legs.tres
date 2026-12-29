@@ -6,8 +6,9 @@
 script = ExtResource("travel")
 id = "legs"
 display_name = "On legs"
-limits = "It climbs cliffs of one level, but needs room for two cells and doesn't cross lakes or dense forest."
+limits = "It climbs cliffs of one level, but needs room for two cells and doesn't cross deep water or dense forest."
 width = 2
-paces = {"cliff": 0.18}
+paces = {"cliff": 0.18, "lake": 0.6}
 climbs = 3.2
+wades = 2.0
 breaks = {}

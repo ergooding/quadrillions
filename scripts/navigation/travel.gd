@@ -24,6 +24,10 @@ extends Resource
 ## world units. Whoever climbs can't fight. One level of the map is 2.5.
 @export var climbs: float = 0.0
 
+## Water that paces has a share for is waded through where it isn't deeper than this, in world
+## units. See MapData.depth_at.
+@export var wades: float = 0.0
+
 ## What is left of the speed through scattered things that block others, as scenery id ->
 ## share. Whoever walks through breaks them down for good.
 @export var breaks: Dictionary = {}
@@ -31,7 +35,7 @@ extends Resource
 
 ## True if the way is the same as for everybody on foot, so that the navmesh knows it.
 func is_plain() -> bool:
-	return width <= 1 and climbs == 0.0 and breaks.is_empty() and not paces.values().has(0.0)
+	return width <= 1 and climbs == 0.0 and wades == 0.0 and breaks.is_empty() and not paces.values().has(0.0)
 
 
 ## The share of the speed that is left on a cell of the map, or 0 if there is no way through.
@@ -41,8 +45,12 @@ func pace_on(cell: Vector2i) -> float:
 	var map := Terrain.map
 	var type := map.type_at(cell)
 	var result: float = paces.get(type.id, 0.0 if type.is_closed else 1.0)
-	if type.is_closed and result > 0.0 and map.drop_at(cell) > climbs:
-		return 0.0
+	if type.is_closed and result > 0.0:
+		if type.material.is_liquid:
+			if map.depth_at(cell) > wades:
+				return 0.0
+		elif map.drop_at(cell) > climbs:
+			return 0.0
 	if result > 0.0 and map.is_blocked(cell):
 		result *= breaks.get(map.scenery_at(cell).id, 0.0)
 	return result
@@ -63,7 +71,8 @@ func is_climbing(at: Vector3) -> bool:
 	if climbs == 0.0:
 		return false
 	return cells_at(at).any(func(cell: Vector2i) -> bool:
-		return Terrain.map.type_at(cell).is_closed)
+		var type := Terrain.map.type_at(cell)
+		return type.is_closed and not type.material.is_liquid)
 
 
 ## The cells of the map that something this wide covers with its middle at a spot.
@@ -86,9 +95,11 @@ func cells_at(at: Vector3) -> Array[Vector2i]:
 static func together(group: Array[Travel]) -> Travel:
 	var result := Travel.new()
 	result.climbs = INF
+	result.wades = INF
 	for travel: Travel in group:
 		result.width = maxi(result.width, travel.width)
 		result.climbs = minf(result.climbs, travel.climbs)
+		result.wades = minf(result.wades, travel.wades)
 		result.rides = result.rides and travel.rides
 		for type: String in travel.paces:
 			result.paces[type] = minf(result.paces.get(type, INF), travel.paces[type])
@@ -115,7 +126,7 @@ static func together(group: Array[Travel]) -> Travel:
 static func save_together(travel: Travel) -> Dictionary:
 	if travel == null:
 		return {}
-	return SaveLinks.pick(travel, [&"id", &"limits", &"width", &"rides", &"climbs", &"paces", &"breaks"])
+	return SaveLinks.pick(travel, [&"id", &"limits", &"width", &"rides", &"climbs", &"wades", &"paces", &"breaks"])
 
 
 static func restore_together(saved: Dictionary) -> Travel:
@@ -123,5 +134,5 @@ static func restore_together(saved: Dictionary) -> Travel:
 		return null
 	var result := Travel.new()
 	SaveLinks.put(
-		result, [&"id", &"limits", &"width", &"rides", &"climbs", &"paces", &"breaks"], saved)
+		result, [&"id", &"limits", &"width", &"rides", &"climbs", &"wades", &"paces", &"breaks"], saved)
 	return result

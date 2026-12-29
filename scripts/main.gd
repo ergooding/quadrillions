@@ -272,6 +272,8 @@ func _paint_terrain() -> void:
 	_ground_material.set_shader_parameter("terrain_tint", tint)
 	_ground_material.set_shader_parameter("terrain_traits", traits)
 	_ground_material.set_shader_parameter("shore", ImageTexture.create_from_image(_shore))
+	_ground_material.set_shader_parameter(
+		"wadeable", (load("res://resources/travel/giant.tres") as Travel).wades)
 	_ground_material.set_shader_parameter("ground_tint", _setup.world_type.ground_tint)
 	_ground_material.set_shader_parameter("map_size", float(MAP_SIZE))
 	Terrain.cleared.connect(func(cells: Array[Vector2i]) -> void:
@@ -283,42 +285,13 @@ func _paint_terrain() -> void:
 
 ## How many cells it is to the nearest shore: above 0 in water, and below it on land.
 func _shore_image() -> Image:
-	var is_water := PackedByteArray()
-	is_water.resize(MAP_SIZE * MAP_SIZE)
-	for i: int in range(is_water.size()):
-		is_water[i] = 1 if _map.types[_map.kinds[i]].material.is_liquid else 0
-	var to_land := _distances(is_water, 0)
-	var to_water := _distances(is_water, 1)
+	var is_water := _map.water_cells()
+	var to_land := MapData.distances(is_water, 0)
+	var to_water := MapData.distances(is_water, 1)
 	var result := Image.create(MAP_SIZE, MAP_SIZE, false, Image.FORMAT_RF)
 	for i: int in range(is_water.size()):
 		var distance := to_land[i] - 0.5 if is_water[i] == 1 else 0.5 - to_water[i]
 		result.set_pixel(i % MAP_SIZE, i / MAP_SIZE, Color(distance, 0.0, 0.0))
-	return result
-
-
-## For every cell, about how far the nearest one with a value is.
-func _distances(cells: PackedByteArray, value: int) -> PackedFloat32Array:
-	var result := PackedFloat32Array()
-	result.resize(cells.size())
-	for i: int in range(cells.size()):
-		result[i] = 0.0 if cells[i] == value else 99.0
-	# There and back again. Each pass looks at the neighbors it has already been to.
-	for back: bool in [false, true]:
-		var way := -1 if back else 1
-		for step: int in range(cells.size()):
-			var i := cells.size() - 1 - step if back else step
-			var x := i % MAP_SIZE
-			var behind := x - way
-			var has_behind := behind >= 0 and behind < MAP_SIZE
-			var above := i - way * MAP_SIZE
-			if has_behind:
-				result[i] = minf(result[i], result[i - way] + 1.0)
-			if above >= 0 and above < cells.size():
-				result[i] = minf(result[i], result[above] + 1.0)
-				if has_behind:
-					result[i] = minf(result[i], result[above - way] + 1.414)
-				if x + way >= 0 and x + way < MAP_SIZE:
-					result[i] = minf(result[i], result[above + way] + 1.414)
 	return result
 
 

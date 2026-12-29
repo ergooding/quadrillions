@@ -227,10 +227,11 @@ static func _travel_line(travel: Travel) -> String:
 	for id: String in travel.paces:
 		var share: float = travel.paces[id]
 		var ground := (load("res://resources/terrain/%s.tres" % id) as TerrainType).display_name.to_lower()
-		parts.append("not over %s" % ground if share == 0.0 else "over %s at %d%% of its speed%s" % [
-			ground, roundi(share * 100.0),
+		parts.append("not over %s" % ground if share == 0.0 else "%s at %d%% of its speed%s" % [
+			"through water" if id == "lake" else "over " + ground, roundi(share * 100.0),
 			", up to %s high" % ("one level" if travel.climbs < 5.0 else "two levels") if (
-				travel.climbs > 0.0 and share < 1.0 and ground == "cliff") else ""])
+				travel.climbs > 0.0 and share < 1.0 and ground == "cliff") else (
+				", up to %s deep" % _number(travel.wades) if id == "lake" else "")])
 	for id: String in travel.breaks:
 		var thing := (load("res://resources/scenery/%s.tres" % id) as SceneryData).display_name.to_lower()
 		parts.append("through %s at %d%%, which it tramples down for good" % [

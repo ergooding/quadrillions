@@ -10,6 +10,11 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-29
 
+### Giants wade through shallow water
+- **Decided by Evan:** that giants can walk through water that is 2 units high, after a map where a lake got in the way of routing them. This changes "Units have four ways to move", where nobody crosses lakes.
+- **Result:** in `main`.
+- **Unconfirmed:** that "2 units high" means up to 2 deep, and that water gets one deeper with every cell from the shore, as maps had no depths. That the Strider counts as a giant, and walking buildings don't. That wading goes at 60% of the speed, that they can fight in water but stop on the shore, and that planning shows deep water darker.
+
 ### The game is called TerrorTopia
 - **Decided by Evan:** TerrorTopia, "for the time being". This replaces the name in "A version for friends, called Quadrillions".
 - **Result:** in `main`: the window, the main menu, the release and its README, and the documentation.
