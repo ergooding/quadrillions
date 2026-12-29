@@ -368,6 +368,8 @@ func damage(
 	if recorder != null:
 		var by := horde_manager.attacker if blow == null or blow.cause != Blow.Cause.FIRE else null
 		recorder.took(by, unit.data, minf(taken, unit.hp), taken >= unit.hp, at)
+	if horde_manager.sounds != null and (blow == null or blow.cause != Blow.Cause.FIRE):
+		horde_manager.sounds.unit_hit(at, taken >= unit.hp)
 	unit.hp -= taken
 	unit.blow = blow if blow != null else Blow.new()
 	unit.blow.force = taken * unit.data.members / unit.max_health()

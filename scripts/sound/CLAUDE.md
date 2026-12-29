@@ -1,0 +1,24 @@
+# Sound
+
+`BattleSound` is what the player hears. How it should sound is under "Sound" in [DESIGN.md](../../DESIGN.md), and all numbers are in `resources/sound_data/standard.tres` (`SoundRecipe`).
+
+| Part | Does |
+|---|---|
+| `SoundVoices` | what is heard once: shots, blows, deaths, explosions |
+| `CrowdSounds` | the natives, as a few crowds and never one by one |
+| `SoundAlerts` | what the player must never miss |
+| `SoundEar` | where the player listens from: how loud something is, on which side, and whether the direct feed has it |
+| `SoundMixer` | the buses, and what the drone's microphone does |
+
+- **It only listens.** Nothing in the game may depend on it. It is null where nobody made one, so ask before you call it.
+- **Thousands fight at once, so nobody has a sound of their own.** Report that something happened with `hear`, which only writes it down. What happens at the same moment in the same place becomes one sound, `many` of its `SoundKind`. Never make a player per unit.
+- **A new sound that is heard once** is a `SoundKind` file in `resources/sound_data/`. A weapon names it in its `ShotLook`, and anything else gets a line in `SoundRecipe`.
+- **`weight` says what survives.** It decides who gets a voice when there are too few, and what is still heard from far away: small things go first, then shots, and masses, explosions and alerts stay. Think of the player who is zoomed out before you raise one.
+- **A new alert needs a good reason.** Each has a rhythm and a melody that no other has, a `rank` for when two come at once, and a `wait`. It should mean that the player may want to do something.
+- **What the player can't see isn't heard.** `SoundVoices` asks `Vision`, and `CrowdSounds` skips whoever isn't `is_seen`. Alerts are about the player's own things.
+- **Put players on a side with `SoundMixer.put`**, and get the loudness from `SoundEar.loss`. They don't stand where things happen, because the drone hears by what is in view and not by how far away the camera is.
+- **The files are stand-ins** that [art/sounds.py](../../art/sounds.py) makes. A better one takes the same file name. A loop must close without a click, and needs its loop points in the file.
+
+## Testing
+
+Without speakers, `--write-movie <file>.avi --fixed-fps 30` records what is heard, also in the cloud, and with `RenderingServer.render_loop_enabled = false` it doesn't draw. Look at the loudness of the buses (`AudioServer.get_bus_peak_volume_left_db`, and the right one) and of the file. Whether it is good to listen to, only Evan can say.

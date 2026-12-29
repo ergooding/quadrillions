@@ -1,6 +1,7 @@
-[gd_resource type="Resource" script_class="ShotLook" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="ShotLook" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/effects/shot_look.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/sound_data/mortar.tres" id="sound"]
 
 [resource]
 script = ExtResource("1")
@@ -12,3 +13,4 @@ light = 2.2
 smoke = 9
 kick = 0.24
 rock = 5.0
+sound = ExtResource("sound")

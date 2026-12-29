@@ -18,7 +18,7 @@ The game can be played from the menu to the end of a campaign. Most of it was bu
 | **Saved games, settings, handbook** | In |
 | **Look**: models for all units and buildings, the comic look, the drone feed, animations | A first version of everything, which Evan is going through |
 | **Interface** | Rebuilt on 2026-12-28 and 29 to leave room for the map, with a layout for ultrawide screens. Guiding players toward better ways to play is open ([#43](https://github.com/ergooding/quadrillions/issues/43)) |
-| **Sound** | None yet ([#51](https://github.com/ergooding/quadrillions/issues/51)) |
+| **Sound** | A first version with stand-in sounds, which Evan hasn't judged yet ([#51](https://github.com/ergooding/quadrillions/issues/51)). No music, and nothing for the interface or weather |
 | **A download** | None yet. The game runs from the source ([#52](https://github.com/ergooding/quadrillions/issues/52)) |
 
 ## What comes next
@@ -29,7 +29,7 @@ Nothing here is promised, and the order isn't decided.
 2. **A larger map** ([#44](https://github.com/ergooding/quadrillions/issues/44)), and **measuring the largest swarms** on a real PC ([#49](https://github.com/ergooding/quadrillions/issues/49)).
 3. **An interface that leads to better ways to play** ([#43](https://github.com/ergooding/quadrillions/issues/43)).
 4. **Held worlds**: whether they keep running while the player is away ([#50](https://github.com/ergooding/quadrillions/issues/50)).
-5. **Sound** ([#51](https://github.com/ergooding/quadrillions/issues/51)) and **a version to download** ([#52](https://github.com/ergooding/quadrillions/issues/52)).
+5. **Better sounds**, once the mix is right ([#51](https://github.com/ergooding/quadrillions/issues/51)) and **a version to download** ([#52](https://github.com/ergooding/quadrillions/issues/52)).
 6. **The crash when the game closes** ([#47](https://github.com/ergooding/quadrillions/issues/47)). Nothing is lost by it.
 
 ## The first plan

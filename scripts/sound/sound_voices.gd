@@ -1,0 +1,163 @@
+## SoundVoices — plays what is heard once: shots, blows, deaths. There can be hundreds in a second,
+## so what happens at the same moment in the same place is one sound, and only so many are heard
+## together. The loudest and most important go first. BattleSound owns it.
+class_name SoundVoices
+extends RefCounted
+
+## Seconds that something waits for others of its kind to happen with it.
+const GATHERING: float = 0.06
+## How large a place is, in cells.
+const PLACE: float = 6.0
+## So many begin at most each time.
+const MOST_NEW: int = 6
+## What a full weight is worth against loudness, in decibels.
+const WEIGHT_WORTH: float = 24.0
+## A sound that is on loses this many decibels of its rank per second, to make way for new ones.
+const AGING: float = 25.0
+## A new one must be so much better than the one whose place it takes.
+const BETTER: float = 3.0
+
+
+## All of a kind that happen at one place.
+class Happening:
+	var kind: SoundKind
+	var count: float = 0.0
+	var sum: Vector3 = Vector3.ZERO
+	var times: int = 0
+	var at: Vector3
+	var in_feed: bool = false
+	var rank: float = 0.0
+	var loudness: float = 0.0
+
+
+class Voice:
+	var player: AudioStreamPlayer3D
+	var kind: SoundKind = null
+	var rank: float = 0.0
+	var in_feed: bool = false
+
+
+var recipe: SoundRecipe = null
+var ear: SoundEar = null
+var vision: Vision = null
+
+var _voices: Array[Voice] = []
+var _waiting: Dictionary = {}   # kind -> place -> Happening
+var _left: float = GATHERING
+
+
+func fill(mixer: SoundMixer) -> void:
+	for i: int in range(recipe.voices_near + recipe.feed_voices):
+		var voice := Voice.new()
+		voice.player = mixer.make_player(SoundMixer.VOICES)
+		_voices.append(voice)
+
+
+## Something happens at a spot. count is how many of the usual it is worth. Call it as often as it
+## happens: this only writes it down.
+func hear(kind: SoundKind, at: Vector3, count: float = 1.0) -> void:
+	if kind == null:
+		return
+	var places: Dictionary = _waiting.get(kind, {})
+	if places.is_empty():
+		_waiting[kind] = places
+	var place := Vector2i(int(at.x / PLACE), int(at.z / PLACE))
+	var happening: Happening = places.get(place)
+	if happening == null:
+		happening = Happening.new()
+		happening.kind = kind
+		places[place] = happening
+	happening.count += count
+	happening.sum += at
+	happening.times += 1
+
+
+func update(delta: float) -> void:
+	for voice: Voice in _voices:
+		voice.rank -= AGING * delta
+	_left -= delta
+	if _left > 0.0:
+		return
+	_left = GATHERING
+	if _waiting.is_empty():
+		return
+	var heard: Array[Happening] = []
+	for kind: SoundKind in _waiting:
+		for happening: Happening in _waiting[kind].values():
+			if _judge(happening):
+				heard.append(happening)
+	_waiting = {}
+	heard.sort_custom(func(a: Happening, b: Happening) -> bool: return a.rank > b.rank)
+	for happening: Happening in heard.slice(0, MOST_NEW):
+		var voice := _place_for(happening)
+		if voice != null:
+			_play(voice, happening)
+
+
+## Work out how loud it is and how much it matters. Returns false if it isn't heard at all.
+func _judge(what: Happening) -> bool:
+	what.at = what.sum / what.times
+	if not vision.sees(what.at):
+		return false
+	what.in_feed = ear.is_in_feed(what.at)
+	# Four times as many sound about twice as loud, up to a point.
+	var doublings := log(maxf(what.count, 1.0)) / log(2.0)
+	what.loudness = (
+		what.kind.loudness + ear.loss(what.at, what.in_feed) + minf(doublings * 1.5, 7.0))
+	var weight := minf(what.kind.weight + doublings * 0.07, 1.0)
+	what.rank = what.loudness + weight * WEIGHT_WORTH
+	return what.loudness > SoundEar.SILENT and (what.in_feed or weight >= ear.needed())
+
+
+## A free voice, or that of something that matters less. Null if there is none.
+func _place_for(what: Happening) -> Voice:
+	var most := recipe.feed_voices if what.in_feed else roundi(
+		lerpf(recipe.voices_near, recipe.voices_far, ear.zoom))
+	var free: Voice = null
+	var worst: Voice = null
+	var worst_of_kind: Voice = null
+	var on := 0
+	var on_of_kind := 0
+	for voice: Voice in _voices:
+		if not voice.player.playing:
+			free = voice
+			continue
+		if voice.in_feed != what.in_feed:
+			continue
+		on += 1
+		if worst == null or voice.rank < worst.rank:
+			worst = voice
+		if voice.kind == what.kind:
+			on_of_kind += 1
+			if worst_of_kind == null or voice.rank < worst_of_kind.rank:
+				worst_of_kind = voice
+	var victim: Voice = null
+	if on_of_kind >= what.kind.most:
+		victim = worst_of_kind
+	elif on >= most or free == null:
+		victim = worst
+	else:
+		return free
+	return victim if victim != null and what.rank > victim.rank + BETTER else null
+
+
+func _play(voice: Voice, what: Happening) -> void:
+	var kind := what.kind
+	var is_many := what.count >= kind.many_from and not kind.many.is_empty()
+	voice.kind = kind
+	voice.rank = what.rank
+	voice.in_feed = what.in_feed
+	var player := voice.player
+	player.stop()
+	player.bus = SoundMixer.DIRECT if what.in_feed else SoundMixer.VOICES
+	player.stream = (kind.many if is_many else kind.sounds).pick_random()
+	player.volume_db = what.loudness
+	player.pitch_scale = randf_range(1.0 - kind.variety, 1.0 + kind.variety)
+	SoundMixer.put(player, ear.side(what.at, what.in_feed))
+	player.play()
+
+
+## How many sounds are on.
+func count_playing() -> int:
+	return _voices.reduce(
+		func(sum: int, voice: Voice) -> int: return sum + int(voice.player.playing), 0)

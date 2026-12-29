@@ -16,6 +16,13 @@ While a building is being placed, Q and E rotate it, and the player gets a good 
 - **Result:** in `main`. "Planning and building" in [DESIGN.md](DESIGN.md) says how it works.
 - **Unconfirmed:** that E turns with the clock and Q against it, by quarters, and that the direction stays for the next building. That Q and E keep their meaning for walls, which look the same from everywhere. The white arrow and the word "Front", that the building itself shows while it is placed instead of a green block, and that the arrow also shows on a selected building, unless that shoots or walks. That the front is where the flag starts, so that units come out there. That an elevator can't be turned, because it always has the cliff behind it, and that a building that walked stays the way it went.
 
+### The battle is heard through the drone's microphone
+Sound has to portray the chaos and destruction of a great many at once, and still be legible.
+- **Decided by Evan:** a tinny drone microphone that depends on distance: the further out the camera is, the more details are lost to it. Clicking on something gives a direct feed of the sound from its perspective.
+- **Agreed by Evan:** crowds as a few sounds that grow with their size, a limited number of single sounds of which the closest and heaviest win, alerts that always get through, and everything muffled while paused.
+- **Result:** a first version in `main`, with stand-in sounds. "Sound" in [DESIGN.md](DESIGN.md) describes it.
+- **Unconfirmed:** all sounds and numbers. That the direct feed lasts as long as something is selected, and with several selected is that of the one that leads. Which things have an alert. That what the fog hides isn't heard. That the volume starts at 70%. That the settings have pages now, because they no longer fit on one.
+
 ### Built issues are closed, and what is left moves to new ones
 - **Decided by Evan:** "anything that points to a future state should be moved to a new issue but anything else that's been implemented can be closed".
 - **Why:** Evan is generally very happy with things as they are, and thinks it is a good spot to continue iterating.

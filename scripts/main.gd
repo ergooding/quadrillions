@@ -77,6 +77,7 @@ var _shots: Shots = null
 var _vision: Vision = null
 var _finds: Finds = null
 var _recorder: FightRecorder = null
+var _sound: BattleSound = null
 
 # How far the build grid has faded in, from 0 to 1.
 var _grid_shown: float = 0.0
@@ -209,6 +210,7 @@ func _ready() -> void:
 	if _is_loading():
 		_show_restored_run()
 	_build_recorder()
+	_build_sound()
 	Telemetry.note("start: all else", at)
 	_watch_performance()
 	_is_ready = true
@@ -921,6 +923,22 @@ func _build_recorder() -> void:
 	_recorder.played = _played
 	add_child(_recorder)
 	_horde_manager.recorder = _recorder
+
+
+func _build_sound() -> void:
+	_sound = BattleSound.new()
+	_sound.name = "BattleSound"
+	_sound.process_mode = Node.PROCESS_MODE_ALWAYS   # it goes on, muffled, while time stands still
+	_sound.recipe = load("res://resources/sound_data/standard.tres") as SoundRecipe
+	_sound.horde_manager = _horde_manager
+	_sound.unit_manager = _unit_manager
+	_sound.camera_rig = _camera_rig
+	_sound.vision = _vision
+	_sound.selection = _selection
+	_sound.fire = _fire
+	add_child(_sound)
+	_horde_manager.sounds = _sound
+	_shots.sounds = _sound
 
 
 func _wire_signals() -> void:

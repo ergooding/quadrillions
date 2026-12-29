@@ -154,6 +154,8 @@ var vision: Vision = null
 
 ## Writes down every hit. Set by main.gd, or null.
 var recorder: FightRecorder = null
+## Hears the fights, or null. Set by main.gd, like the recorder once everything else is there.
+var sounds: BattleSound = null
 ## The type of whoever hurts the player's side now. Set right before a native does.
 var attacker: EntityData = null
 
@@ -751,6 +753,8 @@ func hit_building(building: Node3D, damage: float) -> void:
 	var left := BuildGrid.get_health(building)
 	if recorder != null and left > 0.0:
 		recorder.took(attacker, data, minf(taken, left), taken >= left, building.position)
+	if sounds != null and left > 0.0:
+		sounds.building_hit(building.position)
 	BuildGrid.damage_building(building, taken)
 
 
@@ -1239,6 +1243,8 @@ func _die(unit: HordeUnit, looted: bool, way: Vector3 = Vector3.ZERO) -> void:
 	unit.attack_target = null
 	unit_killed.emit()
 	var at := unit.drawn_position()
+	if sounds != null:
+		sounds.native_died(unit.data, at)
 	if looted:
 		_yield(unit)
 	var crew := CrewAbility.of(unit.data)

@@ -10,6 +10,7 @@ bash art/export.sh             # all of them, or name scripts: bash art/export.s
 | Script | Makes |
 |---|---|
 | `textures.py` | The textures of everything, not in Blender: `python3 art/textures.py`, with numpy and Pillow |
+| `sounds.py` | The sounds, not in Blender either: `python3 art/sounds.py`, with numpy. See [sound](../scripts/sound/CLAUDE.md) |
 | `pack.py` | Smaller files, used by the export |
 | `kit.py` | Materials, shapes and the export, shared by all |
 | `town_hall.py` | The Town Hall and everything it can become |
