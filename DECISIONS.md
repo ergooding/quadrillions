@@ -10,6 +10,11 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-29
 
+### The game is called TerrorTopia
+- **Decided by Evan:** TerrorTopia, "for the time being". This replaces the name in "A version for friends, called Quadrillions".
+- **Result:** in `main`: the window, the main menu, the release and its README, and the documentation.
+- **Unconfirmed:** that saved games stay in the folders with the older names, so that nobody loses any. That the repository and the files of the C++ library keep the name Quadrillions.
+
 ### A version for friends, called Quadrillions
 - **Decided by Evan:** that there is a release version to share with friends.
 - **Decided by Evan:** not to publish it on GitHub yet. Evan sends the zip to friends.

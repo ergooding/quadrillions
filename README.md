@@ -1,4 +1,4 @@
-# Quadrillions
+# TerrorTopia
 
 A real-time strategy game about surviving enormous swarms, where **the walls you build are the maze they run through**. You can pause at any time to plan.
 

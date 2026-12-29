@@ -1,4 +1,4 @@
-# Quadrillions
+# TerrorTopia
 
 An RTS in Godot 4.3 (GDScript) about surviving large swarms, with a pause for planning. Where the player builds is the maze the enemies run through.
 

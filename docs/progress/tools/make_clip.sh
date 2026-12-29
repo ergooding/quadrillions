@@ -25,7 +25,7 @@ SCENE
 # A name of its own gives it its own saves and settings. The window stays off the screen.
 cat > "$copy/override.cfg" <<'CONFIG'
 [application]
-config/name="Quadrillions clips"
+config/name="TerrorTopia clips"
 
 [display]
 window/size/no_focus=true

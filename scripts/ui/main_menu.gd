@@ -19,7 +19,7 @@ func _ready() -> void:
 	back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(back)
 
-	var title := UiArt.label("QUADRILLIONS", UiArt.GOLD, 8)
+	var title := UiArt.label("TERRORTOPIA", UiArt.GOLD, 8)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.anchor_right = 1.0
 	title.anchor_top = 0.5

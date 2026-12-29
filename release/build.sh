@@ -1,6 +1,6 @@
 #!/bin/bash
 # Makes the version of the game for other people: bash release/build.sh [folder]
-# It writes Quadrillions-<version>-windows.zip there, or to build/. The version is
+# It writes TerrorTopia-<version>-windows.zip there, or to build/. The version is
 # config/version in project.godot with the commit behind it, and what isn't committed is left out.
 #
 # It needs Linux (or WSL) with: apt-get install git zip curl unzip g++-mingw-w64-x86-64-posix wine
@@ -39,7 +39,7 @@ NUMBER="$(sed -n 's/^config\/version="\(.*\)"/\1/p' project.godot)"
 VERSION="$NUMBER-$(git rev-parse --short=7 HEAD)"
 sed -i "s/^config\/version=.*/config\/version=\"$VERSION\"/" "$GAME/project.godot"
 
-DONE="$WORK/Quadrillions"
+DONE="$WORK/TerrorTopia"
 mkdir "$DONE"
 # What was imported for the last release is kept, and Godot only imports again what changed.
 mkdir -p "$CACHE/imported"
@@ -50,7 +50,7 @@ echo "Importing, which takes a minute or two the first time..."
 "$GODOT" --headless --path "$GAME" --import >"$WORK/import.log" 2>&1
 rm -rf "$CACHE/imported"
 cp -a "$GAME/.godot/imported" "$CACHE/imported"
-"$GODOT" --headless --path "$GAME" --export-release Windows "$DONE/Quadrillions.exe" >"$WORK/export.log" 2>&1 \
+"$GODOT" --headless --path "$GAME" --export-release Windows "$DONE/TerrorTopia.exe" >"$WORK/export.log" 2>&1 \
 	|| { cat "$WORK/export.log"; exit 1; }
 if grep -hE "SCRIPT ERROR|^ERROR" "$WORK/import.log" "$WORK/export.log" | grep -v "still in use at exit"; then
 	echo "The game has errors, see above."; exit 1
@@ -58,21 +58,21 @@ fi
 
 # The name and the icon that Windows shows. Wine needs an environment without much in it.
 env -i HOME="$WORK" PATH="$PATH" WINEDEBUG=-all WINEPREFIX="$WORK/wine" wine "$CACHE/rcedit.exe" \
-	"$DONE/Quadrillions.exe" --set-icon "$GAME/resources/icon.ico" \
+	"$DONE/TerrorTopia.exe" --set-icon "$GAME/resources/icon.ico" \
 	--set-file-version "$NUMBER.0" --set-product-version "$NUMBER.0" \
-	--set-version-string ProductName Quadrillions --set-version-string FileDescription Quadrillions \
+	--set-version-string ProductName TerrorTopia --set-version-string FileDescription TerrorTopia \
 	--set-version-string CompanyName "" --set-version-string LegalCopyright "" \
-	--set-version-string OriginalFilename Quadrillions.exe --set-version-string InternalName Quadrillions
+	--set-version-string OriginalFilename TerrorTopia.exe --set-version-string InternalName TerrorTopia
 
 x86_64-w64-mingw32-windres "$GAME/release/dinput8.rc" -O coff -o "$WORK/dinput8.res"
 x86_64-w64-mingw32-gcc -Os -s -shared -static-libgcc -o "$DONE/dinput8.dll" "$GAME/release/dinput8.c" "$WORK/dinput8.res"
 
 sed "s/@VERSION@/$VERSION/" "$GAME/release/README.txt" | sed 's/$/\r/' >"$DONE/README.txt"
-{ echo "Quadrillions is made with Godot Engine, under this license:"; echo; cat "$CACHE/license.txt"
+{ echo "TerrorTopia is made with Godot Engine, under this license:"; echo; cat "$CACHE/license.txt"
 	echo; echo "What Godot Engine contains by others:"; echo; cat "$CACHE/copyright.txt"
 } | sed 's/$/\r/' >"$DONE/LICENSES.txt"
 
-ZIP="$OUT/Quadrillions-$VERSION-windows.zip"
+ZIP="$OUT/TerrorTopia-$VERSION-windows.zip"
 rm -f "$ZIP"
-(cd "$WORK" && zip -qr -9 "$ZIP" Quadrillions)
+(cd "$WORK" && zip -qr -9 "$ZIP" TerrorTopia)
 ls -l "$DONE" "$ZIP"

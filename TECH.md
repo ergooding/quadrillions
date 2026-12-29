@@ -263,9 +263,9 @@ billions-clone/
 ```
 
 ## Releases
-- `bash release/build.sh` makes `build/Quadrillions-<version>-windows.zip` on Linux from the last commit, with Godot's release template, so without debug checks and the "(DEBUG)" in the title. It stops if Godot reports an error. The version is `config/version` in `project.godot`, which has to be raised by hand, with the commit behind it. Records of fights have the same one.
+- `bash release/build.sh` makes `build/TerrorTopia-<version>-windows.zip` on Linux from the last commit, with Godot's release template, so without debug checks and the "(DEBUG)" in the title. It stops if Godot reports an error. The version is `config/version` in `project.godot`, which has to be raised by hand, with the commit behind it. Records of fights have the same one.
 - Next to the game lie the library of `native/` and a `dinput8.dll` made from `release/dinput8.c`, which skips the joystick search like `skip_joystick_search.ps1` does for the source.
-- **`user://` is in two places.** The exported game uses `%APPDATA%\Quadrillions`. From the source it is still `%APPDATA%\Godot\app_userdata\Billions Clone`, from before the game had its name, so that Evan's saved games and settings stay. Both are set in `project.godot`, the first for the feature `template`.
+- **`user://` is in two places.** The exported game uses `%APPDATA%\Quadrillions`, from the name of the first release, so that whoever has that one keeps their saved games. From the source it is still `%APPDATA%\Godot\app_userdata\Billions Clone`, from the game's first name, so that Evan's saved games and settings stay. Both are set in `project.godot`, the first for the feature `template`.
 - An exported game only holds what Godot imports. A script that reads another kind of file from `res://`, or lists a folder there, works from the source but not in a release. `Handbook._files` shows how to list one.
 - `art/icon.py` paints the icon.
 

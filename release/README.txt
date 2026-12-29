@@ -1,11 +1,11 @@
-QUADRILLIONS
+TERRORTOPIA
 Version @VERSION@, an early test version for Windows
 
 
 HOW TO START
 
 1. Unpack the whole folder. Don't start the game from inside the zip file.
-2. Open Quadrillions.exe.
+2. Open TerrorTopia.exe.
 
 Windows may say that it protected your PC, because the game isn't signed. If you trust
 whoever sent it to you, choose "More info" and then "Run anyway".
@@ -39,7 +39,7 @@ destroying the locals' buildings, and the campaign puts both together.
 GOOD TO KNOW
 
 - This is an early version. There will be bugs, and the balance isn't done.
-- Saved games are in %APPDATA%\Quadrillions, and may not work with later versions.
+- Saved games are in %APPDATA%\Quadrillions, from an earlier name of the game, and may not work with later versions.
 - The game doesn't go online or send anything. It writes down how your fights went in
   %APPDATA%\Quadrillions\telemetry. If something is slow or feels unfair, that folder helps
   to find out why, if you want to send it along.

@@ -1,6 +1,6 @@
 # How the game works
 
-What the player sees and can do, as it is in the game now. Quadrillions is a working title. [ROADMAP.md](ROADMAP.md) says how far along it is, and [DECISIONS.md](DECISIONS.md) why things are the way they are.
+What the player sees and can do, as it is in the game now. TerrorTopia is the name for the time being. [ROADMAP.md](ROADMAP.md) says how far along it is, and [DECISIONS.md](DECISIONS.md) why things are the way they are.
 
 ## Reference points (not a clone)
 - **They Are Billions**: horde-based tower defense economy, escalating "Big Wave" tension, permadeath-per-map stakes.

@@ -6,8 +6,8 @@ BEGIN
 	BEGIN
 		BLOCK "040904b0"
 		BEGIN
-			VALUE "FileDescription", "Skips the joystick search of Quadrillions"
-			VALUE "ProductName", "Quadrillions"
+			VALUE "FileDescription", "Skips the joystick search of TerrorTopia"
+			VALUE "ProductName", "TerrorTopia"
 			VALUE "OriginalFilename", "dinput8.dll"
 			VALUE "FileVersion", "1.0"
 			VALUE "ProductVersion", "1.0"
