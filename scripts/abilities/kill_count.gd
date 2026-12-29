@@ -7,10 +7,18 @@ extends RefCounted
 const META: StringName = &"kill_count"
 
 var kills: int = 0
+## The type of whoever it is, for FightRecorder.
+var by: StringName = &""
+
+
+func _init(p_by: StringName = &"") -> void:
+	by = p_by
 
 
 ## That of a building, which keeps it through upgrades and improvements.
 static func of_building(building: Node3D) -> KillCount:
 	if not building.has_meta(META):
 		building.set_meta(META, KillCount.new())
-	return building.get_meta(META)
+	var result: KillCount = building.get_meta(META)
+	result.by = (building.get_meta("building_data") as BuildingData).id   # after an upgrade too
+	return result

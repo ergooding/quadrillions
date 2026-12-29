@@ -25,9 +25,10 @@ const ROWS: Array[Array] = [
 	[&"full_screen", "Full screen", "Fill the whole screen."],
 	[&"edge_panning", "Move at the edges", "The camera moves while the cursor is at an edge of the window."],
 	[&"pan_speed", "Camera speed", "For the arrow keys and the edges of the window.", 0.25, 2.5],
-	["Performance"],
+	["Performance and records"],
 	[&"show_performance", "Show it (F4)", "What takes how much of the time of every frame."],
 	[&"record_performance", "Record it", "Writes it into the folder telemetry of the game, for every run. It stays on this computer."],
+	[&"record_fights", "Record fights", "Who fought whom and where, for balancing. At most 100 MB, the oldest runs go first. It stays on this computer."],
 ]
 
 static var _open: SettingsWindow = null

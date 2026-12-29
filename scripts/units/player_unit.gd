@@ -144,6 +144,7 @@ var think_left: float = 0.0
 
 func _init(p_data: UnitData) -> void:
 	data = p_data
+	count.by = p_data.id
 	hp = max_health()
 	_full = hp
 	mover = Mover.new(MoveAbility.of(data))

@@ -19,12 +19,11 @@ const VIEW_TIME: float = 0.5
 const LINE_TIME: float = 1.0
 ## A frame that takes longer than this is written down with what it was busy with, in milliseconds.
 const HITCH: float = 40.0
-## In the project's folder, so that whoever works on the game finds them.
-const FOLDER: String = "res://telemetry"
-## The same for an exported game, which can't write there.
-const FOLDER_EXPORTED: String = "user://telemetry"
-## The oldest files go first.
+## The oldest files go first when there are more than this many, or bytes in them.
 const MOST_FILES: int = 20
+const MOST_BYTES: int = 100 << 20
+## A run that is left open for days stops writing after so many bytes.
+const MOST_OF_A_RUN: int = 40 << 20
 ## The files are written out every so many lines, in case the game crashes.
 const LINES_PER_FLUSH: int = 5
 
@@ -90,6 +89,11 @@ var _scene: Node = null
 var _count: Callable = Callable()
 var _facts: Dictionary = {}
 var _file: FileAccess = null
+var _folder: RecordFolder = null
+var _name: String = ""
+## Bytes in the file, and of those that wait to be written.
+var _written: int = 0
+var _unwritten: int = 0
 var _lines: int = 0
 var _started: int = 0
 ## What was noted before there was a file.
@@ -289,13 +293,12 @@ func _counts() -> Dictionary:
 
 func _open() -> void:
 	_close()
-	var folder := FOLDER if OS.has_feature("editor") else FOLDER_EXPORTED
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder))
-	_remove_old_files(folder)
-	var stamp := Time.get_datetime_string_from_system().replace(":", "-")
-	# With a second number, because recording can start twice in a second.
-	_file = FileAccess.open(
-		"%s/%s-%d.jsonl" % [folder, stamp, Time.get_ticks_msec()], FileAccess.WRITE)
+	_folder = RecordFolder.new(RecordFolder.standard(), MOST_BYTES, MOST_FILES)
+	_name = _folder.new_name()
+	_folder.make_room(_name, 0)
+	_written = 0
+	_unwritten = 0
+	_file = FileAccess.open("%s/%s.jsonl" % [_folder.path, _name], FileAccess.WRITE)
 	if _file == null:
 		push_warning("Telemetry can't be written: %s" % error_string(FileAccess.get_open_error()))
 		return
@@ -315,15 +318,6 @@ func _open() -> void:
 	for entry: Dictionary in _notes:
 		_write_line(entry)
 	_notes.clear()
-
-
-func _remove_old_files(folder: String) -> void:
-	# Their names are times, so this is their order.
-	var files := Array(DirAccess.get_files_at(folder)).filter(
-		func(file: String) -> bool: return file.ends_with(".jsonl"))
-	files.sort()
-	for file: String in files.slice(0, maxi(files.size() - MOST_FILES + 1, 0)):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path("%s/%s" % [folder, file]))
 
 
 func _close() -> void:
@@ -368,7 +362,15 @@ static func _rounded(parts: Dictionary) -> Dictionary:
 
 
 func _write_line(line: Dictionary) -> void:
-	_file.store_line(JSON.stringify(line, "", false))
+	if _file == null:
+		return
+	var text := JSON.stringify(line, "", false)
+	_file.store_line(text)
+	_unwritten += text.length() + 1
 	_lines += 1
 	if _lines % LINES_PER_FLUSH == 0:
 		_file.flush()
+		_written += _unwritten
+		if not _folder.make_room(_name, _unwritten) or _written > MOST_OF_A_RUN:
+			_close()
+		_unwritten = 0
