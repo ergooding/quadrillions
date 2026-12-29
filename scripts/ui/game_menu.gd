@@ -18,7 +18,7 @@ const KEYS: Array[Array] = [
 	["Left click", "select"], ["Right click", "order"], ["Space", "pause"],
 	["Arrows", "move the camera"], ["Ctrl+1", "keep a group"], ["1", "select it"],
 	["F8", "idle worker"], ["Backspace", "Town Hall"], ["Enter", "last alert"],
-	["Alt", "what is left"], ["Ctrl+Z", "undo building"], ["F9", "hide the mission"],
+	["Alt", "health, deposits"], ["Ctrl+Z", "undo building"], ["F9", "hide the mission"],
 ]
 
 var _number: LineEdit = null
