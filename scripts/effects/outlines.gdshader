@@ -8,7 +8,7 @@ uniform sampler2D depth_texture : hint_depth_texture, filter_nearest, repeat_dis
 uniform sampler2D normal_texture : hint_normal_roughness_texture, filter_nearest, repeat_disable;
 // Linear, so it looks lighter on screen than the numbers suggest.
 uniform vec3 color = vec3(0.012, 0.010, 0.022);
-// In pixels of a window 900 high. In larger windows lines grow along.
+// In pixels of a window 900 high. In larger windows lines grow along. Also in mist.gdshader.
 uniform float width = 2.0;
 // How strong the lines within a model are.
 uniform float creases = 0.75;

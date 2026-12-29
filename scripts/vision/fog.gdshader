@@ -10,15 +10,17 @@ uniform sampler2D fog : filter_linear, repeat_disable, hint_default_transparent;
 const vec3 NOT_NOW = vec3(0.085, 0.10, 0.15);
 const float OUT_OF_SIGHT = 0.86;
 // How far the edge is blurred, in cells.
-const float SOFT = 1.1;
+const float SOFT = 1.5;
 
 float darkness_at(vec2 at) {
-	float sum = textureLod(fog, at / map_size, 0.0).a;
-	sum += textureLod(fog, (at + vec2(SOFT, SOFT)) / map_size, 0.0).a;
-	sum += textureLod(fog, (at + vec2(-SOFT, SOFT)) / map_size, 0.0).a;
-	sum += textureLod(fog, (at + vec2(SOFT, -SOFT)) / map_size, 0.0).a;
-	sum += textureLod(fog, (at + vec2(-SOFT, -SOFT)) / map_size, 0.0).a;
-	return sum / 5.0;
+	float sum = 0.0;
+	for (int y = -1; y <= 1; y++) {
+		for (int x = -1; x <= 1; x++) {
+			float weight = (x == 0 ? 2.0 : 1.0) * (y == 0 ? 2.0 : 1.0);
+			sum += weight * textureLod(fog, (at + vec2(float(x), float(y)) * SOFT) / map_size, 0.0).a;
+		}
+	}
+	return sum / 16.0;
 }
 
 void vertex() {

@@ -20,6 +20,8 @@ float mist_billows(vec3 at) {
 // The color of the mist at a spot, seen along a direction from so far away. It has no hard edges, and is
 // all one color in the distance, where billows would only be speckles.
 vec3 mist_at(vec3 at, vec3 along, float away) {
-	float tone = mix(mist_billows(at), 0.5, smoothstep(60.0, 260.0, away));
+	// So are those that one only looks along, which would be stripes.
+	float plain = max(smoothstep(60.0, 260.0, away), 1.0 - smoothstep(0.0, 0.10, abs(along.y)));
+	float tone = mix(mist_billows(at), 0.5, plain);
 	return mix(mist_color, mist_from_above, smoothstep(0.0, 0.8, -along.y)) * mix(0.72, 1.28, tone);
 }
