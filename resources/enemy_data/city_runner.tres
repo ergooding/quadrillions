@@ -40,6 +40,7 @@ script = ExtResource("enemy_data")
 id = "city_runner"
 display_name = "Runner"
 description = "Carries word between the cities, and now a blade. Fast and never alone, but without armor."
+story = "The cities argue about everything, and somebody has to carry the letters. Runners know every path between them, and they know each other by the sound of their steps. The last letter only said: all of us, now."
 material = ExtResource("flesh")
 max_health = 3.0
 unit_reach = 1.0

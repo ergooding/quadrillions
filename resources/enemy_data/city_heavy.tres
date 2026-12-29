@@ -40,6 +40,7 @@ script = ExtResource("enemy_data")
 id = "city_heavy"
 display_name = "Bronze Automaton"
 description = "Clockwork and bronze, as tall as a wall. Light shots hardly scratch it."
+story = "It opened the theater festival for forty years, by raising one arm and bowing to the audience. The clockmakers took out the bow and left the arm. Children still shout its name when it walks by."
 material = ExtResource("metal")
 max_health = 70.0
 unit_reach = 1.5

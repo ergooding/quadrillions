@@ -8,7 +8,7 @@ from kit import *
 import kit
 import bpy, contextlib
 
-WALK, ATTACK = 8, 6
+WALK = 8
 
 
 def mix(a, b, t):
@@ -41,6 +41,15 @@ class Pose:
     def __init__(self, gait, walk=None, hit=0.0):
         self.gait, self.walk, self.hit = gait, walk, hit
         self.grafts = {}                      # name of an upgrade -> what it adds
+        self.stands = walk is None
+        self.act = self.idle = None           # how far through a whole blow or work, or a round of idling
+
+    def do(self, rest, act=None, idle=None):
+        """What a part does: rest while it walks, else what the moments of its act or idling say.
+        See cycle in kit.py."""
+        if self.act is not None:
+            return cycle(self.act, act) if act else rest
+        return cycle(self.idle or 0.0, idle) if idle and self.stands else rest
 
     @contextlib.contextmanager
     def graft(self, name):
@@ -60,11 +69,14 @@ class Pose:
         """Where a limb is that strikes."""
         return mix(rest, forth, self.hit) if self.hit >= 0 else mix(rest, back, -self.hit)
 
+    def aim(self, rest, forth):
+        """The same for where something points."""
+        return mix(rest, forth, max(0.0, self.hit)).normalized()
 
-def _blow(t):
-    if t < .35:
-        return 1 - ease(t / .35)
-    return -ease((t - .35) / .4) if t < .8 else -1 + 2 * ease((t - .8) / .2) * .6
+
+# From one blow to the next: it stays where it hit, comes to rest, is drawn back and holds still
+BLOW = [(0, 1, "in"), (.08, 1), (.38, 0), (.55, 0), (.72, -1), (.92, -1)]
+ACTS, IDLES = 12, 8
 
 
 def creature(name, build, gait, detail=.5, act="attack"):
@@ -73,8 +85,13 @@ def creature(name, build, gait, detail=.5, act="attack"):
     reset(detail, worn=False)
     poses = [("walk_%02d" % i, Pose(gait, walk=i / WALK)) for i in range(WALK)]
     if act:
-        poses += [(act + "_%02d" % i, Pose(gait, hit=_blow(i / ATTACK))) for i in range(ATTACK)]
-    for title, pose in poses + [("idle", Pose(gait))]:
+        for i in range(ACTS):
+            poses.append((act + "_%02d" % i, Pose(gait, hit=cycle(i / ACTS, BLOW))))
+            poses[-1][1].act = i / ACTS
+    for i in range(IDLES):
+        poses.append(("idle_%02d" % i if i else "idle", Pose(gait)))
+        poses[-1][1].idle = i / IDLES
+    for title, pose in poses:
         kit.RNG.seed(name)                    # the same lumps in every pose
         with part(title):
             build(pose)

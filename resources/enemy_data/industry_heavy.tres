@@ -40,6 +40,7 @@ script = ExtResource("enemy_data")
 id = "industry_heavy"
 display_name = "Steam Walker"
 description = "A boiler on two steel legs. Light shots hardly scratch it."
+story = "The engineers called it a loading crane, and it moved crates at the docks for years. Its driver asked to stay on when they riveted on the armor. The whistle still blows at noon, and everybody still looks up."
 material = ExtResource("metal")
 max_health = 70.0
 unit_reach = 1.5

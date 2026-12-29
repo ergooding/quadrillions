@@ -23,8 +23,8 @@ def soldier(p):
     sheet(cloth, [(-.17, .08 + d, .92 + b), (0, .11 + d, .94 + b), (.17, .08 + d, .92 + b)], [(-.24, .28 - .04 * p.sway(), .30 + b), (0, .33, .28 + b), (.24, .28 + .04 * p.sway(), .30 + b)], n=3)
     for s in (-1, 1): ball(brass, s * .18, d, .89 + b, .085, (1, 1, .8), seg=8)
     bronze_helmet(h)
-    hand = p.reach((.30, .16, 1.0), (.28, -.16 + .06 * p.sway(), .72 + b), (.14, -.46, .86)); arm(linen, 1, hand, b, d)
-    tilt = V((0, -.12, 1)).normalized() if p.hit <= 0 else V((0, -1, .1)).normalized()
+    hand = p.reach((.30, .16, 1.0), (.28, -.16 + .06 * p.sway(), .72 + b + .14 * p.do(0, None, TAP)), (.14, -.46, .86)); arm(linen, 1, hand, b, d)
+    tilt = p.aim(V((0, -.12, 1)), V((0, -1, .1)))
     rod(wood2, hand - tilt * .60, hand + tilt * .86, .02, n=6); rod(brass, hand + tilt * .80, hand + tilt * .90, .032, n=6); spike(brass, hand + tilt * .88, hand + tilt * 1.14, .04)
     hand = V((-.24, -.26 + d, .66 + b)); arm(linen, -1, hand, b, d)
     for i in range(3):                        # a curved shield
@@ -40,13 +40,16 @@ def shooter(p):
     box(brass, .06, .20 + d, .60 + b, .12, .10, .30, 0, (0, .3, 0))
     for i in range(4): rod(wood, (-.03 + i * .03, .19 + d, .86 + b), (-.09 + i * .035, .19 + d, 1.04 + b), .012, n=5)
     hand = V((-.12, -.42, .84 + b)); arm(linen, -1, hand, b, d)
-    pull = .10 + .16 * max(0, -p.hit)
+    pull = p.do(.10, [(0, 0, "in"), (.52, 0), (.72, .28), (.94, .28)], [(0, 0)]); there = p.walk is not None or p.act is not None and p.act > .42
     tube(wood2, [hand + V((0, .06, .50)), hand + V((0, .16, .40)), hand + V((0, .0, .20)), hand, hand + V((0, .0, -.20)), hand + V((0, .16, -.40)), hand + V((0, .06, -.50))], [.012, .02, .026, .024, .026, .02, .012], 6)
     ball(brass, *hand, .04, seg=7)
     k = hand + V((.06, .16 + pull, 0))
     for z in (.42, -.42): rod(linen, hand + V((0, .15, z)), k, .006, n=4)
-    rod(wood2, k, hand + V((0, -.16, 0)), .010, n=5); spike(brass, hand + V((0, -.14, 0)), hand + V((0, -.24, 0)), .028)
-    arm(linen, 1, k + V((.02, .02, 0)), b, d)
+    if there:
+        rod(wood2, k, hand + V((0, -.16, 0)), .014, n=5); spike(brass, hand + V((0, -.14, 0)), hand + V((0, -.24, 0)), .032)
+    nock = k + V((.02, .02, 0)); quiver = V((.10, .16 + d, 1.10 + b)); take = p.do(nock, [(0, nock), (.10, V((.24, .06, .96 + b))), (.24, quiver), (.32, quiver), (.46, nock), (.96, nock)], [(0, V((.24, -.10, .60 + b)))]); arm(linen, 1, take, b, d)
+    if p.act is not None and .28 < p.act <= .42:
+        rod(wood2, take + V((0, .10, .08)), take + V((0, -.34, .02)), .014, n=5)
 
 
 def leader(p):
@@ -107,7 +110,7 @@ def runner(p):
     cyl(cloth, h.x, h.y, h.z + .05, .145, .05, n=9, bevel=0, smooth=False)
     for s in (-1, 1): tube(cloth, [h + V((s * .03, .13, .05)), h + V((s * .05, .22, -.08 + .03 * p.sway(0, 2))), h + V((s * .07, .28 + .04 * p.sway(0, 2), -.26))], [.03, .03, .01], 5)
     hand = p.reach((.28, .14, 1.05), (.25, -.16 + .16 * p.sway(), .62 + b), (.10, -.52, .80)); arm(linen, 1, hand, b, d)
-    blade(brass, leather, hand, (0, -.8, .5) if p.hit <= 0 else (-.1, -1, .05), .40)
+    blade(brass, leather, hand, p.aim((0, -.8, .5), (-.1, -1, .05)), .40)
     hand = V((-.22, -.28 + d * .5 - .10 * p.sway(), .66 + b)); arm(linen, -1, hand, b, d)
     ring(cloth, hand + V((-.02, -.04, 0)), (-.3, -1, .1), .15, .03, 9); ring(brass, hand + V((-.03, -.065, 0)), (-.3, -1, .1), .06, .03, 8)
 
@@ -130,7 +133,7 @@ def medic(p):
     cyl(linen, 0, .02, .10 + b, .25, .48, .14, n=10, bevel=0, smooth=False); cyl(tile, 0, .02, .10 + b, .255, .05, .245, n=10, bevel=0, smooth=False); sling(tile, b, d)
     cyl(tile, h.x, h.y + .02, h.z + .07, .135, .13, .155, n=10, bevel=0, smooth=False); star((0, h.y - .125, h.z + .135), .055, brass)
     box(leather, .20, .06, .46 + b, .10, .22, .18, 0); star((.255, .06, .55 + b), .05, brass, (1, 0, 0))
-    hand = p.reach((-.24, -.26, 1.0), (-.26, -.24 + .04 * p.sway(), .74 + b), (-.10, -.46, .90)); arm(linen, -1, hand, b, d)
+    hand = p.reach((-.24, -.26, 1.0), (-.26, -.24 + .04 * p.sway(), .74 + b + p.do(0, None, [(0, 0), (.15, .22), (.80, .22)])), (-.10, -.46, .90)); arm(linen, -1, hand, b, d)
     rod(wood2, (hand.x, hand.y, .04 + b), (hand.x, hand.y, 1.46 + b), .02, n=6); tube(brass, [(hand.x, hand.y, 1.44 + b), (hand.x, hand.y - .05, 1.60 + b), (hand.x, hand.y - .18, 1.58 + b)], [.02] * 3, 5)
     ball(cure, hand.x, hand.y - .18, 1.44 + b, .095, (1, 1, 1.2), seg=9); cyl(brass, hand.x, hand.y - .18, 1.52 + b, .07, .05, .02, n=8, bevel=0)
     arm(linen, 1, V((.20, -.24 + d, .62 + b)), b, d)
@@ -153,10 +156,10 @@ def heavy(p):
     ring(cloth, c + V((0, .06, .20)), (0, -1, 0), .20, .04, 14); ring(brass, c + V((0, .01, .20)), (0, -1, 0), .14, .04, 12); star(c + V((0, -.02, .20)), .11, tile)
     for s in (-1, 1):
         sh = V((s * .44, .02 + d * .6, 1.28 + b)); ball(tile, *sh, .17, seg=10); ring(brass, sh, (s, 0, 0), .10, .19, 8)
-        rest = V((s * .56, -.28 + s * .06 * p.sway(), .74 + b)); hand = p.reach((s * .52, .05, 1.85), rest, (s * .20, -.76, .72)) if s > 0 else rest
+        rest = V((s * .56, -.28 + s * .06 * p.sway(), .74 + b + (.16 * p.do(0, None, TAP) if s > 0 else 0))); hand = p.reach((s * .52, .05, 1.85), rest, (s * .20, -.76, .72)) if s > 0 else rest
         k = bend(sh, hand, .36, .36, (s, .6, -.2)); rod(brass, sh, k, .10, .085, n=8); rod(brass, k, hand, .085, .12, n=8); ball(tile, *k, .10, seg=8); ball(brass, *hand, .125, seg=9)
         if s > 0:                             # a hammer
-            w = V((0, -.35, 1)).normalized() if p.hit <= 0 else V((0, -1, -.15)).normalized()
+            w = p.aim(V((0, -.35, 1)), V((0, -1, -.15)))
             rod(wood2, hand - w * .30, hand + w * .62, .04, n=7); e = hand + w * .62; q = V((1, 0, 0)).cross(w); rod(brass, e - q * .24, e + q * .24, .15, n=8); rod(tile, e - q * .06, e + q * .06, .17, n=8)
         else:
             ring(brass, hand + V((-.10, -.10, .06)), (-.5, -1, 0), .40, .05, 16); ring(cloth, hand + V((-.12, -.14, .06)), (-.5, -1, 0), .33, .03, 14); star(hand + V((-.135, -.175, .06)), .26, brass, (-.5, -1, 0))

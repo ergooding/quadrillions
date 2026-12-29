@@ -66,6 +66,7 @@ id = "martyr"
 display_name = "Martyr"
 material = ExtResource("flesh")
 description = "A believer tied around a bomb between two hoops. It rolls at the natives and goes off among them, which throws everybody around it."
+story = "There was a waiting list. It rocks back and forth between its hoops, pats the bomb, and hums. It is the only one in the whole army who knows exactly how the day will end, and it could not be happier."
 hotkey = "T"
 needs_tech = ExtResource("symbiosis")
 cost = {"money": 70, "timber": 10, "organic": 50}

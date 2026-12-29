@@ -30,6 +30,7 @@ id = "worker"
 display_name = "Worker"
 material = ExtResource("material")
 description = "Puts up the buildings you place. A right click sends it to the closest work. Can't fight."
+story = "Every convert starts here. The tools are hosed straight into the arms, because hands that can let go of their work might stop working. Between two jobs it hammers on whatever is closest, and calls that prayer."
 hotkey = "P"
 cost = {"money": 30}
 train_time = 8.0

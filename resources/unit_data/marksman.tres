@@ -39,6 +39,7 @@ id = "marksman"
 display_name = "Marksman"
 material = ExtResource("flesh")
 description = "Stands alone behind the line and shoots far. One shot is weak, and up close it is lost."
+story = "It prayed for a sharper eye, and was sent one, together with the gun that it is attached to. It works the bolt, breathes out, and waits. Every spent shell is counted, and somewhere behind the lines somebody writes the number down."
 hotkey = "M"
 cost = {"money": 25, "timber": 10}
 train_time = 6.0

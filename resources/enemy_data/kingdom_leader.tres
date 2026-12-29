@@ -58,6 +58,7 @@ script = ExtResource("enemy_data")
 id = "kingdom_leader"
 display_name = "Covered Ram"
 description = "An iron head under a roof of shields. Most of what is shot straight at those who walk behind it hits the roof. Its crew fights on when it is destroyed."
+story = "The carpenters who built it walk inside it. They know every beam, and they sing to keep in step. It was meant for castle gates, in wars where both sides went home for the harvest."
 material = ExtResource("metal")
 max_health = 360.0
 unit_reach = 1.9

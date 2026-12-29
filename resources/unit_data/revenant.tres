@@ -47,6 +47,7 @@ id = "revenant"
 display_name = "Revenant"
 material = ExtResource("flesh")
 description = "Stands alone, and hunts whatever is strongest. It heals from everything that it kills."
+story = "It died at least twice, and both times something better was sewn on. It sniffs the air for the strongest thing nearby, because the strong ones last longer in the belly."
 hotkey = "V"
 needs_tech = ExtResource("symbiosis")
 cost = {"money": 140, "organic": 70}

@@ -48,6 +48,7 @@ id = "lure"
 display_name = "Lure"
 material = ExtResource("flesh")
 description = "Stands alone and hardly fights. Natives hear its call from twice as far as they notice others, and follow it twice as long: lead them to your towers."
+story = "It sings what the god sings, only quieter. It fills its lungs, opens wide, and calls, and whoever hears it has to come and see. It has never understood why they arrive so angry."
 hotkey = "L"
 needs_tech = ExtResource("grafting")
 cost = {"money": 40, "organic": 10}

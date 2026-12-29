@@ -42,6 +42,7 @@ script = ExtResource("enemy_data")
 id = "city_medic"
 display_name = "Physician"
 description = "Treats the wounded where they stand. Get to this one first."
+story = "Physicians swear to treat whoever is hurt, and there was a long debate about whether that includes the invaders. The debate is not over. Meanwhile they go wherever somebody calls."
 material = ExtResource("flesh")
 max_health = 20.0
 unit_reach = 1.2

@@ -44,6 +44,7 @@ script = ExtResource("enemy_data")
 id = "kingdom_soldier"
 display_name = "Man-at-Arms"
 description = "Mail, shield and sword, and the training to use them. Holds the line for the crown."
+story = "They swore to hold the line for the crown, and the crown swore to hold it with them. That is why the queen's own banner stands in the mud with everybody else. Before a fight they strike the ground twice: once for those who are here, and once for those who are not."
 material = ExtResource("flesh")
 max_health = 10.0
 unit_reach = 1.2

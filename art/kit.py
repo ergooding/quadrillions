@@ -4,7 +4,7 @@ One unit is one cell of the game. The front faces -Y, which is towards the playe
 """
 from pack import pack
 import bpy, math, os, random
-from mathutils import Vector, noise
+from mathutils import Matrix, Vector, noise
 from mathutils.bvhtree import BVHTree
 
 RNG = random.Random(7)

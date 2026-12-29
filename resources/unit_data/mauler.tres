@@ -48,6 +48,7 @@ id = "mauler"
 display_name = "Mauler"
 material = ExtResource("material")
 description = "Eight brutes in a line, each with a hydraulic claw for an arm. Natives have to go around them, or through."
+story = "Eight strangers from eight worlds who gave up an arm each, and got one claw that is better. What it grabs, it tears loose, and what it tears loose goes into the mouth on its chest. None of them has been hungry since. None of them has been full either."
 hotkey = "M"
 cost = {"money": 160, "timber": 60, "organic": 80}
 train_time = 40.0

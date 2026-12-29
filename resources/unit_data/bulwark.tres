@@ -48,6 +48,7 @@ id = "bulwark"
 display_name = "Bulwark"
 material = ExtResource("material")
 description = "Four shields that close up into a wall on legs. They hold more natives than anybody else, but hardly hit back."
+story = "Four of them swore never to take a step back, so their knees were rebuilt to make sure. They bang their slabs together before a fight. It frightens the enemy a little, and it cheers them up a lot."
 hotkey = "B"
 cost = {"money": 90, "stone": 40}
 train_time = 28.0

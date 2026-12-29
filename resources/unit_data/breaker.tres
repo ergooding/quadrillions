@@ -40,6 +40,7 @@ id = "breaker"
 display_name = "Breaker"
 material = ExtResource("flesh")
 description = "Stands alone. Its maul goes through armor, and does twice the damage to native buildings."
+story = "It used to build walls, and was good at it. Then it heard the call, and understood that a wall is only food with a shell on. It leans on its maul between two meals and looks at buildings the way others look at fruit."
 hotkey = "B"
 cost = {"money": 60, "organic": 25}
 train_time = 12.0

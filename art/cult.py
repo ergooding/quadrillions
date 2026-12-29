@@ -45,20 +45,30 @@ class Motion(Pose):
         if t is not None and work:
             self.work, t = t, None
         self.t = t if t is None else t * REST / AT_REST if t < AT_REST else REST + (t - AT_REST) * (1 - REST) / (1 - AT_REST)
-        self.stands = walk is None
-        self.act = self.idle = None           # how far through a whole blow or work, or a round of idling
 
-    def do(self, rest, act=None, idle=None):
-        """What a part does: rest while it walks, else what the moments of its act or idling say."""
-        if self.act is not None:
-            return cycle(self.act, act) if act else rest
-        return cycle(self.idle or 0.0, idle) if idle and self.stands else rest
+    def blow(self, rest, table, lag):
+        """The same table as moments of a whole act: it stays where it hit, comes to rest halfway,
+        and holds still once it is drawn back, so that the next blow comes out of a stillness."""
+        first = table[0][1]
+        moments = [(0, first, "in"), (.07, first)]
+        for t, x in table[1:]:
+            if t <= REST:
+                moments.append((max(.08, t * .50 / REST), x))
+            elif t < .85:
+                moments += [(.50 + (t - REST) * .73, x), (.90, x)]
+            else:
+                moments.append((.955, x))
+        if moments[-1][0] <= .50:
+            moments.append((.90, rest))
+        return cycle((self.act - lag * .6) % 1 if self.act > lag * .6 else self.act, moments)
 
-    def key(self, rest, table, lag=0.0):
+    def key(self, rest, table, lag=0.0, idle=None):
         """A number or spot between the moments (when, what) of a blow. Between them it should be at
-        rest at REST. lag makes a part follow the one that drives it."""
+        rest at REST. lag makes a part follow the one that drives it. idle is what do takes."""
+        if self.act is not None:
+            return self.blow(rest, table, lag)
         if self.t is None:
-            return rest
+            return cycle(self.idle or 0.0, idle) if idle and self.stands else rest
         t = max(0.0, self.t - lag) if self.t < REST else min(.9999, max(REST, self.t - lag))
         moments = table + [(table[0][0] + 1, table[0][1])]
         for (a, x), (b, y) in zip(moments, moments[1:]):

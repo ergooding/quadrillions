@@ -16,10 +16,12 @@ def infantry(p):
 
 def soldier(p):
     h, b, d = infantry(p)
-    c = p.reach((.14, -.16, .86), (.06, -.26, .72 + b), (.04, -.44, .78)); w = V((-.22, -.75, .42)).normalized() if p.hit <= 0 else V((0, -1, .05)).normalized()
+    c = p.reach((.14, -.16, .86), (.06, -.26, .72 + b), (.04, -.44, .78)); w = p.aim(V((-.22, -.75, .42)), V((0, -1, .05)))
+    if p.act is not None:                     # it works the bolt, and takes aim for a while
+        low = cycle(p.act, [(0, 0), (.16, 0), (.26, 1), (.50, 1), (.66, 0)]); c = mix((.04, -.34 + .10 * max(0, p.hit), .82 + b), (.06, -.26, .70 + b), low); w = mix((0, -1, .02 + .12 * max(0, p.hit)), (-.25, -.8, .45), low).normalized()
     rod(wood, c - w * .34, c + w * .20, .036, n=6); rod(iron2, c - w * .05, c + w * .46, .02, n=6); spike(iron, c + w * .44, c + w * .78, .026)
     box(wood, *(c - w * .36), .06, .16, .09, 0)
-    arm(cloth, 1, c - w * .16, b, d, .058); arm(cloth, -1, c + w * .16, b, d, .058)
+    arm(cloth, 1, c - w * p.do(.16, [(0, .16), (.26, .10), (.32, .10), (.38, .34, "in"), (.44, .34), (.50, .10, "in"), (.58, .16)]) + V((0, 0, p.do(0, [(0, 0), (.24, 0), (.30, .06), (.50, .06), (.56, 0)]))), b, d, .058); arm(cloth, -1, c + w * .16, b, d, .058)
 
 
 def shooter(p):
@@ -30,7 +32,7 @@ def shooter(p):
     box(iron2, c.x, c.y + .12, c.z - .08, .13, .26, .15, 0); box(brass, c.x + .16, c.y + .10, c.z - .12, .16, .18, .18, 0)
     for i in range(4): rod(brass, c + V((.08 + .02 * i, .03 + i * .03, .05)), c + V((.08 + .02 * i, -.04 + i * .03, .05)), .012, n=5)
     if p.hit > .6: spike(fire, c + V((0, -.56, .04)), c + V((0, -.86, .05)), .09)
-    arm(cloth, 1, c + V((.05, .20, .02)), b, d, .058); arm(cloth, -1, c + V((-.08, -.08, -.02)), b, d, .058)
+    arm(cloth, 1, p.do(c + V((.05, .20, .02)), [(0, c + V((.05, .20, .02))), (.24, c + V((.05, .20, .02))), (.34, V((.26, .22, .56 + b))), (.40, V((.26, .22, .56 + b))), (.50, c + V((.20, .10, .22))), (.55, c + V((.17, .10, .08)), "in"), (.60, c + V((.20, .10, .20))), (.64, c + V((.17, .10, .08)), "in"), (.74, c + V((.05, .20, .02)))]), b, d, .058); arm(cloth, -1, c + V((-.08, -.08, -.02)), b, d, .058)
 
 
 def leader(p):
@@ -95,7 +97,7 @@ def runner(p):
     tube(linen, [h + V((.05, .08, -.12)), h + V((.09, .28, -.08 + .05 * p.sway(0, 2))), h + V((.10, .46, -.14 - .04 * p.sway(0, 2)))], [.045, .04, .015], 5); cyl(linen, 0, h.y + .02, h.z - .17, .11, .07, n=8, bevel=0)
     sling(leather, b, d); box(leather, -.18, .08, .52 + b, .08, .16, .14, 0)
     hand = p.reach((.28, .14, 1.05), (.25, -.16 + .16 * p.sway(), .62 + b), (.10, -.52, .80)); arm(cloth, 1, hand, b, d, .055)
-    blade(iron, wood, hand, (0, -.8, .5) if p.hit <= 0 else (-.1, -1, .05), .36, .03)
+    blade(iron, wood, hand, p.aim((0, -.8, .5), (-.1, -1, .05)), .36, .03)
     hand = V((-.24, -.20 + d * .5 - .16 * p.sway(), .62 + b)); arm(cloth, -1, hand, b, d, .055)
 
 
@@ -138,10 +140,10 @@ def heavy(p):
     for s in (-1, 1): cyl(iron2, s * .13, .44 + d * .5, 1.50 + b, .06, .42, .05, n=7, bevel=0); cyl(fire, s * .13, .44 + d * .5, 1.91 + b, .045, .02, n=7, bevel=0)
     for s in (-1, 1):
         sh = V((s * .46, .0 + d * .6, 1.34 + b)); ball(brass, *sh, .15, seg=9)
-        rest = V((s * .56, -.30 + s * .06 * p.sway(), .82 + b)); hand = p.reach((s * .56, .16, 1.05), rest, (s * .26, -.80, .84)) if s > 0 else rest
+        rest = V((s * .56, -.30 + s * .06 * p.sway(), .82 + b + (.20 * p.do(0, None, TAP) if s < 0 else 0))); hand = p.reach((s * .56, .16, 1.05), rest, (s * .26, -.80, .84)) if s > 0 else rest
         k = bend(sh, hand, .36, .36, (s, .7, -.2)); rod(iron2, sh, k, .075, n=7); rod(cloth, k, hand, .10, .12, n=8); ball(brass, *k, .09, seg=8)
         if s > 0:                             # a drill
-            w = V((0, -1, .0)) if p.hit > 0 else V((0, -1, -.25)).normalized(); rod(iron, hand, hand + w * .14, .15, n=9); rod(iron, hand + w * .14, hand + w * .56, .13, .01, n=8)
+            w = p.aim(V((0, -1, -.25)), V((0, -1, .0))); rod(iron, hand, hand + w * .14, .15, n=9); rod(iron, hand + w * .14, hand + w * .56, .13, .01, n=8)
             for i in range(3): rod(iron2, hand + w * (.18 + i * .11), hand + w * (.22 + i * .11), .135 - i * .032, .125 - i * .032, n=8)
         else:                                 # a claw
             for a in (-1, 0, 1): tube(iron, [hand, hand + V((a * .13, -.16, .06)), hand + V((a * .05, -.32, 0))], [.05, .045, .015], 5)

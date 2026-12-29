@@ -50,6 +50,7 @@ id = "spitter"
 display_name = "Spitter"
 material = ExtResource("material")
 description = "Six potbellies full of acid. They spit acid over walls, but their line breaks quickly."
+story = "Its stomach was replaced with a larger one, and then with another. It gulps, holds its breath, and lets go of everything that it had for breakfast. The others stand upwind."
 hotkey = "S"
 cost = {"money": 130, "timber": 70, "organic": 80}
 train_time = 40.0

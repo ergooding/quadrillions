@@ -38,6 +38,7 @@ script = ExtResource("enemy_data")
 id = "industry_shooter"
 display_name = "Machine Gunner"
 description = "Shoots at buildings and units beside the way, without stopping."
+story = "It takes one to shoot, and ten in a factory to keep up. The gunner slaps every new belt twice, because the one who taught them did. They have done the numbers on how long the ammunition lasts, and keep them to themselves."
 material = ExtResource("flesh")
 max_health = 14.0
 unit_reach = 1.2

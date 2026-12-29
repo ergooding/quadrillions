@@ -38,6 +38,7 @@ script = ExtResource("enemy_data")
 id = "kingdom_shooter"
 display_name = "Crossbowman"
 description = "Shoots at buildings and units beside the way, without stopping."
+story = "A crossbow takes a guild a week to make, and its owner a lifetime to pay for. They lower it, draw the string, lay in a bolt, and shoulder it again, always in that order. The masters say that hurry is how you lose a thumb."
 material = ExtResource("flesh")
 max_health = 14.0
 unit_reach = 1.2

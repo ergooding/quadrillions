@@ -13,8 +13,8 @@ def soldier(p):
     helmet(h, iron); box(iron, 0, h.y - .155, h.z - .06, .035, .03, .20, 0)
     for s in (-1, 1): ball(iron, s * .20, d, .88 + b, .10, (1, 1, .8), seg=8)
     feather(h + V((0, .03, .16)), h + V((0, .30, .34)), .07, cloth); feather(h + V((0, .0, .16)), h + V((0, .16, .42)), .06, cloth)
-    hand = p.reach((.30, .10, 1.1), (.29, -.18 + .06 * p.sway(), .70 + b), (.12, -.46, .80)); arm(iron2, 1, hand, b, d)
-    tilt = V((.05, -.12, 1)).normalized() if p.hit <= 0 else V((0, -1, .15)).normalized()
+    hand = p.reach((.30, .10, 1.1), (.29, -.18 + .06 * p.sway(), .70 + b + .14 * p.do(0, None, TAP)), (.12, -.46, .80)); arm(iron2, 1, hand, b, d)
+    tilt = p.aim(V((.05, -.12, 1)), V((0, -1, .15)))
     rod(wood2, hand - tilt * .60, hand + tilt * .80, .02, n=6); spike(iron, hand + tilt * .78, hand + tilt * 1.08, .035)
     e = hand + tilt * .74; mesh("axe", [e + V((.02, 0, .10)), e + V((.22, -.02, .16)), e + V((.24, -.02, -.12)), e + V((.02, 0, -.06)), e + V((.10, .025, .0))], [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4), (3, 2, 1, 0)], iron)
     hand = V((-.24, -.25 + d, .66 + b)); arm(iron2, -1, hand, b, d)
@@ -33,11 +33,12 @@ def shooter(p):
     box(leather, .12, .20, .52 + b, .12, .10, .28, 0, (0, -.2, 0))
     for i in range(4): rod(wood, (.08 + i * .03, .20, .78 + b), (.08 + i * .03, .20, .92 + b), .012, n=5)
     c = V((.02, -.34 + d - .02 * p.hit, .84 + b)); kick = V((0, .06 * max(0, p.hit), 0)); c += kick
+    low = p.do(0, [(0, 0), (.14, 0), (.24, 1), (.54, 1), (.68, 0)], [(0, 1)]); c += V((0, .06, -.14)) * low; cock = p.do(.06, [(0, -.12, "in"), (.30, -.12), (.42, .06), (.96, .06)]); grab = p.do(1, [(0, 0), (.22, 0), (.30, 1), (.42, 1), (.50, 0)], [(0, 0)])
     rod(wood, c + V((0, .30, -.02)), c + V((0, -.22, .02)), .035, n=6); box(iron, c.x, c.y - .20, c.z - .02, .08, .06, .08, 0)
     tube(iron, [c + V((-.34, -.04, .03)), c + V((-.18, -.17, .03)), c + V((0, -.21, .03)), c + V((.18, -.17, .03)), c + V((.34, -.04, .03))], [.012, .025, .03, .025, .012], 6)
-    for s in (-1, 1): rod(linen, c + V((s * .34, -.04, .03)), c + V((0, .06, .04)), .008, n=4)
-    if p.hit < .5: rod(wood2, c + V((0, .06, .05)), c + V((0, -.30, .05)), .012, n=5); spike(iron, c + V((0, -.28, .05)), c + V((0, -.38, .05)), .025)
-    arm(cloth2, 1, c + V((.03, .16, -.06)), b, d); arm(cloth2, -1, c + V((-.03, -.08, -.05)), b, d)
+    for s in (-1, 1): rod(linen, c + V((s * .34, -.04, .03)), c + V((0, cock, .04)), .010, n=4)
+    if p.act is None or p.act > .50: rod(wood2, c + V((0, .06, .05)), c + V((0, -.30, .05)), .012, n=5); spike(iron, c + V((0, -.28, .05)), c + V((0, -.38, .05)), .025)
+    arm(cloth2, 1, c + (V((.03, .16, -.06)) if p.act is None else mix((.03, .16, -.06), (.04, cock, .05), grab)), b, d); arm(cloth2, -1, c + V((-.03, -.08, -.05)), b, d)
 
 
 def leader(p):
@@ -99,7 +100,7 @@ def runner(p):
     box(cloth, 0, .0 + d * .5, .58 + b, .27, .33, .26, 0, top=.85)
     ball(cloth2, h.x, h.y + .025, h.z + .02, .16, (1, 1.05, 1.05), seg=9, cut=-.1); tube(cloth2, [h + V((0, .10, .12)), h + V((0, .26, .10 + .03 * p.sway(0, 2))), h + V((0, .38, -.02))], [.07, .045, .01], 6)
     hand = p.reach((.28, .14, 1.05), (.25, -.16 + .16 * p.sway(), .62 + b), (.10, -.52, .80)); arm(cloth2, 1, hand, b, d)
-    blade(iron, leather, hand, (0, -.8, .5) if p.hit <= 0 else (-.1, -1, .05), .44)
+    blade(iron, leather, hand, p.aim((0, -.8, .5), (-.1, -1, .05)), .44)
     hand = V((-.22, -.28 + d * .5 - .10 * p.sway(), .66 + b)); arm(cloth2, -1, hand, b, d)
     ring(wood, hand + V((-.02, -.04, 0)), (-.3, -1, .1), .15, .03, 9); ring(iron, hand + V((-.03, -.065, 0)), (-.3, -1, .1), .06, .03, 8)
 
@@ -124,7 +125,7 @@ def medic(p):
     cyl(linen, 0, .02, .10 + b, .25, .48, .14, n=10, bevel=0, smooth=False); sling(leather, b, d)
     ball(cloth, h.x, h.y + .03, h.z + .05, .17, (1.05, 1.05, .6), seg=9); tube(cloth, [h + V((.08, .06, .12)), h + V((.19, .10, .07)), h + V((.20, .10, -.06))], [.06, .05, .02], 6)
     box(wood, .22, .06, .42 + b, .12, .26, .20, 0); box(iron, .22, .06, .56 + b, .13, .05, .04, 0)
-    hand = p.reach((-.24, -.26, 1.0), (-.26, -.24 + .04 * p.sway(), .78 + b), (-.10, -.46, .90)); arm(linen, -1, hand, b, d)
+    hand = p.reach((-.24, -.26, 1.0), (-.26, -.24 + .04 * p.sway(), .78 + b + p.do(0, None, [(0, 0), (.15, .22), (.80, .22)])), (-.10, -.46, .90)); arm(linen, -1, hand, b, d)
     rod(wood2, (hand.x, hand.y, .04 + b), (hand.x, hand.y, 1.56 + b), .02, n=6); rod(iron, (hand.x, hand.y, 1.55 + b), (hand.x, hand.y - .20, 1.55 + b), .015, n=5)
     cyl(iron, hand.x, hand.y - .18, 1.26 + b, .08, .03, n=6, bevel=0); cyl(cure, hand.x, hand.y - .18, 1.29 + b, .07, .15, n=6, bevel=0, smooth=False); cyl(iron, hand.x, hand.y - .18, 1.44 + b, .10, .09, .01, n=6, bevel=0, smooth=False)
     arm(linen, 1, V((.20, -.24 + d, .62 + b)), b, d)
@@ -135,6 +136,7 @@ def heavy(p):
     b = .03 * p.sway(0, 2); d = -.14 * max(0, p.hit)
     for i, (x, y) in enumerate(((-.17, -.42), (.17, -.42), (.17, .48), (-.17, .48))):
         f, up = p.foot(i * .25 if i != 1 else .5); f, up = p.foot((0, .5, 0, .5)[i])
+        if i == 0: up += p.do(0, None, [(0, 0), (.30, 0), (.38, .26), (.46, .02, "in"), (.54, .26), (.62, 0, "in")]); f -= p.do(0, None, [(0, 0), (.30, 0), (.38, .16), (.46, -.06), (.54, .16), (.62, 0)])
         limb(iron2, (x, y, .74 + b), (x, y + f, .08 + up), .38, .36, (0, -1 if y < 0 else 1, 0), .085, .055, n=7); cyl(iron, x, y + f, .0 + up, .085, .10, .06, n=8, bevel=0)
     tube(leather, [(0, .62 + d, .84 + b), (0, .30 + d, .90 + b), (0, -.20 + d, .88 + b), (0, -.52 + d, .92 + b)], [.20, .27, .27, .20], 11)
     for y, w, l in ((.36, .60, .56), (-.34, .56, .46)): box(cloth, 0, y + d, .56 + b, w * 1.08, l, .52, 0, top=.72)          # its cloth and plates
@@ -151,7 +153,7 @@ def heavy(p):
     c = o + V((0, -.02, .60)); ball(iron, *c, .165, (1, 1.05, 1.15), seg=10); box(black, 0, c.y - .165, c.z - .0, .20, .04, .035, 0)
     for s in (-1, 1): ball(iron, s * .23, o.y, o.z + .38, .115, (1, 1, .8), seg=8); ball(eye, s * .055, c.y - .17, c.z + .018, .022, seg=6)
     feather(c + V((0, .02, .16)), c + V((0, .38, .36)), .10, cloth); feather(c + V((0, -.02, .17)), c + V((0, .18, .50)), .08, cloth)
-    w = V((0, -1, .55)).normalized() if p.hit <= 0 else V((0, -1, -.10)).normalized(); hand = o + V((.28, -.12 - .34 * p.hit if p.hit > 0 else -.12 - .20 * p.hit, .12))
+    w = p.aim(V((0, -1, .55)), V((0, -1, -.10))); hand = o + V((.28, -.12 - .34 * p.hit if p.hit > 0 else -.12 - .20 * p.hit, .12))
     limb(iron, o + V((.23, 0, .36)), hand, .24, .24, (1, .5, -.4), .06, .045, 6); rod(cloth, hand - w * .40, hand + w * 1.0, .045, .03, n=7); rod(linen, hand + w * .30, hand + w * .42, .046, n=7); rod(iron, hand + w * .10, hand + w * .02, .05, .13, n=9); spike(iron, hand + w * .98, hand + w * 1.24, .035)
     hand = o + V((-.32, -.20, .10)); limb(iron, o + V((-.23, 0, .36)), hand, .24, .24, (-1, .5, -.4), .06, .045, 6)
     pts = [(-.19, .24), (.19, .24), (.19, -.02), (0, -.32), (-.19, -.02)]

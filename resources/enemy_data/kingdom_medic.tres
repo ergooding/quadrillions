@@ -42,6 +42,7 @@ script = ExtResource("enemy_data")
 id = "kingdom_medic"
 display_name = "Surgeon"
 description = "Stitches the wounded where they stand. Get to this one first."
+story = "Surgeons learned from tailors, and are not ashamed to say so. A good one can close a wound in the time it takes to say a short prayer. These days they say very short ones."
 material = ExtResource("flesh")
 max_health = 20.0
 unit_reach = 1.2

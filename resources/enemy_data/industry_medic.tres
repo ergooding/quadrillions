@@ -42,6 +42,7 @@ script = ExtResource("enemy_data")
 id = "industry_medic"
 display_name = "Field Medic"
 description = "Patches up the wounded under fire. Get to this one first."
+story = "Half of them are students who have not passed their exams. They have a bag, a green lamp, and a list of what to do first. The professors have agreed that this counts."
 material = ExtResource("flesh")
 max_health = 20.0
 unit_reach = 1.2

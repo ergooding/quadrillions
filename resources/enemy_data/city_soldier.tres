@@ -50,6 +50,7 @@ script = ExtResource("enemy_data")
 id = "city_soldier"
 display_name = "Spear Guard"
 description = "A citizen with a bronze shield and a long spear. Covers everybody close by, so a tight group stops most of what is shot straight at it."
+story = "Most of them were bakers, roofers and teachers a month ago. They learned to lock their shields in the square in front of the market, and they strike the ground with their spears to keep time. Whoever stands to the left is covered by whoever stands to the right."
 material = ExtResource("flesh")
 max_health = 10.0
 unit_reach = 1.2

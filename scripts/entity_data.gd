@@ -13,6 +13,10 @@ extends Resource
 ## One or two short sentences for the HUD.
 @export_multiline var description: String = ""
 
+## Who they are and where they come from, a few sentences for the Handbook. It changes nothing
+## in the game.
+@export_multiline var story: String = ""
+
 ## Name of its icon in UiArt, if that isn't the id.
 @export var icon: String = ""
 

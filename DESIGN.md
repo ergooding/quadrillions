@@ -59,6 +59,7 @@ Every run gets a new map of 192 by 192 cells, made from a number. The number is 
 The game explains itself in a handbook of articles that link to each other, in a window over the game, in the way of Stellaris.
 
 - **Every building, unit, native, technology, decree, mission, world and doctrine has an article**, with its numbers, what it needs, and what it leads to. More articles explain how to play, such as the maze, supplies and fire.
+- **Every unit and native has a story** in its article: a few sentences about who they are and where they come from.
 - **Links**: the name of anything else with an article is a link. Holding the cursor on one shows how that article begins, and Back and Forward work as in a browser.
 - **F1 opens it at the right place**: at the button under the cursor, or else at what is being placed or selected. The ? button at the top left does the same, and the menu and the sector have a button too.
 - **It comes when it is needed**: the first time a kind of native, a fire or a shortage of supplies turns up in a run, a message says so, and F1 opens its article. First steps opens by itself the first time the game is started.

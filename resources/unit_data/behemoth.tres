@@ -66,6 +66,7 @@ id = "behemoth"
 display_name = "Behemoth"
 material = ExtResource("flesh")
 description = "A living gate, three cells wide. It sweeps whatever stands before it off its feet, and tramples a way through dense forest that stays open for everybody."
+story = "Nobody trained the first Behemoth. It walked out of the vat with two gates from the fortress it had eaten, and refused to give them back. Now and then it opens its doors a little and peers out, to see if anybody is still there."
 hotkey = "B"
 needs_tech = ExtResource("musculature")
 cost = {"money": 340, "stone": 40, "organic": 200}

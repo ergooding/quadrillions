@@ -47,6 +47,7 @@ script = ExtResource("enemy_data")
 id = "industry_soldier"
 display_name = "Fusilier"
 description = "A volunteer with a helmet, a long coat and a rifle, who shoots at what is beside the way without stopping."
+story = "They read about the invasion in the morning paper and stood in line by noon. The coat is too long and the helmet too large, but the rifle is the best that was ever made. They work the bolt the way they worked the looms: all day, and without looking."
 material = ExtResource("flesh")
 max_health = 10.0
 unit_reach = 1.2

@@ -10,6 +10,12 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-29
 
+### Every unit and native has a story in the Handbook
+A few sentences about who they are and where they come from, in their article under F1.
+- **Decided by Evan:** that these stories show in the game, and that they fit well in the F1 window for the units.
+- **Result:** all 17 units of the player and all 21 natives have one.
+- **Unconfirmed:** the texts. That the cult is cheerful about what it does, while the natives are bakers, clockmakers and students who had other plans. That buildings have none.
+
 ### Policies and doctrines are small bonuses
 Each one changes a few percent. What is significant is what they add up to over a run.
 - **Decided by Evan:** that they were all big swings, and should be small, incremental bonuses instead.
@@ -38,7 +44,7 @@ In Exploration, first contact starts a second countdown. When it runs out, all s
 What moves tells a story that ends in its job, with moments of rest in between, instead of swaying all the time. Buildings run while they have something to do and stand still otherwise.
 - **Why:** Evan finds most animations "kinda nonsensical undulations", fun and more effective than expected, but wants to see more purposeful ones. Remodeling is fine for it.
 - **Decided by Evan:** to go this way for units and for buildings, after seeing clips of the Mauler, the Spitter, the worker, the Stone Cutter, the Gun Tower and the Town Hall.
-- **Result:** those six are in `main`. The other units and the natives follow in [issue #46](https://github.com/ergooding/quadrillions/issues/46). Units no longer rise and sink, and their flesh no longer ripples; that of buildings still does, as in "The style leans into gross body horror".
+- **Result:** those six, all other units of the player and all natives are in `main`. The other buildings follow in [issue #46](https://github.com/ergooding/quadrillions/issues/46). Units no longer rise and sink, and their flesh no longer ripples; that of buildings still does, as in "The style leans into gross body horror".
 - **Unconfirmed:** what each of them does. That a unit fills the whole time between two blows with what it does with its catch and how it winds up. That the Stone Cutter saws two rocks for every batch a Quarrier brings, and that its first model looks like it does. That a tower without a target looks to one side and then to the other, and that the dish of the Town Hall turns in steps.
 
 ## 2026-12-28

@@ -51,6 +51,7 @@ script = ExtResource("enemy_data")
 id = "kingdom_bomber"
 display_name = "Powder Carter"
 description = "Rolls a keg of powder up to a building. It goes up when the carter falls or arrives, and sets fire to wood."
+story = "Powder was for festivals, and the carters were the ones who brought it. They know how far the sparks fly, better than anybody. They push the barrow in front of them, whistle, and don't look up."
 material = ExtResource("flesh")
 max_health = 24.0
 unit_reach = 1.2

@@ -51,6 +51,7 @@ script = ExtResource("enemy_data")
 id = "city_bomber"
 display_name = "Oil Bearer"
 description = "Brings a jar of burning oil up to a building. It goes up when the bearer falls or arrives, and sets fire to wood."
+story = "The oil was pressed for lamps. Bearers volunteer, and every one of them gets a lamp lit at home, which is kept burning until they are back. There are streets where it no longer gets dark at night."
 material = ExtResource("flesh")
 max_health = 24.0
 unit_reach = 1.2

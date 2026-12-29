@@ -11,6 +11,7 @@ static func create(data: Resource, types: Dictionary) -> HandbookArticle:
 	var description: Variant = data.get("description")
 	result.summary = description if description != null else ""
 	if data is EntityData:
+		result.add("Story", data.story)
 		_add_price(result, data)
 	if data is BuildingData:
 		result.subject = data

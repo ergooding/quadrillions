@@ -36,6 +36,7 @@ id = "stalker"
 display_name = "Stalker"
 material = ExtResource("flesh")
 description = "Stands alone. Fast, frail and cheap enough to lose: send it to see what is out there."
+story = "It was the first of its kind to see what lies behind the last hill, and it has not stopped looking since. It whets its blades on each other when it is bored. It is bored very easily."
 hotkey = "T"
 cost = {"money": 15}
 train_time = 4.0

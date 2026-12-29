@@ -58,6 +58,7 @@ id = "impaler"
 display_name = "Impaler"
 material = ExtResource("flesh")
 description = "A rail on wheels that drives a spike through one large target at a time. Slow to load, and wasted on small ones. Closes the way where it stands, and can't leave dry ground."
+story = "It lays every spike in by hand and draws the bar back until its shoulders creak. Then it holds perfectly still. The crew says that it is listening for a heartbeat, and that it only lets go once it hears one that is large enough."
 hotkey = "I"
 needs_tech = ExtResource("grafting")
 cost = {"money": 180, "stone": 50, "organic": 60}

@@ -56,6 +56,7 @@ id = "lobber"
 display_name = "Lobber"
 material = ExtResource("flesh")
 description = "A siege gun on wheels. Heaves sacs of acid over walls and cliffs that splash on whole groups. Closes the way where it stands, but is helpless up close, and can't leave dry ground."
+story = "It feeds itself by hand from the sac on its back, one ball at a time, leans back, and heaves. It has never seen what it hits. It likes to be told about it afterwards, slowly, and with all the details."
 hotkey = "L"
 needs_tech = ExtResource("grafting")
 cost = {"money": 150, "timber": 40, "organic": 50}

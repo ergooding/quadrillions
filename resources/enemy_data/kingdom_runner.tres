@@ -40,6 +40,7 @@ script = ExtResource("enemy_data")
 id = "kingdom_runner"
 display_name = "Skirmisher"
 description = "Light troops who go ahead of the banner. Fast and never alone, but without armor."
+story = "Foresters and poachers, who spent years chasing each other through the same valleys. The crown pardoned the one and doubled the pay of the other. They are said to share their supper now, and most of their secrets."
 material = ExtResource("flesh")
 max_health = 3.0
 unit_reach = 1.0

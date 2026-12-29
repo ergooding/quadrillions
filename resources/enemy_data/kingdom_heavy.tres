@@ -56,6 +56,7 @@ script = ExtResource("enemy_data")
 id = "kingdom_heavy"
 display_name = "Knight"
 description = "Plate from head to foot, on an armored horse. Gets up to speed on a straight way, and then its first blow hits hard and throws whoever stands there. A turn slows it down again. Light shots hardly scratch it."
+story = "The horse was chosen first, and the rider had to earn it. They have trained together since both were young, and the horse paws the ground when it is time. Neither of them has ever turned away from a straight road."
 material = ExtResource("metal")
 max_health = 70.0
 unit_reach = 1.5

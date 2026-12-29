@@ -34,6 +34,14 @@ def around(r, a, z=0.0):
     return V((math.cos(a) * r, math.sin(a) * r, z))
 
 
+LOOK = [(0, 0), (.10, 0), (.20, .6), (.42, .6), (.55, -.6), (.78, -.6), (.90, 0)]      # to one side, and the other
+TAP = [(0, 0), (.40, 0), (.50, 1), (.56, 0, "in"), (.68, 1), (.74, 0, "in")]          # twice with what they hold
+
+
+def turned(yaw):
+    return Matrix.Rotation(yaw, 3, "Z")
+
+
 def person(p, legs, boots, coat, belt, chest, lean=0.0):
     """One of the natives, who are upright and have blue skin and large, warm eyes. Returns where
     the head is, how far the body is up, and how far it leans forward."""
@@ -45,12 +53,12 @@ def person(p, legs, boots, coat, belt, chest, lean=0.0):
     cyl(coat, 0, .02, .30 + b, .21, .30, .135, n=9, bevel=0, smooth=False)
     cyl(belt, 0, .02, .57 + b, .145, .05, n=9, bevel=0, smooth=False)
     tube(chest, [(0, .02, .58 + b), (0, .02 + d * .5, .76 + b), (0, .0 + d, .90 + b)], [.14, .175, .10], 9)
-    h = V((0, -.05 + d, 1.05 + b))
+    h = V((0, -.05 + d, 1.05 + b)); look = turned(p.do(0, None, LOOK)); face = lambda *q: h + look @ V(q)
     ball(folk, *h, .135, (.95, 1.0, 1.05), seg=10)
-    ball(folk2, h.x, h.y + .09, h.z + .02, .115, (.85, 1.1, .85), seg=9)
-    ball(folk, h.x, h.y - .09, h.z - .045, .07, (1, .9, .8), seg=8)
+    ball(folk2, *face(0, .09, .02), .115, (.85, 1.1, .85), seg=9)
+    ball(folk, *face(0, -.09, -.045), .07, (1, .9, .8), seg=8)
     for s in (-1, 1):
-        ball(eye, s * .064, h.y - .108, h.z + .025, .038, (.85, .7, 1.15), seg=8)
+        ball(eye, *face(s * .064, -.108, .025), .038, (.85, .7, 1.15), seg=8)
     return h, b, d
 
 

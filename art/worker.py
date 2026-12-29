@@ -5,8 +5,11 @@ from cult import *
 
 def crew(p, tool, face):
     """tool: "claw", "saw" or "drill". face: which species."""
-    dip = .5 + .5 * p.round(); busy = p.work is not None
-    B = body(p, .52, .36, .10 + (.22 + .10 * p.round() if busy else 0), .24, .028, .035, turn=.14 * p.round(.25), drop=.03 * dip if busy else 0)
+    busy = p.act is not None; saws = tool == "saw"
+    wipe = p.do(0, None, [(0, 0), (.10, 0), (.18, 1), (.24, .7), (.30, 1), (.36, .7), (.44, 0)]); look = p.do(0, None, [(0, 0), (.48, 0), (.56, .7), (.72, .7), (.82, -.6), (.92, -.6)])
+    push = p.do(0, [(0, -.12), (.08, -.12), (.18, .20, "in"), (.36, .38), (.42, .14), (.48, .24, "in"), (.68, .46), (.80, -.12)] if saws else
+                [(0, -.10), (.08, -.10), (.16, .28, "in"), (.24, .28), (.28, .10), (.32, .32, "in"), (.38, .32), (.42, .14), (.46, .38, "in"), (.60, .42), (.68, .42), (.82, -.05), (.90, -.10)])
+    B = body(p, .52, .36, .10 + push, .24, .028, .035, turn=p.do(0, [(0, .12), (.40, -.10), (.80, .12)] if saws else [(0, 0), (.52, 0), (.62, .25), (.80, -.35), (.92, 0)]), drop=max(0, push) * .14)
     for s in (-1, 1):
         leg(p, s, B.h(s * .11, 0, -.01), .19, (.09 * s if p.stands else 0) + .02, .27, .27, .085, hide, .25, shin=True)
         piston(B.h(s * .19, .10, .06), B.h(s * .16, .02, -.14), .030)
@@ -14,7 +17,7 @@ def crew(p, tool, face):
     blob(hide, B.mid, .14, (1.1, .95, 1.1), B.Rc, .06, 10); blob(hide, B.c(0, .01, .01), .17, (1.25, .85, .85), B.Rc, .06, 11)
     # An apron and shoulder plates in the color of its trade
     f = frame(B.c(0, -.145, -.05), B.way(0, -1, .02), B.way(0, 0, 1)); chip(tint, f, 0, -.02, 0, .23, .30, .04, .92); maw(f[0] + f[3] * .045 + f[2] * .03, f[3], .06, 7)
-    H = turned(.12 * p.round(.25), .10 + (.15 if busy else 0)); hd = B.c(0, -.07, .27); q = lambda *z: hd + H @ V(z); tube(hide, [B.c(0, .02, .12), hd], [.075, .065], 6)
+    H = turned(look, .10 - .15 * wipe + (.15 if busy else 0)); hd = B.c(0, -.07, .27); q = lambda *z: hd + H @ V(z); tube(hide, [B.c(0, .02, .12), hd], [.075, .065], 6)
     if face == "round":
         blob(hide, hd, .115, (1, 1.05, 1), H, .05, 10); eyes([q(-.05, -.105, .01), q(.05, -.105, .01), q(0, -.115, .045)], .024); tube(gum, [q(0, -.10, -.04), q(0, -.16, -.10), q(.03, -.13, -.17)], [.03, .026, .012], 5)
     elif face == "long":
@@ -27,12 +30,16 @@ def crew(p, tool, face):
     for s in (-1, 1):
         sac(B.c(s * .10, .32, .08), .085, scale=(1, 1, 1.35)); slop(B.c(s * .10, .32, .25), B.c(s * .21, .06, .14), .026, -.05, False)
     base = B.c(.17, .16, .20)
-    tip = V((.24, -.52 - .05 * p.round(.25), .30 + .24 * (1 - dip))) if busy else B.c(.25, -.34 + .03 * p.c, .30)
+    home = B.c(.25, -.34 + .03 * p.c, .30); up = V((.18, -.30, .78 if saws else .74)); at = lambda y, z: V((.14, y, z))
+    if saws:                                  # it cuts in, eases off, and cuts through
+        tip = p.do(home, [(0, up), (.08, up), (.18, at(-.44, .48), "in"), (.36, at(-.54, .42)), (.42, at(-.42, .50)), (.48, at(-.52, .42), "in"), (.68, at(-.62, .34)), (.80, up), (.95, up)])
+    else:                                     # it drives the drill in with three blows
+        tip = p.do(home, [(0, up), (.08, up), (.16, at(-.48, .50), "in"), (.24, at(-.48, .48)), (.28, at(-.46, .62)), (.32, at(-.48, .46), "in"), (.38, at(-.48, .45)), (.42, at(-.46, .60)), (.46, at(-.48, .42), "in"), (.54, at(-.48, .40)), (.66, up), (.95, up)])
     e, w, ax = B.c(.17, .16, .20), 0, 0
     e = bend(base, tip, .40, .42, (.15, .25, 1)); w = (tip - e).normalized(); ax = V((1, 0, 0))
     ball(night, *base, .055, seg=7); rod(tint, base, e, .038, .030, n=6); rod(chrome, e, tip, .032, .026, n=6); hinge(e, ax, .048, .13)
     piston(base + B.way(0, .08, .04), mix(e, tip, .25) + V((0, .02, .06)), .034); piston(B.c(.17, -.02, .14), mix(base, e, .75), .034); slop(base + V((.03, .06, 0)), mix(e, tip, .5) + V((.03, 0, .04)), .020, .06, False, m=hose)
-    down = V((0, -.25, -1)).normalized(); collar(tip, down, .05, .08); spin = ((p.walk or 0) + (p.work or 0) * 2) * TAU / 8 * 2
+    down = V((0, -.25, -1)).normalized(); collar(tip, down, .05, .08); spin = ((p.walk or 0) * 2 + (p.act or 0) * 11) * TAU / 8
     if tool == "claw":
         grip(tip, down, ax, .15 + .8 * dip if busy else .4, .62)
     elif tool == "saw":
@@ -40,7 +47,14 @@ def crew(p, tool, face):
         for i in range(8):
             a = spin + i * TAU / 8; c = V((0, math.cos(a), math.sin(a))); spike(bright, o + c * .155, o + c * .215 + V((0, -math.sin(a), math.cos(a))) * .05, .026)
         tube(chrome, [o + V((0, math.cos(t) * .20, math.sin(t) * .20)) for t in (.5, 1.2, 1.9, 2.6)], [.035] * 4, 6)
+        if busy and (.18 < p.act < .38 or .48 < p.act < .70):   # chips
+            for i in range(7):
+                d = V((math.sin(i * 2.1 + spin * 3) * .7, .9 - .25 * (i % 3), .5 + .2 * (i % 4))).normalized(); k = .16 + .05 * ((i * 3 + int(p.act * 30)) % 5); spike(old, o + V((0, -.10, -.06)) + d * k, o + V((0, -.10, -.06)) + d * (k + .10), .030)
     else:
+        for h in (.16, .32, .46):             # splinters
+            if busy and 0 <= p.act - h < .07:
+                for i in range(8):
+                    a = i * TAU / 8 + h * 9; d = V((math.cos(a), math.sin(a), .8)); k = .8 + (p.act - h) * 9; f0 = V((.14, -.54, .10)); spike(pale, f0 + d * .14 * k, f0 + d * .28 * k, .034)
         rod(chrome, tip, tip + down * .12, .075, .085, n=8); rod(tint, tip + down * .10, tip + down * .14, .095, n=8); cone = tip + down * .14; spike(bright, cone, cone + down * .28, .088)
         for i in range(6):
             a = spin + i * 1.15; t = i / 6; r = .092 * (1 - t); ball(night, *(cone + down * .27 * t + V((math.cos(a) * r, math.sin(a) * r, 0))), .020 * (1.2 - t), seg=5)
@@ -48,8 +62,14 @@ def crew(p, tool, face):
     skin_ = {"round": hide, "long": pink, "flat": grey}[face]
     for s in (-1, 1):
         sh = B.c(s * .20, 0, .06); wr = hang(p, s, sh, .09, .15, .24, .14)
-        if busy:
-            wr = V((s * (.13 if s < 0 else .10), -.40, .40 + .10 * p.round(.5 if s < 0 else 0)))
+        if busy:                              # its hands hold the tree or the tool
+            wr = V((-.20, -.42, .44)) if s < 0 else mix(e, tip, .80) + V((.06, .02, -.02))
+            if s < 0 and not saws:            # and one throws what came loose into its bag
+                low = V((-.10, -.44, .24)); bag = B.c(-.16, .20, .34); wr = p.do(wr, [(0, wr), (.52, wr), (.60, low), (.66, low), (.80, bag), (.86, bag), (.95, wr)])
+                if .60 < p.act < .84:
+                    ball(pale, *(wr + V((0, -.02, -.10 if p.act < .72 else .10))), .095, lump=.35, seg=7)
+        elif s < 0 and wipe:
+            wr = mix(wr, q(-.06 - .10 * wipe, -.17, .06), min(1, wipe * 1.4))
         e2, w2, a2 = arm(skin_, sh, wr, .235, .235, (s, .6, -.1), .055, steel=s < 0); hand(skin_, wr, w2, a2, .10, 3, .6, .2, thumb=False)
         blob(tint, sh + V((s * .02, 0, .045)), .085, (1.1, 1.1, .6), B.Rc, 0, 8)
 
@@ -123,4 +143,4 @@ def builder(p):
 
 person("worker", builder, (.32, .48, .13), "work", 12, 30, idles=10)
 for name, tool, face in (("woodcutter", "saw", "long"), ("quarrier", "drill", "flat")):
-    person(name, lambda p, t=tool, f=face: crew(p, t, f), (.32, .48, .13), "work", 12, 8)
+    person(name, lambda p, t=tool, f=face: crew(p, t, f), (.32, .48, .13), "work", 12, 24, idles=10)

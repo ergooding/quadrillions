@@ -52,6 +52,7 @@ script = ExtResource("enemy_data")
 id = "industry_bomber"
 display_name = "Gas Carrier"
 description = "Brings tanks of burning gas up to a building. They go up when the carrier falls or arrives, set fire to wood, and leave the ground burning for a while."
+story = "The gas used to light the streets. Now the lamps are out, and the tanks go to the front, one on every back. Carriers don't smoke, and they don't make plans for the evening."
 material = ExtResource("flesh")
 max_health = 24.0
 unit_reach = 1.2

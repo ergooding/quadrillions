@@ -40,6 +40,7 @@ script = ExtResource("enemy_data")
 id = "industry_runner"
 display_name = "Scout"
 description = "Runs ahead with a short carbine and no armor. Fast and never alone."
+story = "Messengers, cyclists and a champion of the long distance. They run ahead, look, and run back, and what they saw is printed that same evening. The papers have stopped publishing the drawings."
 material = ExtResource("flesh")
 max_health = 3.0
 unit_reach = 1.0

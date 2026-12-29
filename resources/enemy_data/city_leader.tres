@@ -57,6 +57,7 @@ script = ExtResource("enemy_data")
 id = "city_leader"
 display_name = "Sun Mirror"
 description = "A dish of polished bronze that gathers sunlight and burns one building from far away. The longer the ray stays on it, the hotter it gets. Whoever gets close to the mirror puts an end to that. Its crew fights on when it is destroyed."
+story = "It was built to light the harbor, so that no ship would miss the way home. The astronomers did the sums again in one night and turned it around. They are proud that it works, and wish that it did not have to."
 material = ExtResource("metal")
 max_health = 360.0
 unit_reach = 1.9
