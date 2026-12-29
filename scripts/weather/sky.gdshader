@@ -41,15 +41,14 @@ void fragment() {
 		float haze = floor(clamp(away / clear_view, 0.0, 1.0) * 5.0) / 5.0;
 		color = mix(color, cloud, step(0.14, shade) * (1.0 - haze * haze));
 	}
-	// The mist reaches a little above the horizon, in billows.
+	// The mist reaches a little above the horizon, and thins out in billows.
 	float reach = (along.y < 0.0 ? 700.0 : 260.0) / max(length(along.xz), 0.001);
 	if (along.y < 0.0) {
 		reach = min(reach, max(camera.y, 0.0) / -along.y);   // as if it lay where the ground would be
 	}
 	vec3 beyond = camera + along * reach;
-	if (along.y < 0.025 + 0.06 * mist_billows(vec3(beyond.x, 0.0, beyond.z))) {
-		color = mist_at(beyond, along);
-	}
+	float billow = mist_billows(vec3(beyond.x, 0.0, beyond.z));
+	color = mix(mist_at(beyond, along), color, smoothstep(0.0, 0.07 + 0.13 * billow, along.y));
 	ALBEDO = color;
 	ROUGHNESS = 1.0;
 }

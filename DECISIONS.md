@@ -13,8 +13,9 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 ### Unexplored land lies in mist, under a sky
 Seen from low down, the world ends in a sky with the clouds of the weather, and mist covers the land that was never explored. This changes how "Fog has two levels" looks, not what shows.
 - **Why:** Evan looked across the map from close to the ground, where the rain vanished against black, and asked for a skybox and for fog of war over undiscovered land that would otherwise be visible.
+- **Decided by Evan:** that the mist dissolves smoothly into the sky at the edge of the visible area. The first version ended in a hard edge.
 - **Result:** in `main`. The dark band that Evan saw on wet ground from there is gone too: the outlines took it for a model.
-- **Unconfirmed:** that the mist is nearly black from above and gray from the side, and drifts with the wind. That it stands higher than anything on the map, so that no outline shows above it, but never hides explored land behind it. That mist also lies around the map, in every mode. That rain only falls where the land was explored, and is faint where nobody is now. All colors.
+- **Unconfirmed:** that the mist is nearly black from above and gray from the side, and drifts with the wind. That it stands higher than anything on the map, so that no outline shows above it, but never hides explored land behind it. That it fades out above that height, and a few cells sideways, only in front of the sky. That mist also lies around the map, in every mode. That rain only falls where the land was explored, and is faint where nobody is now. All colors.
 
 ### Tasks, details and the quartermaster's comments are separate
 The first notes of the tutorial had all of it in one box. This changes "The first world of a campaign can be a tutorial".

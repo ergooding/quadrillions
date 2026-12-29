@@ -17,6 +17,9 @@ const TALLEST: float = 5.0
 # Set by main.gd before add_child.
 ## One pixel per cell, as dark as in Vision.
 var texture: Texture2D = null
+## The same as Vision.softened makes it, and how dark explored land is in there.
+var soft_texture: Texture2D = null
+var explored: Color = Vision.EXPLORED
 ## Says whether there is fog. Without it there always is, as during the landing.
 var vision: Vision = null
 var weather: Weather = null
@@ -27,6 +30,8 @@ var _mist: ShaderMaterial = null
 func _ready() -> void:
 	_add_sheet(preload("res://scripts/vision/fog.gdshader"), DARK_PRIORITY)
 	_mist = weather.follow(_add_sheet(preload("res://scripts/vision/mist.gdshader"), MIST_PRIORITY))
+	_mist.set_shader_parameter("soft_fog", soft_texture)
+	_mist.set_shader_parameter("explored", explored.a)
 	_show()
 
 

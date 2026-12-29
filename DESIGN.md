@@ -417,7 +417,7 @@ Locals also hold posts out in the world, alone or in small groups. Those with he
 
 ## Fog of war
 In Exploration, everything beyond what the player's buildings and units see is in fog.
-- **Unexplored land** is fully hidden, on the minimap too. Mist lies over it, higher than anything that stands there, so that nothing sticks out against the sky either. What showed around the landing zone before the landing counts as explored.
+- **Unexplored land** is fully hidden, on the minimap too. Mist lies over it, higher than anything that stands there, so that nothing sticks out against the sky either. Above that it thins out into the sky. What showed around the landing zone before the landing counts as explored.
 - **Explored land out of sight** is dark, but its shape shows: cliffs, lakes, forests and rocks. Locals only show where somebody sees them, and their buildings once they were found.
 - **The first contact** is the moment a building or unit sees any part of a settlement. It is announced, marked on the minimap, and starts the countdown to the first wave, which comes from there. Until then the player may take as long as they want.
 - **It warns the others** within 5 minutes; the countdown shows in the box with the mission. Until then only settlements that the player has found send waves. If all of those are destroyed first, with every building, the rest know nothing: no more waves come until the player finds the next one, which starts both countdowns again. The waves then go on from the size they had.
