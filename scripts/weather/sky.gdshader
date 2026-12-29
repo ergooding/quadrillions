@@ -48,7 +48,7 @@ void fragment() {
 	}
 	vec3 beyond = camera + along * reach;
 	float billow = mist_billows(vec3(beyond.x, 0.0, beyond.z));
-	color = mix(mist_at(beyond, along), color, smoothstep(0.0, 0.07 + 0.13 * billow, along.y));
+	color = mix(mist_at(beyond, along, reach), color, smoothstep(0.0, 0.07 + 0.13 * billow, along.y));
 	ALBEDO = color;
 	ROUGHNESS = 1.0;
 }

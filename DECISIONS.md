@@ -40,12 +40,18 @@ Health and damage follow from a size and a job instead of being set one by one. 
 - **Result:** in `main`. Barracks, Grafting, Town Hall II with the Factory, Musculature, Town Hall III with Symbiosis, Apotheosis. The ten units that Evan never trained in two recorded missions can't be trained (`is_retired`). This changes "each group has its building": the Barracks trains Breakers, which close the way, and the Factory only the Strider.
 - **Unconfirmed:** which step each unit needs. Apotheosis, a new technology, and that only one last form of the Juggernaut can stand at a time. That Militia and the War College bring Stalkers and Marksmen instead of Maulers. That the tutorial teaches the Laboratory, Grafting and Breakers instead of the Factory and Maulers.
 
+### The mist is a soft cutaway that follows the view
+The edge of the known land was jagged and the map looked like a disc floating in fog, whose steps were hard to look at. This changes "Unexplored land lies in mist, under a sky".
+- **Decided by Evan:** a soft cutaway driven by the view cone. That the mist may veil the outermost few cells of explored land, because a soft edge would otherwise show land nobody has explored.
+- **Result:** in `main` ([#64](https://github.com/ergooding/quadrillions/issues/64)).
+- **Unconfirmed:** that the opening is around the middle of the view and gets narrower towards the sides of the window and from farther away. That mist covers three to eight cells of ground, trees and rocks, but hardly any of units and buildings, so that nobody is overlooked. A light haze over far land. That the mist is smooth now, in one color far away and lighter from above, although the clouds still have hard edges. That it draws back over 0.7 seconds, also while paused. A soft edge for the dark over what is out of sight as well.
+
 ### Unexplored land lies in mist, under a sky
 Seen from low down, the world ends in a sky with the clouds of the weather, and mist covers the land that was never explored. This changes how "Fog has two levels" looks, not what shows.
 - **Why:** Evan looked across the map from close to the ground, where the rain vanished against black, and asked for a skybox and for fog of war over undiscovered land that would otherwise be visible.
 - **Decided by Evan:** that the mist dissolves smoothly into the sky at the edge of the visible area. The first version ended in a hard edge.
 - **Result:** in `main`. The dark band that Evan saw on wet ground from there is gone too: the outlines took it for a model.
-- **Unconfirmed:** that the mist is nearly black from above and gray from the side, and drifts with the wind. That it stands higher than anything on the map, so that no outline shows above it, but never hides explored land behind it. That it fades out above that height, and a few cells sideways, only in front of the sky. That mist also lies around the map, in every mode. That rain only falls where the land was explored, and is faint where nobody is now. All colors.
+- **Unconfirmed:** that the mist is nearly black from above and gray from the side, and drifts with the wind. That it stands higher than anything on the map, so that no outline shows above it, and fades out above that. That mist also lies around the map, in every mode. That rain only falls where the land was explored, and is faint where nobody is now. All colors.
 
 ### Tasks, details and the quartermaster's comments are separate
 The first notes of the tutorial had all of it in one box. This changes "The first world of a campaign can be a tutorial".

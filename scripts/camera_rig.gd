@@ -126,6 +126,11 @@ func get_camera() -> Camera3D:
 	return _camera
 
 
+## How far the camera is from the spot it looks at, without the way it is lifted over things.
+func distance() -> float:
+	return _distance
+
+
 ## A part of the map that has everything on screen in it, up to a height above the ground, and as
 ## far around that as asked for. It is only a rectangle, so there is more in it than shows.
 func area_in_view(height: float, margin: float) -> Rect2:

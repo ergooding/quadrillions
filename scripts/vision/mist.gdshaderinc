@@ -6,7 +6,7 @@
 // Seen from the side, and from right above. Linear colors, so they look lighter on screen than the
 // numbers suggest.
 uniform vec3 mist_color = vec3(0.105, 0.140, 0.196);
-uniform vec3 mist_from_above = vec3(0.0065, 0.0078, 0.0120);
+uniform vec3 mist_from_above = vec3(0.0170, 0.0215, 0.0310);
 
 // Billows that the wind carries along, from 0 to 1. They must only depend on where the mist is, never on
 // the land in it.
@@ -17,8 +17,9 @@ float mist_billows(vec3 at) {
 	return clamp((large * 0.65 + small * 0.35 - 0.5) * 2.2 + 0.5, 0.0, 1.0);
 }
 
-// The color of the mist at a spot, seen along a direction. Flat tones with hard edges, like the clouds.
-vec3 mist_at(vec3 at, vec3 along) {
-	float tone = floor(mist_billows(at) * 3.0 + 0.5) / 3.0;
-	return mix(mist_color, mist_from_above, smoothstep(0.02, 0.55, -along.y)) * mix(0.70, 1.25, tone);
+// The color of the mist at a spot, seen along a direction from so far away. It has no hard edges, and is
+// all one color in the distance, where billows would only be speckles.
+vec3 mist_at(vec3 at, vec3 along, float away) {
+	float tone = mix(mist_billows(at), 0.5, smoothstep(60.0, 260.0, away));
+	return mix(mist_color, mist_from_above, smoothstep(0.0, 0.8, -along.y)) * mix(0.72, 1.28, tone);
 }

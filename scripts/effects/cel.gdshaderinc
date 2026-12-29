@@ -1,13 +1,15 @@
 // The comic look: light falls in hard steps instead of fading over a surface, shade is cool,
 // and what is glossy has one hard glint. Whatever includes this is lit that way. Outlines draws
-// the lines. They tell models from the ground by ROUGHNESS, so models stay at OUTLINED or
-// below, and the ground and grass above it. What is glossy but no model, like wet ground, stays at a
+// the lines. They tell models from the ground by ROUGHNESS, so units and buildings stay at
+// OUTLINED or below, trees and rocks at SCENERY, and the ground and grass above it. What is glossy but no model, like wet ground, stays at a
 // ROUGHNESS of 1 and defines CEL_ROUGHNESS, which is how rough the light finds it.
 #ifndef CEL_ROUGHNESS
 #define CEL_ROUGHNESS ROUGHNESS
 #endif
 
 const float OUTLINED = 0.9;
+// The same for trees and rocks, which mist may cover. mist.gdshader tells them from units and buildings.
+const float SCENERY = 0.94;
 
 // How much of the light falls on what is turned halfway away from it.
 const float HALF_LIGHT = 0.34;

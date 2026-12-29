@@ -36,6 +36,7 @@ func make_material(weather: Weather = null) -> Material:
 		modeled.shader = preload("res://scripts/buildings/building.gdshader")
 		modeled.set_shader_parameter("tint", color)
 		modeled.set_shader_parameter("skins", BuildingLook.SKINS)
+		modeled.set_shader_parameter("is_scenery", true)
 		return modeled
 	var material := StandardMaterial3D.new()
 	material.albedo_color = color

@@ -17,29 +17,32 @@ const TALLEST: float = 5.0
 # Set by main.gd before add_child.
 ## One pixel per cell, as dark as in Vision.
 var texture: Texture2D = null
-## The same as Vision.softened makes it, and how dark explored land is in there.
-var soft_texture: Texture2D = null
-var explored: Color = Vision.EXPLORED
+## What is explored at the start, as in Vision.explored_cells.
+var explored: PackedByteArray = PackedByteArray()
 ## Says whether there is fog. Without it there always is, as during the landing.
 var vision: Vision = null
 var weather: Weather = null
 
 var _mist: ShaderMaterial = null
+var _edge: MistEdge = null
 
 
 func _ready() -> void:
 	_add_sheet(preload("res://scripts/vision/fog.gdshader"), DARK_PRIORITY)
 	_mist = weather.follow(_add_sheet(preload("res://scripts/vision/mist.gdshader"), MIST_PRIORITY))
-	_mist.set_shader_parameter("soft_fog", soft_texture)
-	_mist.set_shader_parameter("explored", explored.a)
+	_edge = MistEdge.new(_mist, explored)
 	_show()
 
 
 func _exit_tree() -> void:
 	weather.unfollow(_mist)
+	_edge.finish()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if vision != null and vision.enabled and _edge.is_ready():
+		_edge.follow(vision.explored_cells())
+	_edge.advance(delta)
 	_show()
 
 
@@ -47,6 +50,7 @@ func _show() -> void:
 	visible = vision == null or vision.enabled
 	weather.hide_rain(texture if visible else null)
 	_mist.set_shader_parameter("top", Terrain.highest() + TALLEST)
+	_mist.set_shader_parameter("view_distance", weather.camera_rig.distance())
 
 
 func _add_sheet(shader: Shader, priority: int) -> ShaderMaterial:

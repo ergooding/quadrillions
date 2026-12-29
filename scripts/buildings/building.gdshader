@@ -33,6 +33,8 @@ const vec3 PLAN = vec3(0.25, 0.75, 1.0);
 const vec3 WELD = vec3(1.0, 0.55, 0.15);
 const vec3 BARE_METAL = vec3(0.34, 0.33, 0.32);
 const vec3 EMBER = vec3(1.0, 0.22, 0.02);
+// True for rocks and the like.
+uniform bool is_scenery = false;
 const vec3 WOUND = vec3(0.16, 0.008, 0.006);
 // Damage is drawn in squares, this many per cell.
 const float HARM_PIXELS = 24.0;
@@ -140,7 +142,7 @@ void fragment() {
 		}
 	}
 	SPECULAR = 0.35;
-	ROUGHNESS = min(ROUGHNESS, OUTLINED);
+	ROUGHNESS = is_scenery ? SCENERY : min(ROUGHNESS, OUTLINED);
 	if (place.y > line) {
 		// Not there yet: the lattice it will be fitted to.
 		vec3 cell = abs(fract(at * 3.0) - 0.5);

@@ -55,6 +55,6 @@ void fragment() {
 	NORMAL = normalize(mix(NORMAL, (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz, is_ground));
 	ALBEDO = vivid(ALBEDO, 1.15) * 1.1;
 	// Grass gets no outlines, or a meadow would be all lines.
-	ROUGHNESS = mix(OUTLINED, 1.0, step(0.5, is_ground));
+	ROUGHNESS = mix(SCENERY, 1.0, step(0.5, is_ground));
 	SPECULAR = 0.1;
 }

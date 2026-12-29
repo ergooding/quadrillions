@@ -41,8 +41,6 @@ var enabled: bool = true:
 
 ## One pixel per cell, black and as dark as the constants above say.
 var texture: ImageTexture = null
-## The same picture without what is in sight, small and blurred, for the soft edge of the mist.
-var soft_texture: ImageTexture = null
 
 ## The settlements that came into sight.
 var _found: Dictionary = {}   # Settlement -> true
@@ -70,7 +68,6 @@ func _ready() -> void:
 	_now = _explored.duplicate()
 	_cells = _now.get_data()
 	texture = ImageTexture.create_from_image(_now)
-	soft_texture = ImageTexture.create_from_image(softened(_explored))
 	BuildGrid.buildings_changed.connect(_forget_buildings)
 	BuildGrid.building_improved.connect(func(_building: Node3D) -> void: _forget_buildings())
 	BuildGrid.building_upgraded.connect(
@@ -111,12 +108,9 @@ static func picture_of(parts: Array[Rect2i], color: Color) -> Image:
 	return result
 
 
-## A small copy of a picture, in which each pixel is the average of 8 by 8 cells.
-static func softened(picture: Image) -> Image:
-	var result := picture.duplicate() as Image
-	for i: int in range(3):
-		result.shrink_x2()
-	return result
+## What the player has ever seen, two bytes per cell. The second is 255 where that is nothing.
+func explored_cells() -> PackedByteArray:
+	return _explored.get_data()
 
 
 ## The cells of a circle around a spot, as rectangles.
@@ -190,7 +184,6 @@ func _look() -> void:
 	else:
 		_now.fill(IN_SIGHT)
 	texture.update(_now)
-	soft_texture.update(softened(_explored))
 	if enabled:
 		_find_settlements()
 	for territory: Territory in map.territories:

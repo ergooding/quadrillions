@@ -161,8 +161,7 @@ func _ready() -> void:
 		if _has_fog():
 			known_before = landing.zone.seen_from_orbit()
 			var known := Vision.picture_of(known_before, Vision.IN_SIGHT)
-			landing.add_child(_make_fog(ImageTexture.create_from_image(known),
-				ImageTexture.create_from_image(Vision.softened(known)), Vision.IN_SIGHT))
+			landing.add_child(_make_fog(ImageTexture.create_from_image(known), known.get_data()))
 		set_process(false)
 		set_process_unhandled_input(false)
 		Terrain.land_at(await landing.landed)
@@ -375,16 +374,15 @@ func _build_vision(known_before: Array[Rect2i]) -> void:
 	_vision.saved = _saved.get("vision", {})
 	add_child(_vision)
 	_horde_manager.vision = _vision
-	var look := _make_fog(_vision.texture, _vision.soft_texture, Vision.EXPLORED)
+	var look := _make_fog(_vision.texture, _vision.explored_cells())
 	look.vision = _vision
 	add_child(look)
 
 
-func _make_fog(texture: Texture2D, soft_texture: Texture2D, explored: Color) -> FogLook:
+func _make_fog(texture: Texture2D, explored: PackedByteArray) -> FogLook:
 	var look := FogLook.new()
 	look.name = "FogLook"
 	look.texture = texture
-	look.soft_texture = soft_texture
 	look.explored = explored
 	look.weather = _weather
 	return look
