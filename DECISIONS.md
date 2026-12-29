@@ -10,6 +10,12 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-29
 
+### Every gain floats up over its source
+Whenever the player gets a resource, the amount floats up from where it comes from.
+- **Decided by Evan:** that gathering should be more visibly obvious, that any increase of a resource shows, similar to what kills yield, and that it floats over the source.
+- **Result:** in `main`, for gathered batches, the income of buildings, finds, felled trees, shipments from orbit, orders that yield something, supplies, and costs that are given back. Finds and felled trees no longer share the faint counters under "What is gained adds up in faint counters", which now only has kills.
+- **Unconfirmed:** that the source of a gathered batch is the node it is brought to, since that is when it counts, and not the rock or tree. That gains are fully opaque and rise for 2 seconds, unlike the loot of kills, which stays a faint counter in place. That what one building gives within 0.75 seconds shows as one number. That costs given back and new supplies show too.
+
 ### Queues of 12 at the Barracks
 - **Decided by Evan:** a Barracks can queue 12 units at once.
 - **Result:** in `main`. The size is a setting of `TrainAbility`. The buttons of the queue are narrower, so that 12 fit in one row, with the progress below them.

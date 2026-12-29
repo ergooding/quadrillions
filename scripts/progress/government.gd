@@ -63,7 +63,7 @@ func order(building: Node3D, decree: DecreeData) -> String:
 		return refusal
 	Economy.try_spend(decree.cost)
 	_cooldowns[decree] = decree.cooldown
-	Economy.add(decree.yields)
+	Economy.gain_from(building, decree.yields)
 	var rally := training.rally_of(building)
 	for data: UnitData in decree.units:
 		unit_manager.spawn(data, rally, building, rally)

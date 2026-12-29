@@ -404,7 +404,6 @@ func _build_finds() -> void:
 	add_child(_finds)
 	_finds.taken.connect(func(cell: Vector2i, thing: SceneryData) -> void:
 		var yields := FindAbility.of(thing).yields
-		_popups.show_loot(BuildGrid.cell_to_world_center(cell, Vector2i.ONE), yields)
 		_tell("%s: %s." % [thing.display_name, Economy.describe(yields)]))
 	_finds.discovered.connect(func(_cell: Vector2i, thing: SceneryData) -> void:
 		_tell("Found: %s. Send a unit to take it." % thing.display_name.to_lower()))
@@ -698,7 +697,6 @@ func _build_units() -> void:
 	_forestry.unit_manager = _unit_manager
 	_forestry.training = _training
 	add_child(_forestry)
-	_forestry.felled.connect(_popups.show_loot)
 
 	_gathering = Gathering.new()
 	_gathering.name = "Gathering"
@@ -899,6 +897,8 @@ func _build_debug_mode() -> void:
 
 
 func _wire_signals() -> void:
+	# Not before the run has started, or everything that a saved one had would float up.
+	Economy.gained.connect(_popups.show_gain)
 	_hud.build_requested.connect(_on_build_requested)
 	_hud.action_requested.connect(_on_action_requested)
 	_hud.order_requested.connect(_on_order_requested)

@@ -97,7 +97,7 @@ func cancel(building: Node3D) -> Dictionary:
 		return {}
 	var refund := tech_of(building).cost
 	_works.erase(building)
-	Economy.add(refund)
+	Economy.gain_from(building, refund)
 	return refund
 
 

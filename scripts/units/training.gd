@@ -114,7 +114,7 @@ func cancel(building: Node3D, index: int) -> void:
 	var trainer: Trainer = _trainers.get(building)
 	if trainer == null or index >= trainer.queue.size():
 		return
-	Economy.add(trainer.queue[index].cost)
+	Economy.gain_from(building, trainer.queue[index].cost)
 	trainer.queue.remove_at(index)
 	if index == 0:
 		_start_next(trainer)
@@ -127,7 +127,7 @@ func close(building: Node3D) -> Dictionary:
 	var refund: Dictionary = {}
 	for data: UnitData in queue_of(building):
 		refund = Economy.sum(refund, data.cost)
-	Economy.add(refund)
+	Economy.gain_from(building, refund)
 	_trainers.erase(building)
 	count_population()
 	return refund
