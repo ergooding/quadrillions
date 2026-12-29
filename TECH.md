@@ -4,16 +4,16 @@
 
 Rationale:
 - Scenes/resources are plain text (`.tscn`/`.tres`) — editable and diffable as files directly, not locked behind a GUI or binary format. That matters a lot for an AI-assisted workflow.
-- Built-in `NavigationServer3D` + `NavigationAgent3D` + `NavigationObstacle3D` map directly onto "buildings reshape pathing" without hand-rolled pathfinding.
+- The built-in `NavigationServer3D` finds ways for the player's units on foot. Enemies, and units with other ways to move, needed pathfinding of our own; see "Navigation" below.
 - `MultiMeshInstance3D` + GPU-driven rendering handles large uniform unit counts (hordes) cheaply.
 - Free, open source — no per-seat licensing risk if this ever goes commercial.
-- **Ceiling note**: if scale eventually needs to go past what GDScript/C# + built-in navigation comfortably handles (many thousands of concurrently-pathing agents), revisit. Options at that point: C# for hot paths, custom batched steering, or migrating only the perf-critical systems. Don't reach for that preemptively.
+- **What it can't do**: GDScript is too slow to move thousands of enemies one by one, and its threads wait for each other. That work is in C++.
 
 ## Scripting language split
-- **GDScript**: game logic, UI, building placement, wave/economy systems. Fast iteration, easiest to read/write/refactor as plain text.
-- **C#**: only if profiling shows a specific hot path (e.g. per-agent steering at high unit counts) actually needs it. Not a default.
+- **GDScript**: everything that decides something, and the interface. Fast iteration, easiest to read, write and refactor as plain text.
+- **C++**, as a GDExtension in [native](native/CLAUDE.md): only what has to be done for thousands of enemies or for every cell of the map. The libraries for Windows and Linux are in the repository, so nobody needs a compiler to play. It replaces the C# that was planned for this.
 
-## Vertical-slice architecture
+## Architecture
 
 ### Navigation / pathing (the core mechanic)
 - The navmesh is for the player's units on foot only. `NavManager` makes it straight from the grid: the map's open ground, with the buildings cut out. It is flat and doesn't read the scene, so buildings have no collision shapes. Baking takes about 0.1 to 0.2 seconds in the background.
@@ -109,7 +109,7 @@ Rationale:
 ### Building placement
 - Grid-snapped placement — simplest to reason about, fastest "is this navmesh-legal" checks.
 - `BuildArea` keeps which cells are in the building area: the union of the `TerritoryAbility` of all buildings that stand. `BuildingPlacer` asks it, and `BuildAreaPreview` hands the same cells to `ground.gdshader`, one pixel per cell, as does the minimap. The three values of a pixel are in both `BuildAreaPreview` and the shader's `area_at`.
-- Placement validation: decide once the slice is playable whether to reject placements that fully seal the map, or allow "sealing yourself in" as a valid (bad) player choice.
+- Sealing the map is allowed: enemies then break through the weakest point. `BuildingPlacer._site_problem` has everything that does stop a placement.
 
 ### Abilities
 - `BuildingData`, `UnitData`, `EnemyData` and `SceneryData` all extend `EntityData`, which has a material and a list of `Ability` resources (`scripts/abilities/`). An ability holds only settings, shared by everything of the type.
@@ -132,7 +132,7 @@ Rationale:
 - `Shelter` finds places on the same side of the walls. It spreads out from the spot over free cells, and going into a gap counts as `GAP_COST` more cells. `Formation`, `StandPlanner`, `WalkingBuildings` and units that gather at a flag use it.
 - `Gathering` finds deposits by spreading out from the node over free cells, so the first it meets is the shortest walk. It stops there, which takes well under a millisecond near deposits, and about 230 ms if it has to go over the whole map in vain. Answers are kept until something is built, cleared or claimed. The preview while placing asks the same function.
 - `BuildHistory` keeps the undo and redo steps. It puts a building back as a site with its work already done, so it returns through the same signals as any finished building.
-- A placed building is first a site on `BuildGrid` (`site_added`, `site_removed`), and `Construction` sends workers to it. `building_registered` only fires once it is finished, so systems never see unfinished buildings. Its node stays the same, but is on no collision layer until then, so the navmesh ignores it.
+- A placed building is first a site on `BuildGrid` (`site_added`, `site_removed`), and `Construction` sends workers to it. `building_registered` only fires once it is finished, so systems never see unfinished buildings. Its node stays the same, and `BuildGrid` doesn't count it as a building until then, so the navmesh and the enemies ignore it.
 - `BuildingData.can_carry` lists what can be placed on top of a building, such as towers on a wall. `BuildingPlacer.mount` makes that an upgrade if the building stands, or changes the site (`site_changed`) if it doesn't. The node stays the same, so `BuildHistory` keeps its entry.
 - `Upgrades` swaps a building's data for that of its next level (`building_upgraded`). A system that keeps something from the data must listen to that.
 - `Improvements` takes single things about a building further (`BuildingData.improvements`, `building_improved`). The levels are kept on the building's node, together with a copy of its `AttackAbility` that has them worked in. For a building that is there, ask `Improvements.attack_of(building)`, not `AttackAbility.of(data)`.
@@ -197,7 +197,11 @@ Rationale:
 billions-clone/
   project.godot
   scenes/
-    main.tscn              # map + camera + UI root
+    main_menu.tscn         # opens first
+    main.tscn              # a run: map, camera and interface
+    sector.tscn            # the campaign between runs
+    benchmark.tscn         # what frames cost, see "Telemetry"
+    records.tscn           # reads the records of fights
     buildings/
       town_hall.tscn
       wall.tscn
@@ -205,20 +209,30 @@ billions-clone/
     units/
       horde_unit.tscn       # logical unit, multimesh-driven visual
   art/                      # scripts that make the models (Blender) and the textures
+  native/                   # C++, with the built libraries
+  docs/progress/            # clips of the game over time, and the script that films them
+  media/                    # longer videos
   scripts/
     abilities/              # what buildings and units can do
     progress/               # technologies, decrees and bonuses
     missions/               # goals of a run
     campaign/               # the sector and what lies in orbit
+    debug/                  # debug mode
+    effects/                # the comic look and outlines
     fire/
     help/                   # the in-game handbook
     economy/
+    map/                    # making maps, terrain, trees and rocks
     navigation/             # ways of enemies and units, elevators
     saves/                  # saved games
     settings/               # what the player sets about the game itself, and the drone feed
     vision/                 # fog of war
-    hordes/
+    hordes/                 # enemies, waves, their buildings
     buildings/
+    units/                  # the player's units, training, armies
+    weather/
+    telemetry/              # what takes the time of a frame
+    records/                # who hurt whom, for balancing
     ui/
   resources/
     models/                 # written by art/, don't edit
@@ -226,6 +240,9 @@ billions-clone/
     building_data/          # .tres resource files: cost, footprint, abilities
     improvement_data/       # what can be upgraded about a building, step by step
     enemy_data/             # stats and loot
+    unit_data/, unit_upgrades/
+    shot_looks/, death_looks/
+    handbook/               # articles written by hand
     civilizations/          # who the natives of a world are: people, buildings, names
     native_buildings/, native_groups/
     travel/                 # ways to move
@@ -248,4 +265,4 @@ billions-clone/
 - Damage is drawn by `building.gdshader`. Buildings get it from `BuildGrid.health_changed` through `BuildingLook.show_harm`, in steps, so that all with the same color, step and pattern share a material. Units and enemies get it from `PoseModel.put`, as numbers of each one. Anything new that changes the health of a building must emit `health_changed`.
 - Units and enemies are flipbooks: a mesh per pose, and one `MultiMesh` per pose in `PoseModel`. Buildings, of which there are few, have parts that glTF animations move, and `BuildingLook` advances those itself, so that they stop with the game. No skeletons and no nodes per unit, so 2000 cost no more than the capsules before.
 - `CrowdShade` draws a soft spot for each of them into a picture of the map from above, and the shaders of the ground and the models look it up. The lower and deeper in a crowd, the darker. It costs about 0.6 ms for 2000.
-- Deferred: import pipeline, animation, VFX, audio — until the mechanic is proven fun.
+- **There is no sound yet.**

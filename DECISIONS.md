@@ -10,6 +10,11 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-29
 
+### The roadmap says where the game stands
+- **Decided by Evan:** that the documentation and the progress reporting in the repository are brought up to date.
+- **Result:** in `main`. [ROADMAP.md](ROADMAP.md) has the state of each part and what is left, instead of the milestones from before the first prototype. The goals and the stand-in art of the first prototype are gone from `DESIGN.md`.
+- **Unconfirmed:** that the roadmap has this job, and the order of what comes next in it. That issues whose work is in `main` without Evan's word on it stay open with the label `awaits review`.
+
 ### A layout for ultrawide screens
 The panels were in opposite corners and grew with the height of the screen.
 - **Decided by Evan:** the large minimap in the corner, with what is selected and the commands in the middle, out of three mock-ups. The others were everything in the middle, and one column at the side.
@@ -70,7 +75,7 @@ Each upgrade adds something that does the job it is bought for, instead of only 
 
 ### A video record of the game's progress
 - **Decided by Evan:** to keep a small video record of incremental progress throughout.
-- **Result:** in `main`. [docs/progress](docs/progress/README.md) has eight clips so far, from the first prototype on, and a script that films any commit.
+- **Result:** in `main`. [docs/progress](docs/progress/README.md) has the clips, from the first prototype on, and a script that films any commit.
 - **Unconfirmed:** that every clip shows the same scene, eight seconds long and under 2 MB. Which versions were picked. That agents add a clip when the game looks or plays visibly different, at most one a day.
 
 ### Every gain floats up over its source

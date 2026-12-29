@@ -1,9 +1,11 @@
-# Design Brief (working title TBD)
+# How the game works
+
+What the player sees and can do, as it is in the game now. Quadrillions is a working title. [ROADMAP.md](ROADMAP.md) says how far along it is, and [DECISIONS.md](DECISIONS.md) why things are the way they are.
 
 ## Reference points (not a clone)
-- **We Are Billions**: horde-based tower defense economy, escalating "Big Wave" tension, permadeath-per-map stakes.
+- **They Are Billions**: horde-based tower defense economy, escalating "Big Wave" tension, permadeath-per-map stakes.
 - **Warcraft 2 (elevated)**: tiered base building, resource gathering, build queues, unit production — pushed further architecturally/visually than WC2's era, but same DNA.
-- **The original hook**: your city's building placement *is* the maze. There are no dedicated TD lanes — chokepoints emerge from where you build (or don't). WAB already does a version of this with walls; this game leans harder into it as the central mechanic, not a side effect.
+- **The original hook**: your city's building placement *is* the maze. There are no dedicated TD lanes — chokepoints emerge from where you build (or don't). They Are Billions already does a version of this with walls; this game leans harder into it as the central mechanic, not a side effect.
 
 ## Setting
 The player leads the cult of a monster god, which takes one world after another. Its people belong to many species, and have only one desire: to consume. The cult turns whoever lives there into organic material, and that into grotesque abominations which protect the new settlements.
@@ -62,7 +64,7 @@ The game explains itself in a handbook of articles that link to each other, in a
 - **Every building, unit, local, technology, decree, mission, world and doctrine has an article**, with its numbers, what it needs, and what it leads to. More articles explain how to play, such as the maze, supplies and fire.
 - **Every unit and local has a story** in its article: a few sentences about who they are and where they come from.
 - **Links**: the name of anything else with an article is a link. Holding the cursor on one shows how that article begins, and Back and Forward work as in a browser.
-- **F1 opens it at the right place**: at the button under the cursor, or else at what is being placed or selected. The ? button at the top left does the same, and the menu and the sector have a button too.
+- **F1 opens it at the right place**: at the button under the cursor, or else at what is being placed or selected. The ? button in the top bar does the same, and the menu and the sector have a button too.
 - **It comes when it is needed**: the first time a kind of local, a fire or a shortage of supplies turns up in a run, a message says so, and F1 opens its article. First steps opens by itself the first time the game is started.
 - Time stands still while it is open, and goes on afterwards if it did before.
 
@@ -82,7 +84,7 @@ Debug mode is a normal run with extra buttons, for trying out defenses:
 ## Saved games
 A run can be saved at any time once the Town Hall has landed, and it goes on from there as it was: everybody is where they were, with the same orders, targets, health and work in progress.
 - **F6 makes a quicksave and F7 loads it.** There is one.
-- **F5, or the button at the top left, opens all saved games**: save under a name, replace, load or delete one. The last quicksave and the last system save, which is one the game made by itself, stand side by side at the top. Below are the player's own saves and older system saves. The menu and the screen at the end of a run have them too.
+- **F5, or the menu, opens all saved games**: save under a name, replace, load or delete one. The last quicksave and the last system save, which is one the game made by itself, stand side by side at the top. Below are the player's own saves and older system saves. The main menu and the screen at the end of a run have them too.
 - **A run saves itself** every five minutes of play, and when the player leaves it or closes the game. The last three of each stay. The settings turn that off.
 - **A loaded game is paused**, so that the player can look around first.
 - **Before something is lost, the game asks**: what happened since the last save, a game that is replaced or deleted, or a campaign that has gone on since.
@@ -317,7 +319,7 @@ The Town Hall issues decrees, and higher levels bring more of them.
 - **Policies** stay in force until they are taken back. Each gives something and takes something: Rationing, Martial Law, Forced Labor and Flesh Tithe. Each changes only a few percent at first. There is room for one, for two in Town Hall III and for three in the Governor's Palace.
 - **Policies deepen**: every 3 minutes in force, what a policy gives grows a step, up to three times the first after 12 minutes. What it takes stays the same. Taking it back loses the steps, except if it is issued again before time goes on. The card shows the steps as lamps, what it gives now and at most, and when the next step comes.
 - **Orders** happen at once and can be repeated after a while: Levy brings a little money and slows income for 90 seconds, and Militia calls a squad of Maulers to the flag at once, for the price of one without the timber.
-- **One window shows all of it**: F2, the Policies button at the top left, or G at the Town Hall. Every policy and order is a card with what it gives in green, what it takes in red, what it costs, and whether it can be issued now. Above them are the places for policies, filled, free or still closed, with what opens them.
+- **One window shows all of it**: F2, the Policies button in the top bar, or G at the Town Hall. Every policy and order is a card with what it gives in green, what it takes in red, what it costs, and whether it can be issued now. Above them are the places for policies, filled, free or still closed, with what opens them.
 - **It shows what a choice would do.** The window adds up all bonuses, technologies and doctrines included, and pointing at a card shows what the click would change. It warns when that would leave too few supplies. Pointing at a total says where it comes from.
 - Time stands still while the window is open. The names in blue open the handbook. The lamps on the Policies button show how many policies are in force, and how many there is room for.
 - They only affect the world they are issued on. What lasts for the whole faction are doctrines, see "Campaign".
@@ -548,7 +550,7 @@ Selected units show their orders in place of the build menu. They work while pau
 - **On arrival it is an obstacle again**, lined up with the grid. If something was built there meanwhile, it takes the nearest spot it can reach.
 - Locals fight a walking building that comes within arm's reach, like a unit. Once it stands they only attack it if it closes their way, like any building.
 - While walking it still earns income, but it collects nothing from deposits and no trained units come out.
-- First one: the Juggernaut, a slow gun platform of two by two that can serve as a gate. It stands up to walk and sits down to close a gap.
+- There is one so far: the Juggernaut, a slow gun platform of two by two that can serve as a gate. It stands up to walk and sits down to close a gap.
 
 ### The Juggernaut
 It starts as a clean piece of Town Hall on legs. Flesh and bone take it over with the second level, and from there it grows in one of three directions, which rules out the other two. It can be upgraded while it walks and fights.
@@ -584,25 +586,7 @@ Between runs the player looks at a sector of thirteen worlds: four rings of thre
 1. **Every building matters twice** — functionally useful (economy/production) AND physically reshapes horde pathing.
 2. **Escalating hordes force periodic "wall audits"** — you must keep re-evaluating your maze as the map and wave size grow.
 3. **One world, one life** — losing the Town Hall loses the world, and on a new one also one of the three charters of the campaign.
-4. **Readability over realism** — even with placeholder art, the player must read "wall," "turret," "economy building," "horde" at a glance from a top-down/iso-ish 3D camera.
-
-## Vertical slice scope (Milestone 0)
-This is where the game started. Everything on this list is done, and the game has gone past it.
-
-Goal: prove the emergent-pathing mechanic is fun before building anything else around it.
-
-- One small bounded map, single horde spawn point ("nest"), single core objective (Town Hall).
-- Building roster: **Town Hall** (core, must survive), **Stone Cutter** and **Forestry Station**, **Wall/Barricade**, one basic **Defense Tower**.
-- Resource costs gate building placement — just enough friction to make wall placement a real decision, not free.
-- One escalating wave sequence: waves spawn on a timer and grow, ending in one "big wave" — WAB's tension arc in miniature.
-- Success: survive the big wave. Failure: horde reaches Town Hall.
-- **Explicitly out of scope for M0**: tech tree, multiple maps, unit micro/abilities, campaign structure, real art.
-
-## Placeholder art strategy
-- Buildings without a model of their own: a colony module in the color of the type, with its icon on the roof.
-- Units and enemies: low-poly models with a mesh per pose, and capsules for a type without one, rendered via `MultiMeshInstance3D` for cheap instancing at scale.
-- Distinguish by silhouette/color, not detail — this forces the mechanic to be readable and fun on shape language alone, which is the actual test of "cheap art works."
-- Every placeholder gets a 1-line note on what it'd become if replaced with licensed/in-house art later — keeps the door open without doing the work now.
+4. **Readability over realism** — however much is going on, the player must read "wall," "turret," "economy building," "horde" at a glance from a top-down/iso-ish 3D camera.
 
 ## Open questions and decisions
 Open questions are [issues](https://github.com/ergooding/quadrillions/issues). Choices already made, and why, are in [DECISIONS.md](DECISIONS.md).
