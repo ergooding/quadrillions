@@ -10,6 +10,12 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-29
 
+### The interface makes room for the map
+With nothing selected, the map now has about 80% of the window instead of 60%, and about 70% with a selection.
+- **Decided by Evan:** a cleanup of the interface into a more cohesive version of what there was, with a lot of visibility, because the map will be expanded. That it goes into `main` right away, to try it out.
+- **Result:** in `main`. "What is on the screen" in [DESIGN.md](DESIGN.md) describes it.
+- **Unconfirmed:** the layout. That the console is lower, with the commands in two rows, and Demolish and Cancel in a column beside them. That the panel of what is selected is gone while nothing is, and the list of keys that was there is in the menu. That the wave, the health of the Town Hall and the pause button are in the top bar. That one Menu button replaces Settings, Save/Load and the box with the map number that came up with every pause. Thinner frames, larger titles of windows, and dark sheets without a frame for tooltips and the mission. Smaller letters for descriptions and the mission. That the interface size can be set from 100% down to 60%, and starts at 100%.
+
 ### Towers are far stronger than units, and waves come further apart
 Towers and units have different jobs. Units fight each other for longer, on excursions between the waves. Only towers can deal with a large surge.
 - **Decided by Evan:** a huge difference in power between towers and units, more time between waves to allow for excursions, more drawn out fights between units, and that large surges can only be dealt with by towers, or withstood by certain vehicles and groups of units.

@@ -94,9 +94,8 @@ func _ready() -> void:
 	_text.meta_hover_ended.connect(func(_meta: Variant) -> void: _preview.visible = false)
 
 	_preview = FramedPanel.new()
-	_preview.rivets = false
+	_preview.is_slip = true
 	_preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_preview.screens = [Rect2(8.0, 8.0, -8.0, -8.0)]
 	_preview.visible = false
 	add_child(_preview)
 	_preview_text = make_text()

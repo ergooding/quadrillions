@@ -21,12 +21,12 @@ const BRASS_DARK := Color(0.24, 0.15, 0.06)
 const OUTLINE := Color(0.02, 0.018, 0.015)
 
 ## Width of the frame around a plate, in interface units.
-const FRAME: int = 10
+const FRAME: int = 8
 ## The rod of bronze in that frame, from the outside in.
 const ROD: Array[Color] = [
-	OUTLINE, BRASS_DARK, BRASS, BRASS_LIGHT, BRASS, Color(0.40, 0.27, 0.11), BRASS_DARK, OUTLINE,
+	OUTLINE, BRASS_DARK, BRASS_LIGHT, BRASS, BRASS_DARK, OUTLINE,
 ]
-const STUD_SIZE: int = 18
+const STUD_SIZE: int = 14
 
 ## Icons are written down on a grid of this size, and shown at twice that.
 const ICON_SIZE := Vector2i(26, 22)
@@ -209,6 +209,15 @@ static func draw_plate(item: CanvasItem, rect: Rect2, rivets: bool = true) -> vo
 		rect.end - Vector2.ONE * reach,
 	]:
 		item.draw_texture_rect(stud(), Rect2(corner, Vector2.ONE * STUD_SIZE), false)
+
+
+## A dark slip with a thin edge, for what lies on the map for a moment or stays out of the way.
+## The map shines through a little.
+static func draw_slip(item: CanvasItem, rect: Rect2) -> void:
+	item.draw_rect(rect, Color(SCREEN, 0.86))
+	draw_bevel(item, rect, OUTLINE, OUTLINE)
+	draw_bevel(item, rect.grow(-1.0), BRASS, BRASS.darkened(0.35))
+	draw_bevel(item, rect.grow(-2.0), Color(OUTLINE, 0.6), Color(OUTLINE, 0.6))
 
 
 ## A dark screen sunk into a plate. rect is the visible screen itself; the rim

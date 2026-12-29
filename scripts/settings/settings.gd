@@ -20,6 +20,7 @@ const DEFAULTS: Dictionary = {
 	&"feed_readout": false,    ## the recording lamp, clock and heading in the picture
 	&"feed_over_interface": false,
 	&"full_screen": false,
+	&"interface_size": 1.0,    ## of everything drawn over the world; smaller shows more of it
 	&"edge_panning": true,
 	&"pan_speed": 1.0,         ## times the speed of the camera
 	&"camera_sway": 0.3,       ## from 0 to 1, see CameraSway
@@ -39,6 +40,7 @@ func _ready() -> void:
 	# Leave the window alone unless asked, because it may have been started in another way.
 	if is_on(&"full_screen"):
 		_apply_window()
+	_apply_size()
 	add_child(DroneFeed.new())
 
 
@@ -63,6 +65,8 @@ func change(id: StringName, value: Variant) -> void:
 	_is_saved = false
 	if id == &"full_screen":
 		_apply_window()
+	elif id == &"interface_size":
+		_apply_size()
 	changed.emit()
 
 
@@ -101,6 +105,10 @@ func _apply_window() -> void:
 	DisplayServer.window_set_mode(
 		DisplayServer.WINDOW_MODE_FULLSCREEN if is_on(&"full_screen")
 		else DisplayServer.WINDOW_MODE_WINDOWED)
+
+
+func _apply_size() -> void:
+	get_tree().root.content_scale_factor = clampf(amount(&"interface_size"), 0.5, 1.0)
 
 
 ## Windows over the game keep their keys to themselves, so this only hears the rest.

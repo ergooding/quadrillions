@@ -38,8 +38,10 @@ func make_plate(plate_size: Vector2, title: String) -> void:
 	plate.offset_bottom = fitting.y * 0.5
 	add_child(plate)
 
-	var head := UiArt.label(title, UiArt.GOLD)
-	head.position = Vector2(EDGE + 6.0, 20.0)
+	# As large as the names of things elsewhere, if the buttons leave room for that.
+	var is_large := UiArt.text_width(title, 3.0) < fitting.x - 270.0
+	var head := UiArt.label(title, UiArt.GOLD, 3.0 if is_large else 2.0)
+	head.position = Vector2(EDGE + 4.0, 13.0 if is_large else 19.0)
 	plate.add_child(head)
 	add_right_button("Close", 0.0, close)
 
@@ -50,6 +52,12 @@ func _exit_tree() -> void:
 
 func close() -> void:
 	queue_free()
+
+
+## Close it because the player leaves the run. The next scene starts with time going on.
+func leave() -> void:
+	_was_paused = false
+	close()
 
 
 ## A button in the head, counted from the left edge.

@@ -31,7 +31,7 @@ The locals are civilizations at different levels of technology, none of which tr
 - Numbers live in data files: costs and income in `resources/building_data/`, drops in `resources/enemy_data/`, starting amounts in `resources/map_data/`.
 
 ## The map
-Every run gets a new map of 192 by 192 cells, made from a number. The number is shown while paused, where the player can also type one in to play that map, or start over on a new one. The same number gives the same map, and with the same landing also the same streams.
+Every run gets a new map of 192 by 192 cells, made from a number. The number is shown in the menu of the run, where the player can also type one in to play that map, or start over on a new one. The same number gives the same map, and with the same landing also the same streams.
 
 - **Landing**: a run starts with a look over the map, or in fog over the land around the landing zone, where the player clicks on the spot for the Town Hall. It can land within 30 cells of the middle of the map (the yellow line), and with an open cell on every side. For the spot under the cursor, the screen shows the building area and counts the stone, timber and room in it, and, unless there is fog, the cells to the nearest locals. After the click, the Town Hall comes down from orbit, and time starts. `landing_radius` and `landing_room` in the map's recipe set the limits.
 
@@ -67,7 +67,7 @@ The game explains itself in a handbook of articles that link to each other, in a
 - Time stands still while it is open, and goes on afterwards if it did before.
 
 ## Main menu and debug mode
-The game opens on a menu: continue the campaign, a new campaign, a saved game, a single run of Exploration or of Waves, debug mode, the handbook, settings, or quit. A map number can be typed in for a single or a debug run. While paused, and at the end of a run, there is a way back to the menu.
+The game opens on a menu: continue the campaign, a new campaign, a saved game, a single run of Exploration or of Waves, debug mode, the handbook, settings, or quit. A map number can be typed in for a single or a debug run. The Menu button during a run, and the end of a run, have a way back to it.
 
 Debug mode is a normal run with extra buttons, for trying out defenses:
 - **Emitters** are placed on the map and send out enemies at a steady rate, from one every two seconds to 20 a second. Clicking one removes it. Nothing comes out while a building stands on it.
@@ -98,8 +98,9 @@ The game can look as if a drone sent it by antenna to a television of the 1980s:
 - It changes nothing about the game. The picture isn't bent, so clicks land on what is under the cursor.
 
 ## Settings
-F10, the button at the top left, or the menu open the settings, which pause the game. They take effect at once, and are kept for the next time.
+F10 or the menu open the settings, which pause the game. They take effect at once, and are kept for the next time.
 - **Drone feed**: on or off, strength, interference (how bad the reception is), glow, afterimage, softness, glass, the readout, and whether it lies over the interface or only over the world.
+- **Interface size**: from 100% down to 60%, so that panels and letters take less of the window and more of the map shows.
 - **Saving, window and camera**: whether runs save themselves, full screen, whether the edges of the window move the camera, how fast it moves, and how much it wobbles: like a drone, the camera leans into each movement and swings for about a second where it stops. While the ground is dragged along it stays under the cursor.
 - **Performance**: whether it shows what takes the time of every frame, and whether it writes that down for every run.
 
@@ -137,6 +138,13 @@ Building relative to other buildings only works if the player can see the rules,
 - **Undo**: Ctrl+Z takes back the last building, whole line or circle of walls or removal, also while paused, and Ctrl+Y (or Ctrl+Shift+Z) does it again. Undoing a placement gives the full cost back, as demolishing does. Undoing a removal costs what the removal returned. The building comes back as it was, damage and flag included, if it was removed less than 10 seconds of game time ago; after that, workers have to build it again. A training queue doesn't come back, because its cost was returned. Buildings the locals destroyed are skipped.
 - **Build menu**: buildings are grouped as Civic (Town Hall, extraction, later economy), Military (Barracks, Factory) and Defensive (walls and towers). `category` in a building's data file decides its page, with up to eight buildings each. It is open while nothing is selected, and B opens it while workers are. A building's own letter works on every page. A click places one building, and with Shift held more can be placed. Towers and walls go on without Shift until the player stops with a right click or Esc, or picks something else (`is_repeated` in the data file).
 - **Groups act together**: an upgrade goes to every selected building of the type that leads the selection, as far as the resources last, a unit is trained where the queue is shortest, and demolishing is undone in one step.
+
+## What is on the screen
+The map gets as much of the window as possible.
+- **The top bar** has everything that counts at any time: resources, the pause button, the next wave with the health of the Town Hall below it, the number of units, locals and kills, policies, the handbook and the menu.
+- **At the bottom** are the minimap on the left and the commands on the right. What is selected or being placed shows beside the commands, and only while there is something.
+- **The mission** is a small sheet at the top right, which F9 hides.
+- **The menu** stops time and has saved games, settings, the handbook, another map or the way out, and a list of keys. Pausing with Space opens nothing, so that it doesn't get in the way of planning.
 
 ## Controls
 The controls are those of Warcraft 3, with its default keys. **A letter presses the button that shows it**, so what it does depends on the selection.

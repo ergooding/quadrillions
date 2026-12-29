@@ -140,6 +140,8 @@ Rationale:
 - Rules about combat that several kinds share are in the parts: `AttackAbility.can_reach` (range, high ground, cliffs), `damage_to` (armor) and `climb_force`.
 - `Price` is what something costs: resources, supplies, time and upkeep. Buttons, tooltips, decree cards and the top bar all show the same one, drawn by `PriceRow` or `ConsoleButton`.
 - `StatTiles` shows what one selected unit, tower or walking building can do, a tile for each of its parts that has a number worth comparing. A new part gets its tile in `_other_stats`. It finds the improvement for a stat by what its steps change, so a new one needs no code there.
+- `GameMenu` is the menu during a run. It steps aside for the windows it opens, and must be closed with `leave` before the scene changes, or the next one would start paused.
+- The interface size is `content_scale_factor` of the window (`Settings`). `UiArt` draws its letters again when it changes.
 - `SelectionIcons` shows a selection of several things, from `Selection.subgroups()`. A click goes through `HUD.selection_picked` to `Selection.pick`.
 - `IconStudio` takes a picture of each model at the start and hands it to `UiArt.set_icon`. What has no model, and headless runs, use the painted icon from `IconArt`.
 - `PixelFont.fill` draws the letters for the pixels of the window, so that all strokes are equally thick at any size. `UiArt` fills the fonts again when the window's scale changes.

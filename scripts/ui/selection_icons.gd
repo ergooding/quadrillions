@@ -7,7 +7,7 @@ extends Control
 ## An icon was clicked: everything it stands for, and whether Shift was held.
 signal picked(things: Array, with_shift: bool)
 
-const CELL := Vector2(58.0, 55.0)
+const CELL := Vector2(58.0, 50.0)
 const GAP: float = 2.0
 const COLUMNS: int = 9
 const ROWS: int = 2

@@ -7,6 +7,8 @@ var icon: Texture2D = null:
 		icon = value
 		queue_redraw()
 var text: String = ""
+## Shows the icon at half its size, for buttons in a bar.
+var has_small_icon: bool = false
 ## Key shown in the corner.
 var hotkey: String = ""
 ## Draws a gold frame, for the command in use.
@@ -72,14 +74,18 @@ func _draw() -> void:
 
 	if icon != null:
 		var tint := Color(0.42, 0.42, 0.46) if dimmed else Color.WHITE
-		var at := ((size - icon.get_size()) * 0.5).floor()
+		var shown := icon.get_size() * (0.5 if has_small_icon else 1.0)
+		var at := ((size - shown) * 0.5).floor()
 		if has_price:
-			at.y = 4.0
+			at.y = 2.0
 		at += shift
 		# A button narrower than its icon shows the middle of it.
-		var cut := maxf(ceilf((icon.get_width() - size.x) * 0.5) + 3.0, 0.0)
+		var cut := maxf(ceilf((shown.x - size.x) * 0.5) + 3.0, 0.0)
 		var part := Rect2(cut, 0.0, icon.get_width() - cut * 2.0, icon.get_height())
-		draw_texture_rect_region(icon, Rect2(at + Vector2(cut, 0.0), part.size), part, tint)
+		if has_small_icon:
+			draw_texture_rect(icon, Rect2(at, shown), false, tint)
+		else:
+			draw_texture_rect_region(icon, Rect2(at + Vector2(cut, 0.0), part.size), part, tint)
 	if has_price:
 		_draw_price(shift)
 	if text != "":
@@ -113,7 +119,7 @@ func _draw_price(shift: Vector2) -> void:
 		rows = [types.slice(0, 1), types.slice(1)]
 		if _price_width(rows[1], letters) > room:
 			letters = 1.0
-	var top := 48.0 if rows.size() == 1 else 44.0
+	var top := size.y - (22.0 if rows.size() == 1 else 27.0)
 	var strip := Rect2(Vector2(3.0, top) + shift, Vector2(size.x - 6.0, size.y - top - 3.0))
 	draw_rect(strip, UiArt.SCREEN)
 	for i: int in range(rows.size()):

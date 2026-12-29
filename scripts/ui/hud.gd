@@ -1,6 +1,7 @@
-## HUD — the in-game interface, laid out like a classic 90s RTS: resources along
-## the top, and a console along the bottom with the minimap, the selected thing
-## and a grid of command buttons. Built entirely in code.
+## HUD — the in-game interface, laid out like a classic 90s RTS: resources, the next wave and
+## the menu along the top, and a console along the bottom with the minimap, the selected thing
+## and a grid of command buttons. It leaves as much of the map open as it can: what is selected
+## only shows while there is something. Built entirely in code.
 ## It only shows state and emits requests; main.gd decides what they do.
 class_name HUD
 extends CanvasLayer
@@ -21,7 +22,7 @@ signal cancel_requested
 ## An icon of what is selected was clicked; see Selection.pick.
 signal selection_picked(things: Array, with_shift: bool)
 signal pause_requested
-## The player wants to start over; see MapPanel.
+## The player wants to start over; see GameMenu.
 signal restart_requested(run_seed: int)
 ## The player wants to leave the run.
 signal menu_requested
@@ -37,29 +38,44 @@ signal government_requested
 const TOP_HEIGHT: float = 40.0
 ## Seconds after which everything shown is brought up to date.
 const REFRESH_INTERVAL: float = 0.1
-const MINIMAP_SIZE: float = 224.0
-const MARGIN: float = 14.0
-const SIDE_HEIGHT: float = MINIMAP_SIZE + MARGIN * 2.0
-const CENTER_HEIGHT: float = 176.0
-const BUTTON_SIZE := Vector2(72.0, 72.0)
-const BUTTON_GAP: float = 4.0
+const MARGIN: float = 12.0
+## The panels stand on the edge of the window, with the outer side of their frame beyond it.
+const BEYOND: float = UiArt.FRAME
+const MINIMAP_SIZE: float = 200.0
+## How far the minimap reaches into the window, up and to the right.
+const SIDE_HEIGHT: float = MINIMAP_SIZE + MARGIN * 2.0 - BEYOND
+const BUTTON_SIZE := Vector2(66.0, 66.0)
+const BUTTON_GAP: float = 3.0
 const COLUMNS: int = 4
-const ROWS: int = 3
-## Command slots the build menu fills. The last row is for other commands.
-const BUILD_SLOTS: int = COLUMNS * (ROWS - 1)
-const CARD_WIDTH: float = BUTTON_SIZE.x * COLUMNS + BUTTON_GAP * (COLUMNS - 1) + MARGIN * 2.0
-const PORTRAIT_SIZE := Vector2(120.0, 148.0)
-const RESOURCE_WIDTH: float = 90.0
+const ROWS: int = 2
+## Command slots the build menu fills. After them comes a column for taking something back.
+const BUILD_SLOTS: int = COLUMNS * ROWS
+const DEMOLISH_SLOT: int = BUILD_SLOTS
+const BACK_SLOT: int = BUILD_SLOTS + 1
+const BACK_GAP: float = 8.0
+const INNER_HEIGHT: float = BUTTON_SIZE.y * ROWS + BUTTON_GAP * (ROWS - 1)
+const CONSOLE_HEIGHT: float = INNER_HEIGHT + MARGIN * 2.0 - BEYOND
+const CARD_WIDTH: float = (
+	BUTTON_SIZE.x * (COLUMNS + 1) + BUTTON_GAP * (COLUMNS - 1) + BACK_GAP + MARGIN * 2.0 - BEYOND)
+## What is selected fills the space between the two in the narrowest window, and no more.
+const INFO_WIDTH: float = 1280.0 - SIDE_HEIGHT - CARD_WIDTH
+const PORTRAIT_SIZE := Vector2(100.0, INNER_HEIGHT)
+const RESOURCE_WIDTH: float = 84.0
+const SUPPLIES_WIDTH: float = 106.0
+const COUNT_WIDTH: float = 76.0
+const BAR_BUTTON: float = 30.0
 ## Buttons for the units a building is training.
 ## Narrow enough for twelve in a row.
-const QUEUE_BUTTON_SIZE := Vector2(42.0, 48.0)
+const QUEUE_BUTTON_SIZE := Vector2(42.0, 42.0)
 const QUEUE_GAP: float = 2.0
-const TOOLTIP_WIDTH: float = 380.0
+const TOOLTIP_WIDTH: float = 360.0
+const TOOLTIP_EDGE: float = 12.0
 ## Seconds for which F1 opens what a message told about.
 const SUGGESTION_TIME: float = 15.0
 ## Height of a line of what a selected thing can do.
-const STATS_LINE: float = 22.0
-const TRACKER_WIDTH: float = 330.0
+const STATS_LINE: float = 21.0
+const STATS_TOP: float = 53.0
+const TRACKER_WIDTH: float = 300.0
 
 ## Pages of the build menu, in button order: [category, icon, name, what is on it, key]. The
 ## letters of the buildings work next to these, so all must differ.
@@ -167,20 +183,21 @@ var _resource_labels: Dictionary = {}   # resource id -> Label
 var _drain_labels: Dictionary = {}      # resource id -> Label
 var _icon_studio: IconStudio = null
 var _wave_label: Label = null
-var _map_panel: MapPanel = null
-var _enemies_label: Label = null
+## The numbers of units, locals and kills.
+var _count_labels: Array[Label] = []
 var _town_hall_bar: Control = null
 var _paused_label: Label = null
 var _message_label: Label = null
 var _flash_label: Label = null
 
+## Everything about what is selected.
+var _info_panel: FramedPanel = null
 var _name_label: Label = null
 var _health_bar: Control = null
 var _health_label: Label = null
 var _stats_label: Label = null
 var _placing_price: PriceRow = null
 var _description_label: Label = null
-var _help: Control = null
 ## What is selected as icons, if it is more than one thing.
 var _icons: SelectionIcons = null
 ## What the one selected unit or tower can do, what it goes for or is busy with, and its kills.
@@ -228,6 +245,7 @@ var _pointed_price: Price = null
 var _refresh_left: float = 0.0
 var _tooltip_owner: Control = null
 var _tracker: FramedPanel = null
+var _tracker_title: Label = null
 var _tracker_label: Label = null
 
 ## Title of the Handbook article that a message told about, and those told about so far.
@@ -263,10 +281,6 @@ func _ready() -> void:
 	_build_command_panel()
 	_build_messages()
 	_build_tracker()
-	_build_handbook_button()
-	_build_government_button()
-	_build_settings_button()
-	_build_saves_button()
 	_build_tooltip()
 
 	Economy.changed.connect(_refresh_resources)
@@ -282,20 +296,19 @@ static func covered_top() -> float:
 
 
 static func covered_bottom() -> float:
-	return CENTER_HEIGHT
+	return CONSOLE_HEIGHT
 
 
 ## True if an area of the screen shows any of the map, in a window of a size.
 static func shows_map_in(area: Rect2, window: Vector2) -> bool:
-	var open := Rect2(0.0, TOP_HEIGHT, window.x, window.y - TOP_HEIGHT - CENTER_HEIGHT)
+	var open := Rect2(0.0, TOP_HEIGHT, window.x, window.y - TOP_HEIGHT)
 	if not open.intersects(area, true):
 		return false
 	var shown := open.intersection(area)
-	# The panels in the corners stand out above the rest of the console.
-	var top := window.y - SIDE_HEIGHT
+	var width := CARD_WIDTH + INFO_WIDTH
 	return not (
-		Rect2(0.0, top, SIDE_HEIGHT, SIDE_HEIGHT).encloses(shown)
-		or Rect2(window.x - CARD_WIDTH, top, CARD_WIDTH, SIDE_HEIGHT).encloses(shown)
+		Rect2(0.0, window.y - SIDE_HEIGHT, SIDE_HEIGHT, SIDE_HEIGHT).encloses(shown)
+		or Rect2(window.x - width, window.y - CONSOLE_HEIGHT, width, CONSOLE_HEIGHT).encloses(shown)
 	)
 
 
@@ -862,7 +875,6 @@ func clear_message() -> void:
 
 func set_paused(paused: bool) -> void:
 	_paused_label.visible = paused
-	_map_panel.visible = paused
 	_pause_button.icon = UiArt.icon("resume" if paused else "pause")
 	_pause_button.active = paused
 
@@ -871,87 +883,148 @@ func set_paused(paused: bool) -> void:
 # Construction
 # ---------------------------------------------------------------------------
 
+## Everything there is to know at any time, in one line: what the player has, the next wave and
+## the Town Hall, who is there, and the way to the windows.
 func _build_top_bar() -> void:
 	var bar := FramedPanel.new()
 	bar.rivets = false
 	bar.anchor_right = 1.0
 	# Only the lower edge of its frame shows.
-	bar.offset_left = -UiArt.FRAME
-	bar.offset_right = UiArt.FRAME
-	bar.offset_top = -UiArt.FRAME
+	bar.offset_left = -BEYOND
+	bar.offset_right = BEYOND
+	bar.offset_top = -BEYOND
 	bar.offset_bottom = TOP_HEIGHT
 	_root.add_child(bar)
+	# What belongs in it goes in here, so that its corner is that of the window.
+	var row := Control.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.set_anchors_preset(Control.PRESET_FULL_RECT)
+	row.offset_left = BEYOND
+	row.offset_top = BEYOND + 1.0
+	row.offset_right = -BEYOND
+	bar.add_child(row)
 
+	var x := 6.0
 	for type: String in Economy.NAMES:
-		_add_resource(bar, type)
+		var width := SUPPLIES_WIDTH if type == Economy.SUPPLIES else RESOURCE_WIDTH
+		_add_resource(row, type, Rect2(x, 0.0, width, BAR_BUTTON))
+		x += width
+	_build_wave_clock(row)
 
-	_enemies_label = UiArt.label("", UiArt.TEXT)
-	_enemies_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_enemies_label.anchor_left = 1.0
-	_enemies_label.anchor_right = 1.0
-	_enemies_label.offset_left = -420.0
-	_enemies_label.offset_right = -16.0 - UiArt.FRAME
-	_enemies_label.offset_top = 6.0 + UiArt.FRAME
-	bar.add_child(_enemies_label)
+	x = -6.0
+	x = _add_bar_button(row, "Menu", x, 68.0, open_menu, "Menu", "", func() -> String:
+		return "Save or load, settings, another map or the way out, and a list of keys.").offset_left
+	x = _add_bar_button(row, "?", x - 3.0, 30.0, func() -> void:
+		HandbookWindow.open(get_tree(), handbook_topic()), "Handbook", "[F1]", func() -> String:
+			return "Explains everything in the game. Press F1 with the cursor on another button to read about that.").offset_left
+	# Its lamps are the places for policies, lit for those in force.
+	_government_button = _add_bar_button(row, "Policies", x - 3.0, 134.0, func() -> void:
+		government_requested.emit(), "Government", "[F2]", _government_text)
+	x = _government_button.offset_left - 6.0
+	for i: int in range(3):
+		_add_count(row, ["Units", "Locals", "Killed"][i], x - COUNT_WIDTH * (3 - i))
 
-	# Hanging plate with the wave timer and the Town Hall's health.
-	var plate := FramedPanel.new()
-	plate.anchor_left = 0.5
-	plate.anchor_right = 0.5
-	plate.offset_left = -170.0
-	plate.offset_right = 170.0
-	plate.offset_bottom = 72.0
-	plate.screens = [Rect2(MARGIN, MARGIN, -MARGIN, -MARGIN)]
-	_root.add_child(plate)
+
+## A button at the right end of the top bar. right is where it ends, from that side.
+func _add_bar_button(
+		row: Control, text: String, right: float, width: float, action: Callable,
+		title: String, key: String, help: Callable) -> ConsoleButton:
+	var button := ConsoleButton.new()
+	button.text = text
+	button.anchor_left = 1.0
+	button.anchor_right = 1.0
+	button.offset_left = right - width
+	button.offset_right = right
+	button.offset_bottom = BAR_BUTTON
+	button.pressed.connect(action)
+	_attach_tooltip(button, title, key, help)
+	row.add_child(button)
+	return button
+
+
+## A number with what it counts above it.
+func _add_count(row: Control, title: String, x: float) -> void:
+	var number := UiArt.label("0")
+	for label: Label in [UiArt.label(title, UiArt.TEXT_DIM, 1.25), number]:
+		label.anchor_left = 1.0
+		label.anchor_right = 1.0
+		label.offset_left = x
+		label.offset_right = x + COUNT_WIDTH - 6.0
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		label.offset_top = 10.0 if label == number else 0.0
+		row.add_child(label)
+	_count_labels.append(number)
+
+
+## The pause button, what comes next, and below that the health of the Town Hall.
+func _build_wave_clock(row: Control) -> void:
+	var clock_area := Control.new()
+	clock_area.anchor_left = 0.5
+	clock_area.anchor_right = 0.5
+	clock_area.offset_left = -144.0
+	clock_area.offset_right = 144.0
+	clock_area.offset_bottom = BAR_BUTTON
+	clock_area.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(clock_area)
+	_pause_button = ConsoleButton.new()
+	_pause_button.icon = UiArt.icon("pause")
+	_pause_button.has_small_icon = true
+	_pause_button.size = Vector2(40.0, BAR_BUTTON)
+	_pause_button.pressed.connect(func() -> void: pause_requested.emit())
+	_attach_tooltip(_pause_button, "Pause", "[Space]", func() -> String:
+		return "Stop time. You can still look around and build.")
+	clock_area.add_child(_pause_button)
+
+	var state := Control.new()
+	state.position = Vector2(46.0, 0.0)
+	state.size = Vector2(242.0, BAR_BUTTON)
+	_attach_tooltip_from(state, func() -> PackedStringArray:
+		if not is_instance_valid(_town_hall):
+			return PackedStringArray(["", "", ""])
+		var data: BuildingData = _town_hall.get_meta("building_data")
+		return PackedStringArray([data.display_name, "[Backspace]", "The bar is its health: %d of %d." % [
+			ceili(BuildGrid.get_health(_town_hall)), ceili(data.max_health)]]))
+	clock_area.add_child(state)
 	_wave_label = UiArt.label("", UiArt.GOLD)
 	_wave_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_wave_label.anchor_right = 1.0
-	_wave_label.offset_top = 16.0
-	plate.add_child(_wave_label)
-	var bar_label := UiArt.label("Town Hall", UiArt.TEXT_DIM)
-	bar_label.position = Vector2(24.0, 36.0)
-	plate.add_child(bar_label)
+	_wave_label.position.y = 0.0
+	_wave_label.size.x = state.size.x
+	state.add_child(_wave_label)
 	_town_hall_bar = _make_health_bar(func() -> float: return _town_hall_health)
-	_town_hall_bar.position = Vector2(132.0, 40.0)
-	_town_hall_bar.size = Vector2(186.0, 12.0)
-	plate.add_child(_town_hall_bar)
+	_town_hall_bar.position = Vector2(0.0, 21.0)
+	_town_hall_bar.size = Vector2(state.size.x, 9.0)
+	state.add_child(_town_hall_bar)
 
-	_paused_label = UiArt.label("PAUSED", UiArt.GOLD, 4)
-	_paused_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_paused_label.anchor_right = 1.0
-	_paused_label.offset_top = 82.0
-	_paused_label.visible = false
-	_root.add_child(_paused_label)
 
-	_map_panel = MapPanel.new()
-	_map_panel.position = Vector2(MARGIN, TOP_HEIGHT + MARGIN * 2.0 + 28.0)
-	_map_panel.visible = false
-	_map_panel.restart_requested.connect(
-		func(run_seed: int) -> void: restart_requested.emit(run_seed))
-	_map_panel.menu_requested.connect(func() -> void: menu_requested.emit())
-	_root.add_child(_map_panel)
+## Everything that isn't part of playing. Time stands still while it is open.
+func open_menu() -> void:
+	var menu := GameMenu.new()
+	menu.saves_requested.connect(saves_requested.emit)
+	menu.restart_requested.connect(restart_requested.emit)
+	menu.leave_requested.connect(menu_requested.emit)
+	add_child(menu)
 
 
 ## An icon and an amount in the top bar, explained when pointed at.
-func _add_resource(bar: Control, type: String) -> void:
+func _add_resource(row: Control, type: String, place: Rect2) -> void:
 	var cell := Control.new()
-	cell.position = Vector2(10.0 + _resource_labels.size() * RESOURCE_WIDTH, 0.0) + Vector2.ONE * UiArt.FRAME
-	cell.size = Vector2(RESOURCE_WIDTH, 30.0)
-	bar.add_child(cell)
+	cell.position = place.position
+	cell.size = place.size
+	row.add_child(cell)
 	var icon := TextureRect.new()
 	icon.texture = UiArt.icon(type)
 	icon.texture_filter = UiArt.FILTER
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.size = UiArt.ICON_SIZE
-	icon.position.y = 4.0
+	icon.position.y = 3.0
 	cell.add_child(icon)
 	var label := UiArt.label("", UiArt.TEXT)
 	label.position = Vector2(30.0, 0.0)
 	cell.add_child(label)
 	_resource_labels[type] = label
 	var drain := UiArt.label("", UiArt.YELLOW, 1.25)
-	drain.position = Vector2(30.0, 18.0)
+	drain.position = Vector2(30.0, 17.0)
 	cell.add_child(drain)
 	_drain_labels[type] = drain
 	_attach_tooltip(cell, Economy.display_name(type), "", func() -> String:
@@ -966,6 +1039,7 @@ func _add_resource(bar: Control, type: String) -> void:
 
 func _build_minimap_panel() -> void:
 	var panel := _add_console_panel(SIDE_HEIGHT)
+	panel.offset_left = -BEYOND
 	panel.offset_right = SIDE_HEIGHT
 	panel.screens = [Rect2(MARGIN, MARGIN, MINIMAP_SIZE, MINIMAP_SIZE)]
 	_minimap = Minimap.new()
@@ -994,10 +1068,13 @@ func _build_minimap_panel() -> void:
 
 func _build_info_panel() -> void:
 	var portrait_space := PORTRAIT_SIZE.x + MARGIN
-	var panel := _add_console_panel(CENTER_HEIGHT)
+	var panel := _add_console_panel(CONSOLE_HEIGHT)
+	_info_panel = panel
+	panel.visible = false
+	panel.anchor_left = 1.0
 	panel.anchor_right = 1.0
-	# Tuck the ends under the taller side panels.
-	panel.offset_left = SIDE_HEIGHT - 4.0
+	# Tuck the ends under the panels beside it.
+	panel.offset_left = -CARD_WIDTH - INFO_WIDTH - 4.0
 	panel.offset_right = -CARD_WIDTH + 4.0
 	panel.screens = [Rect2(MARGIN, MARGIN, -portrait_space - MARGIN, -MARGIN)]
 	_root.move_child(panel, 0)
@@ -1013,14 +1090,14 @@ func _build_info_panel() -> void:
 	panel.add_child(screen)
 
 	_name_label = UiArt.label("", UiArt.TEXT, 3)
-	_name_label.position = Vector2(14.0, 2.0)
+	_name_label.position = Vector2(12.0, 0.0)
 	screen.add_child(_name_label)
 	_health_bar = _make_health_bar(func() -> float: return _shown_health)
-	_health_bar.position = Vector2(14.0, 36.0)
+	_health_bar.position = Vector2(12.0, 34.0)
 	_health_bar.size = Vector2(170.0, 14.0)
 	screen.add_child(_health_bar)
 	_health_label = UiArt.label()
-	_health_label.position = Vector2(194.0, 32.0)
+	_health_label.position = Vector2(192.0, 30.0)
 	screen.add_child(_health_label)
 	_placing_price = PriceRow.new()
 	_placing_price.position = Vector2(8.0, 29.0)
@@ -1029,15 +1106,15 @@ func _build_info_panel() -> void:
 	_stats_label.add_theme_constant_override("line_spacing", 0)
 	_stats_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_stats_label.anchor_right = 1.0
-	_stats_label.offset_left = 14.0
+	_stats_label.offset_left = 12.0
 	_stats_label.offset_right = -6.0
-	_stats_label.offset_top = 57.0
+	_stats_label.offset_top = STATS_TOP
 	screen.add_child(_stats_label)
-	_description_label = UiArt.label("", UiArt.TEXT_DIM)
+	_description_label = UiArt.label("", UiArt.TEXT_DIM, 1.5)
 	_description_label.add_theme_constant_override("line_spacing", 0)
 	_description_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_description_label.anchor_right = 1.0
-	_description_label.offset_left = 14.0
+	_description_label.offset_left = 12.0
 	_description_label.offset_right = -10.0
 	screen.add_child(_description_label)
 
@@ -1053,7 +1130,7 @@ func _build_info_panel() -> void:
 	_stat_tiles.anchor_right = 1.0
 	_stat_tiles.offset_left = 4.0
 	_stat_tiles.offset_right = -4.0
-	_stat_tiles.offset_top = 57.0
+	_stat_tiles.offset_top = STATS_TOP + 2.0
 	_stat_tiles.visible = false
 	screen.add_child(_stat_tiles)
 	for tile: StatTiles.Tile in _stat_tiles.tiles:
@@ -1062,12 +1139,12 @@ func _build_info_panel() -> void:
 	_kills_label = UiArt.label("", UiArt.GOLD)
 	_path_lamps = Control.new()
 	_path_lamps.size = Vector2(36.0, 12.0)
-	_path_lamps.position.y = 14.0
+	_path_lamps.position.y = 12.0
 	_path_lamps.visible = false
 	_path_lamps.draw.connect(_draw_path_lamps)
 	screen.add_child(_path_lamps)
 	_attach_tooltip_from(_path_lamps, _explain_path)
-	for right: Array in [[_kills_label, 8.0], [_aim_label, 35.0]]:
+	for right: Array in [[_kills_label, 6.0], [_aim_label, 33.0]]:
 		var label: Label = right[0]
 		label.anchor_left = 1.0
 		label.anchor_right = 1.0
@@ -1079,25 +1156,6 @@ func _build_info_panel() -> void:
 	_aim_label.anchor_left = 0.0
 	_aim_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_aim_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-
-	_help = Control.new()
-	_help.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	screen.add_child(_help)
-	var controls: Array[PackedStringArray] = [
-		["Left", "select"], ["Right", "order"], ["Ctrl+1", "set group"], ["1", "its group"],
-		["F8", "idle worker"], ["Backsp.", "Town Hall"], ["Enter", "last alert"], ["Arrows", "camera"],
-		["Space", "pause"], ["Ctrl+Z", "undo"], ["Alt", "counts"], ["F1", "help"],
-	]
-	# Where each column starts, and how much room its keys take.
-	var columns: Array[Vector2] = [Vector2(10.0, 74.0), Vector2(198.0, 80.0), Vector2(408.0, 74.0)]
-	for i: int in range(controls.size()):
-		var at := Vector2(columns[i / 4].x, 20.0 + (i % 4) * 28.0)
-		var key := UiArt.label(controls[i][0], UiArt.GOLD)
-		key.position = at
-		_help.add_child(key)
-		var action := UiArt.label(controls[i][1], UiArt.TEXT_DIM)
-		action.position = at + Vector2(columns[i / 4].y, 0.0)
-		_help.add_child(action)
 
 	_portrait = Portrait.new()
 	_portrait.size = PORTRAIT_SIZE
@@ -1116,14 +1174,14 @@ func _build_info_panel() -> void:
 func _build_queue_row(screen: Control) -> void:
 	_queue_row = Control.new()
 	_queue_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_queue_row.position = Vector2(6.0, 80.0)
+	_queue_row.position = Vector2(6.0, 77.0)
 	screen.add_child(_queue_row)
 	_training_bar = Control.new()
 	_training_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_training_bar.draw.connect(func() -> void:
 		UiArt.draw_bar(_training_bar, Rect2(Vector2.ZERO, _training_bar.size), _training_done, UiArt.GOLD))
-	_training_bar.position = Vector2(0.0, QUEUE_BUTTON_SIZE.y + 4.0)
-	_training_bar.size = Vector2(170.0, 14.0)
+	_training_bar.position = Vector2(0.0, QUEUE_BUTTON_SIZE.y + 3.0)
+	_training_bar.size = Vector2(170.0, 11.0)
 	_queue_row.add_child(_training_bar)
 
 
@@ -1140,32 +1198,36 @@ func _add_queue_button() -> void:
 
 
 func _build_command_panel() -> void:
-	var panel := _add_console_panel(SIDE_HEIGHT)
+	var panel := _add_console_panel(CONSOLE_HEIGHT)
 	panel.anchor_left = 1.0
 	panel.anchor_right = 1.0
 	panel.offset_left = -CARD_WIDTH
+	panel.offset_right = BEYOND
 	panel.screens = [Rect2(MARGIN, MARGIN, -MARGIN, -MARGIN)]
 	panel.name = "Commands"
 
-	_pause_button = _add_command(BUILD_SLOTS, UiArt.icon("pause"), "")
-	_pause_button.pressed.connect(func() -> void: pause_requested.emit())
-	_attach_tooltip(_pause_button, "Pause", "[Space]", func() -> String:
-		return "Stop time. You can still look around and build.")
-	_demolish_button = _add_command(BUILD_SLOTS + COLUMNS - 2, UiArt.icon("demolish"), DEMOLISH_KEY)
+	_demolish_button = _add_command(DEMOLISH_SLOT, UiArt.icon("demolish"), DEMOLISH_KEY)
 	_demolish_button.pressed.connect(press_demolish)
 	_attach_tooltip(_demolish_button, "Demolish", "[%s]" % DEMOLISH_KEY, func() -> String:
 		return "Remove what is selected and get its full cost back. Click or press the key twice.")
-	_cancel_button = _add_command(BUILD_SLOTS + COLUMNS - 1, UiArt.icon("cancel"), "")
+	_cancel_button = _add_command(BACK_SLOT, UiArt.icon("cancel"), "")
 	_cancel_button.pressed.connect(func() -> void: cancel_requested.emit())
 	_attach_tooltip(_cancel_button, "Cancel", "[Esc]", func() -> String:
 		return "Stop placing, take back the last thing this building is making, or let go of the selection.")
-	_back_button = _add_command(BUILD_SLOTS + COLUMNS - 1, UiArt.icon("back"), "")
+	_back_button = _add_command(BACK_SLOT, UiArt.icon("back"), "")
 	_back_button.pressed.connect(func() -> void: cancel_requested.emit())
 	_attach_tooltip(_back_button, "Back", "[Esc]", func() -> String:
 		return "Go back one step.")
 
 
 func _build_messages() -> void:
+	_paused_label = UiArt.label("PAUSED", UiArt.GOLD, 3)
+	_paused_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_paused_label.anchor_right = 1.0
+	_paused_label.offset_top = TOP_HEIGHT + 4.0
+	_paused_label.visible = false
+	_root.add_child(_paused_label)
+
 	_flash_label = UiArt.label("", UiArt.RED, 4.0)
 	_flash_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_flash_label.autowrap_mode = TextServer.AUTOWRAP_WORD
@@ -1185,36 +1247,39 @@ func _build_messages() -> void:
 	_message_label.anchor_bottom = 1.0
 	_message_label.offset_left = SIDE_HEIGHT
 	_message_label.offset_right = -CARD_WIDTH
-	_message_label.offset_top = -CENTER_HEIGHT - 34.0
-	_message_label.offset_bottom = -CENTER_HEIGHT - 10.0
+	_message_label.offset_top = -CONSOLE_HEIGHT - 32.0
+	_message_label.offset_bottom = -CONSOLE_HEIGHT - 8.0
 	_root.add_child(_message_label)
 
 
 ## What the player is here for, and what comes next.
 func _build_tracker() -> void:
 	_tracker = FramedPanel.new()
-	_tracker.rivets = false
+	_tracker.is_slip = true
 	_tracker.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_tracker.anchor_left = 1.0
 	_tracker.anchor_right = 1.0
-	_tracker.offset_left = -TRACKER_WIDTH - MARGIN
-	_tracker.offset_right = -MARGIN
-	_tracker.offset_top = TOP_HEIGHT + MARGIN
-	_tracker.screens = [Rect2(8.0, 8.0, -8.0, -8.0)]
+	_tracker.offset_left = -TRACKER_WIDTH - 6.0
+	_tracker.offset_right = -6.0
+	_tracker.offset_top = TOP_HEIGHT + 6.0
 	_tracker.visible = false
 	_root.add_child(_tracker)
-	_tracker_label = UiArt.label("", UiArt.TEXT)
-	_tracker_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_tracker_label.position = Vector2(16.0, 14.0)
-	_tracker_label.size.x = TRACKER_WIDTH - 32.0
-	_tracker.add_child(_tracker_label)
+	_tracker_title = UiArt.label("", UiArt.GOLD)
+	_tracker_label = UiArt.label("", UiArt.TEXT, 1.5)
+	for label: Label in [_tracker_title, _tracker_label]:
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.position = Vector2(10.0, 6.0)
+		label.size.x = TRACKER_WIDTH - 20.0
+		_tracker.add_child(label)
 
 
 func _refresh_tracker() -> void:
 	if _mission == null:
 		return
-	var lines := PackedStringArray([GameRun.setup.title + ": " + _mission.data.display_name])
-	lines.append_array(_mission.status())
+	var title := "%s: %s" % [GameRun.setup.title, _mission.data.display_name]
+	if _tracker_title.text != title:
+		_tracker_title.text = title
+	var lines := _mission.status()
 	if _wave_spawner.waits_for_contact:
 		lines.append("No locals come until you find a settlement.")
 	elif not _wave_spawner.is_done():
@@ -1231,51 +1296,9 @@ func _refresh_tracker() -> void:
 	if _tracker_label.text != text:
 		_tracker_label.text = text
 		_tracker_label.size.y = 0.0
-	_tracker.offset_bottom = _tracker.offset_top + _tracker_label.get_minimum_size().y + 28.0
-
-
-func _build_handbook_button() -> void:
-	var button := ConsoleButton.new()
-	button.text = "?"
-	button.position = Vector2(MARGIN, TOP_HEIGHT + MARGIN)
-	button.size = Vector2(34.0, 32.0)
-	button.pressed.connect(func() -> void: HandbookWindow.open(get_tree(), handbook_topic()))
-	_attach_tooltip(button, "Handbook", "[F1]", func() -> String:
-		return "Explains everything in the game. Press F1 with the cursor on another button to read about that.")
-	_root.add_child(button)
-
-
-## Its lamps are the places for policies, lit for those in force.
-func _build_government_button() -> void:
-	_government_button = ConsoleButton.new()
-	_government_button.text = "Policies"
-	_government_button.position = Vector2(MARGIN + 38.0, TOP_HEIGHT + MARGIN)
-	_government_button.size = Vector2(154.0, 32.0)
-	_government_button.pressed.connect(func() -> void: government_requested.emit())
-	_attach_tooltip(_government_button, "Government", "[F2]", _government_text)
-	_root.add_child(_government_button)
-
-
-func _build_settings_button() -> void:
-	var button := ConsoleButton.new()
-	button.text = "Settings"
-	button.position = Vector2(MARGIN + 196.0, TOP_HEIGHT + MARGIN)
-	button.size = Vector2(110.0, 32.0)
-	button.pressed.connect(func() -> void: SettingsWindow.open(get_tree()))
-	_attach_tooltip(button, "Settings", "[F10]", func() -> String:
-		return "The drone feed, the window and the camera. F3 turns the drone feed on and off.")
-	_root.add_child(button)
-
-
-func _build_saves_button() -> void:
-	var button := ConsoleButton.new()
-	button.text = "Save/Load"
-	button.position = Vector2(MARGIN + 310.0, TOP_HEIGHT + MARGIN)
-	button.size = Vector2(136.0, 32.0)
-	button.pressed.connect(func() -> void: saves_requested.emit())
-	_attach_tooltip(button, "Saved games", "[F5]", func() -> String:
-		return "Save this game or load another one. F6 makes a quicksave and F7 loads it.")
-	_root.add_child(button)
+	_tracker_label.position.y = _tracker_title.position.y + _tracker_title.get_minimum_size().y + 2.0
+	_tracker.offset_bottom = (
+		_tracker.offset_top + _tracker_label.position.y + _tracker_label.get_minimum_size().y + 8.0)
 
 
 func _government_text() -> String:
@@ -1287,29 +1310,28 @@ func _government_text() -> String:
 
 func _build_tooltip() -> void:
 	_tooltip = FramedPanel.new()
-	_tooltip.rivets = false
+	_tooltip.is_slip = true
 	_tooltip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_tooltip.size = Vector2(TOOLTIP_WIDTH, 100.0)
-	_tooltip.screens = [Rect2(MARGIN, MARGIN, -MARGIN, -MARGIN)]
 	_tooltip.visible = false
 	_root.add_child(_tooltip)
 
 	_tooltip_title = UiArt.label()
-	_tooltip_title.position = Vector2(22.0, 18.0)
+	_tooltip_title.position = Vector2(TOOLTIP_EDGE, 8.0)
 	_tooltip.add_child(_tooltip_title)
 	_tooltip_key = UiArt.label("", UiArt.GOLD)
 	_tooltip_key.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_tooltip_key.anchor_right = 1.0
-	_tooltip_key.offset_right = -22.0
-	_tooltip_key.offset_top = 18.0
+	_tooltip_key.offset_right = -TOOLTIP_EDGE
+	_tooltip_key.offset_top = 8.0
 	_tooltip.add_child(_tooltip_key)
 	_tooltip_price = PriceRow.new()
-	_tooltip_price.position = Vector2(22.0, 44.0)
+	_tooltip_price.position = Vector2(TOOLTIP_EDGE, 34.0)
 	_tooltip.add_child(_tooltip_price)
 	_tooltip_body = UiArt.label("", UiArt.TEXT_DIM)
 	_tooltip_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_tooltip_body.position = Vector2(22.0, 42.0)
-	_tooltip_body.size.x = TOOLTIP_WIDTH - 42.0
+	_tooltip_body.position = Vector2(TOOLTIP_EDGE, 32.0)
+	_tooltip_body.size.x = TOOLTIP_WIDTH - TOOLTIP_EDGE * 2.0
 	_tooltip.add_child(_tooltip_body)
 
 
@@ -1319,19 +1341,24 @@ func _add_console_panel(height: float) -> FramedPanel:
 	panel.anchor_top = 1.0
 	panel.anchor_bottom = 1.0
 	panel.offset_top = -height
+	panel.offset_bottom = BEYOND
 	_root.add_child(panel)
 	return panel
 
 
-## Put a button in one of the twelve command slots, counted from the top left.
+## Put a button in one of the command slots, counted from the top left, with the column at the
+## right last.
 func _add_command(slot: int, icon: Texture2D, hotkey: String) -> ConsoleButton:
 	var button := ConsoleButton.new()
 	button.icon = icon
 	button.hotkey = hotkey
 	button.size = BUTTON_SIZE
-	button.position = Vector2(MARGIN, MARGIN) + Vector2(slot % COLUMNS, slot / COLUMNS) * (
-		BUTTON_SIZE + Vector2.ONE * BUTTON_GAP
-	)
+	var at := (
+		Vector2(slot % COLUMNS, slot / COLUMNS) if slot < BUILD_SLOTS
+		else Vector2(COLUMNS, slot - BUILD_SLOTS))
+	button.position = Vector2(MARGIN, MARGIN) + at * (BUTTON_SIZE + Vector2.ONE * BUTTON_GAP)
+	if slot >= BUILD_SLOTS:
+		button.position.x += BACK_GAP - BUTTON_GAP
 	_root.get_node("Commands").add_child(button)
 	return button
 
@@ -1366,17 +1393,18 @@ func _show_tooltip(parts: PackedStringArray, price: Price) -> void:
 	_pointed_price = price
 	_refresh_left = 0.0
 	_tooltip_price.show_price(price)
-	var y := 42.0
+	var y := 32.0
 	if _tooltip_price.visible:
 		y += _tooltip_price.size.y + 6.0
 	_tooltip_body.position.y = y
 	_tooltip_body.size.y = 0.0
-	_tooltip.size.y = y + _tooltip_body.get_minimum_size().y + 22.0
+	_tooltip.size.y = y + _tooltip_body.get_minimum_size().y + 10.0
 	_tooltip.queue_redraw()
 	if _tooltip_owner.global_position.y < TOP_HEIGHT:
-		_tooltip.position = Vector2(_tooltip_owner.global_position.x, TOP_HEIGHT + 4.0)
+		_tooltip.position = Vector2(
+			minf(_tooltip_owner.global_position.x, _root.size.x - TOOLTIP_WIDTH - 4.0), TOP_HEIGHT + 4.0)
 	else:
-		_tooltip.position = _root.size - _tooltip.size - Vector2(4.0, SIDE_HEIGHT + 4.0)
+		_tooltip.position = _root.size - _tooltip.size - Vector2(4.0, CONSOLE_HEIGHT + 4.0)
 	_tooltip.visible = true
 
 
@@ -1438,11 +1466,12 @@ func refresh() -> void:
 
 	var window_height := _root.size.y
 	_minimap.view_top = TOP_HEIGHT / window_height
-	_minimap.view_bottom = 1.0 - CENTER_HEIGHT / window_height
+	_minimap.view_bottom = 1.0 - CONSOLE_HEIGHT / window_height
 
-	_enemies_label.text = "Units %d    Locals %d    Killed %d" % [
-		_unit_manager.units.size(), _horde_manager.raider_count(), _kill_count
-	]
+	var counts: Array[int] = [
+		_unit_manager.units.size(), _horde_manager.raider_count(), _kill_count]
+	for i: int in range(counts.size()):
+		_count_labels[i].text = str(counts[i])
 	_wave_label.text = _wave_text()
 	_town_hall_health = 0.0
 	if is_instance_valid(_town_hall):
@@ -1491,7 +1520,7 @@ func _refresh_drains() -> void:
 			label.text = text
 		label.add_theme_color_override("font_color", color)
 		# The amount is in the middle while there is nothing below it.
-		(_resource_labels[type] as Label).position.y = 4.0 if text == "" else 0.0
+		(_resource_labels[type] as Label).position.y = 3.0 if text == "" else -1.0
 
 
 ## Tell about the types of natives and troubles that are new in this run, one at a time.
@@ -1653,7 +1682,7 @@ func _refresh_info() -> void:
 		has_subject = false
 		_portrait.show_type(null)
 
-	_help.visible = not has_subject
+	_info_panel.visible = has_subject
 	for part: Control in [_name_label, _health_label, _stats_label, _description_label]:
 		part.visible = has_subject
 	_health_label.visible = has_subject and placing == null
@@ -1667,13 +1696,13 @@ func _refresh_info() -> void:
 		_health_bar.visible = false
 	_show_tiles(placing == null and _selection.all().size() == 1)
 	_icons.visible = placing == null and _selection.all().size() > 1
-	_stats_label.position = Vector2(14.0, 57.0)
+	_stats_label.position = Vector2(12.0, STATS_TOP)
 	if _icons.visible:
 		_health_bar.visible = false
 		_health_label.visible = false
 		_description_label.visible = false
 		# Behind the name, in the same line.
-		_stats_label.position = Vector2(26.0 + UiArt.text_width(_name_label.text, 3), 8.0)
+		_stats_label.position = Vector2(24.0 + UiArt.text_width(_name_label.text, 3), 6.0)
 
 
 ## Show what a selected unit, tower or walking building can do as tiles, in place of stats and
@@ -1693,7 +1722,7 @@ func _show_tiles(is_single: bool) -> void:
 	_health_bar.size.x = 100.0 if is_shown else 170.0
 	if not is_shown:
 		return
-	_health_label.position.x = 122.0
+	_health_label.position.x = 120.0
 	_stats_label.visible = false
 	_description_label.visible = false
 	var facts := PackedStringArray()
@@ -1908,7 +1937,7 @@ func _show_site(building: Node3D) -> void:
 	var done := _construction.progress_of(building)
 	_shown_health = done
 	_health_label.text = "%d%% built" % floori(done * 100.0)
-	_health_label.position.x = 194.0
+	_health_label.position.x = 192.0
 	_health_bar.visible = true
 	_health_bar.queue_redraw()
 	var workers := _construction.workers_on(building)
@@ -2060,14 +2089,14 @@ func _is_standing() -> bool:
 ## The description starts right below the stats, which can take two lines.
 func _show_stats(text: String) -> void:
 	_stats_label.text = text
-	_description_label.offset_top = 57.0 + (
+	_description_label.offset_top = STATS_TOP + 2.0 + (
 		0.0 if text == "" else _stats_label.get_line_count() * STATS_LINE)
 
 
 func _show_health(hp: float, max_hp: float) -> void:
 	_shown_health = hp / max_hp
 	_health_label.text = "%d / %d" % [ceili(hp), ceili(max_hp)]
-	_health_label.position.x = 194.0
+	_health_label.position.x = 192.0
 	_health_bar.visible = true
 	_health_bar.queue_redraw()
 

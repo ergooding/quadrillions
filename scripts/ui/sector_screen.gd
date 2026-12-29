@@ -3,13 +3,14 @@
 ## doctrines. It only shows Campaign.current and calls it; the rules are there.
 extends Control
 
-const SIDE_WIDTH: float = 488.0
-const TOP_HEIGHT: float = 44.0
+## Both stand on the edge of the window like the panels of the HUD, with part of their frame beyond.
+const SIDE_WIDTH: float = 480.0
+const TOP_HEIGHT: float = 40.0
 const BOTTOM_HEIGHT: float = 120.0
 const EDGE: float = 24.0
 ## From the edge of the side panel to what is in it, and how wide that is.
 const INSET: float = 26.0
-const WIDTH: float = SIDE_WIDTH - INSET * 2.0
+const WIDTH: float = SIDE_WIDTH + UiArt.FRAME - INSET * 2.0
 ## Where the values of facts start, behind their names.
 const VALUE_X: float = 112.0
 const NEWS_LINE: float = 26.0
@@ -72,11 +73,15 @@ func _ready() -> void:
 	var bar := FramedPanel.new()
 	bar.rivets = false
 	bar.anchor_right = 1.0
+	bar.offset_left = -UiArt.FRAME
+	bar.offset_right = UiArt.FRAME
+	bar.offset_top = -UiArt.FRAME
 	bar.offset_bottom = TOP_HEIGHT
 	add_child(bar)
 	_top = Control.new()
 	_top.texture_filter = UiArt.FILTER
 	_top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_top.position = Vector2.ONE * UiArt.FRAME
 	_top.draw.connect(_draw_top)
 	bar.add_child(_top)
 
@@ -84,20 +89,20 @@ func _ready() -> void:
 	leave.text = "Main menu"
 	leave.anchor_left = 1.0
 	leave.anchor_right = 1.0
-	leave.offset_left = -136.0
-	leave.offset_right = -12.0
+	leave.offset_left = -138.0
+	leave.offset_right = -14.0
 	leave.offset_top = 9.0
-	leave.offset_bottom = 35.0
+	leave.offset_bottom = 39.0
 	leave.pressed.connect(func() -> void: GameRun.open_menu(get_tree()))
 	bar.add_child(leave)
 
 	var handbook := HandbookWindow.open_button(get_tree())
 	handbook.anchor_left = 1.0
 	handbook.anchor_right = 1.0
-	handbook.offset_left = -268.0
-	handbook.offset_right = -144.0
+	handbook.offset_left = -265.0
+	handbook.offset_right = -141.0
 	handbook.offset_top = 9.0
-	handbook.offset_bottom = 35.0
+	handbook.offset_bottom = 39.0
 	bar.add_child(handbook)
 
 	_side = FramedPanel.new()
@@ -105,7 +110,9 @@ func _ready() -> void:
 	_side.anchor_right = 1.0
 	_side.anchor_bottom = 1.0
 	_side.offset_left = -SIDE_WIDTH
+	_side.offset_right = UiArt.FRAME
 	_side.offset_top = TOP_HEIGHT
+	_side.offset_bottom = UiArt.FRAME
 	_side.screens = [Rect2(12.0, 12.0, -12.0, -12.0)]
 	add_child(_side)
 	_scroll = ScrollContainer.new()
@@ -207,7 +214,7 @@ static func _clear(parent: Control) -> void:
 
 ## How far the campaign is, and what is in orbit with what comes in every cycle.
 func _draw_top() -> void:
-	var baseline := roundf(TOP_HEIGHT * 0.5 + UiArt.cap_height(2.0) * 0.5)
+	var baseline := roundf(TOP_HEIGHT * 0.5 - 4.0 + UiArt.cap_height(2.0) * 0.5)
 	var x := EDGE
 	for part: Array in [
 		["Cycle ", UiArt.TEXT_DIM], ["%d" % _campaign.cycle, UiArt.TEXT],
@@ -219,7 +226,7 @@ func _draw_top() -> void:
 	var income := _campaign.income()
 	for type: String in BuildingActions.CARGO:
 		x = UiArt.draw_amount(
-			_top, Vector2(x + 8.0, (TOP_HEIGHT - UiArt.ICON_SIZE.y) * 0.5), type,
+			_top, Vector2(x + 8.0, (TOP_HEIGHT - UiArt.ICON_SIZE.y) * 0.5 - 4.0), type,
 			str(_campaign.stock.get(type, 0)), UiArt.TEXT)
 		if income.get(type, 0) > 0:
 			x += 6.0
@@ -268,8 +275,7 @@ func _add_asset_names(title: String, assets: Array[FactionAsset]) -> void:
 func _show_hint(asset: FactionAsset, at: Control) -> void:
 	_hide_hint()
 	_hint = FramedPanel.new()
-	_hint.rivets = false
-	_hint.screens = [Rect2(8.0, 8.0, -8.0, -8.0)]
+	_hint.is_slip = true
 	_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var y := 16.0
 	var width := 0.0

@@ -4,7 +4,9 @@ class_name SettingsWindow
 extends ModalWindow
 
 const WINDOW_SIZE := Vector2(620.0, 680.0)
-const ROW: float = 27.0
+const ROW: float = 26.0
+## What the size of the interface can be, in the order of clicks.
+const SIZES: Array[float] = [1.0, 0.9, 0.8, 0.7, 0.6]
 const CONTROL_SIZE := Vector2(200.0, 24.0)
 
 ## A heading alone, or an id in Settings, its name, what it does, and for a slider its
@@ -23,6 +25,7 @@ const ROWS: Array[Array] = [
 	["Saving, window and camera"],
 	[&"autosave", "Autosave", "Saves the run every five minutes, and when you leave it."],
 	[&"full_screen", "Full screen", "Fill the whole screen."],
+	[&"interface_size", "Interface size", "Smaller panels and letters leave more of the map open."],
 	[&"edge_panning", "Move at the edges", "The camera moves while the cursor is at an edge of the window."],
 	[&"pan_speed", "Camera speed", "For the arrow keys and the edges of the window.", 0.25, 2.5],
 	[&"camera_sway", "Camera wobble", "It swings like a drone that settles, each time it has moved.", 0.0, 1.0],
@@ -79,7 +82,9 @@ func _add_row(row: Array, y: float) -> void:
 	if is_heading:
 		return
 	var control: Control = null
-	if row.size() > 3:
+	if row[0] == &"interface_size":
+		control = _size_choice()
+	elif row.size() > 3:
 		control = _slider(row[0], row[3], row[4])
 	else:
 		control = _switch(row[0])
@@ -97,6 +102,17 @@ func _switch(id: StringName) -> ConsoleButton:
 		button.active = Settings.is_on(id)
 	button.pressed.connect(func() -> void: Settings.change(id, not Settings.is_on(id)))
 	_follow(button, show_state)
+	return button
+
+
+## Steps instead of a slider, which would move away under the cursor.
+func _size_choice() -> ConsoleButton:
+	var button := ConsoleButton.new()
+	button.pressed.connect(func() -> void:
+		var now := SIZES.find(snappedf(Settings.amount(&"interface_size"), 0.01))
+		Settings.change(&"interface_size", SIZES[(now + 1) % SIZES.size()]))
+	_follow(button, func() -> void:
+		button.text = "%d%%" % roundi(Settings.amount(&"interface_size") * 100.0))
 	return button
 
 

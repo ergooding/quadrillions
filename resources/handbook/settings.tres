@@ -13,6 +13,8 @@ The drone feed shows the game as if a drone sent it to an old television. F3 tur
 
 It is only a look. Nothing about the game changes with it.
 
+Interface size makes the panels and letters smaller, so that you see more of the map.
+
 Camera wobble makes the camera swing like a drone that settles, each time it has moved. At 0 it stays steady.
 
 Performance shows what takes the time of every frame, or F4 does. Every run also writes it into the folder telemetry of the game, which stays on this computer."

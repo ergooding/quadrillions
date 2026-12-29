@@ -4,7 +4,7 @@
 class_name StatTiles
 extends Control
 
-const HEIGHT: float = 88.0
+const HEIGHT: float = 80.0
 const GAP: float = 4.0
 const MOST: int = 7
 ## With few tiles, they are this wide and the rest is for a text.
@@ -65,25 +65,25 @@ class Tile extends Control:
 		elif size.x >= ROOM_FOR_SMALL_ICON:
 			var small := Vector2(UiArt.ICON_SIZE)
 			draw_texture_rect(_icon, Rect2(Vector2(size.x - small.x - 4.0, 5.0), small), false)
-		UiArt.draw_text(self, _value, Vector2(x, 26.0), UiArt.TEXT, 3.0)
+		UiArt.draw_text(self, _value, Vector2(x, 27.0), UiArt.TEXT, 3.0)
 		if _note != "":
-			UiArt.draw_text(self, _note, Vector2(x, 44.0), UiArt.TEXT_DIM, 1.5)
+			UiArt.draw_text(self, _note, Vector2(x, 43.0), UiArt.TEXT_DIM, 1.5)
 		UiArt.draw_text(
-			self, title, Vector2(7.0, 64.0), UiArt.GOLD, 2.0 if size.x >= ROOM_FOR_SMALL_ICON else 1.5)
+			self, title, Vector2(7.0, 62.0), UiArt.GOLD, 2.0 if size.x >= ROOM_FOR_SMALL_ICON else 1.5)
 		if what != null:
 			var steps := what.steps.size()
 			for i: int in range(steps):
-				var lamp := Rect2(size.x - 5.0 - (steps - i) * 9.0, 54.0, 8.0, 8.0)
+				var lamp := Rect2(size.x - 5.0 - (steps - i) * 9.0, 53.0, 8.0, 8.0)
 				draw_rect(lamp, UiArt.OUTLINE)
 				draw_rect(
 					lamp.grow(-1.0), UiArt.GOLD if i < level else UiArt.METAL_LIGHT.darkened(0.45))
 		if _done >= 0.0:
 			var time := "%ds" % _left
 			var width := UiArt.text_width(time, 1.5)
-			UiArt.draw_bar(self, Rect2(6.0, 71.0, size.x - width - 18.0, 11.0), _done, UiArt.GOLD)
-			UiArt.draw_text(self, time, Vector2(size.x - width - 7.0, 82.0), UiArt.TEXT, 1.5)
+			UiArt.draw_bar(self, Rect2(6.0, 66.0, size.x - width - 18.0, 10.0), _done, UiArt.GOLD)
+			UiArt.draw_text(self, time, Vector2(size.x - width - 7.0, 76.0), UiArt.TEXT, 1.5)
 		elif _gain != "":
-			UiArt.draw_text(self, _gain, Vector2(7.0, 82.0),
+			UiArt.draw_text(self, _gain, Vector2(7.0, 76.0),
 				UiArt.GREEN if _gain.begins_with("+") else UiArt.RED, 1.5)
 
 
