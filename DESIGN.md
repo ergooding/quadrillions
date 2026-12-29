@@ -115,9 +115,9 @@ The player hears the battle through the microphone of the drone that films it. I
 
 ## Settings
 F10 or the menu open the settings, which pause the game. They take effect at once, and are kept for the next time.
-- **Drone feed**: on or off, strength, interference (how bad the reception is), glow, afterimage, softness, glass, the readout, and whether it lies over the interface or only over the world.
+- **Drone feed**: on or off, strength, interference (how bad the reception is), glow, afterimage, softness, glass, how much the camera wobbles, the readout, and whether it lies over the interface or only over the world. The wobble is like that of a drone: the camera leans into each movement and swings for about a second where it stops. While the ground is dragged along it stays under the cursor. Big explosions shove it away and rattle it, the more the closer they are. Without the drone feed the camera is steady.
 - **Interface size**: from 100% down to 60%, so that panels and letters take less of the window and more of the map shows.
-- **Saving, window and camera**: whether runs save themselves, full screen, whether the edges of the window move the camera, how fast it moves, and how much it wobbles: like a drone, the camera leans into each movement and swings for about a second where it stops. While the ground is dragged along it stays under the cursor. Big explosions shove it away and rattle it, the more the closer they are.
+- **Saving, window and camera**: whether runs save themselves, full screen, whether the edges of the window move the camera, and how fast it moves.
 - **Sound**: the volume, that of alerts, how much the drone's microphone does, and whether the direct feed is on.
 - **Performance**: whether it shows what takes the time of every frame, and whether it writes that down for every run.
 

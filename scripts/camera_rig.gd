@@ -173,7 +173,8 @@ func _process(delta: float) -> void:
 	_shown_position = position
 	_sway.advance(delta, CameraSway.movement(
 		position - before, rotation.y, rotation.y - yaw_before, log(_distance / distance_before),
-		_distance, delta), _is_pulling_ground(), Settings.amount(&"camera_sway"))
+		_distance, delta), _is_pulling_ground(),
+		Settings.amount(&"camera_sway") if Settings.is_on(&"feed_on") else 0.0)
 	var swayed := _sway.apply(_camera, _distance)
 	_shake = maxf(_shake - delta / SHAKE_TIME, 0.0)
 	var swing := _shake * _shake * MOST_SHAKE * _distance

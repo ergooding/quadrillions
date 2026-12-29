@@ -33,6 +33,11 @@ This also counts on The Cradle, and whatever else the mission asks for. Claim, w
 - **Result:** `release/build.sh` makes a zip for Windows, see "Releases" in [TECH.md](TECH.md). The window and the program are called Quadrillions instead of "Billions Clone", and have an icon.
 - **Unconfirmed:** the icon (the toothed mouth of the cult's god in a steel plate). Windows only. Version 0.1.0. That debug mode stays in the menu. That it keeps its saved games in a folder of its own, apart from those of the game that runs from the source.
 
+### The camera wobble belongs to the drone feed
+- **Decided by Evan:** that the wobble is a setting of the drone feed.
+- **Result:** in `main`. It is on that page of the settings.
+- **Unconfirmed:** that turning the drone feed off, also with F3, stops the wobble and the rattling. Strength doesn't change it.
+
 ### Big explosions rattle the camera
 An explosion shoves the drone away from it, and it rattles until it has settled.
 - **Decided by Evan:** that big booms rattle the drone camera a bit.
@@ -145,7 +150,7 @@ They stand side by side at the top of the saved games, each with its own button 
 Each time the camera has moved, it swings a little until it is still.
 - **Decided by Evan:** the wobble, like a drone settling in a spot, and that it can be configured.
 - **Result:** in `main`, as "Camera wobble" in the settings. 0 turns it off.
-- **Unconfirmed:** that it starts at 30%, and is there without the drone feed too. That it takes about a second to settle, and that turning and zooming cause it too. That it doesn't drift while nothing moves, and doesn't start while the player drags the ground along with the mouse, only when they let go, by how fast they dragged just before.
+- **Unconfirmed:** that it starts at 30%, and is there without the drone feed too (replaced by "The camera wobble belongs to the drone feed"). That it takes about a second to settle, and that turning and zooming cause it too. That it doesn't drift while nothing moves, and doesn't start while the player drags the ground along with the mouse, only when they let go, by how fast they dragged just before.
 
 ### The enemies are called locals
 Everything a player reads says "locals" instead of "natives", such as "No locals alerted".
