@@ -10,11 +10,17 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-29
 
+### The game is told by a quartermaster
+One narrator, a devout, overworked quartermaster of the cult who finds all of it completely normal. So grim faith, body horror and absurd jokes land in the same sentences instead of taking turns.
+- **Decided by Evan:** the voice, by the stories of the Mauler and the Mender, and that it is part of the instructions for how to write for the game.
+- **Result:** all stories of units and natives are written this way, and "The voice" in [scripts/help/CLAUDE.md](scripts/help/CLAUDE.md) says how. It replaces the first texts, in which the cult was only cheerful.
+- **Unconfirmed:** the rules drawn from the example. That what explains the game stays plain, so that nobody has to decode a joke to learn a rule. That the narrator admires the natives, and that the same people come back in each other's stories.
+
 ### Every unit and native has a story in the Handbook
 A few sentences about who they are and where they come from, in their article under F1.
 - **Decided by Evan:** that these stories show in the game, and that they fit well in the F1 window for the units.
 - **Result:** all 17 units of the player and all 21 natives have one.
-- **Unconfirmed:** the texts. That the cult is cheerful about what it does, while the natives are bakers, clockmakers and students who had other plans. That buildings have none.
+- **Unconfirmed:** each of the texts but those of the Mauler and the Mender. That buildings have none.
 
 ### The settings start out as Evan has them
 - **Decided by Evan:** the drone feed is on at 20% strength, 15% interference, 35% glow, 10% afterimage, 15% softness and 70% glass, without the camera readout, and only over the world, not the interface. The other settings keep the defaults they had.
