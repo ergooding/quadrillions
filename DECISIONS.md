@@ -43,7 +43,7 @@ They stand side by side at the top of the saved games, each with its own button 
 Each time the camera has moved, it swings a little until it is still.
 - **Decided by Evan:** the wobble, like a drone settling in a spot, and that it can be configured.
 - **Result:** in `main`, as "Camera wobble" in the settings. 0 turns it off.
-- **Unconfirmed:** that it starts at 30%, and is there without the drone feed too. That it takes about a second to settle, and that turning and zooming cause it too. That it doesn't drift while nothing moves, and doesn't start while the player drags the view with the mouse, only when they let go.
+- **Unconfirmed:** that it starts at 30%, and is there without the drone feed too. That it takes about a second to settle, and that turning and zooming cause it too. That it doesn't drift while nothing moves, and doesn't start while the player drags the ground along with the mouse, only when they let go, by how fast they dragged just before.
 
 ### The enemies are called locals
 Everything a player reads says "locals" instead of "natives", such as "No locals alerted".

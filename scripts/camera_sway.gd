@@ -19,6 +19,9 @@ const ZOOM_SHARE: float = 0.35
 ## How far it leans for being thrown by the distance to the ground, in radians.
 const ROLL: float = 0.60
 const PITCH: float = 0.35
+## Letting go of the ground throws the camera by how fast it was dragged in about this time
+## before, in seconds.
+const HAND_MEMORY: float = 0.15
 const STEP: float = 1.0 / 120.0
 ## Closer to rest than this, it is still.
 const STILL: float = 0.00005
@@ -34,9 +37,12 @@ var _last_movement: Vector3 = Vector3.ZERO
 ## to the ground it doesn't throw the camera, or the ground would slip away under the cursor.
 func advance(delta: float, movement: Vector3, is_held: bool, amount: float) -> void:
 	movement = movement.limit_length(FASTEST)
-	if not is_held:
+	if is_held:
+		# A hand moves in jerks, and often stops right before it lets go.
+		_last_movement = _last_movement.lerp(movement, 1.0 - exp(-delta / HAND_MEMORY))
+	else:
 		_speed -= (movement - _last_movement) * THROW * amount
-	_last_movement = movement
+		_last_movement = movement
 	# In small steps, so it swings the same at any frame rate.
 	var left := minf(delta, 0.1)
 	var pull := pow(TAU * RATE, 2.0)

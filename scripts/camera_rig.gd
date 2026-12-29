@@ -173,13 +173,19 @@ func _process(delta: float) -> void:
 	_shown_position = position
 	_sway.advance(delta, CameraSway.movement(
 		position - before, rotation.y, rotation.y - yaw_before, log(_distance / distance_before),
-		_distance, delta), _panning or _dragging, Settings.amount(&"camera_sway"))
+		_distance, delta), _is_pulling_ground(), Settings.amount(&"camera_sway"))
 	var swayed := _sway.apply(_camera, _distance)
 	_shake = maxf(_shake - delta / SHAKE_TIME, 0.0)
 	var swing := _shake * _shake * MOST_SHAKE * _distance
 	var time := Time.get_ticks_msec() * 0.001 * SHAKE_SPEED
 	_camera.h_offset = swayed.x + sin(time) * swing
 	_camera.v_offset = swayed.y + sin(time * 1.3 + 1.0) * swing
+
+
+## Whether the player holds on to a spot on the ground. _panning alone doesn't say, because it
+## stays as it was until the next time the button goes down.
+func _is_pulling_ground() -> bool:
+	return _right_held and _panning or _dragging and _pulling
 
 
 # Drag movement is read here rather than in _unhandled_input so that a drag
