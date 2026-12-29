@@ -833,6 +833,8 @@ func _build_selection() -> void:
 func _build_previews() -> void:
 	var joints := CornerJoints.new()
 	joints.name = "CornerJoints"
+	joints.looks = _looks
+	joints.wall = _building_types.filter(func(data: BuildingData) -> bool: return data.is_drawn)[0]
 	add_child(joints)
 
 	var placement := PlacementPreview.new()

@@ -121,11 +121,25 @@ func _process(delta: float) -> void:
 				taken.has(cell + Vector2i(side.x, 0)) or taken.has(cell + Vector2i(0, side.y))
 			)
 			if taken.has(cell + side) and not is_linked:
-				# A tower only closes up with the wall and the other towers in it.
-				var other := BuildingLook.of(taken[cell + side]).data
-				if wall == null or other == wall or _walls.get(other) == wall:
+				if _reaches_out(look, BuildingLook.of(taken[cell + side])):
 					sides |= 1 << i
 		if wall == null:
 			look.join_up(sides)
 		else:
 			look.join_wall(wall, sides)
+
+
+## True if a building has an arm towards a neighbor. A wall does for all of them, and a tower only
+## for the wall and the other towers in it.
+func _reaches_out(look: BuildingLook, other: BuildingLook) -> bool:
+	if look.joins_up():
+		return true
+	var wall: BuildingData = _walls.get(look.data)
+	return wall != null and (other.data == wall or _walls.get(other.data) == wall)
+
+
+## True if two neighbors close the gap between them by themselves, each with an arm.
+func are_joined(building: Node3D, other: Node3D) -> bool:
+	var look := BuildingLook.of(building)
+	var other_look := BuildingLook.of(other)
+	return _reaches_out(look, other_look) and _reaches_out(other_look, look)

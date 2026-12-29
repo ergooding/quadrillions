@@ -118,7 +118,7 @@ Clouds, rain and wind move across the map. They decide how fire spreads (see "Fi
 ## Planning and building
 Building relative to other buildings only works if the player can see the rules, so what is shown must come from the same code that decides what happens.
 
-- **What closes a gap**: locals fit through any gap of one cell. Buildings that touch only at a corner are closed, and a post is drawn there to show it.
+- **What closes a gap**: locals fit through any gap of one cell. Buildings that touch only at a corner are closed. Walls and towers close up there with a piece of wall, and between other buildings a thin wall post is drawn to show it.
 - **The building area**: everything must be placed within 28 cells of the Town Hall, or within 18 cells of a finished **Forward Operating Base**. That is measured from the middle of the building, and all of what is placed must be inside. A Forward Operating Base must be inside too, so the area grows outward step by step.
   - While planning, a blue line runs around the area. While placing, the ground outside is dark, on the minimap too, and what a Forward Operating Base would add, or an unfinished one will, is tinted blue.
   - Locals go for a Forward Operating Base like for other buildings. If it is lost, what was built around it stays and keeps working, but nothing new can be placed there.

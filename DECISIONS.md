@@ -22,6 +22,11 @@ Everything a player reads says "locals" instead of "natives", such as "No locals
 - **Result:** messages, tooltips, the Handbook, `DESIGN.md` and the README, and a rule in [scripts/help/CLAUDE.md](scripts/help/CLAUDE.md#words). Older entries here keep the old word.
 - **Unconfirmed:** that code, data ids and notes for developers keep `native`.
 
+### No more grey boxes between towers
+Towers that touch at a corner already close up with a piece of wall, but the grey post from before that was still drawn on top, as high as the towers.
+- **Decided by Evan:** nothing about the look; Evan asked why the boxes were there.
+- **Unconfirmed:** that corners between other buildings keep a post, since they are closed to locals. It is now a thin post of the wall instead of a grey box, and never higher than a wall.
+
 ### Upgrades of towers show what they do
 Each upgrade adds something that does the job it is bought for, instead of only more flesh and bone.
 - **Decided by Evan:** that the upgrades get "the same treatment" as the movements of units and buildings, "so they make a bit more visual sense".
