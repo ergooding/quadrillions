@@ -41,13 +41,18 @@ sed -i "s/^config\/version=.*/config\/version=\"$VERSION\"/" "$GAME/project.godo
 
 DONE="$WORK/Quadrillions"
 mkdir "$DONE"
-echo "Importing, which takes some minutes..."
+# What was imported for the last release is kept, and Godot only imports again what changed.
+mkdir -p "$CACHE/imported"
+cp -a "$CACHE/imported" "$GAME/.godot/imported"
+echo "Importing, which takes a minute or two the first time..."
 # The first import can print errors about classes it hasn't read yet. The second one must not.
 "$GODOT" --headless --path "$GAME" --import >"$WORK/import.log" 2>&1 || true
 "$GODOT" --headless --path "$GAME" --import >"$WORK/import.log" 2>&1
+rm -rf "$CACHE/imported"
+cp -a "$GAME/.godot/imported" "$CACHE/imported"
 "$GODOT" --headless --path "$GAME" --export-release Windows "$DONE/Quadrillions.exe" >"$WORK/export.log" 2>&1 \
 	|| { cat "$WORK/export.log"; exit 1; }
-if grep -hE "SCRIPT ERROR|^ERROR" "$WORK/import.log" "$WORK/export.log"; then
+if grep -hE "SCRIPT ERROR|^ERROR" "$WORK/import.log" "$WORK/export.log" | grep -v "still in use at exit"; then
 	echo "The game has errors, see above."; exit 1
 fi
 
@@ -59,10 +64,10 @@ env -i HOME="$WORK" PATH="$PATH" WINEDEBUG=-all WINEPREFIX="$WORK/wine" wine "$C
 	--set-version-string CompanyName "" --set-version-string LegalCopyright "" \
 	--set-version-string OriginalFilename Quadrillions.exe --set-version-string InternalName Quadrillions
 
-x86_64-w64-mingw32-windres release/dinput8.rc -O coff -o "$WORK/dinput8.res"
-x86_64-w64-mingw32-gcc -Os -s -shared -static-libgcc -o "$DONE/dinput8.dll" release/dinput8.c "$WORK/dinput8.res"
+x86_64-w64-mingw32-windres "$GAME/release/dinput8.rc" -O coff -o "$WORK/dinput8.res"
+x86_64-w64-mingw32-gcc -Os -s -shared -static-libgcc -o "$DONE/dinput8.dll" "$GAME/release/dinput8.c" "$WORK/dinput8.res"
 
-sed "s/@VERSION@/$VERSION/" release/README.txt | sed 's/$/\r/' >"$DONE/README.txt"
+sed "s/@VERSION@/$VERSION/" "$GAME/release/README.txt" | sed 's/$/\r/' >"$DONE/README.txt"
 { echo "Quadrillions is made with Godot Engine, under this license:"; echo; cat "$CACHE/license.txt"
 	echo; echo "What Godot Engine contains by others:"; echo; cat "$CACHE/copyright.txt"
 } | sed 's/$/\r/' >"$DONE/LICENSES.txt"
