@@ -10,6 +10,11 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-29
 
+### Queues of 12 at the Barracks
+- **Decided by Evan:** a Barracks can queue 12 units at once.
+- **Result:** in `main`. The size is a setting of `TrainAbility`. The buttons of the queue are narrower, so that 12 fit in one row, with the progress below them.
+- **Unconfirmed:** that the Factory holds 12 too, and that the Town Hall, Stone Cutter and Forestry Station stay at five.
+
 ### The game is told by a quartermaster
 One narrator, a devout, overworked quartermaster of the cult who finds all of it completely normal. So grim faith, body horror and absurd jokes land in the same sentences instead of taking turns.
 - **Decided by Evan:** the voice, by the stories of the Mauler and the Mender, and that it is part of the instructions for how to write for the game.
@@ -70,6 +75,12 @@ What moves tells a story that ends in its job, with moments of rest in between, 
 - **Unconfirmed:** what each of them does, and how the eight new buildings look. That the Habitat, the Market and the Forward Operating Base work all the time, because they always earn or watch something. That a unit fills the whole time between two blows with what it does with its catch and how it winds up. That the Stone Cutter saws two rocks for every batch a Quarrier brings, and that its first model looks like it does. That a tower without a target looks to one side and then to the other, and that the dish of the Town Hall turns in steps.
 
 ## 2026-12-28
+
+### The stats of a tower are tiles
+Damage, speed, range and fire each have a tile with an icon, a large number and lamps for the upgrade levels, instead of a line of text.
+- **Decided by Evan:** that how a tower shows its stats needed serious improvement.
+- **Result:** in `main`, for every type with such upgrades.
+- **Unconfirmed:** the layout. That speed is shots a second rather than the seconds between them, so that more is better everywhere. That the damage counts what research and policies add. That kills and the target stand above the tiles, and the description only shows while placing.
 
 ### What is selected shows as icons, like in Warcraft 3
 A selection of several things is rows of icons with their health instead of a list in words, and the player hops between its subgroups.

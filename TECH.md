@@ -133,6 +133,7 @@ Rationale:
 - Every enemy type needs a `MoveAbility` and an `AttackAbility`. How it flows and what it drops stays in `EnemyData`.
 - Rules about combat that several kinds share are in the parts: `AttackAbility.can_reach` (range, high ground, cliffs), `damage_to` (armor) and `climb_force`.
 - `Price` is what something costs: resources, supplies, time and upkeep. Buttons, tooltips, decree cards and the top bar all show the same one, drawn by `PriceRow` or `ConsoleButton`.
+- `StatTiles` shows how a building with improvements fights. It finds the improvement for a stat by what its steps change, so a new one needs no code there.
 - `SelectionIcons` shows a selection of several things, from `Selection.subgroups()`. A click goes through `HUD.selection_picked` to `Selection.pick`.
 - `IconStudio` takes a picture of each model at the start and hands it to `UiArt.set_icon`. What has no model, and headless runs, use the painted icon from `IconArt`.
 - `PixelFont.fill` draws the letters for the pixels of the window, so that all strokes are equally thick at any size. `UiArt` fills the fonts again when the window's scale changes.
