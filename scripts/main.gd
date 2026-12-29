@@ -193,6 +193,7 @@ func _ready() -> void:
 		_mission if not GameRun.is_debug else null
 	)
 	_hud.setup_vision(_vision, _route_preview)
+	_hud.setup_fire(_fire.bodies)
 	if GameRun.is_debug:
 		_build_debug_mode()
 	_update_view_shift()
@@ -1724,6 +1725,7 @@ func _show_restored_run() -> void:
 	_vision.look_now()
 	_unit_manager.show_all()
 	_horde_manager.show_all()
+	_fire.bodies.draw(0.0)
 	get_tree().paused = true
 	_hud.set_paused(true)
 	_hud.show_message("The game is loaded. Press Space to go on.")
