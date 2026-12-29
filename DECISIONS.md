@@ -10,6 +10,11 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-29
 
+### TerrorTopia 0.1.0 is on GitHub
+- **Decided by Evan:** to publish a release with what the game has now, for everybody. This replaces "not to publish it on GitHub yet" in "A version for friends, called Quadrillions".
+- **Result:** a [release](https://github.com/ergooding/quadrillions/releases) for Windows, from the commit with the tutorial (097ea7d), before the combat numbers are balanced again.
+- **Unconfirmed:** that it is marked as a pre-release, and its description.
+
 ### The first world of a campaign can be a tutorial
 A box called "New to TerrorTopia?" in the window for a new campaign decides whether the first world is a tutorial.
 - **Decided by Evan:** the tutorial world, that a box to tick decides about it for each campaign, and that the quartermaster describes how to do things and what the goals are.

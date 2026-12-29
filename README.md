@@ -3,7 +3,7 @@
 A real-time strategy game about surviving enormous swarms, where **the walls you build are the maze they run through**. You can pause at any time to plan.
 
 > [!NOTE]
-> **Early development.** You can play it, but rules, numbers, looks and even the name can still change, and there will be bugs. There is no sound yet and no download, so you run it from the source.
+> **Early development.** You can play it, but rules, numbers, looks and even the name can still change, and there will be bugs. The sounds are stand-ins.
 
 [![Highlights: planning walls, hundreds of locals running into the maze, and monsters tearing down a city](docs/images/readme_preview.webp)](https://github.com/ergooding/quadrillions/raw/main/media/overview.mp4)
 
@@ -27,7 +27,9 @@ You are the monsters. Your species comes from the stars and takes one world afte
 
 ## Try it
 
-You need [Godot 4.3](https://godotengine.org/download/archive/4.3-stable/) (the standard version) and a graphics card with Vulkan support. It has only been tried on Windows.
+**[Download the game for Windows](https://github.com/ergooding/quadrillions/releases)**, unpack the whole folder and open `TerrorTopia.exe`. You need 64-bit Windows 10 or 11 and a graphics card with Vulkan support. Windows may warn you, because the game isn't signed.
+
+To run the newest state from the source, you need [Godot 4.3](https://godotengine.org/download/archive/4.3-stable/) (the standard version) and the same kind of graphics card. It has only been tried on Windows.
 
 1. Clone or download this repository.
 2. Open Godot, choose **Import** and pick `project.godot`. The first time takes a moment.
