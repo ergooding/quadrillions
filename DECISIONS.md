@@ -25,7 +25,7 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 The panels were in opposite corners and grew with the height of the screen.
 - **Decided by Evan:** the large minimap in the corner, with what is selected and the commands in the middle, out of three mock-ups. The others were everything in the middle, and one column at the side.
 - **Result:** in `main`. Normal widescreens stay as they were.
-- **Unconfirmed:** that it starts at twice as wide as high. That the interface there is as large as with 1080 lines, but at least 75% of what it was, and that the interface size in the settings comes on top of that. That the commands stay in the right half of the middle while nothing is selected, so that they don't jump.
+- **Unconfirmed:** that it starts at twice as wide as high. That the interface there is as large as with 1080 lines, but at least 75% of what it was, and that the interface size in the settings comes on top of that. That while nothing is selected, the build menu stands in the middle and is only as large as its buttons. It replaces a mostly empty box in the right half. Evan said that version wasn't quite right without naming what, so that this was the reason is a guess from the screenshot.
 
 ### Escape opens the menu
 - **Decided by Evan:** Esc opens the menu.

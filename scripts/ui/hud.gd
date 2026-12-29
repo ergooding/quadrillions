@@ -252,6 +252,7 @@ var _tooltip_owner: Control = null
 var _tracker: FramedPanel = null
 var _minimap_panel: FramedPanel = null
 var _command_panel: FramedPanel = null
+var _commands_shown_at: Rect2 = Rect2()
 var _tracker_title: Label = null
 var _tracker_label: Label = null
 
@@ -357,16 +358,39 @@ func _arrange() -> void:
 	_idle_button.offset_bottom = -map_area.size.y - 4.0
 
 	var console := _console_area(window)
-	var commands_at := console.end.x - CARD_WIDTH
 	# Tuck the ends under the panels beside it.
 	_info_panel.offset_left = console.position.x - 4.0
-	_info_panel.offset_right = commands_at + 4.0
-	_command_panel.offset_left = commands_at
-	_command_panel.offset_right = console.end.x + BEYOND
+	_info_panel.offset_right = console.end.x - CARD_WIDTH + 4.0
+	_place_commands()
 	# In the middle of what is free, or of the window.
 	_message_label.offset_left = 0.0 if is_wide(window) else map_area.end.x
 	_message_label.offset_right = 0.0 if is_wide(window) else -CARD_WIDTH
 	_tooltip.visible = false
+
+
+## Where the commands are. In a wide window without anything selected they stand alone, so they are
+## in the middle, and only as large as the build menu needs before one of its pages is open.
+func _commands_area() -> Rect2:
+	var window := _root.size
+	var area := _console_area(window)
+	if _info_panel.visible or not is_wide(window):
+		return Rect2(area.end.x - CARD_WIDTH, area.position.y, CARD_WIDTH, area.size.y)
+	var size := Vector2(CARD_WIDTH, CONSOLE_HEIGHT)
+	if not is_category_open():
+		size.x = (
+			CATEGORIES.size() * (BUTTON_SIZE.x + BUTTON_GAP) - BUTTON_GAP + MARGIN * 2.0 - BEYOND)
+		size.y = BUTTON_SIZE.y + MARGIN * 2.0 - BEYOND
+	return Rect2(Vector2(roundf((window.x - size.x - BEYOND) * 0.5), window.y - size.y), size)
+
+
+func _place_commands() -> void:
+	var area := _commands_area()
+	if area == _commands_shown_at:
+		return
+	_commands_shown_at = area
+	_command_panel.offset_left = area.position.x
+	_command_panel.offset_right = area.end.x + BEYOND
+	_command_panel.offset_top = -area.size.y
 
 
 ## Fill the build menu: a button for each category, and behind it a page with
@@ -1447,8 +1471,10 @@ func _show_tooltip(parts: PackedStringArray, price: Price) -> void:
 		_tooltip.position = Vector2(
 			minf(_tooltip_owner.global_position.x, _root.size.x - TOOLTIP_WIDTH - 4.0), TOP_HEIGHT + 4.0)
 	else:
-		_tooltip.position = (
-			_console_area(_root.size).position + Vector2(CONSOLE_WIDTH - 4.0, -4.0) - _tooltip.size)
+		var area := _commands_area()
+		_tooltip.position = Vector2(area.end.x, area.position.y) - _tooltip.size - Vector2.ONE * 4.0
+		if is_wide(_root.size) and not _info_panel.visible:
+			_tooltip.position.x = roundf((_root.size.x - _tooltip.size.x) * 0.5)
 	_tooltip.visible = true
 
 
@@ -1739,6 +1765,7 @@ func _refresh_info() -> void:
 	if not has_subject:
 		_health_bar.visible = false
 	_show_tiles(placing == null and _selection.all().size() == 1)
+	_place_commands()
 	_icons.visible = placing == null and _selection.all().size() > 1
 	_stats_label.position = Vector2(12.0, STATS_TOP)
 	if _icons.visible:
@@ -2165,6 +2192,7 @@ func _refresh_commands() -> void:
 		)
 	for data: BuildingData in _build_buttons:
 		_build_buttons[data].visible = data.category == _open_category
+	_place_commands()
 	_refresh_orders()
 	if _placer == null or _repairs == null:
 		return   # still being set up

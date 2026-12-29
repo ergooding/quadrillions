@@ -145,7 +145,7 @@ Building relative to other buildings only works if the player can see the rules,
 The map gets as much of the window as possible.
 - **The top bar** has everything that counts at any time: resources, the pause button, the next wave with the health of the Town Hall below it, the number of units, locals and kills, policies, the handbook and the menu.
 - **At the bottom** are the minimap on the left and the commands on the right. What is selected or being placed shows beside the commands, and only while there is something.
-- **On an ultrawide screen**, more than twice as wide as high, what is selected and the commands are in the middle instead, and the minimap in its corner is larger. Panels and letters are only as large as on a screen with 1080 lines, so the rest goes to the map.
+- **On an ultrawide screen**, more than twice as wide as high, what is selected and the commands are in the middle instead, with only the three buttons of the build menu there while nothing is selected, and the minimap in its corner is larger. Panels and letters are only as large as on a screen with 1080 lines, so the rest goes to the map.
 - **The mission** is a small sheet at the top right, which F9 hides.
 - **The menu** stops time and has saved games, settings, the handbook, another map or the way out, and a list of keys. Pausing with Space opens nothing, so that it doesn't get in the way of planning.
 
