@@ -10,6 +10,12 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-29
 
+### The load menu starts with the last quicksave and the last system save
+They stand side by side at the top of the saved games, each with its own button to load it.
+- **Decided by Evan:** that saves are split between "last quicksave" and "last system save" in an obvious way.
+- **Result:** in `main`, in a run, in the main menu and at the end of a run.
+- **Unconfirmed:** that a system save is any that the game makes by itself, so an autosave or the one from leaving, whichever is newer. That the player's own saves come below, and older system saves last. That these two have no button to delete them.
+
 ### The enemies are called locals
 Everything a player reads says "locals" instead of "natives", such as "No locals alerted".
 - **Decided by Evan:** the word. Evan hates the term "natives", and the new one must read well in short messages.

@@ -82,7 +82,7 @@ Debug mode is a normal run with extra buttons, for trying out defenses:
 ## Saved games
 A run can be saved at any time once the Town Hall has landed, and it goes on from there as it was: everybody is where they were, with the same orders, targets, health and work in progress.
 - **F6 makes a quicksave and F7 loads it.** There is one.
-- **F5, or the button at the top left, opens all saved games**: save under a name, replace, load or delete one. The menu and the screen at the end of a run have them too.
+- **F5, or the button at the top left, opens all saved games**: save under a name, replace, load or delete one. The last quicksave and the last system save, which is one the game made by itself, stand side by side at the top. Below are the player's own saves and older system saves. The menu and the screen at the end of a run have them too.
 - **A run saves itself** every five minutes of play, and when the player leaves it or closes the game. The last three of each stay. The settings turn that off.
 - **A loaded game is paused**, so that the player can look around first.
 - **Before something is lost, the game asks**: what happened since the last save, a game that is replaced or deleted, or a campaign that has gone on since.
