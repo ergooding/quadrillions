@@ -8,6 +8,14 @@ What was decided, when and why, newest first.
 
 Add an entry when a choice is made. If a later choice replaces it, add a new entry and note that on the old one, rather than rewriting it. Entries are Evan's decisions, or suggestions Evan agreed to. Details Claude picked that Evan hasn't confirmed are marked **Unconfirmed**.
 
+## 2026-12-29
+
+### A settlement that is found warns the others, unless it is destroyed first
+In Exploration, first contact starts a second countdown. When it runs out, all settlements know about the player and waves can come from any of them. If the settlement that was found is destroyed before that, the others send nobody until the player finds one of them. This replaces that later waves come from settlements that weren't found, in the entry about first contact below.
+- **Decided by Evan:** all of that.
+- **Result:** in `main`. A loaded game also no longer forgets that the natives were found already.
+- **Unconfirmed:** 5 minutes for the countdown, beside the 60 seconds to the first wave. That "destroyed" means every building. That whoever is found in the meantime sends natives too, and has to be destroyed as well, without more time on the countdown. That finding the next settlement starts both countdowns again, while the waves go on from the size they had. That the countdown shows in the box with the mission. That starting a project still tells all of them.
+
 ## 2026-12-28
 
 ### A run can be saved and gone on with
@@ -251,7 +259,7 @@ In Exploration, natives come from specific buildings in bases out in the wild. A
 - **Why:** Evan wants the player to have to explore, with time to build up the base meanwhile.
 - **Decided by Evan:** a base is contacted as soon as the player sees it. The player may wait forever before that, and playing will show whether it is too safe. Unexplored land shows its shape under dark fog, and only the natives are hidden. (Changed since: see "Fog has two levels".)
 - **Result:** in `main` (#32 to #38), for the Exploration mode only.
-- **Unconfirmed:** how far everything sees. That what was explored but isn't in sight now is half dark and hides natives, but not buildings that were found. 60 seconds from the contact to the first wave, which comes from the base that was found. That later waves add the nearest bases, also unknown ones; the preview then says that some come from a settlement that wasn't found. That starting a project counts as contact with all bases.
+- **Unconfirmed:** how far everything sees. That what was explored but isn't in sight now is half dark and hides natives, but not buildings that were found. 60 seconds from the contact to the first wave, which comes from the base that was found. That later waves add the nearest bases, also unknown ones (changed since: see "A settlement that is found warns the others"); the preview then says that some come from a settlement that wasn't found. That starting a project counts as contact with all bases.
 
 ## 2026-12-27
 

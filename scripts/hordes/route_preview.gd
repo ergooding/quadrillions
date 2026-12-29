@@ -81,6 +81,7 @@ func _ready() -> void:
 	placer.plan_changed.connect(_request_refresh)
 	horde_manager.native_buildings.destroyed.connect(
 		func(_building: NativeBuilding) -> void: _request_refresh())
+	horde_manager.get_wave_spawner().others_warned.connect(_request_refresh)
 	vision.settlement_found.connect(func(_settlement: Settlement) -> void: _request_refresh())
 	BuildGrid.buildings_changed.connect(_request_refresh)
 	BuildGrid.stands_changed.connect(_request_refresh)

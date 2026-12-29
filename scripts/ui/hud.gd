@@ -1151,8 +1151,11 @@ func _refresh_tracker() -> void:
 	var lines := PackedStringArray([GameRun.setup.title + ": " + _mission.data.display_name])
 	lines.append_array(_mission.status())
 	if _wave_spawner.waits_for_contact:
-		lines.append("The natives don't come until you find them.")
+		lines.append("No natives come until you find a settlement.")
 	elif not _wave_spawner.is_done():
+		var warning := _wave_spawner.time_to_warning()
+		if warning >= 0.0:
+			lines.append("Others are warned in %s, unless you destroy those you found." % clock(warning))
 		lines.append("%s: %s" % [
 			"Now" if _wave_spawner.is_spawning() else "Next",
 			_wave_spawner.current_wave().describe()
@@ -1455,7 +1458,7 @@ func _wave_text() -> String:
 	if not _wave_spawner.enabled:
 		return "Waves are off"
 	if _wave_spawner.waits_for_contact:
-		return "No natives found"
+		return "No natives alerted"
 	if _wave_spawner.are_natives_beaten():
 		return "No more waves"
 	if _wave_spawner.is_done():
@@ -1464,9 +1467,16 @@ func _wave_text() -> String:
 	var title := "FINAL ASSAULT" if _wave_spawner.is_assault() else "Wave %d" % number
 	var wait := _wave_spawner.time_to_next_wave()
 	if wait >= 0.0:
-		var seconds := ceili(wait)
-		return "%s in %d:%02d" % [title, seconds / 60, seconds % 60]
+		if _wave_spawner.current_senders().is_empty():
+			return "Nobody left to send"
+		return "%s in %s" % [title, clock(wait)]
 	return "%s: %d natives" % [title, _wave_spawner.current_wave_size()]
+
+
+## A time that is left, as minutes and seconds.
+static func clock(time: float) -> String:
+	var seconds := ceili(time)
+	return "%d:%02d" % [seconds / 60, seconds % 60]
 
 
 ## Fill the middle screen with the building being placed, or the selection.

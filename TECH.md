@@ -67,7 +67,7 @@ Rationale:
 ### Fog of war
 - `Vision` (`scripts/vision/`) goes over everything with a `SightAbility` about seven times a second and keeps one pixel per cell: unexplored, explored or in sight. `FogLook` draws that over the whole window like the shade of clouds, and the minimap uses the same texture. During the landing there is no `Vision` yet, so `FogLook` gets a texture of its own from `LandingZone.seen_from_orbit`.
 - `HordeUnit.is_seen` says whether a native shows. The simulation doesn't use it.
-- `Vision.settlement_found` tells `WaveSpawner` about the first contact, and `RoutePreview` leaves out streams from settlements that aren't revealed.
+- `Vision.settlement_found` tells `WaveSpawner` about every settlement that is met (`make_contact`). It keeps the time until all others know (`warning_left`, from `GameMode.warning_time`) and leaves those that don't out of `senders_of`, which the preview uses too. `RoutePreview` leaves out streams from settlements that aren't revealed.
 
 ### Civilizations
 - How each fights is made of parts that any type can have: `ShieldAbility`, `ChargeAbility`, and `builds_up` and `prefers_buildings` in `AttackAbility`. `Civilization.numbers` scales its waves, and `tactics` and `answer` are the texts about it.

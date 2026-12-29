@@ -403,8 +403,6 @@ func _build_vision(known_before: Array[Rect2i]) -> void:
 	_vision.saved = _saved.get("vision", {})
 	add_child(_vision)
 	_horde_manager.vision = _vision
-	_horde_manager.get_wave_spawner().waits_for_contact = (
-		_setup.mission.mode.waits_for_contact and not GameRun.is_debug)
 	var look := _make_fog(_vision.texture)
 	look.vision = _vision
 	add_child(look)
@@ -619,6 +617,8 @@ func _build_horde_manager() -> void:
 	_horde_manager.crowd_shade = _crowd_shade
 	CrowdShade.show_in(_ground_material)
 	add_child(_horde_manager)
+	if _setup.mission.mode.waits_for_contact and not GameRun.is_debug:
+		_horde_manager.get_wave_spawner().wait_for_contact(_setup.mission.mode.warning_time)
 	# Before anything shows the native buildings.
 	if _is_loading():
 		_horde_manager.bring_back(_saved["natives"], _links)
@@ -973,6 +973,7 @@ func _wire_signals() -> void:
 	_placer.placement_refused.connect(_on_placement_refused)
 	_horde_manager.wave_started.connect(_on_wave_started)
 	_horde_manager.native_buildings.settlement_destroyed.connect(_on_settlement_destroyed)
+	_horde_manager.get_wave_spawner().others_warned.connect(_on_others_warned)
 	_vision.settlement_found.connect(_on_settlement_found)
 	_horde_manager.core_destroyed.connect(_on_core_destroyed)
 
@@ -987,13 +988,25 @@ func _on_settlement_found(settlement: Settlement) -> void:
 	_hud.ping(settlement.middle())
 	if spawner.waits_for_contact:
 		spawner.make_contact(settlement)
-		_tell("You have found the natives, and they have seen you. They will come.", UiArt.RED)
+		var warning := spawner.time_to_warning()
+		_tell("You have found the natives, and they have seen you. They will come%s." % (
+			", and warn the others in %s" % HUD.clock(warning) if warning >= 0.0 else ""), UiArt.RED)
+	elif not spawner.do_all_know:
+		spawner.make_contact(settlement)
+		_tell("You have found another settlement of the natives. It will send some too.", UiArt.RED)
 	else:
 		_tell("You have found another settlement of the natives.", UiArt.RED)
 
 
 func _on_settlement_destroyed(_settlement: Settlement) -> void:
-	_tell("The settlement is destroyed.")
+	if _horde_manager.get_wave_spawner().waits_for_contact:
+		_tell("The settlement is destroyed, and the others know nothing. No natives come until you find them.")
+	else:
+		_tell("The settlement is destroyed.")
+
+
+func _on_others_warned() -> void:
+	_tell("The natives have warned each other. Waves can come from every settlement now.", UiArt.RED)
 
 
 ## Back to where the run was started from.
