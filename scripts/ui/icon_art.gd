@@ -19,7 +19,7 @@ const COLORS: Dictionary = {
 
 ## These stand in the same dusk as the older pictures of buildings and units.
 const OUTSIDE: Array[String] = [
-	"habitat", "market", "laboratory", "launch_pad", "factory", "vehicles", "mortar",
+	"habitat", "market", "laboratory", "trajectory_chapel", "masons_cloister", "launch_pad", "factory", "vehicles", "mortar",
 	"scatter_tower", "elevator", "strider", "forward_base", "citadel", "palace", "behemoth", "lobber", "mender", "stalker", "martyr",
 	"marksman", "bulwark", "breaker", "lure", "revenant", "impaler",
 	"quarrier", "siegebreaker", "worldbreaker", "living_bastion", "walking_citadel", "ravager", "leviathan",
@@ -31,6 +31,9 @@ const PICTURES: Dictionary = {
 	"habitat": "3 9 9 10 green; 14 9 9 10 green; 4 6 7 3 teal; 15 6 7 3 teal; 5 11 5 3 yellow!; 16 11 5 3 yellow!; 11 13 4 4 steel; 6 15 3 4 black!; 17 15 3 4 black!",
 	"market": "3 10 20 9 wood; 2 5 4 5 red; 6 5 4 5 white; 10 5 4 5 red; 14 5 4 5 white; 18 5 5 5 red; 5 12 7 4 black!; 6 13 2 3 gold; 9 14 2 2 gold; 15 12 5 7 black!",
 	"laboratory": "2 10 22 9 steel; 5 6 9 4 blue; 7 3 5 3 sky; 18 2 2 8 dark; 16 1 6 2 steel; 5 13 4 3 sky!; 11 13 4 3 sky!; 18 13 3 6 black!",
+	"trajectory_chapel": "2 12 15 7 steel; 3 9 13 3 red; 5 7 9 2 red; 8 3 3 4 steel; 9 1 1 2 gold!; 4 14 2 4 sky!; 8 14 2 4 sky!; 12 14 2 4 sky!; 18 4 6 12 white; 19 6 4 8 red; 20 8 2 4 white!; 20 16 2 3 dark; 13 4 2 1 orange!; 16 6 1 1 orange!",
+	"masons_cloister": "2 9 22 3 sand; 2 12 3 7 white; 8 12 2 7 white; 14 12 2 7 white; 21 12 3 7 white; 5 13 3 6 black!; 10 13 4 6 black!; 16 13 5 6 black!; 12 1 2 8 steel; 4 1 16 2 gold!; 5 3 1 3 dark; 3 5 5 3 stone; 17 3 3 3 dark",
+	"counterweights": "5 2 16 2 steel; 6 4 1 8 dark; 19 4 1 5 dark; 3 12 7 7 stone; 3 12 7 1 white!; 16 9 7 3 gold!; 12 12 2 7 lime!; 11 13 4 1 lime!",
 	"launch_pad": "2 16 22 3 dark; 4 15 18 1 gold!; 10 4 6 11 white; 11 1 4 3 red; 8 11 2 4 red; 16 11 2 4 red; 12 6 2 2 sky!; 20 3 2 13 steel; 16 5 4 1 steel!; 16 10 4 1 steel!",
 	"factory": "2 10 22 9 steel; 2 7 5 3 dark; 9 7 5 3 dark; 16 7 5 3 dark; 19 0 4 8 steel; 19 1 4 1 orange!; 4 13 6 6 black!; 5 14 4 4 flesh; 6 15 2 2 pink!; 13 13 8 6 dark; 14 14 6 1 orange!; 14 16 6 1 orange!",
 	"vehicles": "3 8 17 7 steel; 6 4 8 5 flesh; 8 5 3 2 pink!; 14 5 9 2 dark; 4 10 3 2 sky!; 3 14 6 6 dark; 14 14 6 6 dark; 5 16 2 2 steel!; 16 16 2 2 steel!",

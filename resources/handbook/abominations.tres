@@ -9,10 +9,10 @@ order = 80
 words = PackedStringArray("abomination", "abominations")
 text = "Creatures that your species builds from what is left of the locals, to guard the settlement and to take theirs. The larger ones come later, because each size needs a step of its own:
 
-- Small: Stalkers and Marksmen, from a Barracks. They need no research.
+- Small: Stalkers, from a Barracks, and Marksmen, once a Chapel of Trajectories stands. They need no research.
 - Medium: Breakers, from a Barracks once Grafting is known.
 - Medium, and a building: the Juggernaut, once a Factory stands, which needs Town Hall II.
-- Large: Striders, and the second form of the Juggernaut. They need Musculature.
+- Large: Striders, and the second form of the Juggernaut. They need Musculature, and Striders a Masons' Cloister.
 - Very large: the three great forms of the Juggernaut. They need Symbiosis and Town Hall III.
 - Colossal: the last form of each, from Apotheosis on. There can only be one of those at a time.
 
@@ -28,4 +28,4 @@ An army can dig in (D): click a spot, and those that close the way make a ring a
 
 Some blows sweep: everybody in front is hit at once. Before the arm of the Strider comes down, the ground fills with orange, and then it throws everybody on it. That takes a moment, so fast locals can get out of the way.
 
-Every type of unit has a path of upgrades. Research them at the building that trains it, under Unit upgrades (U), one after the other. The second needs Grafting. The third needs Symbiosis, and you can only make one of its two. They count for all units of the type at once, also for those that are out there, and you can see them on the unit."
+Every type of unit has a path of upgrades. Research them under Unit upgrades (U), one after the other: for those that shoot at a Chapel of Trajectories, and for all others where they are trained. The second needs Ballistics for those that shoot, and Grafting for the others. The third needs Symbiosis, and you can only make one of its two. They count for all units of the type at once, also for those that are out there, and you can see them on the unit."

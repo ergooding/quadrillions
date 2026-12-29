@@ -34,8 +34,9 @@ extends EntityData
 ## How it dies, or null for what is usual for its size. See DeathLook.
 @export var death: DeathLook = null
 
-## Its upgrades, which are researched where it is trained.
+## Its upgrades, and the id of the building that researches them, or "" for where it is trained.
 @export var upgrades: Array[UnitUpgradeData] = []
+@export var upgrades_at: String = ""
 
 ## No unit has more than this share of the health of a wall: walls must be stronger than units.
 const MOST_OF_WALL: float = 0.95

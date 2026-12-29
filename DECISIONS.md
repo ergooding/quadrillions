@@ -10,6 +10,11 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-29
 
+### Research is split over a building for each discipline
+- **Decided by Evan:** the Laboratory keeps the research about flesh. The Chapel of Trajectories gets the research for towers and the upgrades of units that shoot. The Masons' Cloister gets the strength of walls, elevators, and the economy with the Launch Pad. That some units are locked behind these buildings. The names, which are Claude's suggestions, and that the Laboratory keeps its own.
+- **Result:** in `main` (#66). This changes "Each size of unit needs a new step", because Marksmen and Striders now need a building more, and walls are no longer upgraded at the Stone Cutter.
+- **Unconfirmed:** which unit needs which building: the Marksman the Chapel, the Breaker the Laboratory (through Grafting, as before) and the Strider the Cloister. That the Strider counts as a unit that shoots. That the second upgrade of those needs Ballistics instead of Grafting. That the levels of damage, speed and range stay at each tower. Counterweights, a new technology that makes elevators 60% faster. All prices, and that both buildings can be built from the start. That Militia only brings units that the player can train. A new lesson in the tutorial for the Chapel, with a little more to start with. The look of both buildings.
+
 ### Gathering starts slower and has three levels
 The Stone Cutter and the Forestry Station can be upgraded to gather faster. The third level is as fast as gathering was before. Level 2 needs level 2 of the Town Hall, and level 3 needs level 3. (#67)
 - **Decided by Evan:** all of the above, and that any of the three choices for level 3 of the Town Hall unlocks level 3.

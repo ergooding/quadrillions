@@ -20,8 +20,9 @@ const GOVERN: CommandData = preload("res://resources/command_data/govern.tres")
 
 ## Names of the branches of the tech tree, with their letter and what they are about.
 const BRANCHES: Dictionary = {
-	TechData.Branch.FORTIFICATION: ["fortification", "Fortification", "F", "Better towers, and new kinds of them."],
+	TechData.Branch.BALLISTICS: ["fortification", "Ballistics", "B", "Better towers, and new kinds of them."],
 	TechData.Branch.FLESH: ["flesh", "Flesh", "L", "New abominations, and better ones."],
+	TechData.Branch.MASONRY: ["dressed_stone", "Masonry", "M", "Stronger walls and towers, and faster elevators."],
 	TechData.Branch.SETTLEMENT: ["settlement", "Settlement", "S", "A richer settlement, and the way to orbit."],
 }
 
@@ -43,18 +44,21 @@ static func common() -> Array[EntityData]:
 	return [REPAIR]
 
 
-## A page of upgrades for every unit that has any, on the same pages as the units themselves.
-static func _upgrade_pages(buttons: Array) -> Array[EntityData]:
+## A page of upgrades for every unit that a building can upgrade, on the same pages as the units
+## themselves.
+static func _upgrade_pages(buttons: Array, building_id: String) -> Array[EntityData]:
 	var result: Array[EntityData] = []
 	for button: EntityData in buttons:
 		if button is ActionPage:
 			var page := button as ActionPage
-			var inner := _upgrade_pages(page.entries)
+			var inner := _upgrade_pages(page.entries, building_id)
 			if not inner.is_empty():
 				result.append(ActionPage.create(
 					page.icon if page.icon != "" else page.id, page.display_name, page.hotkey,
 					page.description, inner))
-		elif button is UnitData and not (button as UnitData).upgrades.is_empty():
+		elif (
+				button is UnitData and not (button as UnitData).upgrades.is_empty()
+				and (button as UnitData).upgrades_at in ["", building_id]):
 			var page := ActionPage.create(
 				button.id, button.display_name, button.hotkey,
 				"Its upgrades, one after the other.", (button as UnitData).upgrades)
@@ -71,17 +75,25 @@ static func _make(data: BuildingData) -> Array[EntityData]:
 		result.append_array(train.buttons())
 	result.append_array(data.upgrades)
 	result.append_array(data.improvements)
-	if train != null:
-		var upgrades := _upgrade_pages(train.buttons())
+	if train != null or ResearchAbility.of(data) != null:
+		var units: Array = Handbook.files("unit_data").filter(func(unit: UnitData) -> bool:
+			return unit.upgrades_at == data.id and not unit.is_retired)
+		if train != null:
+			units = train.buttons() + units.filter(
+				func(unit: UnitData) -> bool: return unit not in train.units)
+		var upgrades := _upgrade_pages(units, data.id)
 		if not upgrades.is_empty():
 			result.append(ActionPage.create(
 				"unit_upgrades", "Unit upgrades", "U",
 				"Make a type of unit better, also those that are out there.", upgrades))
 	var research := ResearchAbility.of(data)
-	if research != null and research.tree != null and not research.tree.has_pages:
+	var branches: Array[TechData.Branch] = []
+	if research != null and research.tree != null:
+		branches = research.tree.branches()
+	if branches.size() == 1:
 		result.append_array(research.tree.techs)
-	elif research != null and research.tree != null:
-		for branch: TechData.Branch in BRANCHES:
+	else:
+		for branch: TechData.Branch in branches:
 			var about: Array = BRANCHES[branch]
 			result.append(ActionPage.create(
 				about[0], about[1], about[2], about[3], research.tree.in_branch(branch)

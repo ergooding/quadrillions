@@ -321,6 +321,8 @@ func _status_of(decree: DecreeData) -> String:
 			return "More in %d:%02d" % [wait / 60, wait % 60] if wait > 0 else "At full strength"
 		Government.State.LOCKED:
 			return "Needs %s" % _first_with_level(decree.needs_level)
+		Government.State.UNKNOWN_UNITS:
+			return "Units not trained yet"
 		Government.State.WAITING:
 			return "Again in %d s" % government.cooldown_of(decree)
 		Government.State.NO_ROOM:

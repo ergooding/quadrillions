@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="BuildingData" load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="building_data"]
-[ext_resource type="Resource" path="res://resources/tech_data/tree.tres" id="tree"]
+[ext_resource type="Resource" path="res://resources/tech_data/flesh_tree.tres" id="tree"]
 [ext_resource type="Script" path="res://scripts/abilities/research_ability.gd" id="research_ability"]
 [ext_resource type="Resource" path="res://resources/materials/rock.tres" id="rock"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
@@ -22,7 +22,7 @@ radius = 10.0
 script = ExtResource("building_data")
 id = "laboratory"
 display_name = "Laboratory"
-description = "Works out technologies, one at a time."
+description = "Research about flesh: Breakers, the larger abominations, and how to make them faster."
 material = ExtResource("rock")
 category = 0
 hotkey = "S"

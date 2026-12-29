@@ -151,7 +151,11 @@ static func _add_unit(result: HandbookArticle, data: UnitData, types: Dictionary
 			" You have this." if Progress.knows(upgrade.id) else ""
 		])
 	if not steps.is_empty():
-		result.add("Upgrades", "Researched where it is trained, one after the other. They count for all of them, also for those that are out there.\n%s" % "\n".join(steps))
+		var places: Array = types.building_data.filter(
+			func(building: BuildingData) -> bool: return building.id == data.upgrades_at)
+		result.add("Upgrades", "Researched %s, one after the other. They count for all of them, also for those that are out there.\n%s" % [
+			"where it is trained" if places.is_empty() else "at the %s" % _names(places),
+			"\n".join(steps)])
 
 
 static func _add_enemy(result: HandbookArticle, data: EnemyData, types: Dictionary) -> void:

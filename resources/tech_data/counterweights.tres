@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="TechData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/progress/tech_data.gd" id="tech_data"]
+[ext_resource type="Script" path="res://scripts/progress/stat_bonus.gd" id="stat_bonus"]
+
+[sub_resource type="Resource" id="Bonus"]
+script = ExtResource("stat_bonus")
+stat = 11
+factor = 1.6
+
+[resource]
+script = ExtResource("tech_data")
+id = "counterweights"
+display_name = "Counterweights"
+description = "Elevators go up and down much faster."
+hotkey = "C"
+cost = {"money": 80, "stone": 40}
+branch = 3
+research_time = 40.0
+bonuses = Array[ExtResource("stat_bonus")]([SubResource("Bonus")])

@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="UnitUpgradeData" load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/progress/unit_upgrade_data.gd" id="unit_upgrade_data"]
-[ext_resource type="Resource" path="res://resources/tech_data/grafting.tres" id="grafting"]
+[ext_resource type="Resource" path="res://resources/tech_data/ballistics.tres" id="ballistics"]
 [ext_resource type="Resource" path="res://resources/unit_upgrades/marksman_rifled_barrel.tres" id="marksman_rifled_barrel"]
 [ext_resource type="Script" path="res://scripts/progress/ability_change.gd" id="ability_change"]
 [ext_resource type="Script" path="res://scripts/progress/tech_data.gd" id="tech_data"]
@@ -25,5 +25,5 @@ research_time = 40.0
 unit = "marksman"
 level = 2
 graft = "2"
-requires = Array[ExtResource("tech_data")]([ExtResource("grafting"), ExtResource("marksman_rifled_barrel")])
+requires = Array[ExtResource("tech_data")]([ExtResource("ballistics"), ExtResource("marksman_rifled_barrel")])
 changes = Array[ExtResource("ability_change")]([SubResource("Change1")])

@@ -3,14 +3,14 @@
 class_name TechData
 extends EntityData
 
-enum Branch { FORTIFICATION, FLESH, SETTLEMENT }
+enum Branch { BALLISTICS, FLESH, SETTLEMENT, MASONRY }
 
-@export var branch: Branch = Branch.FORTIFICATION
+@export var branch: Branch = Branch.BALLISTICS
 
 ## All of these must be known first.
 @export var requires: Array[TechData] = []
 
-## Seconds one laboratory takes.
+## Seconds one building takes.
 @export var research_time: float = 45.0
 
 @export var bonuses: Array[StatBonus] = []

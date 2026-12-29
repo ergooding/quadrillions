@@ -32,7 +32,7 @@ factor = 0.6
 
 [resource]
 script = ExtResource("map_recipe")
-starting_amounts = {"money": 500, "stone": 150, "timber": 200, "organic": 280}
+starting_amounts = {"money": 580, "stone": 180, "timber": 230, "organic": 280}
 starting_units = Array[ExtResource("unit_data")]([ExtResource("worker"), ExtResource("worker"), ExtResource("worker")])
 shortage = Array[ExtResource("stat_bonus")]([SubResource("Bonus"), SubResource("Bonus2"), SubResource("Bonus3"), SubResource("Bonus4")])
 native_groups = Array[ExtResource("native_group")]([ExtResource("patrol")])

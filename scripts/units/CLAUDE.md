@@ -15,8 +15,8 @@ This needs no code, apart from an icon:
 
 ## Upgrades of a type
 
-- One is a file in `resources/unit_upgrades/`: `unit`, `level`, and what it does. `changes` multiply or add to a number of a part it has, `adds` gives it a part, `on_hit` is what its hits do besides damage, `travel` how it gets around, and `health_factor` is for its health. Its `requires` names the step before it, Grafting for step 2 and Symbiosis for step 3. Step 3 is two files with `level = 3`, of which the player gets one, with the grafts "3a" and "3b".
-- List it in `upgrades` of the unit. The building that trains the unit offers it by itself, on the page for it. The letters on that page must differ.
+- One is a file in `resources/unit_upgrades/`: `unit`, `level`, and what it does. `changes` multiply or add to a number of a part it has, `adds` gives it a part, `on_hit` is what its hits do besides damage, `travel` how it gets around, and `health_factor` is for its health. Its `requires` names the step before it, Grafting for step 2 (Ballistics for units that shoot) and Symbiosis for step 3. Step 3 is two files with `level = 3`, of which the player gets one, with the grafts "3a" and "3b".
+- List it in `upgrades` of the unit. The building that trains the unit offers it by itself, on the page for it. For one that shoots, set `upgrades_at = "trajectory_chapel"`. The letters on that page must differ.
 - Its `graft` names what shows on the model: a `with p.graft("1"):` in the script in `art/`.
 - **Never read a number of a unit from its data file directly.** Ask the part (`AttackAbility.of(data)`) and `UnitData.full_health()`, which count upgrades. A `PlayerUnit` that keeps something from a part must take it on in `refresh`.
 
@@ -27,7 +27,7 @@ If a type seems to need code of its own, what it does is probably a part that do
 - `UnitData` holds what every unit of a type shares, `PlayerUnit` what one unit is doing. `UnitManager` moves, fights with and draws all of them.
 - Every type is drawn by a `PoseModel`, which has one `MultiMesh` per pose. Enemies use the same. `pose_of_attack` times a blow so that it shows when it lands, and `pose_of_idle` is for who has nothing to do. `work_round` in the data file says how long a round of work takes. Whoever puts a unit to work calls `show_work` while it works.
 - **Whether a type closes the way follows from its armor**: `CombatTables` gives those with medium or heavy armor a `BlockAbility` if their file has none. Light ones have none and slip past others.
-- **A unit that is no longer offered** keeps its file with `is_retired`, so that saved games with it load. Take it out of every `TrainAbility`.
+- **A unit that is no longer offered** keeps its file with `is_retired`, so that saved games with it load. Take it out of every `TrainAbility`. The set-aside ones that shoot have no `upgrades_at` yet.
 - **Large units and squads** have an `UpkeepAbility`. A type with a `BlockAbility` closes cells while it stands and must leave them (`BuildGrid.leave_stand`) as soon as it walks or dies. `holds` says how many natives fight it at a time. Its place comes from `StandPlanner`, and the outline, the route preview and the unit itself must all use the same one.
 - **Vehicles and giants** have a square `BlockAbility` and a `travel` with a `width` to match. For those, use `PlayerUnit.width()` and `StandPlanner.find_square`.
 - **How a unit gets around is its `Travel`** (`resources/travel/`), a setting of `MoveAbility`. Always pass it to `NavManager.find_path`. Units sent together share one that suits them all (`PlayerUnit.together`).

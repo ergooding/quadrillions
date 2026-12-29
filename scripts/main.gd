@@ -18,8 +18,8 @@ const TURN_RIGHT_KEY: Key = KEY_E
 ## What the player can build, in build menu order, and the Town Hall. Their data files name
 ## what they can be upgraded to.
 const BUILDINGS: Array[String] = [
-	"habitat", "stone_cutter", "forestry_station", "market", "laboratory", "launch_pad", "elevator",
-	"barracks", "factory", "juggernaut", "forward_base",
+	"habitat", "stone_cutter", "forestry_station", "market", "laboratory", "masons_cloister", "launch_pad", "elevator",
+	"barracks", "trajectory_chapel", "factory", "juggernaut", "forward_base",
 	"wall", "tower", "scatter_tower", "mortar",
 	"town_hall",
 ]
@@ -487,6 +487,7 @@ func _load_building_data() -> void:
 		for level: BuildingData in data.later_levels():
 			if level not in _building_types:
 				_building_types.append(level)
+	Progress.building_types = _building_types
 
 
 func _build_hud() -> void:
@@ -1144,7 +1145,7 @@ func _open_government() -> void:
 	add_child(window)
 
 
-## The first laboratory that is free takes it. If one is at it already, stop that.
+## The first building that is free takes it. If one is at it already, stop that.
 func _order_research(tech: TechData) -> String:
 	for building: Node3D in _selection.leading_buildings():
 		if _research.tech_of(building) == tech:
@@ -1761,12 +1762,12 @@ func _restore_run() -> void:
 	_training.restore(_saved["training"], _links)
 	_forestry.restore(_saved["forestry"], _links)
 	_gathering.restore(_saved["gathering"], _links)
-	_research.restore(_saved["research"], _links)
 	_orbit.restore(_saved["orbit"], _links)
 	_mission.restore(_saved["mission"])
 	_finds.restore(_saved["finds"])
 	_fire.restore(_saved["fire"], _links)
 	Economy.restore(_saved["economy"], _links)
+	_research.restore(_saved["research"], _links)   # it may give something back
 	BuildingPlacer.restore_health(_saved["buildings"], _links)
 	_played = _saved["played"]
 	# Older games only have the kills.
