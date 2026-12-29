@@ -23,9 +23,9 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ### A layout for ultrawide screens
 The panels were in opposite corners and grew with the height of the screen.
-- **Decided by Evan:** the large minimap in the corner, with what is selected and the commands in the middle, out of three mock-ups. The others were everything in the middle, and one column at the side.
+- **Decided by Evan:** the large minimap in the corner, out of three mock-ups. The others were everything in the middle, and one column at the side. After trying it: the commands pinned to the right side and what is selected in the middle, instead of both in the middle.
 - **Result:** in `main`. Normal widescreens stay as they were.
-- **Unconfirmed:** that it starts at twice as wide as high. That the interface there is as large as with 1080 lines, but at least 75% of what it was, and that the interface size in the settings comes on top of that. That while nothing is selected, the build menu stands in the middle and is only as large as its buttons. It replaces a mostly empty box in the right half. Evan said that version wasn't quite right without naming what, so that this was the reason is a guess from the screenshot.
+- **Unconfirmed:** that it starts at twice as wide as high. That the interface there is as large as with 1080 lines, but at least 75% of what it was, and that the interface size in the settings comes on top of that.
 
 ### Escape opens the menu
 - **Decided by Evan:** Esc opens the menu.

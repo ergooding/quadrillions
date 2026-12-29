@@ -62,8 +62,6 @@ const CARD_WIDTH: float = (
 	BUTTON_SIZE.x * (COLUMNS + 1) + BUTTON_GAP * (COLUMNS - 1) + BACK_GAP + MARGIN * 2.0 - BEYOND)
 ## What is selected fills the space between the two in the narrowest window, and no more.
 const INFO_WIDTH: float = 1280.0 - SIDE_HEIGHT - CARD_WIDTH
-## What is selected and the commands, side by side.
-const CONSOLE_WIDTH: float = INFO_WIDTH + CARD_WIDTH
 const PORTRAIT_SIZE := Vector2(100.0, INNER_HEIGHT)
 const RESOURCE_WIDTH: float = 84.0
 const SUPPLIES_WIDTH: float = 106.0
@@ -252,7 +250,6 @@ var _tooltip_owner: Control = null
 var _tracker: FramedPanel = null
 var _minimap_panel: FramedPanel = null
 var _command_panel: FramedPanel = null
-var _commands_shown_at: Rect2 = Rect2()
 var _tracker_title: Label = null
 var _tracker_label: Label = null
 
@@ -309,12 +306,12 @@ static func covered_bottom() -> float:
 	return CONSOLE_HEIGHT
 
 
-## In windows much wider than high, the corners are too far apart. What is selected and the
-## commands are in the middle then, and the minimap in its corner is larger.
+## In windows much wider than high, what is selected is in the middle, between the commands and the
+## minimap in their corners, and the minimap is larger.
 static func is_wide(window: Vector2) -> bool:
 	return (
 		window.x > window.y * WIDE_ASPECT
-		and window.x >= CONSOLE_WIDTH + 2.0 * _minimap_room(WIDE_MINIMAP_SIZE))
+		and window.x >= INFO_WIDTH + 2.0 * maxf(CARD_WIDTH, _minimap_room(WIDE_MINIMAP_SIZE)))
 
 
 ## How much of the window the minimap takes, to the right and up, with its frame.
@@ -322,17 +319,21 @@ static func _minimap_room(map_size: float) -> float:
 	return map_size + MARGIN * 2.0 - BEYOND
 
 
-## Where the minimap is, and what is selected with the commands, in a window of a size.
+## Where the minimap, what is selected and the commands are, in a window of a size.
 static func _minimap_area(window: Vector2) -> Rect2:
 	var room := _minimap_room(WIDE_MINIMAP_SIZE if is_wide(window) else MINIMAP_SIZE)
 	return Rect2(0.0, window.y - room, room, room)
 
 
-static func _console_area(window: Vector2) -> Rect2:
-	var left := window.x - CONSOLE_WIDTH
+static func _info_area(window: Vector2) -> Rect2:
+	var left := window.x - CARD_WIDTH - INFO_WIDTH
 	if is_wide(window):
-		left = roundf(left * 0.5)
-	return Rect2(left, window.y - CONSOLE_HEIGHT, CONSOLE_WIDTH, CONSOLE_HEIGHT)
+		left = roundf((window.x - INFO_WIDTH) * 0.5)
+	return Rect2(left, window.y - CONSOLE_HEIGHT, INFO_WIDTH, CONSOLE_HEIGHT)
+
+
+static func _commands_area(window: Vector2) -> Rect2:
+	return Rect2(window.x - CARD_WIDTH, window.y - CONSOLE_HEIGHT, CARD_WIDTH, CONSOLE_HEIGHT)
 
 
 ## True if an area of the screen shows any of the map, in a window of a size.
@@ -341,7 +342,11 @@ static func shows_map_in(area: Rect2, window: Vector2) -> bool:
 	if not open.intersects(area, true):
 		return false
 	var shown := open.intersection(area)
-	return not (_minimap_area(window).encloses(shown) or _console_area(window).encloses(shown))
+	var info := _info_area(window)
+	var commands := _commands_area(window)
+	return not (
+		_minimap_area(window).encloses(shown) or info.encloses(shown) or commands.encloses(shown)
+		or not is_wide(window) and info.merge(commands).encloses(shown))
 
 
 ## Put the panels at the bottom where they belong in a window of this size.
@@ -357,40 +362,14 @@ func _arrange() -> void:
 	_idle_button.offset_top = -map_area.size.y - 44.0
 	_idle_button.offset_bottom = -map_area.size.y - 4.0
 
-	var console := _console_area(window)
-	# Tuck the ends under the panels beside it.
-	_info_panel.offset_left = console.position.x - 4.0
-	_info_panel.offset_right = console.end.x - CARD_WIDTH + 4.0
-	_place_commands()
+	# Next to other panels, tuck the ends under them.
+	var info := _info_area(window)
+	_info_panel.offset_left = info.position.x - 4.0
+	_info_panel.offset_right = info.end.x + 4.0
 	# In the middle of what is free, or of the window.
 	_message_label.offset_left = 0.0 if is_wide(window) else map_area.end.x
 	_message_label.offset_right = 0.0 if is_wide(window) else -CARD_WIDTH
 	_tooltip.visible = false
-
-
-## Where the commands are. In a wide window without anything selected they stand alone, so they are
-## in the middle, and only as large as the build menu needs before one of its pages is open.
-func _commands_area() -> Rect2:
-	var window := _root.size
-	var area := _console_area(window)
-	if _info_panel.visible or not is_wide(window):
-		return Rect2(area.end.x - CARD_WIDTH, area.position.y, CARD_WIDTH, area.size.y)
-	var size := Vector2(CARD_WIDTH, CONSOLE_HEIGHT)
-	if not is_category_open():
-		size.x = (
-			CATEGORIES.size() * (BUTTON_SIZE.x + BUTTON_GAP) - BUTTON_GAP + MARGIN * 2.0 - BEYOND)
-		size.y = BUTTON_SIZE.y + MARGIN * 2.0 - BEYOND
-	return Rect2(Vector2(roundf((window.x - size.x - BEYOND) * 0.5), window.y - size.y), size)
-
-
-func _place_commands() -> void:
-	var area := _commands_area()
-	if area == _commands_shown_at:
-		return
-	_commands_shown_at = area
-	_command_panel.offset_left = area.position.x
-	_command_panel.offset_right = area.end.x + BEYOND
-	_command_panel.offset_top = -area.size.y
 
 
 ## Fill the build menu: a button for each category, and behind it a page with
@@ -1272,6 +1251,10 @@ func _add_queue_button() -> void:
 func _build_command_panel() -> void:
 	var panel := _add_console_panel(CONSOLE_HEIGHT)
 	_command_panel = panel
+	panel.anchor_left = 1.0
+	panel.anchor_right = 1.0
+	panel.offset_left = -CARD_WIDTH
+	panel.offset_right = BEYOND
 	panel.screens = [Rect2(MARGIN, MARGIN, -MARGIN, -MARGIN)]
 	panel.name = "Commands"
 
@@ -1471,10 +1454,7 @@ func _show_tooltip(parts: PackedStringArray, price: Price) -> void:
 		_tooltip.position = Vector2(
 			minf(_tooltip_owner.global_position.x, _root.size.x - TOOLTIP_WIDTH - 4.0), TOP_HEIGHT + 4.0)
 	else:
-		var area := _commands_area()
-		_tooltip.position = Vector2(area.end.x, area.position.y) - _tooltip.size - Vector2.ONE * 4.0
-		if is_wide(_root.size) and not _info_panel.visible:
-			_tooltip.position.x = roundf((_root.size.x - _tooltip.size.x) * 0.5)
+		_tooltip.position = _root.size - _tooltip.size - Vector2(4.0, CONSOLE_HEIGHT + 4.0)
 	_tooltip.visible = true
 
 
@@ -1765,7 +1745,6 @@ func _refresh_info() -> void:
 	if not has_subject:
 		_health_bar.visible = false
 	_show_tiles(placing == null and _selection.all().size() == 1)
-	_place_commands()
 	_icons.visible = placing == null and _selection.all().size() > 1
 	_stats_label.position = Vector2(12.0, STATS_TOP)
 	if _icons.visible:
@@ -2192,7 +2171,6 @@ func _refresh_commands() -> void:
 		)
 	for data: BuildingData in _build_buttons:
 		_build_buttons[data].visible = data.category == _open_category
-	_place_commands()
 	_refresh_orders()
 	if _placer == null or _repairs == null:
 		return   # still being set up
