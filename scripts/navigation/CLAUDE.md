@@ -16,6 +16,7 @@ Enemies and the player's units find their way differently, but obey the same wal
 - **A few natives of a wave leave the flow** to attack units near it; see `Holding`. They go back to it afterwards.
 - **Natives ask `NavManager.find_path_on_foot`**, as they can't use elevators and would wait at one forever.
 - **Ask `NavManager.find_path(from, to, travel)`** for a way of the player's units, never the navmesh or a grid. Whatever counts how far units walk must count elevators as well, as `Gathering` does.
+- **A search for a way that isn't there goes over the whole map.** `OpenAreas` knows which ground hangs together, so `find_path` goes to the nearest spot one can get to instead. Whatever asks again and again whether somebody can get somewhere, such as workers looking for a site, asks `NavManager.may_reach` first.
 - **Nobody may get stuck.** Heights always lead down to the Town Hall, or through the weakest building if there is no way. A sideways push must stay weaker than the way down (`MAX_SLIDE`), and `steady` frees a body that is held against a wall. After changing any of this, test many seeds and random mazes.
 - **The numbers of the movement are in `flow_field.gd`**, which hands them to `FlowCore`. Changing one needs no compiler.
 - The same map, seed, enemy type and buildings must always give the same streams.

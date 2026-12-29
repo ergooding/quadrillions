@@ -17,6 +17,7 @@ Rationale:
 
 ### Navigation / pathing (the core mechanic)
 - The navmesh is for the player's units on foot only. `NavManager` makes it straight from the grid: the map's open ground, with the buildings cut out. It is flat and doesn't read the scene, so buildings have no collision shapes. Baking takes about 0.1 to 0.2 seconds in the background.
+- `OpenAreas` is made with every navmesh and used as long as that is (about 2 ms on a slow cloud machine). It says which open cells hang together. Without it, finding out that there is no way took 15 ms per search, against 0.3 ms for finding one: 15 workers with 8 sites they couldn't get to stopped the game for up to 1 s, every 2 s. Now it is 3 ms. A `WayGrid` doesn't have this yet.
 - `Travel` (`resources/travel/`) says what ground a unit crosses, how fast, and how wide it is. For all but those on foot, `NavManager` makes a `WayGrid` the first time it is asked (100 to 170 ms on a slow cloud machine), and keeps it up to date. A way takes 5 to 15 ms across the map. Units look for one only every quarter of a second at most.
 - An elevator that works is a `Lift` in `NavManager.lifts`. `find_path` compares the direct way with ways over them and puts the ends of a ride into the path. `Elevators` moves whoever has a `ride`.
 - Enemies use flow fields (`scripts/navigation/flow_*.gd`):
