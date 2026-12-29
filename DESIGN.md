@@ -226,8 +226,8 @@ Supply Pods, Fresh Carcasses and Wrecked Haulers lie around on the map. A unit t
 
 ## Clearing forest
 - Woodcutters can also clear dense forest. That comes before gathering.
-- **They only clear what the player points at**, because a forest can be part of the defenses. With the station selected, a right click on a dense forest puts its flag there, and all its woodcutters clear the dense forest within 4.5 cells of the flag. A right click anywhere else stops them, and they gather again.
-- **Woodcutters can also be sent themselves.** A right click on a dense forest has the selected ones clear it within 4.5 cells, apart from their station's flag. A right click anywhere else moves them there, and then they go on with the forest at the flag, if any, or gather.
+- **They only clear what the player points at**, because a forest can be part of the defenses. With the station selected, a right click on a dense forest puts its flag there, and woodcutters trained from then on clear the dense forest within 4.5 cells of it. Those that are out already go on with what they were doing, also when the flag moves on.
+- **Woodcutters that are out are sent themselves.** A right click on a dense forest has the selected ones clear it within 4.5 cells. A right click anywhere else moves them there, and then they gather. That is also what they do when the forest is cleared.
 - They start at the edges they can get to and work their way in. Several work on different cells side by side.
 - Each cell takes one woodcutter 4 seconds and yields 2 timber, once. The trees are gone after that, for gathering too. `resources/scenery/dense_trees.tres` has the numbers.
 - A cleared or used up cell is ordinary ground: units and enemies can cross it, and it can be built on. Loose trees are left standing. Enemies change their ways as soon as a new one is quicker, and the route preview shows it.

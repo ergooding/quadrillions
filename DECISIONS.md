@@ -55,8 +55,9 @@ What moves tells a story that ends in its job, with moments of rest in between, 
 
 ### A moved flag only counts for units trained after it
 - **Decided by Evan:** that setting a rally point doesn't move units that are out already. It replaces that moving the flag calls all units of the building.
+- **Decided by Evan:** that this also goes for a Forestry Station whose flag is on a dense forest: only newly trained woodcutters clear the forest there. It replaces that all woodcutters of the station do, under "Forestry stations train woodcutters, who clear dense forest".
 - **Result:** in `main`, for all units.
-- **Unconfirmed:** that the flag of a Forestry Station on a dense forest still tells all its woodcutters what to clear, unless they were sent somewhere themselves, because it marks work rather than a place to gather.
+- **Unconfirmed:** that a woodcutter keeps clearing the forest it was trained for when the flag moves on, and gathers once that is done.
 
 ### Groups stay together on the way
 - **Decided by Evan:** that units given an order together stay together and keep their places by role, even if that means going as slow as the slowest. It adds to "Groups arrange themselves", where only those in the back waited for those in front.
@@ -733,7 +734,7 @@ With workers selected, a right click moves them and gives them the work task clo
 ### Forestry stations train woodcutters, who clear dense forest
 - **Why:** Evan's request, in answer to whether dense forest should stay a permanent barrier. It replaces "they can't be cut down" under "Dense forests block movement".
 - **Result:** in the game. The Timber Harvester has become the Forestry Station, and still harvests the trees around it.
-- **Unconfirmed:** that the Timber Harvester became the station, rather than there being two buildings; that woodcutters only clear around their station's flag, once the player puts it on a dense forest, so that they never open a barrier unasked; that cleared forest doesn't grow back; and the numbers: 40 money and 1 supply for a woodcutter, 4 seconds and 2 timber per cell, 4.5 cells around the flag.
+- **Unconfirmed:** that the Timber Harvester became the station, rather than there being two buildings; that woodcutters only clear around their station's flag, once the player puts it on a dense forest, so that they never open a barrier unasked (since 2026-12-28 only those trained after that, see "A moved flag only counts for units trained after it"); that cleared forest doesn't grow back; and the numbers: 40 money and 1 supply for a woodcutter, 4 seconds and 2 timber per cell, 4.5 cells around the flag.
 
 ### Several things can be selected at once
 A double click selects everything of the same type that is in view. For buildings the level has to match too.

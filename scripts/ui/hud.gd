@@ -1768,9 +1768,9 @@ func _show_queue(queue: Array[UnitData]) -> bool:
 	if queue.is_empty():
 		var hint := "A right click moves its flag."
 		if _forestry.is_clearing(_selection.building):
-			hint = "%d cells of forest left to clear." % _forestry.cells_left(_selection.building)
+			hint = "%d cells of forest at the flag for new Woodcutters to clear." % _forestry.cells_left(_selection.building)
 		elif Forestry.trains_woodcutters(_selection.building.get_meta("building_data")):
-			hint = "Right-click a dense forest to have them clear it."
+			hint = "Right-click a dense forest to have new Woodcutters clear it."
 		# The Town Hall's figures matter more, so the hint goes below them.
 		if _stats_label.text == "":
 			_show_stats(hint)

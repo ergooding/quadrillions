@@ -1218,11 +1218,8 @@ func _on_upgraded(_building: Node3D, data: BuildingData) -> void:
 		_hud.show_message("%s is ready." % data.display_name)
 
 
-func _on_clearing_started(building: Node3D) -> void:
-	if _forestry.woodcutters_of(building) == 0 and _training.queue_of(building).is_empty():
-		_hud.show_message("Train a Woodcutter to clear this forest.")
-	else:
-		_hud.show_message("Woodcutters will clear the forest around the flag.")
+func _on_clearing_started(_building: Node3D) -> void:
+	_hud.show_message("Woodcutters trained from now on will clear this forest.")
 
 
 func _on_clearing_finished(_building: Node3D) -> void:
