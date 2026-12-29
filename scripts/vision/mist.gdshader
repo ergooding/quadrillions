@@ -24,12 +24,20 @@ const float HIDDEN = 1.0;
 // Mist covers this many cells beyond that in the middle of the view and seen from close by, and at most.
 const float LEAST_COVER = 9.0;
 const float MOST_COVER = 18.0;
-// The most that the distance veils of explored land.
-const float HAZE = 0.45;
+// The most that the distance veils of explored land. It begins and is strongest so many times as far away
+// as the spot the camera looks at, so there is none seen from above.
+const float HAZE = 0.8;
+const float HAZE_FROM = 0.8;
+const float HAZE_TO = 2.6;
+// Land farther away than that spot fades over more cells, because from low down they look narrow.
+const float COVER_FAR = 2.5;
 // Units and buildings are only covered over so many cells, so that nobody is overlooked.
 const float COVER_OF_MODELS = 1.5;
 // How much sooner the mist ends at the border of the map.
 const float BORDER = 4.0;
+// Far land also fades on the screen towards what is hidden beside it, over this share of the window's
+// height. Else a cliff in front of the mist would look cut out.
+const float SOFT_EDGE = 0.045;
 // The width in outlines.gdshader.
 const float OUTLINE_WIDTH = 2.0;
 // Between OUTLINED and SCENERY in cel.gdshaderinc.
@@ -70,10 +78,29 @@ float veil_at(vec2 uv, float cover, vec3 camera, mat4 to_view, mat4 to_world) {
 	if (textureLod(normal_texture, uv, 0.0).a < MODEL) {
 		return mist_over(cells_to_end(end.xz), COVER_OF_MODELS);
 	}
-	float uneven = cover * mix(0.6, 1.2, mist_billows(vec3(end.x, 0.0, end.z)));
-	float away = distance(end, camera);
-	return max(mist_over(cells_to_end(end.xz), uneven),
-		HAZE * smoothstep(2.0, 6.0, away / (view_distance + 25.0)));
+	float away = distance(end, camera) / (view_distance + 25.0);
+	float uneven = cover * mix(0.6, 1.2, mist_billows(vec3(end.x, 0.0, end.z))) * clamp(away, 1.0, COVER_FAR);
+	return max(mist_over(cells_to_end(end.xz), uneven), HAZE * smoothstep(HAZE_FROM, HAZE_TO, away));
+}
+
+// How close hidden land is on the screen, from 0 to 1, for a spot so far away.
+float beside_hidden(vec2 uv, float away, float turn, vec2 per_height, mat4 to_view, mat4 to_world) {
+	float radius = SOFT_EDGE * smoothstep(0.7, 1.4, away);
+	if (radius <= 0.001) {
+		return 0.0;
+	}
+	float hidden = 0.0;
+	for (int i = 0; i < 16; i++) {
+		// A spiral, which covers a disc evenly.
+		float angle = (float(i) + turn) * 2.39996;
+		vec2 spot = uv + vec2(cos(angle), sin(angle)) * sqrt((float(i) + 0.5) / 16.0) * radius * per_height;
+		float depth = textureLod(depth_texture, spot, 0.0).r;
+		if (depth > 0.0 && cells_to_unexplored(place_at(spot, depth, to_view, to_world).xz) <= HIDDEN) {
+			hidden += 1.0 / 16.0;
+		}
+	}
+	// Along a straight edge half of the disc is hidden.
+	return smoothstep(0.0, 0.5, hidden);
 }
 
 void fragment() {
@@ -91,6 +118,14 @@ void fragment() {
 			veil = max(veil, veil_at(SCREEN_UV + sides[i] * reach, cover, camera,
 				INV_PROJECTION_MATRIX, INV_VIEW_MATRIX));
 		}
+	}
+	else if (veil < 1.0 && textureLod(normal_texture, SCREEN_UV, 0.0).a >= MODEL) {
+		vec3 end = place_at(SCREEN_UV, textureLod(depth_texture, SCREEN_UV, 0.0).r, INV_PROJECTION_MATRIX,
+			INV_VIEW_MATRIX);
+		// Turned differently for each pixel, or the few samples would show as rings.
+		float turn = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715)))) * 2.618;
+		veil = max(veil, beside_hidden(SCREEN_UV, distance(end, camera) / (view_distance + 25.0), turn,
+			vec2(VIEWPORT_SIZE.y / VIEWPORT_SIZE.x, 1.0), INV_PROJECTION_MATRIX, INV_VIEW_MATRIX));
 	}
 	if (veil <= 0.002) {
 		discard;

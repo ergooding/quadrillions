@@ -15,19 +15,22 @@ uniform vec3 rain_color = vec3(0.040, 0.055, 0.089);
 uniform float clear_view = 420.0;
 
 vec3 sky_at(vec3 camera, vec3 along) {
-	// The blue in flat bands.
-	float up = floor(clamp(along.y / 0.6, 0.0, 1.0) * 6.0 + 0.5) / 6.0;
-	vec3 color = mix(low_color, high_color, up);
+	// Without bands, because their edges would be lines along the horizon.
+	vec3 color = mix(low_color, high_color, clamp(along.y / 0.6, 0.0, 1.0));
 	float above = bottom - camera.y;
 	if (along.y > 0.0 && above > 0.0) {
 		float away = above / along.y;
 		vec2 at = camera.xz + along.xz * away;
 		vec4 weather = weather_at(at);
 		float shade = smooth_cloud_shade(at, weather.r, 1.5 + away / 250.0);
-		float rain = smoothstep(0.0, 0.25, sqrt(weather.g));
+		// The weather map is coarse, and from below its cells would show as diamonds. So the dark of rain
+		// has no steps, and follows a spot that is moved about a little.
+		vec2 moved = vec2(textureLod(weather_noise, (at - weather_drift) / 90.0, 2.0).r,
+			textureLod(weather_noise, (at - weather_drift).yx / 70.0, 2.0).r) - 0.5;
+		float rain = smoothstep(0.0, 0.12, weather_at(at + moved * 40.0).g);
 		vec3 cloud = shade > 0.5 ? thick_color : thin_color;
-		cloud = mix(cloud, rain_color * (shade > 0.5 ? 1.0 : 1.25), floor(rain * 2.0 + 0.5) / 2.0);
-		float haze = floor(clamp(away / clear_view, 0.0, 1.0) * 5.0) / 5.0;
+		cloud = mix(cloud, rain_color * (shade > 0.5 ? 1.0 : 1.25), rain);
+		float haze = clamp(away / clear_view, 0.0, 1.0);
 		color = mix(color, cloud, step(0.14, shade) * (1.0 - haze * haze));
 	}
 	// The mist thins out around the horizon, evenly, because billows would be stripes there.
