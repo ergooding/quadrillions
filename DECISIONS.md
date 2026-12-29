@@ -10,6 +10,12 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-29
 
+### Big explosions rattle the camera
+An explosion shoves the drone away from it, and it rattles until it has settled.
+- **Decided by Evan:** that big booms rattle the drone camera a bit.
+- **Result:** in `main`, as part of "Camera wobble", so 0 turns it off.
+- **Unconfirmed:** what counts as big: a Mortar gives a light knock, a Martyr or a Worldbreaker the full one, and small bursts nothing. That it gets weaker the further the camera is, and that many at once don't push harder than the strongest. That a giant that falls down counts too.
+
 ### Melee units pass ranged ones when a group turns
 - **Decided by Evan:** that when units who fight hand to hand have to get through ranged ones on a group move, such as after turning around, the ranged ones try to get out of their way and they try to use the open space. That they go faster than the ranged ones, if they can, until the usual spacing is reached again. This is an exception to going as slow as the slowest, under "Groups stay together on the way".
 - **Result:** in `main`.

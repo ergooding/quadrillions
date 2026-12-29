@@ -185,7 +185,7 @@ Rationale:
 
 ### Explosions
 - `Push` is a setting of `AttackAbility` and `BurstAbility`: how fast, how far, and how wide. With an `arc` below 360 it is a blow that sweeps to the front, for `HordeManager.push(at, push, facing)`.
-- `HordeManager.explode` throws both sides and sends `exploded`, which `main.gd` answers with an `Explosion` and by shaking the camera. Call it before dealing the damage, so that the dead fly too.
+- `HordeManager.explode` throws both sides and sends `exploded`, which `main.gd` answers with an `Explosion` and by shaking the camera. Big ones also shove and rattle it (`CameraSway.blast`). Call it before dealing the damage, so that the dead fly too.
 - `Flight` moves whoever was thrown, instead of the flow or their path, until they stand again: `HordeUnit.flight`, `PlayerUnit.flight`, or `Squad.Member.flight`. It only looks at the cells when a body gets to a new one. 2000 natives took no longer per step with most of them in the air, and a blast that threw about 100 took 1 ms.
 - `Explosion` is drawn by three shaders that work everything out from its age, the arcs of the clods included. The shapes are shared by all.
 

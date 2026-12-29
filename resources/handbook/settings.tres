@@ -17,6 +17,6 @@ Sound has the volume, and that of the alerts. The drone microphone is how tinny 
 
 Interface size makes the panels and letters smaller, so that you see more of the map.
 
-Camera wobble makes the camera swing like a drone that settles, each time it has moved. At 0 it stays steady.
+Camera wobble makes the camera swing like a drone that settles, each time it has moved, and big explosions close by rattle it. At 0 it stays steady.
 
 Performance shows what takes the time of every frame, or F4 does. Every run also writes it into the folder telemetry of the game, which stays on this computer."

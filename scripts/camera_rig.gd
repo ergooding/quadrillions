@@ -338,11 +338,13 @@ func _move_target(offset: Vector3) -> void:
 		_target_position.z = clampf(_target_position.z, bounds.position.y, bounds.end.y)
 
 
-## Shake the view because of an explosion that reaches this far. The further off it is, the
-## less it does.
+## Shake the view because of an explosion that reaches this far, or something heavy that fell.
+## The further off it is, the less it does. Big ones also shove the drone, see CameraSway.
 func shake(at: Vector3, radius: float) -> void:
 	var away := _camera.global_position.distance_to(Terrain.lift(at))
 	_shake = clampf(_shake + radius * 1.5 / maxf(away, 1.0) - 0.05, _shake, 1.0)
+	var off := (_camera.global_position - Terrain.lift(at)).rotated(Vector3.UP, -rotation.y)
+	_sway.blast(radius, Vector3(off.x, off.y, -off.z))
 
 
 ## Change the manual tilt, stopping where the final angle reaches its limits.
