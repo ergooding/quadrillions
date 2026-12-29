@@ -33,7 +33,7 @@ You need [Godot 4.3](https://godotengine.org/download/archive/4.3-stable/) (the 
 2. Open Godot, choose **Import** and pick `project.godot`. The first time takes a moment.
 3. Press **F5**.
 
-Press **Space** to pause and **F1** for the handbook, which explains everything in the game.
+Press **Space** to pause, **F1** for the handbook, which explains everything in the game, and **Esc** for the menu.
 
 ## More
 
@@ -41,5 +41,6 @@ Press **Space** to pause and **F1** for the handbook, which explains everything 
 - [How the game works](DESIGN.md)
 - [How it is built](TECH.md)
 - [What was decided, and why](DECISIONS.md)
-- [What is planned](https://github.com/ergooding/quadrillions/issues)
+- [How far along it is, and what comes next](ROADMAP.md)
+- [Open issues](https://github.com/ergooding/quadrillions/issues)
 - Another video: [combat combinations](https://github.com/ergooding/quadrillions/raw/main/media/combat.mp4) (12 MB download), from a slightly older version

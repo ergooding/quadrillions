@@ -1,6 +1,6 @@
 # How the game has changed
 
-The same scene in every version: a wave runs into two walls with towers, in front of the Town Hall. Each clip was filmed with the game as it was at that commit. The number of natives differs, because the first versions had smaller waves. The Town Hall is mended while filming, so that no clip ends early.
+The same scene in every version: a wave runs into two walls with towers, in front of the Town Hall. Each clip was filmed with the game as it was at that commit. The number of locals differs, because the first versions had smaller waves. The Town Hall is mended while filming, so that no clip ends early.
 
 To add a clip, see [below](#adding-a-clip).
 
@@ -20,22 +20,22 @@ Large maps with height, water, forest and weather. (`492e2f8`)
 ![The boxes fight in the rain, on a green map with a lake](clips/2026-12-23-generated-maps.webp)
 
 ## 2026-12-27: Bigger swarms
-More kinds of natives, new towers and units, fire, research and a campaign. (`7278c97`)
+More kinds of locals, new towers and units, fire, research and a campaign. (`7278c97`)
 
 ![Boxes of several colors and sizes attack, and some explode](clips/2026-12-27-bigger-swarms.webp)
 
 ## 2026-12-27: First models
-Ten hours later, everything has a shape: buildings, walls, units, natives, trees and rocks. (`4712aa1`)
+Ten hours later, everything has a shape: buildings, walls, units, locals, trees and rocks. (`4712aa1`)
 
 ![Natives with limbs attack a base of real buildings](clips/2026-12-27-first-models.webp)
 
 ## 2026-12-28: Flesh and damage
 Levels and ramps, squads that close the way, explosions that throw everybody around, and wounds that show. (`6b6a373`)
 
-![Hundreds of small natives crash into a line of squads](clips/2026-12-28-flesh-and-damage.webp)
+![Hundreds of small locals crash into a line of squads](clips/2026-12-28-flesh-and-damage.webp)
 
 ## 2026-12-28: Civilizations
-The natives become city-states, kingdoms and industrial nations, drawn like a comic. (`ebc43ce`)
+The locals become city-states, kingdoms and industrial nations, drawn like a comic. (`ebc43ce`)
 
 ![A kingdom's red knights and soldiers charge the walls](clips/2026-12-28-civilizations.webp)
 
@@ -43,6 +43,11 @@ The natives become city-states, kingdoms and industrial nations, drawn like a co
 The player's units are the people of a cult, die dramatically, and are watched through a drone's camera. The last stand-in buildings have models of their own. (`608277a`)
 
 ![The same charge, with rebuilt units and a camera effect](clips/2026-12-28-cult-and-drone-feed.webp)
+
+## 2026-12-29: Strong towers, and room for the map
+Towers hit far harder and locals last longer, so waves are larger and come further apart. The interface is lower and leaves more of the map in view. The upgrades of towers show what they do. (`0f01c24`)
+
+![A kingdom charges the walls, seen past a slim top bar and a small console](clips/2026-12-29-towers-and-room-for-the-map.webp)
 
 ## Adding a clip
 
@@ -55,7 +60,7 @@ Add one when the game looks or plays visibly different from the last clip, and a
    bash docs/progress/tools/make_clip.sh HEAD short-name 400
    ```
 
-   The last number is how many natives come. It takes a minute or two, and works on a temporary copy with saves of its own, so it doesn't touch anybody's game. It needs Python with `av` and `Pillow`.
+   The last number is how many locals come. It takes a minute or two, and works on a temporary copy with saves of its own, so it doesn't touch anybody's game. It needs Python with `av` and `Pillow`.
 3. Watch the clip.
 4. Add it at the end of the list above with its date, one or two sentences on what is new, and the commit.
 

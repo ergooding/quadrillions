@@ -42,6 +42,9 @@ const MARGIN: float = 12.0
 ## The panels stand on the edge of the window, with the outer side of their frame beyond it.
 const BEYOND: float = UiArt.FRAME
 const MINIMAP_SIZE: float = 200.0
+## In a window much wider than high there is room for a larger one, see is_wide.
+const WIDE_MINIMAP_SIZE: float = 300.0
+const WIDE_ASPECT: float = 2.0
 ## How far the minimap reaches into the window, up and to the right.
 const SIDE_HEIGHT: float = MINIMAP_SIZE + MARGIN * 2.0 - BEYOND
 const BUTTON_SIZE := Vector2(66.0, 66.0)
@@ -59,6 +62,8 @@ const CARD_WIDTH: float = (
 	BUTTON_SIZE.x * (COLUMNS + 1) + BUTTON_GAP * (COLUMNS - 1) + BACK_GAP + MARGIN * 2.0 - BEYOND)
 ## What is selected fills the space between the two in the narrowest window, and no more.
 const INFO_WIDTH: float = 1280.0 - SIDE_HEIGHT - CARD_WIDTH
+## What is selected and the commands, side by side.
+const CONSOLE_WIDTH: float = INFO_WIDTH + CARD_WIDTH
 const PORTRAIT_SIZE := Vector2(100.0, INNER_HEIGHT)
 const RESOURCE_WIDTH: float = 84.0
 const SUPPLIES_WIDTH: float = 106.0
@@ -245,6 +250,8 @@ var _pointed_price: Price = null
 var _refresh_left: float = 0.0
 var _tooltip_owner: Control = null
 var _tracker: FramedPanel = null
+var _minimap_panel: FramedPanel = null
+var _command_panel: FramedPanel = null
 var _tracker_title: Label = null
 var _tracker_label: Label = null
 
@@ -282,6 +289,8 @@ func _ready() -> void:
 	_build_messages()
 	_build_tracker()
 	_build_tooltip()
+	_arrange()
+	_root.resized.connect(_arrange)
 
 	Economy.changed.connect(_refresh_resources)
 	BuildGrid.building_damaged.connect(_on_building_damaged)
@@ -299,17 +308,65 @@ static func covered_bottom() -> float:
 	return CONSOLE_HEIGHT
 
 
+## In windows much wider than high, the corners are too far apart. What is selected and the
+## commands are in the middle then, and the minimap in its corner is larger.
+static func is_wide(window: Vector2) -> bool:
+	return (
+		window.x > window.y * WIDE_ASPECT
+		and window.x >= CONSOLE_WIDTH + 2.0 * _minimap_room(WIDE_MINIMAP_SIZE))
+
+
+## How much of the window the minimap takes, to the right and up, with its frame.
+static func _minimap_room(map_size: float) -> float:
+	return map_size + MARGIN * 2.0 - BEYOND
+
+
+## Where the minimap is, and what is selected with the commands, in a window of a size.
+static func _minimap_area(window: Vector2) -> Rect2:
+	var room := _minimap_room(WIDE_MINIMAP_SIZE if is_wide(window) else MINIMAP_SIZE)
+	return Rect2(0.0, window.y - room, room, room)
+
+
+static func _console_area(window: Vector2) -> Rect2:
+	var left := window.x - CONSOLE_WIDTH
+	if is_wide(window):
+		left = roundf(left * 0.5)
+	return Rect2(left, window.y - CONSOLE_HEIGHT, CONSOLE_WIDTH, CONSOLE_HEIGHT)
+
+
 ## True if an area of the screen shows any of the map, in a window of a size.
 static func shows_map_in(area: Rect2, window: Vector2) -> bool:
 	var open := Rect2(0.0, TOP_HEIGHT, window.x, window.y - TOP_HEIGHT)
 	if not open.intersects(area, true):
 		return false
 	var shown := open.intersection(area)
-	var width := CARD_WIDTH + INFO_WIDTH
-	return not (
-		Rect2(0.0, window.y - SIDE_HEIGHT, SIDE_HEIGHT, SIDE_HEIGHT).encloses(shown)
-		or Rect2(window.x - width, window.y - CONSOLE_HEIGHT, width, CONSOLE_HEIGHT).encloses(shown)
-	)
+	return not (_minimap_area(window).encloses(shown) or _console_area(window).encloses(shown))
+
+
+## Put the panels at the bottom where they belong in a window of this size.
+func _arrange() -> void:
+	var window := _root.size
+	var map_area := _minimap_area(window)
+	var map_size := map_area.size.x + BEYOND - MARGIN * 2.0
+	_minimap.size = Vector2(map_size, map_size)
+	_minimap_panel.screens.assign([Rect2(MARGIN, MARGIN, map_size, map_size)])
+	_minimap_panel.offset_top = -map_area.size.y
+	_minimap_panel.offset_right = map_area.end.x
+	_minimap_panel.queue_redraw()
+	_idle_button.offset_top = -map_area.size.y - 44.0
+	_idle_button.offset_bottom = -map_area.size.y - 4.0
+
+	var console := _console_area(window)
+	var commands_at := console.end.x - CARD_WIDTH
+	# Tuck the ends under the panels beside it.
+	_info_panel.offset_left = console.position.x - 4.0
+	_info_panel.offset_right = commands_at + 4.0
+	_command_panel.offset_left = commands_at
+	_command_panel.offset_right = console.end.x + BEYOND
+	# In the middle of what is free, or of the window.
+	_message_label.offset_left = 0.0 if is_wide(window) else map_area.end.x
+	_message_label.offset_right = 0.0 if is_wide(window) else -CARD_WIDTH
+	_tooltip.visible = false
 
 
 ## Fill the build menu: a button for each category, and behind it a page with
@@ -1039,12 +1096,10 @@ func _add_resource(row: Control, type: String, place: Rect2) -> void:
 
 func _build_minimap_panel() -> void:
 	var panel := _add_console_panel(SIDE_HEIGHT)
+	_minimap_panel = panel
 	panel.offset_left = -BEYOND
-	panel.offset_right = SIDE_HEIGHT
-	panel.screens = [Rect2(MARGIN, MARGIN, MINIMAP_SIZE, MINIMAP_SIZE)]
 	_minimap = Minimap.new()
 	_minimap.position = Vector2(MARGIN, MARGIN)
-	_minimap.size = Vector2(MINIMAP_SIZE, MINIMAP_SIZE)
 	_minimap.location_picked.connect(func(pos: Vector3) -> void: location_picked.emit(pos))
 	_minimap.order_given.connect(
 		func(pos: Vector3, is_right: bool) -> void: spot_ordered.emit(pos, is_right))
@@ -1057,8 +1112,6 @@ func _build_minimap_panel() -> void:
 	_idle_button.anchor_bottom = 1.0
 	_idle_button.offset_left = 4.0
 	_idle_button.offset_right = 56.0
-	_idle_button.offset_top = -SIDE_HEIGHT - 44.0
-	_idle_button.offset_bottom = -SIDE_HEIGHT - 4.0
 	_idle_button.visible = false
 	_idle_button.pressed.connect(func() -> void: idle_worker_requested.emit())
 	_attach_tooltip(_idle_button, "Idle workers", "[F8]", func() -> String:
@@ -1071,11 +1124,6 @@ func _build_info_panel() -> void:
 	var panel := _add_console_panel(CONSOLE_HEIGHT)
 	_info_panel = panel
 	panel.visible = false
-	panel.anchor_left = 1.0
-	panel.anchor_right = 1.0
-	# Tuck the ends under the panels beside it.
-	panel.offset_left = -CARD_WIDTH - INFO_WIDTH - 4.0
-	panel.offset_right = -CARD_WIDTH + 4.0
 	panel.screens = [Rect2(MARGIN, MARGIN, -portrait_space - MARGIN, -MARGIN)]
 	_root.move_child(panel, 0)
 
@@ -1199,10 +1247,7 @@ func _add_queue_button() -> void:
 
 func _build_command_panel() -> void:
 	var panel := _add_console_panel(CONSOLE_HEIGHT)
-	panel.anchor_left = 1.0
-	panel.anchor_right = 1.0
-	panel.offset_left = -CARD_WIDTH
-	panel.offset_right = BEYOND
+	_command_panel = panel
 	panel.screens = [Rect2(MARGIN, MARGIN, -MARGIN, -MARGIN)]
 	panel.name = "Commands"
 
@@ -1245,8 +1290,6 @@ func _build_messages() -> void:
 	_message_label.anchor_right = 1.0
 	_message_label.anchor_top = 1.0
 	_message_label.anchor_bottom = 1.0
-	_message_label.offset_left = SIDE_HEIGHT
-	_message_label.offset_right = -CARD_WIDTH
 	_message_label.offset_top = -CONSOLE_HEIGHT - 32.0
 	_message_label.offset_bottom = -CONSOLE_HEIGHT - 8.0
 	_root.add_child(_message_label)
@@ -1404,7 +1447,8 @@ func _show_tooltip(parts: PackedStringArray, price: Price) -> void:
 		_tooltip.position = Vector2(
 			minf(_tooltip_owner.global_position.x, _root.size.x - TOOLTIP_WIDTH - 4.0), TOP_HEIGHT + 4.0)
 	else:
-		_tooltip.position = _root.size - _tooltip.size - Vector2(4.0, CONSOLE_HEIGHT + 4.0)
+		_tooltip.position = (
+			_console_area(_root.size).position + Vector2(CONSOLE_WIDTH - 4.0, -4.0) - _tooltip.size)
 	_tooltip.visible = true
 
 
