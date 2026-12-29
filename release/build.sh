@@ -1,9 +1,9 @@
 #!/bin/bash
 # Makes the version of the game for other people: bash release/build.sh [folder]
-# It writes TerrorTopia-<version>-windows.zip there, or to build/. The version is
+# It writes TerrorTopia-<version>-windows.exe there, or to build/, a file that unpacks itself. The version is
 # config/version in project.godot with the commit behind it, and what isn't committed is left out.
 #
-# It needs Linux (or WSL) with: apt-get install git zip curl unzip g++-mingw-w64-x86-64-posix wine
+# It needs Linux (or WSL) with: apt-get install git p7zip-full curl unzip g++-mingw-w64-x86-64-posix wine
 # The first time it fetches Godot and its export templates, 1.1 GB.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -25,6 +25,9 @@ fetch $SOURCE/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip go
 fetch https://github.com/electron/rcedit/releases/download/v2.0.0/rcedit-x64.exe rcedit.exe 3e7801db1a5edbec91b49a24a094aad776cb4515488ea5a4ca2289c400eade2a
 fetch https://raw.githubusercontent.com/godotengine/godot/4.3-stable/LICENSE.txt license.txt b0435e3b3e4e55238f05f4b306f30524a1b2e20147810d436eaa554fa6855c80
 fetch https://raw.githubusercontent.com/godotengine/godot/4.3-stable/COPYRIGHT.txt copyright.txt 7d27f1b25c53ccf2304e3dd05ed8e6fc957d3e9be079512fac784b1b6441aecd
+# The part of 7-Zip that unpacks an archive in front of which it stands.
+fetch https://github.com/ip7z/7zip/releases/download/25.01/7z2501-x64.exe 7zip.exe 78afa2a1c773caf3cf7edf62f857d2a8a5da55fb0fff5da416074c0d28b2b55f
+7z e -y -o"$WORK" "$CACHE/7zip.exe" 7z.sfx License.txt >/dev/null
 if [ ! -f "$TEMPLATES/windows_release_x86_64.exe" ]; then
 	fetch $SOURCE/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz templates.tpz f5f10dbaf56a7908349e64b94ea8c2c93c2cc11fb1014c9565b68a2bb437b922
 	unzip -qoj "$CACHE/templates.tpz" templates/windows_release_x86_64.exe templates/version.txt -d "$TEMPLATES"
@@ -57,8 +60,10 @@ if grep -hE "SCRIPT ERROR|^ERROR" "$WORK/import.log" "$WORK/export.log" | grep -
 fi
 
 # The name and the icon that Windows shows. Wine needs an environment without much in it.
-env -i HOME="$WORK" PATH="$PATH" WINEDEBUG=-all WINEPREFIX="$WORK/wine" wine "$CACHE/rcedit.exe" \
-	"$DONE/TerrorTopia.exe" --set-icon "$GAME/resources/icon.ico" \
+rcedit() {
+	env -i HOME="$WORK" PATH="$PATH" WINEDEBUG=-all WINEPREFIX="$WORK/wine" wine "$CACHE/rcedit.exe" "$@"
+}
+rcedit "$DONE/TerrorTopia.exe" --set-icon "$GAME/resources/icon.ico" \
 	--set-file-version "$NUMBER.0" --set-product-version "$NUMBER.0" \
 	--set-version-string ProductName TerrorTopia --set-version-string FileDescription TerrorTopia \
 	--set-version-string CompanyName "" --set-version-string LegalCopyright "" \
@@ -70,9 +75,15 @@ x86_64-w64-mingw32-gcc -Os -s -shared -static-libgcc -o "$DONE/dinput8.dll" "$GA
 sed "s/@VERSION@/$VERSION/" "$GAME/release/README.txt" | sed 's/$/\r/' >"$DONE/README.txt"
 { echo "TerrorTopia is made with Godot Engine, under this license:"; echo; cat "$CACHE/license.txt"
 	echo; echo "What Godot Engine contains by others:"; echo; cat "$CACHE/copyright.txt"
+	echo; echo "The download unpacks itself with a part of 7-Zip (https://www.7-zip.org), under this license:"; echo; cat "$WORK/License.txt"
 } | sed 's/$/\r/' >"$DONE/LICENSES.txt"
 
-ZIP="$OUT/TerrorTopia-$VERSION-windows.zip"
-rm -f "$ZIP"
-(cd "$WORK" && zip -qr -9 "$ZIP" TerrorTopia)
-ls -l "$DONE" "$ZIP"
+# The icon has to come before the archive: rcedit would cut off what is behind the program.
+rcedit "$WORK/7z.sfx" --set-icon "$GAME/resources/icon.ico" --set-file-version "$NUMBER.0" \
+	--set-product-version "$NUMBER.0" --set-version-string ProductName TerrorTopia \
+	--set-version-string FileDescription "TerrorTopia, unpacks itself"
+(cd "$WORK" && 7z a -mx=7 game.7z TerrorTopia >/dev/null)
+FILE="$OUT/TerrorTopia-$VERSION-windows.exe"
+cat "$WORK/7z.sfx" "$WORK/game.7z" >"$FILE"
+7z t "$FILE" >/dev/null
+ls -l "$DONE" "$FILE"

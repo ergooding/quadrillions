@@ -4,8 +4,8 @@ Version @VERSION@, an early test version for Windows
 
 HOW TO START
 
-1. Unpack the whole folder. Don't start the game from inside the zip file.
-2. Open TerrorTopia.exe.
+1. Open the file you downloaded, choose where the game should go, and press Extract.
+2. Open TerrorTopia.exe in the new TerrorTopia folder. The download can be deleted.
 
 Windows may say that it protected your PC, because the game isn't signed. If you trust
 whoever sent it to you, choose "More info" and then "Run anyway".
