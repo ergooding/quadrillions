@@ -174,10 +174,10 @@ func _show_survey(cell: Vector2i) -> void:
 			Economy.display_name(resource), str(count) if count > 0 else "none"
 		])
 	lines.append("Room to build: %d cells" % survey.room)
-	lines.append("Natives: %s" % Terrain.map.civilization.display_name)
+	lines.append("Locals: %s" % Terrain.map.civilization.display_name)
 	lines.append(
-		"Nearest natives: %d cells away" % survey.natives if survey.natives >= 0
-		else "Nearest natives: unknown")
+		"Nearest locals: %d cells away" % survey.natives if survey.natives >= 0
+		else "Nearest locals: unknown")
 	lines.append("")
 	lines.append(Terrain.map.civilization.tactics)
 	lines.append("What helps: %s" % Terrain.map.civilization.answer)

@@ -6,4 +6,4 @@
 script = ExtResource("game_mode")
 id = "waves"
 display_name = "Waves"
-description = "You see the whole map from the start, and the natives come in waves by themselves, stronger every time. Hold out."
+description = "You see the whole map from the start, and the locals come in waves by themselves, stronger every time. Hold out."

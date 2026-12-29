@@ -55,7 +55,7 @@ static func create(data: Resource, types: Dictionary) -> HandbookArticle:
 		if not worlds.is_empty():
 			result.add("Found on", _names(worlds))
 		elif mission in (load(Campaign.RECIPE) as CampaignRecipe).uprisings:
-			result.add("Found on", "Worlds you hold, when their natives rise up.")
+			result.add("Found on", "Worlds you hold, when their locals rise up.")
 	elif data is WorldType:
 		_add_world(result, data)
 	elif data is FactionAsset:
@@ -168,8 +168,8 @@ static func _add_enemy(result: HandbookArticle, data: EnemyData, types: Dictiona
 
 
 static func _add_native_group(result: HandbookArticle, data: NativeGroup) -> void:
-	result.summary = data.description + " Natives like these hold a post out in the world. They guard their territory, which has an orange outline once you have found it, and never join a wave."
-	result.add("Natives", ", ".join(data.members.map(func(member: GroupMember) -> String:
+	result.summary = data.description + " Locals like these hold a post out in the world. They guard their territory, which has an orange outline once you have found it, and never join a wave."
+	result.add("Locals", ", ".join(data.members.map(func(member: GroupMember) -> String:
 		return "%d x %s" % [member.count, Civilization.ROLE_NAMES[member.role].to_lower()])))
 
 
@@ -246,7 +246,7 @@ static func _trait_lines(data: EntityData) -> PackedStringArray:
 	var lines := PackedStringArray()
 	var notice := NoticeAbility.of(data)
 	if notice != null:
-		lines.append("Natives notice it from %s times as far as others" % _number(notice.distance))
+		lines.append("Locals notice it from %s times as far as others" % _number(notice.distance))
 		if notice.patience != 1.0:
 			lines.append("They go on after it for %s times as long" % _number(notice.patience))
 	var leech := LeechAbility.of(data)
@@ -271,7 +271,7 @@ static func _trait_lines(data: EntityData) -> PackedStringArray:
 		lines.append("Gets up once after it is killed, with %d%% health" % roundi(rise.share * 100.0))
 	var landing := LandingAbility.of(data)
 	if landing != null:
-		lines.append("Coming off a cliff it throws natives within %s, for %s damage" % [
+		lines.append("Coming off a cliff it throws locals within %s, for %s damage" % [
 			_number(landing.push.radius), _number(landing.damage)])
 	return lines
 
@@ -303,10 +303,10 @@ static func _numbers(data: EntityData) -> String:
 		lines[0] += ", shared by %d members, who attack one by one" % data.members
 	var block := BlockAbility.of(data)
 	if block != null and data is UnitData:
-		lines.append("Closes up to %d cells to natives: at once where you send it, and after %s seconds where it stops by itself" % [
+		lines.append("Closes up to %d cells to locals: at once where you send it, and after %s seconds where it stops by itself" % [
 			block.cell_count(), _number(block.settle_time)
 		])
-		lines.append("Holds up to %d natives at a time, while the rest go around it" % block.holds)
+		lines.append("Holds up to %d locals at a time, while the rest go around it" % block.holds)
 	var attack := AttackAbility.of(data)
 	if attack != null:
 		lines.append(_attack_line(attack))
@@ -321,13 +321,13 @@ static func _numbers(data: EntityData) -> String:
 		if attack.pierces >= 1.0:
 			lines.append("Goes through armor")
 		if attack.against_buildings != 1.0:
-			lines.append("Does %s times the damage to native buildings" % _number(attack.against_buildings))
+			lines.append("Does %s times the damage to the locals' buildings" % _number(attack.against_buildings))
 		if attack.line > 0.0:
 			lines.append("Hits everybody in the line of its shot")
 		if attack.builds_up > 0.0:
 			lines.append("Does more damage the longer it stays on one target, up to %s times as much" % _number(attack.most_built_up))
 		if attack.salvo > 1:
-			lines.append("Hits %d natives at once" % attack.salvo)
+			lines.append("Hits %d locals at once" % attack.salvo)
 		if attack.on_hit != null:
 			lines.append_array(_effect_lines(attack.on_hit, "Whoever it hits"))
 		if attack.ignites > 0.0:
@@ -374,7 +374,7 @@ static func _numbers(data: EntityData) -> String:
 	lines.append_array(_trait_lines(data))
 	var stomp := StompAbility.of(data)
 	if stomp != null:
-		lines.append("Stamps on natives within %s for %s damage, every %s seconds at most%s" % [
+		lines.append("Stamps on locals within %s for %s damage, every %s seconds at most%s" % [
 			_number(stomp.radius), _number(stomp.damage), _number(stomp.interval),
 			", and throws them" if stomp.push != null else ""
 		])

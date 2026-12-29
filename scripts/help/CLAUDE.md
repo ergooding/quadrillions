@@ -10,6 +10,10 @@ The model is Stellaris: articles that link to each other, in a window over the g
 - **Names must be unique** over all types and articles, because they are what links go by.
 - When something can surprise the player, point to its article with `HUD.suggest`, which tells it once per run.
 
+## Words
+
+**Players read "locals", never "natives"**: in messages, tooltips, the Handbook, stories, `DESIGN.md` and the README. One of them is "a local". For what is theirs, write "a settlement of the locals" where "local" alone could mean "nearby". Code, data ids and notes for developers may keep `native`. Why: "The enemies are called locals" in [DECISIONS.md](../../DECISIONS.md).
+
 ## The voice
 
 Everything that is told in the game, and not explained, has one narrator: **a devout, overworked quartermaster of the cult who finds all of it completely normal.** They write notes for a ledger. Why: "The game is told by a quartermaster" in [DECISIONS.md](../../DECISIONS.md). Evan picked it by this example:
@@ -22,7 +26,7 @@ Everything that is told in the game, and not explained, has one narrator: **a de
 - **It says something true** about how the unit fights, moves or looks, so that it could be about no other.
 - **Often it ends in practical advice**, and the last line goes one step further than one expects. Not every time in the same way.
 - **Three to five sentences**, polite and a little old-fashioned. The people come back in each other's stories: look for a name in the data files before you make one up.
-- **Natives are people, never savages.** The narrator admires them, because they are skilled, polite and organized, and cannot see why they object. The joke is always on the cult.
+- **The locals are people, never savages.** The narrator admires them, because they are skilled, polite and organized, and cannot see why they object. The joke is always on the cult.
 - No sexual violence, and nobody who could be a child gets hurt. Names, ranks and phrases are our own, not from other games, films or books.
 - **What explains the game stays plain**: descriptions, numbers, tooltips, messages and the articles on how to play. A player must never have to decode a joke to learn a rule.
 - Look at the links that a story gets. A word such as "wave" turns into one, and can point to the wrong thing.

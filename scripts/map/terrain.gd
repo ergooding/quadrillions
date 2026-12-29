@@ -141,7 +141,7 @@ func problem(footprint: Rect2i) -> String:
 			if thing != null and FindAbility.of(thing) != null:
 				return "Send a unit to take what is in the %s first." % thing.display_name.to_lower()
 			if map.is_known_settled(cell):
-				return "Natives live there."
+				return "Locals live there."
 			out_of_reach = out_of_reach or map.reachable[y * SIZE + x] == 0
 	return "There is no way there." if out_of_reach else ""
 

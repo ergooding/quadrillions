@@ -420,7 +420,7 @@ func finish(is_won: bool, stockpile: Dictionary) -> void:
 
 
 static func _loss_of(world: World) -> String:
-	return "%s has fallen to its natives%s." % [
+	return "%s has fallen to its locals%s." % [
 		world.name, ", with its %s" % world.asset.display_name if world.asset != null else ""
 	]
 
@@ -433,7 +433,7 @@ func _stir_natives(except: World) -> void:
 		if not world.is_held() or world == except or rng.randf() >= recipe.uprising_chance:
 			continue
 		world.uprising = recipe.uprisings[rng.randi_range(0, recipe.uprisings.size() - 1)]
-		news.append("The natives of %s have risen up." % world.name)
+		news.append("The locals of %s have risen up." % world.name)
 		return
 
 

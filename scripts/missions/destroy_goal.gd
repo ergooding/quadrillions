@@ -26,8 +26,8 @@ func status(mission: Mission) -> String:
 
 func brief() -> String:
 	if settlements == 0:
-		return "Find every settlement of the natives and destroy all of its buildings."
-	return "Find %s of the natives and destroy %s." % [
+		return "Find every settlement of the locals and destroy all of its buildings."
+	return "Find %s of the locals and destroy %s." % [
 		"a settlement" if settlements == 1 else "%d settlements" % settlements,
 		"all of its buildings" if settlements == 1 else "all of their buildings"
 	]

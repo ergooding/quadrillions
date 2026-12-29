@@ -5,7 +5,7 @@ A real-time strategy game about surviving enormous swarms, where **the walls you
 > [!NOTE]
 > **Early development.** You can play it, but rules, numbers, looks and even the name can still change, and there will be bugs. There is no sound yet and no download, so you run it from the source.
 
-[![Highlights: planning walls, hundreds of natives running into the maze, and monsters tearing down a city](docs/images/readme_preview.webp)](https://github.com/ergooding/quadrillions/raw/main/media/overview.mp4)
+[![Highlights: planning walls, hundreds of locals running into the maze, and monsters tearing down a city](docs/images/readme_preview.webp)](https://github.com/ergooding/quadrillions/raw/main/media/overview.mp4)
 
 **[Get the full overview video](https://github.com/ergooding/quadrillions/raw/main/media/overview.mp4)** (85 seconds, no sound). It downloads as a 17 MB file, because GitHub can't play it on the page.
 
@@ -15,13 +15,13 @@ You are the monsters. Your species comes from the stars and takes one world afte
 
 ![Planning walls while the game is paused, with arrows that show where the swarm will run](docs/images/readme_plan.jpg)
 
-- **Shape the swarm.** Natives flow to your Town Hall like water, around buildings and through gaps. Walls, towers and even your own units change their way.
+- **Shape the swarm.** Locals flow to your Town Hall like water, around buildings and through gaps. Walls, towers and even your own units change their way.
 - **Plan while paused.** Arrows show where the next wave will run, and they change with every wall you plan.
 - **Grow monsters.** The fallen become organic material, and that becomes your army: shield walls, acid throwers and giants that sweep whole crowds aside.
 - **Face three civilizations.** City-states, kingdoms and industrial nations each fight in their own way.
-- **Play it your way.** Hold out in *Waves*, search the fog for the natives in *Exploration*, or take world after world in the campaign. Every map is generated.
+- **Play it your way.** Hold out in *Waves*, search the fog for the locals in *Exploration*, or take world after world in the campaign. Every map is generated.
 
-| Your monsters | The natives |
+| Your monsters | The locals |
 |---|---|
 | ![Two giant purple Behemoths in front of a line of squads, fighting an industrial army](docs/images/readme_monsters.jpg) | ![A kingdom's army leaves its castle](docs/images/readme_natives.jpg) |
 

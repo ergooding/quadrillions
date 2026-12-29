@@ -6,6 +6,6 @@
 script = ExtResource("faction_asset")
 id = "garrison"
 display_name = "Garrison"
-description = "Keeps the natives of the sector busy."
+description = "Keeps the locals of the sector busy."
 cost = {"money": 100, "stone": 100, "timber": 60}
 danger_factor = 0.93

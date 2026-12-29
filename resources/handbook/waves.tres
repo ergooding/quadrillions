@@ -7,7 +7,7 @@ script = ExtResource("handbook_page")
 title = "Waves"
 order = 130
 words = PackedStringArray("wave", "waves", "final assault")
-text = "Natives set out in waves from the main halls of their settlements, which have a red outline. The first come from the nearest one, and later ones from more and more. Destroy main halls to make the waves smaller, or to end them.
+text = "Locals set out in waves from the main halls of their settlements, which have a red outline. The first come from the nearest one, and later ones from more and more. Destroy main halls to make the waves smaller, or to end them.
 
 In Exploration no wave comes before you have found a settlement.
 

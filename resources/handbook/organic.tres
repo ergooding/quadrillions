@@ -7,6 +7,6 @@ script = ExtResource("handbook_page")
 title = "Organic material"
 order = 70
 words = PackedStringArray("organic material")
-text = "Taken from the natives you kill. Your species turns it into abominations, and needs it for some of the research.
+text = "Taken from the locals you kill. Your species turns it into abominations, and needs it for some of the research.
 
 The Flesh Tithe gets more out of every kill."

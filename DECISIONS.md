@@ -10,6 +10,12 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-29
 
+### The enemies are called locals
+Everything a player reads says "locals" instead of "natives", such as "No locals alerted".
+- **Decided by Evan:** the word. Evan hates the term "natives", and the new one must read well in short messages.
+- **Result:** messages, tooltips, the Handbook, `DESIGN.md` and the README, and a rule in [scripts/help/CLAUDE.md](scripts/help/CLAUDE.md#words). Older entries here keep the old word.
+- **Unconfirmed:** that code, data ids and notes for developers keep `native`.
+
 ### Upgrades of towers show what they do
 Each upgrade adds something that does the job it is bought for, instead of only more flesh and bone.
 - **Decided by Evan:** that the upgrades get "the same treatment" as the movements of units and buildings, "so they make a bit more visual sense".
@@ -263,7 +269,7 @@ All natives can attack all of the player's units and buildings, and look for ano
 
 ### The natives are civilizations, and the player is the monster
 The player is the sci-fi monster species that consumes the universe. The natives are civilizations that don't travel through space, with varying degrees of technology, and they look civilized. This replaces the flesh, hide and bone they had, and that natives never wear metal.
-- **Why:** Evan wants to avoid anything that equates "natives" with "savages".
+- **Why:** Evan wants to avoid anything that equates "natives" with "savages". They are called locals since 2026-12-29.
 - **Applies to** looks, names and text. Nothing about natives may show them as tribal, animal or lesser, at any level of technology.
 - **Decided by Evan:** to keep all three civilizations from the samples, as different enemies: city-states, kingdoms and industrial nations.
 - **Result:** in `main`. Each has seven kinds of soldiers and machines, five kinds of buildings, and names of its own.
