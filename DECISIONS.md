@@ -16,6 +16,12 @@ Seen from low down, the world ends in a sky with the clouds of the weather, and 
 - **Result:** in `main`. The dark band that Evan saw on wet ground from there is gone too: the outlines took it for a model.
 - **Unconfirmed:** that the mist is nearly black from above and gray from the side, and drifts with the wind. That it stands higher than anything on the map, so that no outline shows above it, but never hides explored land behind it. That mist also lies around the map, in every mode. That rain only falls where the land was explored, and is faint where nobody is now. All colors.
 
+### Tasks, details and the quartermaster's comments are separate
+The first notes of the tutorial had all of it in one box. This changes "The first world of a campaign can be a tutorial".
+- **Decided by Evan:** that the quartermaster talks through a reusable comms panel, with less text, in chunks one after the other, because the first texts were wordy and read like a language model. That directions are goals of the mission, and the task at hand is a few words over the map with an arrow to the place in the menu. Evan likes the tone of the quartermaster and the picture. Evan agreed to two or three lines per step with one joke at most, that lines go by without stopping the game, that the last ones can be read again, and that the stories in the Handbook stay as they are until the new style has proven itself.
+- **Result:** in `main`. "The tutorial" in [DESIGN.md](DESIGN.md) describes it, and "Comms lines" in [scripts/help/CLAUDE.md](scripts/help/CLAUDE.md) how to write for it.
+- **Unconfirmed:** each of the lines. How long they stay, and that the next lesson waits for the quartermaster to finish. That the arrow goes away while the thing is being placed, built or trained, and points at the building on the map if a unit is to be trained. That "End the lessons" is in the menu.
+
 ### TerrorTopia 0.1.0 is on GitHub
 - **Decided by Evan:** to publish a release with what the game has now, for everybody. This replaces "not to publish it on GitHub yet" in "A version for friends, called Quadrillions".
 - **Result:** a [release](https://github.com/ergooding/quadrillions/releases) for Windows, from the commit with the tutorial (097ea7d), before the combat numbers are balanced again.

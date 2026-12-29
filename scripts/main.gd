@@ -64,9 +64,8 @@ var _stats: RunStats = RunStats.new()
 var _route_preview: RoutePreview = null
 ## Only there in debug mode.
 var _debug_mode: DebugMode = null
-## Only there in the tutorial of a campaign, and its panel only until it is over.
+## Only there in the tutorial of a campaign.
 var _tutorial: Tutorial = null
-var _tutorial_panel: TutorialPanel = null
 var _ground_material: ShaderMaterial = null
 ## The terrain as the ground's shader gets it, one pixel per cell.
 var _terrain_tint: Image = null
@@ -218,7 +217,6 @@ func _ready() -> void:
 	NavManager.request_bake()
 	if _is_loading():
 		_show_restored_run()
-	_show_tutorial_panel()
 	_build_recorder()
 	_build_sound()
 	Telemetry.note("start: all else", at)
@@ -426,6 +424,7 @@ func _build_landing() -> LandingScreen:
 	screen.ground_material = _ground_material
 	if _setup.tutorial() != null:
 		screen.note = _setup.tutorial().landing
+		screen.speaker = _setup.tutorial().speaker
 	screen.leave_requested.connect(_leave)
 	add_child(screen)
 	return screen
@@ -793,21 +792,12 @@ func _build_tutorial() -> void:
 	_tutorial.camera_rig = _camera_rig
 	_tutorial.unit_manager = _unit_manager
 	_tutorial.horde_manager = _horde_manager
+	_tutorial.training = _training
+	_tutorial.comms = _hud.comms
 	_tutorial.saved = _saved.get("tutorial", {})
+	_tutorial.changed.connect(func() -> void: _hud.task = _tutorial.task())
+	_hud.end_lesson_requested.connect(_tutorial.end)
 	add_child(_tutorial)
-	if _tutorial.is_over:
-		return
-	_tutorial_panel = TutorialPanel.new()
-	_tutorial_panel.position = Vector2(6.0, HUD.TOP_HEIGHT + 6.0)
-	_hud.add_panel(_tutorial_panel)
-	_tutorial_panel.pointed.connect(_hud.point_to)
-	_tutorial_panel.follow(_tutorial)
-
-
-## F9 hides it together with the mission.
-func _show_tutorial_panel() -> void:
-	if is_instance_valid(_tutorial_panel):
-		_tutorial_panel.visible = not _hud.is_tracker_hidden()
 
 
 func _build_game_over_screen() -> void:
@@ -1584,7 +1574,6 @@ func _press_general_key(key: InputEventKey) -> bool:
 			_select_idle_worker()
 		KEY_F9:
 			_hud.toggle_tracker()
-			_show_tutorial_panel()
 		KEY_BACKSPACE:
 			var town_hall := BuildGrid.get_unique("town_hall")
 			if town_hall != null:

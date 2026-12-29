@@ -3,6 +3,8 @@
 class_name TutorialData
 extends Resource
 
+@export var speaker: Speaker = null
+
 ## Shown with the world in the sector, before the expedition.
 @export var departure: TutorialStep = null
 ## Shown while the player picks where to land.

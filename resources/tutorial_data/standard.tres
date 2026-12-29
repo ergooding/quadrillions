@@ -1,7 +1,8 @@
-[gd_resource type="Resource" script_class="TutorialData" load_steps=52 format=3]
+[gd_resource type="Resource" script_class="TutorialData" load_steps=53 format=3]
 
 [ext_resource type="Script" path="res://scripts/tutorial/tutorial_data.gd" id="data_script"]
 [ext_resource type="Script" path="res://scripts/tutorial/tutorial_step.gd" id="step_script"]
+[ext_resource type="Resource" path="res://resources/speakers/quartermaster.tres" id="quartermaster"]
 [ext_resource type="Script" path="res://scripts/tutorial/camera_check.gd" id="camera_check"]
 [ext_resource type="Script" path="res://scripts/tutorial/pause_check.gd" id="pause_check"]
 [ext_resource type="Script" path="res://scripts/tutorial/building_check.gd" id="building_check"]
@@ -23,22 +24,22 @@
 script = ExtResource("step_script")
 id = "departure"
 title = "Your first world"
-words = "You have been given three charters, a Town Hall and me. This is the smallest world on the list, with one settlement of locals who are polite, well organized and in the way. Take it, and the rest of the sector opens. When The Cradle falls we have won, and I am told we may all lie down."
-task = "Take some cargo along with + if you like, and launch the expedition below. If it goes wrong here, that costs no charter."
+detail = "Take some cargo along with + if you like, and launch the expedition below. If it goes wrong here, that costs no charter."
+lines = PackedStringArray("Three charters, one Town Hall, and me. That's the lot.", "This world is small. Take it, and the others open up.")
 
 [sub_resource type="Resource" id="landing"]
 script = ExtResource("step_script")
 id = "landing"
-title = "Landing"
-words = "The Town Hall comes down where you point, and it doesn't get up again. Put it where there are rocks and trees, as we build from both and Sister Dorrin eats what is left. Novice Tamsin already stands underneath with her bucket, to mark the spot. She will move. She has been asked to."
-task = "Click inside the yellow line. You can build on the bright ground around it at first. The panel on the left counts the stone and timber there."
+title = "Choose where to land"
+detail = "Click in the yellow zone, close to rocks\nand trees. You can build around it."
+lines = PackedStringArray("The Town Hall lands where you point, and then it stays.", "Near rocks and trees, please.", "Novice Tamsin is marking the spot. She's been told to move.")
 
 [sub_resource type="Resource" id="homecoming"]
 script = ExtResource("step_script")
 id = "homecoming"
-title = "Entered in the ledger"
-words = "The world is in the ledger now, under Ours, between Oil and Overcoats. It sends something up after every expedition, unless its people change their minds. From here on you keep your own count. I shall be downstairs with the barrel, who has had some news."
-task = "Pick a doctrine, a small bonus for the rest of the campaign. Then choose the next world. Those further in are harder, and taking The Cradle wins the campaign."
+title = "Pick a doctrine"
+detail = "Pick a doctrine, a small bonus for the rest of the campaign. Then choose the next world. Those further in are harder, and taking The Cradle wins the campaign."
+lines = PackedStringArray("It's ours. I've entered it in the ledger.", "You don't need me for the next one. I'll be downstairs.")
 
 [sub_resource type="Resource" id="look_check"]
 script = ExtResource("camera_check")
@@ -46,9 +47,9 @@ script = ExtResource("camera_check")
 [sub_resource type="Resource" id="look"]
 script = ExtResource("step_script")
 id = "look"
-title = "A look around"
-words = "Blessings, and mind the step. I keep the ledger here: what comes in, what goes out, and who has been issued whose arms. The goal fits on one line. A single settlement of locals lives on this world, and we need it not to. But first walk your eyes around the grounds, while you still have the usual number."
-task = "Move the camera with the arrow keys, or drag with the right mouse button. Then zoom with the mouse wheel."
+title = "Look around"
+detail = "Move the camera with the arrow keys, or drag with the right mouse button. Zoom with the mouse wheel. The Menu can end the lessons."
+lines = PackedStringArray("There you are. Mind the step.", "One settlement of locals lives here. We need it gone.", "Have a look around first.")
 check = SubResource("look_check")
 
 [sub_resource type="Resource" id="pause_check"]
@@ -57,9 +58,9 @@ script = ExtResource("pause_check")
 [sub_resource type="Resource" id="pause"]
 script = ExtResource("step_script")
 id = "pause"
-title = "Stopping time"
-words = "Time is a gift of the God, and like most gifts here it can be stopped with a firm hand. While it stands still you may still build, give orders and think, which is more than the last one in your chair ever did. We buried him in four places, for tidiness."
-task = "Press Space to pause, and again to go on. You can build and give orders while paused, so do it whenever things go too fast."
+title = "Pause, and go on"
+detail = "Press Space to pause, and again to go on. You can build and give orders while paused."
+lines = PackedStringArray("If it gets too much, stop time.", "The last commander never did. He is in four boxes now.")
 check = SubResource("pause_check")
 
 [sub_resource type="Resource" id="stone_check"]
@@ -69,9 +70,9 @@ building = ExtResource("stone_cutter")
 [sub_resource type="Resource" id="stone"]
 script = ExtResource("step_script")
 id = "stone"
-title = "Stone"
-words = "Walls are made of stone, and stone is made of patience and a Quarrier, who comes with the building. Quarriers lick each rock before they cut it, and write down the flavor. Your workers put up whatever you place. Please don't help them. The last person who helped is holding up the east corner."
-task = "Build a Stone Cutter: open Civic [I] at the bottom right, pick it [C] and click close to rocks. A worker goes there by itself."
+title = "Build a Stone Cutter"
+detail = "Open Civic [I], pick the Stone Cutter [C] and click close to rocks. A worker goes there by itself."
+lines = PackedStringArray("We need stone.", "The Quarrier licks each rock first. Let him.", "Your workers do the building. Don't help. We lost a man to the east corner.")
 check = SubResource("stone_check")
 points_to = ExtResource("stone_cutter")
 
@@ -82,9 +83,9 @@ building = ExtResource("forestry_station")
 [sub_resource type="Resource" id="timber"]
 script = ExtResource("step_script")
 id = "timber"
-title = "Timber"
-words = "Timber is next, and Brother Hask would like to see a forest before his saw gets any hungrier. He and the saw are fed separately, since the incident with the soup. Keep both gatherers at it. An empty store is a sin, and it is also my fault."
-task = "Build a Forestry Station [L] close to trees. It is on the Civic page too."
+title = "Build a Forestry Station"
+detail = "Open Civic [I], pick the Forestry Station [L] and click close to trees."
+lines = PackedStringArray("Timber next.", "Brother Hask has the saw. Feed him first, then the saw.")
 check = SubResource("timber_check")
 points_to = ExtResource("forestry_station")
 
@@ -95,9 +96,9 @@ building = ExtResource("habitat")
 [sub_resource type="Resource" id="supplies"]
 script = ExtResource("step_script")
 id = "supplies"
-title = "Supplies"
-words = "Everybody we raise takes up supplies, which is the number with the slash at the top. Run short, and the whole congregation works and fights worse, and begins to look at the furniture. A Habitat grows dinner in trays. It is mostly leaves. The leaves have signed the form."
-task = "Build a Habitat [F] from the Civic page. It makes room for more units."
+title = "Build a Habitat"
+detail = "Open Civic [I] and pick the Habitat [F]. It makes room for more units."
+lines = PackedStringArray("Every unit eats. That's the number with the slash, at the top.", "A Habitat grows dinner in trays. It's leaves, mostly.")
 check = SubResource("supplies_check")
 points_to = ExtResource("habitat")
 
@@ -109,9 +110,9 @@ amount = 3
 [sub_resource type="Resource" id="towers"]
 script = ExtResource("step_script")
 id = "towers"
-title = "Towers"
-words = "Now for the guns, the only members of this congregation who have never asked for leave. One tower does more than a whole squad on its knees, so leave the crowds to them. The locals live {direction} of us on the minimap. They will come in step, with lunch packed. I do admire them."
-task = "Build 3 Gun Towers: open Defensive [D] and pick them [T]. Put them near the Town Hall, on the side the locals will come from: {direction} on the minimap."
+title = "Build 3 Gun Towers"
+detail = "Open Defensive [D] and pick the Gun Tower [T]. Put them near the Town Hall, on the side the locals will come from: {direction} on the minimap."
+lines = PackedStringArray("Now the guns. Towers do most of our killing.", "The locals live {direction}. Put the towers on that side.")
 check = SubResource("towers_check")
 points_to = ExtResource("tower")
 
@@ -123,9 +124,9 @@ amount = 12
 [sub_resource type="Resource" id="walls"]
 script = ExtResource("step_script")
 id = "walls"
-title = "The maze"
-words = "The locals are far too well brought up to break a wall when they can walk around it. So we build one with a gap, and they queue for the gap, under the guns, for as long as it takes. That is our whole theology of defense. Never close the ring. It makes them rude."
-task = "Drag a Wall [W] in front of the towers, at least 12 pieces long, and leave a way around it. The longer the way, the longer the towers shoot."
+title = "Build a wall with a gap"
+detail = "Open Defensive [D], pick the Wall [W] and drag at least 12 pieces in front of the towers. Leave a way around. The longer the way, the longer the towers shoot."
+lines = PackedStringArray("The locals won't break a wall if they can walk around it.", "So leave a gap, and they'll queue for it in front of the guns.", "Never close it. That makes them rude.")
 check = SubResource("walls_check")
 points_to = ExtResource("wall")
 
@@ -136,9 +137,9 @@ building = ExtResource("barracks")
 [sub_resource type="Resource" id="barracks"]
 script = ExtResource("step_script")
 id = "barracks"
-title = "The Barracks"
-words = "Nobody comes for us until we are seen, and the locals keep out of sight, which I call thoughtful. So somebody has to go and look. The Barracks takes in one recruit at a time, dunks them, and hands back something useful. Recruits leave their shoes at the door, and their feet if asked."
-task = "Build a Barracks [B] from the Military page [M]."
+title = "Build a Barracks"
+detail = "Open Military [M] and pick the Barracks [B]."
+lines = PackedStringArray("Nobody attacks until they've seen us, so we go looking.", "For that we need a Barracks. Recruits leave their shoes at the door.")
 check = SubResource("barracks_check")
 points_to = ExtResource("barracks")
 
@@ -149,9 +150,9 @@ unit = ExtResource("stalker")
 [sub_resource type="Resource" id="scout"]
 script = ExtResource("step_script")
 id = "scout"
-title = "A scout"
-words = "A Stalker is thin and quick, and costs less than the farewell card. It isn't meant to come back, and has been told so in the card, which everybody signed. If it does come back, be kind and act surprised. We only have the one card."
-task = "Click the Barracks and train a Stalker [T]."
+title = "Train a Stalker"
+detail = "Click the Barracks and train a Stalker [T]."
+lines = PackedStringArray("A Stalker is quick and cheap.", "It knows it may not come back. We all signed the card.")
 check = SubResource("scout_check")
 points_to = ExtResource("stalker")
 
@@ -161,9 +162,9 @@ script = ExtResource("settlement_check")
 [sub_resource type="Resource" id="contact"]
 script = ExtResource("step_script")
 id = "contact"
-title = "First contact"
-words = "Count your towers once more before it leaves. When we lay eyes on the settlement, it lays eyes on us, and a little later the first of them set out. Until then you may take all the time you like. I have brought a chair. The chair was a verger, and still hums on Sundays."
-task = "When you are ready, click the Stalker and right-click far away, {direction} on the minimap. Go on until it finds the settlement."
+title = "Find the settlement"
+detail = "Click the Stalker and right-click far away, {direction} on the minimap. Go on until it finds the settlement. The locals attack a while after that."
+lines = PackedStringArray("Once we see them, they see us, and then they come.", "There's no hurry. Check your towers first.")
 check = SubResource("contact_check")
 
 [sub_resource type="Resource" id="wave_check"]
@@ -172,9 +173,9 @@ script = ExtResource("wave_check")
 [sub_resource type="Resource" id="wave"]
 script = ExtResource("step_script")
 id = "wave"
-title = "The first wave"
-words = "They have seen us and are forming an orderly line, bless them. Stop time now, and the arrows show the way they mean to take. Whatever falls is swept up and entered as organic material, under Donations. Kindly don't step on it. Some of it is still deciding."
-task = "Hold out against the first wave. Press Space to see its way as arrows, and add walls and towers along it if you like."
+title = "Hold out against the first wave"
+detail = "Press Space to see its way as arrows. Add walls and towers along it if you like."
+lines = PackedStringArray("They've seen us. They're coming, in a very neat line.", "Whatever falls is organic material. We'll need it.")
 check = SubResource("wave_check")
 
 [sub_resource type="Resource" id="factory_check"]
@@ -184,9 +185,9 @@ building = ExtResource("factory")
 [sub_resource type="Resource" id="factory"]
 script = ExtResource("step_script")
 id = "factory"
-title = "The Factory"
-words = "The donations go into the Factory with some iron and a short sermon, and come out as eight brothers in a line. The locals have paid for most of it, which I find very decent of them. I have advanced you a barrel from our own stores as well. Please return the barrel. It has relatives."
-task = "Build a Factory [R] from the Military page."
+title = "Build a Factory"
+detail = "Open Military [M] and pick the Factory [R]."
+lines = PackedStringArray("The dead go into the Factory, and squads come out.", "I've lent you a barrel to start with. I'd like the barrel back.")
 check = SubResource("factory_check")
 points_to = ExtResource("factory")
 
@@ -198,9 +199,9 @@ amount = 2
 [sub_resource type="Resource" id="army"]
 script = ExtResource("step_script")
 id = "army"
-title = "An army"
-words = "Sergeant-Penitent Oss has sent two squads of his cousins, who ask only for a gatehouse between them. They keep the locals busy at arm's length, and they have several lengths. A large wave would still go through them like a psalm, so when one comes, have them home behind the towers."
-task = "Click the Factory and train 2 squads of Maulers [M]."
+title = "Train 2 squads of Maulers"
+detail = "Click the Factory and train 2 squads of Maulers [M]."
+lines = PackedStringArray("Maulers stand in the way. They're good at it.", "If a big wave comes, get them home behind the towers.")
 check = SubResource("army_check")
 points_to = ExtResource("mauler")
 
@@ -212,9 +213,9 @@ amount = 8
 [sub_resource type="Resource" id="marksmen"]
 script = ExtResource("step_script")
 id = "marksmen"
-title = "Eyes behind the line"
-words = "Squads are for being in the way. Behind them we put Marksmen, who shoot past the brothers' ears, and are asked to count the ears afterwards. The God gave each of them one perfect eye that doesn't close, so somebody has to blink for them. The volunteers are tired. If you find an eyelid, it is ours. Please hand it in."
-task = "Build a second Habitat for more supplies. Then click the Barracks and train 8 Marksmen [M]. Alone and up close they are lost."
+title = "Train 8 Marksmen"
+detail = "Build a second Habitat for more supplies. Then click the Barracks and train 8 Marksmen [M]. Up close and alone they are lost."
+lines = PackedStringArray("Marksmen shoot from behind the Maulers. Keep them there.", "They can't blink, so somebody does it for them.")
 check = SubResource("marksmen_check")
 points_to = ExtResource("marksman")
 
@@ -225,13 +226,14 @@ must_be_destroyed = true
 [sub_resource type="Resource" id="conquest"]
 script = ExtResource("step_script")
 id = "conquest"
-title = "The settlement"
-words = "This is the last line on the list. Take the settlement down to its last building, and the world is ours to look after. Go right after a wave, and go together. Mind the library, if you can. I would like the shelves, and so would Sister Dorrin, who is peckish."
-task = "Drag a box around your army, press Attack [A] and click the settlement. When all of its buildings are gone, you have won. If they need help, train more."
+title = "Destroy the settlement"
+detail = "Drag a box around your army, press Attack [A] and click the settlement. When all of its buildings are gone, you have won. If they need help, train more."
+lines = PackedStringArray("That's everyone. Go and take the settlement.", "Go right after a wave, and go together.", "Mind the library. I've promised it to Sister Dorrin.")
 check = SubResource("conquest_check")
 
 [resource]
 script = ExtResource("data_script")
+speaker = ExtResource("quartermaster")
 departure = SubResource("departure")
 landing = SubResource("landing")
 homecoming = SubResource("homecoming")
