@@ -10,6 +10,11 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-29
 
+### Queues of 12 at the Barracks
+- **Decided by Evan:** a Barracks can queue 12 units at once.
+- **Result:** in `main`. The size is a setting of `TrainAbility`. The buttons of the queue are narrower, so that 12 fit in one row, with the progress below them.
+- **Unconfirmed:** that the Factory holds 12 too, and that the Town Hall, Stone Cutter and Forestry Station stay at five.
+
 ### Every unit and native has a story in the Handbook
 A few sentences about who they are and where they come from, in their article under F1.
 - **Decided by Evan:** that these stories show in the game, and that they fit well in the F1 window for the units.

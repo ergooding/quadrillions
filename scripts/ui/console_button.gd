@@ -76,7 +76,10 @@ func _draw() -> void:
 		if has_price:
 			at.y = 4.0
 		at += shift
-		draw_texture(icon, at, tint)
+		# A button narrower than its icon shows the middle of it.
+		var cut := maxf(ceilf((icon.get_width() - size.x) * 0.5) + 3.0, 0.0)
+		var part := Rect2(cut, 0.0, icon.get_width() - cut * 2.0, icon.get_height())
+		draw_texture_rect_region(icon, Rect2(at + Vector2(cut, 0.0), part.size), part, tint)
 	if has_price:
 		_draw_price(shift)
 	if text != "":

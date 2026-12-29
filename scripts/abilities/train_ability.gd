@@ -5,6 +5,9 @@ extends Ability
 ## Units that can be trained here, in button order.
 @export var units: Array[UnitData] = []
 
+## How many units can wait in its queue, the one in training included.
+@export var queue_size: int = 5
+
 ## Pages that hold the buttons of some of these units, for a building with too many to show at
 ## once. Whoever is on one has no button beside them.
 @export var pages: Array[ActionPage] = []

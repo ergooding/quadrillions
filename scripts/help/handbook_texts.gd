@@ -96,6 +96,7 @@ static func _add_building(result: HandbookArticle, data: BuildingData, types: Di
 	var train := TrainAbility.of(data)
 	if train != null:
 		result.add("Trains", _names(train.units))
+		result.add("Queue", "Up to %d units" % train.queue_size)
 	var research := ResearchAbility.of(data)
 	if research != null and research.tree != null:
 		result.add("Research", _names(research.tree.techs))

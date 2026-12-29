@@ -15,6 +15,7 @@
 
 [sub_resource type="Resource" id="TrainAbility"]
 script = ExtResource("train")
+queue_size = 12
 units = Array[ExtResource("2")]([ExtResource("stalker"), ExtResource("marksman"), ExtResource("breaker"), ExtResource("lure"), ExtResource("revenant")])
 
 [sub_resource type="Resource" id="SightAbility"]

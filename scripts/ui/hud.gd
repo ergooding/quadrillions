@@ -51,7 +51,9 @@ const CARD_WIDTH: float = BUTTON_SIZE.x * COLUMNS + BUTTON_GAP * (COLUMNS - 1) +
 const PORTRAIT_SIZE := Vector2(120.0, 148.0)
 const RESOURCE_WIDTH: float = 90.0
 ## Buttons for the units a building is training.
-const QUEUE_BUTTON_SIZE := Vector2(60.0, 48.0)
+## Narrow enough for twelve in a row.
+const QUEUE_BUTTON_SIZE := Vector2(42.0, 48.0)
+const QUEUE_GAP: float = 2.0
 const TOOLTIP_WIDTH: float = 380.0
 ## Seconds for which F1 opens what a message told about.
 const SUGGESTION_TIME: float = 15.0
@@ -1068,24 +1070,27 @@ func _build_info_panel() -> void:
 func _build_queue_row(screen: Control) -> void:
 	_queue_row = Control.new()
 	_queue_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_queue_row.position = Vector2(14.0, 80.0)
+	_queue_row.position = Vector2(6.0, 80.0)
 	screen.add_child(_queue_row)
-	for i: int in range(Training.MAX_QUEUE):
-		var button := ConsoleButton.new()
-		button.size = QUEUE_BUTTON_SIZE
-		button.position.x = i * (QUEUE_BUTTON_SIZE.x + BUTTON_GAP)
-		button.pressed.connect(func() -> void: cancel_training_requested.emit(i))
-		_attach_tooltip(button, "Stop training", "", func() -> String:
-			return "Take this unit out of the queue and get its full cost back.")
-		_queue_row.add_child(button)
-		_queue_buttons.append(button)
 	_training_bar = Control.new()
 	_training_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_training_bar.draw.connect(func() -> void:
 		UiArt.draw_bar(_training_bar, Rect2(Vector2.ZERO, _training_bar.size), _training_done, UiArt.GOLD))
-	_training_bar.position = Vector2(Training.MAX_QUEUE * (QUEUE_BUTTON_SIZE.x + BUTTON_GAP) + 10.0, 18.0)
+	_training_bar.position = Vector2(0.0, QUEUE_BUTTON_SIZE.y + 4.0)
 	_training_bar.size = Vector2(170.0, 14.0)
 	_queue_row.add_child(_training_bar)
+
+
+func _add_queue_button() -> void:
+	var button := ConsoleButton.new()
+	var number := _queue_buttons.size()
+	button.size = QUEUE_BUTTON_SIZE
+	button.position.x = number * (QUEUE_BUTTON_SIZE.x + QUEUE_GAP)
+	button.pressed.connect(func() -> void: cancel_training_requested.emit(number))
+	_attach_tooltip(button, "Stop training", "", func() -> String:
+		return "Take this unit out of the queue and get its full cost back.")
+	_queue_row.add_child(button)
+	_queue_buttons.append(button)
 
 
 func _build_command_panel() -> void:
@@ -1805,6 +1810,8 @@ func _show_queue(queue: Array[UnitData]) -> bool:
 		_show_stats("Training %s: %ds left" % [queue[0].display_name, ceili(left)])
 	else:
 		_show_stats("%s can't get out: every side is built up" % queue[0].display_name)
+	while _queue_buttons.size() < queue.size():
+		_add_queue_button()
 	for i: int in range(_queue_buttons.size()):
 		var button := _queue_buttons[i]
 		button.visible = i < queue.size()

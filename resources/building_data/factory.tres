@@ -38,6 +38,7 @@ entries = Array[ExtResource("entity_data")]([ExtResource("strider"), ExtResource
 
 [sub_resource type="Resource" id="TrainAbility"]
 script = ExtResource("train_ability")
+queue_size = 12
 units = Array[ExtResource("unit_data")]([ExtResource("bulwark"), ExtResource("mauler"), ExtResource("spitter"), ExtResource("strider"), ExtResource("behemoth"), ExtResource("lobber"), ExtResource("impaler"), ExtResource("mender"), ExtResource("martyr")])
 pages = Array[ExtResource("action_page")]([SubResource("Vehicles"), SubResource("Giants")])
 

@@ -410,7 +410,7 @@ The shells of a Mortar, a Martyr and a fire carrier explode. That throws everybo
 
 ## Training and units
 - A building trains the units listed in the `TrainAbility` in its data file; the units themselves are in `resources/unit_data/`.
-- Up to five units wait in a building's queue. They are paid for when ordered, also while paused, and taking one out or demolishing the building gives the full cost back. If natives destroy the building, its queue is lost.
+- Up to 12 units wait in the queue of a Barracks or Factory, and five in that of any other building (`queue_size` of the `TrainAbility`), the one in training included. They are paid for when ordered, also while paused, and taking one out or demolishing the building gives the full cost back. If natives destroy the building, its queue is lost.
 - **Flag**: a building's units gather around its flag and guard that spot. Moving the flag only counts for units trained after that. Those that are out already stay where they are.
 - **Guarding**: units go after natives that come near their post, but not by a long way around walls, and then walk back. Units obey the same walls and gaps as natives. A squad that closes the way stays in its line, and its members only fight what is next to it or in range.
 - **Natives of a wave attack units that close the way** before they go around. Each such unit holds a few at a time (`holds` in its data file: 8 for Maulers, 3 for a Lobber), from up to 16 cells away. The others follow the path around it, which is what the route preview shows, and once one falls, the next comes. Units that don't close the way draw two at a time (`draws`), Workers included. Whoever touches a unit fights it.
