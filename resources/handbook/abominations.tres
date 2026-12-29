@@ -9,7 +9,7 @@ order = 80
 words = PackedStringArray("abomination", "abominations")
 text = "Creatures that your species builds from organic material to guard the settlement. The Factory puts together those that close the way, and the Barracks trains those that stand alone. Stalkers, Marksmen and Bulwarks take no organic material, so train those first: it comes from killed natives. Those three, Maulers and Spitters need no research; the others need Grafting, Musculature or Symbiosis.
 
-They gather around the flag of the building they come from and guard that spot. Select the building and right-click to move the flag. Selected units take orders of their own; see Controls.
+They gather around the flag of the building they come from and guard that spot. Select the building and right-click to move the flag, for those it trains from then on. Selected units take orders of their own; see Controls.
 
 Units that are sent somewhere together arrange themselves: those who fight hand to hand in front, those who shoot behind them, and helpers last.
 

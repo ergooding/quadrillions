@@ -37,6 +37,8 @@ const BUILDINGS_LAST: float = 100.0
 
 ## Distance between neighbors around a rally flag.
 const POST_SPACING: float = 1.0
+## This close to its enemy, a unit no longer waits for those it marches with.
+const CHARGES_FROM: float = 6.0
 
 ## A unit this close to the middle of its cells has got there.
 const ARRIVED: float = 0.6
@@ -111,10 +113,12 @@ func spawn(data: UnitData, at: Vector3, trainer: Node3D, rally: Vector3) -> Play
 	var unit := PlayerUnit.new(data)
 	unit.put_at(NavManager.standable(at, unit.travel) if unit.width() > 1 else at)
 	unit.trainer_id = trainer.get_instance_id()
-	unit.place = _free_place(unit.trainer_id)
+	unit.place = units.size()
 	unit.think_left = randf() * THINK_INTERVAL
 	units.append(unit)
-	_set_post(unit, rally)
+	_begin_order(unit, PlayerUnit.Order.GUARD)
+	unit.was_sent = false
+	_give_place(unit, rally if unit.block != null else _free_place(unit, rally))
 	return unit
 
 
@@ -165,15 +169,6 @@ func _on_unit_upgraded(id: String) -> void:
 			deaths.prepare(data, _models[data])
 
 
-## Move the post of every unit a building has trained.
-func move_posts(trainer: Node3D, rally: Vector3) -> void:
-	var id := trainer.get_instance_id()
-	var group := units.filter(func(unit: PlayerUnit) -> bool: return unit.trainer_id == id)
-	make_room_for(group)
-	for unit: PlayerUnit in group:
-		_set_post(unit, rally)
-
-
 ## Give up the cells of units that are about to be sent somewhere together, so that they
 ## aren't in each other's way.
 func make_room_for(group: Array[PlayerUnit]) -> void:
@@ -182,18 +177,16 @@ func make_room_for(group: Array[PlayerUnit]) -> void:
 	stands_planned.emit()
 
 
-## Send units to a spot, which becomes their post. They stand around it like around a flag.
-## They don't stop for enemies, unless they are to fight on the way. first_place is the place
-## around the spot that the first of them gets. front is where they are to look, or zero for to
-## where the natives come from.
+## Send units to a spot, which becomes their post. For the place of each in a group, see
+## Formation. They don't stop for enemies, unless they are to fight on the way. front is where
+## they are to look, or zero for to where the natives come from.
 func order_move(
-		group: Array[PlayerUnit], to: Vector3, fight: bool = false, first_place: int = 0,
+		group: Array[PlayerUnit], to: Vector3, fight: bool = false,
 		front: Vector3 = Vector3.ZERO) -> void:
-	for i: int in range(group.size()):
-		var unit := group[i]
+	for unit: PlayerUnit in group:
 		_begin_order(unit, PlayerUnit.Order.ADVANCE if fight else PlayerUnit.Order.MOVE)
 		unit.is_under_way = true
-		_give_place(unit, to, first_place + i, front)
+		_give_place(unit, to, front)
 
 
 ## Have units stand the other way around, on the spot they are on or going to.
@@ -210,14 +203,13 @@ func order_turn(group: Array[PlayerUnit]) -> void:
 
 
 ## Have units go back and forth between where they are and a spot, until their next order.
-func order_patrol(group: Array[PlayerUnit], to: Vector3, first_place: int = 0) -> void:
-	for i: int in range(group.size()):
-		var unit := group[i]
+func order_patrol(group: Array[PlayerUnit], to: Vector3) -> void:
+	for unit: PlayerUnit in group:
 		_begin_order(unit, PlayerUnit.Order.PATROL)
 		unit.is_under_way = true
 		unit.patrol_from = unit.position
 		_plan_no_stand(unit)
-		unit.post = _place_around(to, first_place + i)
+		unit.post = to
 
 
 ## Have units go after one enemy until it is dead. Then they guard the spot they got to.
@@ -514,16 +506,17 @@ func heal(unit: PlayerUnit, amount: float) -> void:
 # Posts
 # ---------------------------------------------------------------------------
 
-## The first place around the flag that no other unit from the building has.
-func _free_place(trainer_id: int) -> int:
-	var taken: Dictionary = {}
-	for unit: PlayerUnit in units:
-		if unit.trainer_id == trainer_id:
-			taken[unit.place] = true
-	var place := 0
-	while taken.has(place):
-		place += 1
-	return place
+## The first place around a flag that nobody guards already. See Shelter.places.
+func _free_place(newcomer: PlayerUnit, rally: Vector3) -> Vector3:
+	var near := units.filter(func(unit: PlayerUnit) -> bool:
+		return unit != newcomer and unit.is_alive() and unit.block == null and (
+			unit.post.distance_to(rally) < POST_SPACING * (sqrt(units.size()) + 2.0) * 2.0))
+	var places := Shelter.places(rally, near.size() + 1, POST_SPACING)
+	for place: Vector3 in places:
+		if not near.any(func(unit: PlayerUnit) -> bool:
+			return unit.post.distance_to(place) < POST_SPACING * 0.6):
+			return place
+	return places[-1]
 
 
 ## Forget the last order. Whoever gave the unit work must be told as well.
@@ -557,19 +550,13 @@ func _stay(unit: PlayerUnit) -> void:
 	unit.mover.follow(PackedVector3Array())
 
 
-func _set_post(unit: PlayerUnit, rally: Vector3) -> void:
-	_begin_order(unit, PlayerUnit.Order.GUARD)
-	unit.was_sent = false
-	_give_place(unit, rally, unit.place)
-
-
-## Give a unit a place at a spot it is sent to, together with others.
+## Give a unit its place at a spot it is sent to.
 func _give_place(
-		unit: PlayerUnit, at: Vector3, place: int, front: Vector3 = Vector3.ZERO) -> void:
+		unit: PlayerUnit, at: Vector3, front: Vector3 = Vector3.ZERO) -> void:
 	if unit.block != null:
 		_plan_stand(unit, at, Vector2i.ZERO, front)
 	else:
-		unit.post = _place_around(at, place)
+		unit.post = at
 
 
 ## Give a unit cells to close at a spot, beside those of other units. Without an axis it lines
@@ -591,7 +578,7 @@ func _plan_stand(
 		return
 	if axis == Vector2i.ZERO:
 		axis = StandPlanner.axis_at(at, length, natives_go)
-	unit.stand = StandPlanner.find(at, length, axis, taken)
+	unit.stand = StandPlanner.find(at, length, axis, taken, natives_go)
 	unit.post = at if unit.stand.is_empty() else _middle_of(unit.stand)
 	# It looks to where they come from.
 	var across := Vector3(axis.y, 0.0, axis.x)
@@ -638,17 +625,6 @@ func _leave_built_up_stands() -> void:
 static func _middle_of(cells: Array[Vector2i]) -> Vector3:
 	var area := StandPlanner.bounds_of(cells)
 	return BuildGrid.cell_to_world_center(area.position, area.size)
-
-
-func _place_around(middle: Vector3, place: int) -> Vector3:
-	# Places fill outward in a spiral, like the seeds of a sunflower.
-	var out := POST_SPACING * sqrt(place)
-	var turn := place * 2.4
-	var edge := BuildGrid.GRID_SIZE - 0.5
-	return Vector3(
-		clampf(middle.x + cos(turn) * out, 0.5, edge), 0.0,
-		clampf(middle.z + sin(turn) * out, 0.5, edge)
-	)
 
 
 # ---------------------------------------------------------------------------
@@ -788,7 +764,11 @@ func _think(unit: PlayerUnit) -> void:
 		if unit.block != null:
 			_plan_stand(unit, unit.position)
 	_traits.think(unit)
-	unit.mover.held = 1.0 if unit.march == null else unit.march.pace_of(unit)
+	if unit.march != null:
+		unit.march.guide(unit, unit.mover)
+		if unit.target != null and unit.distance_to(unit.target.drawn_position()) <= CHARGES_FROM:
+			unit.mover.held = 1.0
+			unit.mover.pace = INF
 	unit.target = _choose_target(unit)
 	if unit.target == null and (was_busy or unit.needs_path):
 		var goal := unit.task_spot if unit.has_task else unit.post
@@ -1204,7 +1184,10 @@ func save(links: SaveLinks) -> Dictionary:
 	return {"units": rows, "shared": links.shared.map(func(what: Object) -> Dictionary:
 		if what is DigInPlan.Camp:
 			return {"camp": what.center}
-		return {"march": links.numbered((what as Formation.March).rows)})}
+		var march := what as Formation.March
+		return {
+			"march": links.numbered(march.rows), "together": Travel.save_together(march.together),
+		})}
 
 
 ## Put everybody on the map who was there. Call restore once the natives and buildings are
@@ -1227,6 +1210,7 @@ func restore(saved: Dictionary, links: SaveLinks) -> void:
 		else:
 			var march := Formation.March.new()
 			march.rows = links.with_things(row["march"])
+			march.together = Travel.restore_together(row.get("together", {}))
 			links.shared.append(march)
 	for i: int in range(units.size()):
 		units[i].restore(saved["units"][i]["state"], links)

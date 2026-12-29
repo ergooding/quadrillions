@@ -12,7 +12,7 @@ var speed: float = 0.0
 ## It walks no faster than this, to stay with others.
 var pace: float = INF
 
-## The share of that it goes with while it lets others get ahead. See Formation.March.
+## The share of that it goes with while it waits for others. See Formation.March.
 var held: float = 1.0
 
 ## What is left of its speed on the ground it is on.

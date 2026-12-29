@@ -16,10 +16,16 @@ A few sentences about who they are and where they come from, in their article un
 - **Result:** all 17 units of the player and all 21 natives have one.
 - **Unconfirmed:** the texts. That the cult is cheerful about what it does, while the natives are bakers, clockmakers and students who had other plans. That buildings have none.
 
+### Policies and doctrines deepen over time
+This is what makes the small bonuses add up over a run.
+- **Decided by Evan:** that a policy gains a small step every few minutes in force and loses them when it is taken back, and that a doctrine can be picked again to strengthen it. The other options were to pick one of three small bonuses regularly, or to only have smaller numbers.
+- **Result:** in `main`. "Government" and "Campaign" in [DESIGN.md](DESIGN.md) say how it works.
+- **Unconfirmed:** that only what they give grows, and what they take stays the same. For policies, a step every 3 minutes and five steps, each worth half of the first, so that the gain is three times as big after 12 minutes. That a policy which is taken back and issued again before time goes on keeps its steps, so that a wrong click costs nothing. That a message tells of every step. For doctrines, at most three picks, each worth as much as the first, with names like "Free Trade II". That Gunboat Diplomacy can only be picked once, because nothing it gives can grow.
+
 ### Policies and doctrines are small bonuses
 Each one changes a few percent. What is significant is what they add up to over a run.
 - **Decided by Evan:** that they were all big swings, and should be small, incremental bonuses instead.
-- **Result:** the numbers are in `main`, at about a quarter of what they were. Still open: what makes the small bonuses add up, because only one to three policies can be in force and a doctrine can be picked once (#11).
+- **Result:** the numbers are in `main`, at about a quarter of what they were. What makes them add up is in "Policies and doctrines deepen over time" above.
 - **Unconfirmed:** all numbers. Gains are 5 to 10% and losses 4 to 5%. Levy brings 40 money instead of 150, and Militia saves the timber of a squad of Maulers and the time to train it, instead of well over half of its price. That technologies, the upgrades of units and towers, and infrastructure keep their size. That supplies are rounded to the nearest whole, and that fractions of organic material from kills are saved up, because small bonuses would otherwise do nothing.
 
 ### Units and towers count their own kills
@@ -48,6 +54,32 @@ What moves tells a story that ends in its job, with moments of rest in between, 
 - **Unconfirmed:** what each of them does. That a unit fills the whole time between two blows with what it does with its catch and how it winds up. That the Stone Cutter saws two rocks for every batch a Quarrier brings, and that its first model looks like it does. That a tower without a target looks to one side and then to the other, and that the dish of the Town Hall turns in steps.
 
 ## 2026-12-28
+
+### The Juggernaut can be selected and ordered together with units
+- **Decided by Evan:** that the Juggernaut can be part of a selection of units. It replaces that buildings and units never mix, under "Several things can be selected at once".
+- **Result:** in `main`, for every building that can walk, at every level. Such a group can be boxed, added to with Shift and kept under a number, and Move, Attack, Stop and Hold go to all of it.
+- **Unconfirmed:** that a box takes a Juggernaut with the units, and leaves towers and walls out as soon as one is in it. That the units lead the selection, and Tab goes to the Juggernaut and its upgrades. That it stands behind the others. That with Attack it stops on the way while something is in reach, and doesn't chase a native that moves away. That it takes no part in Patrol and Dig in, and stays where it is.
+
+### Groups stop on the side of the walls they were sent to
+- **Decided by Evan:** that units sent somewhere lean towards staying in the same protected area when they stop.
+- **Result:** in `main`, for Move, Attack and Patrol, for units gathering at a flag, and for walking buildings.
+- **Unconfirmed:** that what counts is how far it is to walk, and that an opening of up to three cells counts as a gap, which costs as much as 12 more cells. That units move closer together, to about half the usual distance, before anybody goes to the other side. That a click on a wall means the side that is closer to the cursor.
+
+### A moved flag only counts for units trained after it
+- **Decided by Evan:** that setting a rally point doesn't move units that are out already. It replaces that moving the flag calls all units of the building.
+- **Decided by Evan:** that this also goes for a Forestry Station whose flag is on a dense forest: only newly trained woodcutters clear the forest there. It replaces that all woodcutters of the station do, under "Forestry stations train woodcutters, who clear dense forest".
+- **Result:** in `main`, for all units.
+- **Unconfirmed:** that a woodcutter keeps clearing the forest it was trained for when the flag moves on, and gathers once that is done.
+
+### Groups stay together on the way
+- **Decided by Evan:** that units given an order together stay together and keep their places by role, even if that means going as slow as the slowest. It adds to "Groups arrange themselves", where only those in the back waited for those in front.
+- **Result:** in `main`, also when a group is sent after a single native, and with a Juggernaut in it, which now takes the same way as the units.
+- **Unconfirmed:** that those who are ahead slow down to a quarter of their speed at most, while those behind hurry. That nobody waits for units that are more than 16 cells behind the rest. That a unit stops waiting within 6 cells of its enemy.
+
+### Right-drag always moves the camera
+- **Decided by Evan:** that a right drag pans while a right click still gives orders, also with units selected. It replaces the rule about right-drag under the controls of Warcraft 3.
+- **Result:** in `main`.
+- **Unconfirmed:** that an order is given when the button is let go, for where it went down. That it is a drag after 6 pixels, or 24 within the first 0.18 seconds, so that a slip of the mouse doesn't swallow an order.
 
 ### The game got ten speed-ups, and its busiest code is in C++
 Finding the ways of natives and moving them is a GDExtension in `native/`. Natives off screen aren't drawn, level ground has fewer points, and the interface refreshes ten times a second.
@@ -581,7 +613,7 @@ Dragging with the middle button turns and tilts the camera again, and the wheel 
 - **Unconfirmed:**
   - Space still pauses, though in Warcraft 3 it goes to the last alert, because pausing is central here. Enter goes to the alert.
   - Which buildings count as each other's counterpart, and the keys for what Warcraft 3 doesn't have. So the Mortar has O, because C, the Cannon Tower's key, is the Stone Cutter's.
-  - Right-drag still moves the camera, but only while a right click has nothing to order. Otherwise a slip of the mouse would swallow orders.
+  - Right-drag still moves the camera, but only while a right click has nothing to order. Otherwise a slip of the mouse would swallow orders. (Replaced on 2026-12-28 by "Right-drag always moves the camera".)
   - The build menu keeps its three pages and stays open while nothing is selected. Warcraft 3 has one page, and only for workers.
   - Walls go on after a click without Shift; other buildings don't. Towers do too since later that day, see "Towers go on being placed until the player stops".
   - Esc takes back training, upgrades and research, but never removes an unfinished building as it does in Warcraft 3, and X must be pressed twice, both because of "Upgrading a tower must never cost a tower".
@@ -714,7 +746,7 @@ With workers selected, a right click moves them and gives them the work task clo
 ### Forestry stations train woodcutters, who clear dense forest
 - **Why:** Evan's request, in answer to whether dense forest should stay a permanent barrier. It replaces "they can't be cut down" under "Dense forests block movement".
 - **Result:** in the game. The Timber Harvester has become the Forestry Station, and still harvests the trees around it.
-- **Unconfirmed:** that the Timber Harvester became the station, rather than there being two buildings; that woodcutters only clear around their station's flag, once the player puts it on a dense forest, so that they never open a barrier unasked; that cleared forest doesn't grow back; and the numbers: 40 money and 1 supply for a woodcutter, 4 seconds and 2 timber per cell, 4.5 cells around the flag.
+- **Unconfirmed:** that the Timber Harvester became the station, rather than there being two buildings; that woodcutters only clear around their station's flag, once the player puts it on a dense forest, so that they never open a barrier unasked (since 2026-12-28 only those trained after that, see "A moved flag only counts for units trained after it"); that cleared forest doesn't grow back; and the numbers: 40 money and 1 supply for a woodcutter, 4 seconds and 2 timber per cell, 4.5 cells around the flag.
 
 ### Several things can be selected at once
 A double click selects everything of the same type that is in view. For buildings the level has to match too.
@@ -868,7 +900,7 @@ Civic holds buildings like the Town Hall, Military the Barracks and factories, a
 - **Unconfirmed:** the Stone Cutter and Timber Harvester are Civic.
 
 ### Right-drag pans the camera, and right click is for Move
-- **Status:** since 2026-12-27 right-drag pans only while nothing that takes a right click is selected.
+- **Status:** right-drag always pans again since 2026-12-28, see "Right-drag always moves the camera".
 
 A right click without dragging is kept for ordering units to move (#3).
 

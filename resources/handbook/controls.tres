@@ -13,6 +13,7 @@ Selecting:
 
 - Click, or drag a box. Shift adds or takes out. A double click or Ctrl+click takes everything of that type in view.
 - Ctrl+1 to Ctrl+9 and Ctrl+0 keep a group under that number, and Shift with the number adds to it. The number selects the group, and pressed twice it looks there.
+- Buildings that walk, such as the Juggernaut, can be selected together with units.
 - Tab goes to the next type in a mixed selection. F8 or the key left of 1 selects an idle Worker, and Backspace the Town Hall.
 
 Orders:
@@ -30,7 +31,7 @@ Buildings:
 Looking around:
 
 - Dragging with the middle mouse button turns and tilts the camera, and the wheel zooms to where the cursor is.
-- The arrow keys, the edges of the window or dragging with Ctrl and the middle button move the camera. Page Up and Page Down zoom, Insert and Delete turn, and Home and End tilt.
+- The arrow keys, the edges of the window or dragging with the right button move the camera. Page Up and Page Down zoom, Insert and Delete turn, and Home and End tilt.
 - Enter goes to the last alert, and again to the one before. Holding Alt shows everybody's health and what is left in every deposit.
 
 Not from Warcraft 3:

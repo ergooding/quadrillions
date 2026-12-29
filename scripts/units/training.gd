@@ -9,7 +9,7 @@ extends Node
 signal rally_moved(building: Node3D, at: Vector3)
 
 ## Emitted when a unit comes out of the building that trained it.
-signal unit_came_out(building: Node3D)
+signal unit_came_out(building: Node3D, unit: PlayerUnit)
 
 ## Units that can be waiting in one building, including the one in training.
 const MAX_QUEUE: int = 5
@@ -159,13 +159,12 @@ func rally_of(building: Node3D) -> Vector3:
 	return building.position if trainer == null else trainer.rally
 
 
-## Move a building's flag. The units it has trained move along.
+## Move a building's flag. Only units that it trains from now on go there.
 func set_rally(building: Node3D, at: Vector3) -> void:
 	var trainer: Trainer = _trainers.get(building)
 	if trainer == null:
 		return
 	trainer.rally = _on_map(at)
-	unit_manager.move_posts(building, trainer.rally)
 	rally_moved.emit(building, trainer.rally)
 
 
@@ -198,10 +197,10 @@ func let_out(building: Node3D, data: UnitData) -> bool:
 
 
 func _spawn(trainer: Trainer, data: UnitData, exit: Vector2i) -> void:
-	unit_manager.spawn(
+	var unit := unit_manager.spawn(
 		data, BuildGrid.cell_to_world_center(exit, Vector2i.ONE), trainer.building, trainer.rally
 	)
-	unit_came_out.emit(trainer.building)
+	unit_came_out.emit(trainer.building, unit)
 
 
 func _start_next(trainer: Trainer) -> void:

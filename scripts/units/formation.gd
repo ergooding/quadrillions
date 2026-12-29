@@ -14,36 +14,77 @@ const SPACING: float = 1.0
 const WIDEST: int = 10
 
 
-## Who goes ahead of whom on the way.
+## Keeps those who were sent somewhere together in their places on the way: nobody gets further
+## ahead than their row allows. Whoever has fallen behind catches up as fast as it can, and the
+## others go no faster than the slowest of them. A walking building can be among them.
 class March:
-	## A unit that is further ahead than it should be goes this much slower at most, and slows
-	## down fully once it is so many cells too far.
+	## Whoever is further ahead than it should be goes this much slower at most, and slows
+	## down fully once it is so many cells too far. A little is allowed.
 	const SLOWEST: float = 0.25
 	const EASES: float = 3.0
-	## It only minds those this close to it, who are going to the same place.
-	const NEAR: float = 14.0
-	const SAME_PLACE: float = 12.0
+	const SLACK: float = 0.5
+	## Whoever is this far behind the first hurries.
+	const HURRIES: float = 1.5
 	## So much further back is each row.
 	const APART: float = 1.0
+	## If there is a hole this long between some and the rest, neither waits for the other.
+	const LOST: float = 16.0
+	## Physics frames between two looks at where everybody is.
+	const LOOKS_EVERY: int = 10
 
-	var rows: Dictionary = {}   # PlayerUnit -> Row
+	var rows: Dictionary = {}      # PlayerUnit or walking building -> Row
+	var walkers: Dictionary = {}   # building among them -> WalkingBuildings.Walker
+	## What ground all of them can cross, or null if they all travel alike.
+	var together: Travel = null
 
-	## The share of its speed that a unit goes with, so that rows in front of it stay there.
-	func pace_of(unit: PlayerUnit) -> float:
-		if not unit.is_under_way or not unit.mover.is_walking():
-			return 1.0
-		var left := unit.mover.distance_left(unit.position)
-		var ahead := 0.0
-		for other: PlayerUnit in rows:
-			if (
-				rows[other] < rows[unit] and other.march == self and other.is_alive()
-				and other.is_under_way and other.mover.is_walking()
-				and other.position.distance_to(unit.position) <= NEAR
-				and other.mover.goal().distance_to(unit.mover.goal()) <= SAME_PLACE
-			):
-				ahead = maxf(ahead, other.mover.distance_left(other.position) + (
-					(rows[unit] - rows[other]) * APART - left))
-		return clampf(1.0 - ahead / EASES, SLOWEST, 1.0)
+	var _looked_at: int = -LOOKS_EVERY
+	var _ahead: Dictionary = {}    # who is on the way -> how far ahead of the last
+	var _behind: Dictionary = {}   # the same -> how far behind the first
+	var _paces: Dictionary = {}    # the same -> speed of the slowest
+
+	## Set how fast somebody goes now.
+	func guide(member: Variant, mover: Mover) -> void:
+		if Engine.get_physics_frames() - _looked_at >= LOOKS_EVERY:
+			_looked_at = Engine.get_physics_frames()
+			_look()
+		mover.held = 1.0
+		mover.pace = INF
+		if _ahead.has(member):
+			mover.held = clampf(1.0 - (_ahead[member] - SLACK) / EASES, SLOWEST, 1.0)
+			if _behind[member] < HURRIES:
+				mover.pace = _paces[member]
+
+	func _look() -> void:
+		_ahead.clear()
+		_behind.clear()
+		_paces.clear()
+		var on_way: Array = []   # [how far it still has to go, who, speed], in its row
+		for member: Variant in rows:
+			if not is_instance_valid(member):
+				continue
+			var mover: Mover = null
+			if member is PlayerUnit:
+				if member.march == self and member.is_alive() and member.is_under_way:
+					mover = member.mover
+			elif walkers.has(member) and walkers[member].march == self:
+				mover = walkers[member].mover
+			if mover != null and mover.is_walking():
+				on_way.append([
+					mover.distance_left(member.position) - rows[member] * APART, member, mover.speed])
+		on_way.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+		var first := 0
+		for i: int in range(on_way.size()):
+			if i + 1 < on_way.size() and on_way[i + 1][0] - on_way[i][0] <= LOST:
+				continue
+			var together := on_way.slice(first, i + 1)
+			var pace := INF
+			for each: Array in together:
+				pace = minf(pace, each[2])
+			for each: Array in together:
+				_ahead[each[1]] = on_way[i][0] - each[0]
+				_behind[each[1]] = each[0] - on_way[first][0]
+				_paces[each[1]] = pace
+			first = i + 1
 
 
 ## Everybody, those in front first.
@@ -52,8 +93,9 @@ var march: March = March.new()
 ## Where they look, or zero if it doesn't matter.
 var front: Vector3 = Vector3.ZERO
 
+## How far back the last of them stand.
+var _depth: float = 0.0
 var _spots: Dictionary = {}    # PlayerUnit -> Vector3
-var _places: Dictionary = {}   # PlayerUnit -> place around that spot
 
 
 ## A group that is sent to a spot and is to look towards a side there.
@@ -68,9 +110,16 @@ func _init(group: Array[PlayerUnit], at: Vector3, p_front: Vector3) -> void:
 	for row: int in Row.values():
 		order.append_array(rows.get(row, []))
 	if rows.size() < 2:
-		for i: int in range(order.size()):
-			_spots[order[i]] = at
-			_places[order[i]] = i
+		# Those that close the way get their place from StandPlanner.
+		var loose := order.filter(func(unit: PlayerUnit) -> bool: return unit.block == null)
+		var places := Shelter.places(at, loose.size(), UnitManager.POST_SPACING)
+		for unit: PlayerUnit in order:
+			_spots[unit] = at if unit.block != null else places[loose.find(unit)]
+		# Lines stand beside each other, and all others around the spot.
+		var is_line := rows.has(Row.MELEE_LINE) or rows.has(Row.SHOOTER_LINE)
+		_depth = 0.5 if is_line or order.is_empty() else sqrt(order.size()) * SPACING
+		for unit: PlayerUnit in order:
+			_depth = maxf(_depth, unit.width() * 0.5)
 		return
 	front = _straighten(p_front, at)
 	var depth := 0.0
@@ -92,15 +141,18 @@ func _init(group: Array[PlayerUnit], at: Vector3, p_front: Vector3) -> void:
 			depth += thick * 0.5
 		else:
 			depth = _place_loose(members, at, depth) + SPACING * 0.5
+	_depth = depth
 
 
-## Where a unit goes, and its place around there if it shares that with others.
+## Where a unit goes.
 func spot_of(unit: PlayerUnit) -> Vector3:
 	return _spots[unit]
 
 
-func place_of(unit: PlayerUnit) -> int:
-	return _places[unit]
+## The middle of a place behind everybody, for something that takes up so much room from front
+## to back. way is where they look.
+func spot_behind(at: Vector3, way: Vector3, room: float) -> Vector3:
+	return _go(at, -(way if front == Vector3.ZERO else front), _depth + GAP + room * 0.5)
 
 
 static func row_of(unit: PlayerUnit) -> Row:
@@ -136,29 +188,63 @@ func _place_line(members: Array, at: Vector3, depth: float) -> void:
 ## Returns how far back the last of them stand.
 func _place_loose(members: Array, at: Vector3, depth: float) -> float:
 	var wide := clampi(ceili(sqrt(members.size() * 3.0)), 3, WIDEST)
+	var crowded: Array = []
 	for i: int in range(members.size()):
 		var in_row := mini(members.size() - i / wide * wide, wide)
-		_put(members[i], at, depth + i / wide * SPACING, (
+		var is_there := _put(members[i], at, depth + i / wide * SPACING, (
 			(i % wide) - (in_row - 1) * 0.5) * SPACING)
+		if not is_there:
+			crowded.append(members[i])
+	_spread(crowded, members, at)
 	return depth + (members.size() - 1) / wide * SPACING
 
 
-## As far back and to the side as nothing is in the way.
-func _put(unit: PlayerUnit, at: Vector3, back: float, side: float) -> void:
+## Those for whom a wall is in the way get places close to where they stopped that nobody has.
+func _spread(crowded: Array, members: Array, at: Vector3) -> void:
+	if crowded.is_empty():
+		return
+	var free := Shelter.places(at, order.size() * 2 + 8, SPACING)
+	for unit: PlayerUnit in members:
+		if unit not in crowded:
+			free = _without(free, _spots[unit])
+	for unit: PlayerUnit in crowded:
+		if free.is_empty():
+			return
+		var best := free[0]
+		for spot: Vector3 in free:
+			if spot.distance_to(_spots[unit]) < best.distance_to(_spots[unit]):
+				best = spot
+		_spots[unit] = best
+		free = _without(free, best)
+
+
+static func _without(spots: Array[Vector3], taken: Vector3) -> Array[Vector3]:
+	return spots.filter(func(spot: Vector3) -> bool:
+		return spot.distance_to(taken) >= SPACING * 0.7)
+
+
+## As far back and to the side as nothing is in the way. Returns false if something is.
+func _put(unit: PlayerUnit, at: Vector3, back: float, side: float) -> bool:
 	var across := Vector3(-front.z, 0.0, front.x)
 	_spots[unit] = _go(_go(at, -front, back), across * signf(side), absf(side))
-	_places[unit] = 0
+	return _spots[unit].distance_to(at - front * back + across * side) < 0.1
 
 
 static func _go(from: Vector3, way: Vector3, far: float) -> Vector3:
 	var gone := 0.0
 	var result := from
+	var may_pass := Shelter.is_gap(BuildGrid.world_to_cell(from))
 	while gone < far:
 		gone = minf(gone + 0.5, far)
 		var next := from + way * gone
 		var cell := BuildGrid.world_to_cell(next)
 		if not BuildGrid.contains(cell) or not BuildGrid.is_free(cell) or Terrain.map.is_closed(cell):
 			break
+		# The other side of a gap is another place.
+		var is_gap := Shelter.is_gap(cell)
+		if is_gap and not may_pass:
+			break
+		may_pass = is_gap
 		result = next
 	return result
 
@@ -182,7 +268,7 @@ func _straighten(way: Vector3, at: Vector3) -> Vector3:
 ## What one unit has to know of it. The others may have other orders by now.
 func save_for(unit: PlayerUnit, links: SaveLinks) -> Dictionary:
 	return {
-		"spot": spot_of(unit), "place": place_of(unit), "front": front,
+		"spot": spot_of(unit), "front": front,
 		"march": links.place_of_shared(march),
 	}
 
@@ -194,5 +280,4 @@ static func restored_for(unit: PlayerUnit, saved: Dictionary, links: SaveLinks) 
 	result.front = saved["front"]
 	result.march = links.shared_at(saved["march"]) as March
 	result._spots[unit] = saved["spot"]
-	result._places[unit] = saved["place"]
 	return result

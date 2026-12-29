@@ -1219,7 +1219,7 @@ func _build_saves_button() -> void:
 func _government_text() -> String:
 	var lines := PackedStringArray()
 	for policy: DecreeData in _government.policies():
-		lines.append("%s: %s." % [policy.display_name, policy.effect_text()])
+		lines.append("%s: %s." % [policy.display_name, policy.effect_text(_government.step_of(policy))])
 	return "\n".join(lines) if not lines.is_empty() else "No policy is in force."
 
 
@@ -1768,9 +1768,9 @@ func _show_queue(queue: Array[UnitData]) -> bool:
 	if queue.is_empty():
 		var hint := "A right click moves its flag."
 		if _forestry.is_clearing(_selection.building):
-			hint = "%d cells of forest left to clear." % _forestry.cells_left(_selection.building)
+			hint = "%d cells of forest at the flag for new Woodcutters to clear." % _forestry.cells_left(_selection.building)
 		elif Forestry.trains_woodcutters(_selection.building.get_meta("building_data")):
-			hint = "Right-click a dense forest to have them clear it."
+			hint = "Right-click a dense forest to have new Woodcutters clear it."
 		# The Town Hall's figures matter more, so the hint goes below them.
 		if _stats_label.text == "":
 			_show_stats(hint)
@@ -1916,7 +1916,7 @@ func _number(value: float) -> String:
 
 ## True while something is selected that can be demolished.
 func can_demolish() -> bool:
-	return not _placer.is_placing() and _selection.buildings.any(
+	return not _placer.is_placing() and is_building_selected() and _selection.buildings.any(
 		func(building: Node3D) -> bool:
 			return not (building.get_meta("building_data") as BuildingData).unique)
 
@@ -2074,7 +2074,7 @@ func _refresh_orders() -> void:
 		) or (command == UnitOrders.Command.DIG_IN and is_dug_in)
 		if button.active != active:
 			button.active = active
-		var dimmed := _unit_orders.able_to(command).is_empty()
+		var dimmed := not _unit_orders.can_follow(command)
 		if button.dimmed != dimmed:
 			button.dimmed = dimmed
 

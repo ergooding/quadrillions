@@ -1,6 +1,7 @@
 ## Selection — click a building, an enemy or one of your units to select it.
 ## Dragging a box selects everything in it, Shift adds to the selection or takes
 ## something out, and a double click or Ctrl selects everything of the same type in view.
+## Buildings that can walk, such as the Juggernaut, can be selected together with units.
 ## If several types are selected, one of them leads: its commands show, and Tab goes on to
 ## the next. Selections can be kept under a number.
 ## Keeps the current selection, marks it on the ground, and lets go of things when
@@ -28,21 +29,22 @@ var unit_manager: UnitManager = null
 var training: Training = null
 var forestry: Forestry = null
 
-## What is selected. At most one of these has anything in it.
+## What is selected. At most one of these has anything in it, except that buildings that can
+## walk go together with units.
 var buildings: Array[Node3D] = []
 var units: Array[HordeUnit] = []
 var own_units: Array[PlayerUnit] = []
 
-## The one that leads the selection, or null.
+## The one that leads the selection, if it is of that kind, or else null.
 var building: Node3D:
 	get:
-		return null if buildings.is_empty() else _lead
+		return _lead if _lead is Node3D else null
 var unit: HordeUnit:
 	get:
-		return null if units.is_empty() else _lead
+		return _lead if _lead is HordeUnit else null
 var own_unit: PlayerUnit:
 	get:
-		return null if own_units.is_empty() else _lead
+		return _lead if _lead is PlayerUnit else null
 
 ## One of what is selected, whose type leads. Null if nothing is.
 var _lead: Variant = null
@@ -105,10 +107,22 @@ func clear() -> void:
 ## Everything selected, whatever kind it is.
 func all() -> Array:
 	var result: Array = []
+	result.append_array(own_units)
 	result.append_array(buildings)
 	result.append_array(units)
-	result.append_array(own_units)
 	return result
+
+
+## The selected buildings that can walk.
+func walkers() -> Array[Node3D]:
+	return buildings.filter(can_walk)
+
+
+## True for a finished building that can walk.
+static func can_walk(building: Node3D) -> bool:
+	return (
+		MoveAbility.of(building.get_meta("building_data")) != null
+		and not BuildGrid.is_site(building))
 
 
 ## The selected buildings that take commands: those of the type that leads.
@@ -162,10 +176,7 @@ func center() -> Vector3:
 func keep_group(number: int, add: bool) -> int:
 	if building == null and own_unit == null:
 		return 0
-	var things := _group(number) if add else []
-	for thing: Variant in all():
-		if things.is_empty() or (_is_same_kind(thing, things[0]) and not things.has(thing)):
-			things.append(thing)
+	var things := _joined(_group(number) if add else [], all())
 	_groups[number] = things
 	return things.size()
 
@@ -334,10 +345,11 @@ func _select_alike_at(screen_pos: Vector2, add: bool) -> void:
 		_select(found)
 
 
-## Select what is in a box on the screen: your units if there are any, or else
-## buildings, or else enemies.
+## Select what is in a box on the screen: your units and the buildings that can walk if there
+## are any, or else buildings, or else enemies.
 func _select_in_box(area: Rect2, add: bool) -> void:
 	var own: Array = []
+	var walking: Array = []
 	var built: Array = []
 	var enemies: Array = []
 	for thing: Variant in _all_things():
@@ -350,8 +362,11 @@ func _select_in_box(area: Rect2, add: bool) -> void:
 			own.append(thing)
 		elif thing is HordeUnit:
 			enemies.append(thing)
+		elif can_walk(thing):
+			walking.append(thing)
 		else:
 			built.append(thing)
+	own.append_array(walking)
 	var found := own if not own.is_empty() else (built if not built.is_empty() else enemies)
 	if add:
 		_add(found)
@@ -421,8 +436,27 @@ static func _are_alike(a: Variant, b: Variant) -> bool:
 	return not a is Node3D and not b is Node3D and a.data == b.data
 
 
-static func _is_same_kind(a: Variant, b: Variant) -> bool:
-	return (a is Node3D) == (b is Node3D) and (a is HordeUnit) == (b is HordeUnit)
+## The first things and those of the others that can be selected together with them. Natives
+## only go with natives, and units and other buildings only with buildings that can walk.
+static func _joined(first: Array, others: Array) -> Array:
+	var result: Array = []
+	var has_natives := false
+	var has_units := false
+	var has_fixed := false
+	for thing: Variant in first + others:
+		var is_native := thing is HordeUnit
+		var is_unit := thing is PlayerUnit
+		var is_fixed: bool = thing is Node3D and not can_walk(thing)
+		if (
+			result.has(thing) or (not result.is_empty() and is_native != has_natives)
+			or (is_unit and has_fixed) or (is_fixed and has_units)
+		):
+			continue
+		result.append(thing)
+		has_natives = has_natives or is_native
+		has_units = has_units or is_unit
+		has_fixed = has_fixed or is_fixed
+	return result
 
 
 ## Where the marker of something goes.
@@ -481,20 +515,16 @@ func _distance_to_unit(screen_pos: Vector2, feet: Vector3, radius: float, height
 # The selection
 # ---------------------------------------------------------------------------
 
-## Add things to the selection. Buildings, units and enemies don't mix, so things
-## of another kind than what is selected are left out.
+## Add things to the selection. Those that don't go with what is selected are left out.
 func _add(things: Array) -> void:
-	var result := all()
-	for thing: Variant in things:
-		if not result.has(thing) and (result.is_empty() or _is_same_kind(thing, result[0])):
-			result.append(thing)
-	_select(result)
+	_select(_joined(all(), things))
 
 
-## Select these things, all of one kind, in place of what was selected.
+## Select these things, which go together, in place of what was selected.
 func _select(things: Array) -> void:
 	if things == all():
 		return
+	var had_units := not own_units.is_empty()
 	buildings.clear()
 	units.clear()
 	own_units.clear()
@@ -508,6 +538,9 @@ func _select(things: Array) -> void:
 	# The leader stays while it is selected.
 	if not things.any(func(thing: Variant) -> bool: return is_same(thing, _lead)):
 		_lead = null if things.is_empty() else things[0]
+	# Units that join a walking building lead, because their orders are for everybody.
+	if not had_units and not own_units.is_empty() and own_unit == null:
+		_lead = own_units[0]
 	_refresh_marks()
 	changed.emit()
 

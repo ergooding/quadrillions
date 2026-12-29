@@ -119,10 +119,11 @@ Rationale:
 - A sweep is an `AttackAbility` with an `arc` and a `wind_up`. `Weapon` keeps the time, `HordeManager.sweep` hits and throws everybody in the arc when it lands, and `SweepMark` draws it.
 - To ask a type for an ability, use `AttackAbility.of(data)`, which gives null if it has none. Don't check a type's id.
 - A walking building is lifted off `BuildGrid` and settled again on arrival (`building_lifted`, `building_settled`). In between it keeps its health and stays registered. Walking buildings find their way with A* on the grid, because the navmesh only fits things as small as a native.
-- `Selection` keeps `buildings`, `units` (enemies) and `own_units`, of which only one has anything in it. `building`, `unit` and `own_unit` are the one that leads, whose type decides which commands show; Tab changes it. What only fits one type, such as training and upgrading, goes to `leading_buildings()`, and everything else to the whole list.
+- `Selection` keeps `buildings`, `units` (enemies) and `own_units`, of which only one has anything in it, except that buildings that can walk (`walkers()`) go together with units. `building`, `unit` and `own_unit` are the one that leads, whose type decides which commands show; Tab changes it. What only fits one type, such as training and upgrading, goes to `leading_buildings()`, and everything else to the whole list.
 - Keys are read in `main.gd`: first those that always work (`_press_general_key`), then the letters of the buttons that show (`_press_button_key`). The camera's keys are actions in `project.godot`.
 - `UnitOrders` turns buttons, keys and clicks into orders for the selected units, and takes them off their work first (`dismiss` in `Construction`, `Forestry` and `Gathering`). `UnitManager` carries them out. `PlayerUnit.order` is the last order, and `takes_work` says whether a system may give the unit work. Orders given with Shift wait in `PlayerUnit.queued`, and `UnitOrders` hands out the next one when the unit has nothing left to do.
-- `Formation` sorts a group into rows by the parts of its units, and gives each a spot behind the clicked one. `UnitOrders` makes one per order. Its `March` is what the units share on the way: `pace_of` slows those down that are ahead of a row in front of them (`Mover.held`).
+- `Formation` sorts a group into rows by the parts of its units, and gives each a spot behind the clicked one. `UnitOrders` makes one per order. Its `March` is what they share on the way, walking buildings included: `guide` compares how far everybody still has to go, sets `Mover.held` and `Mover.pace`, and `together` is the `Travel` that all of them can take, so that they go around things on the same side.
+- `Shelter` finds places on the same side of the walls. It spreads out from the spot over free cells, and going into a gap counts as `GAP_COST` more cells. `Formation`, `StandPlanner`, `WalkingBuildings` and units that gather at a flag use it.
 - `Gathering` finds deposits by spreading out from the node over free cells, so the first it meets is the shortest walk. It stops there, which takes well under a millisecond near deposits, and about 230 ms if it has to go over the whole map in vain. Answers are kept until something is built, cleared or claimed. The preview while placing asks the same function.
 - `BuildHistory` keeps the undo and redo steps. It puts a building back as a site with its work already done, so it returns through the same signals as any finished building.
 - A placed building is first a site on `BuildGrid` (`site_added`, `site_removed`), and `Construction` sends workers to it. `building_registered` only fires once it is finished, so systems never see unfinished buildings. Its node stays the same, but is on no collision layer until then, so the navmesh ignores it.
@@ -142,11 +143,13 @@ Rationale:
 
 ### Progress, missions and government
 - `Progress` (autoload) knows the technologies of the run and all bonuses that apply. A system that uses a number asks `Progress.factor(stat)`, and never where a bonus comes from. `Research`, `Government`, the supplies shortage and the faction's assets only add and remove `StatBonus` lists.
+- `Government` counts the seconds each policy is in force. `DecreeData.step_after` makes a step of them and `bonuses_at` the bonuses of a step, for the effect, the card and the preview alike.
 - `MissionData.mode` is a `GameMode` with the settings `has_fog` and `waits_for_contact`.
 - `Mission` measures what the goals of a `MissionData` ask for. A goal is a resource with the numbers and the check.
 
 ### Campaign and orbit
 - `Campaign` is plain data with rules, saved as JSON in `user://campaign.json` after every change. `SectorScreen` only shows it. `Campaign.begin_new` replaces the saved one. Its seed makes the sector, and the file keeps what happened since. `Campaign.finish` settles an uprising first (`World.uprising`, the mission of the defense), then counts income, and then rolls for the next one with dice of its own.
+- `Campaign.doctrines` lists every pick, so a doctrine can be in it more than once. `held_doctrines` has each once, as the copy that `FactionAsset.at_pick` makes. Such a copy is no data file: `RunSetup` saves its `original` and the number of picks.
 - `Orbit` moves resources between a run and `RunSetup.stockpile`, which goes back to the campaign when the run ends.
 
 ### Handbook

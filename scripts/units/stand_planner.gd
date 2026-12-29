@@ -6,6 +6,8 @@ extends RefCounted
 const SIDES: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
 ## How many cells are looked at for one that is free.
 const MOST_TRIED: int = 1500
+## How far from its spot a square may end up, in cells.
+const SQUARE_REACH: float = 24.0
 
 
 ## Which way a line at a spot runs: from one side of a gap to the other, or else across the
@@ -21,11 +23,14 @@ static func axis_at(at: Vector3, length: int, natives_go: Vector2) -> Vector2i:
 
 ## The cells for a line near a spot. taken are those of other units, as the keys: a further
 ## line goes on at the end of the first or, if there is no room, behind it. Empty if there is
-## no room anywhere near.
+## no room anywhere near. natives_go is which way the natives go there: a line goes behind the
+## others rather than in front of them.
 static func find(
-		at: Vector3, length: int, axis: Vector2i, taken: Dictionary) -> Array[Vector2i]:
+		at: Vector3, length: int, axis: Vector2i, taken: Dictionary,
+		natives_go: Vector2 = Vector2.ZERO) -> Array[Vector2i]:
 	var start := BuildGrid.nearest_free_cell(BuildGrid.world_to_cell(at))
-	# Cells by how far they are, along the line first. Walls are not passed.
+	# Cells by how far they are, along the line first. Walls are not passed, and gaps only if
+	# there is no room on this side.
 	var slots: Array[Array] = [[start]]
 	var seen := {start: true}
 	var tried := 0
@@ -41,6 +46,10 @@ static func find(
 					continue
 				seen[next] = true
 				var step := away + (1 if side.abs() == axis else length)
+				if Vector2(side).dot(natives_go) < 0.0 and side.abs() != axis:
+					step += 1
+				if Shelter.is_gap(next) and not Shelter.is_gap(cell):
+					step += Shelter.GAP_COST
 				while slots.size() <= step:
 					slots.append([])
 				slots[step].append(next)
@@ -50,30 +59,22 @@ static func find(
 
 ## The cells of a square near a spot, for something that wide. Empty if there is no room.
 static func find_square(at: Vector3, width: int, taken: Dictionary) -> Array[Vector2i]:
-	var start := BuildGrid.nearest_free_cell(BuildGrid.world_to_cell(at))
-	var next: Array[Vector2i] = [start]
-	var seen := {start: true}
+	var shelter := Shelter.new(at, SQUARE_REACH)
 	var best := Rect2i()
 	var best_distance := INF
-	var tried := 0
-	while tried < next.size() and tried < MOST_TRIED:
-		var cell := next[tried]
-		tried += 1
-		var away := BuildGrid.cell_to_world_center(cell, Vector2i.ONE).distance_to(at)
+	for cell: Vector2i in shelter.cells():
+		var detour := shelter.detour(cell)
+		var away := BuildGrid.cell_to_world_center(cell, Vector2i.ONE).distance_to(at) + detour
 		if away > best_distance + width:
 			continue
 		for x: int in range(cell.x - width + 1, cell.x + 1):
 			for y: int in range(cell.y - width + 1, cell.y + 1):
 				var area := Rect2i(x, y, width, width)
-				var distance := BuildGrid.cell_to_world_center(area.position, area.size).distance_to(at)
+				var distance := detour + (
+					BuildGrid.cell_to_world_center(area.position, area.size).distance_to(at))
 				if distance < best_distance and _is_all_free(area, taken):
 					best = area
 					best_distance = distance
-		for side: Vector2i in SIDES:
-			var beside := cell + side
-			if not seen.has(beside) and BuildGrid.is_free(beside):
-				seen[beside] = true
-				next.append(beside)
 	return cells_of(best)
 
 

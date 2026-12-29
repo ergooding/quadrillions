@@ -2,14 +2,14 @@
 ## Created by main.gd and added as a scene child (NOT an autoload).
 ##
 ## Forests are part of the defenses, so nobody touches them unasked. Putting the flag
-## of a building that trains woodcutters on a dense forest tells its woodcutters to
-## clear the forest around the flag. Putting it anywhere else stops them. Woodcutters can
-## also be sent to a dense forest themselves, apart from their building. They start
-## at the edges they can get to and work their way in.
+## of a building that trains woodcutters on a dense forest has those it trains from then on
+## clear the forest around it. Those that are out already go on with what they were doing.
+## They can be sent to a dense forest themselves. All of them start at the edges they can
+## get to and work their way in.
 class_name Forestry
 extends Node
 
-## The player has told woodcutters to clear the forest around a flag.
+## The player has put a flag where new woodcutters are to clear the forest.
 signal clearing_started(building: Node3D)
 ## Nothing is left to clear around a flag.
 signal clearing_finished(building: Node3D)
@@ -31,7 +31,7 @@ var unit_manager: UnitManager = null
 var training: Training = null
 
 var _areas: Dictionary = {}      # instance id of the building -> cell of its flag
-var _own_areas: Dictionary = {}  # PlayerUnit sent to a forest itself -> cell it was sent to
+var _own_areas: Dictionary = {}  # PlayerUnit -> cell around which it clears the forest
 var _jobs: Dictionary = {}       # PlayerUnit -> the cell it is clearing
 var _done: Dictionary = {}       # cell -> seconds of work done so far
 var _next_tries: Dictionary = {} # PlayerUnit -> how many cells it found no way to
@@ -40,6 +40,7 @@ var _think_left: float = 0.0
 
 func _ready() -> void:
 	training.rally_moved.connect(_on_rally_moved)
+	training.unit_came_out.connect(_on_unit_came_out)
 	NavManager.navmesh_updated.connect(func() -> void: _next_tries.clear())
 
 
@@ -49,7 +50,7 @@ func _physics_process(delta: float) -> void:
 			continue   # another one has just cleared its cell
 		if not unit.is_alive():
 			_jobs.erase(unit)
-		elif _is_wanted(_jobs[unit], _area_of(unit)):
+		elif _is_wanted(_jobs[unit], _own_areas.get(unit)):
 			_work(unit, delta)
 		else:
 			_end_job(unit)
@@ -70,7 +71,7 @@ static func trains_woodcutters(data: BuildingData) -> bool:
 		func(unit: UnitData) -> bool: return FellAbility.of(unit) != null)
 
 
-## True while the forest around a building's flag is to be cleared.
+## True while new woodcutters of a building are to clear the forest around its flag.
 func is_clearing(building: Node3D) -> bool:
 	return _areas.has(building.get_instance_id())
 
@@ -84,19 +85,12 @@ func has_job(unit: PlayerUnit) -> bool:
 	return _jobs.has(unit)
 
 
-## True while a woodcutter is busy with forest that the player has sent it to itself.
+## True while a woodcutter has a forest to clear.
 func has_own_area(unit: PlayerUnit) -> bool:
 	return _own_areas.has(unit)
 
 
-## How many woodcutters a building has trained that are alive.
-func woodcutters_of(building: Node3D) -> int:
-	var id := building.get_instance_id()
-	return unit_manager.units.filter(func(unit: PlayerUnit) -> bool:
-		return unit.trainer_id == id and FellAbility.of(unit.data) != null).size()
-
-
-## Hand the work of a building that is gone to the one put back in its place.
+## Hand the flag of a building that is gone to the one put back in its place.
 func change_trainer(old_id: int, building: Node3D) -> void:
 	if _areas.has(old_id):
 		_areas[building.get_instance_id()] = _areas[old_id]
@@ -104,7 +98,7 @@ func change_trainer(old_id: int, building: Node3D) -> void:
 
 
 ## Have woodcutters clear the dense forest around where they have been sent. If there is
-## none, they walk there, and then go on with what their building's flag tells them.
+## none, they walk there, and then gather.
 ## Returns true if there is forest to clear.
 func order(woodcutters: Array[PlayerUnit], at: Vector3) -> bool:
 	var cell := BuildGrid.world_to_cell(at)
@@ -135,25 +129,23 @@ func dismiss(woodcutters: Array[PlayerUnit]) -> void:
 func _on_rally_moved(building: Node3D, at: Vector3) -> void:
 	if not trains_woodcutters(building.get_meta("building_data")):
 		return
-	# The flag calls all of them, wherever they were sent before.
-	for unit: PlayerUnit in _own_areas.keys():
-		if unit.trainer_id == building.get_instance_id():
-			_own_areas.erase(unit)
 	var cell := BuildGrid.world_to_cell(at)
 	if Terrain.is_fellable(cell):
 		_areas[building.get_instance_id()] = cell
-		_next_tries.clear()
 		clearing_started.emit(building)
 	else:
 		_areas.erase(building.get_instance_id())
 
 
-## The cell around which a woodcutter clears the forest, or null.
-func _area_of(unit: PlayerUnit) -> Variant:
-	return _own_areas[unit] if _own_areas.has(unit) else _area_around_flag(unit.trainer_id)
+## A new woodcutter clears the forest where the flag is now, wherever the flag goes later.
+func _on_unit_came_out(building: Node3D, unit: PlayerUnit) -> void:
+	var area: Variant = _area_around_flag(building.get_instance_id())
+	if area != null and FellAbility.of(unit.data) != null:
+		_own_areas[unit] = area
 
 
-## The same for a building. Null once it has been removed.
+## The cell around which new woodcutters of a building clear the forest, or null. Null once it
+## has been removed.
 func _area_around_flag(trainer_id: int) -> Variant:
 	return _areas.get(trainer_id) if is_instance_id_valid(trainer_id) else null
 
@@ -214,7 +206,7 @@ func _end_job(unit: PlayerUnit) -> void:
 	unit_manager.release(unit)
 
 
-## Give every woodcutter without a job a cell of its own area, or else its building's.
+## Give every woodcutter without a job a cell of its area.
 func _hand_out_work() -> void:
 	for unit: PlayerUnit in _own_areas.keys():
 		if not unit.is_alive():
@@ -228,18 +220,9 @@ func _hand_out_work() -> void:
 	for trainer_id: int in _areas.keys():
 		if not is_instance_id_valid(trainer_id):
 			continue   # it may still be put back
-		var cells := _cells_around(_areas[trainer_id])
-		if cells.is_empty():
+		if _cells_around(_areas[trainer_id]).is_empty():
 			_areas.erase(trainer_id)
 			clearing_finished.emit(instance_from_id(trainer_id) as Node3D)
-			continue
-		for unit: PlayerUnit in unit_manager.units:
-			if (
-				unit.trainer_id == trainer_id and unit.takes_work() and not _jobs.has(unit)
-				and not _own_areas.has(unit)
-				and FellAbility.of(unit.data) != null
-			):
-				_find_job(unit, cells)
 	for unit: PlayerUnit in _next_tries.keys():
 		if not unit.is_alive():
 			_next_tries.erase(unit)
@@ -320,3 +303,8 @@ func restore(saved: Dictionary, links: SaveLinks) -> void:
 	_own_areas = links.with_things(saved["own_areas"])
 	_jobs = links.with_things(saved["jobs"])
 	_done = saved["done"]
+	# In older saved games, those who cleared the forest around the flag had no area themselves.
+	for unit: PlayerUnit in _jobs:
+		var area: Variant = _area_around_flag(unit.trainer_id)
+		if not _own_areas.has(unit) and area != null:
+			_own_areas[unit] = area

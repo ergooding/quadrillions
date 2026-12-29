@@ -150,7 +150,7 @@ static func _rectangle(x: int, y: int, end_x: int, end_y: int) -> PackedVector3A
 ## other is a ride. Empty while there is no navmesh yet.
 func find_path(from: Vector3, to: Vector3, travel: Travel = null) -> PackedVector3Array:
 	var direct := _find_walk(from, to, travel)
-	if lifts.is_empty() or (direct.is_empty() and from.distance_to(to) > CLOSE):
+	if lifts.is_empty() or (travel != null and not travel.rides) or (direct.is_empty() and from.distance_to(to) > CLOSE):
 		return direct
 	return _with_lifts(from, to, travel, direct)
 

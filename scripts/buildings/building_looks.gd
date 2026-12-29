@@ -54,7 +54,7 @@ func _ready() -> void:
 func follow(training: Training, gathering: Gathering, research: Research) -> void:
 	_training = training
 	_research = research
-	training.unit_came_out.connect(func(building: Node3D) -> void:
+	training.unit_came_out.connect(func(building: Node3D, _unit: PlayerUnit) -> void:
 		BuildingLook.of(building).show_done())
 	gathering.delivered.connect(func(node: Node3D) -> void:
 		BuildingLook.of(node).show_batch())

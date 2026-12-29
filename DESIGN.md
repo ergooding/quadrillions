@@ -142,12 +142,12 @@ The controls are those of Warcraft 3, with its default keys. **A letter presses 
 
 | Like in Warcraft 3 | |
 |---|---|
-| Click, drag a box | Select: your units in the box, or else the buildings, or else the natives |
+| Click, drag a box | Select: your units and walking buildings in the box, or else the other buildings, or else the natives |
 | Shift | Adds to the selection or takes something out |
 | Double click, Ctrl+click | Everything of that type in view. Every level of a building is a type of its own, and so is an unfinished one |
 | Ctrl+number, Shift+number, number | Keep the selection as a group, add to it, select it. Twice: look there |
 | Tab, Shift+Tab | The next or previous type in a mixed selection. Its commands are the ones that show |
-| Right click | The usual order, on the map or the minimap: move, attack or work; the flag of buildings that train; the way of buildings that walk. It counts from the moment the button goes down |
+| Right click | The usual order, on the map or the minimap: move, attack or work; the flag of buildings that train; the way of buildings that walk. It counts when the button is let go, for the spot where it went down |
 | M, S, H, A, P | Move, Stop, Hold, Attack, Patrol; see "Orders" |
 | Shift with an order | After the orders the unit already has |
 | B, then a letter | Build: F Habitat (Farm), B Barracks, L Forestry Station (Lumber Mill), T Gun Tower (Scout Tower), S Laboratory (Blacksmith), V Market (Arcane Vault), G Launch Pad (Gryphon Aviary), R Factory |
@@ -177,7 +177,7 @@ The controls are those of Warcraft 3, with its default keys. **A letter presses 
 | Middle-drag | Turns and tilts the camera |
 | Home, End | Tilt |
 | Ctrl+middle-drag | Moves the camera |
-| Right-drag | Moves the camera too, while nothing that takes a right click is selected |
+| Right-drag | Moves the camera too |
 | F1 | Handbook |
 | F3 | The drone feed on or off |
 | F4 | What takes how much of the time of every frame, on or off |
@@ -191,7 +191,7 @@ The controls are those of Warcraft 3, with its default keys. **A letter presses 
 ## Workers and construction
 - The Town Hall trains workers, and a run starts with three. They can't fight, and natives attack them like any unit.
 - **Placing a building pays for it and marks its site.** Free workers go there by themselves and build it, also when it was placed while paused. They spread out over the sites, nearest first, and several on one building add up.
-- **A right click sends selected workers** to that spot, also while paused. If there is a site within 8 cells of it, they go straight to the closest one. Otherwise they walk there first and then take the closest work, wherever it is. The spot becomes the place where they wait, and sites near it come first, until the Town Hall's flag is moved.
+- **A right click sends selected workers** to that spot, also while paused. If there is a site within 8 cells of it, they go straight to the closest one. Otherwise they walk there first and then take the closest work, wherever it is. The spot becomes the place where they wait, and sites near it come first.
 - **A site is not there yet.** It reserves its ground, but it blocks nobody, can't be attacked and does nothing until it is finished. The route preview shows the natives' way as if every site were finished.
 - **A site looks like a blue lattice** of the finished building, which fills from the ground up as workers build. Sparks show that somebody is working on it right now. Upgrades look the same.
 - **Walls and towers go up much faster** than Civic and Military buildings, so that defenses can still be changed during a wave. `build_time` in a building's data file is the time one worker needs.
@@ -227,8 +227,8 @@ Supply Pods, Fresh Carcasses and Wrecked Haulers lie around on the map. A unit t
 
 ## Clearing forest
 - Woodcutters can also clear dense forest. That comes before gathering.
-- **They only clear what the player points at**, because a forest can be part of the defenses. With the station selected, a right click on a dense forest puts its flag there, and all its woodcutters clear the dense forest within 4.5 cells of the flag. A right click anywhere else stops them, and they gather again.
-- **Woodcutters can also be sent themselves.** A right click on a dense forest has the selected ones clear it within 4.5 cells, apart from their station's flag. A right click anywhere else moves them there, and then they go on with the forest at the flag, if any, or gather.
+- **They only clear what the player points at**, because a forest can be part of the defenses. With the station selected, a right click on a dense forest puts its flag there, and woodcutters trained from then on clear the dense forest within 4.5 cells of it. Those that are out already go on with what they were doing, also when the flag moves on.
+- **Woodcutters that are out are sent themselves.** A right click on a dense forest has the selected ones clear it within 4.5 cells. A right click anywhere else moves them there, and then they gather. That is also what they do when the forest is cleared.
 - They start at the edges they can get to and work their way in. Several work on different cells side by side.
 - Each cell takes one woodcutter 4 seconds and yields 2 timber, once. The trees are gone after that, for gathering too. `resources/scenery/dense_trees.tres` has the numbers.
 - A cleared or used up cell is ordinary ground: units and enemies can cross it, and it can be built on. Loose trees are left standing. Enemies change their ways as soon as a new one is quicker, and the route preview shows it.
@@ -299,7 +299,8 @@ A Laboratory works out one technology at a time, for money and other resources. 
 ## Government
 The Town Hall issues decrees, and higher levels bring more of them.
 
-- **Policies** stay in force until they are taken back. Each gives something and takes something: Rationing, Martial Law, Forced Labor and Flesh Tithe. Each changes only a few percent. There is room for one, for two in Town Hall III and for three in the Governor's Palace.
+- **Policies** stay in force until they are taken back. Each gives something and takes something: Rationing, Martial Law, Forced Labor and Flesh Tithe. Each changes only a few percent at first. There is room for one, for two in Town Hall III and for three in the Governor's Palace.
+- **Policies deepen**: every 3 minutes in force, what a policy gives grows a step, up to three times the first after 12 minutes. What it takes stays the same. Taking it back loses the steps, except if it is issued again before time goes on. The card shows the steps as lamps, what it gives now and at most, and when the next step comes.
 - **Orders** happen at once and can be repeated after a while: Levy brings a little money and slows income for 90 seconds, and Militia calls a squad of Maulers to the flag at once, for the price of one without the timber.
 - **One window shows all of it**: F2, the Policies button at the top left, or G at the Town Hall. Every policy and order is a card with what it gives in green, what it takes in red, what it costs, and whether it can be issued now. Above them are the places for policies, filled, free or still closed, with what opens them.
 - **It shows what a choice would do.** The window adds up all bonuses, technologies and doctrines included, and pointing at a card shows what the click would change. It warns when that would leave too few supplies. Pointing at a total says where it comes from.
@@ -406,7 +407,7 @@ The shells of a Mortar, a Martyr and a fire carrier explode. That throws everybo
 ## Training and units
 - A building trains the units listed in the `TrainAbility` in its data file; the units themselves are in `resources/unit_data/`.
 - Up to five units wait in a building's queue. They are paid for when ordered, also while paused, and taking one out or demolishing the building gives the full cost back. If natives destroy the building, its queue is lost.
-- **Flag**: a building's units gather around its flag and guard that spot. Moving the flag moves all of them, and ends whatever they were ordered to do.
+- **Flag**: a building's units gather around its flag and guard that spot. Moving the flag only counts for units trained after that. Those that are out already stay where they are.
 - **Guarding**: units go after natives that come near their post, but not by a long way around walls, and then walk back. Units obey the same walls and gaps as natives. A squad that closes the way stays in its line, and its members only fight what is next to it or in range.
 - **Natives of a wave attack units that close the way** before they go around. Each such unit holds a few at a time (`holds` in its data file: 8 for Maulers, 3 for a Lobber), from up to 16 cells away. The others follow the path around it, which is what the route preview shows, and once one falls, the next comes. Units that don't close the way draw two at a time (`draws`), Workers included. Whoever touches a unit fights it.
 - **Every native can attack every unit and building.** Once its target is dead, out of reach, or behind walls or cliffs, it takes the nearest one that it can get to. If walls shut everybody in, it goes for the walls. Natives can't use elevators, so a ride shakes them off.
@@ -482,7 +483,10 @@ Units are obstacles that walk, so that the player can rebuild the enemies' way a
 ## Armies
 An army is whatever is selected, or kept under a number. Units that are ordered to move, attack a spot, patrol or dig in together walk at the pace of the slowest.
 
-- **They arrange themselves** when they are sent somewhere together. From the front to the back: lines and squares that fight hand to hand, single units that do, lines and squares that shoot, single units that do, and those that can't fight. The front looks towards the natives' route after a Move, and ahead after an Attack or a Patrol. On the way, units further back slow down until the ones in front are ahead of them. A single type stands as before.
+- **Walking buildings can be part of an army**, such as the Juggernaut. Units don't mix with other buildings. It gets Move, Attack, Stop and Hold along with the units, and stands behind them. With Attack it stops on the way while it can shoot at something. It doesn't patrol or dig in. Tab goes to its own actions.
+- **They stop on the side of the walls they were sent to.** If it gets tight, they stand closer together, and only go through a gap or around a wall once there is no room left. A click on a wall means the side that is closer to the cursor.
+- **They stay together on the way**: those who are ahead slow down, and those who have fallen behind hurry. Nobody waits for units that are very far behind. Close to an enemy, everybody fights.
+- **They arrange themselves** when they are sent somewhere together. From the front to the back: lines and squares that fight hand to hand, single units that do, lines and squares that shoot, single units that do, and those that can't fight. The front looks towards the natives' route after a Move, and ahead after an Attack or a Patrol. They keep that order on the way. A single type stands as before.
 - **Those that can't fight** come along behind when the others are sent to attack a spot, except for workers and gatherers.
 - **Dig in** turns an army into a ring that is closed all around. It takes at least one squad that can close the way. Workers, woodcutters and quarriers can't dig in.
 - **The ring** is as wide as the lines and squares of its squads allow. Those who fight hand to hand stand in it, the strongest towards the natives, and the others inside. If there are too few, some who shoot help out, or everybody spreads thinner. Cliffs, lakes, rocks and buildings are part of the ring, so an army closes less ground beside them.
@@ -508,7 +512,7 @@ Selected units show their orders in place of the build menu. They work while pau
 - **A right click** is Move, or Attack if it is on a native and any selected unit can fight. Units that can't fight then stay as they are.
 - **With Shift held**, Move, Attack and Patrol wait until a unit has done what it was told before. A worker finishes a building first. Any order without Shift drops those that wait.
 - After Attack, Move and Stop, units guard the spot where they ended up. Hold and Patrol last until the next order.
-- Workers, woodcutters and quarriers told to stop or hold take no work until their next order, or until the flag of their building moves.
+- Workers, woodcutters and quarriers told to stop or hold take no work until their next order.
 - Esc or a right click calls off an order that waits for a click.
 - **Build**: with workers selected, B opens the build menu.
 
@@ -551,7 +555,7 @@ Between runs the player looks at a sector of thirteen worlds: four rings of thre
 - **New worlds are explored**: in fog, with one of these missions: Purge (drive the natives out), Claim (finish a project), Harvest, Quarry (destroy a settlement and ship timber or stone) or Flesh Trade (ship organic material). The Cradle asks for a project and to beat the assault.
 - **Kinds of world**: Verdant, Highlands, Fenland and Barrens differ in their land, weather, natives and missions. Worlds in the outer ring belong to city-states, The Cradle to industrial nations, and each ring between has all three civilizations.
 - **A captured world** yields resources to the stockpile after every expedition, and has room for one piece of infrastructure: an Orbital Dock, Refinery, War College, Gene Archive or Garrison.
-- **Doctrines**: after each capture, the player picks one of three. They last for the campaign, and most give something and take something, a few percent each.
+- **Doctrines**: after each capture, the player picks one of three. They last for the campaign, and most give something and take something, a few percent each. One that the player has can be offered again, up to three picks in all: each adds as much as the first, and what it takes stays the same. The offer shows what the pick would make of it.
 - **Orbit**: the Launch Pad sends resources from a world up to the stockpile and brings them down. What was sent up is safe, even if the world is lost. That is also how a skirmish can save up for an emergency.
 - **Uprisings**: after an expedition, the natives of a held world may rise up. The next expedition can defend it, with the whole map in view and 7 or 10 waves to hold out, for a reward. If the player goes elsewhere or fails, the world and its infrastructure are lost, but no charter. It can be captured again.
 - **Losing**: a lost expedition to a new world costs what was taken along and one of three charters. One that was left can be gone on with where it was saved, or started over as it was sent. Without charters the campaign is over. Taking the Cradle wins it.

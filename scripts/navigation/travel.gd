@@ -13,6 +13,9 @@ extends Resource
 ## A square of this many cells must fit through.
 @export var width: int = 1
 
+## True for those who can ride on elevators.
+@export var rides: bool = true
+
 ## What is left of the speed on a kind of ground, as terrain id -> share. 0 can't be crossed.
 ## Without an entry open ground is crossed at full speed, and closed ground not at all.
 @export var paces: Dictionary = {}
@@ -86,6 +89,7 @@ static func together(group: Array[Travel]) -> Travel:
 	for travel: Travel in group:
 		result.width = maxi(result.width, travel.width)
 		result.climbs = minf(result.climbs, travel.climbs)
+		result.rides = result.rides and travel.rides
 		for type: String in travel.paces:
 			result.paces[type] = minf(result.paces.get(type, INF), travel.paces[type])
 	var all_break: Dictionary = group[0].breaks.duplicate()
@@ -111,7 +115,7 @@ static func together(group: Array[Travel]) -> Travel:
 static func save_together(travel: Travel) -> Dictionary:
 	if travel == null:
 		return {}
-	return SaveLinks.pick(travel, [&"id", &"limits", &"width", &"climbs", &"paces", &"breaks"])
+	return SaveLinks.pick(travel, [&"id", &"limits", &"width", &"rides", &"climbs", &"paces", &"breaks"])
 
 
 static func restore_together(saved: Dictionary) -> Travel:
@@ -119,5 +123,5 @@ static func restore_together(saved: Dictionary) -> Travel:
 		return null
 	var result := Travel.new()
 	SaveLinks.put(
-		result, [&"id", &"limits", &"width", &"climbs", &"paces", &"breaks"], saved)
+		result, [&"id", &"limits", &"width", &"rides", &"climbs", &"paces", &"breaks"], saved)
 	return result
