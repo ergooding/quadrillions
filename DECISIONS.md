@@ -16,11 +16,22 @@ One by one, also within a squad. They burn on after they have left the fire.
 - **Result:** in `main`, and saved with the run.
 - **Unconfirmed:** that natives burn too, not only the player's units. That they catch fire from a fire they stand in and from hits that start fires, and only from those of the other side. That it lasts about 6 seconds, less in rain, and does 3 damage per second and 1.5% of full health, past armor. That flesh catches fire more easily than before (0.5 instead of 0.15, which nothing used). That what is made of metal never burns, which spares Striders, heavy natives and their leaders. That whoever burns goes on with what they were doing, and doesn't set others or trees on fire, so that firebreaks hold.
 
+### Queues of 12 at the Barracks
+- **Decided by Evan:** a Barracks can queue 12 units at once.
+- **Result:** in `main`. The size is a setting of `TrainAbility`. The buttons of the queue are narrower, so that 12 fit in one row, with the progress below them.
+- **Unconfirmed:** that the Factory holds 12 too, and that the Town Hall, Stone Cutter and Forestry Station stay at five.
+
+### The game is told by a quartermaster
+One narrator, a devout, overworked quartermaster of the cult who finds all of it completely normal. So grim faith, body horror and absurd jokes land in the same sentences instead of taking turns.
+- **Decided by Evan:** the voice, by the stories of the Mauler and the Mender, and that it is part of the instructions for how to write for the game.
+- **Result:** all stories of units and natives are written this way, and "The voice" in [scripts/help/CLAUDE.md](scripts/help/CLAUDE.md) says how. It replaces the first texts, in which the cult was only cheerful.
+- **Unconfirmed:** the rules drawn from the example. That what explains the game stays plain, so that nobody has to decode a joke to learn a rule. That the narrator admires the natives, and that the same people come back in each other's stories.
+
 ### Every unit and native has a story in the Handbook
 A few sentences about who they are and where they come from, in their article under F1.
 - **Decided by Evan:** that these stories show in the game, and that they fit well in the F1 window for the units.
 - **Result:** all 17 units of the player and all 21 natives have one.
-- **Unconfirmed:** the texts. That the cult is cheerful about what it does, while the natives are bakers, clockmakers and students who had other plans. That buildings have none.
+- **Unconfirmed:** each of the texts but those of the Mauler and the Mender. That buildings have none.
 
 ### The settings start out as Evan has them
 - **Decided by Evan:** the drone feed is on at 20% strength, 15% interference, 35% glow, 10% afterimage, 15% softness and 70% glass, without the camera readout, and only over the world, not the interface. The other settings keep the defaults they had.
@@ -70,6 +81,12 @@ What moves tells a story that ends in its job, with moments of rest in between, 
 - **Unconfirmed:** what each of them does. That a unit fills the whole time between two blows with what it does with its catch and how it winds up. That the Stone Cutter saws two rocks for every batch a Quarrier brings, and that its first model looks like it does. That a tower without a target looks to one side and then to the other, and that the dish of the Town Hall turns in steps.
 
 ## 2026-12-28
+
+### The stats of a tower are tiles
+Damage, speed, range and fire each have a tile with an icon, a large number and lamps for the upgrade levels, instead of a line of text.
+- **Decided by Evan:** that how a tower shows its stats needed serious improvement.
+- **Result:** in `main`, for every type with such upgrades.
+- **Unconfirmed:** the layout. That speed is shots a second rather than the seconds between them, so that more is better everywhere. That the damage counts what research and policies add. That kills and the target stand above the tiles, and the description only shows while placing.
 
 ### What is selected shows as icons, like in Warcraft 3
 A selection of several things is rows of icons with their health instead of a list in words, and the player hops between its subgroups.

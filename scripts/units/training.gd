@@ -13,9 +13,6 @@ signal unit_trained(unit: PlayerUnit)
 ## Emitted when a unit comes out of a building, trained there or not.
 signal unit_came_out(building: Node3D, unit: PlayerUnit)
 
-## Units that can be waiting in one building, including the one in training.
-const MAX_QUEUE: int = 5
-
 ## How far in front of a building its flag starts out.
 const RALLY_DISTANCE: float = 2.5
 
@@ -94,7 +91,7 @@ func order(building: Node3D, data: UnitData) -> String:
 		return "That building can't train units."
 	if Progress.problem(data) != "":
 		return Progress.problem(data)
-	if trainer.queue.size() >= MAX_QUEUE:
+	if trainer.queue.size() >= TrainAbility.of(building.get_meta("building_data")).queue_size:
 		return "The queue is full."
 	if _total_units() >= UnitManager.MAX_UNITS:
 		return "You can't have more than %d units." % UnitManager.MAX_UNITS
