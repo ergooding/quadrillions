@@ -330,7 +330,7 @@ static func _numbers(data: EntityData) -> String:
 		if attack.on_hit != null:
 			lines.append_array(_effect_lines(attack.on_hit, "Whoever it hits"))
 		if attack.ignites > 0.0:
-			lines.append("Can start a fire")
+			lines.append("Can start a fire, and set those it hits on fire")
 	var armor := ArmorAbility.of(data)
 	if armor != null:
 		if armor.amount > 0.0:

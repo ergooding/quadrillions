@@ -328,6 +328,14 @@ func burn(from: Vector3, size: float) -> void:
 		randf_range(0.6, 1.0), Color(0.07, 0.06, 0.06))
 
 
+## Dark smoke that rises from somebody who burns and walks on, with a spark in it.
+func smolder(from: Vector3, size: float) -> void:
+	_add(Bit.SMOKE, from, Vector3(randf_range(-0.2, 0.2), randf_range(1.0, 1.7), randf_range(-0.2, 0.2)),
+		size * 0.6, size * 1.7, -0.3, 0.0, randf_range(0.6, 1.1), Color(0.07, 0.06, 0.06))
+	_add(Bit.CHUNK, from, _anywhere(0.7) + Vector3.UP * randf_range(1.2, 2.4), size * 0.16, size * 0.05,
+		-0.5, 0.0, randf_range(0.4, 0.8), Color(1.0, 0.6, 0.15))
+
+
 ## A ring of dust around where something heavy came down, at a spot on flat ground.
 func dust(at: Vector3, size: float) -> void:
 	for i: int in range(18):

@@ -355,13 +355,15 @@ func _physics_process(delta: float) -> void:
 
 
 ## Take health from a unit, less what its armor stops. Enemies call this. at is where it is hit,
-## which says who falls first in a squad. blow says how they die if this kills them.
+## which says who falls first in a squad. blow says how they die if this kills them. pierced is
+## the share of its armor that this goes through.
 func damage(
-		unit: PlayerUnit, amount: float, at: Vector3 = unit.position, blow: Blow = null) -> void:
+		unit: PlayerUnit, amount: float, at: Vector3 = unit.position, blow: Blow = null,
+		pierced: float = 0.0) -> void:
 	if not unit.is_alive():
 		return
 	var taken := unit.damage_share() * AttackAbility.damage_to(
-		unit.data, amount, 0.0, BuildGrid.has_stand(unit))
+		unit.data, amount, pierced, BuildGrid.has_stand(unit))
 	unit.hp -= taken
 	unit.blow = blow if blow != null else Blow.new()
 	unit.blow.force = taken * unit.data.members / unit.max_health()
@@ -462,7 +464,7 @@ func _go_off(at: Vector3, ability: BurstAbility, count: KillCount) -> void:
 	horde_manager.blast(
 		at, ability.radius, ability.damage * Progress.factor(StatBonus.Stat.UNIT_DAMAGE), count)
 	if ability.ignites:
-		horde_manager.ignited.emit(at, ability.radius, 1.0, false)
+		horde_manager.ignited.emit(at, ability.radius, 1.0, true)
 	_traits.scatter(at, ability)
 
 

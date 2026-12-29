@@ -10,6 +10,12 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-29
 
+### Units and natives can catch fire
+One by one, also within a squad. They burn on after they have left the fire.
+- **Decided by Evan:** that individual units can be set on fire, that it shows on them, and that the flames do damage.
+- **Result:** in `main`, and saved with the run.
+- **Unconfirmed:** that natives burn too, not only the player's units. That they catch fire from a fire they stand in and from hits that start fires, and only from those of the other side. That it lasts about 6 seconds, less in rain, and does 3 damage per second and 1.5% of full health, past armor. That flesh catches fire more easily than before (0.5 instead of 0.15, which nothing used). That what is made of metal never burns, which spares Striders, heavy natives and their leaders. That whoever burns goes on with what they were doing, and doesn't set others or trees on fire, so that firebreaks hold.
+
 ### Every unit and native has a story in the Handbook
 A few sentences about who they are and where they come from, in their article under F1.
 - **Decided by Evan:** that these stories show in the game, and that they fit well in the F1 window for the units.

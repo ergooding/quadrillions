@@ -22,7 +22,7 @@ signal unit_killed
 signal unit_looted(position: Vector3, loot: Dictionary)
 
 ## Emitted when a hit or an explosion may set fire to the ground. chance is from 0 to 1.
-signal ignited(position: Vector3, radius: float, chance: float, spares_buildings: bool)
+signal ignited(position: Vector3, radius: float, chance: float, by_player: bool)
 
 ## Emitted when the ground around a spot burns for so many seconds.
 signal scorched(position: Vector3, radius: float, seconds: float)
@@ -1146,10 +1146,10 @@ func _forget_targets(unit: HordeUnit) -> void:
 ## player gets its loot. Others call this instead of changing the enemy.
 ## way is where it was hit towards, if anywhere: that is how it falls.
 ## attack is what it was hit with, if that matters, and count is that of whoever did it, if that
-## is one of the player's.
+## is one of the player's. pierced is the share of its armor that it goes through anyway.
 func damage_unit(
 		unit: HordeUnit, amount: float, way: Vector3 = Vector3.ZERO,
-		attack: AttackAbility = null, count: KillCount = null) -> void:
+		attack: AttackAbility = null, count: KillCount = null, pierced: float = 0.0) -> void:
 	if unit.state == HordeUnit.State.DEAD:
 		return
 	if attack != null and unit.is_building():
@@ -1161,7 +1161,7 @@ func damage_unit(
 		amount *= 1.0 - stopped
 		if stopped >= SHOWN_COVER and unit.is_seen:
 			shots.glint(unit.drawn_position(), unit.data.height)
-	var pierced := unit.corroded + (attack.pierces if attack != null else 0.0)
+	pierced += unit.corroded + (attack.pierces if attack != null else 0.0)
 	unit.hp -= AttackAbility.damage_to(unit.data, amount, minf(pierced, 1.0))
 	if unit.hp <= 0.0:
 		felled += unit.data.max_health

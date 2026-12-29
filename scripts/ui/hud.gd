@@ -144,6 +144,7 @@ var _upgrades: Upgrades = null
 var _improvements: Improvements = null
 var _unit_orders: UnitOrders = null
 var _repairs: Repairs = null
+var _burning: BurningBodies = null
 var _elevators: Elevators = null
 var _research: Research = null
 var _government: Government = null
@@ -753,6 +754,11 @@ func setup_progress(
 func setup_vision(vision: Vision, route_preview: RoutePreview) -> void:
 	_minimap.vision = vision
 	_route_preview = route_preview
+
+
+## Connect who is on fire. Call right after setup as well.
+func setup_fire(burning: BurningBodies) -> void:
+	_burning = burning
 
 
 ## Draw attention to a spot on the minimap.
@@ -1467,6 +1473,8 @@ func _show_native(unit: HordeUnit) -> void:
 			stats.append("Range %s" % _number(unit.weapon.ability.reach))
 	if unit.speed > 0.0 and not unit.is_building():
 		stats.append("Speed %.1f" % unit.speed)
+	if _burning.is_burning(unit):
+		stats.append("On fire!")
 	_show_stats("    ".join(stats))
 	var doing := "Heading for the Town Hall."
 	if unit.is_building():
@@ -1561,6 +1569,8 @@ func _refresh_info() -> void:
 			stats.append("-%s/min" % Economy.describe(upkeep.per_minute))
 		if _can_kill(unit):
 			stats.append(_kills_text([unit]))
+		if _burning.is_burning(unit):
+			stats.append("On fire!")
 		_show_stats("    ".join(stats))
 		var doing := "On guard."
 		if unit.ride != null:
