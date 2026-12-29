@@ -6,8 +6,13 @@ config_version=5
 
 [application]
 
-config/name="Billions Clone"
-config/description="We-Are-Billions-inspired city building prototype"
+config/name="Quadrillions"
+config/description="A real-time strategy game about surviving enormous swarms"
+config/version="0.1.0"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="Godot/app_userdata/Billions Clone"
+config/custom_user_dir_name.template="Quadrillions"
+config/icon="res://resources/icon.png"
 run/main_scene="res://scenes/main_menu.tscn"
 config/features=PackedStringArray("4.3", "Forward Plus")
 

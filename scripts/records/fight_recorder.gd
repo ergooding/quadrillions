@@ -433,8 +433,10 @@ func _describe_map() -> Dictionary:
 
 
 ## Which version of the game this is, because its numbers change: the commit in the project's
-## folder, or "".
+## folder, or the version that release/build.sh gave an exported game.
 static func _version() -> String:
+	if not OS.has_feature("editor"):
+		return ProjectSettings.get_setting("application/config/version", "")
 	var head := FileAccess.get_file_as_string("res://.git/HEAD").strip_edges()
 	if head.begins_with("ref: "):
 		var ref := head.trim_prefix("ref: ")
