@@ -37,6 +37,7 @@ Press **Space** to pause and **F1** for the handbook, which explains everything 
 
 ## More
 
+- [How the game has changed](docs/progress/README.md), in short clips from the first prototype on
 - [How the game works](DESIGN.md)
 - [How it is built](TECH.md)
 - [What was decided, and why](DECISIONS.md)
