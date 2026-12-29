@@ -212,6 +212,7 @@ billions-clone/
   art/                      # scripts that make the models (Blender) and the textures
   native/                   # C++, with the built libraries
   docs/progress/            # clips of the game over time, and the script that films them
+  release/                  # makes the version for other people
   media/                    # longer videos
   scripts/
     abilities/              # what buildings and units can do
@@ -260,6 +261,13 @@ billions-clone/
     campaign_data/, world_types/, infrastructure/, doctrines/, fire_data/
     weather_data/           # wind, clouds and rain
 ```
+
+## Releases
+- `bash release/build.sh` makes `build/Quadrillions-<version>-windows.zip` on Linux from the last commit, with Godot's release template, so without debug checks and the "(DEBUG)" in the title. It stops if Godot reports an error. The version is `config/version` in `project.godot`, which has to be raised by hand, with the commit behind it. Records of fights have the same one.
+- Next to the game lie the library of `native/` and a `dinput8.dll` made from `release/dinput8.c`, which skips the joystick search like `skip_joystick_search.ps1` does for the source.
+- **`user://` is in two places.** The exported game uses `%APPDATA%\Quadrillions`. From the source it is still `%APPDATA%\Godot\app_userdata\Billions Clone`, from before the game had its name, so that Evan's saved games and settings stay. Both are set in `project.godot`, the first for the feature `template`.
+- An exported game only holds what Godot imports. A script that reads another kind of file from `res://`, or lists a folder there, works from the source but not in a release. `Handbook._files` shows how to list one.
+- `art/icon.py` paints the icon.
 
 ## Assets
 - Trees, rocks and the clutter of the ground, all buildings and all units are models, and so is the stand-in for a new building that has none yet. Blender scripts in `art/` write them to `resources/models/`; see [art/CLAUDE.md](art/CLAUDE.md). Godot must import them once (`--import`), which `play.ps1` does.

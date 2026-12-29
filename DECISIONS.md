@@ -10,6 +10,11 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-29
 
+### A version for friends, called Quadrillions
+- **Decided by Evan:** that there is a release version to share with friends.
+- **Result:** `release/build.sh` makes a zip for Windows, see "Releases" in [TECH.md](TECH.md). The window and the program are called Quadrillions instead of "Billions Clone", and have an icon.
+- **Unconfirmed:** the icon (the toothed mouth of the cult's god in a steel plate). Windows only. Version 0.1.0. That debug mode stays in the menu. That it keeps its saved games in a folder of its own, apart from those of the game that runs from the source. That it isn't published anywhere yet.
+
 ### Big explosions rattle the camera
 An explosion shoves the drone away from it, and it rattles until it has settled.
 - **Decided by Evan:** that big booms rattle the drone camera a bit.
