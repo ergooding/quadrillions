@@ -103,7 +103,8 @@ func _put(id: String, x: int, z: int) -> void:
 	if not grid.can_place(cell, data.footprint, data):
 		return
 	if main._placer.has_method("put_site"):
-		grid.finish_site(main._placer.put_site(data, cell))
+		var more: Array = [0] if main._placer.get_method_argument_count("put_site") > 2 else []   # its turn
+		grid.finish_site(main._placer.put_site.callv([data, cell] + more))
 		return
 	main._placer._do_place(data, cell)
 	if grid.has_method("sites"):

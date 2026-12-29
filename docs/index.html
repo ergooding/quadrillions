@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TerrorTopia</title>
+<meta name="description" content="You are the monsters. Build a maze, and hold out against the locals. A free strategy game for Windows, in early development.">
+<meta property="og:title" content="TerrorTopia">
+<meta property="og:description" content="You are the monsters. Build a maze, and hold out against the locals. Free for Windows, early test version.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ergooding.github.io/quadrillions/">
+<meta property="og:image" content="https://ergooding.github.io/quadrillions/site/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0e2326">
+<link rel="icon" href="site/icon.png">
+<link rel="preload" as="image" href="site/hero.webp">
+<style>
+@font-face{font-family:Jersey;src:url(site/jersey.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Barlow;src:url(site/barlow.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Barlow;font-weight:600;src:url(site/barlow-600.woff2) format("woff2");font-display:swap}
+:root{color-scheme:dark;--deep:#0e2326;--forest:#14393a;--flesh:#6d1f4d;--gold:#ffcf4d;--ink:#eef3ea;--soft:#bfd0cb}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--deep);color:var(--ink);font:17px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+img{display:block;max-width:100%;height:auto}
+a{color:var(--gold)}
+h2{font:400 clamp(36px,5vw,52px)/1.02 Jersey,Barlow,sans-serif;margin:0 0 14px;text-wrap:balance}
+h3{font:400 28px/1.1 Jersey,Barlow,sans-serif;margin:0 0 6px}
+p{margin:0 0 14px;max-width:62ch}
+.band{padding:clamp(48px,7vw,96px) max(5vw,18px)}
+.in{max-width:1240px;margin:0 auto}
+header{position:relative;min-height:min(94svh,900px);display:flex;flex-direction:column;
+  background:linear-gradient(#0e2326 0,#0e2326d9 22%,#0e232600 52%),url(site/hero.webp) 50% 100%/cover;
+  padding:18px max(5vw,18px) 0}
+nav{display:flex;gap:22px;justify-content:flex-end}
+nav a{color:var(--ink);text-decoration:none;padding:10px 0;min-height:44px}
+nav a:hover{text-decoration:underline}
+h1{margin:clamp(6px,3vh,34px) 0 0}
+h1 img{width:min(760px,88vw);image-rendering:pixelated;filter:drop-shadow(0 5px 0 #06100f)}
+.lead{font-size:clamp(20px,2.2vw,26px);line-height:1.35;margin:18px 0 22px;max-width:30em;text-shadow:0 1px 8px #0e2326}
+.get{display:inline-block;background:var(--gold);color:#23180a;font:400 30px/1 Jersey,Barlow,sans-serif;text-decoration:none;
+  padding:17px 28px 19px;box-shadow:inset 0 3px #ffe9a3,inset 0 -5px #c98f22,0 5px 0 #06100f}
+.get:hover{background:#ffdb75}
+.get:active{transform:translateY(3px)}
+a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.fact{margin-top:18px;font-size:16px}
+header .fact{width:fit-content;background:#0e2326;padding:5px 12px 6px}
+.row{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,5vw,72px);align-items:center}
+.row+.row{margin-top:clamp(48px,7vw,96px)}
+.flip{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}.flip>div{order:2}
+.pic{border:3px solid #06100f}
+.who{background:var(--forest)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:30px}
+.three img{aspect-ratio:4/3;object-fit:cover;width:100%;border:3px solid #06100f;margin-bottom:14px}
+.three p{color:var(--soft)}
+.take{background:var(--flesh)}
+.take a:not(.get){color:#ffe3a0}
+ol{margin:0 0 14px;padding-left:1.3em;max-width:62ch}li{margin-bottom:8px}
+.half{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,5vw,72px)}
+footer{padding:28px max(5vw,18px) 40px;color:var(--soft);font-size:15px}
+footer .in{display:flex;flex-wrap:wrap;gap:8px 26px}
+@media(max-width:800px){.row,.half,.three{grid-template-columns:minmax(0,1fr)}.flip>div{order:0}
+  header{min-height:min(88svh,760px);background-position:0 0,62% 100%}}
+</style>
+</head>
+<body>
+<header>
+  <nav aria-label="Sections"><a href="#game">The game</a><a href="#locals">The locals</a><a href="#download">Download</a></nav>
+  <h1><img src="site/title.png" width="491" height="54" alt="TerrorTopia"></h1>
+  <p class="lead">You are the monsters. Land on a world, build a maze, and hold out against the people who live there.</p>
+  <div><a class="get" data-get href="https://github.com/ergooding/quadrillions/releases/download/v0.2.0/TerrorTopia-0.2.0-3e1d385-windows.zip">Download for Windows</a>
+  <p class="fact"><span data-version>Version 0.2.0, 276 MB</span>. Free, and an early test version.</p></div>
+</header>
+
+<main>
+<section class="band" id="game"><div class="in">
+  <div class="row">
+    <div><h2>Your walls are the maze they run through</h2>
+    <p>The locals flow to your Town Hall like water, around buildings and through gaps. Walls and towers change their way, and so do your own units.</p>
+    <p>Pause whenever you like. Arrows show where the next wave will run, and they shift with every wall you plan.</p></div>
+    <img class="pic" src="site/plan.webp" width="960" height="540" loading="lazy" alt="The game is paused. Orange arrows run across a grid and bend around two walls and a half circle of planned walls.">
+  </div>
+  <div class="row flip">
+    <div><h2>The fallen become your army</h2>
+    <p>Whoever falls leaves organic material behind. It grows Breakers that block the way, Marksmen that shoot from far behind them, and a Juggernaut, which is a building that gets up and walks.</p>
+    <p>Mine stone, fell timber, research, and choose what your government stands for.</p></div>
+    <img class="pic" src="site/walls.webp" width="1200" height="675" loading="lazy" alt="Towers fire over a wall at knights in red who are pressing in from the forest.">
+  </div>
+  <div class="row">
+    <div><h2>Take a sector, world by world</h2>
+    <p>A campaign leads across thirteen worlds to The Cradle. Find the settlements of the locals in the mist, or hold what you took when they rise up.</p>
+    <p>If you are new, the first world is a small one, where your quartermaster explains the job. Every map is generated.</p></div>
+    <img class="pic" src="site/campaign.webp" width="1280" height="700" loading="lazy" alt="The map of a sector: worlds joined by lines, and beside it what is known about the chosen one.">
+  </div>
+</div></section>
+
+<section class="band who" id="locals"><div class="in">
+  <h2>They would rather keep their world</h2>
+  <p>Three civilizations live out here. Each fights in its own way, and comes by the hundreds.</p>
+  <div class="three">
+    <div><img src="site/city-states.webp" width="900" height="675" loading="lazy" alt="Bronze giants with round shields among rows of spearmen."><h3>City-states</h3><p>Shields stop direct shots at tight groups, and a Sun Mirror burns buildings from afar.</p></div>
+    <div><img src="site/kingdoms.webp" width="900" height="675" loading="lazy" alt="Knights in red push through a gap beside a cliff."><h3>Kingdoms</h3><p>Knights charge on straight ways, and a Covered Ram shields those behind it.</p></div>
+    <div><img src="site/industry.webp" width="900" height="675" loading="lazy" alt="Yellow machines advance on a walled base in the rain."><h3>Industrial nations</h3><p>Smaller armies that shoot from afar, shell your buildings and set the ground on fire.</p></div>
+  </div>
+</div></section>
+
+<section class="band take" id="download"><div class="in half">
+  <div><h2>Play it now</h2>
+    <ol><li>Download the zip and unpack the whole folder.</li><li>Open <b>TerrorTopia.exe</b>.</li><li>Choose <b>New campaign</b> and tick “New to TerrorTopia?”.</li></ol>
+    <a class="get" data-get href="https://github.com/ergooding/quadrillions/releases/download/v0.2.0/TerrorTopia-0.2.0-3e1d385-windows.zip">Download for Windows</a>
+    <p class="fact"><span data-version>Version 0.2.0, 276 MB</span>. <a href="https://github.com/ergooding/quadrillions/releases">What’s new, and older versions</a></p></div>
+  <div><h3>Windows may warn you</h3>
+    <p>The game isn’t signed, so Windows may say that it protected your PC. To start it anyway, choose <b>More info</b> and then <b>Run anyway</b>.</p>
+    <h3>What you need</h3>
+    <p>A PC with 64-bit Windows 10 or 11 and a graphics card with Vulkan support, which most from the last ten years have.</p>
+    <h3>It is early</h3>
+    <p>There will be bugs, and the balance isn’t done. Tell us what broke or felt unfair by <a href="https://github.com/ergooding/quadrillions/issues">opening an issue</a>.</p></div>
+</div></section>
+</main>
+
+<footer><div class="in"><span>TerrorTopia is made with Godot Engine.</span><a href="https://github.com/ergooding/quadrillions">Source on GitHub</a><a href="https://github.com/ergooding/quadrillions/blob/main/docs/progress/README.md">How it has changed</a></div></footer>
+
+<script>
+// Point the buttons at the newest release. Without an answer they keep the one written above.
+fetch("https://api.github.com/repos/ergooding/quadrillions/releases?per_page=1").then(r => r.json()).then(([release]) => {
+  const zip = release.assets.find(a => a.name.endsWith("-windows.zip"));
+  if (!zip) return;
+  for (const link of document.querySelectorAll("[data-get]")) link.href = zip.browser_download_url;
+  const text = `Version ${release.tag_name.replace("v", "")}, ${Math.round(zip.size / 1e6)} MB`;
+  for (const place of document.querySelectorAll("[data-version]")) place.textContent = text;
+}).catch(() => {});
+</script>
+</body>
+</html>

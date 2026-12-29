@@ -1,0 +1,3 @@
+jersey.woff2 is Jersey 15 (Copyright The Soft Type Project Authors) and barlow*.woff2 is Barlow
+(Copyright The Barlow Project Authors), both from Google Fonts under the SIL Open Font License 1.1:
+https://openfontlicense.org
