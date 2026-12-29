@@ -755,6 +755,9 @@ func _build_progress() -> void:
 	_government.process_mode = Node.PROCESS_MODE_PAUSABLE
 	_government.unit_manager = _unit_manager
 	_government.training = _training
+	_government.deepened.connect(func(policy: DecreeData) -> void:
+		_tell("%s has deepened: %s." % [
+			policy.display_name, policy.effect_text(_government.step_of(policy))]))
 	add_child(_government)
 
 	_orbit = Orbit.new()

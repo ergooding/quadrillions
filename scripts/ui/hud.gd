@@ -1219,7 +1219,7 @@ func _build_saves_button() -> void:
 func _government_text() -> String:
 	var lines := PackedStringArray()
 	for policy: DecreeData in _government.policies():
-		lines.append("%s: %s." % [policy.display_name, policy.effect_text()])
+		lines.append("%s: %s." % [policy.display_name, policy.effect_text(_government.step_of(policy))])
 	return "\n".join(lines) if not lines.is_empty() else "No policy is in force."
 
 
