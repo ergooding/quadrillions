@@ -12,7 +12,6 @@ id = "kingdom_house"
 display_name = "Townhouse"
 description = "A workshop below and a family above, with the savings of both."
 material = ExtResource("rock")
-max_health = 200.0
 least = 1
 frequency = 1.5
 variety = 0.0

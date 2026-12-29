@@ -1,6 +1,10 @@
-[gd_resource type="Resource" script_class="GameMode" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="GameMode" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/campaign/game_mode.gd" id="game_mode"]
+[ext_resource type="Script" path="res://scripts/missions/destroy_goal.gd" id="destroy_goal"]
+
+[sub_resource type="Resource" id="DestroyGoal"]
+script = ExtResource("destroy_goal")
 
 [resource]
 script = ExtResource("game_mode")
@@ -10,3 +14,4 @@ description = "The locals are hidden in the dark, and no wave comes until you fi
 has_fog = true
 waits_for_contact = true
 warning_time = 300.0
+always_wins = SubResource("DestroyGoal")

@@ -19,13 +19,9 @@
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move_ability")
 travel = ExtResource("travel")
-speed = 5.4
 
 [sub_resource type="Resource" id="AttackAbility"]
 script = ExtResource("attack_ability")
-damage = 3.0
-interval = 0.55
-reach = 1.1
 
 [sub_resource type="Resource" id="SightAbility"]
 script = ExtResource("sight_ability")
@@ -41,7 +37,6 @@ story = "Acolyte Nib's legs arrived a week before the rest of her, and nobody ha
 hotkey = "T"
 cost = {"money": 15}
 train_time = 4.0
-max_health = 60.0
 population = 1
 guard_range = 13.0
 color = Color(0.42, 0.38, 0.88, 1)

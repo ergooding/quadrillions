@@ -25,37 +25,28 @@
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move_ability")
 travel = ExtResource("travel")
-speed = 2.8
 weight = 8.0
 
 [sub_resource type="Resource" id="Push"]
 script = ExtResource("push")
 speed = 8.0
 lift = 5.0
-radius = 2.9
 arc = 130.0
 
 [sub_resource type="Resource" id="Arm"]
 script = ExtResource("attack_ability")
-damage = 14.0
-interval = 1.9
-reach = 2.6
 arc = 130.0
 wind_up = 0.6
 push = SubResource("Push")
 
 [sub_resource type="Resource" id="AttackAbility"]
 script = ExtResource("attack_ability")
-damage = 9.0
-interval = 0.9
-reach = 7.0
 at_close = SubResource("Arm")
 look = ExtResource("look")
 shot_color = Color(0.55, 0.95, 1.0, 1)
 
 [sub_resource type="Resource" id="ArmorAbility"]
 script = ExtResource("armor_ability")
-amount = 2.0
 
 [sub_resource type="Resource" id="BlockAbility"]
 script = ExtResource("block")
@@ -82,7 +73,6 @@ hotkey = "W"
 needs_tech = ExtResource("grafting")
 cost = {"money": 230, "stone": 60, "organic": 90}
 train_time = 48.0
-max_health = 750.0
 population = 7
 guard_range = 9.0
 color = Color(0.86, 0.48, 0.30, 1)

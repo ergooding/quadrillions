@@ -13,26 +13,19 @@
 
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move_ability")
-speed = 2.5
 variation = 0.3
 weight = 1.6
 
 [sub_resource type="Resource" id="AttackAbility"]
 script = ExtResource("attack_ability")
-damage = 1.0
-interval = 1.0
-reach = 0.5
 
 [sub_resource type="Resource" id="Push"]
 script = ExtResource("push")
 speed = 6.0
 lift = 7.0
-radius = 3.5
 
 [sub_resource type="Resource" id="BurstAbility"]
 script = ExtResource("burst_ability")
-damage = 35.0
-radius = 2.0
 ignites = true
 on_contact = true
 push = SubResource("Push")
@@ -54,7 +47,6 @@ display_name = "Oil Bearer"
 description = "Brings a jar of burning oil up to a building. It goes up when the bearer falls or arrives, and sets fire to wood."
 story = "For every bearer a lamp is lit at home, and kept burning until they are back, and from our hill the whole street is bright at night. The oil is from the first pressing. I would never have thrown it at us. Brother Cask licked some off his own burning sleeve during vespers, and would like to know if they deliver."
 material = ExtResource("flesh")
-max_health = 72.0
 unit_reach = 1.2
 momentum = 0.5
 spread = 3.0

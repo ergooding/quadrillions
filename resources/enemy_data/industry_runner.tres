@@ -11,15 +11,11 @@
 
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move_ability")
-speed = 5.2
 variation = 0.6
 weight = 0.3
 
 [sub_resource type="Resource" id="AttackAbility"]
 script = ExtResource("attack_ability")
-damage = 1.5
-interval = 0.7
-reach = 0.5
 
 [sub_resource type="Resource" id="LootChoice"]
 script = ExtResource("loot_choice")
@@ -43,7 +39,6 @@ display_name = "Scout"
 description = "Runs ahead with a short carbine and no armor. Fast and never alone."
 story = "Scouts run ahead, look, and run back, and what they saw is in the evening edition. I subscribe. The drawing of Deacon Phlume was accurate, if unkind about the third stomach, which has had it framed. They no longer print the pictures, because of letters from people who were eating. So were we, but nobody asks us."
 material = ExtResource("flesh")
-max_health = 9.0
 unit_reach = 1.0
 momentum = 0.15
 spread = 5.5

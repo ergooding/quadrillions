@@ -123,6 +123,10 @@ func _ready() -> void:
 	if _setup.run_seed > 0:
 		Terrain.next_seed = _setup.run_seed
 	var at := Telemetry.now()
+	# Read again for every run, so that a change to them needs no new start of the game.
+	CombatTables.apply()
+	Handbook.forget()
+	at = Telemetry.note("start: combat tables", at)
 	if _is_loading():
 		Terrain.begin_on(MapData.restored(_saved["map"]))
 	else:
@@ -214,6 +218,8 @@ func _ready() -> void:
 	Telemetry.note("start: all else", at)
 	_watch_performance()
 	_is_ready = true
+	if not CombatTables.problems.is_empty():
+		_hud.show_message("Combat tables: " + CombatTables.problems[0], UiArt.RED, true)
 
 
 ## Have Telemetry measure every system that is a child of this node by now.

@@ -22,19 +22,14 @@
 
 [sub_resource type="Resource" id="ArmorAbility"]
 script = ExtResource("armor_ability")
-amount = 1.0
 
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move")
 travel = ExtResource("travel")
-speed = 3.5
 weight = 1.8
 
 [sub_resource type="Resource" id="AttackAbility"]
 script = ExtResource("attack")
-damage = 7.0
-interval = 0.7
-reach = 1.1
 
 [sub_resource type="Resource" id="BlockAbility"]
 script = ExtResource("block")
@@ -60,8 +55,6 @@ hotkey = "M"
 cost = {"money": 160, "timber": 60, "organic": 80}
 train_time = 40.0
 population = 6
-members = 8
-max_health = 640.0
 guard_range = 8.0
 color = Color(0.62, 0.36, 0.78, 1)
 radius = 0.399

@@ -20,13 +20,9 @@
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move_ability")
 travel = ExtResource("travel")
-speed = 3.6
 
 [sub_resource type="Resource" id="AttackAbility"]
 script = ExtResource("attack_ability")
-damage = 4.0
-interval = 1.0
-reach = 7.0
 shot_color = Color(1.0, 0.85, 0.45, 1)
 look = ExtResource("look")
 
@@ -44,7 +40,6 @@ story = "The God granted Verger Quill one perfect eye and took most of the face 
 hotkey = "M"
 cost = {"money": 25, "timber": 10}
 train_time = 6.0
-max_health = 50.0
 population = 1
 guard_range = 8.0
 color = Color(0.30, 0.62, 0.66, 1)

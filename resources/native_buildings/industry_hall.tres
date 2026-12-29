@@ -11,7 +11,6 @@
 
 [sub_resource type="Resource" id="ArmorAbility"]
 script = ExtResource("armor_ability")
-amount = 1.0
 
 [sub_resource type="Resource" id="SendAbility"]
 script = ExtResource("send_ability")
@@ -27,7 +26,6 @@ id = "industry_hall"
 display_name = "Arms Works"
 description = "Arms an army and sends it out. With it gone, fewer set out in each wave."
 material = ExtResource("rock")
-max_health = 500.0
 least = 1
 frequency = 0.9
 variety = 0.0

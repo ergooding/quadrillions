@@ -2,7 +2,7 @@
 
 ## Adding a type of enemy
 
-1. Copy a file in `resources/enemy_data/` with a new `id`, material, parts, stats and loot. It needs a `MoveAbility` and an `AttackAbility`: see [the building blocks](../abilities/CLAUDE.md).
+1. Copy a file in `resources/enemy_data/` with a new `id`, material, parts, stats and loot, and add a row to `resources/combat/natives.csv` for its combat numbers (`native_buildings.csv` for a building). It needs a `MoveAbility` and an `AttackAbility`: see [the building blocks](../abilities/CLAUDE.md).
 2. Give it a `model` and its `stride`: see [art](../../art/CLAUDE.md). Without a model it is a capsule in its `color`.
 3. Put it in the place of its role in a file in `resources/civilizations/`. A new role goes into `Civilization.Role` and needs somebody in every civilization, and a `WaveOption` in the files in `resources/wave_data/`: how much threat one is worth, from which wave on it comes, and how often.
 

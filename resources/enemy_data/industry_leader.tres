@@ -15,16 +15,11 @@
 
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move_ability")
-speed = 1.6
 weight = 20.0
 
 [sub_resource type="Resource" id="AttackAbility"]
 script = ExtResource("attack_ability")
-damage = 45.0
-interval = 3.0
-reach = 8.0
 shot_color = Color(1.0, 0.7, 0.35, 1)
-splash = 2.5
 is_lobbed = true
 air_time = 0.8
 prefers_buildings = true
@@ -32,7 +27,6 @@ look = ExtResource("look")
 
 [sub_resource type="Resource" id="ArmorAbility"]
 script = ExtResource("armor_ability")
-amount = 3.0
 
 [sub_resource type="Resource" id="CrewAbility"]
 script = ExtResource("crew_ability")
@@ -61,7 +55,6 @@ display_name = "Steam Tank"
 description = "Riveted plate and a cannon on tracks. Shells buildings from afar, and everything beside them. Its crew fights on when it is destroyed."
 story = "It was a tractor in spring. The plate comes from a ship that was never finished, and the crew has painted her name on the inside, where only they can see it. Orla got the lid off, and they offered her tea before they fired. She calls it the finest wall she ever ate, and the hole does not trouble her, as the tea comes out of it warm."
 material = ExtResource("metal")
-max_health = 1080.0
 unit_reach = 1.9
 momentum = 1.0
 spread = 1.0

@@ -15,6 +15,18 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 - **Result:** in `main`.
 - **Unconfirmed:** that "2 units high" means up to 2 deep, and that water gets one deeper with every cell from the shore, as maps had no depths. That the Strider counts as a giant, and walking buildings don't. That wading goes at 60% of the speed, that they can fight in water but stop on the shore, and that planning shows deep water darker.
 
+### Destroying every settlement always wins an exploration world
+This also counts on The Cradle, and whatever else the mission asks for. Claim, whose only goal was to finish a project, is gone.
+- **Decided by Evan:** both. Evan noticed that Claim was never discussed and didn't seem to have a working win condition. Shipping resources and the project on The Cradle stay as another way to win. This changes "New worlds are explored, and held worlds can rise up and be lost", where finishing a project was a goal of other worlds too.
+- **Result:** in `main`. The box with the mission shows both ways. A saved run of Claim goes on, and can be won either way.
+- **Unconfirmed:** that worlds which offered Claim offer the other missions they had. An unplayed world in a saved campaign can get another mission by that.
+
+### Combat numbers are in tables of their own
+- **Decided by Evan:** that health, armor, damage, blast radius and the like are in their own config files, so that they are easy to tune and ratios for the balance can be worked out.
+- **Result:** in `main`: four tables in [resources/combat](resources/combat/README.md). All numbers are the same as before.
+- **Unconfirmed:** CSV tables with a row per type, rather than a file per type, so that types can be compared and Excel opens them. That speed, healing, stomps and shields are in them too, and upgrades, prices and waves are not. That a change counts from the next run on, and that a mistake in a table is shown in red when a run starts.
+- **Open:** damage types, which the game doesn't have.
+
 ### The game is called TerrorTopia
 - **Decided by Evan:** TerrorTopia, "for the time being". This replaces the name in "A version for friends, called Quadrillions".
 - **Result:** in `main`: the window, the main menu, the release and its README, and the documentation.
@@ -25,6 +37,11 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 - **Decided by Evan:** not to publish it on GitHub yet. Evan sends the zip to friends.
 - **Result:** `release/build.sh` makes a zip for Windows, see "Releases" in [TECH.md](TECH.md). The window and the program are called Quadrillions instead of "Billions Clone", and have an icon.
 - **Unconfirmed:** the icon (the toothed mouth of the cult's god in a steel plate). Windows only. Version 0.1.0. That debug mode stays in the menu. That it keeps its saved games in a folder of its own, apart from those of the game that runs from the source.
+
+### The camera wobble belongs to the drone feed
+- **Decided by Evan:** that the wobble is a setting of the drone feed.
+- **Result:** in `main`. It is on that page of the settings.
+- **Unconfirmed:** that turning the drone feed off, also with F3, stops the wobble and the rattling. Strength doesn't change it.
 
 ### Big explosions rattle the camera
 An explosion shoves the drone away from it, and it rattles until it has settled.
@@ -138,7 +155,7 @@ They stand side by side at the top of the saved games, each with its own button 
 Each time the camera has moved, it swings a little until it is still.
 - **Decided by Evan:** the wobble, like a drone settling in a spot, and that it can be configured.
 - **Result:** in `main`, as "Camera wobble" in the settings. 0 turns it off.
-- **Unconfirmed:** that it starts at 30%, and is there without the drone feed too. That it takes about a second to settle, and that turning and zooming cause it too. That it doesn't drift while nothing moves, and doesn't start while the player drags the ground along with the mouse, only when they let go, by how fast they dragged just before.
+- **Unconfirmed:** that it starts at 30%, and is there without the drone feed too (replaced by "The camera wobble belongs to the drone feed"). That it takes about a second to settle, and that turning and zooming cause it too. That it doesn't drift while nothing moves, and doesn't start while the player drags the ground along with the mouse, only when they let go, by how fast they dragged just before.
 
 ### The enemies are called locals
 Everything a player reads says "locals" instead of "natives", such as "No locals alerted".

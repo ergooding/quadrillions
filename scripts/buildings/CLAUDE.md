@@ -4,7 +4,7 @@ A building is a data file made of parts. Read [the building blocks](../abilities
 
 ## Adding a type of building
 
-1. Copy a file in `resources/building_data/`. See [the data file rules](../../resources/CLAUDE.md).
+1. Copy a file in `resources/building_data/`, and add a row to `resources/combat/buildings.csv` for its combat numbers. So does every next level. See [the data file rules](../../resources/CLAUDE.md).
 2. Add its `id` to `BUILDINGS` in `main.gd`. That order is the order in the build menu.
 3. Set `category`, which is its page in the build menu. A page has room for eight, and the Defensive page for four, because the shapes for drawing walls take the rest.
 4. Draw an icon for its `id` in `IconArt.PICTURES`.

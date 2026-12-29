@@ -18,9 +18,32 @@ extends Resource
 ## What the faction pays for it, as resource id -> amount in orbit.
 @export var reward: Dictionary = {}
 
+## No longer offered. Only runs that were saved with it still have it, and the Handbook leaves
+## it out.
+@export var is_retired: bool = false
+
 
 func brief() -> String:
-	return " ".join(goals.map(func(goal: MissionGoal) -> String: return goal.brief()))
+	return " ".join(briefs())
+
+
+## What wins it, a sentence for each goal, and one for the other way if there is one.
+func briefs() -> PackedStringArray:
+	var result := PackedStringArray()
+	for goal: MissionGoal in goals:
+		result.append(goal.brief())
+	if other_way() != null:
+		result.append("Or: %s" % other_way().brief())
+	return result
+
+
+## What else wins it, or null if that is all it asks for anyway.
+func other_way() -> MissionGoal:
+	if mode == null or mode.always_wins == null:
+		return null
+	if goals.size() == 1 and goals[0].brief() == mode.always_wins.brief():
+		return null
+	return mode.always_wins
 
 
 ## See WavePlan.count.

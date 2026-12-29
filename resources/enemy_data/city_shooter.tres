@@ -12,15 +12,11 @@
 
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move_ability")
-speed = 2.7
 variation = 0.3
 weight = 0.8
 
 [sub_resource type="Resource" id="AttackAbility"]
 script = ExtResource("attack_ability")
-damage = 5.0
-interval = 2.2
-reach = 5.0
 shot_color = Color(0.75, 0.55, 0.3, 1)
 look = ExtResource("look")
 
@@ -41,7 +37,6 @@ display_name = "Archer"
 description = "Shoots at buildings and units beside the way, without stopping."
 story = "They hold a contest every summer, and the winner gets a wreath and a goose. Four of our deacons have now been shot in the same eye, which they share, by the same woman, at a distance that I measured twice. Her letter asking for the arrows was polite and beautifully spelled. I sent them back with the eye, as it seemed hers by now."
 material = ExtResource("flesh")
-max_health = 42.0
 unit_reach = 1.2
 momentum = 0.35
 spread = 3.0

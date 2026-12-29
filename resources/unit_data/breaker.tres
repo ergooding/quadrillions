@@ -20,16 +20,10 @@
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move_ability")
 travel = ExtResource("travel")
-speed = 3.6
 weight = 1.8
 
 [sub_resource type="Resource" id="AttackAbility"]
 script = ExtResource("attack_ability")
-damage = 18.0
-interval = 1.6
-reach = 1.3
-pierces = 1.0
-against_buildings = 2.0
 
 [sub_resource type="Resource" id="SightAbility"]
 script = ExtResource("sight_ability")
@@ -46,7 +40,6 @@ hotkey = "B"
 cost = {"money": 60, "organic": 25}
 train_time = 12.0
 needs_tech = ExtResource("grafting")
-max_health = 200.0
 population = 2
 guard_range = 8.0
 color = Color(0.80, 0.36, 0.26, 1)

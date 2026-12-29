@@ -115,9 +115,9 @@ The player hears the battle through the microphone of the drone that films it. I
 
 ## Settings
 F10 or the menu open the settings, which pause the game. They take effect at once, and are kept for the next time.
-- **Drone feed**: on or off, strength, interference (how bad the reception is), glow, afterimage, softness, glass, the readout, and whether it lies over the interface or only over the world.
+- **Drone feed**: on or off, strength, interference (how bad the reception is), glow, afterimage, softness, glass, how much the camera wobbles, the readout, and whether it lies over the interface or only over the world. The wobble is like that of a drone: the camera leans into each movement and swings for about a second where it stops. While the ground is dragged along it stays under the cursor. Big explosions shove it away and rattle it, the more the closer they are. Without the drone feed the camera is steady.
 - **Interface size**: from 100% down to 60%, so that panels and letters take less of the window and more of the map shows.
-- **Saving, window and camera**: whether runs save themselves, full screen, whether the edges of the window move the camera, how fast it moves, and how much it wobbles: like a drone, the camera leans into each movement and swings for about a second where it stops. While the ground is dragged along it stays under the cursor. Big explosions shove it away and rattle it, the more the closer they are.
+- **Saving, window and camera**: whether runs save themselves, full screen, whether the edges of the window move the camera, and how fast it moves.
 - **Sound**: the volume, that of alerts, how much the drone's microphone does, and whether the direct feed is on.
 - **Performance**: whether it shows what takes the time of every frame, and whether it writes that down for every run.
 
@@ -348,7 +348,7 @@ What wins a run depends on its mission. The tracker at the top right shows how f
 
 Every mission is played in one of two modes:
 - **Waves**: everything is in view from the start, and waves come on a timer.
-- **Exploration**: the map lies in fog, and nothing comes until the player finds the first settlement or starts a project. On its own, it is won by destroying every building of the locals.
+- **Exploration**: the map lies in fog, and nothing comes until the player finds the first settlement or starts a project. Destroying every building of the locals always wins it. Missions of a campaign can offer another way, such as shipping resources.
 
 The goals:
 
@@ -594,7 +594,7 @@ Between runs the player looks at a sector of thirteen worlds: four rings of thre
 
 - **Expeditions**: the player picks a world next to one that is held, or in the outer ring, and up to 150 of each resource from the stockpile to take along. Every world shows its kind, its mission, its danger and what it yields before that. Each ring further in is more dangerous: the locals are stronger and have more settlements, from one or two in the outer ring to five on The Cradle. Every expedition makes the whole sector a little more dangerous.
 - **The screen is made for comparing worlds**: what each brings in and pays shows as icons, and the strength of its locals as a bar, and on the map for worlds in reach. Cargo stays in sight above the button to launch, with a warning if going there means losing another world. Pointing at a doctrine or infrastructure shows what it does.
-- **New worlds are explored**: in fog, with one of these missions: Purge (drive the locals out), Claim (finish a project), Harvest, Quarry (destroy a settlement and ship timber or stone) or Flesh Trade (ship organic material). The Cradle asks for a project and to beat the assault.
+- **New worlds are explored**: in fog, with one of these missions: Purge (drive the locals out), Harvest, Quarry (destroy a settlement and ship timber or stone) or Flesh Trade (ship organic material). The Cradle asks for a project and to beat the assault. Destroying every settlement wins any of them too.
 - **Kinds of world**: Verdant, Highlands, Fenland and Barrens differ in their land, weather, locals and missions. Worlds in the outer ring belong to city-states, The Cradle to industrial nations, and each ring between has all three civilizations.
 - **A captured world** yields resources to the stockpile after every expedition, and has room for one piece of infrastructure: an Orbital Dock, Refinery, War College, Gene Archive or Garrison.
 - **Doctrines**: after each capture, the player picks one of three. They last for the campaign, and most give something and take something, a few percent each. One that the player has can be offered again, up to three picks in all: each adds as much as the first, and what it takes stays the same. The offer shows what the pick would make of it.

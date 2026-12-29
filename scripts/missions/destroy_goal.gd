@@ -18,7 +18,8 @@ func status(mission: Mission) -> String:
 	for settlement: Settlement in mission.horde_manager.map.settlements:
 		if settlement.is_revealed and not settlement.is_destroyed:
 			left += settlement.buildings.size()
-	var result := "Settlements destroyed: %d/%d" % [
+	var result := "%s destroyed: %d/%d" % [
+		"All settlements" if settlements == 0 else "Settlements",
 		mini(_destroyed(mission), _needed(mission)), _needed(mission)
 	]
 	return result + (" (%d buildings left of those found)" % left if left > 0 else "")

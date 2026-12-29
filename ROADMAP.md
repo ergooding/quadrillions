@@ -25,7 +25,7 @@ The game can be played from the menu to the end of a campaign. Most of it was bu
 
 Nothing here is promised, and the order isn't decided.
 
-1. **Balance from played runs** ([#48](https://github.com/ergooding/quadrillions/issues/48)): a first pass made towers far stronger than units and waves further apart. Every fight is recorded now, so the numbers can follow from real runs.
+1. **Balance from played runs** ([#48](https://github.com/ergooding/quadrillions/issues/48)): a first pass made towers far stronger than units and waves further apart. Every fight is recorded now, so the numbers can follow from real runs. The combat numbers are in [tables](resources/combat/README.md).
 2. **A larger map** ([#44](https://github.com/ergooding/quadrillions/issues/44)), and **measuring the largest swarms** on a real PC ([#49](https://github.com/ergooding/quadrillions/issues/49)).
 3. **An interface that leads to better ways to play** ([#43](https://github.com/ergooding/quadrillions/issues/43)).
 4. **Held worlds**: whether they keep running while the player is away ([#50](https://github.com/ergooding/quadrillions/issues/50)).

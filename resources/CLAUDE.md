@@ -5,6 +5,7 @@ Types and numbers live here, so that a new building, unit or enemy needs little 
 | Folder | One file is | Rules for adding one |
 |---|---|---|
 | `building_data/` | a building, or one level of it | [buildings](../scripts/buildings/CLAUDE.md) |
+| `combat/` | a table with the health, armor, damage and so on of all units, buildings or natives | [its README](combat/README.md) |
 | `improvement_data/` | something about a building that is upgraded in steps, such as damage | [buildings](../scripts/buildings/CLAUDE.md) |
 | `unit_data/` | a unit the player can train | [units](../scripts/units/CLAUDE.md) |
 | `unit_upgrades/` | a step of the upgrade path of a unit | [the player's units](../scripts/units/CLAUDE.md) |
@@ -32,6 +33,7 @@ Types and numbers live here, so that a new building, unit or enemy needs little 
 
 - **Everything names one `material`**: buildings, units, enemies, scenery and kinds of ground. For a new behavior, add a property to `Substance` and ask for that.
 - **What a building, unit, enemy or scattered thing can do is its list of `abilities`.** Read [the building blocks](../scripts/abilities/CLAUDE.md) before adding or combining them.
+- **Combat numbers are in the tables in [combat](combat/README.md)**, not in the `.tres`: what has a column there is ignored in the data file. A new unit, building or native needs a row. A column is a line in `CombatTables`.
 - **Copy an existing file and edit that.** Each part is a `sub_resource` with its own script as an `ext_resource`. The list looks like `abilities = Array[ExtResource("ability")]([SubResource("MoveAbility")])`, where `ability` is `ability.gd`.
 - Only write settings that differ from the default in the script. What each means is in the comment above it there.
 - `id` is lowercase with underscores, and unique. Only the levels of one building share an id.

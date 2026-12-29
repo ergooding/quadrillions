@@ -19,6 +19,7 @@ const DEFAULTS: Dictionary = {
 	&"feed_afterimage": 0.1,
 	&"feed_softness": 0.15,
 	&"feed_glass": 0.7,
+	&"camera_sway": 0.3,       ## from 0 to 1, only while the feed is on; see CameraSway
 	&"feed_readout": false,    ## the recording lamp, clock and heading in the picture
 	&"feed_over_interface": false,
 	&"sound_volume": 0.7,      ## from 0 to 1, of everything; see SoundMixer
@@ -30,7 +31,6 @@ const DEFAULTS: Dictionary = {
 	&"interface_size": 1.0,    ## of everything drawn over the world; smaller shows more of it
 	&"edge_panning": true,
 	&"pan_speed": 1.0,         ## times the speed of the camera
-	&"camera_sway": 0.3,       ## from 0 to 1, see CameraSway
 	&"autosave": true,         ## every few minutes of play; see main.gd
 	&"show_performance": false,
 	&"record_performance": true, ## see Telemetry

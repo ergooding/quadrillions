@@ -64,5 +64,4 @@ unique = true
 color = Color(1.0, 0.8, 0.0, 1)
 model = ExtResource("model")
 height = 2.5
-max_health = 250.0
 abilities = Array[ExtResource("ability")]([SubResource("IncomeAbility"), SubResource("SuppliesAbility"), SubResource("TrainAbility"), SubResource("GovernAbility"), SubResource("TerritoryAbility"), SubResource("SightAbility")])

@@ -11,12 +11,12 @@ text = "F10 opens the settings, also from the menu. Time stands still meanwhile.
 
 The drone feed shows the game as if a drone sent it to an old television. F3 turns it on and off. Strength is how much of it there is, and interference is how bad the reception is. Glow, afterimage, softness and glass each add a part of the old television. Only the world looks like that, unless you turn on \"Over the interface\", which makes text harder to read.
 
-It is only a look. Nothing about the game changes with it.
+Camera wobble makes the camera swing like a drone that settles, each time it has moved, and big explosions close by rattle it. At 0, or without the drone feed, it stays steady.
+
+The drone feed is only a look. Nothing about the game changes with it.
 
 Sound has the volume, and that of the music and the alerts. The drone microphone is how tinny the battle sounds and how much of it gets lost from high up. The direct feed lets you hear what you select from up close.
 
 Interface size makes the panels and letters smaller, so that you see more of the map.
-
-Camera wobble makes the camera swing like a drone that settles, each time it has moved, and big explosions close by rattle it. At 0 it stays steady.
 
 Performance shows what takes the time of every frame, or F4 does. Every run also writes it into the folder telemetry of the game, which stays on this computer."

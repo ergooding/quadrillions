@@ -15,4 +15,5 @@ display_name = "Claim"
 mode = ExtResource("exploration")
 goals = Array[ExtResource("mission_goal")]([SubResource("ProjectGoal")])
 least_assault = 6
+is_retired = true
 reward = {"money": 200, "organic": 100}

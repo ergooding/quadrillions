@@ -18,31 +18,22 @@
 
 [sub_resource type="Resource" id="AttackAbility"]
 script = ExtResource("attack")
-damage = 27.0
-interval = 0.3
-reach = 8.0
 shot_color = Color(1, 0.45, 0.3, 1)
 look = ExtResource("look")
 
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move")
-speed = 3.0
 
 [sub_resource type="Resource" id="ArmorAbility"]
 script = ExtResource("armor")
-amount = 1.0
 
 [sub_resource type="Resource" id="StompPush"]
 script = ExtResource("push")
 speed = 7.0
 lift = 6.0
-radius = 3.6
 
 [sub_resource type="Resource" id="StompAbility"]
 script = ExtResource("stomp")
-damage = 75.0
-radius = 2.9
-interval = 1.8
 push = SubResource("StompPush")
 
 [sub_resource type="Resource" id="UpkeepAbility"]
@@ -71,6 +62,5 @@ repair_time = 40.0
 color = Color(0.7, 0.16, 0.24, 1)
 height = 3.1
 model = ExtResource("model")
-max_health = 900.0
 abilities = Array[ExtResource("ability")]([SubResource("AttackAbility"), SubResource("MoveAbility"), SubResource("ArmorAbility"), SubResource("StompAbility"), SubResource("UpkeepAbility"), SubResource("SightAbility")])
 sound = ExtResource("sound_set")

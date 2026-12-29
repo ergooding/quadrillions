@@ -13,26 +13,19 @@
 
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move_ability")
-speed = 2.5
 variation = 0.3
 weight = 1.6
 
 [sub_resource type="Resource" id="AttackAbility"]
 script = ExtResource("attack_ability")
-damage = 1.0
-interval = 1.0
-reach = 0.5
 
 [sub_resource type="Resource" id="Push"]
 script = ExtResource("push")
 speed = 6.0
 lift = 7.0
-radius = 3.5
 
 [sub_resource type="Resource" id="BurstAbility"]
 script = ExtResource("burst_ability")
-damage = 35.0
-radius = 2.0
 ignites = true
 burns = 8.0
 on_contact = true
@@ -55,7 +48,6 @@ display_name = "Gas Carrier"
 description = "Brings tanks of burning gas up to a building. They go up when the carrier falls or arrives, set fire to wood, and leave the ground burning for a while."
 story = "The gas used to light their streets, and now the streets are dark so that we may be warm. Those were Cantor Ivy's words, and then she was. The carriers do not smoke, and make no plans for the evening. The tanks are labeled in three languages, none of them ours, and Brother Cask has asked me what 'do not lick' means."
 material = ExtResource("flesh")
-max_health = 72.0
 unit_reach = 1.2
 momentum = 0.5
 spread = 3.0

@@ -12,14 +12,10 @@
 
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move_ability")
-speed = 3.0
 variation = 0.5
 
 [sub_resource type="Resource" id="AttackAbility"]
 script = ExtResource("attack_ability")
-damage = 5.0
-interval = 1.6
-reach = 4.0
 shot_color = Color(1.0, 0.8, 0.45, 1)
 look = ExtResource("look")
 
@@ -50,7 +46,6 @@ display_name = "Fusilier"
 description = "A volunteer with a helmet, a long coat and a rifle, who shoots at what is beside the way without stopping."
 story = "They read about us in the morning paper, and stood in line by noon, with sandwiches. The coat is too long and the helmet too large, but the rifle is a marvel, and every part of it fits into every other rifle. I wept when I saw it, from all of them. Our own people do not even fit into themselves."
 material = ExtResource("flesh")
-max_health = 30.0
 unit_reach = 1.2
 momentum = 0.35
 spread = 4.0

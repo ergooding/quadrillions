@@ -12,19 +12,14 @@
 
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move_ability")
-speed = 1.9
 variation = 0.2
 weight = 4.0
 
 [sub_resource type="Resource" id="AttackAbility"]
 script = ExtResource("attack_ability")
-damage = 20.0
-interval = 1.6
-reach = 0.6
 
 [sub_resource type="Resource" id="ArmorAbility"]
 script = ExtResource("armor_ability")
-amount = 2.0
 
 [sub_resource type="Resource" id="LootChoice"]
 script = ExtResource("loot_choice")
@@ -43,7 +38,6 @@ display_name = "Steam Walker"
 description = "A boiler on two steel legs. Light shots hardly scratch it."
 story = "It loaded ships at the docks for years, and its driver asked to stay on when they riveted on the armor. The whistle still blows at noon, and everybody on both sides looks up and thinks of lunch. It is the only article of faith on which we have ever agreed. Oss has swallowed a whistle just like it, and has been late for nothing since."
 material = ExtResource("metal")
-max_health = 210.0
 unit_reach = 1.5
 momentum = 0.8
 spread = 2.0

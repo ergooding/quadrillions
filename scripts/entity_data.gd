@@ -63,6 +63,11 @@ extends Resource
 ## The ability of a kind, or null. Each kind has an `of` that returns its own
 ## type, so use that: AttackAbility.of(data).
 func find_ability(kind: Script) -> Ability:
+	return find_part(kind)
+
+
+## The same as its data file has it, without the upgrades of a run. For CombatTables.
+func find_part(kind: Script) -> Ability:
 	for ability: Ability in abilities:
 		if is_instance_of(ability, kind):
 			return ability

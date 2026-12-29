@@ -13,26 +13,19 @@
 
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move_ability")
-speed = 2.5
 variation = 0.3
 weight = 1.6
 
 [sub_resource type="Resource" id="AttackAbility"]
 script = ExtResource("attack_ability")
-damage = 1.0
-interval = 1.0
-reach = 0.5
 
 [sub_resource type="Resource" id="Push"]
 script = ExtResource("push")
 speed = 6.0
 lift = 7.0
-radius = 3.5
 
 [sub_resource type="Resource" id="BurstAbility"]
 script = ExtResource("burst_ability")
-damage = 35.0
-radius = 2.0
 ignites = true
 on_contact = true
 push = SubResource("Push")
@@ -54,7 +47,6 @@ display_name = "Powder Carter"
 description = "Rolls a keg of powder up to a building. It goes up when the carter falls or arrives, and sets fire to wood."
 story = "The carters used to bring the powder for the harvest festival, and they know to the pace how far a spark flies. They whistle as they push. Sister Dorrin swallowed a keg of it, as the rite demands, and has been asked to pray outdoors and away from candles. When she hiccups, one can see that it was meant for a festival."
 material = ExtResource("flesh")
-max_health = 72.0
 unit_reach = 1.2
 momentum = 0.5
 spread = 3.0
