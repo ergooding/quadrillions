@@ -9,7 +9,8 @@
 ##   spin                   looks around: turns, holds still, and turns on
 ##   post, arm, diagonal,
 ##   straight               a building that joins up with its neighbors, like a wall
-##   <improvement>_<level>  shows once the building has that level of an improvement
+##   <improvement>_<level>  shows once the building has that level of an improvement; more can follow,
+##                          as in speed_1_arm
 ##   trunk, thigh_1, shin_1,
 ##   foot_1 ...             a building that walks; see WalkerLegs
 ##   platform, mast_1 ...   an elevator: what moves up and down, and what it moves along, as many
@@ -444,7 +445,7 @@ func shoot_at(target: Vector3) -> void:
 	_kick_left = KICK_TIME
 	_shots_fired += 1
 	_calm = 0.0
-	_play("fire", maxf(1.0, _seconds_of("fire") / AttackAbility.of(data).interval))
+	_play("fire", maxf(1.0, _seconds_of("fire") / Improvements.attack_of(get_parent()).interval))
 	if _next != null:
 		_next._aim = _aim
 
@@ -539,6 +540,10 @@ func muzzle() -> Vector3:
 		return global_position + Vector3.UP * _top * 0.85 + _aim.normalized() * 0.3
 	var barrel: Node3D = _barrels.keys()[0]
 	var box := (barrel as MeshInstance3D).get_aabb()
+	for part: Node in barrel.get_children():
+		# What makes it longer.
+		if part is MeshInstance3D and part.visible and part.name.begins_with("range"):
+			box = box.merge(part.transform * (part as MeshInstance3D).get_aabb())
 	var end := Vector3(box.get_center().x, box.get_center().y, box.end.z)
 	if AttackAbility.of(data).is_lobbed:
 		end = Vector3(end.x, box.end.y, lerpf(box.get_center().z, box.end.z, 0.7))

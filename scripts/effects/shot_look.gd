@@ -36,3 +36,13 @@ extends Resource
 ## How large the flash is where it hits, in world units, and how much flies off.
 @export var impact: float = 0.4
 @export var sparks: int = 5
+
+
+## The same shots, but thicker, and with more of a flash and a hit, by this factor.
+func enlarged(by: float) -> ShotLook:
+	var result: ShotLook = duplicate()
+	result.width *= by
+	result.flash *= by
+	result.impact *= by
+	result.kick *= minf(by, 1.3)
+	return result

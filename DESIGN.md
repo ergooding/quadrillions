@@ -270,7 +270,7 @@ Three kinds, each bad at what another is good at. All are on the Defensive page 
 - **Dead natives fall away from the shot** that killed them. Light troops are too small for that and burst into a splat.
 - **Fire** is a fourth upgrade for the Scatter Tower, with one level, and needs Incendiaries.
 - More range doesn't change a Mortar's least range.
-- **Upgrades show on the tower**, one part per level: bone around the barrels for damage, flesh for speed, and a mast, an antenna and an eye for range.
+- **Upgrades show on the tower**, and what is added does the job: wider barrels with a mouth around them for damage, whose shots look bigger too, arms that load it for speed, one eye on a stalk per level and longer barrels for range, and a flame at the mouth for fire.
 - **A group** of the same kind is upgraded together. A click takes the ones that are furthest behind one level further. The lamps on the button show their level.
 - The numbers are in `resources/building_data/` and `resources/improvement_data/`.
 

@@ -1,7 +1,7 @@
 """The wall and the towers. Towers get a part per level of each improvement: <id>_<level>.
 
 A tower is a head on a neck, with one lens to look through: a machine that is waiting to become
-something alive. Damage gives it teeth, speed gives it muscle and a heart, and range gives it eyes.
+something alive. What an upgrade does can be seen in what it adds, see below.
 """
 from kit import *
 
@@ -84,95 +84,134 @@ def lens(x, y, z, r):
     cyl(hull2, x, y + .05, z, r * 1.35, .08, n=14, bevel=.01, rot=(math.pi / 2, 0, 0)); cyl(cyan, x, y - .025, z, r, .02, n=14, bevel=0, rot=(math.pi / 2, 0, 0)); cyl(black, x, y - .043, z, r * .42, .006, n=10, bevel=0, rot=(math.pi / 2, 0, 0))
 
 
-def eye(x, y, z, r, seg=11):
-    ball(flesh, x, y + r * .5, z, r * 1.35, lump=.3, seg=seg); ball(cyan, x, y - r * .25, z, r * .9, (1, .8, 1), seg=seg); ball(black, x, y - r * .85, z, r * .52, (.34, .5, 1.25), seg=8)
-
-
 def fang(p, q, r):
     return rod(bone, p, q, r, .003, n=7)
 
 
-def damage(mz, my, w, h, k=1.0):
-    """Teeth. w and h: half the size of the mouth that the barrels are in, my: how far they reach."""
-    with part("damage_1", parent="turret"):       # a jaw below them
-        tube(bone, [(-w - .10, my + .42, mz - h * .4), (-w - .07, my + .12, mz - h - .05), (0, my - .02, mz - h - .10), (w + .07, my + .12, mz - h - .05), (w + .10, my + .42, mz - h * .4)], [.05 * k, .06 * k, .065 * k, .06 * k, .05 * k], 9, knob=.2)
+# --- what upgrades add ------------------------------------------------------------
+# Each shows what it does, so that one can tell without reading:
+#   damage   what comes out gets bigger: thicker barrels, a mouth around them, and one more that is a throat
+#   speed    hands that load it: one, another on the other side, and a heart that drives them
+#   range    one more eye on a stalk per level, each higher than the last, and a longer barrel
+#   fire     a flame that always burns at its mouth
+
+limb = mat("pink", (0.80, 0.50, 0.40), .4)                # hands and arms, so that they stand out from the rest
+
+
+def crown(at_, big, count=8, k=1.0):
+    """Gums and fangs around a mouth that opens to the front. at_(angle, out, ahead) is a spot around
+    it, where out is 1 on the gums, and ahead is how far in front of them."""
+    ring = [at_(i * math.tau / 16, 1, 0) for i in range(17)]
+    tube(flesh, ring, [big * k] * 17, 8, knob=.15)
+    for i in range(count):
+        a = (i + .5) * math.tau / count
+        tube(bone, [at_(a, 1.02, -.04), at_(a, 1.22, .12 * k), at_(a, 1.34, .26 * k), at_(a, 1.20, .40 * k)], [big * .95 * k, big * .85 * k, big * .55 * k, .004], 7)
+    for a, l in ((-1.9, .20), (-1.2, .28)):
+        drip(at_(a, 1.05, .02), l * k, .024 * k)
+
+
+def throat(name, pivot, long, r, k=1.0):
+    """One more barrel, which is alive and swallows with every shot."""
+    with part(name, pivot, parent="barrel"):
+        tube(flesh, [(0, .10, -.02), (0, -long * .25, 0), (0, -long * .60, 0), (0, -long, 0)], [r * .75, r * 1.12, r * .92, r * 1.10], 14, knob=.12)
+        rod(hull2, (0, -long * .42, 0), (0, -long * .52, 0), r * 1.14, n=14); rod(bone, (0, -long + .03, 0), (0, -long - .04, 0), r * 1.24, r * 1.30, n=14); rod(black, (0, -long - .03, 0), (0, -long - .048, 0), r * 1.02, n=14)
+        for i in range(7):
+            a = i * math.tau / 7
+            fang((math.cos(a) * r * 1.08, -long - .03, math.sin(a) * r * 1.08), (math.cos(a) * r * .50, -long - .10, math.sin(a) * r * .50), .035 * k)
+        ball(core, 0, -long + .01, 0, r * .62, (1, .5, 1), seg=10); drip((r * .3, -long - .03, -r * 1.1), .18 * k, .022 * k)
+
+
+def swallow(t):
+    """It bulges when it has fired, and rests."""
+    b = cycle(t, [(0, 0), (.10, 1, "out"), (.40, 0), (.52, .45), (.70, 0), (.999, 0)])
+    return (0, 0, 0), (0, 0, 0), (1 + .30 * b, 1 - .14 * b, 1 + .30 * b)
+
+
+ARMS = {}               # part -> how it moves, for moves()
+
+
+def joints(s, target, a, b):
+    """The angles of an arm in the plane of Y and Z, from its shoulder to a target, with its elbow up."""
+    y, z = -(target[0] - s[0]), target[1] - s[1]
+    d = max(abs(a - b) + .01, min(a + b - .005, math.hypot(y, z)))
+    one = math.atan2(z, y) + math.acos(max(-1, min(1, (a * a + d * d - b * b) / (2 * a * d))))
+    e = (math.cos(one) * a, math.sin(one) * a)
+    u = math.atan2(z, y)
+    return one, math.atan2(math.sin(u) * d - e[1], math.cos(u) * d - e[0])
+
+
+def arm(level, side, shoulder, way, frames, a=.42, b=.40, k=1.0, load=None, holds=None):
+    """An arm on the side of the head. way(t): where its hand is, as (y, z). load makes what it carries,
+    at its hand, while holds(t)."""
+    s = (shoulder[1], shoulder[2])
+    angles = [joints(s, way(i / frames), a, b) for i in range(frames + 1)]
+    for i in range(1, len(angles)):               # without jumps from one side of the circle to the other
+        angles[i] = tuple(q + math.tau * round((p - q) / math.tau) for p, q in zip(angles[i - 1], angles[i]))
+    (one, two), out = angles[0], side * .07
+    name, fore = "speed_%d_arm" % level, "speed_%d_fore" % level
+    elbow = (out, -math.cos(one) * a, math.sin(one) * a)
+    hand = Vector((-out, -math.cos(two) * b, math.sin(two) * b))
+    with part(name, shoulder, parent="turret"):
+        ball(hull2, 0, 0, 0, .10 * k, seg=11); rod(chrome, (-side * .10, 0, 0), (side * .09, 0, 0), .06 * k, n=9)
+        e = Vector(elbow)
+        tube(limb, [(0, 0, 0), e * .35 + Vector((out * .6, 0, .02)), e * .75 + Vector((out * .2, 0, 0)), e], [.075 * k, .115 * k, .080 * k, .065 * k], 11, knob=.10)
+        rod(chrome, e * .2 + Vector((0, 0, -.09 * k)), e * .85 + Vector((0, 0, -.07 * k)), .022 * k, n=6)
+    with part(fore, elbow, parent=name):
+        ball(chrome, 0, 0, 0, .078 * k, seg=10)
+        tube(limb, [(0, 0, 0), hand * .35, hand * .8, hand], [.065 * k, .098 * k, .060 * k, .055 * k], 11, knob=.10); rod(paint, hand * .66, hand * .80, .078 * k, n=10)
+        ball(limb, *hand, .085 * k, (.8, 1, 1), seg=11)
+        u = hand.normalized(); v = Vector((0, -u.z, u.y))
+        for q in (-1, 0, 1):                      # fingers that curl around what it holds
+            f = hand + Vector((q * .055 * k, 0, 0))
+            tube(limb, [f, f + u * .10 * k + v * .05 * k, f + u * .15 * k - v * .02 * k, f + u * .10 * k - v * .09 * k], [.034 * k, .032 * k, .028 * k, .012 * k], 6)
+    ARMS[name] = lambda t: ((0, 0, 0), (-(angles[round(t * frames)][0] - one), 0, 0), 1)
+    ARMS[fore] = lambda t: ((0, 0, 0), (-((angles[round(t * frames)][1] - two) - (angles[round(t * frames)][0] - one)), 0, 0), 1)
+    if load is not None:
+        with part("speed_%d_load" % level, hand + hand.normalized() * .09 * k, parent=fore):
+            load()
+        ARMS["speed_%d_load" % level] = lambda t: ((0, 0, 0), (0, 0, 0), 1 if holds(t) else 0)
+
+
+def heart(c, k=1.0, to=()):
+    """It beats twice for every shot, and feeds the arms."""
+    with part("speed_3", c, parent="turret"):
+        ball(core, 0, 0, 0, .19 * k, (1.05, .95, 1.1), lump=.12, seg=18)
         for i in range(5):
-            x = (i - 2) / 2 * w
-            fang((x, my + .04 + abs(x) * .35, mz - h - .07), (x, my - .04 + abs(x) * .35, mz - h + .10 + .04 * (i % 2)), .034 * k)
-        for x, l in ((-w * .7, .16), (w * .15, .26), (w * .8, .12)):
-            drip((x, my + .02 + abs(x) * .35, mz - h - .13), l * k, .022 * k)
-    with part("damage_2", parent="turret"):       # one above, and tusks
-        tube(bone, [(-w - .10, my + .44, mz + h * .5), (-w - .04, my + .16, mz + h + .06), (0, my + .04, mz + h + .12), (w + .04, my + .16, mz + h + .06), (w + .10, my + .44, mz + h * .5)], [.05 * k, .06 * k, .07 * k, .06 * k, .05 * k], 9, knob=.2)
-        for i in range(6):
-            x = (i - 2.5) / 2.5 * w
-            fang((x, my + .08 + abs(x) * .3, mz + h + .07), (x, my + .0 + abs(x) * .3, mz + h - .11 - .04 * (i % 2)), .034 * k)
-        for a, b in ((-.75, -.55), (.35, .5), (.95, .8)):   # slime between the jaws
-            string((a * w, my + .02 + abs(a * w) * .3, mz + h + .02), (b * w, my + .03 + abs(b * w) * .35, mz - h - .04), .017 * k, .0)
-        for s in SIDES:
-            tube(bone, [(s * (w + .10), my + .38, mz - h), (s * (w + .22), my + .10, mz - h - .06), (s * (w + .18), my - .16, mz - .02), (s * (w + .06), my - .28, mz + h * .8)], [.065 * k, .06 * k, .045 * k, .004], 9, knob=.2)
-    with part("damage_3", parent="turret"):       # ribs that hold it all, and a throat
-        for s in SIDES:
-            for q, l in enumerate((.50, .66, .56)):
-                y = my + .62 + q * .15
-                tube(bone, [(s * (w + .06), y, mz - .10), (s * (w + .22 * k), y - .02, mz + .10), (s * (w + .16 * k), y - .10, mz + l * .62), (s * w * .45, y - .30, mz + l + .08)], [.055 * k, .06 * k, .045 * k, .004], 8, knob=.3)
-            tube(flesh, [(s * (w + .02), my + .46, mz + h), (s * (w + .10), my + .26, mz), (s * (w + .02), my + .16, mz - h)], [.055, .075, .05], 8, knob=.2)
-            sheet(skin, [(s * (w + .10), my + .40, mz + h * .5), (s * (w + .06), my + .24, mz + h * .9), (s * (w - .02), my + .13, mz + h + .06)], [(s * (w + .10), my + .40, mz - h * .4), (s * (w + .08), my + .24, mz - h * .8), (s * (w - .02), my + .14, mz - h - .05)], .0)
-        tube(flesh, [(.02, my + .22, mz - h + .01), (-.03, my + .02, mz - h - .03), (.03, my - .12, mz - h - .14), (-.02, my - .14, mz - h - .28)], [.06, .055, .04, .008], 8)
-        drip((-.02, my - .13, mz - h - .26), .20 * k, .02 * k)
+            u = Vector((math.cos(i * math.tau / 5 + .3), 0, math.sin(i * math.tau / 5 + .3)))
+            tube(flesh, [u * .16 * k + Vector((0, -.12 * k, 0)), u * .22 * k + Vector((0, .04, 0)), u * .07 * k + Vector((0, .20 * k, 0))], [.065 * k, .050 * k, .008], 8)
+        drip((.05 * k, .04, -.18 * k), .28 * k, .028 * k)
+    with part("speed_3_veins", parent="turret"):
+        for p in to:
+            q = Vector(p); o = Vector(c); m_ = (o + q) / 2 + Vector((q.x * .35, .10, .06))
+            tube(flesh, [o + (q - o) * .2, m_, q], [.055 * k, .045 * k, .050 * k], 8, knob=.2)
+        box(hull2, c[0], c[1] - .16 * k, c[2] - .10, .24 * k, .12, .16, .02)
 
 
-def speed(x, y, z, reach, k=1.0):
-    """Muscle, from the back of the head (x to the side, y, z) to its cheeks at reach."""
-    with part("speed_1", parent="turret"):
-        for s in SIDES:
-            tube(flesh, [(s * x * .5, y + .02, z), (s * (x + .08), y * .5, z + .04), (s * x, reach, z - .02)], [.07 * k, .10 * k, .035 * k], 10, knob=.15)
-            rod(chrome, (s * (x + .02), y * .8, z - .10), (s * (x + .02), reach, z - .09), .018, n=7)
-            blister((s * (x + .15) * 1.0, y * .55, z + .06), .06 * k, (s, .2, .4)); blister((s * (x + .12), y * .15, z + .0), .04 * k, (s, 0, .2))
-    with part("speed_2", parent="turret"):
-        for s in SIDES:
-            ball(flesh, s * x * .55, y + .04, z + .06, .15 * k, (1, .9, 1.1), lump=.3, seg=15)
-            tube(flesh, [(s * x * .5, y, z + .16), (s * (x + .03), y * .4, z + .21), (s * x * .8, reach + .06, z + .14)], [.06 * k, .085 * k, .03 * k], 9, knob=.2)
-            tube(hose, [(s * x * .6, y + .12, z), (s * (x + .1), y + .10, z - .16), (s * x * .7, y - .12, z - .20)], [.025] * 3, 7)
-            for q, (a, b) in enumerate(((.62, .20), (.95, .12), (.30, .08))):
-                blister((s * x * a, y + .16 * k, z + b), (.055 - .01 * q) * k, (s * .4, 1, .2))
-            drip((s * (x + .04), y * .7, z - .08), .24 * k, .024 * k)
-    with part("speed_3", parent="turret"):        # a heart on its back, held by fingers
-        c = Vector((0, y + .12, z + .20))
-        ball(core, *c, .17 * k, (1, 1, 1.05), lump=.08, seg=18)
-        F = [Vector((math.cos(i * math.tau / 6 + .3), 0, math.sin(i * math.tau / 6 + .3))) for i in range(6)]
-        for i in (0, 2, 3, 5):                    # skin between some of the fingers
-            u, w = F[i], F[(i + 1) % 6]
-            sheet(skin, [c + u * .185 * k + Vector((0, -.06, 0)), c + u * .20 * k + Vector((0, .04, 0)), c + u * .14 * k + Vector((0, .13 * k, 0))], [c + w * .185 * k + Vector((0, -.06, 0)), c + w * .20 * k + Vector((0, .04, 0)), c + w * .14 * k + Vector((0, .13 * k, 0))], .0, 3)
-        for x_, l in ((-.10, .34), (.06, .20)):
-            drip(c + Vector((x_ * k, .02, -.17 * k)), l * k, .026 * k)
-        for i in range(6):
-            u = F[i]
-            tube(flesh, [c + u * .17 * k + Vector((0, -.10, 0)), c + u * .205 * k + Vector((0, .03, 0)), c + u * .07 * k + Vector((0, .19 * k, 0))], [.06 * k, .045 * k, .006], 8)
+def beat(t):
+    b = cycle(t * 2 % 1, [(0, 0), (.14, 1, "out"), (.45, 0), (.999, 0)])
+    return (0, 0, 0), (0, 0, 0), 1 + .28 * b
 
 
-def range_(x, y, z, k=1.0):
-    """Eyes, on the roof of the head at a height of z."""
-    with part("range_1", parent="turret"):        # one that looks over everything
-        tube(flesh, [(x, y + .10, z - .06), (x + .06, y + .13, z + .14), (x + .02, y + .04, z + .30)], [.06, .04, .055], 9, knob=.3)
-        eye(x + .02, y - .02, z + .33, .10 * k, 14)
-        blister((x + .10, y + .13, z + .12), .035 * k, (1, .3, .2)); blister((x + .0, y + .17, z + .04), .045 * k, (0, 1, .3))
-        drip((x + .03, y - .03, z + .24), .12 * k, .015 * k)
-    with part("range_2", parent="turret"):        # a brow full of them
-        for i, (ex, ez, r) in enumerate(((-.22, .02, .046), (-.12, .07, .060), (-.01, .03, .042), (.09, .08, .034))):
-            eye(ex * k, y - .16 + abs(ex) * .2, z + ez, r * k, 10)
-        ball(flesh, -.08 * k, y - .10, z + .02, .15 * k, (1.7, .8, .55), lump=.4, seg=16)
-        drip((-.20 * k, y - .20, z + .0), .13 * k, .016 * k)
-        tube(bone, [(-.30 * k, y - .02, z), (-.18 * k, y - .17, z + .16), (0, y - .20, z + .13), (.16 * k, y - .14, z + .15)], [.03, .045, .045, .015], 8, knob=.3)
-    with part("range_3", parent="turret"):        # horns that hear, and one more above all
-        for s in SIDES:
-            tube(bone, [(s * .16, y + .16, z - .02), (s * .34, y + .24, z + .26), (s * .30, y + .20, z + .56), (s * .16, y + .08, z + .80)], [.06, .055, .04, .004], 9, knob=.35)
-            for q in range(3):
-                rod(chrome, (s * (.33 - .03 * q), y + .23 - .02 * q, z + .30 + .15 * q), (s * (.47 - .05 * q), y + .28, z + .38 + .15 * q), .014, .006, n=6)
-        tube(flesh, [(-x * .8, y + .16, z - .04), (-x - .02, y + .22, z + .22), (-x * .5, y + .12, z + .48)], [.065, .045, .06], 9, knob=.3)
-        eye(-x * .5, y + .05, z + .53, .13 * k, 15)
-        for s in SIDES:                           # ears of skin, held up by the horns
-            sheet(skin, [(s * .17, y + .17, z + .04), (s * .33, y + .24, z + .26), (s * .29, y + .20, z + .56)], [(s * .10, y + .16, z + .04), (s * .13, y + .20, z + .22), (s * .20, y + .17, z + .50)], .03, 4)
-        string((-x * .5, y + .06, z + .42), (x, y + .06, z + .30), .016 * k, .10)
+def stalk(level, x, y, z, h, r):
+    """An eye that looks over what is in front of the tower."""
+    with part("range_%d" % level, (x, y, z), parent="turret"):
+        cyl(chrome, 0, 0, -.05, .085, .10, .07, n=10); cyl(paint, 0, 0, .04, .078, .03, n=10)
+        lean = -x * .35
+        tube(flesh, [(0, 0, 0), (-lean * .6, .05, h * .35), (-lean, .04, h * .7), (-lean * .8, .02, h)], [.055, .042, .040, .060], 9, knob=.25)
+        for q in (.34, .62):
+            if h > .4:
+                rod(hull2, (-lean * q * 1.2, .05, h * q - .025), (-lean * q * 1.2, .05, h * q + .025), .058, n=9)
+        # It looks up a little, or the player would only see the back of it.
+        c, u = Vector((-lean * .8, 0, h + r * .8)), Vector((0, -.74, .67))
+        ball(flesh, *(c - u * r * .62), r * 1.06, lump=.25, seg=12); ball(cyan, *c, r * 1.08, seg=14)
+        rod(black, c + u * r * .84, c + u * r * 1.12, r * .50, r * .42, n=9)
+        rim = [Vector((math.cos(a) * r * 1.06, 0, 0)) + Vector((0, .67, .74)) * math.sin(a) * r * 1.06 + c - u * r * .12 for a in [q * math.pi / 5 for q in range(11)]]
+        tube(flesh, rim, [r * .20] * 11, 6)       # lids
+
+
+def stare(late):
+    """The shot throws it back, and it swings until it looks ahead again."""
+    return lambda t: ((0, 0, 0), (cycle(max(0, t - late), [(0, 0), (.10, .26, "out"), (.32, -.16), (.50, .06), (.66, 0), (.999, 0)]), 0, 0), 1)
 
 
 reset(.7)
@@ -190,9 +229,38 @@ with part("barrel", parent="turret"):
     for s in SIDES:
         rod(hull2, (s * .11, -.1, .15), (s * .11, -.70, .16), .062, .050)
         rod(chrome, (s * .11, -.36, .154), (s * .11, -.42, .155), .074); rod(hull, (s * .11, -.66, .16), (s * .11, -.80, .163), .078, .066); rod(black, (s * .11, -.80, .163), (s * .11, -.804, .163), .042, n=10)
-damage(.16, -.62, .20, .09)
-speed(.27, .34, .20, -.26)
-range_(.16, .10, .42)
+SHOT = .8                                         # seconds that all of this takes
+with part("damage_1", parent="barrel"):           # twice as thick
+    for q in SIDES:
+        rod(hull, (q * .12, -.30, .155), (q * .12, -.80, .163), .098, .108, n=12); rod(paint, (q * .12, -.42, .157), (q * .12, -.48, .158), .114, n=12); rod(hull2, (q * .12, -.70, .162), (q * .12, -.86, .164), .122, .130, n=12); rod(black, (q * .12, -.85, .164), (q * .12, -.866, .164), .092, n=12)
+with part("damage_2", parent="barrel"):           # a mouth around both
+    crown(lambda a, out, ahead: Vector((math.cos(a) * .27 * out, -.66 - ahead, .16 + math.sin(a) * .185 * out)), .058, 9)
+throat("damage_3", (0, -.10, .44), .72, .150)              # and a third that is all throat
+with part("speed_1", parent="turret"):            # a box of shells, and the slot they go in
+    box(hull, .44, .50, -.06, .26, .30, .24, .03); box(hull2, .30, .42, -.02, .20, .14, .14, .02); box(tint, .44, .50, .02, .27, .31, .06, .01)
+    for q in range(4):
+        x, y = .38 + .12 * (q % 2), .43 + .14 * (q // 2); cyl(gold, x, y, .14, .045, .12, n=8); cyl(paint, x, y, .26, .045, .08, .010, n=8)
+    box(hull2, .38, -.20, .20, .22, .26, .10, .02); box(black, .43, -.20, .295, .10, .18, .015, 0)
+with part("speed_2", parent="turret"):
+    box(hull2, -.32, -.20, .36, .16, .24, .08, .02); box(black, -.32, -.20, .435, .10, .16, .015, 0)
+
+
+def shell():
+    rod(gold, (0, .09, 0), (0, -.06, 0), .052, n=8); rod(paint, (0, -.06, 0), (0, -.16, 0), .052, .010, n=8)
+
+
+hands = lambda slot, box_: lambda t: cycle(t, [(0, slot), (.10, slot), (.34, box_), (.48, box_), (.72, ((slot[0] + box_[0]) / 2 + .02, .98)), (.94, slot, "in")])
+right, left = hands((-.22, .42), (.48, .46)), hands((-.20, .56), (.34, .60))
+arm(1, 1, (.44, .20, .26), right, 24, a=.46, b=.44, k=1.2, load=shell, holds=lambda t: .46 < t < .95)
+arm(2, -1, (-.36, .26, .42), lambda t: left((t + .5) % 1), 24, a=.42, b=.40, k=1.2, load=shell, holds=lambda t: .46 < (t + .5) % 1 < .95)
+heart((0, .56, .30), 1.0, [(.44, .20, .26), (-.36, .26, .42)])
+for n_, (x, y, h, r) in enumerate(((.17, .06, .26, .115), (-.17, .14, .54, .125), (.03, .26, .86, .150)), 1):
+    stalk(n_, x, y, .42, h, r)
+    with part("range_%d_tube" % n_, parent="barrel"):
+        for q in SIDES:
+            y0 = -.80 - .14 * (n_ - 1)
+            rod(hull2, (q * .12, y0 + .03, .163), (q * .12, y0 - .14, .164), .064 - .004 * n_, n=10); rod(bone, (q * .12, y0 - .10, .164), (q * .12, y0 - .15, .164), .085, .080, n=10); rod(black, (q * .12, y0 - .14, .164), (q * .12, y0 - .154, .164), .045, n=10)
+GRAFTS = dict(speed_3=beat, damage_3=swallow, range_1=stare(0), range_2=stare(.03), range_3=stare(.06))
 # With each shot a casing flies out, the magazine turns on, and a ram pushes the next shell in
 with part("mount", parent="turret"):
     # a cradle on the side of the turret holds the magazine from below and at both ends
@@ -222,7 +290,7 @@ def thrown(t):
     return (.15 + .75 * u, .25 * u, .55 * u - 1.5 * u * u), (9 * u, 2 * u, 5 * u), 1.0
 
 
-moves("fire", .8, casing=thrown,
+moves("fire", SHOT, casing=thrown, **GRAFTS, **ARMS,
       drum=lambda t: ((0, 0, 0), (0, math.tau / 6 * cycle(t, [(0, 0), (.24, 0), (.40, 1.22, "in"), (.50, 1), (.999, 1)]), 0), 1),
       ram=lambda t: ((0, cycle(t, [(0, 0), (.10, .16, "out"), (.52, .16), (.64, -.14, "in"), (.74, -.14), (.92, 0)]), 0), (0, 0, 0), 1))
 export("tower")
@@ -246,14 +314,44 @@ with part("barrel", parent="turret"):
         for z in (.18, .36):
             rod(hull2, (x, -.2, z), (x * 1.25, -.46, z + (z - .27) * .3), .085, .1); rod(tint, (x * 1.2, -.44, z + (z - .27) * .28), (x * 1.28, -.5, z + (z - .27) * .33), .115, .122)
             rod(black, (x * 1.27, -.49, z + (z - .27) * .33), (x * 1.28, -.505, z + (z - .27) * .33), .09)
-damage(.27, -.42, .32, .24, 1.1)
-speed(.34, .34, .24, -.18, 1.1)
-range_(.22, .12, .47)
-with part("fire_1", parent="turret"):             # glands that drip fire into its mouth
-    for s in SIDES:
-        ball(flesh, s * .40, -.02, .08, .11, (1, 1.3, 1), lump=.3, seg=13); ball(amber, s * .43, -.12, .08, .07, seg=11)
-        tube(flesh, [(s * .40, -.10, .06), (s * .36, -.34, .02), (s * .26, -.50, .06)], [.06, .045, .035], 8, knob=.2); ball(amber, s * .25, -.53, .07, .045, seg=9)
-        blister((s * .47, .08, .12), .055, (s, .2, .3)); drip((s * .26, -.53, .04), .22, .02)
+ARMS.clear()
+BORES = [(x, z) for x in (-1, 1) for z in (-1, 1)]
+bore = lambda x, z, far: Vector((x * (.166 + far * .10), -.50 - far, .27 + z * (.117 + far * .12)))
+with part("damage_1", parent="barrel"):           # horns, so that each spits a wider load
+    for x, z in BORES:
+        rod(hull, bore(x, z, -.10), bore(x, z, .10), .122, .138, n=12); rod(paint, bore(x, z, .07), bore(x, z, .11), .148, .154, n=12); rod(black, bore(x, z, .10), bore(x, z, .118), .118, n=12)
+with part("damage_2", parent="barrel"):           # a mouth around all four
+    crown(lambda a, out, ahead: Vector((math.cos(a) * .42 * out, -.40 - ahead, .27 + math.sin(a) * .34 * out)), .066, 10, 1.05)
+throat("damage_3", (0, -.16, .74), .56, .150)     # and two that are all throat
+throat("damage_3_low", (0, -.24, -.14), .46, .135)
+# Pumps that fill it, each with a hand on it. The handle is down when it fires.
+PUMP = lambda t: cycle(t, [(0, 0), (.12, 0), (.46, .36), (.62, .36), (.92, 0, "in")])
+for n_, q, late in ((1, 1, 0), (2, -1, .5)):
+    x = q * .54
+    with part("speed_%d" % n_, parent="turret"):
+        box(hull2, q * .44, -.06, .02, .18, .14, .10, .02); cyl(hull, x, -.06, -.16, .105, .10, n=12); cyl(amber, x, -.06, -.06, .088, .22, n=12, bevel=0); cyl(hull, x, -.06, .16, .105, .08, n=12)
+    with part("speed_%d_rod" % n_, (x, -.06, .24), parent="turret"):
+        rod(chrome, (0, 0, -.30), (0, 0, .10), .034, n=8); rod(paint, (-.11, 0, .11), (.11, 0, .11), .042, n=8)
+    down = lambda t, late=late: PUMP((t + late) % 1)
+    # It rests as it is when it begins, so what moves it is told from there.
+    ARMS["speed_%d_rod" % n_] = lambda t, down=down: ((0, 0, down(t)), (0, 0, 0), 1)
+    arm(n_, q, (q * .46, .34, .34), lambda t, down=down: (-.02, .44 + down(t)), 21, a=.38, b=.38, k=1.2)
+heart((0, .56, .30), 1.15, [(.46, .34, .34), (-.46, .34, .34)])
+for n_, (x, y, h, r) in enumerate(((.22, .10, .22, .120), (-.22, .16, .50, .130), (.03, .28, .84, .155)), 1):
+    stalk(n_, x, y, .47, h, r)
+    with part("range_%d_tube" % n_, parent="barrel"):
+        for x_, z_ in BORES:
+            f0 = .11 * (n_ - 1)
+            rod(hull2, bore(x_, z_, f0 - .02), bore(x_, z_, f0 + .11), .098, n=10); rod(bone, bore(x_, z_, f0 + .07), bore(x_, z_, f0 + .115), .118, .112, n=10); rod(black, bore(x_, z_, f0 + .11), bore(x_, z_, f0 + .122), .080, n=10)
+with part("fire_1", parent="turret"):             # glands that feed a flame at each corner of its mouth
+    for q in SIDES:
+        ball(flesh, q * .36, -.22, -.06, .12, (1, 1.25, 1), lump=.25, seg=13); ball(amber, q * .40, -.31, -.07, .075, seg=10)
+        tube(flesh, [(q * .36, -.28, -.08), (q * .38, -.46, -.06), (q * .36, -.60, .0)], [.065, .048, .044], 8, knob=.2); rod(hull2, (q * .36, -.56, -.02), (q * .36, -.66, .02), .058, .066, n=9)
+for q, n_ in ((-1, "l"), (1, "r")):
+    with part("fire_1_" + n_, (q * .36, -.66, .02), parent="turret"):
+        rod(amber, (0, .02, 0), (0, -.10, .05), .040, .075, n=8); rod(amber, (0, -.10, .05), (0, -.24, .20), .075, .004, n=8); rod(glow, (0, .0, .01), (0, -.13, .09), .034, .01, n=7)
+burst = lambda t: ((0, 0, 0), (0, 0, 0), (1 + .8 * cycle(t, [(0, 0), (.06, 1, "out"), (.45, 0), (.999, 0)]) + .15 * math.sin(t * 70) * (t > .02), 1 + 1.1 * cycle(t, [(0, 0), (.06, 1, "out"), (.45, 0), (.999, 0)]), 1 + .5 * cycle(t, [(0, 0), (.06, 1, "out"), (.45, 0), (.999, 0)])))
+moves("fire", .7, **GRAFTS, damage_3_low=swallow, fire_1_l=burst, fire_1_r=burst, **ARMS)
 export("scatter_tower")
 
 reset(.7)
@@ -283,29 +381,42 @@ with part("barrel", parent="turret"):
 d, up = Vector((0, -.62, .785)), Vector((0, .785, .62))
 end = Vector((0, .06, .3)) + d * .70
 ring = lambda a, r, l: end + Vector((math.cos(a) * r, 0, 0)) + up * math.sin(a) * r + d * l
-with part("damage_1", parent="turret"):           # teeth around its lips
-    for i in range(9):
-        a = i * math.tau / 9
-        fang(ring(a, .215, -.03), ring(a, .12, .13), .036)
-    for a, l in ((math.pi * 1.35, .24), (math.pi * 1.6, .34)):
-        drip(ring(a, .22, -.02), l, .025)
-with part("damage_2", parent="turret"):           # fingers of bone that aim it
-    for i in range(6):
-        a = i * math.tau / 6 + .52
-        tube(bone, [ring(a, .21, -.52), ring(a, .285, -.28), ring(a, .27, -.02), ring(a, .30, .16), ring(a, .16, .34)], [.05, .06, .05, .045, .004], 8, knob=.3)
-with part("damage_3", parent="turret"):           # lips, a glow in its throat, and spikes along the back
-    for i in range(8):
-        a = i * math.tau / 8
-        ball(flesh, *ring(a, .225, -.04), .085, lump=.3, seg=10)
-    ball(core, *(end - d * .02), .15, (1, 1, .6), seg=14)
-    for a in (.4, 2.2, 4.0):
-        string(ring(a, .20, .0), ring(a + 2.2, .20, .02), .018, .02)
-    for i in range(0, 6, 2):                      # skin between the fingers
-        a, b = i * math.tau / 6 + .52, (i + 1) * math.tau / 6 + .52
-        sheet(skin, [ring(a, .25, -.40), ring(a, .285, -.22), ring(a, .27, -.02), ring(a, .28, .10)], [ring(b, .25, -.40), ring(b, .285, -.22), ring(b, .27, -.02), ring(b, .28, .10)], .0, 4)
-    for i in range(4):
-        c = end - d * (.12 + .17 * i) + up * .20
-        fang(c, c + up * (.34 - .04 * i) + d * -.10, .055)
-speed(.28, .28, .14, -.24, .95)
-range_(.27, .16, .44, .9)
+ARMS.clear()
+with part("damage_1", parent="barrel"):           # a wider barrel, for wider shells
+    rod(hull, p + d * .22, p + d * .64, .225, .245, n=16); rod(paint, p + d * .34, p + d * .41, .252, n=16); rod(hull2, p + d * .60, end + d * .05, .262, .300, n=16); rod(black, end + d * .04, end + d * .058, .225, n=16)
+with part("damage_2", parent="barrel"):           # with a mouth around it
+    crown(lambda a, out, ahead: ring(a, .285 * out, ahead - .06), .066, 8, 1.05)
+with part("damage_3", p + d * .06, parent="barrel"):   # and a sac that swells before it spits
+    ball(flesh, 0, 0, 0, .34, (1.12, .95, .92), lump=.22, seg=18); ball(core, 0, .06, .20, .20, (1.15, 1, .7), seg=12)
+    for x, y, z, r in ((.33, -.05, .10, .10), (-.34, .04, .06, .12), (.22, .22, .16, .09), (-.16, .26, .10, .10)):
+        ball(slime, x, y, z, r, seg=9)
+for n_, q in ((1, 1), (2, -1)):                   # baskets of shells on both sides, and trays that lead into it
+    with part("speed_%d" % n_, parent="turret"):
+        box(hull, q * .44, .34, .02, .24, .30, .20, .03); box(hull2, q * .32, .26, .06, .16, .14, .12, .02); box(paint, q * .44, .34, .10, .25, .31, .05, .01)
+        for i in range(4):
+            x, y = q * .44 - .055 + .11 * (i % 2), .27 + .14 * (i // 2); cyl(paint, x, y, .18, .062, .12, n=8); cyl(hull2, x, y, .30, .060, .09, .012, n=8)
+        box(hull2, q * .34, -.10, .50, .26, .26, .06, .02, (.35, 0, 0)); box(black, q * .38, -.10, .555, .14, .20, .015, 0, (.35, 0, 0))
+
+
+def bomb():
+    ball(paint, 0, -.02, 0, .085, seg=9); rod(hull2, (0, .02, 0), (0, .15, 0), .045, .06, n=8)
+
+
+serve = lambda t: cycle(t, [(0, (-.12, .70)), (.14, (-.12, .70)), (.36, (.36, .52)), (.50, (.36, .52)), (.74, (.12, 1.22)), (.93, (-.12, .70), "in")])
+arm(1, 1, (.44, .10, .42), serve, 48, a=.46, b=.44, k=1.25, load=bomb, holds=lambda t: .48 < t < .94)
+arm(2, -1, (-.44, .10, .42), lambda t: serve((t + .5) % 1), 48, a=.46, b=.44, k=1.25, load=bomb, holds=lambda t: .48 < (t + .5) % 1 < .94)
+heart((0, .46, .34), 1.0, [(.38, .10, .42), (-.38, .10, .42)])
+for n_, (x, y, h, r) in enumerate(((.25, .22, .34, .115), (-.25, .24, .62, .125), (.0, .34, .92, .150)), 1):
+    stalk(n_, x, y, .40, h, r)
+    with part("range_%d_tube" % n_, parent="barrel"):
+        q = end + d * .13 * (n_ - 1)
+        rod(hull2, q - d * .02, q + d * .13, .205, .200, n=16); rod(bone, q + d * .08, q + d * .135, .232, .226, n=16); rod(black, q + d * .13, q + d * .142, .165, n=16)
+
+
+def spit(t):
+    b = cycle(t, [(0, 0), (.08, -.30, "out"), (.35, 0), (.62, .22), (.80, .0), (.999, 0)])
+    return (0, 0, 0), (0, 0, 0), (1 + b, 1 + b * .8, 1 + b)
+
+
+moves("fire", 1.6, **{**GRAFTS, "damage_3": spit}, **ARMS)
 export("mortar")

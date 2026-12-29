@@ -10,6 +10,12 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-29
 
+### Upgrades of towers show what they do
+Each upgrade adds something that does the job it is bought for, instead of only more flesh and bone.
+- **Decided by Evan:** that the upgrades get "the same treatment" as the movements of units and buildings, "so they make a bit more visual sense".
+- **Result:** the Gun Tower, the Scatter Tower and the Mortar. It replaces the teeth, muscles and horns of before.
+- **Unconfirmed:** what each of them shows. Damage: a wider barrel, a mouth around it, and a throat that shoots along, and the shots, flashes and hits get bigger too. Speed: an arm that loads it, a second one, and a heart that drives them. Range: one more eye on a stalk per level, and a longer barrel. Fire: a flame that burns at its mouth and flares up with every shot.
+
 ### Units and natives can catch fire
 One by one, also within a squad. They burn on after they have left the fire.
 - **Decided by Evan:** that individual units can be set on fire, that it shows on them, and that the flames do damage.
@@ -465,7 +471,7 @@ Everything shows signs of wear as it takes damage. It is not worn from the start
 A second pass on the Gun, Scatter and Mortar turrets, now that the player's species is more explicit.
 - **Why:** the species is being established more explicitly.
 - **Result:** in `main`. Only looks changed.
-- **Unconfirmed:** the design. A turret is a head with one lens on a neck, and holds on to the ground with claws. Damage gives it teeth, jaws and ribs, speed gives it muscle and a heart, range gives it eyes and horns, and fire gives it glands.
+- **Unconfirmed:** the design. A turret is a head with one lens on a neck, and holds on to the ground with claws. What its upgrades add was replaced by "Upgrades of towers show what they do".
 
 ### The Juggernaut has a mighty upgrade tree
 It branches, and every step looks bigger and more monstrous than the one before.

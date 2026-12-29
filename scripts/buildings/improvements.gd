@@ -108,6 +108,9 @@ static func _improve(attack: AttackAbility, levels: Dictionary) -> AttackAbility
 		result.interval /= step.speed_factor
 		result.reach *= step.reach_factor
 		result.ignites = maxf(result.ignites, step.ignites)
+	# Shots that hurt more look bigger, but not by as much, or they would hide the fight.
+	if result.look != null and result.damage > attack.damage:
+		result.look = result.look.enlarged(sqrt(result.damage / attack.damage))
 	return result
 
 
