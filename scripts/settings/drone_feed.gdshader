@@ -10,11 +10,11 @@ uniform float strength : hint_range(0.0, 1.0) = 0.2;
 // How bad the reception is: snow, tearing lines and echoes.
 uniform float interference : hint_range(0.0, 1.0) = 0.15;
 // How far bright things shine.
-uniform float glow : hint_range(0.0, 1.0) = 0.5;
+uniform float glow : hint_range(0.0, 1.0) = 0.35;
 // How much detail the tape lost.
-uniform float softness : hint_range(0.0, 1.0) = 0.2;
+uniform float softness : hint_range(0.0, 1.0) = 0.15;
 // The rim of the tube and the reflection on it.
-uniform float glass : hint_range(0.0, 1.0) = 0.5;
+uniform float glass : hint_range(0.0, 1.0) = 0.7;
 // The share of the frame before that the tube still shows.
 uniform float kept : hint_range(0.0, 1.0) = 0.0;
 
