@@ -100,7 +100,7 @@ The game can look as if a drone sent it by antenna to a television of the 1980s:
 ## Settings
 F10, the button at the top left, or the menu open the settings, which pause the game. They take effect at once, and are kept for the next time.
 - **Drone feed**: on or off, strength, interference (how bad the reception is), glow, afterimage, softness, glass, the readout, and whether it lies over the interface or only over the world.
-- **Saving, window and camera**: whether runs save themselves, full screen, whether the edges of the window move the camera, and how fast it moves.
+- **Saving, window and camera**: whether runs save themselves, full screen, whether the edges of the window move the camera, how fast it moves, and how much it wobbles: like a drone, the camera leans into each movement and swings for about a second where it stops. While the ground is dragged along it stays under the cursor.
 - **Performance**: whether it shows what takes the time of every frame, and whether it writes that down for every run.
 
 ## Weather

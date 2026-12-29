@@ -4,8 +4,8 @@ class_name SettingsWindow
 extends ModalWindow
 
 const WINDOW_SIZE := Vector2(620.0, 680.0)
-const ROW: float = 30.0
-const CONTROL_SIZE := Vector2(200.0, 26.0)
+const ROW: float = 27.0
+const CONTROL_SIZE := Vector2(200.0, 24.0)
 
 ## A heading alone, or an id in Settings, its name, what it does, and for a slider its
 ## lowest and highest value.
@@ -25,6 +25,7 @@ const ROWS: Array[Array] = [
 	[&"full_screen", "Full screen", "Fill the whole screen."],
 	[&"edge_panning", "Move at the edges", "The camera moves while the cursor is at an edge of the window."],
 	[&"pan_speed", "Camera speed", "For the arrow keys and the edges of the window.", 0.25, 2.5],
+	[&"camera_sway", "Camera wobble", "It swings like a drone that settles, each time it has moved.", 0.0, 1.0],
 	["Performance and records"],
 	[&"show_performance", "Show it (F4)", "What takes how much of the time of every frame."],
 	[&"record_performance", "Record it", "Writes it into the folder telemetry of the game, for every run. It stays on this computer."],

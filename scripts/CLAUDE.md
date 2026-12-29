@@ -8,5 +8,6 @@ Each folder here has a `CLAUDE.md` of its own where it needs one. For what is bu
 - **Settings are shared.** One data file serves everything of its type. Never write to it during play. Keep what changes in the system, or in an object per thing such as `Weapon`, `Mover` or `PlayerUnit`.
 - **Positions are flat.** Work everything out with `y = 0`. Add height only when drawing (`Terrain.lift`), or ask for it with `Terrain.ground_height`.
 - **Swarms are data, not nodes.** Units and enemies are plain objects drawn by one `PoseModel` per type. Don't add a node per unit.
+- **The camera swings a little after it moved** (`CameraSway`). Ask the camera itself for rays and places on screen, as everything does, and that stays right.
 - **Autoloads outlive a run.** Change scenes only through `GameRun`. An autoload that keeps something about a run must clear it: `Economy`, `BuildGrid` and `NavManager` in `reset`, `Terrain` in `begin`.
 - **Style:** static types everywhere, `##` comments that say what a class is for and who uses it, and names a player would recognize.

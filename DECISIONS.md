@@ -16,6 +16,12 @@ They stand side by side at the top of the saved games, each with its own button 
 - **Result:** in `main`, in a run, in the main menu and at the end of a run.
 - **Unconfirmed:** that a system save is any that the game makes by itself, so an autosave or the one from leaving, whichever is newer. That the player's own saves come below, and older system saves last. That these two have no button to delete them.
 
+### The camera settles like a drone
+Each time the camera has moved, it swings a little until it is still.
+- **Decided by Evan:** the wobble, like a drone settling in a spot, and that it can be configured.
+- **Result:** in `main`, as "Camera wobble" in the settings. 0 turns it off.
+- **Unconfirmed:** that it starts at 30%, and is there without the drone feed too. That it takes about a second to settle, and that turning and zooming cause it too. That it doesn't drift while nothing moves, and doesn't start while the player drags the view with the mouse, only when they let go.
+
 ### The enemies are called locals
 Everything a player reads says "locals" instead of "natives", such as "No locals alerted".
 - **Decided by Evan:** the word. Evan hates the term "natives", and the new one must read well in short messages.
