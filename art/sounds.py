@@ -645,22 +645,29 @@ def steam():
 # Steps. Those of the giants are always heard, the others only of whoever is selected.
 
 def servo_step(size=1.0):
-    """A motor whines up and down as the leg swings, and a metal foot comes down."""
-    swing = 0.26 * size ** 0.5
+    """A geared motor hums as the leg swings, and a heavy metal foot comes down. The motor is low and
+    soft: a high one squeaks."""
+    swing = 0.24 * size ** 0.4
     t = seconds(swing)
-    bend = 1.0 + 0.55 * np.sin(np.pi * np.minimum(t / swing * 1.15, 1.0)) ** 1.3
-    phase = np.cumsum(rng.uniform(300, 325) / size ** 0.6 * bend) / RATE
-    # Teeth that run over each other, above the turn of the motor itself.
-    whine = 0.6 * np.sin(2 * np.pi * phase) + 0.5 * np.sin(2 * np.pi * phase * 3) + 0.35 * np.sin(
-        2 * np.pi * phase * 5 + np.sin(2 * np.pi * phase)) + 0.2 * np.sin(2 * np.pi * phase * 9)
-    whine *= np.minimum(t / 0.03, 1.0) * np.minimum((swing - t) / 0.03, 1.0)
-    out = np.zeros(int((swing + 0.55) * RATE))
-    put_once(out, whine, 0.0, 0.42)
-    foot = ring_of(rng.uniform(265, 285) / size, [1.0, 1.51, 2.37, 3.6], 0.5, 0.075)
-    put_once(out, foot, swing - 0.01, 0.8)
-    put_once(out, tone(0.4, 130 / size ** 0.5, 48, 0.04) * fade(0.4, 0.001, 0.07 * size), swing - 0.01, 1.7)
-    put_once(out, noise(0.05, 700, 2600) * fade(0.05, 0.0008, 0.008), swing - 0.01, 0.5)
-    return crush(out, 1.2)
+    bend = 1.0 + 0.3 * np.sin(np.pi * t / swing)
+    phase = np.cumsum(rng.uniform(125, 135) / size ** 0.4 * bend) / RATE
+    hum = np.sin(2 * np.pi * phase) + 0.6 * np.sin(2 * np.pi * phase * 2) + 0.35 * np.sin(
+        2 * np.pi * phase * 3 + 0.8 * np.sin(2 * np.pi * phase))
+    # The teeth of the gears, more of a rattle than a note.
+    hum *= 0.75 + 0.25 * np.sin(2 * np.pi * phase / 3)
+    hum = band(hum + noise(swing, 200, 700) * 0.12, 90, 800) * np.sin(np.pi * t / swing)
+    foot = metal_foot(size)
+    out = np.zeros(int((swing + 0.01) * RATE) + len(foot))
+    put_once(out, hum, 0.0, 0.5)
+    put_once(out, foot, swing - 0.02)
+    return out
+
+
+def metal_foot(size=1.0):
+    out = ring_of(rng.uniform(170, 195) / size ** 0.7, [1.0, 1.51, 2.37], 0.5, 0.06) * 0.9
+    out += tone(0.5, 115 / size ** 0.4, 40, 0.045) * fade(0.5, 0.001, 0.06 * size ** 0.5) * 0.9
+    out += noise(0.5, 120, 900) * fade(0.5, 0.001, 0.025) * 0.9
+    return crush(out, 1.3)
 
 
 def servo_step_large():
@@ -669,6 +676,11 @@ def servo_step_large():
 
 def servo_step_huge():
     return servo_step(2.2)
+
+
+def giant_foot():
+    """One of several giants: only the foot."""
+    return metal_foot(1.6)
 
 
 def step_heavy():
@@ -839,7 +851,8 @@ ONCE = [gun, gun_heavy, cannon, mortar, bow, spit, beam, landing, knock, knock_h
         clash_heavy, death, death_heavy, explosion, burst, collapse, switch, scatter, rifle,
         rifle_many, rail, great_gun, sling, heave, claw, claw_many, slash, slash_many, maul, shield, slam, piston,
         spear, spear_many, sword, sword_many, butt, butt_many, gears, lance, ram, steam, servo_step,
-        servo_step_large, servo_step_huge, step_heavy,
+        servo_step_large, servo_step_huge, giant_foot,
+        step_heavy,
         step_heavy_many, step_light, step_light_many, step_claws, step_claws_many, step_wet,
         step_wet_many, step_walker, step_walker_many, step_wheel, step_wheel_many, death_city,
         death_kingdom, death_industry, death_clockwork, death_horse, death_timber, death_boiler]

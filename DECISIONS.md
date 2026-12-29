@@ -21,6 +21,11 @@ An explosion shoves the drone away from it, and it rattles until it has settled.
 - **Result:** in `main`.
 - **Unconfirmed:** that it goes for all rows of the formation, so those who shoot also pass those who can't fight. That those in the way slow down to a quarter meanwhile. That whoever has arrived already stays where it is, and the others go around it. How early they step aside (6 cells) and how fast (60% of their speed).
 
+### The giants' steps are lower, and simpler in numbers
+- **Decided by Evan:** the sounds of the giants were "a bit too squeaky" and "a little obnoxious when you have a lot of them".
+- **Result:** in `main`. The motor is more than an octave lower, without its high overtones.
+- **Unconfirmed:** that from three walking giants on only their feet are heard, at most two at a time.
+
 ### Selected units are heard as they walk
 - **Decided by Evan:** smaller units do have movement noises while they are selected, driven by the members of the group, so that moving a whole army sounds like a cacophony. This replaces that nothing smaller than a giant makes any, in the entry below.
 - **Result:** in `main`. Six kinds of steps, one for every few types of unit.

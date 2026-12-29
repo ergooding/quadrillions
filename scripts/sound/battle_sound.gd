@@ -29,6 +29,9 @@ var _own: AudioStreamPlayer3D = null
 var _switch: AudioStreamPlayer3D = null
 ## Those whose steps are heard: who -> [where it was, how far it is to its next step].
 var _walks: Dictionary = {}
+## How many giants have walked since the last frame, and in the one before.
+var _giants: int = 0
+var _giants_before: int = 0
 
 
 func _ready() -> void:
@@ -129,6 +132,8 @@ static func _death_of(data: EntityData, usual: SoundKind) -> SoundKind:
 func _hear_steps() -> void:
 	var before := _walks
 	_walks = {}
+	_giants_before = _giants
+	_giants = 0
 	for unit: PlayerUnit in unit_manager.units:
 		var set := unit.data.sound
 		if set == null or set.step == null or unit.flight != null:
@@ -138,21 +143,21 @@ func _hear_steps() -> void:
 			continue
 		var length := set.step_length if set.step_length > 0.0 else unit.data.stride
 		if unit.squad == null:
-			_walk(unit, unit.position, set.step, length, is_selected, before)
+			_walk(unit, unit.position, set, length, is_selected, before)
 			continue
 		for member: Squad.Member in unit.squad.members:
 			if member.flight == null:
-				_walk(member, member.position, set.step, length, is_selected, before)
+				_walk(member, member.position, set, length, is_selected, before)
 	for building: Node3D in BuildGrid.walking_buildings():
 		var set := (building.get_meta("building_data") as BuildingData).sound
 		if set != null and set.step != null:
 			_walk(
-				building, building.position, set.step, set.step_length,
+				building, building.position, set, set.step_length,
 				selection.buildings.has(building), before)
 
 
 func _walk(
-		who: Object, at: Vector3, step: SoundKind, length: float, is_selected: bool,
+		who: Object, at: Vector3, set: SoundSet, length: float, is_selected: bool,
 		before: Dictionary) -> void:
 	var walk: Array = before.get(who, [])
 	if walk.is_empty():
@@ -160,10 +165,13 @@ func _walk(
 		walk = [at, randf() * length]
 	var way := Vector2(at.x - walk[0].x, at.z - walk[0].z).length()
 	walk[0] = at
+	if set.is_always_heard and way > 0.0:
+		_giants += 1
 	walk[1] -= way
 	if walk[1] <= 0.0:
 		walk[1] = length
-		voices.hear(step, at, 1.0, is_selected)
+		var is_one_of_many := set.step_in_group != null and _giants_before >= recipe.giants_from
+		voices.hear(set.step_in_group if is_one_of_many else set.step, at, 1.0, is_selected)
 	_walks[who] = walk
 
 

@@ -80,6 +80,8 @@ extends Resource
 @export var feed_own_less: float = 8.0
 ## The rest of the battle is so much quieter meanwhile, in decibels.
 @export var feed_rest: float = 15.0
+## So many giants that walk at once are several. See SoundSet.step_in_group.
+@export var giants_from: int = 3
 ## Seconds it takes to change over.
 @export var feed_time: float = 0.2
 ## What is always heard of a selected building that stands still and whose SoundSet names nothing.
