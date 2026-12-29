@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="TutorialData" load_steps=57 format=3]
+[gd_resource type="Resource" script_class="TutorialData" load_steps=60 format=3]
 
 [ext_resource type="Script" path="res://scripts/tutorial/tech_check.gd" id="tech_check"]
 [ext_resource type="Resource" path="res://resources/tech_data/grafting.tres" id="grafting"]
@@ -19,6 +19,7 @@
 [ext_resource type="Script" path="res://scripts/tutorial/settlement_check.gd" id="settlement_check"]
 [ext_resource type="Script" path="res://scripts/tutorial/wave_check.gd" id="wave_check"]
 [ext_resource type="Resource" path="res://resources/building_data/laboratory.tres" id="laboratory"]
+[ext_resource type="Resource" path="res://resources/building_data/trajectory_chapel.tres" id="trajectory_chapel"]
 [ext_resource type="Resource" path="res://resources/unit_data/breaker.tres" id="breaker"]
 [ext_resource type="Resource" path="res://resources/unit_data/marksman.tres" id="marksman"]
 
@@ -188,7 +189,7 @@ building = ExtResource("laboratory")
 script = ExtResource("step_script")
 id = "laboratory"
 title = "Build a Laboratory"
-detail = "Open Civic [I] and pick the Laboratory [S]. Research there opens better troops, towers and buildings."
+detail = "Open Civic [I] and pick the Laboratory [S]. Research there opens stronger troops."
 lines = PackedStringArray("The dead go to Canon Bartle in the Laboratory, who asks them what they'd like to be.", "Knock before you go in. The door was a deacon.")
 check = SubResource("laboratory_check")
 points_to = ExtResource("laboratory")
@@ -201,7 +202,7 @@ tech = ExtResource("grafting")
 script = ExtResource("step_script")
 id = "research"
 title = "Research Grafting"
-detail = "Click the Laboratory, open Flesh [L] and pick Grafting [G]. It takes organic material."
+detail = "Click the Laboratory and pick Grafting [G]. It takes organic material."
 lines = PackedStringArray("Grafting is how one arm becomes several.", "I've lent you a barrel to start with. I'd like the barrel back.")
 check = SubResource("research_check")
 points_to = ExtResource("grafting")
@@ -219,6 +220,19 @@ detail = "Click the Barracks and train 4 Breakers [B]."
 lines = PackedStringArray("Breakers stand in the way. They're good at it. They also eat walls.", "If a big wave comes, get them home behind the towers.")
 check = SubResource("army_check")
 points_to = ExtResource("breaker")
+
+[sub_resource type="Resource" id="chapel_check"]
+script = ExtResource("building_check")
+building = ExtResource("trajectory_chapel")
+
+[sub_resource type="Resource" id="chapel"]
+script = ExtResource("step_script")
+id = "chapel"
+title = "Build the Chapel of Trajectories"
+detail = "Open Military [M] and pick the Chapel of Trajectories [Y]. Marksmen can be trained once it stands, and it researches better guns."
+lines = PackedStringArray("Next, somebody who can shoot. They train under a vow.", "The Chapel does the sums for them. Sit on the left. The target is on the right.")
+check = SubResource("chapel_check")
+points_to = ExtResource("trajectory_chapel")
 
 [sub_resource type="Resource" id="marksmen_check"]
 script = ExtResource("unit_check")
@@ -252,4 +266,4 @@ speaker = ExtResource("quartermaster")
 departure = SubResource("departure")
 landing = SubResource("landing")
 homecoming = SubResource("homecoming")
-steps = Array[ExtResource("step_script")]([SubResource("look"), SubResource("pause"), SubResource("stone"), SubResource("timber"), SubResource("supplies"), SubResource("towers"), SubResource("walls"), SubResource("barracks"), SubResource("scout"), SubResource("contact"), SubResource("wave"), SubResource("laboratory"), SubResource("research"), SubResource("army"), SubResource("marksmen"), SubResource("conquest")])
+steps = Array[ExtResource("step_script")]([SubResource("look"), SubResource("pause"), SubResource("stone"), SubResource("timber"), SubResource("supplies"), SubResource("towers"), SubResource("walls"), SubResource("barracks"), SubResource("scout"), SubResource("contact"), SubResource("wave"), SubResource("laboratory"), SubResource("research"), SubResource("army"), SubResource("chapel"), SubResource("marksmen"), SubResource("conquest")])

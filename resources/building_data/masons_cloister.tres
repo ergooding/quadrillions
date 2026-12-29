@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="BuildingData" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="building_data"]
+[ext_resource type="Resource" path="res://resources/tech_data/engineering_tree.tres" id="tree"]
+[ext_resource type="Script" path="res://scripts/abilities/research_ability.gd" id="research_ability"]
+[ext_resource type="Resource" path="res://resources/materials/rock.tres" id="rock"]
+[ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+[ext_resource type="Script" path="res://scripts/abilities/sight_ability.gd" id="sight_ability"]
+[ext_resource type="PackedScene" path="res://resources/models/masons_cloister.glb" id="model"]
+[ext_resource type="Resource" path="res://resources/sound_data/sets/works.tres" id="sound_set"]
+
+[sub_resource type="Resource" id="ResearchAbility"]
+script = ExtResource("research_ability")
+power = 1.0
+tree = ExtResource("tree")
+
+[sub_resource type="Resource" id="SightAbility"]
+script = ExtResource("sight_ability")
+radius = 10.0
+
+[resource]
+script = ExtResource("building_data")
+id = "masons_cloister"
+display_name = "Masons' Cloister"
+description = "Research about building: stronger walls, faster elevators, a richer settlement and the way to orbit. Striders need it too."
+material = ExtResource("rock")
+category = 0
+hotkey = "U"
+cost = {"money": 80, "stone": 40, "timber": 20}
+footprint = Vector2i(2, 2)
+build_time = 20.0
+color = Color(0.74, 0.58, 0.32, 1)
+model = ExtResource("model")
+height = 1.8
+abilities = Array[ExtResource("ability")]([SubResource("ResearchAbility"), SubResource("SightAbility")])
+sound = ExtResource("sound_set")

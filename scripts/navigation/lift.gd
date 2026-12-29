@@ -36,4 +36,5 @@ func is_same(other: Lift) -> bool:
 
 ## Seconds for one way.
 func ride_time() -> float:
-	return (high - low) / ability.speed
+	return (high - low) / (
+		ability.speed * Progress.factor(StatBonus.Stat.ELEVATOR_SPEED))

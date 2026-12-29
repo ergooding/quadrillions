@@ -15,6 +15,6 @@ display_name = "Dressed Stone"
 description = "Blocks cut to fit. Walls and towers are half again as strong."
 hotkey = "D"
 cost = {"money": 60, "stone": 20}
-branch = 0
+branch = 3
 research_time = 30.0
 bonuses = Array[ExtResource("stat_bonus")]([SubResource("Bonus")])

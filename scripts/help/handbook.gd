@@ -88,7 +88,7 @@ static func _load() -> void:
 	if not _articles.is_empty():
 		return
 	CombatTables.ensure()
-	var pages: Array = _files("handbook")
+	var pages: Array = files("handbook")
 	pages.sort_custom(func(a: HandbookPage, b: HandbookPage) -> bool: return a.order < b.order)
 	for page: HandbookPage in pages:
 		var written := HandbookArticle.new()
@@ -103,7 +103,7 @@ static func _load() -> void:
 			_words[word] = page.title
 	var types: Dictionary = {}   # folder -> Array of what is in it
 	for folder: Array in FOLDERS:
-		types[folder[0]] = _files(folder[0])
+		types[folder[0]] = files(folder[0])
 	for folder: Array in FOLDERS:
 		for data: Resource in types[folder[0]]:
 			if data is MissionData and (data as MissionData).is_retired:
@@ -119,7 +119,7 @@ static func _load() -> void:
 
 
 ## Everything in a folder of data files, sorted by file name.
-static func _files(folder: String) -> Array:
+static func files(folder: String) -> Array:
 	var path := "res://resources/%s/" % folder
 	var result := []
 	for file: String in DirAccess.get_files_at(path):

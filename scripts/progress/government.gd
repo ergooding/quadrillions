@@ -12,6 +12,7 @@ enum State {
 	AVAILABLE,
 	IN_FORCE,       ## a policy that can be taken back
 	LOCKED,         ## needs a higher level of the Town Hall
+	UNKNOWN_UNITS,  ## it brings somebody the player can't train yet
 	WAITING,        ## was issued a short while ago
 	NO_ROOM,        ## too many policies are in force
 	NO_SUPPLIES,
@@ -84,6 +85,8 @@ func state_of(data: BuildingData, decree: DecreeData) -> State:
 		return State.IN_FORCE
 	if govern.level < decree.needs_level:
 		return State.LOCKED
+	if units_problem(decree) != "":
+		return State.UNKNOWN_UNITS
 	if _cooldowns.has(decree):
 		return State.WAITING
 	if decree.is_policy and _policies.size() >= govern.policy_slots:
@@ -93,6 +96,14 @@ func state_of(data: BuildingData, decree: DecreeData) -> State:
 	if not Economy.can_afford(decree.cost):
 		return State.TOO_EXPENSIVE
 	return State.AVAILABLE
+
+
+## A decree brings only units that the player could train. Says what is missing for that, or "".
+func units_problem(decree: DecreeData) -> String:
+	for unit: UnitData in decree.units:
+		if Progress.problem(unit) != "":
+			return "%s: %s" % [unit.display_name, Progress.problem(unit)]
+	return ""
 
 
 ## Why a decree can't be issued, or "".
@@ -107,6 +118,8 @@ func problem(data: BuildingData, decree: DecreeData) -> String:
 			return "Only %d %s can be in force. Take one back first." % [
 				slots, "policy" if slots == 1 else "policies"
 			]
+		State.UNKNOWN_UNITS:
+			return units_problem(decree)
 		State.NO_SUPPLIES:
 			return "Not enough supplies for that many units."
 		State.TOO_EXPENSIVE:

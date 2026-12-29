@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="TechTree" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/progress/tech_tree.gd" id="tech_tree"]
+[ext_resource type="Script" path="res://scripts/progress/tech_data.gd" id="tech_data"]
+[ext_resource type="Resource" path="res://resources/tech_data/grafting.tres" id="grafting"]
+[ext_resource type="Resource" path="res://resources/tech_data/musculature.tres" id="musculature"]
+[ext_resource type="Resource" path="res://resources/tech_data/symbiosis.tres" id="symbiosis"]
+[ext_resource type="Resource" path="res://resources/tech_data/apotheosis.tres" id="apotheosis"]
+[ext_resource type="Resource" path="res://resources/tech_data/quickening.tres" id="quickening"]
+
+[resource]
+script = ExtResource("tech_tree")
+techs = Array[ExtResource("tech_data")]([ExtResource("grafting"), ExtResource("musculature"), ExtResource("symbiosis"), ExtResource("apotheosis"), ExtResource("quickening")])

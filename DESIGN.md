@@ -181,7 +181,7 @@ The controls are those of Warcraft 3, with its default keys. **A letter presses 
 | Right click | The usual order, on the map or the minimap: move, attack or work; the flag of buildings that train; the way of buildings that walk. It counts when the button is let go, for the spot where it went down |
 | M, S, H, A, P | Move, Stop, Hold, Attack, Patrol; see "Orders" |
 | Shift with an order | After the orders the unit already has |
-| B, then a letter | Build: F Habitat (Farm), B Barracks, L Forestry Station (Lumber Mill), T Gun Tower (Scout Tower), S Laboratory (Blacksmith), V Market (Arcane Vault), G Launch Pad (Gryphon Aviary), R Factory |
+| B, then a letter | Build: F Habitat (Farm), B Barracks, L Forestry Station (Lumber Mill), T Gun Tower (Scout Tower), S Laboratory (Blacksmith), Y Chapel of Trajectories, U Masons' Cloister, V Market (Arcane Vault), G Launch Pad (Gryphon Aviary), R Factory |
 | Click, hold and drag while placing a building | Turns its front to the cursor and places it there when the button is let go |
 | Q, E while placing a building | Turn it. For walls, these are the edge first and the circle |
 | P, U, R, Y | Train a worker, upgrade, repair, rally point |
@@ -277,8 +277,8 @@ Selecting a building puts its own actions in place of the build menu. They follo
 |---|---|
 | Town Hall | Train workers, upgrade, government, repair |
 | Barracks, Factory | Train units, upgrade types of units, repair |
-| Stone Cutter, Forestry Station | Train gatherers, upgrade gathering, repair; the Stone Cutter also upgrades walls |
-| Laboratory | Research, by branch, and repair |
+| Stone Cutter, Forestry Station | Train gatherers, upgrade gathering, repair |
+| Laboratory, Chapel of Trajectories, Masons' Cloister | Research, repair; the Chapel also upgrades types of units that shoot |
 | Launch Pad | Send resources up or bring them down, and repair |
 | Towers | Upgrade damage, speed or range, choose a target, repair |
 | Everything else | Repair |
@@ -315,21 +315,22 @@ Three kinds, each bad at what another is good at. All are on the Defensive page 
   - **The Citadel** has by far the most health, and shoots.
   - **The Governor's Palace** has room for the largest population and three policies.
 - **Towers** have no levels. Damage, speed and range are upgraded one by one; see "Towers".
-- **Units** are upgraded by type, where they are trained: the Upgrades page (U) of a Barracks or Factory has a path for each. A path goes step by step. The first needs nothing else, the second needs Grafting, and the third, one of two, Symbiosis. It counts at once for all units of the type, wherever they are, and lasts for the run. Each building works on one at a time, and goes on training. Steel, bone and glands on the unit show what it has. The files are in `resources/unit_upgrades/`.
+- **Units** are upgraded by type: those that shoot at a Chapel of Trajectories, and the others where they are trained. The Upgrades page (U) there has a path for each. A path goes step by step. The first needs nothing else, the second needs Ballistics for those that shoot and Grafting for the others, and the third, one of two, Symbiosis. It counts at once for all units of the type, wherever they are, and lasts for the run. Each building works on one at a time, and goes on training. Steel, bone and glands on the unit show what it has. The files are in `resources/unit_upgrades/`.
 - No upgrade changes the footprint, so none changes the enemies' ways.
 - Demolish, the button as well as the key, must be pressed twice, because it sits right below the upgrades. Ctrl+Z brings back what was removed.
 - Demolishing gives back everything the building cost, its upgrades and one that is going on included. Undoing that brings back the same level.
 
 ## Research
-A Laboratory works out one technology at a time, for money and other resources. Several Laboratories work side by side. Orders can be given while paused.
+Each discipline has a building of its own. It works out one technology at a time, for money and other resources, and several of a kind work side by side. Orders can be given while paused.
 
-| Branch | Technologies |
-|---|---|
-| Arms | Siegecraft (Mortar), Ballistics (level III of tower upgrades), then Rangefinding and Incendiaries (Fire for Scatter Towers) |
-| Flesh | Grafting (Breaker, second upgrades of units), Musculature (Strider, Juggernaut II; needs Town Hall II), Symbiosis (Siegebreaker, Living Bastion and Ravager, third upgrades of units; needs Town Hall III), Apotheosis (their last forms), and Quickening |
-| Colony | Supply Lines (Launch Pad), then Prefabrication, Deep Extraction and Commerce |
+| Building | Technologies | Units that need it |
+|---|---|---|
+| Chapel of Trajectories | Siegecraft (Mortar), Ballistics (level III of tower upgrades, second upgrades of units that shoot), then Rangefinding and Incendiaries (Fire for Scatter Towers). Also the upgrades of the Marksman and the Strider | Marksman |
+| Laboratory | Grafting (Breaker, second upgrades of units that fight up close), Musculature (Strider, Juggernaut II; needs Town Hall II), Symbiosis (Siegebreaker, Living Bastion and Ravager, third upgrades of units; needs Town Hall III), Apotheosis (their last forms), and Quickening | Breaker, and all larger ones |
+| Masons' Cloister | Masonry: Dressed Stone, Buttresses and Steel Core, one after the other, and Counterweights (faster elevators). Settlement: Supply Lines (Launch Pad), then Prefabrication, Deep Extraction and Commerce | Strider |
 
-- **Walls are upgraded at the Stone Cutter**: Dressed Stone, Buttresses and Steel Core, one after the other, make all walls and towers stronger, up to two and a half times. The Laboratory isn't needed for them.
+- **Dressed Stone, Buttresses and Steel Core** make all walls and towers stronger, up to two and a half times.
+- **The levels of a single tower** are still bought at that tower.
 - **The tree is the same on every world**, so that it can be planned, and it starts over on every world. Nothing the faction has brings a technology or fighters along, so every world is climbed from the first step.
 
 ## Government
@@ -337,7 +338,7 @@ The Town Hall issues decrees, and higher levels bring more of them.
 
 - **Policies** stay in force until they are taken back. Each gives something and takes something: Rationing, Martial Law, Forced Labor and Flesh Tithe. Each changes only a few percent at first. There is room for one, for two in Town Hall III and for three in the Governor's Palace.
 - **Policies deepen**: every 3 minutes in force, what a policy gives grows a step, up to three times the first after 12 minutes. What it takes stays the same. Taking it back loses the steps, except if it is issued again before time goes on. The card shows the steps as lamps, what it gives now and at most, and when the next step comes.
-- **Orders** happen at once and can be repeated after a while: Levy brings a little money and slows income for 90 seconds, and Militia calls eight Stalkers and four Marksmen to the flag at once.
+- **Orders** happen at once and can be repeated after a while: Levy brings a little money and slows income for 90 seconds, and Militia calls eight Stalkers and four Marksmen to the flag at once, if the player can train both.
 - **One window shows all of it**: F2, the Policies button in the top bar, or G at the Town Hall. Every policy and order is a card with what it gives in green, what it takes in red, what it costs, and whether it can be issued now. Above them are the places for policies, filled, free or still closed, with what opens them.
 - **It shows what a choice would do.** The window adds up all bonuses, technologies and doctrines included, and pointing at a card shows what the click would change. It warns when that would leave too few supplies. Pointing at a total says where it comes from.
 - Time stands still while the window is open. The names in blue open the handbook. The lamps on the Policies button show how many policies are in force, and how many there is room for.
@@ -634,7 +635,7 @@ Between runs the player looks at a sector of thirteen worlds: four rings of thre
 **New campaign** opens a window with a box to tick: "New to TerrorTopia?". It is ticked from the start for whoever never had a campaign. With it, the middle world of the outer ring is a Novitiate, a world to learn on, and the others can only be reached once it is captured.
 
 - **The world is small and forgiving**: one settlement of five buildings, weaker locals, smaller waves that come further apart, a single patrol, and more resources at the start, with enough organic material for a first army. The mission is the usual one, to destroy the settlement.
-- **There are sixteen lessons**: the camera, pausing, stone, timber, supplies, towers, a wall with a gap, the Barracks, a scout, first contact, the first wave, the Laboratory, Grafting, four Breakers, twelve Marksmen, and the settlement. Notes before the expedition, at the landing and after the capture explain the campaign.
+- **There are seventeen lessons**: the camera, pausing, stone, timber, supplies, towers, a wall with a gap, the Barracks, a scout, first contact, the first wave, the Laboratory, Grafting, four Breakers, the Chapel of Trajectories, twelve Marksmen, and the settlement. Notes before the expedition, at the landing and after the capture explain the campaign.
 - **The task stands over the map** in a few words, such as "Build a Stone Cutter", and an arrow points at the button to press next, or at the building to click, which then has a frame and its name. If that is out of view, the arrow is at the edge and shows where to go.
 - **The box of the mission has the details**: the lesson with how to do it and the keys, how far along it is, and the last two with a tick.
 - **The quartermaster comments** at the top left, two or three short lines, one after the other. A click goes on to the next. Afterwards only the picture stays, and a click on it shows the last lines again. It never stops the game, and nothing one has to know is only said there.

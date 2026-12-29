@@ -7,6 +7,8 @@ bash art/export.sh             # all of them, or name scripts: bash art/export.s
 "$GODOT" --headless --path . --import
 ```
 
+Without Blender, such as in the cloud, `pip install bpy` does the same: run a script with its Python as `export.sh` does, and `ONLY="name"` in the environment for a single model.
+
 | Script | Makes |
 |---|---|
 | `textures.py` | The textures of everything, not in Blender: `python3 art/textures.py`, with numpy and Pillow |
@@ -17,7 +19,7 @@ bash art/export.sh             # all of them, or name scripts: bash art/export.s
 | `kit.py` | Materials, shapes and the export, shared by all |
 | `town_hall.py` | The Town Hall and everything it can become |
 | `works.py` | The buildings that make something: the Stone Cutter, Forestry Station, Market and Habitat |
-| `halls.py` | The buildings that train, research and launch: Barracks, Factory, Laboratory, Forward Operating Base, Launch Pad |
+| `halls.py` | The buildings that train, research and launch: Barracks, Factory, Laboratory, Chapel of Trajectories, Masons' Cloister, Forward Operating Base, Launch Pad |
 | `defenses.py` | The wall and the three towers |
 | `juggernaut.py` | All levels of the Juggernaut, whose legs the game puts together |
 | `landscape.py` | Trees, rocks, their stumps and rubble, crags, pebbles, grass and reeds |

@@ -8,6 +8,9 @@ signal changed
 ## Emitted when every unit of a type has got better.
 signal unit_upgraded(unit_id: String)
 
+## Every type of building of this run, to say where something is researched. Set by main.gd.
+var building_types: Array[BuildingData] = []
+
 var _known: Dictionary = {}     # id of a technology -> TechData
 var _bonuses: Dictionary = {}   # whoever gives them, such as a TechData -> Array of StatBonus
 var _factors: Dictionary = {}   # StatBonus.Stat -> all of its factors multiplied
@@ -78,7 +81,11 @@ static func hall_level(hall: Node3D) -> int:
 func tech_problem(tech: TechData) -> String:
 	if tech == null or knows(tech.id):
 		return ""
-	return "Research %s at a Laboratory first." % tech.display_name
+	for building: BuildingData in building_types:
+		var research := ResearchAbility.of(building)
+		if research != null and research.tree != null and tech in research.tree.techs:
+			return "Research %s at the %s first." % [tech.display_name, building.display_name]
+	return "Research %s first." % tech.display_name
 
 
 # ---------------------------------------------------------------------------

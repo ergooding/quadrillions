@@ -1,5 +1,6 @@
-"""Buildings that make people, plans and room: the Barracks, the Factory, the Laboratory, the Forward
-Operating Base and the Launch Pad. What each one does can be seen, as in works.py.
+"""Buildings that make people, plans and room: the Barracks, the Factory, the Laboratory, the Chapel of
+Trajectories, the Masons' Cloister, the Forward Operating Base and the Launch Pad. What each one does
+can be seen, as in works.py.
 """
 from kit import *
 
@@ -282,6 +283,141 @@ def laboratory():
           charge_l=charge, charge_r=charge, flash_1=lambda t: ((0, 0, 0), (0, 0, 0), 1 if fires(t) and FLICKER(t, 6) % 2 == 0 else 0), flash_2=lambda t: ((0, 0, 0), (math.pi * 2, 0, 0), 1 if fires(t) and FLICKER(t, 6) % 2 else 0))
 
 
+# --- chapel of trajectories -------------------------------------------------------
+# The gun on the left lobs a shell over the altar at the target on the right, which takes it with a
+# shudder and turns around. The rings above the nave work out why.
+
+def trajectory_chapel():
+    reset(.8)
+    pad(2, 2)
+    # The nave at the back, with a steep roof and tall windows
+    box(hull, 0, .58, .10, 1.72, .54, .62, .04, top=.98)
+    for s in (-1, 1):
+        box(tint, 0, .58 + s * .155, .82, 1.80, .46, .07, .02, (-s * .80, 0, 0))
+    box(hull2, 0, .58, .98, 1.84, .09, .08, .02)
+    for i in range(5):
+        x = -.68 + i * .34; box(black, x, .300, .20, .17, .03, .36, .01); box(cyan, x, .288, .24, .10, .02, .28, 0, topy=1, top=.55)
+    for x in (-.85, -.51, -.17, .17, .51, .85):
+        box(pale, x, .285, .10, .07, .09, .56, .01, top=.8)
+    # The spire, with the rings
+    cyl(hull2, 0, .58, .98, .16, .16, .10, n=8); rod(chrome, (0, .58, 1.10), (0, .58, 1.62), .03, n=8)
+    with part("orbit_1", (0, .58, 1.40)):
+        for i in range(16):
+            a, b = i * math.tau / 16, (i + 1) * math.tau / 16; rod(paint, (math.cos(a) * .34, math.sin(a) * .34, .10 * math.sin(a)), (math.cos(b) * .34, math.sin(b) * .34, .10 * math.sin(b)), .022, n=5)
+        ball(red, .34, 0, 0, .06, seg=9)
+    with part("orbit_2", (0, .58, 1.40)):
+        for i in range(12):
+            a, b = i * math.tau / 12, (i + 1) * math.tau / 12; rod(chrome, (math.cos(a) * .21, math.sin(a) * .21, -.12 * math.cos(a)), (math.cos(b) * .21, math.sin(b) * .21, -.12 * math.cos(b)), .018, n=5)
+        ball(cyan, .21, 0, -.12, .045, seg=8)
+    ball(glow, 0, .58, 1.40, .075, seg=10)
+    # The altar with rows of shells, each in its own place
+    box(hull2, 0, -.20, .10, .60, .34, .16, .02); box(pale, 0, -.20, .26, .66, .40, .04, .01)
+    for i in range(6):
+        for k in range(2):
+            x, y, big = -.24 + i * .096, -.28 + k * .16, 1 + .10 * i
+            cyl(paint, x, y, .30, .030, .07 * big, n=8, bevel=0); cyl(chrome, x, y, .30 + .07 * big, .030, .06 * big, .004, n=8, bevel=0)
+    # The gun
+    GX, TX, Y = -.66, .68, -.36
+    cyl(hull2, GX, Y, .10, .24, .10, n=12); cyl(hull, GX, Y, .20, .13, .14, n=10); cyl(paint, GX, Y, .19, .20, .03, n=12, bevel=0)
+    TILT = Vector((.62, 0, .78)).normalized()
+    with part("gun", (GX, Y, .42)):
+        ball(hull, 0, 0, 0, .16, seg=12)
+        rod(hull2, -TILT * .10, TILT * .34, .105, .085, n=12); rod(chrome, TILT * .30, TILT * .52, .070, n=12); rod(tint, TILT * .47, TILT * .58, .092, n=12); rod(black, TILT * .575, TILT * .585, .062, n=10)
+    with part("puff", (GX + TILT.x * .62, Y, .42 + TILT.z * .62)):
+        for i in range(7):
+            a = i * math.tau / 7; ball(cloud, math.cos(a) * .09, math.sin(a) * .09, .03 * (i % 3), .08, lump=.2, seg=7)
+        ball(glow, 0, 0, 0, .07, seg=7)
+    # The target
+    box(hull2, TX, Y, .10, .16, .30, .12, .02); rod(hull, (TX, Y, .20), (TX, Y, .52), .035, n=8)
+    with part("target", (TX, Y, .56)):
+        for m, r, d in ((pale, .30, 0), (red, .22, .02), (pale, .14, .04), (red, .065, .06)):
+            rod(m, (.03, 0, 0), (-.03 - d, 0, 0), r, n=18)
+        rod(hull2, (.03, 0, 0), (.07, 0, 0), .31, n=18)
+    START, END = Vector((GX + TILT.x * .55, Y, .42 + TILT.z * .55)), Vector((TX - .10, Y, .56))
+    with part("shell", START):
+        ball(paint, 0, 0, 0, .062, seg=9); ball(red, .045, 0, 0, .036, seg=7)
+    BANG, HIT = .30, .56
+
+    def flies(t):
+        k = min(1, max(0, (t - BANG) / (HIT - BANG))); at = START.lerp(END, k) - START
+        return ((at.x, 0, at.z + 1.7 * k * (1 - k)), (0, -(1 - 2 * k), 0), 1 if BANG < t < HIT else 0)
+    kick = lambda t: cycle(t, [(0, 0), (BANG, 0), (BANG + .02, 1, "out"), (BANG + .20, 0), (.99, 0)])
+    aim = lambda t: cycle(t, [(0, 0), (.08, .10), (.16, -.06), (.24, 0), (.99, 0)])
+    reel = lambda t: cycle(t, [(0, 0), (HIT, 0), (HIT + .03, .5, "out"), (HIT + .10, -.25), (HIT + .17, .12), (HIT + .24, 0), (.99, 0)])
+    turn = lambda t: cycle(t, [(0, 0), (.82, 0), (.96, 1), (.99, 1)]) * math.tau
+    moves("research", 5.0, orbit_1=lambda t: ((0, 0, 0), (0, 0, t * math.tau), 1), orbit_2=lambda t: ((0, 0, 0), (0, 0, -t * math.tau * 2), 1),
+          gun=lambda t: (tuple(-TILT * .13 * kick(t)), (0, aim(t), 0), 1), shell=flies,
+          puff=lambda t: ((0, 0, .25 * max(0, t - BANG)), (0, 0, 0), cycle(t, [(0, 0), (BANG, 0), (BANG + .05, 1.3, "out"), (BANG + .16, 0), (.99, 0)])),
+          target=lambda t: ((.06 * reel(t), 0, 0), (0, reel(t), turn(t)), 1))
+
+
+# --- masons' cloister -------------------------------------------------------------
+# A gallery of arches around a yard. The crane over it lifts a stone, holds it to the plumb line, and
+# sets it on the wall that is being built, which sinks into the floor when it is right.
+
+def masons_cloister():
+    reset(.8)
+    pad(2, 2)
+    IN = .56   # where the posts stand
+    # The gallery: closed at the back, arches at the sides
+    box(hull, 0, .74, .10, 1.76, .24, .80, .03, top=.98)
+    for i in range(5):
+        x = -.64 + i * .32; box(black, x, .612, .24, .19, .02, .38, .01); box(glow, x, .604, .28, .12, .014, .26, 0, top=.6)
+    for s in (-1, 1):
+        box(hull2, s * .74, .02, .10, .22, 1.22, .12, .02)
+        for i in range(4):
+            y = -.54 + i * .36; box(pale, s * .66, y, .20, .09, .09, .44, .015); box(pale, s * .66, y, .60, .14, .14, .06, .01)
+        box(hull, s * .74, .02, .66, .24, 1.26, .12, .02); box(tint, s * .74, .02, .77, .34, 1.34, .08, .02, (0, s * .22, 0))
+        for i in range(3):
+            y = -.36 + i * .36
+            for k in (-1, 1):
+                box(pale, s * .66, y + k * .11, .555, .07, .12, .05, .005, (k * .6, 0, 0))
+    box(tint, 0, .74, .90, 1.86, .36, .09, .02); box(hull2, 0, .74, .99, 1.50, .16, .06, .02)
+    # Stones that wait at the front, a mallet, and the drawing on its board
+    stone = pale
+    for x, y, z in ((-.62, -.76, .10), (-.36, -.76, .10), (-.49, -.76, .25)):
+        box(stone, x, y, z, .23, .19, .14, .02)
+    box(hull2, .56, -.76, .10, .40, .22, .10, .02); box(cyan, .56, -.78, .24, .36, .02, .24, 0, (-.5, 0, 0)); box(black, .56, -.768, .235, .40, .02, .27, .01, (-.5, 0, 0))
+    # The wall in the yard, and the floor plate it stands on
+    box(hull2, 0, -.10, .10, .92, .56, .03, .01)
+    for x in (-.27, .27):
+        box(paint, x * 1.55, -.10, .12, .05, .50, .03, .005)
+    REST, SET = Vector((0, -.10, 0)), .13
+    with part("wall", (0, -.10, SET)):
+        for x in (-.20, .20):
+            box(stone, x, 0, 0, .38, .28, .15, .02)
+        for x in (-.30, 0, .30):
+            box(stone, x, 0, .155, .185 if x else .38, .28, .15, .02)
+        box(stone, -.20, 0, .31, .38, .28, .15, .02)
+    # The crane: a mast behind the yard with a boom, a counterweight, a hook and a stone
+    MAST, H = Vector((0, .44, 0)), 1.50
+    cyl(hull2, 0, MAST.y, .10, .15, .14, n=10); rod(hull, (0, MAST.y, .10), (0, MAST.y, H), .065, .05, n=10); cyl(chrome, 0, MAST.y, H - .30, .075, .18, n=10)
+    REACH = .54
+    with part("boom", (0, MAST.y, H)):
+        box(paint, 0, -.20, -.05, .11, 1.02, .10, .015); box(hull2, 0, .30, -.26, .28, .24, .26, .03); rod(chrome, (0, 0, .22), (0, -.66, .05), .014, n=6); rod(chrome, (0, 0, .22), (0, .34, .02), .014, n=6); rod(hull, (0, 0, 0), (0, 0, .24), .035, n=8); cyl(chrome, 0, -REACH, -.07, .06, .04, n=10)
+    HANG = .40
+    with part("load", (0, MAST.y, H)):
+        rod(black, (0, -REACH, -.05), (0, -REACH, -HANG), .016, n=5)
+        for x in (-.12, .12):
+            rod(black, (0, -REACH, -HANG), (x, -REACH, -HANG - .12), .012, n=5)
+    with part("stone", (0, MAST.y, H)):
+        box(stone, .20, -REACH, -HANG - .27, .38, .28, .15, .02)
+    # The plumb line, from an arm of the gallery
+    rod(hull, (-.66, -.44, .84), (-.30, -.44, 1.04), .022, n=6)
+    with part("plumb", (-.30, -.44, 1.04)):
+        rod(black, (0, 0, 0), (0, 0, -.46), .010, n=5); cyl(paint, 0, 0, -.54, .012, .10, .050, n=9, bevel=0); ball(red, 0, 0, -.44, .035, seg=7)
+    LOW = -(H - HANG - .27 - SET - .31)
+    side = lambda t: cycle(t, [(0, 0), (.04, 0), (.20, 1), (.34, 1), (.50, 0), (.99, 0)]) * -.95
+    down = lambda t: cycle(t, [(0, 0), (.20, 0), (.27, .55), (.34, 0), (.52, 0), (.66, 1, "in"), (.72, 1), (.80, 0), (.99, 0)])
+    has = lambda t: 1 if .27 < t < .92 else 0
+    sinks = lambda t: cycle(t, [(0, 0), (.80, 0), (.90, 1), (.92, 1), (.99, 0)])
+    lies = lambda t: down(t) if t < .70 else 1
+    moves("research", 7.0, boom=lambda t: ((0, 0, 0), (0, 0, side(t)), 1), load=lambda t: ((0, 0, LOW * down(t)), (0, 0, side(t)), 1),
+          stone=lambda t: ((0, 0, LOW * lies(t) - .47 * sinks(t)), (0, 0, side(t) if t < .70 else 0), has(t)),
+          wall=lambda t: ((0, 0, -.47 * sinks(t)), (0, 0, 0), 1),
+          plumb=lambda t: ((0, 0, 0), (0, math.sin(t * math.tau * 5) * .16 * (1 - t), 0), 1))
+
+
 # --- forward operating base -------------------------------------------------------
 # A mast goes up from the bunker, looks to one side and to the other, signals home, and ducks again.
 
@@ -389,4 +525,4 @@ def launch_pad():
           smoke=lambda t: ((0, 0, 0), (0, 0, t * .5), cycle(t, [(0, 0), (.44, 0), (.66, 1.3, "out"), (.74, 1.4), (.92, 0), (.99, 0)])))
 
 
-build_all({"barracks": barracks, "factory": factory, "laboratory": laboratory, "forward_base": forward_base, "launch_pad": launch_pad})
+build_all({"barracks": barracks, "factory": factory, "laboratory": laboratory, "trajectory_chapel": trajectory_chapel, "masons_cloister": masons_cloister, "forward_base": forward_base, "launch_pad": launch_pad})

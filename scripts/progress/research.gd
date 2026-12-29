@@ -140,5 +140,8 @@ func restore(saved: Dictionary, links: SaveLinks) -> void:
 		work.tech = SaveLinks.data_at(saved["works"][number][0]) as TechData
 		if work.tech == null:
 			continue   # it has left the game since
+		if ResearchAbility.of(links.building(number).get_meta("building_data")) == null:
+			Economy.add(work.tech.cost)   # another building does that now
+			continue
 		work.time_left = saved["works"][number][1]
 		_works[links.building(number)] = work

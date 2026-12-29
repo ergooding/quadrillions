@@ -1,5 +1,6 @@
-[gd_resource type="Resource" script_class="UnitData" load_steps=20 format=3]
+[gd_resource type="Resource" script_class="UnitData" load_steps=21 format=3]
 
+[ext_resource type="Resource" path="res://resources/building_data/trajectory_chapel.tres" id="trajectory_chapel"]
 [ext_resource type="Resource" path="res://resources/shot_looks/rifle.tres" id="look"]
 [ext_resource type="PackedScene" path="res://resources/models/marksman.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="unit_data"]
@@ -38,6 +39,7 @@ material = ExtResource("flesh")
 description = "Stands alone behind the line and shoots far. One shot is weak, and up close it is lost."
 story = "The God granted Verger Quill one perfect eye and took most of the face in payment, which he considers a bargain. The eye does not close, so somebody has to lay a cloth over it at night and wish it sweet dreams. He has applied for a longer barrel, a quieter hill, and a person to blink for him. The third has been approved. Volunteers should bring their own eyelids."
 hotkey = "M"
+needs_building = ExtResource("trajectory_chapel")
 cost = {"money": 8, "timber": 2}
 train_time = 6.0
 population = 1
@@ -50,4 +52,5 @@ size = 0.75
 stride = 0.916
 abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("AttackAbility"), ExtResource("dig_in"), SubResource("SightAbility")])
 upgrades = Array[ExtResource("unit_upgrade_data")]([ExtResource("marksman_rifled_barrel"), ExtResource("marksman_quick_hands"), ExtResource("marksman_piercer"), ExtResource("marksman_marker")])
+upgrades_at = "trajectory_chapel"
 sound = ExtResource("sound_set")

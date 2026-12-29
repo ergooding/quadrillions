@@ -1,5 +1,6 @@
-[gd_resource type="Resource" script_class="UnitData" load_steps=28 format=3]
+[gd_resource type="Resource" script_class="UnitData" load_steps=29 format=3]
 
+[ext_resource type="Resource" path="res://resources/building_data/masons_cloister.tres" id="masons_cloister"]
 [ext_resource type="Resource" path="res://resources/tech_data/musculature.tres" id="musculature"]
 [ext_resource type="PackedScene" path="res://resources/models/strider.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="unit_data"]
@@ -66,6 +67,7 @@ material = ExtResource("metal")
 description = "A giant from the waist up, on four legs of pistons. Wades through mire and climbs cliffs, but not while it fights. Crowds have to go around it."
 story = "Canon Bartle lost his legs in a siege, and was issued four from a mining rig, which had lost its miner. The legs are the senior partner and attend services without him. He has asked us to put on record that the cliff was their decision. Grease them weekly and thank each by name: they are Prudence, Prudence, Mercy, and the bad one."
 hotkey = "W"
+needs_building = ExtResource("masons_cloister")
 needs_tech = ExtResource("musculature")
 cost = {"money": 320, "stone": 80, "organic": 100}
 train_time = 48.0
@@ -79,4 +81,5 @@ size = 1.0
 stride = 1.2
 abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("AttackAbility"), SubResource("BlockAbility"), SubResource("UpkeepAbility"), ExtResource("dig_in"), SubResource("SightAbility")])
 upgrades = Array[ExtResource("unit_upgrade_data")]([ExtResource("strider_pistons"), ExtResource("strider_heavy_gun"), ExtResource("strider_climber"), ExtResource("strider_stomp")])
+upgrades_at = "trajectory_chapel"
 sound = ExtResource("sound_set")
