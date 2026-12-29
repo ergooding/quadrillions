@@ -55,7 +55,10 @@ func _process(delta: float) -> void:
 	if spawner.are_natives_beaten() and horde_manager.all_units_dead():
 		# Nobody is left who could come.
 		is_assault_beaten = true
-	if data.goals.all(func(goal: MissionGoal) -> bool: return goal.is_done(self)):
+	var other := data.other_way()
+	if (
+			data.goals.all(func(goal: MissionGoal) -> bool: return goal.is_done(self))
+			or other != null and other.is_done(self)):
 		_is_completed = true
 		completed.emit()
 
@@ -65,11 +68,13 @@ func current_wave() -> int:
 	return horde_manager.get_wave_spawner().current_wave_index() + 1
 
 
-## A short line for every goal.
+## A short line for every goal, and one for the other way to win.
 func status() -> PackedStringArray:
 	var result := PackedStringArray()
 	for goal: MissionGoal in data.goals:
 		result.append(goal.status(self) if not goal.is_done(self) else "Done: " + goal.status(self))
+	if data.other_way() != null:
+		result.append("Or: " + data.other_way().status(self))
 	return result
 
 

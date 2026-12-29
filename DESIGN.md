@@ -348,7 +348,7 @@ What wins a run depends on its mission. The tracker at the top right shows how f
 
 Every mission is played in one of two modes:
 - **Waves**: everything is in view from the start, and waves come on a timer.
-- **Exploration**: the map lies in fog, and nothing comes until the player finds the first settlement or starts a project. On its own, it is won by destroying every building of the locals.
+- **Exploration**: the map lies in fog, and nothing comes until the player finds the first settlement or starts a project. Destroying every building of the locals always wins it. Missions of a campaign can offer another way, such as shipping resources.
 
 The goals:
 
@@ -593,7 +593,7 @@ Between runs the player looks at a sector of thirteen worlds: four rings of thre
 
 - **Expeditions**: the player picks a world next to one that is held, or in the outer ring, and up to 150 of each resource from the stockpile to take along. Every world shows its kind, its mission, its danger and what it yields before that. Each ring further in is more dangerous: the locals are stronger and have more settlements, from one or two in the outer ring to five on The Cradle. Every expedition makes the whole sector a little more dangerous.
 - **The screen is made for comparing worlds**: what each brings in and pays shows as icons, and the strength of its locals as a bar, and on the map for worlds in reach. Cargo stays in sight above the button to launch, with a warning if going there means losing another world. Pointing at a doctrine or infrastructure shows what it does.
-- **New worlds are explored**: in fog, with one of these missions: Purge (drive the locals out), Claim (finish a project), Harvest, Quarry (destroy a settlement and ship timber or stone) or Flesh Trade (ship organic material). The Cradle asks for a project and to beat the assault.
+- **New worlds are explored**: in fog, with one of these missions: Purge (drive the locals out), Harvest, Quarry (destroy a settlement and ship timber or stone) or Flesh Trade (ship organic material). The Cradle asks for a project and to beat the assault. Destroying every settlement wins any of them too.
 - **Kinds of world**: Verdant, Highlands, Fenland and Barrens differ in their land, weather, locals and missions. Worlds in the outer ring belong to city-states, The Cradle to industrial nations, and each ring between has all three civilizations.
 - **A captured world** yields resources to the stockpile after every expedition, and has room for one piece of infrastructure: an Orbital Dock, Refinery, War College, Gene Archive or Garrison.
 - **Doctrines**: after each capture, the player picks one of three. They last for the campaign, and most give something and take something, a few percent each. One that the player has can be offered again, up to three picks in all: each adds as much as the first, and what it takes stays the same. The offer shows what the pick would make of it.

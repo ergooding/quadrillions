@@ -155,7 +155,7 @@ Rationale:
 ### Progress, missions and government
 - `Progress` (autoload) knows the technologies of the run and all bonuses that apply. A system that uses a number asks `Progress.factor(stat)`, and never where a bonus comes from. `Research`, `Government`, the supplies shortage and the faction's assets only add and remove `StatBonus` lists.
 - `Government` counts the seconds each policy is in force. `DecreeData.step_after` makes a step of them and `bonuses_at` the bonuses of a step, for the effect, the card and the preview alike.
-- `MissionData.mode` is a `GameMode` with the settings `has_fog` and `waits_for_contact`.
+- `MissionData.mode` is a `GameMode` with the settings `has_fog` and `waits_for_contact`, and `always_wins`, a goal that wins any mission in that mode.
 - `RunStats` keeps what `GameOverScreen` tells about a run. `main.gd` reports to it from the signals of the systems and saves it.
 - `Mission` measures what the goals of a `MissionData` ask for. A goal is a resource with the numbers and the check.
 

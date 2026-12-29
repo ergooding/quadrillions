@@ -16,3 +16,6 @@ extends Resource
 ## Seconds from then until all other settlements know about the player as well. Destroying the
 ## ones that know before that keeps the others from sending waves.
 @export var warning_time: float = 300.0
+
+## Reaching this wins every mission in this mode, whatever else it asks for, or null.
+@export var always_wins: MissionGoal = null

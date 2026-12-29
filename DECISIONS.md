@@ -10,6 +10,12 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-29
 
+### Destroying every settlement always wins an exploration world
+This also counts on The Cradle, and whatever else the mission asks for. Claim, whose only goal was to finish a project, is gone.
+- **Decided by Evan:** both. Evan noticed that Claim was never discussed and didn't seem to have a working win condition. Shipping resources and the project on The Cradle stay as another way to win. This changes "New worlds are explored, and held worlds can rise up and be lost", where finishing a project was a goal of other worlds too.
+- **Result:** in `main`. The box with the mission shows both ways. A saved run of Claim goes on, and can be won either way.
+- **Unconfirmed:** that worlds which offered Claim offer the other missions they had. An unplayed world in a saved campaign can get another mission by that.
+
 ### The game is called TerrorTopia
 - **Decided by Evan:** TerrorTopia, "for the time being". This replaces the name in "A version for friends, called Quadrillions".
 - **Result:** in `main`: the window, the main menu, the release and its README, and the documentation.

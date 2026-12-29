@@ -105,6 +105,8 @@ static func _load() -> void:
 		types[folder[0]] = _files(folder[0])
 	for folder: Array in FOLDERS:
 		for data: Resource in types[folder[0]]:
+			if data is MissionData and (data as MissionData).is_retired:
+				continue
 			if data is TechTree:
 				continue
 			var made := HandbookTexts.create(data, types)
