@@ -138,6 +138,7 @@ In Exploration, first contact starts a second countdown. When it runs out, all s
 
 ### Movements show what somebody or something does
 What moves tells a story that ends in its job, with moments of rest in between, instead of swaying all the time. Buildings run while they have something to do and stand still otherwise.
+- **Decided by Evan (2026-12-29):** the woodcutter cuts with a horizontal slice, not a vertical chop.
 - **Why:** Evan finds most animations "kinda nonsensical undulations", fun and more effective than expected, but wants to see more purposeful ones. Remodeling is fine for it.
 - **Decided by Evan:** to go this way for units and for buildings, after seeing clips of the Mauler, the Spitter, the worker, the Stone Cutter, the Gun Tower and the Town Hall.
 - **Result:** all units, all natives and all buildings of the player are in `main`. The eight buildings that only had a stand-in got models of their own: the Barracks dunks a recruit into a vat, the Factory puts a driver on wheels, the Laboratory shocks a specimen, the Habitat waters and mows its field, the Market weighs goods against coins, the Forestry Station saws, the Forward Operating Base looks around, and the rocket of the Launch Pad is gone for as long as a shipment is under way. Units no longer rise and sink, and their flesh no longer ripples; that of buildings still does, as in "The style leans into gross body horror".
