@@ -30,6 +30,8 @@ const float MOST_COVER = 8.0;
 const float HAZE = 0.45;
 // Units and buildings are only covered over so many cells, so that nobody is overlooked.
 const float COVER_OF_MODELS = 1.5;
+// How much sooner the mist ends at the border of the map.
+const float BORDER = 2.0;
 // Between OUTLINED and SCENERY in cel.gdshaderinc.
 const float MODEL = 0.92;
 
@@ -46,16 +48,24 @@ bool is_mist(vec3 at) {
 	return at.y < top && cells_to_unexplored(at.xz) <= HIDDEN;
 }
 
-// How thick the mist is over a spot, from 0 to 1, if it covers so many cells of explored land.
-float mist_over(vec2 at, float cover) {
-	return 1.0 - smoothstep(HIDDEN, HIDDEN + cover, cells_to_unexplored(at));
+// The same for land that is seen, which also ends at the border of the map. Mist covers fewer cells there,
+// because it never draws back from them.
+float cells_to_end(vec2 at) {
+	vec2 inside = min(at, map_size - at);
+	return min(cells_to_unexplored(at), HIDDEN + max(min(inside.x, inside.y), 0.0) * BORDER);
 }
 
-// The same in front of the sky, where it also thins out upwards.
+// How thick the mist is so many cells away, from 0 to 1, if it covers explored land up to there.
+float mist_over(float cells, float cover) {
+	return 1.0 - smoothstep(HIDDEN, HIDDEN + cover, cells);
+}
+
+// The same in front of the sky, where it also thins out upwards. At the border of the map there is none, or
+// it would hide the sky.
 float thickness_at(vec3 at, float cover) {
 	float billow = mist_billows(vec3(at.x, 0.0, at.z));
 	float height = (at.y - top) / (fades_over * mix(0.45, 1.0, billow));
-	return mist_over(at.xz, cover) * (1.0 - smoothstep(0.0, 1.0, height));
+	return mist_over(cells_to_unexplored(at.xz), cover) * (1.0 - smoothstep(0.0, 1.0, height));
 }
 
 void vertex() {
@@ -73,10 +83,10 @@ void fragment() {
 	if (depth > 0.0 && !is_mist(end)) {
 		float veil;
 		if (textureLod(normal_texture, SCREEN_UV, 0.0).a < MODEL) {
-			veil = mist_over(end.xz, COVER_OF_MODELS);
+			veil = mist_over(cells_to_end(end.xz), COVER_OF_MODELS);
 		} else {
 			cover *= mix(0.6, 1.4, mist_billows(vec3(end.x, 0.0, end.z)));
-			veil = mist_over(end.xz, min(cover, MOST_COVER));
+			veil = mist_over(cells_to_end(end.xz), min(cover, MOST_COVER));
 			float away = distance(end, camera);
 			veil = max(veil, HAZE * smoothstep(2.0, 6.0, away / (view_distance + 25.0)));
 		}

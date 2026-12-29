@@ -42,9 +42,9 @@ Health and damage follow from a size and a job instead of being set one by one. 
 
 ### The mist is a soft cutaway that follows the view
 The edge of the known land was jagged and the map looked like a disc floating in fog, whose steps were hard to look at. This changes "Unexplored land lies in mist, under a sky".
-- **Decided by Evan:** a soft cutaway driven by the view cone. That the mist may veil the outermost few cells of explored land, because a soft edge would otherwise show land nobody has explored.
+- **Decided by Evan:** a soft cutaway driven by the view cone. That the mist may veil the outermost few cells of explored land, because a soft edge would otherwise show land nobody has explored. That the border of the map fades the same way, although that always veils its outermost cells.
 - **Result:** in `main` ([#64](https://github.com/ergooding/quadrillions/issues/64)).
-- **Unconfirmed:** that the opening is around the middle of the view and gets narrower towards the sides of the window and from farther away. That mist covers three to eight cells of ground, trees and rocks, but hardly any of units and buildings, so that nobody is overlooked. A light haze over far land. That the mist is smooth now, in one color far away and lighter from above, although the clouds still have hard edges. That it draws back over 0.7 seconds, also while paused. A soft edge for the dark over what is out of sight as well.
+- **Unconfirmed:** that the opening is around the middle of the view and gets narrower towards the sides of the window and from farther away. That mist covers three to eight cells of ground, trees and rocks, but hardly any of units and buildings, so that nobody is overlooked. A light haze over far land. That the mist is smooth now, in one color far away and lighter from above, although the clouds still have hard edges. That it draws back over 0.7 seconds, also while paused. A soft edge for the dark over what is out of sight as well. That mist covers half as many cells at the border of the map, doesn't rise in front of the sky there, and is only there in modes with fog.
 
 ### Unexplored land lies in mist, under a sky
 Seen from low down, the world ends in a sky with the clouds of the weather, and mist covers the land that was never explored. This changes how "Fog has two levels" looks, not what shows.
