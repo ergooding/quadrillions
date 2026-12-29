@@ -20,7 +20,8 @@ The `PHASE*_NOTES.md` files are history from the first prototype. Don't rely on 
 
 - Don't go against an entry in `DECISIONS.md` on your own. If your task conflicts with one, say so and ask Evan.
 - Entries marked **Unconfirmed** are an agent's picks. They can change, but tell Evan when you change one.
-- For a new system or a change to a core mechanic, first share a short design with its trade-offs and a recommendation, and wait for Evan's answer before writing code. Clear, specific requests can be built right away.
+- **A request becomes an issue, not work,** unless Evan says that it should be done now.
+- When Evan wants it built: for a new system or a change to a core mechanic, first share a short design with its trade-offs and a recommendation, and wait for Evan's answer before writing code. Clear, specific requests can be built right away.
 - Never present your own pick as Evan's decision. Mark it **Unconfirmed**, and leave out a reason nobody gave.
 
 ## Rules live next to the files

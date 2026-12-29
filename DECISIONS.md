@@ -10,6 +10,11 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-29
 
+### Requests become issues unless Evan wants them done now
+- **Decided by Evan:** "assume I want issues created not work done unless I specify that I want it done now".
+- **Why:** Evan thinks the game is in a good spot to evaluate.
+- **Result:** a rule in [CLAUDE.md](CLAUDE.md).
+
 ### Everybody who fights has a size, measured in Gun Towers
 Health and damage follow from a size and a job instead of being set one by one. "Sizes" in [DESIGN.md](DESIGN.md) has the table. This changes the numbers of the first balance pass below, and with them "Combat numbers are in tables of their own".
 - **Decided by Evan:** the sizes, from a hundredth of a tower to ten towers, and that specializations go on top. That health and damage follow from how long a group takes to bring down a tower. That prices grow with the size. That the weakest local needs to be three to beat the weakest of the player's units. That everybody can damage a wall, but only large to huge and huge ones, and some specializations, can break one alone.
