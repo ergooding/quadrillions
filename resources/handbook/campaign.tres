@@ -7,7 +7,7 @@ script = ExtResource("handbook_page")
 title = "The campaign"
 order = 180
 words = PackedStringArray("campaign", "sector", "expedition", "expeditions", "charter", "charters", "uprising", "uprisings")
-text = "A campaign is a sector of worlds around The Cradle, the oldest and most advanced world of the locals. Take it to win. The main menu continues your campaign or starts a new one, which replaces it.
+text = "A campaign is a sector of worlds around The Cradle, the oldest and most advanced world of the locals. Take it to win. The main menu continues your campaign or starts a new one, which replaces it. If you tick that you are new, the first world is a small one on which the quartermaster explains the game.
 
 - Send an expedition to a world in the outer ring, or next to one you hold, and give it cargo from the stockpile in orbit.
 - A captured world brings in resources every cycle, and has room for one piece of infrastructure.

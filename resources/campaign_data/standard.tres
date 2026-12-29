@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="CampaignRecipe" load_steps=29 format=3]
+[gd_resource type="Resource" script_class="CampaignRecipe" load_steps=30 format=3]
 
 [ext_resource type="Script" path="res://scripts/campaign/campaign_recipe.gd" id="campaign_recipe"]
 [ext_resource type="Resource" path="res://resources/world_types/verdant.tres" id="verdant"]
@@ -7,6 +7,7 @@
 [ext_resource type="Resource" path="res://resources/world_types/barrens.tres" id="barrens"]
 [ext_resource type="Script" path="res://scripts/campaign/world_type.gd" id="world_type"]
 [ext_resource type="Resource" path="res://resources/world_types/cradle.tres" id="cradle"]
+[ext_resource type="Resource" path="res://resources/world_types/novitiate.tres" id="novitiate"]
 [ext_resource type="Resource" path="res://resources/infrastructure/orbital_dock.tres" id="orbital_dock"]
 [ext_resource type="Resource" path="res://resources/infrastructure/refinery.tres" id="refinery"]
 [ext_resource type="Resource" path="res://resources/infrastructure/war_college.tres" id="war_college"]
@@ -33,6 +34,7 @@
 script = ExtResource("campaign_recipe")
 world_types = Array[ExtResource("world_type")]([ExtResource("verdant"), ExtResource("highlands"), ExtResource("fenland"), ExtResource("barrens")])
 last_world = ExtResource("cradle")
+tutorial_world = ExtResource("novitiate")
 first_civilization = ExtResource("city_states")
 last_civilization = ExtResource("industry")
 civilizations = Array[ExtResource("civilization")]([ExtResource("city_states"), ExtResource("kingdoms"), ExtResource("industry")])

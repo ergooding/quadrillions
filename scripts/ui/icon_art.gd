@@ -110,6 +110,8 @@ const PICTURES: Dictionary = {
 	"prefabrication": "3 11 8 8 steel; 12 11 8 8 steel; 7 3 8 7 steel; 5 13 4 3 sky!; 14 13 4 3 sky!; 9 5 4 3 sky!; 21 2 2 9 gold; 15 1 8 2 gold",
 	"deep_extraction": "2 14 22 6 stone; 10 1 6 6 steel; 11 7 4 3 gold; 11 10 4 3 steel; 12 13 2 5 steel; 4 16 3 2 gold!; 18 15 3 2 gold!; 8 18 2 1 gold!",
 	"planetary_charter": "5 2 15 17 white; 7 5 11 1 dark!; 7 8 11 1 dark!; 7 11 7 1 dark!; 15 12 6 6 red; 17 14 2 2 gold!; 16 18 2 3 red!; 19 18 2 3 red!",
+	# People
+	"quartermaster": "3 1 14 21 dark; 5 0 10 3 dark; 6 4 8 9 black!; 7 5 6 7 flesh; 8 7 2 2 yellow!; 11 7 1 1 black!; 12 8 1 2 pink; 8 10 5 1 black!; 9 10 1 1 white!; 11 10 1 1 white!; 5 13 10 2 violet; 9 13 2 9 gold!; 15 9 9 11 wood; 16 10 7 9 white; 17 12 5 1 dark!; 17 14 4 1 dark!; 17 16 5 1 dark!; 14 14 3 4 steel; 22 5 1 7 sand!",
 	# Decrees
 	"rationing": "4 12 18 6 steel; 6 10 14 2 sand; 7 8 5 2 sand; 13 9 4 1 green!; 12 2 2 8 red!; 3 4 2 6 white!; 21 4 2 6 white!",
 	"martial_law": "5 4 16 6 green; 3 9 20 3 green; 8 12 10 6 sand; 9 13 2 1 black!; 14 13 2 1 black!; 11 5 4 4 gold",

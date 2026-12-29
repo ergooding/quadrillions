@@ -23,6 +23,8 @@ const ZONE_WIDTH: float = 0.3
 var zone: LandingZone = null
 var camera_rig: CameraRig = null
 var ground_material: ShaderMaterial = null
+## What the quartermaster says about landing, or null.
+var note: TutorialStep = null
 
 var _cell: Vector2i = Vector2i(-1, -1)
 var _problem: String = ""
@@ -77,6 +79,14 @@ func _build_panel() -> void:
 	button.size = Vector2(PANEL_SIZE.x - 36.0, 28.0)
 	button.pressed.connect(func() -> void: leave_requested.emit())
 	panel.add_child(button)
+
+	if note != null:
+		var words := TutorialPanel.new()
+		words.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+		_layer.add_child(words)
+		words.show_step(note)
+		words.position = Vector2(
+			get_viewport().get_visible_rect().size.x - TutorialPanel.WIDTH - 14.0, 14.0)
 
 	_message_label = UiArt.label("", UiArt.RED)
 	_message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

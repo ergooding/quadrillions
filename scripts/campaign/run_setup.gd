@@ -9,6 +9,7 @@ const EXPLORATION_MISSION: String = "res://resources/mission_data/exploration.tr
 
 const SAVED: Array[StringName] = [
 	&"title", &"run_seed", &"danger", &"settlements", &"cargo", &"stockpile", &"is_expedition", &"is_defense",
+	&"is_lesson",
 ]
 
 var title: String = "Skirmish"
@@ -34,6 +35,8 @@ var picks_landing: bool = false
 var is_expedition: bool = false
 ## True if the world is held already, and the natives want it back.
 var is_defense: bool = false
+## True if the tutorial of the mission goes with it.
+var is_lesson: bool = false
 
 
 ## A run on its own, with one of the missions above. That decides the mode.
@@ -44,6 +47,11 @@ static func skirmish(p_seed: int, mission_path: String = SKIRMISH_MISSION) -> Ru
 	result.title = result.mission.mode.display_name
 	result.run_seed = p_seed
 	return result
+
+
+## What the quartermaster teaches in this run, or null.
+func tutorial() -> TutorialData:
+	return mission.tutorial if is_lesson else null
 
 
 func save() -> Dictionary:

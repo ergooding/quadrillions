@@ -3,8 +3,10 @@
 class_name ConfirmWindow
 extends ModalWindow
 
-const WINDOW_SIZE := Vector2(560.0, 232.0)
 const BUTTON_HEIGHT: float = 40.0
+
+## Set it before _ready to make room for more.
+var window_size := Vector2(560.0, 232.0)
 
 var _title: String = ""
 var _text: String = ""
@@ -30,15 +32,15 @@ static func ask(
 func _ready() -> void:
 	# Below the Handbook, like the other windows.
 	layer = 40
-	make_plate(WINDOW_SIZE, _title)
+	make_plate(window_size, _title)
 	plate.screens = [Rect2(EDGE, HEAD_HEIGHT, -EDGE, -EDGE * 2.0 - BUTTON_HEIGHT)]
 	var label := UiArt.label(_text)
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.position = Vector2(EDGE + 14.0, HEAD_HEIGHT + 14.0)
-	label.size.x = WINDOW_SIZE.x - (EDGE + 14.0) * 2.0
+	label.size.x = window_size.x - (EDGE + 14.0) * 2.0
 	plate.add_child(label)
 
-	var width := (WINDOW_SIZE.x - EDGE * 3.0) * 0.5
+	var width := (window_size.x - EDGE * 3.0) * 0.5
 	_add_choice(_no, EDGE, width, close)
 	_add_choice(_yes, EDGE * 2.0 + width, width, func() -> void:
 		close()
@@ -47,7 +49,7 @@ func _ready() -> void:
 
 func _add_choice(text: String, x: float, width: float, action: Callable) -> void:
 	var button := add_button(text, x, action)
-	button.position.y = WINDOW_SIZE.y - EDGE - BUTTON_HEIGHT
+	button.position.y = window_size.y - EDGE - BUTTON_HEIGHT
 	button.size = Vector2(width, BUTTON_HEIGHT)
 
 

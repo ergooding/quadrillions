@@ -13,6 +13,8 @@ var shade: ColorRect = null
 
 var _was_paused: bool = false
 
+static var _open_count: int = 0
+
 
 ## Call from _ready. The plate gets smaller if the window of the game is.
 func make_plate(plate_size: Vector2, title: String) -> void:
@@ -46,7 +48,17 @@ func make_plate(plate_size: Vector2, title: String) -> void:
 	add_right_button("Close", 0.0, close)
 
 
+## True while one is open anywhere, so that time stands still because of it.
+static func is_any_open() -> bool:
+	return _open_count > 0
+
+
+func _enter_tree() -> void:
+	_open_count += 1
+
+
 func _exit_tree() -> void:
+	_open_count -= 1
 	get_tree().paused = _was_paused
 
 

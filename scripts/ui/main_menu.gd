@@ -92,26 +92,9 @@ func _continue_campaign() -> void:
 		_say("There is no campaign yet.")
 
 
-## Start over in a new sector, but ask first if that would cost the player something.
+## Start over in a new sector.
 func _new_campaign() -> void:
-	var loss := ""
-	if _saved != null and _saved.has_progress():
-		loss = _saved.summary()
-	elif _saved == null and Campaign.has_saved():
-		loss = "There is a saved campaign, but it can't be read."
-	if loss == "":
-		_begin_new()
-		return
-	ConfirmWindow.ask(
-		self, "Start a new campaign?",
-		loss + " A new campaign replaces it for good.",
-		"Replace it", "Keep it", _begin_new
-	)
-
-
-func _begin_new() -> void:
-	Campaign.begin_new()
-	GameRun.open_sector(get_tree())
+	NewCampaignWindow.open(self, func() -> void: GameRun.open_sector(get_tree()))
 
 
 func _say(problem: String) -> void:

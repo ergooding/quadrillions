@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="MissionData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/missions/mission_data.gd" id="mission_data"]
+[ext_resource type="Script" path="res://scripts/missions/destroy_goal.gd" id="destroy_goal"]
+[ext_resource type="Script" path="res://scripts/missions/mission_goal.gd" id="mission_goal"]
+[ext_resource type="Resource" path="res://resources/game_modes/exploration.tres" id="exploration"]
+[ext_resource type="Resource" path="res://resources/tutorial_data/standard.tres" id="tutorial"]
+
+[sub_resource type="Resource" id="DestroyGoal"]
+script = ExtResource("destroy_goal")
+
+[resource]
+script = ExtResource("mission_data")
+id = "orientation"
+display_name = "Orientation"
+mode = ExtResource("exploration")
+goals = Array[ExtResource("mission_goal")]([SubResource("DestroyGoal")])
+tutorial = ExtResource("tutorial")
+reward = {"money": 150, "stone": 50, "timber": 50}

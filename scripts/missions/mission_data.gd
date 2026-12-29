@@ -15,6 +15,10 @@ extends Resource
 ## that preparing in peace doesn't make it small.
 @export var least_assault: int = 0
 
+## What the quartermaster teaches during it, or null. Only the first expedition of a campaign
+## gets it, see Campaign.lesson.
+@export var tutorial: TutorialData = null
+
 ## What the faction pays for it, as resource id -> amount in orbit.
 @export var reward: Dictionary = {}
 

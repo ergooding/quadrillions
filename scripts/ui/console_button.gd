@@ -16,6 +16,13 @@ var active: bool = false:
 	set(value):
 		active = value
 		queue_redraw()
+## Draws a gold frame that is thicker, for the button that the tutorial is about. The HUD makes
+## it blink.
+var is_pointed_at: bool = false:
+	set(value):
+		if is_pointed_at != value:
+			is_pointed_at = value
+			queue_redraw()
 ## Grayed out but still clickable, so a click can explain what is missing.
 var dimmed: bool = false:
 	set(value):
@@ -106,6 +113,8 @@ func _draw() -> void:
 			UiArt.GOLD.lightened(0.5) if lit else UiArt.METAL_LIGHT.darkened(0.3))
 	if active:
 		UiArt.draw_bevel(self, rect.grow(-1.0), UiArt.GOLD, UiArt.GOLD, 2.0)
+	if is_pointed_at:
+		UiArt.draw_bevel(self, rect, UiArt.YELLOW, UiArt.YELLOW, 4.0)
 
 
 ## What it costs, on a dark strip over the foot of the icon: in one row if that fits, or else

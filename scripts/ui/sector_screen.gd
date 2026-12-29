@@ -325,16 +325,18 @@ func _show_outcome() -> void:
 		else "Nobody will pay for another expedition. The worlds go back to the locals."
 	)
 	_add_button("New campaign", func() -> void:
-		Campaign.begin_new()
-		_campaign = Campaign.current
-		_cargo.clear()
-		_choose(_first_choice()))
+		NewCampaignWindow.open(self, func() -> void:
+			_campaign = Campaign.current
+			_cargo.clear()
+			_choose(_first_choice())))
 	_begin_footer()
 	_end_footer()
 
 
 func _show_offer() -> void:
 	_add_title("Pick a doctrine")
+	if _campaign.has_just_learned():
+		_show_note(_campaign.lesson().mission.tutorial.homecoming)
 	_add_text("The world is captured. What you pick helps for the rest of the campaign. Picking one again makes it give more.", UiArt.TEXT_DIM)
 	for doctrine: FactionAsset in _campaign.offer:
 		_next_y += 8.0
@@ -356,6 +358,8 @@ func _show_world() -> void:
 	_show_status(world)
 	if not world.is_held():
 		_add_text(world.type.description, UiArt.TEXT_DIM)
+	if _campaign.is_lesson(world):
+		_show_note(world.mission.tutorial.departure)
 	_next_y += 4.0
 	var yields := _campaign.yields_of(world)
 	if not yields.is_empty():
@@ -379,6 +383,13 @@ func _show_world() -> void:
 	var answer := world.civilization.answer
 	_add_text("What helps: %s" % answer, UiArt.GREEN)
 	_show_departure(world)
+
+
+## What the quartermaster has to say, and below it what to do.
+func _show_note(note: TutorialStep) -> void:
+	_add_heading(note.title, "The quartermaster")
+	_add_text(note.words)
+	_add_text(note.task, UiArt.GREEN)
 
 
 ## The kind of world on the left, and how it stands on the right.

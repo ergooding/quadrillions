@@ -17,5 +17,10 @@ extends Resource
 ## What it brings into the stockpile in every cycle while the faction holds it.
 @export var yields: Dictionary = {}
 
+## How strong its natives are compared to others in the same ring.
+@export var danger_factor: float = 1.0
+## How many settlements they have, or 0 for as many as the campaign says for the ring.
+@export var settlements: int = 0
+
 ## Missions it can have.
 @export var missions: Array[MissionData] = []

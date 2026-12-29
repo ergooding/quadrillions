@@ -603,6 +603,16 @@ Between runs the player looks at a sector of thirteen worlds: four rings of thre
 - **Losing**: a lost expedition to a new world costs what was taken along and one of three charters. One that was left can be gone on with where it was saved, or started over as it was sent. Without charters the campaign is over. Taking the Cradle wins it.
 - Worlds that are held don't run on their own.
 
+### The tutorial
+**New campaign** opens a window with a box to tick: "New to TerrorTopia?". It is ticked from the start for whoever never had a campaign. With it, the middle world of the outer ring is a Novitiate, a world to learn on, and the others can only be reached once it is captured.
+
+- **The world is small and forgiving**: one settlement of five buildings, weaker locals, smaller waves that come further apart, a single patrol, and more resources at the start, with enough organic material for a first army. The mission is the usual one, to destroy the settlement.
+- **The quartermaster explains it** in a note at the top left, in fifteen steps: the camera, pausing, stone, timber, supplies, towers, a wall with a gap, the Barracks, a scout, first contact, the first wave, the Factory, two squads, eight Marksmen, and the settlement. Notes before the expedition, at the landing and after the capture explain the campaign.
+- **Each note has two parts**: what the quartermaster has to say, and below it in gold what to do and with which keys. The button it is about blinks.
+- **It goes on by itself** once the step is done and there was time to read, or at once with "Go on". What was done early counts. The player can do anything else at any time, hide the note with F9, or end the lesson.
+- **Losing it costs no charter.** It can be tried again as often as needed.
+- Once captured it is a world like any other, only easier, and a retaken one has no lesson.
+
 ## Core pillars
 1. **Every building matters twice** — functionally useful (economy/production) AND physically reshapes horde pathing.
 2. **Escalating hordes force periodic "wall audits"** — you must keep re-evaluating your maze as the map and wave size grow.

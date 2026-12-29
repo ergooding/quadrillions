@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="WorldType" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/world_type.gd" id="world_type"]
+[ext_resource type="Resource" path="res://resources/mission_data/orientation.tres" id="orientation"]
+[ext_resource type="Resource" path="res://resources/map_data/novitiate.tres" id="standard"]
+[ext_resource type="Resource" path="res://resources/weather_data/standard.tres" id="standard_"]
+[ext_resource type="Resource" path="res://resources/wave_data/gentle.tres" id="standard__"]
+[ext_resource type="Script" path="res://scripts/missions/mission_data.gd" id="mission_data"]
+
+[resource]
+script = ExtResource("world_type")
+id = "novitiate"
+display_name = "Novitiate"
+description = "A small, quiet world to learn on, with a single settlement."
+color = Color(0.85, 0.72, 0.4, 1)
+map_recipe = ExtResource("standard")
+weather = ExtResource("standard_")
+waves = ExtResource("standard__")
+ground_tint = Color(1.0, 1.0, 1.0, 1)
+yields = {"timber": 40, "stone": 20, "money": 20}
+danger_factor = 0.7
+settlements = 1
+missions = Array[ExtResource("mission_data")]([ExtResource("orientation")])

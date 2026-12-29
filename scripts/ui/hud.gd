@@ -136,6 +136,8 @@ const RESOURCE_HELP: Dictionary = {
 	Economy.ORGANIC: "Taken from dead locals. Turned into abominations, and needed for some research.",
 }
 
+## Milliseconds between two changes of the button that the tutorial points at.
+const BLINK_TIME: int = 400
 ## Seconds a message stays before fading out.
 const MESSAGE_TIME: float = 5.0
 ## Large words flash this often, take this many seconds to come or go, and then stay for a while.
@@ -264,6 +266,8 @@ var _alert_seen_at: int = -ALERT_STEP_TIME
 var _idle_button: ConsoleButton = null
 var _government_button: ConsoleButton = null
 var _is_tracker_hidden: bool = false
+## The building or unit that the tutorial is about, or null. See point_to.
+var _pointed_to: EntityData = null
 var _kill_count: int = 0
 var _message_left: float = 0.0
 var _attack_warning_left: float = 0.0
@@ -867,6 +871,31 @@ func next_alert() -> Variant:
 func toggle_tracker() -> void:
 	_is_tracker_hidden = not _is_tracker_hidden
 	_tracker.visible = _mission != null and not _is_tracker_hidden
+
+
+func is_tracker_hidden() -> bool:
+	return _is_tracker_hidden
+
+
+## Let the button of a building or unit blink, or the one that leads there. Null stops it.
+func point_to(what: EntityData) -> void:
+	_pointed_to = what
+	_refresh_pointing()
+
+
+func _refresh_pointing() -> void:
+	var is_lit := _pointed_to != null and Time.get_ticks_msec() / BLINK_TIME % 2 == 0
+	var building := _pointed_to as BuildingData
+	_build_menu_button.is_pointed_at = is_lit and building != null
+	for category: int in _category_buttons:
+		_category_buttons[category].is_pointed_at = (
+			is_lit and building != null and building.category == category)
+	for data: BuildingData in _build_buttons:
+		_build_buttons[data].is_pointed_at = is_lit and data == building
+	var actions := open_actions()
+	for slot: int in range(_action_buttons.size()):
+		_action_buttons[slot].is_pointed_at = (
+			is_lit and slot < actions.size() and actions[slot] == _pointed_to)
 
 
 ## Add a panel of a special mode, below the tooltips.
@@ -1533,6 +1562,7 @@ func refresh() -> void:
 
 	_refresh_info()
 	_refresh_commands()
+	_refresh_pointing()
 	_refresh_drains()
 	_refresh_tracker()
 	_suggest_news()

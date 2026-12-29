@@ -163,6 +163,7 @@ Rationale:
 ### Campaign and orbit
 - `Campaign` is plain data with rules, saved as JSON in `user://campaign.json` after every change. `SectorScreen` only shows it. `Campaign.begin_new` replaces the saved one. Its seed makes the sector, and the file keeps what happened since. `Campaign.finish` settles an uprising first (`World.uprising`, the mission of the defense), then counts income, and then rolls for the next one with dice of its own.
 - `Campaign.doctrines` lists every pick, so a doctrine can be in it more than once. `held_doctrines` has each once, as the copy that `FactionAsset.at_pick` makes. Such a copy is no data file: `RunSetup` saves its `original` and the number of picks.
+- With `Campaign.has_tutorial`, `lesson()` is the world whose type and mission are replaced by `CampaignRecipe.tutorial_world`. Others are out of reach until it `was_captured`. `RunSetup.is_lesson` then has `main.gd` make a `Tutorial`, which checks the steps of a `TutorialData`, and a `TutorialPanel`, which shows them and has `HUD.point_to` let a button blink. `LandingScreen` and `SectorScreen` show single steps of it.
 - `Orbit` moves resources between a run and `RunSetup.stockpile`, which goes back to the campaign when the run ends.
 
 ### Handbook
@@ -220,6 +221,7 @@ billions-clone/
     progress/               # technologies, decrees and bonuses
     missions/               # goals of a run
     campaign/               # the sector and what lies in orbit
+    tutorial/               # what the quartermaster teaches on the first world
     debug/                  # debug mode
     effects/                # the comic look and outlines
     fire/
@@ -259,7 +261,7 @@ billions-clone/
     scenery/                # what is scattered over the map, and its meshes
     terrain/                # kinds of ground
     wave_data/              # rules that waves are made by
-    tech_data/, decree_data/, command_data/, mission_data/, game_modes/
+    tech_data/, decree_data/, command_data/, mission_data/, game_modes/, tutorial_data/
     campaign_data/, world_types/, infrastructure/, doctrines/, fire_data/
     weather_data/           # wind, clouds and rain
 ```

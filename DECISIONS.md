@@ -10,6 +10,12 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-29
 
+### The first world of a campaign can be a tutorial
+A box called "New to TerrorTopia?" in the window for a new campaign decides whether the first world is a tutorial.
+- **Decided by Evan:** the tutorial world, that a box to tick decides about it for each campaign, and that the quartermaster describes how to do things and what the goals are.
+- **Result:** in `main`. "The tutorial" in [DESIGN.md](DESIGN.md) describes it. A lost lesson is an exception to "a lost expedition costs a charter".
+- **Unconfirmed:** that the box starts ticked only for players without a campaign. That the tutorial takes the place of a world in the outer ring, and has to be captured before the others can be reached. That losing it costs no charter. The fifteen steps, and all of their texts. That each note has the quartermaster's words and a plain line with the keys below. That a note says in which direction the locals live, though the fog hides them. That the button to press blinks. How easy the world is: one settlement, locals at 45% strength, waves that grow about a third as fast and come every five minutes, and 280 organic material at the start. The name Novitiate, and the picture of the quartermaster.
+
 ### Giants wade through shallow water
 - **Decided by Evan:** that giants can walk through water that is 2 units high, after a map where a lake got in the way of routing them. This changes "Units have four ways to move", where nobody crosses lakes.
 - **Result:** in `main`.

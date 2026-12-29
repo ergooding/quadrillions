@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="WaveSchedule" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/hordes/wave_schedule.gd" id="wave_schedule"]
+[ext_resource type="Script" path="res://scripts/hordes/wave_option.gd" id="wave_option"]
+
+[sub_resource type="Resource" id="Soldier"]
+script = ExtResource("wave_option")
+role = 1
+threat = 1.0
+from_wave = 1
+weight = 2.0
+
+[sub_resource type="Resource" id="Runner"]
+script = ExtResource("wave_option")
+role = 0
+threat = 0.33
+from_wave = 1
+weight = 1.0
+
+[sub_resource type="Resource" id="Heavy"]
+script = ExtResource("wave_option")
+role = 5
+threat = 5.0
+from_wave = 5
+weight = 1.0
+
+[sub_resource type="Resource" id="Shooter"]
+script = ExtResource("wave_option")
+role = 2
+threat = 1.8
+from_wave = 3
+weight = 1.0
+
+[sub_resource type="Resource" id="Bomber"]
+script = ExtResource("wave_option")
+role = 3
+threat = 2.5
+from_wave = 4
+weight = 1.0
+
+[sub_resource type="Resource" id="Medic"]
+script = ExtResource("wave_option")
+role = 4
+threat = 2.5
+from_wave = 4
+weight = 0.7
+
+[sub_resource type="Resource" id="Leader"]
+script = ExtResource("wave_option")
+role = 6
+threat = 25.0
+from_wave = 5
+weight = 1.0
+leads_every = 5
+
+[resource]
+script = ExtResource("wave_schedule")
+plain = SubResource("Runner")
+more_each_wave = 45.0
+delay = 300.0
+options = Array[ExtResource("wave_option")]([SubResource("Soldier"), SubResource("Heavy"), SubResource("Shooter"), SubResource("Bomber"), SubResource("Medic"), SubResource("Leader")])

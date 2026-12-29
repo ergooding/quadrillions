@@ -26,6 +26,8 @@ static var current: Campaign = null
 
 var recipe: CampaignRecipe = null
 var campaign_seed: int = 0
+## True if the first world is a tutorial. See lesson.
+var has_tutorial: bool = false
 var cycle: int = 1
 var charters: int = 0
 var stock: Dictionary = {}
@@ -50,10 +52,11 @@ var path: String = PATH
 # Making, saving and loading
 # ---------------------------------------------------------------------------
 
-static func create(new_seed: int) -> Campaign:
+static func create(new_seed: int, with_tutorial: bool = false) -> Campaign:
 	var result := Campaign.new()
 	result.recipe = load(RECIPE) as CampaignRecipe
 	result.campaign_seed = new_seed
+	result.has_tutorial = with_tutorial
 	result.charters = result.recipe.charters
 	result.stock = result.recipe.starting_stock.duplicate()
 	result._make_sector()
@@ -62,8 +65,8 @@ static func create(new_seed: int) -> Campaign:
 
 ## Make a new campaign the current one. It takes the place of the saved one for good, so ask
 ## the player first if that one has_progress.
-static func begin_new() -> void:
-	current = create(randi_range(1, 999999))
+static func begin_new(with_tutorial: bool = false) -> void:
+	current = create(randi_range(1, 999999), with_tutorial)
 	current.save()
 
 
@@ -85,7 +88,7 @@ static func load_saved(at: String = PATH) -> Campaign:
 ## A campaign as to_data described it, to be saved at a path from now on.
 static func from_data(data: Dictionary, at: String = PATH) -> Campaign:
 	# The seed gives the sector, and the file only what has happened since.
-	var result := create(int(data["seed"]))
+	var result := create(int(data["seed"]), data.get("has_tutorial", false))
 	result.path = at
 	result.cycle = int(data["cycle"])
 	result.charters = int(data["charters"])
@@ -124,6 +127,7 @@ func to_data() -> Dictionary:
 	return {
 		"version": VERSION,
 		"seed": campaign_seed,
+		"has_tutorial": has_tutorial,
 		"cycle": cycle,
 		"charters": charters,
 		"stock": stock,
@@ -186,6 +190,10 @@ func _make_sector() -> void:
 	var last := _add_world(recipe.last_world, recipe.rings, 0, rng)
 	last.name = recipe.last_world.display_name
 	_settle_natives()
+	if has_tutorial:
+		# After everything that rolls dice, so that the rest of the sector is as without it.
+		lesson().type = recipe.tutorial_world
+		lesson().mission = recipe.tutorial_world.missions[0]
 	for world: World in worlds:
 		if world.ring == recipe.rings:
 			continue
@@ -225,6 +233,26 @@ func _settle_natives() -> void:
 			if left.is_empty() or world.place == 0:
 				left = recipe.civilizations.duplicate()
 			world.civilization = left.pop_at(rng.randi_range(0, left.size() - 1))
+
+
+# ---------------------------------------------------------------------------
+# The tutorial
+# ---------------------------------------------------------------------------
+
+## The world of the tutorial, in the middle of the outer ring, or null. The others can only be
+## reached once it was captured.
+func lesson() -> World:
+	return worlds[recipe.worlds_per_ring / 2] if has_tutorial else null
+
+
+## True for that world as long as the player hasn't captured it. After that it is like others.
+func is_lesson(world: World) -> bool:
+	return has_tutorial and world == lesson() and not world.was_captured
+
+
+## True right after the player has captured it, until they have picked a doctrine.
+func has_just_learned() -> bool:
+	return has_tutorial and lesson().was_captured and doctrines.is_empty()
 
 
 # ---------------------------------------------------------------------------
@@ -277,6 +305,8 @@ func assets() -> Array[FactionAsset]:
 
 ## How many settlements the natives have on a world. It stays the same for a world.
 func settlements_of(world: World) -> int:
+	if world.type.settlements > 0:
+		return world.type.settlements
 	var amount := recipe.settlements[mini(world.ring, recipe.settlements.size() - 1)]
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([world.run_seed, "settlements"])
@@ -289,6 +319,7 @@ func danger_of(world: World) -> float:
 		recipe.first_danger + recipe.danger_per_ring * world.ring
 		+ recipe.danger_per_cycle * (cycle - 1)
 	)
+	danger *= world.type.danger_factor
 	for asset: FactionAsset in assets():
 		danger *= asset.danger_factor
 	return danger
@@ -336,7 +367,7 @@ func rising_world() -> World:
 ## True if a world can be reached: the outermost ones, and those linked to a held world.
 func is_in_reach(world: World) -> bool:
 	if world.ring == 0:
-		return true
+		return not has_tutorial or lesson().was_captured or world == lesson()
 	var number := worlds.find(world)
 	return worlds.any(func(other: World) -> bool: return other.is_held() and number in other.links)
 
@@ -352,6 +383,8 @@ func problem(world: World) -> String:
 	if world.is_held():
 		return "" if world.is_rising() else "The faction holds this world."
 	if not is_in_reach(world):
+		if world.ring == 0:
+			return "Capture %s first." % lesson().name
 		return "Capture a world that leads here first."
 	return ""
 
@@ -375,6 +408,7 @@ func launch(world: World, cargo: Dictionary) -> RunSetup:
 	setup.civilization = world.civilization
 	setup.mission = world.next_mission()
 	setup.is_defense = world.is_rising()
+	setup.is_lesson = is_lesson(world)
 	setup.run_seed = world.run_seed
 	setup.danger = danger_of(world)
 	setup.settlements = settlements_of(world)
@@ -410,6 +444,8 @@ func finish(is_won: bool, stockpile: Dictionary) -> void:
 			outcome = Outcome.WON
 		elif is_new:
 			_offer_doctrines()
+	elif is_lesson(world):
+		news.append("%s is lost. A first lesson costs no charter, so try again." % world.name)
 	elif not was_defense:
 		charters -= 1
 		if charters <= 0:

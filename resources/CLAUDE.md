@@ -29,6 +29,7 @@ Types and numbers live here, so that a new building, unit or enemy needs little 
 | `command_data/` | something a building can be told to do | [buildings](../scripts/buildings/CLAUDE.md) |
 | `handbook/` | a written article of the in-game handbook | [the handbook](../scripts/help/CLAUDE.md) |
 | `mission_data/`, `game_modes/` | a mission and its goals, a mode such as Exploration | [missions](../scripts/missions/CLAUDE.md) |
+| `tutorial_data/` | what the quartermaster teaches on the first world | [the tutorial](../scripts/tutorial/CLAUDE.md) |
 | `world_types/`, `infrastructure/`, `doctrines/`, `campaign_data/` | a kind of world, something the faction can have, and the rules of a campaign | [the campaign](../scripts/campaign/CLAUDE.md) |
 
 - **Everything names one `material`**: buildings, units, enemies, scenery and kinds of ground. For a new behavior, add a property to `Substance` and ask for that.
