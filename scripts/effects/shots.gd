@@ -37,6 +37,8 @@ class Shell:
 	var damage: float = 0.0
 	## Of whoever shot it, or null.
 	var count: KillCount = null
+	## The type of the native that sent it, if one did.
+	var by: EntityData = null
 	## A native shot it. It lands where it was aimed at, so whoever walks on gets away.
 	var is_of_natives: bool = false
 	var age: float = 0.0
@@ -136,6 +138,7 @@ func _physics_process(delta: float) -> void:
 	_shells = _shells.filter(func(shell: Shell) -> bool: return shell.age < shell.ability.air_time)
 	for shell: Shell in landed:
 		if shell.is_of_natives:
+			horde_manager.attacker = shell.by
 			horde_manager.hit_player(shell.to, shell.damage, shell.ability)
 		else:
 			horde_manager.strike(
@@ -211,9 +214,11 @@ func glint(at: Vector3, height: float) -> void:
 
 
 ## Send off a native's shell to a spot.
-func launch_at(muzzle: Vector3, at: Vector3, damage: float, attack: AttackAbility) -> void:
+func launch_at(
+		muzzle: Vector3, at: Vector3, damage: float, attack: AttackAbility, by: EntityData) -> void:
 	launch(null, muzzle, at, damage, attack)
 	_shells.back().is_of_natives = true
+	_shells.back().by = by
 
 
 ## Send off a shell in a high arc. It lands on the enemy after the air_time of the attack, or

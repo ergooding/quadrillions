@@ -100,6 +100,11 @@ Rationale:
 - The picture has 1.4 to 2 million triangles and 2,400 to 2,900 draw calls, before those changes 2.7 to 3.3 million and 3,300 to 4,400. How long a real graphics card takes for it was not measured.
 - **A larger map** (`BuildGrid.GRID_SIZE`, tried with the same number of natives) barely changes the time of a frame in the scripts. What grows with its area: making a flow field, in the background, the navmesh, starting a run (4 s at 192 cells, 6 at 288, 10 at 384), and the ground in view when zoomed out. The start was measured before flow fields and the ground became much cheaper. `WeatherMaps` covers only 288 cells.
 
+### Records of fights
+- `FightRecorder` (`scripts/records/`) writes who hurt whom, where everybody was and what was built, for every run the player starts, into `telemetry/fights`. An hour of play took about 0.3 MB when tried with waves of up to 860 natives. All records together stay below 100 MB, and the oldest go first (`RecordFolder`, which does the same for `Telemetry`).
+- `HordeManager`, `UnitManager` and `Fire` report every hit. `KillCount.by` and `HordeManager.attacker` say who did it. It made no difference that could be measured with 2,000 natives in a fight.
+- `scenes/records.tscn` lists the runs with every wave, tells the course of one, and draws it on the map.
+
 ### Building placement
 - Grid-snapped placement — simplest to reason about, fastest "is this navmesh-legal" checks.
 - `BuildArea` keeps which cells are in the building area: the union of the `TerritoryAbility` of all buildings that stand. `BuildingPlacer` asks it, and `BuildAreaPreview` hands the same cells to `ground.gdshader`, one pixel per cell, as does the minimap. The three values of a pixel are in both `BuildAreaPreview` and the shader's `area_at`.

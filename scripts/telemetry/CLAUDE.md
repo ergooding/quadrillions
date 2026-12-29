@@ -1,6 +1,6 @@
 # Telemetry
 
-`Telemetry` is an autoload that measures where the time of every frame goes. F4 shows it, and every run writes it down in the folder `telemetry` of the project, which git ignores.
+`Telemetry` is an autoload that measures where the time of every frame goes. F4 shows it, and every run writes it down in the folder `telemetry` of the project, which git ignores. The oldest go first above 20 runs or 100 MB. How fights went is in [records](../records/CLAUDE.md).
 
 - **A new system is measured by itself**, as long as `main.gd` gives it a name and adds it before `_watch_performance`. Marks go behind every named child, because nodes take their turns in the order of the scene.
 - **To look into a system**, take `Telemetry.now()` and hand it to `Telemetry.lap(&"System/part", at)` after each part. Do that per frame, never per unit: with thousands of them, measuring would be what takes the time.

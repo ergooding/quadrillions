@@ -25,6 +25,7 @@ const DEFAULTS: Dictionary = {
 	&"autosave": true,         ## every few minutes of play; see main.gd
 	&"show_performance": false,
 	&"record_performance": true, ## see Telemetry
+	&"record_fights": true,      ## see FightRecorder
 }
 
 var _values: Dictionary = DEFAULTS.duplicate()

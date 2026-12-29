@@ -99,6 +99,12 @@ What moves tells a story that ends in its job, with moments of rest in between, 
 
 ## 2026-12-28
 
+### Fights are recorded, to balance them together
+Every run writes down who hurt whom and where, who was where on what ground, and what was built, lost and in stock.
+- **Decided by Evan:** to collect combat data with positions, so that rounds and how they felt can be talked about and balanced. It has to be able to run all the time without filling the hard drive.
+- **Result:** in `main`. Records take at most 100 MB, and the oldest go first. The records of the frame times got a limit in bytes too.
+- **Unconfirmed:** the 100 MB, that it is on by default with a switch in the settings, that natives are counted per square of two by two cells every second of a fight instead of followed one by one, and that runs under a minute without a fight aren't kept.
+
 ### Single units show their stats as tiles too
 Damage, attacks a second, range, speed, armor, healing and so on each have a tile, like for a tower.
 - **Decided by Evan:** to give single units the same tiles as towers.

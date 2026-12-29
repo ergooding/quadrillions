@@ -72,6 +72,7 @@ var _crowd_shade: CrowdShade = null
 var _shots: Shots = null
 var _vision: Vision = null
 var _finds: Finds = null
+var _recorder: FightRecorder = null
 
 # How far the build grid has faded in, from 0 to 1.
 var _grid_shown: float = 0.0
@@ -203,6 +204,7 @@ func _ready() -> void:
 	NavManager.request_bake()
 	if _is_loading():
 		_show_restored_run()
+	_build_recorder()
 	Telemetry.note("start: all else", at)
 	_watch_performance()
 	_is_ready = true
@@ -897,6 +899,24 @@ func _build_debug_mode() -> void:
 	add_child(_debug_mode)
 
 
+## After everything stands, and after a loaded run is back.
+func _build_recorder() -> void:
+	_recorder = FightRecorder.new()
+	_recorder.name = "FightRecorder"
+	_recorder.process_mode = Node.PROCESS_MODE_PAUSABLE
+	_recorder.setup = _setup
+	_recorder.map = _map
+	_recorder.horde_manager = _horde_manager
+	_recorder.unit_manager = _unit_manager
+	_recorder.training = _training
+	_recorder.research = _research
+	_recorder.government = _government
+	_recorder.vision = _vision
+	_recorder.played = _played
+	add_child(_recorder)
+	_horde_manager.recorder = _recorder
+
+
 func _wire_signals() -> void:
 	# Not before the run has started, or everything that a saved one had would float up.
 	Economy.gained.connect(_popups.show_gain)
@@ -1441,6 +1461,7 @@ func _end_run(is_won: bool) -> void:
 	if _is_over:
 		return
 	_is_over = true
+	_recorder.finish(is_won)
 	_freeze_for_game_over()
 	if _setup.is_expedition and Campaign.current != null:
 		Campaign.current.finish(is_won, _orbit.stockpile)

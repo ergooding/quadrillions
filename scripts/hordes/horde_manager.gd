@@ -152,6 +152,11 @@ var camera_rig: CameraRig = null
 ## Knows what the player sees. Set by main.gd. Nobody shoots or shows where it sees nothing.
 var vision: Vision = null
 
+## Writes down every hit. Set by main.gd, or null.
+var recorder: FightRecorder = null
+## The type of whoever hurts the player's side now. Set right before a native does.
+var attacker: EntityData = null
+
 ## WaveSpawner child node.
 var _spawner: WaveSpawner = null
 
@@ -606,6 +611,7 @@ func _mend_around(u: HordeUnit) -> void:
 func shoot(shooter: HordeUnit) -> bool:
 	var from := shooter.drawn_position()
 	var height := Terrain.ground_height(from)
+	attacker = shooter.data
 	var attack := shooter.weapon.ability
 	var target := unit_manager.nearest_in_reach(attack, from, height)
 	var building: Node3D = null
@@ -615,7 +621,8 @@ func shoot(shooter: HordeUnit) -> bool:
 		shooter.weapon.use_on(building)
 		var spot := BuildGrid.closest_spot(building, from)
 		if attack.is_lobbed:
-			shots.launch_at(_muzzle_of(shooter, spot), spot, shooter.weapon.damage(), attack)
+			shots.launch_at(
+				_muzzle_of(shooter, spot), spot, shooter.weapon.damage(), attack, shooter.data)
 			return true
 		shots.fire(_muzzle_of(shooter, building.position), building.position, attack)
 		_hit_or_splash(building, spot, shooter.weapon.damage(), attack)
@@ -623,7 +630,8 @@ func shoot(shooter: HordeUnit) -> bool:
 		shooter.weapon.use_on(target)
 		var spot := target.nearest_spot(from)
 		if attack.is_lobbed:
-			shots.launch_at(_muzzle_of(shooter, spot), spot, shooter.weapon.damage(), attack)
+			shots.launch_at(
+				_muzzle_of(shooter, spot), spot, shooter.weapon.damage(), attack, shooter.data)
 			return true
 		shots.fire(_muzzle_of(shooter, spot), spot, attack)
 		if attack.splash > 0.0:
@@ -713,6 +721,7 @@ func _update_attacking(u: HordeUnit, delta: float) -> void:
 		if _bursts_on_contact(u):
 			_die(u, false)
 			return
+		attacker = u.data
 		var attack := u.weapon.ability
 		if attack.is_ranged():
 			shots.fire(_muzzle_of(u, u.attack_target.position), u.attack_target.position, attack)
@@ -737,8 +746,12 @@ func _charge_force(u: HordeUnit) -> float:
 
 ## Take health from a building, less what its armor stops.
 func hit_building(building: Node3D, damage: float) -> void:
-	BuildGrid.damage_building(
-		building, AttackAbility.damage_to(building.get_meta("building_data"), damage))
+	var data: BuildingData = building.get_meta("building_data")
+	var taken := AttackAbility.damage_to(data, damage)
+	var left := BuildGrid.get_health(building)
+	if recorder != null and left > 0.0:
+		recorder.took(attacker, data, minf(taken, left), taken >= left, building.position)
+	BuildGrid.damage_building(building, taken)
 
 
 func _bursts_on_contact(u: HordeUnit) -> bool:
@@ -781,6 +794,7 @@ func _update_fighting(u: HordeUnit, delta: float) -> void:
 		if _bursts_on_contact(u):
 			_die(u, false)
 			return
+		attacker = u.data
 		var attack := u.weapon.ability
 		var rise := (
 			Terrain.ground_height(spot) - Terrain.ground_height(u.position)
@@ -1162,7 +1176,10 @@ func damage_unit(
 		if stopped >= SHOWN_COVER and unit.is_seen:
 			shots.glint(unit.drawn_position(), unit.data.height)
 	pierced += unit.corroded + (attack.pierces if attack != null else 0.0)
-	unit.hp -= AttackAbility.damage_to(unit.data, amount, minf(pierced, 1.0))
+	var taken := AttackAbility.damage_to(unit.data, amount, minf(pierced, 1.0))
+	if recorder != null:
+		recorder.dealt(count, unit.data, minf(taken, unit.hp), taken >= unit.hp, unit.position)
+	unit.hp -= taken
 	if unit.hp <= 0.0:
 		felled += unit.data.max_health
 	elif attack != null and attack.on_hit != null:
@@ -1232,6 +1249,7 @@ func _die(unit: HordeUnit, looted: bool, way: Vector3 = Vector3.ZERO) -> void:
 	var ability := BurstAbility.of(unit.data)
 	if ability != null:
 		unit.flight = null   # nothing is left of it
+		attacker = unit.data
 		_go_off(at, ability)
 	elif unit.flight == null:
 		_leave_body(unit, way)
