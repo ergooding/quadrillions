@@ -182,6 +182,10 @@ var _description_label: Label = null
 var _help: Control = null
 ## What is selected as icons, if it is more than one thing.
 var _icons: SelectionIcons = null
+## How a selected tower fights, what it goes for or is busy with, and its kills.
+var _stat_tiles: StatTiles = null
+var _aim_label: Label = null
+var _kills_label: Label = null
 var _queue_row: Control = null
 var _queue_buttons: Array[ConsoleButton] = []
 var _training_bar: Control = null
@@ -1035,6 +1039,26 @@ func _build_info_panel() -> void:
 	screen.add_child(_icons)
 	for cell: SelectionIcons.Cell in _icons.cells:
 		_attach_tooltip_from(cell, _explain_icon.bind(cell))
+	_stat_tiles = StatTiles.new()
+	_stat_tiles.anchor_right = 1.0
+	_stat_tiles.offset_left = 4.0
+	_stat_tiles.offset_right = -4.0
+	_stat_tiles.offset_top = 57.0
+	_stat_tiles.visible = false
+	screen.add_child(_stat_tiles)
+	for tile: StatTiles.Tile in _stat_tiles.tiles:
+		_attach_tooltip_from(tile, _explain_tile.bind(tile))
+	_aim_label = UiArt.label("", UiArt.TEXT_DIM, 1.5)
+	_kills_label = UiArt.label("", UiArt.GOLD)
+	for right: Array in [[_kills_label, 8.0], [_aim_label, 35.0]]:
+		var label: Label = right[0]
+		label.anchor_left = 1.0
+		label.anchor_right = 1.0
+		label.offset_right = -10.0
+		label.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		label.offset_top = right[1]
+		label.visible = false
+		screen.add_child(label)
 
 	_help = Control.new()
 	_help.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1632,6 +1656,7 @@ func _refresh_info() -> void:
 		_description_label.visible = false
 	if not has_subject:
 		_health_bar.visible = false
+	_show_tiles(placing == null and _selection.all().size() == 1)
 	_icons.visible = placing == null and _selection.all().size() > 1
 	_stats_label.position = Vector2(14.0, 57.0)
 	if _icons.visible:
@@ -1640,6 +1665,53 @@ func _refresh_info() -> void:
 		_description_label.visible = false
 		# Behind the name, in the same line.
 		_stats_label.position = Vector2(26.0 + UiArt.text_width(_name_label.text, 3), 8.0)
+
+
+## Show how a selected tower fights as tiles, in place of its stats and description.
+func _show_tiles(is_single: bool) -> void:
+	var building := _selection.building if is_single else null
+	var is_shown := (
+		building != null and not BuildGrid.is_site(building)
+		and Improvements.attack_of(building) != null
+		and not (building.get_meta("building_data") as BuildingData).improvements.is_empty())
+	for part: Control in [_stat_tiles, _aim_label, _kills_label]:
+		part.visible = is_shown
+	# What it goes for can take a long line.
+	_health_bar.size.x = 100.0 if is_shown else 170.0
+	if not is_shown:
+		return
+	_health_label.position.x = 122.0
+	_stats_label.visible = false
+	_description_label.visible = false
+	_stat_tiles.show_building(building, _improvements.jobs_of(building))
+	_kills_label.text = _kills_text([building])
+	var repair := _repair_text(building)
+	_aim_label.text = repair if repair != "" else (
+		"Target: %s" % TowerSystem.AIM_NAMES[_tower_system.aim_of(building)])
+
+
+func _explain_tile(tile: StatTiles.Tile) -> PackedStringArray:
+	var what := tile.what
+	if what == null:
+		return PackedStringArray([tile.title, "", ""])
+	var text := what.description
+	if tile.level > 0:
+		text += " Now %s." % what.steps[tile.level - 1].describe()
+	if tile.level < what.steps.size():
+		text += " %s: %s." % [what.level_name(tile.level + 1), what.steps[tile.level].describe()]
+	return PackedStringArray([
+		tile.title if tile.level == 0 else what.level_name(tile.level),
+		"[%s]" % what.hotkey if tile.level < what.steps.size() else "", text])
+
+
+## How the repairs of a building are going, or "" if there are none.
+func _repair_text(building: Node3D) -> String:
+	if not _repairs.is_repairing(building):
+		return ""
+	return (
+		"Being repaired" if _repairs.is_worked_on(building)
+		else "A worker is coming to repair it" if _construction.workers_on(building) > 0
+		else "Waiting for a worker to repair it")
 
 
 ## What a finished building is busy with, besides training, or "".
@@ -1652,10 +1724,7 @@ func _work_text(building: Node3D) -> String:
 		elif users > 0:
 			parts.append("%d waiting or on board" % users)
 	if _repairs.is_repairing(building):
-		parts.append(
-			"Being repaired" if _repairs.is_worked_on(building)
-			else "A worker is coming to repair it" if _construction.workers_on(building) > 0
-			else "Waiting for a worker to repair it")
+		parts.append(_repair_text(building))
 	if _upgrades.is_upgrading(building):
 		parts.append("Upgrading to %s: %ds left" % [
 			_upgrades.next_of(building).display_name, ceili(_upgrades.time_left(building))
