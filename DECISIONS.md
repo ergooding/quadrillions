@@ -49,6 +49,11 @@ What moves tells a story that ends in its job, with moments of rest in between, 
 
 ## 2026-12-28
 
+### Towers are only alike with the same upgrades
+- **Decided by Evan:** that towers count as alike only if they are on the same upgrade level. It adds to "Several things can be selected at once", where the level already had to match for buildings.
+- **Result:** in `main`, for a double click, Tab and the upgrade buttons.
+- **Unconfirmed:** that all of damage, speed, range and fire have to be at the same level, because towers have no level of their own, rather than their sum. That an upgrade still being worked on doesn't count yet. That choosing a target still goes to all selected towers of that kind.
+
 ### The Juggernaut can be selected and ordered together with units
 - **Decided by Evan:** that the Juggernaut can be part of a selection of units. It replaces that buildings and units never mix, under "Several things can be selected at once".
 - **Result:** in `main`, for every building that can walk, at every level. Such a group can be boxed, added to with Shift and kept under a number, and Move, Attack, Stop and Hold go to all of it.

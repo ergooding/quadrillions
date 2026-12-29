@@ -143,7 +143,7 @@ The controls are those of Warcraft 3, with its default keys. **A letter presses 
 |---|---|
 | Click, drag a box | Select: your units and walking buildings in the box, or else the other buildings, or else the natives |
 | Shift | Adds to the selection or takes something out |
-| Double click, Ctrl+click | Everything of that type in view. Every level of a building is a type of its own, and so is an unfinished one |
+| Double click, Ctrl+click | Everything of that type in view. Every level of a building is a type of its own, and so is an unfinished one. Towers are only alike if all of their upgrades are at the same level |
 | Ctrl+number, Shift+number, number | Keep the selection as a group, add to it, select it. Twice: look there |
 | Tab, Shift+Tab | The next or previous type in a mixed selection. Its commands are the ones that show |
 | Right click | The usual order, on the map or the minimap: move, attack or work; the flag of buildings that train; the way of buildings that walk. It counts when the button is let go, for the spot where it went down |
@@ -259,7 +259,7 @@ Three kinds, each bad at what another is good at. All are on the Defensive page 
 | **Scatter Tower** | everything close to its target, a little | crowds | armor, and it has the shortest range |
 | **Mortar** (needs Siegecraft) | a whole group, very hard, over cliffs | crowds far away | what is closer than its least range, and fast natives |
 
-- **Damage, speed and range are separate upgrades**, three levels each. Every tower gets its own, in any order, and can have all of them. Several can be worked on at once, and the tower goes on shooting. Level III needs Ballistics.
+- **Damage, speed and range are separate upgrades**, three levels each. Every tower gets its own, in any order, and can have all of them. Several can be worked on at once, and the tower goes on shooting. Of several selected towers, the ones with the same upgrades take the next upgrade together, and Tab goes to the others. Choosing a target is for all of them. Level III needs Ballistics.
 - **Each has its own shot**: the Gun Tower fires its barrels in turn, the Scatter Tower a cone of pellets, and the Mortar a shell that can be seen flying. The shell follows its target and hurts only when it lands. Lobbers work the same way. All other shots hit at once.
 - **The player's units die in different ways**: they fall, swell up and burst, are torn to pieces by explosions and heavy blows, or burn. Giants stagger and come crashing down.
 - **Units and towers count their own kills.** The number stands among the stats of what is selected, and for several it is the sum. A squad counts as one. Deaths by fire are nobody's, and native buildings don't count.

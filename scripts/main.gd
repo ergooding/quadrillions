@@ -1129,10 +1129,13 @@ func _repair() -> void:
 				else "Repairs take a worker, and all of yours were told to stay where they are.")
 
 
-## Have the selected towers go for the next kind of target.
+## Have the selected towers go for the next kind of target, whatever their upgrades.
 func _aim() -> void:
 	var next := (_tower_system.aim_of(_selection.building) + 1) % TowerSystem.AIM_NAMES.size()
-	for building: Node3D in _selection.leading_buildings():
+	var data: BuildingData = _selection.building.get_meta("building_data")
+	for building: Node3D in _selection.buildings:
+		if building.get_meta("building_data") != data or BuildGrid.is_site(building):
+			continue
 		_tower_system.set_aim(building, next as TowerSystem.Aim)
 	_hud.show_message("Target: %s." % TowerSystem.AIM_NAMES[next])
 
