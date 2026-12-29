@@ -193,6 +193,38 @@ with part("barrel", parent="turret"):
 damage(.16, -.62, .20, .09)
 speed(.27, .34, .20, -.26)
 range_(.16, .10, .42)
+# With each shot a casing flies out, the magazine turns on, and a ram pushes the next shell in
+with part("mount", parent="turret"):
+    # a cradle on the side of the turret holds the magazine from below and at both ends
+    box(hull, -.45, .12, -.10, .46, .62, .08, .02); box(hull2, -.30, .12, -.10, .16, .50, .24, .03)
+    box(hull, -.47, .40, -.08, .42, .08, .54, .03, top=.75); box(hull, -.47, -.18, -.08, .36, .06, .24, .02, top=.6)
+    rod(chrome, (-.52, -.22, .22), (-.52, .44, .22), .035, n=8); rod(hull2, (-.52, .36, .355), (-.52, .50, .355), .062, n=10)
+    for y in (-.10, .32):
+        rod(chrome, (-.20, y, -.02), (-.62, y, -.08), .035, n=7)
+    # and a chute leads from the top shell to the guns
+    tube(hull2, [(-.52, -.27, .355), (-.47, -.40, .34), (-.32, -.42, .27), (-.12, -.34, .19)], [.085, .08, .075, .07], 8); rod(paint, (-.52, -.25, .355), (-.52, -.29, .355), .10, n=10)
+    box(hull2, .33, .02, .24, .06, .20, .12, .01); box(glow, .365, .02, .27, .012, .13, .06, 0)
+with part("drum", (-.52, .10, .22), parent="turret"):
+    rod(tint, (0, -.05, 0), (0, .05, 0), .215, n=14)
+    for i in range(6):
+        a = i * math.tau / 6; x, z = math.cos(a) * .135, math.sin(a) * .135
+        rod(gold, (x, -.20, z), (x, .17, z), .058, n=8); rod(red if i == 0 else paint, (x, -.30, z), (x, -.20, z), .012, .058, n=8)
+with part("ram", (-.52, .52, .355), parent="turret"):
+    rod(chrome, (0, -.20, 0), (0, .12, 0), .030, n=7); rod(paint, (0, .10, 0), (0, .15, 0), .055, n=8)
+with part("casing", (.36, .02, .30), parent="turret"):
+    rod(gold, (0, -.11, 0), (0, .11, 0), .05, n=8)
+
+
+def thrown(t):
+    if t < .06 or t > .62:
+        return (0, 0, 0), (0, 0, 0), 0
+    u = (t - .06) / .56
+    return (.15 + .75 * u, .25 * u, .55 * u - 1.5 * u * u), (9 * u, 2 * u, 5 * u), 1.0
+
+
+moves("fire", .8, casing=thrown,
+      drum=lambda t: ((0, 0, 0), (0, math.tau / 6 * cycle(t, [(0, 0), (.24, 0), (.40, 1.22, "in"), (.50, 1), (.999, 1)]), 0), 1),
+      ram=lambda t: ((0, cycle(t, [(0, 0), (.10, .16, "out"), (.52, .16), (.64, -.14, "in"), (.74, -.14), (.92, 0)]), 0), (0, 0, 0), 1))
 export("tower")
 
 reset(.7)

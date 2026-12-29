@@ -46,6 +46,13 @@ class Motion(Pose):
             self.work, t = t, None
         self.t = t if t is None else t * REST / AT_REST if t < AT_REST else REST + (t - AT_REST) * (1 - REST) / (1 - AT_REST)
         self.stands = walk is None
+        self.act = self.idle = None           # how far through a whole blow or work, or a round of idling
+
+    def do(self, rest, act=None, idle=None):
+        """What a part does: rest while it walks, else what the moments of its act or idling say."""
+        if self.act is not None:
+            return cycle(self.act, act) if act else rest
+        return cycle(self.idle or 0.0, idle) if idle and self.stands else rest
 
     def key(self, rest, table, lag=0.0):
         """A number or spot between the moments (when, what) of a blow. Between them it should be at
@@ -74,15 +81,22 @@ class Motion(Pose):
         return 0.0 if self.walk is None else math.sin(self.walk * TAU)
 
 
-def person(name, build, gait, act="attack", walk=12, acts=10, stride=None, scale=1.0):
-    """Make the model of a type: every step, every pose of a blow or of work, and "idle"."""
+def person(name, build, gait, act="attack", walk=12, acts=10, stride=None, scale=1.0, idles=0):
+    """Make the model of a type: every step, every pose of a blow or of work, and "idle". With idles,
+    it plays all of the time between two blows, and idles in as many poses. See Motion.do."""
     only = os.environ.get("ONLY", "").split()
     if only and name not in only:
         return
     reset(.5, worn=False)
     poses = [("walk_%02d" % i, Motion(gait, walk=i / walk)) for i in range(walk)]
     poses += [("%s_%02d" % (act, i), Motion(gait, t=i / acts, work=act == "work")) for i in range(acts)]
-    for title, pose in poses + [("idle", Motion(gait))]:
+    poses += [("idle_%02d" % i if i else "idle", Motion(gait)) for i in range(idles or 1)]
+    for i in range(idles and acts):
+        poses[walk + i][1].t = poses[walk + i][1].work = None
+        poses[walk + i][1].act = i / acts
+    for i in range(idles):
+        poses[walk + acts + i][1].idle = i / idles
+    for title, pose in poses:
         kit.RNG.seed(name)                    # the same lumps in every pose
         with part(title):
             build(pose)
@@ -307,12 +321,13 @@ def hang(p, s, sh, out, fwd, down, much):
     return V(sh) + V((s * out, -fwd + g * much, -down + abs(p.c) * much * .22 - g * much * .25))
 
 
-def leg(p, s, hip, x, y, l1, l2, r, m, size=.24, shin=False, high=False, boot=True):
+def leg(p, s, hip, x, y, l1, l2, r, m, size=.24, shin=False, high=False, boot=True, raised=0.0):
     """Thigh, knee, shin and ankle, down to toes at x and y. The heel rises before the foot leaves
     the ground, and the foot lands on its heel. shin: of chrome, with a piston behind it.
     high: walks on its toes, on one more bone. boot: has feet of chrome. Returns knee and ankle."""
     off = 0 if s < 0 else .5
     back, up = p.foot(off)
+    up += raised
     lift, down = 0.0, p.gait[1]
     if p.walk is not None:
         q = (p.walk + off) % 1

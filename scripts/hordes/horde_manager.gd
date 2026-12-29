@@ -872,10 +872,10 @@ func _pose_of(u: HordeUnit, model: PoseModel) -> int:
 			return model.pose_of("idle", 0.0)
 		return model.pose_of("walk", Time.get_ticks_msec() * 0.001 * KICKS + u.lane * 7.0)
 	if u.state == HordeUnit.State.ATTACKING:
-		return model.pose_of_attack(u.weapon)
+		return model.pose_of_attack(u.weapon, u.lane * 7.0)
 	var speed := u.velocity.length()
 	if speed < STANDING_SPEED:
-		return model.pose_of("idle", 0.0)
+		return model.pose_of_idle(u.lane * 7.0)
 	# Everybody is at another point of their stride.
 	return model.pose_of("walk", (u.walked + speed * u.waited) / (u.data.stride * u.size) + u.lane * 7.0)
 

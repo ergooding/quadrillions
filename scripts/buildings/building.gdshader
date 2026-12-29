@@ -23,6 +23,9 @@ uniform float stretch = 1.0;
 uniform float harm = 0.0;
 uniform float harm_pattern = 0.0;
 
+// Whether its flesh breathes and ripples by itself. What walks has movements of its own.
+uniform float ripples = 1.0;
+
 // What to multiply colors with, half of 255 being 1. Alpha is light of its own. See art/textures.py.
 uniform sampler2DArray skins : filter_nearest_mipmap, repeat_enable;
 
@@ -71,10 +74,10 @@ void vertex() {
 	native = INSTANCE_CUSTOM.b;
 	hurt = vec3(max(harm, INSTANCE_CUSTOM.r), harm_pattern + INSTANCE_CUSTOM.g, length(MODEL_MATRIX[0].xyz));
 	// Flesh breathes.
-	VERTEX += NORMAL * alive * (1.0 - UV.x) * 0.018 * sin(TIME * 2.2 + VERTEX.x * 3.0 + VERTEX.y * 2.0);
+	VERTEX += NORMAL * ripples * alive * (1.0 - UV.x) * 0.018 * sin(TIME * 2.2 + VERTEX.x * 3.0 + VERTEX.y * 2.0);
 	// Now and then a ripple runs through it.
 	float wave = sin(TIME * 1.7 - VERTEX.y * 5.0 + VERTEX.z * 4.0 + VERTEX.x * 2.0);
-	VERTEX += NORMAL * step(0.8, alive) * (1.0 - UV.x) * 0.030 * pow(max(wave, 0.0), 8.0);
+	VERTEX += NORMAL * ripples * step(0.8, alive) * (1.0 - UV.x) * 0.030 * pow(max(wave, 0.0), 8.0);
 	at = vec3(VERTEX.x, VERTEX.y * stretch + lift, VERTEX.z);
 	place = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	place.y += lift - MODEL_MATRIX[3].y;

@@ -1,5 +1,6 @@
 ## BuildingLooks — tells the looks of buildings what goes on: walls join up with their
-## neighbors, guns turn to what they shoot at, and improvements show. Created by main.gd and
+## neighbors, guns turn to what they shoot at, improvements show, and machines run while there is
+## something to do. Created by main.gd and
 ## added as a scene child (NOT an autoload). Looks only.
 class_name BuildingLooks
 extends Node
@@ -10,6 +11,9 @@ const SIDES: Array[Vector2i] = [
 	Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(0, 1), Vector2i(1, 1),
 ]
 
+## Seconds between two looks at what buildings are busy with.
+const LOOK_INTERVAL: float = 0.25
+
 # Injected by main.gd before add_child.
 var tower_system: TowerSystem = null
 var building_types: Array[BuildingData] = []
@@ -18,6 +22,10 @@ var _walls: Dictionary = {}   # BuildingData -> the type that can carry it, like
 
 ## Set when buildings came or went, so that walls must look at their neighbors again.
 var _outdated: bool = true
+var _training: Training = null
+var _research: Research = null
+var _look_left: float = 0.0
+var _busy: Dictionary = {}   # building -> what it is doing: "train" or "research"
 
 
 func _ready() -> void:
@@ -42,7 +50,35 @@ func _ready() -> void:
 		BuildingLook.of(building).shoot_at(at))
 
 
-func _process(_delta: float) -> void:
+## Show what the player's buildings do. main.gd calls it once those who know exist.
+func follow(training: Training, gathering: Gathering, research: Research) -> void:
+	_training = training
+	_research = research
+	training.unit_came_out.connect(func(building: Node3D) -> void:
+		BuildingLook.of(building).show_done())
+	gathering.delivered.connect(func(node: Node3D) -> void:
+		BuildingLook.of(node).show_batch())
+
+
+func _show_work() -> void:
+	var busy: Dictionary = {}
+	for building: Node3D in _research.busy_buildings():
+		busy[building] = "research"
+	for building: Node3D in _training.busy_buildings():
+		busy[building] = "train"
+	for building: Variant in _busy:
+		if is_instance_valid(building) and not busy.has(building):
+			BuildingLook.of(building).show_work("")
+	for building: Node3D in busy:
+		BuildingLook.of(building).show_work(busy[building])
+	_busy = busy
+
+
+func _process(delta: float) -> void:
+	_look_left -= delta
+	if _look_left <= 0.0 and _training != null:
+		_look_left = LOOK_INTERVAL
+		_show_work()
 	if not _outdated:
 		return
 	_outdated = false

@@ -101,6 +101,11 @@ func cancel(building: Node3D) -> Dictionary:
 	return refund
 
 
+## Every building that is working something out.
+func busy_buildings() -> Array:
+	return _works.keys()
+
+
 func is_busy(building: Node3D) -> bool:
 	return _works.has(building)
 

@@ -16,6 +16,9 @@ extends Node
 ## Emitted when there is nothing left to gather around a node.
 signal used_up(node: Node3D)
 
+## Emitted when a gatherer has brought a batch to its node.
+signal delivered(node: Node3D)
+
 ## How far around a node its deposits are counted, in cells.
 const NEARBY: int = 18
 const SIZE: int = BuildGrid.GRID_SIZE
@@ -280,6 +283,8 @@ func _bring_back(unit: PlayerUnit, job: Job) -> bool:
 
 func _deliver(unit: PlayerUnit) -> void:
 	Economy.deliver(_loads[unit])
+	if is_instance_valid(_jobs[unit].node):
+		delivered.emit(_jobs[unit].node)
 	_loads.erase(unit)
 	_drop(unit)
 	if not unit.takes_work() or not _find_job(unit):

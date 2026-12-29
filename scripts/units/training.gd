@@ -8,6 +8,9 @@ extends Node
 ## Emitted when a building's flag has been put somewhere else.
 signal rally_moved(building: Node3D, at: Vector3)
 
+## Emitted when a unit comes out of the building that trained it.
+signal unit_came_out(building: Node3D)
+
 ## Units that can be waiting in one building, including the one in training.
 const MAX_QUEUE: int = 5
 
@@ -138,6 +141,12 @@ func queue_of(building: Node3D) -> Array[UnitData]:
 	return none if trainer == null else trainer.queue
 
 
+## Every building that is training a unit.
+func busy_buildings() -> Array:
+	return _trainers.keys().filter(
+		func(building: Node3D) -> bool: return not _trainers[building].queue.is_empty())
+
+
 ## Seconds until the building's next unit is done.
 func time_left(building: Node3D) -> float:
 	var trainer: Trainer = _trainers.get(building)
@@ -192,6 +201,7 @@ func _spawn(trainer: Trainer, data: UnitData, exit: Vector2i) -> void:
 	unit_manager.spawn(
 		data, BuildGrid.cell_to_world_center(exit, Vector2i.ONE), trainer.building, trainer.rally
 	)
+	unit_came_out.emit(trainer.building)
 
 
 func _start_next(trainer: Trainer) -> void:

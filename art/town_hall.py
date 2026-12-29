@@ -60,13 +60,34 @@ def bridge(lift):
         o.location.z += lift
 
 
+def press():
+    """Over the gate: it stamps out who is trained, and then the gate opens for them."""
+    for s in (-1, 1):
+        rod(chrome, (s * .44, -1.10, .95), (s * .44, -1.10, 1.86), .045, n=8); box(hull2, s * .44, -1.10, 1.00, .20, .22, .20, .03); box(hull2, s * .44, -1.10, 1.82, .16, .18, .08, .02)
+        tube(hose, [(s * .30, -.86, 1.62), (s * .34, -.98, 1.98), (s * .20, -1.10, 1.92)], [.03] * 3, 7)
+    box(hull, 0, -1.10, 1.84, .96, .20, .12, .03); box(black, 0, -1.16, 1.02, .56, .34, .10, .02)
+    with part("press", (0, -1.12, 1.52), own_space=True):
+        box(paint, 0, 0, 0, 1.06, .30, .20, .04); box(hull2, 0, 0, -.14, .50, .28, .15, .02, top=1.0); rod(chrome, (0, 0, .18), (0, 0, .42), .07, n=10)
+        for i in range(5):
+            box(black, -.40 + i * .20, -.152, .04, .09, .012, .12, 0, (0, .5, 0))
+    with part("dose", (0, -1.16, 1.13)):
+        ball(fluid, 0, 0, 0, .20, (1.25, .8, .7), lump=.12, seg=14)
+    down = lambda t: cycle(t * 3 % 1, [(0, 0), (.30, 0), (.42, 1, "in"), (.66, 1), (.90, 0)])
+    moves("train", 3.0, press=lambda t: ((0, 0, .06 - .32 * down(t)), (0, 0, 0), 1),
+          dose=lambda t: ((0, 0, -.06 * down(t)), (0, 0, 0), (1 + .7 * down(t), 1 + .5 * down(t), 1 - .7 * down(t))))
+    aside = lambda t: cycle(t, [(0, 0), (.14, 1, "out"), (.72, 1), (.86, 0, "in"), (.99, 0)])
+    moves("done", 2.4, door_l=lambda t: ((-.27 * aside(t), 0, 0), (0, 0, 0), 1), door_r=lambda t: ((.27 * aside(t), 0, 0), (0, 0, 0), 1))
+
+
 def gate():
     # Gate and ramp
     box(hull, 0, -1.22, .12, 1.0, .55, .95, .06, top=.86)
     box(paint, 0, -1.36, .93, 1.08, .42, .14, .04)
     box(black, 0, -1.49, .14, .62, .1, .68, .02, top=.85)
+    box(glow, 0, -1.535, .17, .50, .012, .54, 0)
     for x in (-1, 1):
-        box(hull2, x * .15, -1.53, .15, .27, .06, .6, .015)
+        with part("door_l" if x < 0 else "door_r"):
+            box(hull2, x * .15, -1.57, .15, .29, .05, .6, .015); box(paint, x * .15, -1.60, .30, .20, .012, .10, 0)
         box(cyan, x * .37, -1.53, .2, .035, .05, .55, 0)
     box(cyan, 0, -1.58, .98, .4, .03, .05, 0)
     mesh("ramp", [(-.42, -.35, 0), (.42, -.35, 0), (.42, .3, 0), (-.42, .3, 0), (.42, .3, .14), (-.42, .3, .14)],
@@ -144,6 +165,8 @@ def level(WHICH):
             box(black, x, y, z + .1, .05, .42, .15, .01, (0, 0, a)); box(glow, x + math.cos(a) * .015, y + math.sin(a) * .015, z + .13, .05, .34, .08, .01, (0, 0, a))
     bridge(LIFT)
     gate()
+    if RANK < 4:
+        press()
 
     # Chimneys, pipes and crates
     for deg in (64, 116):

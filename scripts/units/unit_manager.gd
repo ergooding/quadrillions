@@ -23,8 +23,6 @@ signal sweep_begun(unit: PlayerUnit, attack: AttackAbility, way: Vector3)
 ## Hard cap on units alive at once, across all types.
 const MAX_UNITS: int = 200
 
-## Rounds of work per second, to draw it.
-const WORK_SPEED: float = 1.8
 ## Slower than this, in world units per second, a unit stands.
 const STANDING_SPEED: float = 0.3
 
@@ -1152,11 +1150,11 @@ func _pose_of(unit: PlayerUnit, model: PoseModel, delta: float) -> int:
 		unit.walked += moved
 		return model.pose_of("walk", unit.walked / unit.data.stride)
 	if unit.work_shown > 0.0:
-		unit.worked += WORK_SPEED * delta
+		unit.worked += delta / unit.data.work_round
 		return model.pose_of("work", unit.worked)
 	if unit.weapon_shown != null and not unit.weapon_shown.is_ready():
-		return model.pose_of_attack(unit.weapon_shown)
-	return model.pose_of("idle", 0.0)
+		return model.pose_of_attack(unit.weapon_shown, unit.place)
+	return model.pose_of_idle(unit.place)
 
 
 func _pose_of_member(
@@ -1170,9 +1168,10 @@ func _pose_of_member(
 	if moved > STANDING_SPEED * delta:
 		member.walked += moved
 		return model.pose_of("walk", member.walked / data.stride)
+	var who := float(member.get_instance_id() % 7)
 	if member.weapon != null and not member.weapon.is_ready():
-		return model.pose_of_attack(member.weapon)
-	return model.pose_of("idle", 0.0)
+		return model.pose_of_attack(member.weapon, who)
+	return model.pose_of_idle(who)
 
 
 ## Those who fly kick, each at a moment of their own.

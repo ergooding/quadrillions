@@ -34,6 +34,13 @@ In Exploration, first contact starts a second countdown. When it runs out, all s
 - **Result:** in `main`. A loaded game also no longer forgets that the natives were found already.
 - **Unconfirmed:** 5 minutes for the countdown, beside the 60 seconds to the first wave. That "destroyed" means every building. That whoever is found in the meantime sends natives too, and has to be destroyed as well, without more time on the countdown. That finding the next settlement starts both countdowns again, while the waves go on from the size they had. That the countdown shows in the box with the mission. That starting a project still tells all of them.
 
+### Movements show what somebody or something does
+What moves tells a story that ends in its job, with moments of rest in between, instead of swaying all the time. Buildings run while they have something to do and stand still otherwise.
+- **Why:** Evan finds most animations "kinda nonsensical undulations", fun and more effective than expected, but wants to see more purposeful ones. Remodeling is fine for it.
+- **Decided by Evan:** to go this way for units and for buildings, after seeing clips of the Mauler, the Spitter, the worker, the Stone Cutter, the Gun Tower and the Town Hall.
+- **Result:** those six are in `main`. The other units and the natives follow in [issue #46](https://github.com/ergooding/quadrillions/issues/46). Units no longer rise and sink, and their flesh no longer ripples; that of buildings still does, as in "The style leans into gross body horror".
+- **Unconfirmed:** what each of them does. That a unit fills the whole time between two blows with what it does with its catch and how it winds up. That the Stone Cutter saws two rocks for every batch a Quarrier brings, and that its first model looks like it does. That a tower without a target looks to one side and then to the other, and that the dish of the Town Hall turns in steps.
+
 ## 2026-12-28
 
 ### The game got ten speed-ups, and its busiest code is in C++

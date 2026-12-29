@@ -11,11 +11,6 @@ import bpy, contextlib
 WALK, ATTACK = 8, 6
 
 
-def ease(t):
-    t = max(0.0, min(1.0, t))
-    return t * t * (3 - 2 * t)
-
-
 def mix(a, b, t):
     return Vector(a).lerp(Vector(b), t)
 

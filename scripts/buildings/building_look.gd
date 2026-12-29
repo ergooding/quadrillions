@@ -6,7 +6,7 @@
 ## Parts of a model that do something, by their name:
 ##   turret, turret_2 ...   turn towards what the building shoots at
 ##   barrel                 kicks back with every shot
-##   spin                   keeps turning
+##   spin                   looks around: turns, holds still, and turns on
 ##   post, arm, diagonal,
 ##   straight               a building that joins up with its neighbors, like a wall
 ##   <improvement>_<level>  shows once the building has that level of an improvement
@@ -16,6 +16,11 @@
 ##                          as the cliff is high
 ##   bridge                 the way from the platform over the cliff
 ##   screen, roof, legs     only on the stand-ins: the icon, a gun, and legs to walk on
+## A model can also have movements of its own, made with `moves` in art/kit.py:
+##   train, research        over and over while the building does that
+##   batch                  for what its gatherers bring in, BATCH_ROUNDS times each
+##   done                   once, when a unit comes out
+##   fire                   once with every shot, until the next one is loaded
 class_name BuildingLook
 extends Node3D
 
@@ -45,7 +50,18 @@ const LEG_ROOM: float = 0.4
 const MAST_HEIGHT: float = 2.5
 
 const TURN_SPEED: float = 14.0      # radians per second
-const SPIN_SPEED: float = 0.5
+## How many rounds of its work a building does for each batch that comes in.
+const BATCH_ROUNDS: int = 2
+## What spins turns this far, in radians, and stands still for the rest of these seconds.
+const SPIN_STEP: float = 1.9
+const SPIN_TIME: float = 1.4
+const SPIN_EVERY: float = 5.0
+## Without a target for this many seconds, a turret looks around: this far to each side, in this
+## many seconds for all of it.
+const CALM_AFTER: float = 3.0
+const SCAN_REACH: float = 0.7
+const SCAN_TIME: float = 7.0
+const SCAN_SPEED: float = 1.6
 ## Seconds until a barrel is back after a shot.
 const KICK_TIME: float = 0.32
 
@@ -72,6 +88,14 @@ var _aim := Vector3.ZERO                # direction in the world, or zero
 var _kick_left: float = 0.0
 var _shot: ShotLook = null
 var _shots_fired: int = 0
+## What plays the movements of the model, or null.
+var _mover: AnimationPlayer = null
+## The movement it repeats now, or "", and how many more rounds it has for what came in.
+var _work: String = ""
+var _rounds: int = 0
+## Seconds for looking around, and since the last shot.
+var _clock: float = randf() * SCAN_TIME
+var _calm: float = CALM_AFTER
 var _platform: Node3D = null
 var _bridge: Node3D = null
 var _masts: Array[Node3D] = []
@@ -116,6 +140,10 @@ func _build() -> void:
 	else:
 		_build_stand_in()
 	_legs = WalkerLegs.of(_model)
+	_mover = _model.get_node_or_null("AnimationPlayer")
+	if _mover != null:
+		# _process moves it on, so that it stops with the game.
+		_mover.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	for part: Node3D in _parts(_model):
 		if part.name.begins_with("turret"):
 			_turrets.append(part)
@@ -238,6 +266,16 @@ static func finished_material(tint: Color, harm: int = 0, pattern: int = 0) -> S
 		material.set_shader_parameter("harm_pattern", float(pattern))
 		_finished[key] = material
 	return _finished[key]
+
+
+## The same for everybody of a type that moves by itself. Its flesh doesn't ripple on top of that.
+static func moving_material(tint: Color) -> ShaderMaterial:
+	if not _finished.has(tint):
+		var material: ShaderMaterial = finished_material(tint).duplicate()
+		material.set_shader_parameter("ripples", 0.0)
+		CrowdShade.follow(material)
+		_finished[tint] = material
+	return _finished[tint]
 
 
 func _material() -> ShaderMaterial:
@@ -386,6 +424,11 @@ func join_wall(wall: BuildingData, sides: int) -> void:
 	add_child(_wall_ends)
 
 
+## Where something that looks around looks, from -1 to 1: it stares to one side, then to the other.
+static func _scan(share: float) -> float:
+	return 0.0 if share < 0.2 else 1.0 if share < 0.5 else 0.3 if share < 0.6 else -1.0 if share < 0.9 else 0.0
+
+
 ## Turn towards a spot on the ground and fire. It turns at once, so that the shot comes out of
 ## the barrel.
 func shoot_at(target: Vector3) -> void:
@@ -395,8 +438,52 @@ func shoot_at(target: Vector3) -> void:
 		turret.rotation.y = _turn_of(turret)
 	_kick_left = KICK_TIME
 	_shots_fired += 1
+	_calm = 0.0
+	_play("fire", maxf(1.0, _seconds_of("fire") / AttackAbility.of(data).interval))
 	if _next != null:
 		_next._aim = _aim
+
+
+## What it is busy with: "train", "research" or "" for nothing. It always finishes a round it began.
+func show_work(motion: String) -> void:
+	if motion == _work:
+		return
+	_work = motion
+	_go_on()
+
+
+## Its gatherers brought something in.
+func show_batch() -> void:
+	_rounds = BATCH_ROUNDS
+	_go_on()
+
+
+## Begin the next round, if there is something to do and it isn't in the middle of one.
+func _go_on() -> void:
+	if _mover == null or _mover.is_playing():
+		return
+	if _work != "" and _mover.has_animation(_work):
+		_play(_work)
+	elif _rounds > 0:
+		_rounds -= 1
+		_play("batch")
+
+
+## It has finished something, such as a unit.
+func show_done() -> void:
+	_play("done")
+
+
+func _play(motion: String, speed: float = 1.0) -> void:
+	if _mover == null or not _mover.has_animation(motion):
+		return
+	_mover.stop()
+	_mover.play(motion, -1.0, speed)
+	set_process(true)
+
+
+func _seconds_of(motion: String) -> float:
+	return _mover.get_animation(motion).length if _mover != null and _mover.has_animation(motion) else 0.0
 
 
 func _turn_of(turret: Node3D) -> float:
@@ -568,7 +655,9 @@ func _set_line(materials: Array[ShaderMaterial], side: String, fraction: float) 
 
 ## Only looks with moving parts need to do something every frame.
 func _rest() -> void:
-	set_process(not _turrets.is_empty() or not _spinners.is_empty() or _legs != null)
+	set_process(
+		not _turrets.is_empty() or not _spinners.is_empty() or _legs != null
+		or (_mover != null and _mover.is_playing()))
 
 
 func _process(delta: float) -> void:
@@ -576,9 +665,25 @@ func _process(delta: float) -> void:
 		return
 	if _legs != null:
 		_legs.update(delta)
+	if _mover != null:
+		if _mover.is_playing():
+			_mover.advance(delta)
+		elif _work != "" or _rounds > 0:
+			_go_on()
+		elif _own_materials.is_empty():
+			_rest()
+	_clock += delta
+	_calm += delta
 	for part: Node3D in _spinners:
-		part.rotate_y(SPIN_SPEED * delta)
-	if _aim != Vector3.ZERO:
+		var turns := _clock / SPIN_EVERY
+		part.rotation.y = SPIN_STEP * (
+			floorf(turns) + smoothstep(0.0, SPIN_TIME / SPIN_EVERY, fposmod(turns, 1.0)))
+	if _calm > CALM_AFTER and data.model != null:
+		var aside := _scan(fposmod(_clock / SCAN_TIME, 1.0)) * SCAN_REACH
+		for turret: Node3D in _turrets:
+			var ahead := _turn_of(turret) if _aim != Vector3.ZERO else 0.0
+			turret.rotation.y = rotate_toward(turret.rotation.y, ahead + aside, SCAN_SPEED * delta)
+	elif _aim != Vector3.ZERO:
 		for turret: Node3D in _turrets:
 			turret.rotation.y = rotate_toward(turret.rotation.y, _turn_of(turret), TURN_SPEED * delta)
 	if _kick_left > 0.0:

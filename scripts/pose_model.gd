@@ -2,7 +2,7 @@
 ## type.
 ##
 ## The model holds a mesh for every pose, named after its motion and number: "walk_00",
-## "attack_00", "work_00" and so on, and "idle". Each pose is one MultiMesh, and everybody is
+## "attack_00", "work_00" and so on, and "idle", "idle_01" and so on. Each pose is one MultiMesh, and everybody is
 ## put into the one of the pose they are in, so that thousands stay cheap. A type without a
 ## model is a capsule in its color.
 ##
@@ -24,9 +24,8 @@ const BACK_TIME: float = 0.16
 const SWING_TIME: float = 0.28
 ## How far through the attack poses the limb is back at rest.
 const AT_REST: float = 0.35
-## How much they rise and sink, as a share of their height, and how fast.
-const BOUNCE: float = 0.03
-const BOUNCE_SPEED: float = 9.0
+## Seconds for one round of idling.
+const IDLE_TIME: float = 4.5
 const PIXELS_PER_CELL: float = float(CrowdShade.PIXELS) / BuildGrid.GRID_SIZE
 
 ## How many are in each pose. Whoever picks a pose adds to it.
@@ -49,8 +48,12 @@ var _radius: float = 0.0
 var _native: float = 0.0
 ## Big ones strike slower.
 var _slowness: float = 1.0
-## Seconds, for breathing.
+## True if its attack poses fill all of the time between two blows, so that it can use what it
+## struck and wind up for the next one. Models that idle in several poses are made this way.
+var _fills_the_wait: bool = false
+## Seconds that passed in the game, and when it looked last.
 var _clock: float = 0.0
+var _looked_at: float = 0.0
 ## The spots below them, if there is a CrowdShade, and half of the width of one in its pixels.
 var _spots: MultiMesh = null
 var _spot_numbers: PackedFloat32Array = PackedFloat32Array()
@@ -85,8 +88,8 @@ func _init(data: EntityData, shade: CrowdShade = null) -> void:
 			_plain.append((pose as MeshInstance3D).mesh)
 			_add_pose(
 				String(pose.name).get_slice("_", 0), (pose as MeshInstance3D).mesh,
-				BuildingLook.finished_material(data.color)
-			)
+				BuildingLook.moving_material(data.color))
+		_fills_the_wait = _motions["idle"].y > 1
 		model.free()
 	counts.resize(_meshes.size())
 	if shade != null:
@@ -154,7 +157,10 @@ func _add_pose(motion: String, mesh: Mesh, material: Material) -> void:
 
 
 func begin() -> void:
-	_clock = Time.get_ticks_msec() * 0.001
+	var now := Time.get_ticks_msec() * 0.001
+	if not get_tree().paused:
+		_clock += now - _looked_at
+	_looked_at = now
 	counts.fill(0)
 
 
@@ -165,10 +171,22 @@ func pose_of(motion: String, rounds: float) -> int:
 	return poses.x + int(fposmod(rounds, 1.0) * poses.y) % poses.y
 
 
+## The pose of somebody who has nothing to do. who is any number that it keeps, so that not
+## everybody does the same at once.
+func pose_of_idle(who: float) -> int:
+	return pose_of("idle", _clock / IDLE_TIME + who * 0.37)
+
+
 ## The pose of somebody who fights. A blow is quick however long the wait for the next one is:
 ## it lands, the limb comes back, and just before the next one it is drawn back.
-func pose_of_attack(weapon: Weapon) -> int:
+func pose_of_attack(weapon: Weapon, who: float) -> int:
+	if weapon.is_ready() and weapon.winding <= 0.0:
+		return pose_of_idle(who)
 	var since := weapon.since_attack()
+	if _fills_the_wait:
+		# A sweep lands wind_up after it was begun.
+		return pose_of(
+			"attack", (since - weapon.ability.wind_up) / maxf(weapon.ability.interval, 0.01))
 	if weapon.ability.is_sweep():
 		# It swings back while the ground is marked.
 		if weapon.winding > 0.0:
@@ -176,13 +194,13 @@ func pose_of_attack(weapon: Weapon) -> int:
 		since -= weapon.ability.wind_up
 		if since < BACK_TIME * _slowness:
 			return pose_of("attack", AT_REST * since / (BACK_TIME * _slowness))
-		return pose_of("idle", 0.0)
+		return pose_of_idle(who)
 	if since < BACK_TIME * _slowness:
 		return pose_of("attack", AT_REST * since / (BACK_TIME * _slowness))
 	var swing := minf(SWING_TIME * _slowness, weapon.ability.interval * 0.6)
 	if weapon.cooldown < swing:
 		return pose_of("attack", lerpf(AT_REST, 0.999, 1.0 - weapon.cooldown / swing))
-	return pose_of("idle", 0.0)
+	return pose_of_idle(who)
 
 
 ## The motion that a pose belongs to.
@@ -231,8 +249,7 @@ func put(
 	out[i] = ahead_z
 	out[i + 2] = ahead_x
 	out[i + 3] = x
-	# So that nobody is ever quite still, each at a moment of its own.
-	out[i + 5] = scaled * (1.0 + BOUNCE * sin(_clock * BOUNCE_SPEED / _slowness + (x + z) * 2.0))
+	out[i + 5] = scaled
 	out[i + 7] = y + _middle * size
 	out[i + 8] = -ahead_x
 	out[i + 10] = ahead_z

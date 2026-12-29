@@ -36,6 +36,7 @@ var _unit_orders: UnitOrders = null
 var _horde_manager: HordeManager = null
 var _tower_system: TowerSystem = null
 var _unit_manager: UnitManager = null
+var _looks: BuildingLooks = null
 var _training: Training = null
 var _walking_buildings: WalkingBuildings = null
 var _construction: Construction = null
@@ -635,6 +636,7 @@ func _build_tower_system() -> void:
 	looks.tower_system = _tower_system
 	looks.building_types = _building_types
 	add_child(looks)
+	_looks = looks
 
 
 ## The player's units, the buildings that train them and the ones that walk, and
@@ -745,6 +747,7 @@ func _build_progress() -> void:
 	_research.name = "Research"
 	_research.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(_research)
+	_looks.follow(_training, _gathering, _research)
 
 	_government = Government.new()
 	_government.name = "Government"
