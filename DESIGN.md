@@ -395,7 +395,9 @@ In Exploration, everything beyond what the player's buildings and units see is i
 - **It starts** where a fire carrier bursts, or where a Scatter Tower with the Fire upgrade hits. The tower never sets fire to a building itself, but a forest it lights can.
 - **It spreads** from cell to cell between trees and to buildings made of wood. How well something burns depends on its material. Rock, water, metal and bare soil never burn, so a strip of open ground or a row of stone walls holds it.
 - **Wind drives it**, and strong wind carries sparks over a gap of one cell. **Rain** slows it down and puts it out.
-- **Everybody in it is hurt**, natives and the player's units alike. A burning building loses health, and goes out sooner while it is repaired.
+- **Units and natives can catch fire themselves**, by standing in a fire or by being hit by something that starts fires: natives by the fire of towers, Lobbers and the Worldbreaker, and the player's units by fire carriers. In a squad, everybody burns on their own.
+- **Whoever burns takes damage** for about 6 seconds, wherever they go, and armor doesn't help. It kills most light natives and leaves a Worker barely alive. Flames, a glow and smoke show who it is, and "On fire!" stands among the stats. Rain puts them out sooner. They set nothing else on fire, and what is made of metal, such as a Strider, doesn't burn.
+- **Everybody in a fire is hurt**, natives and the player's units alike. A burning building loses health, and goes out sooner while it is repaired.
 - **Burnt trees are gone for good.** So a fire can open a dense forest that was part of the defenses, and the natives' ways change with it. Native settlements don't burn.
 - Natives don't avoid fire, because the route preview couldn't predict that.
 

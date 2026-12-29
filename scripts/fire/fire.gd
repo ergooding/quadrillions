@@ -1,5 +1,6 @@
 ## Fire — burns trees and wooden buildings, and spreads between them. It starts where
-## something that ignites hits or bursts; see AttackAbility and BurstAbility.
+## something that ignites hits or bursts; see AttackAbility and BurstAbility. Whoever stands in it
+## or is hit by such a thing can catch fire themselves; see BurningBodies.
 ## Created by main.gd and added as a scene child (NOT an autoload).
 ##
 ## It goes one step on with every step of the weather, whose wind drives it and whose rain
@@ -17,6 +18,8 @@ const SIDES: Array[Vector2i] = [
 ]
 const FLAMES_PER_CELL: int = 3
 const MOST_FLAMES: int = 6000
+const FLAME_HEIGHT: float = 1.3
+const FLAME_RADIUS: float = 0.28
 
 # Set by main.gd before add_child.
 var recipe: FireRecipe = null
@@ -25,6 +28,9 @@ var weather: Weather = null
 var horde_manager: HordeManager = null
 var unit_manager: UnitManager = null
 var repairs: Repairs = null
+
+## Who is on fire.
+var bodies := BurningBodies.new()
 
 var _cells: Dictionary = {}       # burning cell -> seconds left
 var _buildings: Dictionary = {}   # burning building node -> seconds left
@@ -46,6 +52,7 @@ func _ready() -> void:
 
 	_flames = MultiMesh.new()
 	_flames.transform_format = MultiMesh.TRANSFORM_3D
+	_flames.use_custom_data = true
 	_flames.mesh = _make_flame()
 	_flames.instance_count = MOST_FLAMES
 	_flames.visible_instance_count = 0
@@ -58,6 +65,14 @@ func _ready() -> void:
 	var side := float(BuildGrid.GRID_SIZE)
 	node.custom_aabb = AABB(Vector3(0.0, -5.0, 0.0), Vector3(side, 40.0, side))
 	add_child(node)
+
+	bodies.name = "BurningBodies"
+	bodies.recipe = recipe
+	bodies.weather = weather
+	bodies.horde_manager = horde_manager
+	bodies.unit_manager = unit_manager
+	add_child(bodies)
+	bodies.set_look(_flames.mesh, material)
 
 
 func _process(_delta: float) -> void:
@@ -79,15 +94,16 @@ func is_burning(building: Node3D) -> bool:
 
 
 ## Set fire to what can burn within a radius around a spot, each with a chance times how
-## easily it catches fire. The shots of the player's side spare buildings, though fire that
-## spreads from a forest still reaches them.
-func ignite(at: Vector3, radius: float, chance: float, spares_buildings: bool = false) -> void:
+## easily it catches fire. What the player's side shoots spares buildings, though fire that
+## spreads from a forest still reaches them, and sets fire to natives but not to units.
+func ignite(at: Vector3, radius: float, chance: float, by_player: bool = false) -> void:
+	bodies.ignite(at, radius, chance, by_player, _chance)
 	var middle := BuildGrid.world_to_cell(at)
 	var reach := ceili(radius)
 	for x: int in range(-reach, reach + 1):
 		for y: int in range(-reach, reach + 1):
 			var cell := middle + Vector2i(x, y)
-			if spares_buildings and BuildGrid.get_building(cell) != null:
+			if by_player and BuildGrid.get_building(cell) != null:
 				continue
 			if Vector2(x, y).length() <= maxf(radius, 0.5):
 				_try_cell(cell, chance)
@@ -145,23 +161,24 @@ func _fuel_of(building: Node3D, cell: Vector2i) -> Substance:
 # ---------------------------------------------------------------------------
 
 func _on_weather_stepped(time: float) -> void:
+	bodies.step(time)
 	if _cells.is_empty() and _buildings.is_empty() and _burnt.is_empty() and _ground.is_empty():
 		return
 	_burn_those_inside(time)
 	for cell: Vector2i in _ground.keys():
 		_ground[cell] -= time * lerpf(
-			1.0, recipe.rain_quench, _soaked(weather.at(BuildGrid.cell_to_world_center(cell, Vector2i.ONE))))
+			1.0, recipe.rain_quench, recipe.soaked(weather.at(BuildGrid.cell_to_world_center(cell, Vector2i.ONE))))
 		if _ground[cell] <= 0.0 or BuildGrid.get_building(cell) != null:
 			_ground.erase(cell)
 			_flames_outdated = true
 	for cell: Vector2i in _cells.keys():
 		var here := weather.at(BuildGrid.cell_to_world_center(cell, Vector2i.ONE))
 		_spread(cell, map.material_at(cell), here, time)
-		_cells[cell] -= time * lerpf(1.0, recipe.rain_quench, _soaked(here))
+		_cells[cell] -= time * lerpf(1.0, recipe.rain_quench, recipe.soaked(here))
 		if _cells[cell] <= 0.0:
 			_cells.erase(cell)
 			# Rain puts out most of what it reaches in time.
-			if _chance.randf() >= _soaked(here):
+			if _chance.randf() >= recipe.soaked(here):
 				_burnt.append(cell)
 			_flames_outdated = true
 	for building: Node3D in _buildings.keys():
@@ -175,13 +192,8 @@ func _on_weather_stepped(time: float) -> void:
 		Terrain.clear(cells)
 
 
-## 0 in dry weather and 1 in rain that stops fire.
-func _soaked(here: Vector4) -> float:
-	return clampf(here.y / recipe.soaking_rain, 0.0, 1.0)
-
-
 func _spread(from: Vector2i, fuel: Substance, here: Vector4, time: float) -> void:
-	var chance := recipe.spread * fuel.heat * time * (1.0 - _soaked(here))
+	var chance := recipe.spread * fuel.heat * time * (1.0 - recipe.soaked(here))
 	if chance <= 0.0:
 		return
 	var wind := Vector2(here.z, here.w)
@@ -200,7 +212,7 @@ func _burn_building(building: Node3D, time: float) -> void:
 	for x: int in range(area.position.x, area.end.x):
 		for y: int in range(area.position.y, area.end.y):
 			_spread(Vector2i(x, y), data.material, here, time)
-	var quench := lerpf(1.0, recipe.rain_quench, _soaked(here))
+	var quench := lerpf(1.0, recipe.rain_quench, recipe.soaked(here))
 	if repairs.is_worked_on(building):
 		quench *= recipe.repair_quench
 	_buildings[building] -= time * quench
@@ -210,17 +222,23 @@ func _burn_building(building: Node3D, time: float) -> void:
 	BuildGrid.damage_building(building, data.full_health() * recipe.building_damage * time)
 
 
-## Natives and the player's units alike.
+## Natives and the player's units alike. They can catch fire, and then burn on outside.
 func _burn_those_inside(time: float) -> void:
 	if _cells.is_empty() and _ground.is_empty():
 		return
 	for enemy: HordeUnit in horde_manager.units:
 		if _is_on_fire(BuildGrid.world_to_cell(enemy.drawn_position())):
 			horde_manager.damage_unit(enemy, recipe.damage * time)
+			bodies.try_native(enemy, recipe.body_catches * time, _chance)
 	for unit: PlayerUnit in unit_manager.units:
-		for spot: Vector3 in unit.bodies():
+		# A copy, because whoever dies leaves the squad.
+		var members := [null] if unit.squad == null else unit.squad.members.duplicate()
+		for member: Squad.Member in members:
+			var spot := unit.position if member == null else member.position
 			if _is_on_fire(BuildGrid.world_to_cell(spot)):
 				unit_manager.damage(unit, recipe.damage * time, spot, Blow.new(Blow.Cause.FIRE))
+				if member == null or member in unit.squad.members:
+					bodies.try_unit(unit, member, recipe.body_catches * time, _chance)
 
 
 func _is_on_fire(cell: Vector2i) -> bool:
@@ -258,6 +276,7 @@ func _add_flames(count: int, cell: Vector2i, up: float) -> int:
 		at = Terrain.lift(at) + Vector3(0.0, up, 0.0)
 		var size := variation.randf_range(0.7, 1.5)
 		_flames.set_instance_transform(count, Transform3D(Basis.from_scale(Vector3.ONE * size), at))
+		_flames.set_instance_custom_data(count, Color(fposmod(size * 9.7 + i * 0.37, 1.0), 0.0, 0.0, 0.0))
 		count += 1
 	return count
 
@@ -265,8 +284,8 @@ func _add_flames(count: int, cell: Vector2i, up: float) -> int:
 func _make_flame() -> Mesh:
 	var mesh := CylinderMesh.new()
 	mesh.top_radius = 0.0
-	mesh.bottom_radius = 0.28
-	mesh.height = 1.3
+	mesh.bottom_radius = FLAME_RADIUS
+	mesh.height = FLAME_HEIGHT
 	mesh.radial_segments = 6
 	mesh.rings = 4
 	mesh.cap_bottom = false
@@ -282,6 +301,7 @@ func save(links: SaveLinks) -> Dictionary:
 		"cells": _cells, "buildings": links.numbered(_buildings), "ground": _ground,
 		"burnt": _burnt, "clear_left": _clear_left,
 		"chance_seed": _chance.seed, "chance_state": _chance.state,
+		"bodies": bodies.save(links),
 	}
 
 
@@ -293,4 +313,5 @@ func restore(saved: Dictionary, links: SaveLinks) -> void:
 	_clear_left = saved["clear_left"]
 	_chance.seed = saved["chance_seed"]
 	_chance.state = saved["chance_state"]
+	bodies.restore(saved.get("bodies", []), links)
 	_flames_outdated = true

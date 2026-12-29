@@ -182,6 +182,7 @@ Rationale:
 
 ### Fire
 - `Fire` keeps the burning cells and buildings, and makes a step with every step of the weather, twice a second. Burnt trees are cleared in batches every two seconds, because each opening makes the ways be worked out again.
+- `BurningBodies` belongs to `Fire` and keeps who is on fire, with a `Torch` for each native, single unit or member of a squad. It hurts them in the same steps and draws their flames in one `MultiMesh`, only on screen. With 400 on fire and in view that took 3 ms per frame in the cloud. It saves the seconds left of each.
 
 ### Project structure
 ```
@@ -231,7 +232,7 @@ billions-clone/
 ```
 
 ## Assets
-- Trees, rocks and the clutter of the ground, the Town Hall, walls, towers, all units and the stand-in for other buildings are models. Blender scripts in `art/` write them to `resources/models/`; see [art/CLAUDE.md](art/CLAUDE.md). Godot must import them once (`--import`), which `play.ps1` does.
+- Trees, rocks and the clutter of the ground, all buildings and all units are models, and so is the stand-in for a new building that has none yet. Blender scripts in `art/` write them to `resources/models/`; see [art/CLAUDE.md](art/CLAUDE.md). Godot must import them once (`--import`), which `play.ps1` does.
 - All of them share `building.gdshader`. It also cuts a building off at the height it has been built to, which is the whole build animation.
 - **The comic look** is in `scripts/effects/cel.gdshaderinc`, which gives a shader its `light()` in hard steps. The shaders of models, plants, the ground and the clods of explosions include it, and a new lit shader should too. `Outlines` is one sheet over the window, and over each portrait, that finds lines from depth and normals, about 0.25 ms per frame at 1600 by 900 however many units there are. It tells models by their `ROUGHNESS`: at most `OUTLINED` for what gets lines, and 1 for what gets none, such as grass. Portraits have the light but no lines.
 - **Textures** are two small files, which `art/textures.py` paints: `skins.png` for models and plants, and `ground.png`. Each is a `Texture2DArray` with a tile per kind of surface, about 2 and 6 MB on the graphics card, so all models still share one material and are drawn at once. A tile says what to multiply a color with, 128 being 1, and its alpha is light. A model stores its tile in the alpha of its colors and the spot on it in `CUSTOM0`. Code that builds a mesh out of a model must copy both, as `Pieces` does. `BuildingLook.SKINS` is the texture to give to a material with `building.gdshader` or `swaying.gdshader`. In the cloud, without a graphics card, a frame took about as long as before; it wasn't measured on a real one.

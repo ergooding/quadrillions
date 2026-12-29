@@ -6,6 +6,7 @@
 class_name Orbit
 extends Node
 
+signal launched(building: Node3D)
 signal delivered(building: Node3D, shipment: ShipmentData)
 
 ## What is in the stockpile, as resource id -> amount. Set by main.gd.
@@ -57,6 +58,7 @@ func order(building: Node3D, shipment: ShipmentData) -> String:
 		stockpile[shipment.resource] = amount(shipment.resource) - shipment.amount
 		sent[shipment.resource] = sent.get(shipment.resource, 0) - shipment.amount
 	_under_way[building] = [shipment, ability.interval]
+	launched.emit(building)
 	return ""
 
 
@@ -69,6 +71,11 @@ static func cost_of(ability: OrbitAbility, shipment: ShipmentData) -> Dictionary
 
 func is_busy(building: Node3D) -> bool:
 	return _under_way.has(building)
+
+
+## The buildings whose rocket is gone.
+func busy_buildings() -> Array:
+	return _under_way.keys()
 
 
 func shipment_of(building: Node3D) -> ShipmentData:
