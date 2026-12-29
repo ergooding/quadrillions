@@ -609,7 +609,7 @@ Between runs the player looks at a sector of thirteen worlds: four rings of thre
 
 - **The world is small and forgiving**: one settlement of five buildings, weaker locals, smaller waves that come further apart, a single patrol, and more resources at the start, with enough organic material for a first army. The mission is the usual one, to destroy the settlement.
 - **There are fifteen lessons**: the camera, pausing, stone, timber, supplies, towers, a wall with a gap, the Barracks, a scout, first contact, the first wave, the Factory, two squads, eight Marksmen, and the settlement. Notes before the expedition, at the landing and after the capture explain the campaign.
-- **The task stands over the map** in a few words, such as "Build a Stone Cutter", and an arrow points at the button to press next, or at the building to click.
+- **The task stands over the map** in a few words, such as "Build a Stone Cutter", and an arrow points at the button to press next, or at the building to click, which then has a frame and its name. If that is out of view, the arrow is at the edge and shows where to go.
 - **The box of the mission has the details**: the lesson with how to do it and the keys, how far along it is, and the last two with a tick.
 - **The quartermaster comments** at the top left, two or three short lines, one after the other. A click goes on to the next. Afterwards only the picture stays, and a click on it shows the last lines again. It never stops the game, and nothing one has to know is only said there.
 - **It goes on by itself** once the task is done and the quartermaster has finished. What was done early counts. The player can do anything else at any time, hide the task with F9, or end the lessons in the menu.
