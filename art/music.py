@@ -8,75 +8,13 @@ game and the western guitars of old science fiction strategy games, and nothing 
 The layers are as long as each other and close without a gap, because BattleMusic runs all of them
 at once and picks which are heard. See scripts/sound/CLAUDE.md.
 """
-import os
-import subprocess
-import sys
-import wave
-
 import numpy as np
 
-HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "resources")
-SND = os.path.join(HERE, "sounds")
-OUT = os.path.join(HERE, "music")
-NAME = "standing_watch"
-R = 44100
+from music_tools import *
+
 BARS = 32
 # About 92 beats a minute, and a length that is quick to work with.
-N = 3686400
-BAR = N / R / BARS
-BEAT = BAR / 4
-rng = np.random.default_rng(7)
-
-def T(l): return np.arange(int(l * R)) / R
-def hz(m): return 440 * 2 ** ((m - 69) / 12)
-def filt(x, lo, hi, s=2):
-    n = len(x); k = 2 ** int(np.ceil(np.log2(n + 4096))); X = np.fft.rfft(x, k); f = np.maximum(np.fft.rfftfreq(k, 1 / R), 1)
-    return np.fft.irfft(X / (1 + (lo / f) ** (2 * s)) / (1 + (f / hi) ** (2 * s)), k)[:n]
-def track(): return np.zeros((N, 2))
-def put(tr, x, beat, g=1.0, pan=0.0):
-    """Add a sound at a beat. The piece is a ring, so what runs over the end goes on at the start."""
-    at = (int(beat * BEAT * R) + np.arange(len(x))) % N
-    a = (pan + 1) * np.pi / 4
-    tr[at, 0] += x * g * np.cos(a); tr[at, 1] += x * g * np.sin(a)
-def saw(f, l, ph=0.0): return 2 * ((T(l) * f + ph) % 1) - 1
-def game(name):
-    w = wave.open(f"{SND}/{name}.wav"); d = np.frombuffer(w.readframes(-1), "<i2") / 32768
-    t = np.arange(int(len(d) * R / w.getframerate())) * w.getframerate() / R
-    return np.interp(t, np.arange(len(d)), d)
-def reverb(x, length, wet, lo=250, hi=4500):
-    n = int(length * R); out = x.copy()
-    for c in (0, 1):
-        ir = filt(rng.standard_normal(n), lo, hi) * np.exp(-np.arange(n) / R * 6.9 / length)
-        ir /= np.sqrt((ir ** 2).sum())
-        out[:, c] += wet * np.fft.irfft(np.fft.rfft(x[:, c]) * np.fft.rfft(ir, N), N)
-    return out
-def echo(x, beats, back, times=5):
-    out = x.copy(); d = int(beats * BEAT * R)
-    for k in range(1, times):
-        s = np.roll(x, d * k, axis=0) * back ** k
-        out += s[:, ::-1] if k % 2 else s
-    return out
-
-def pluck(m, l, bright=0.5, bend=0.0):
-    """A steel string. bend: semitones it is pulled up to, as with a slide."""
-    p = int(R / hz(m)); buf = filt(rng.uniform(-1, 1, max(p, 8)), 60, 1500 + 7000 * bright)
-    n = int(l * 1.3 * R); out = np.empty(n + p); cur = buf - buf.mean()
-    for i in range(0, n, p):
-        out[i:i + p] = cur[:len(out[i:i + p])]
-        cur = 0.996 * (0.5 * cur + 0.5 * np.roll(cur, 1)) if bright < 0.4 else 0.997 * (0.72 * cur + 0.28 * np.roll(cur, 1))
-    out = out[:n]; t = T(l)
-    ratio = 2 ** ((bend * np.clip((t - 0.05) / 0.16, 0, 1) + 0.12 * np.sin(2 * np.pi * 5.2 * t) * np.clip(t - 0.4, 0, 1)) / 12)
-    x = np.interp(np.cumsum(ratio), np.arange(n), out)
-    x[-600:] *= np.linspace(1, 0, 600)
-    return x / (abs(x).max() + 1e-9)
-def amp(x, drive, lo=110, hi=3800): return filt(np.tanh(filt(x, 80, 5000) * drive), lo, hi, 3)
-def kick():
-    t = T(.45); return np.tanh(np.sin(2 * np.pi * np.cumsum(46 + 110 * np.exp(-t / .028)) / R) * np.exp(-t / .13) * 2)
-def snare():
-    t = T(.35); return np.tanh((filt(rng.standard_normal(len(t)), 900, 8000) * np.exp(-t / .07) + np.sin(2 * np.pi * 185 * t) * np.exp(-t / .05)) * 1.6)
-def hat(d=.025): t = T(.2); return filt(rng.standard_normal(len(t)), 6500, 14000) * np.exp(-t / d)
-def tom(m):
-    t = T(.7); return np.sin(2 * np.pi * np.cumsum(hz(m) * (1 + .6 * np.exp(-t / .04))) / R) * np.exp(-t / .2)
+BAR, BEAT = ring(BARS, 3686400)
 
 # D minor, with an E flat that doesn't belong and an A that wants to go home. Two bars each.
 CHORDS = [(38, [57, 62, 65, 69, 76]), (34, [58, 62, 65, 69, 74]), (39, [55, 58, 63, 67, 74]), (33, [57, 61, 64, 67, 70])]
@@ -135,9 +73,5 @@ layers = {"ground": 1.25 * reverb(pad, 3.2, .35),
           "watch": reverb(bass, .5, .06) + reverb(tick + clock, 1.6, .22),
           "battle": reverb(drums + iron, 1.1, .16) + reverb(riff, .7, .1) + reverb(echo(lead, .75, .35), 1.8, .22)}
 gain = .95 / np.percentile(abs(layers["ground"] * .8 + layers["watch"] + layers["battle"]), 99.95)
-os.makedirs(OUT, exist_ok=True)
 for name, x in layers.items():
-    data = (np.tanh(x * gain) * 32767).astype("<i2").tobytes()
-    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "s16le", "-ar", str(R), "-ac", "2", "-i", "-",
-                    "-bitexact", "-c:a", "libvorbis", "-q:a", "4", f"{OUT}/{NAME}_{name}.ogg"], input=data, check=True)
-    print(name, "%.1f dB" % (20 * np.log10(np.sqrt((x * gain) ** 2).mean() + 1e-9)))
+    write("standing_watch_" + name, x * gain)

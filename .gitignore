@@ -11,3 +11,4 @@
 
 # Written by scons
 .sconsign.dblite
+__pycache__/

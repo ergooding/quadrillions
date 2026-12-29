@@ -26,7 +26,7 @@ const ROWS: Array[Array] = [
 	[&"feed_over_interface", "Over the interface", "Off keeps buttons and text sharp, and only the world looks like that."],
 	["Sound"],
 	[&"sound_volume", "Volume", "Everything there is to hear.", 0.0, 1.0],
-	[&"sound_music", "Music", "It follows the fight: calm, watchful, and battle.", 0.0, 1.0],
+	[&"sound_music", "Music", "In the menu, and in a run, where it follows the fight.", 0.0, 1.0],
 	[&"sound_alerts", "Alerts", "The signals for an attack, a loss, a fire or a new wave.", 0.0, 1.0],
 	[&"sound_microphone", "Drone microphone", "How tinny the battle sounds, and how much of it gets lost as you zoom out.", 0.0, 1.0],
 	[&"sound_direct", "Direct feed", "You hear what you select from up close, and the rest of the battle only faintly."],

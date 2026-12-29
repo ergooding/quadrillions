@@ -926,6 +926,7 @@ func _build_recorder() -> void:
 
 
 func _build_sound() -> void:
+	MenuMusic.end()
 	_sound = BattleSound.new()
 	_sound.name = "BattleSound"
 	_sound.process_mode = Node.PROCESS_MODE_ALWAYS   # it goes on, muffled, while time stands still

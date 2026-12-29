@@ -13,6 +13,7 @@ var _saved: Campaign = null
 
 
 func _ready() -> void:
+	MenuMusic.begin(get_tree())
 	var back := ColorRect.new()
 	back.color = UiArt.SCREEN
 	back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

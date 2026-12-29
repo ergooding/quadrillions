@@ -26,6 +26,11 @@ An explosion shoves the drone away from it, and it rattles until it has settled.
 - **Result:** in `main`.
 - **Unconfirmed:** that it goes for all rows of the formation, so those who shoot also pass those who can't fight. That those in the way slow down to a quarter meanwhile. That whoever has arrived already stays where it is, and the others go around it. How early they step aside (6 cells) and how fast (60% of their speed).
 
+### The menu has music
+- **Decided by Evan:** "we also need menu music".
+- **Result:** in `main`. An original piece, "Far from home".
+- **Unconfirmed:** the piece, which takes up the chords and the melody of the battle music slowly and without drums. That the campaign map has it too, and that it fades out within 2.5 seconds when a run begins.
+
 ### Guns and explosions boom in the direct feed
 - **Decided by Evan:** the difference between the sound with nothing selected and with something selected should be greater: deep booms and percussive cracks from guns and explosives when selected, and the tinny, descriptive sounds of before when not.
 - **Result:** in `main`. Every gun and explosion has a second sound that only the direct feed plays.

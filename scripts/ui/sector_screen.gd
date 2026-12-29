@@ -45,6 +45,7 @@ var _next_y: float = 0.0
 
 
 func _ready() -> void:
+	MenuMusic.begin(get_tree())
 	if Campaign.current == null:
 		Campaign.current = Campaign.load_saved()
 	if Campaign.current == null:
