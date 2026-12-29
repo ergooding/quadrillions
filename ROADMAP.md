@@ -9,26 +9,28 @@ The game can be played from the menu to the end of a campaign. Most of it was bu
 | Part | State |
 |---|---|
 | **The maze**: walls as lines and circles, towers, a preview of the enemies' ways, planning while paused | In, and the core of the game |
-| **Swarms**: up to 2000 at once, three civilizations with seven roles each | In. Speed was only measured in the cloud, without a graphics card |
+| **Swarms**: up to 2000 at once, three civilizations with seven roles each | In. Smooth on a gaming PC with up to 499 at once; more is only measured on a slow cloud machine ([#49](https://github.com/ergooding/quadrillions/issues/49)) |
 | **The player's side**: 14 kinds of units for armies, the Juggernaut, armies, upgrades for everything | In |
-| **Economy**: five resources, gathering, deposits that run out, upkeep | In. Income still needs balancing |
-| **Research and government** | In. Awaits Evan's review |
+| **Economy**: five resources, gathering, deposits that run out, upkeep | In. Income still needs balancing ([#48](https://github.com/ergooding/quadrillions/issues/48)) |
+| **Research and government** | In |
 | **Maps**: generated from layers, with height, weather and fire | In. A larger map is wanted ([#44](https://github.com/ergooding/quadrillions/issues/44)) |
-| **Game modes**: Waves, Exploration with fog of war, a campaign of thirteen worlds, debug mode | In. The length and difficulty of a campaign are untested |
+| **Game modes**: Waves, Exploration with fog of war, a campaign of thirteen worlds, debug mode | In. The length and difficulty of a campaign are untested ([#48](https://github.com/ergooding/quadrillions/issues/48)) |
 | **Saved games, settings, handbook** | In |
 | **Look**: models for all units and buildings, the comic look, the drone feed, animations | A first version of everything, which Evan is going through |
 | **Interface** | Rebuilt on 2026-12-28 and 29 to leave room for the map, with a layout for ultrawide screens. Guiding players toward better ways to play is open ([#43](https://github.com/ergooding/quadrillions/issues/43)) |
-| **Sound** | None yet |
-| **A download** | None yet. The game runs from the source |
+| **Sound** | None yet ([#51](https://github.com/ergooding/quadrillions/issues/51)) |
+| **A download** | None yet. The game runs from the source ([#52](https://github.com/ergooding/quadrillions/issues/52)) |
 
 ## What comes next
 
 Nothing here is promised, and the order isn't decided.
 
-1. **Balance** ([#11](https://github.com/ergooding/quadrillions/issues/11)): a first pass made towers far stronger than units and waves further apart. Every fight is recorded now, so the numbers can follow from real runs.
-2. **Review what was built without Evan**: the issues labeled [awaits review](https://github.com/ergooding/quadrillions/issues?q=is%3Aopen+label%3A%22awaits+review%22) are in the game, with choices nobody has confirmed.
-3. **A larger map** ([#44](https://github.com/ergooding/quadrillions/issues/44)).
-4. **The crash when the game closes** ([#47](https://github.com/ergooding/quadrillions/issues/47)). Nothing is lost by it.
+1. **Balance from played runs** ([#48](https://github.com/ergooding/quadrillions/issues/48)): a first pass made towers far stronger than units and waves further apart. Every fight is recorded now, so the numbers can follow from real runs.
+2. **A larger map** ([#44](https://github.com/ergooding/quadrillions/issues/44)), and **measuring the largest swarms** on a real PC ([#49](https://github.com/ergooding/quadrillions/issues/49)).
+3. **An interface that leads to better ways to play** ([#43](https://github.com/ergooding/quadrillions/issues/43)).
+4. **Held worlds**: whether they keep running while the player is away ([#50](https://github.com/ergooding/quadrillions/issues/50)).
+5. **Sound** ([#51](https://github.com/ergooding/quadrillions/issues/51)) and **a version to download** ([#52](https://github.com/ergooding/quadrillions/issues/52)).
+6. **The crash when the game closes** ([#47](https://github.com/ergooding/quadrillions/issues/47)). Nothing is lost by it.
 
 ## The first plan
 
