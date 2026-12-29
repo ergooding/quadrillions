@@ -903,6 +903,7 @@ func _wire_signals() -> void:
 	_hud.build_requested.connect(_on_build_requested)
 	_hud.action_requested.connect(_on_action_requested)
 	_hud.order_requested.connect(_on_order_requested)
+	_hud.selection_picked.connect(_selection.pick)
 	_unit_orders.refused.connect(
 		func(reason: String) -> void: _hud.show_message(reason, UiArt.RED))
 	_unit_orders.aiming_stopped.connect(_hud.clear_message)

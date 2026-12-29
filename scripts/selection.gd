@@ -164,6 +164,22 @@ func lead_next(step: int) -> void:
 	changed.emit()
 
 
+## An icon of the selection was clicked. If its type doesn't lead yet, it does now. Otherwise only
+## what the icon stands for stays selected. With Shift, that is what goes.
+func pick(things: Array, with_shift: bool) -> void:
+	var there := all()
+	things = things.filter(func(thing: Variant) -> bool: return there.has(thing))
+	if things.is_empty():
+		return
+	if with_shift:
+		_select(there.filter(func(thing: Variant) -> bool: return not things.has(thing)))
+	elif not _are_alike(things[0], _lead):
+		_lead = things[0]
+		changed.emit()
+	else:
+		_select(things)
+
+
 ## Select one thing.
 func select(thing: Variant) -> void:
 	_select([thing])
