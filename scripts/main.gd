@@ -120,7 +120,7 @@ func _ready() -> void:
 	if _is_loading():
 		Terrain.begin_on(MapData.restored(_saved["map"]))
 	else:
-		Terrain.begin(_setup.world_type.map_recipe, _setup.civilization)
+		Terrain.begin(_setup.world_type.map_recipe, _setup.civilization, _setup.settlements)
 	at = Telemetry.note("start: map", at)
 	_map = Terrain.map
 	if _has_fog() and not _is_loading():

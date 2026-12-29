@@ -10,6 +10,12 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-29
 
+### The campaign starts small and gets harder
+The first couple of worlds have 1 to 3 native settlements, and the natives get stronger the further the player moves through the campaign.
+- **Decided by Evan:** that five settlements are a lot, that the first couple of worlds should have 1 to 3, and that the difficulty ramps up through the campaign.
+- **Result:** in `main`. It changes three to five settlements per map, in "Waves come from native settlements", for the campaign.
+- **Unconfirmed:** 1 or 2 settlements in the outer ring, 2 or 3 in the second, 3 or 4 in the third, 4 or 5 in the fourth and 5 on The Cradle. That the outer ring has natives at 64% strength instead of 80%, and each ring adds 30 points instead of 26, so that The Cradle stays as it was. That the sector shows the number of settlements. That a single run outside the campaign still has three to five.
+
 ### A settlement that is found warns the others, unless it is destroyed first
 In Exploration, first contact starts a second countdown. When it runs out, all settlements know about the player and waves can come from any of them. If the settlement that was found is destroyed before that, the others send nobody until the player finds one of them. This replaces that later waves come from settlements that weren't found, in the entry about first contact below.
 - **Decided by Evan:** all of that.

@@ -62,13 +62,14 @@ func _ready() -> void:
 	)
 
 
-## Start a run on a new map. Without a civilization, the seed picks one.
-func begin(recipe: MapRecipe, civilization: Civilization = null) -> void:
+## Start a run on a new map. Without a civilization, the seed picks one, and without a number of
+## settlements the map decides.
+func begin(recipe: MapRecipe, civilization: Civilization = null, settlements: int = 0) -> void:
 	while next_seed == 0:
 		next_seed = randi_range(1, 999999)
 	if civilization == null:
 		civilization = Civilization.of_seed(next_seed)
-	var new_map := MapGenerator.generate(recipe, civilization, next_seed)
+	var new_map := MapGenerator.generate(recipe, civilization, next_seed, settlements)
 	next_seed = 0
 	begin_on(new_map)
 

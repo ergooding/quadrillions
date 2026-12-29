@@ -364,6 +364,8 @@ func _show_world() -> void:
 
 	_add_heading("Natives: %s" % world.civilization.display_name)
 	_add_strength(_campaign.danger_of(world))
+	_add_right(str(_campaign.settlements_of(world)), UiArt.TEXT)
+	_add_text("Settlements", UiArt.TEXT_DIM)
 	_add_text(world.civilization.tactics, UiArt.TEXT_DIM)
 	var answer := world.civilization.answer
 	_add_text("What helps: %s" % answer, UiArt.GREEN)

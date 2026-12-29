@@ -54,10 +54,17 @@ var _steepness: PackedFloat32Array = PackedFloat32Array()
 var _wetness: PackedFloat32Array = PackedFloat32Array()
 ## Per cell: steps to the Town Hall, where there is a way.
 var _steps: PackedInt32Array = PackedInt32Array()
+var _least_settlements: int = 0
+var _most_settlements: int = 0
 
 
-static func generate(recipe: MapRecipe, civilization: Civilization, run_seed: int) -> MapData:
+## With a number of settlements, the map gets exactly as many, on the best spots.
+static func generate(
+		recipe: MapRecipe, civilization: Civilization, run_seed: int,
+		settlements: int = 0) -> MapData:
 	var generator := MapGenerator.new()
+	generator._most_settlements = settlements if settlements > 0 else recipe.most_settlements
+	generator._least_settlements = settlements if settlements > 0 else recipe.least_settlements
 	for attempt: int in range(TRIES):
 		if generator._try(recipe, civilization, run_seed, attempt):
 			return generator._map
@@ -97,7 +104,7 @@ func _try(recipe: MapRecipe, civilization: Civilization, run_seed: int, attempt:
 	return (
 		share >= recipe.least_closed and share <= recipe.most_closed
 		and _map.reachable.count(1) >= recipe.least_reachable * SIZE * SIZE
-		and _map.settlements.size() >= recipe.least_settlements
+		and _map.settlements.size() >= _least_settlements
 	)
 
 
@@ -569,7 +576,7 @@ func _make_settlements() -> void:
 			return a.worth > b.worth
 		return hash([_noise_seed, a.area]) < hash([_noise_seed, b.area]))
 	for spot: Settlement in spots:
-		if _map.settlements.size() == _recipe.most_settlements:
+		if _map.settlements.size() == _most_settlements:
 			break
 		if _map.settlements.all(func(other: Settlement) -> bool:
 			return other.center().distance_to(spot.center()) >= _recipe.settlement_spacing

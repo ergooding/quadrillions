@@ -9,6 +9,9 @@ extends Resource
 @export var world_types: Array[WorldType] = []
 ## The world in the middle. Capturing it wins the campaign.
 @export var last_world: WorldType = null
+## The fewest and the most settlements on a world of each ring, from the outer one on. The last
+## entry is for the last world.
+@export var settlements: Array[Vector2i] = []
 ## Who lives in the outer ring, and on the last world.
 @export var first_civilization: Civilization = null
 @export var last_civilization: Civilization = null
