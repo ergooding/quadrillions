@@ -146,6 +146,7 @@ var _upgrades: Upgrades = null
 var _improvements: Improvements = null
 var _unit_orders: UnitOrders = null
 var _repairs: Repairs = null
+var _burning: BurningBodies = null
 var _elevators: Elevators = null
 var _research: Research = null
 var _government: Government = null
@@ -763,6 +764,11 @@ func setup_progress(
 func setup_vision(vision: Vision, route_preview: RoutePreview) -> void:
 	_minimap.vision = vision
 	_route_preview = route_preview
+
+
+## Connect who is on fire. Call right after setup as well.
+func setup_fire(burning: BurningBodies) -> void:
+	_burning = burning
 
 
 ## Draw attention to a spot on the minimap.
@@ -1515,6 +1521,8 @@ func _show_native(unit: HordeUnit) -> void:
 			stats.append("Range %s" % _number(unit.weapon.ability.reach))
 	if unit.speed > 0.0 and not unit.is_building():
 		stats.append("Speed %.1f" % unit.speed)
+	if _burning.is_burning(unit):
+		stats.append("On fire!")
 	_show_stats("    ".join(stats))
 	var doing := "Heading for the Town Hall."
 	if unit.is_building():
@@ -1703,9 +1711,11 @@ func _show_tiles(is_single: bool) -> void:
 		_stat_tiles.show_unit(unit)
 		if _can_kill(unit):
 			facts.append(_kills_text([unit]))
-		_aim_label.text = _doing
+		_aim_label.text = ("On fire! %s" % _doing) if _burning.is_burning(unit) else _doing
 		_path_lamps.position.x = 24.0 + UiArt.text_width(_name_label.text, 3)
 		_path_lamps.queue_redraw()
+	_aim_label.add_theme_color_override(
+		"font_color", UiArt.RED if unit != null and _burning.is_burning(unit) else UiArt.TEXT_DIM)
 	_kills_label.text = "   ".join(facts)
 	_aim_label.offset_left = _health_label.position.x + _health_label.get_minimum_size().x + 12.0
 

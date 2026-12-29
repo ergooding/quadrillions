@@ -193,6 +193,7 @@ func _ready() -> void:
 		_mission if not GameRun.is_debug else null
 	)
 	_hud.setup_vision(_vision, _route_preview)
+	_hud.setup_fire(_fire.bodies)
 	if GameRun.is_debug:
 		_build_debug_mode()
 	_update_view_shift()
@@ -404,7 +405,6 @@ func _build_finds() -> void:
 	add_child(_finds)
 	_finds.taken.connect(func(cell: Vector2i, thing: SceneryData) -> void:
 		var yields := FindAbility.of(thing).yields
-		_popups.show_loot(BuildGrid.cell_to_world_center(cell, Vector2i.ONE), yields)
 		_tell("%s: %s." % [thing.display_name, Economy.describe(yields)]))
 	_finds.discovered.connect(func(_cell: Vector2i, thing: SceneryData) -> void:
 		_tell("Found: %s. Send a unit to take it." % thing.display_name.to_lower()))
@@ -698,7 +698,6 @@ func _build_units() -> void:
 	_forestry.unit_manager = _unit_manager
 	_forestry.training = _training
 	add_child(_forestry)
-	_forestry.felled.connect(_popups.show_loot)
 
 	_gathering = Gathering.new()
 	_gathering.name = "Gathering"
@@ -749,7 +748,6 @@ func _build_progress() -> void:
 	_research.name = "Research"
 	_research.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(_research)
-	_looks.follow(_training, _gathering, _research)
 
 	_government = Government.new()
 	_government.name = "Government"
@@ -766,6 +764,7 @@ func _build_progress() -> void:
 	_orbit.process_mode = Node.PROCESS_MODE_PAUSABLE
 	_orbit.stockpile = _setup.stockpile.duplicate()
 	add_child(_orbit)
+	_looks.follow(_training, _gathering, _research, _orbit)
 
 	_mission = Mission.new()
 	_mission.name = "Mission"
@@ -899,6 +898,8 @@ func _build_debug_mode() -> void:
 
 
 func _wire_signals() -> void:
+	# Not before the run has started, or everything that a saved one had would float up.
+	Economy.gained.connect(_popups.show_gain)
 	_hud.build_requested.connect(_on_build_requested)
 	_hud.action_requested.connect(_on_action_requested)
 	_hud.order_requested.connect(_on_order_requested)
@@ -1724,6 +1725,7 @@ func _show_restored_run() -> void:
 	_vision.look_now()
 	_unit_manager.show_all()
 	_horde_manager.show_all()
+	_fire.bodies.draw(0.0)
 	get_tree().paused = true
 	_hud.set_paused(true)
 	_hud.show_message("The game is loaded. Press Space to go on.")

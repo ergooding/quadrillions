@@ -13,8 +13,6 @@ extends Node
 signal clearing_started(building: Node3D)
 ## Nothing is left to clear around a flag.
 signal clearing_finished(building: Node3D)
-## A cell of forest was cleared, which yielded this.
-signal felled(position: Vector3, amounts: Dictionary)
 
 ## How far around the flag the forest is cleared, in cells.
 const REACH: float = 4.5
@@ -193,8 +191,7 @@ func _fell(cell: Vector2i) -> void:
 	var amounts := Terrain.fellable_at(cell).yields
 	_done.erase(cell)
 	Terrain.clear([cell])
-	Economy.add(amounts)
-	felled.emit(BuildGrid.cell_to_world_center(cell, Vector2i.ONE), amounts)
+	Economy.gain_at(BuildGrid.cell_to_world_center(cell, Vector2i.ONE), amounts)
 	for unit: PlayerUnit in _jobs.keys():
 		if _jobs[unit] == cell:
 			_end_job(unit)

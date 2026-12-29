@@ -23,7 +23,8 @@ The natives are civilizations at different levels of technology, none of which t
 - Stone and timber are gathered by workers of the extraction buildings; see "Gathering". Building over a deposit covers it.
 - Every unit takes up supplies from the moment it is ordered until it dies; large ones take up more. Without room, no more can be trained.
 - **When supplies fall short**, for example because a Habitat was lost or a policy ended, nobody dies. Units hit less hard, and training, building and extraction slow down, by more the more people go short, up to a floor that is reached when half go without. The supplies turn red, and their tooltip lists what it does. `shortage` in the map data has the numbers.
-- **Gains from kills, finds and felled trees** add up in a faint counter over the spot, one line per resource, which fades once nothing more comes in.
+- **Every gain shows where it comes from**, such as "+6" with the icon of the resource. It floats up over the building or the spot: over the node when a gatherer brings a batch, over the Town Hall and Markets when they pay, over felled trees and finds, and over what is demolished or cancelled when its cost comes back. New supplies show over the Habitat.
+- **What kills yield** adds up in a faint counter over the fight instead, one line per resource, which fades once nothing more comes in.
 - **Prices** stand on the buttons and large in their tooltips, with an icon per resource, and red for what is short. While the player points at something or places it, the top bar shows what it would take under each amount. Otherwise it shows the upkeep per minute there.
 - **Upkeep**: mobile obstacles (squads, vehicles, giants and the Juggernaut) take money every minute for as long as they live, so an army is weighed against walls, which cost nothing to keep. It is collected every 5 seconds. If there isn't enough money, nobody dies and nothing stays owed, but they do half of their damage until it is paid again. The money turns red then, and its tooltip says what upkeep takes. Units that stand alone and workers have none.
 - **Markets** bring in money, but every further one brings in a fifth less than the one before, so that income doesn't snowball.
@@ -396,7 +397,9 @@ In Exploration, everything beyond what the player's buildings and units see is i
 - **It starts** where a fire carrier bursts, or where a Scatter Tower with the Fire upgrade hits. The tower never sets fire to a building itself, but a forest it lights can.
 - **It spreads** from cell to cell between trees and to buildings made of wood. How well something burns depends on its material. Rock, water, metal and bare soil never burn, so a strip of open ground or a row of stone walls holds it.
 - **Wind drives it**, and strong wind carries sparks over a gap of one cell. **Rain** slows it down and puts it out.
-- **Everybody in it is hurt**, natives and the player's units alike. A burning building loses health, and goes out sooner while it is repaired.
+- **Units and natives can catch fire themselves**, by standing in a fire or by being hit by something that starts fires: natives by the fire of towers, Lobbers and the Worldbreaker, and the player's units by fire carriers. In a squad, everybody burns on their own.
+- **Whoever burns takes damage** for about 6 seconds, wherever they go, and armor doesn't help. It kills most light natives and leaves a Worker barely alive. Flames, a glow and smoke show who it is, and the panel says "On fire!". Rain puts them out sooner. They set nothing else on fire, and what is made of metal, such as a Strider, doesn't burn.
+- **Everybody in a fire is hurt**, natives and the player's units alike. A burning building loses health, and goes out sooner while it is repaired.
 - **Burnt trees are gone for good.** So a fire can open a dense forest that was part of the defenses, and the natives' ways change with it. Native settlements don't burn.
 - Natives don't avoid fire, because the route preview couldn't predict that.
 

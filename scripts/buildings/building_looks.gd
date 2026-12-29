@@ -24,8 +24,10 @@ var _walls: Dictionary = {}   # BuildingData -> the type that can carry it, like
 var _outdated: bool = true
 var _training: Training = null
 var _research: Research = null
+var _orbit: Orbit = null
 var _look_left: float = 0.0
-var _busy: Dictionary = {}   # building -> what it is doing: "train" or "research"
+var _busy: Dictionary = {}   # building -> what it is doing, the name of a movement of its look
+var _runs: Array[Node3D] = []   # the finished buildings that work all the time
 
 
 func _ready() -> void:
@@ -51,17 +53,27 @@ func _ready() -> void:
 
 
 ## Show what the player's buildings do. main.gd calls it once those who know exist.
-func follow(training: Training, gathering: Gathering, research: Research) -> void:
+func follow(training: Training, gathering: Gathering, research: Research, orbit: Orbit) -> void:
 	_training = training
 	_research = research
+	_orbit = orbit
 	training.unit_came_out.connect(func(building: Node3D, _unit: PlayerUnit) -> void:
-		BuildingLook.of(building).show_done())
+		BuildingLook.of(building).show_once("done"))
 	gathering.delivered.connect(func(node: Node3D) -> void:
 		BuildingLook.of(node).show_batch())
+	orbit.launched.connect(func(building: Node3D) -> void:
+		BuildingLook.of(building).show_once("launch"))
+	orbit.delivered.connect(func(building: Node3D, _shipment: ShipmentData) -> void:
+		BuildingLook.of(building).show_once("land"))
 
 
 func _show_work() -> void:
 	var busy: Dictionary = {}
+	for building: Variant in _runs:
+		if is_instance_valid(building):
+			busy[building] = "run"
+	for building: Node3D in _orbit.busy_buildings():
+		busy[building] = "away"
 	for building: Node3D in _research.busy_buildings():
 		busy[building] = "research"
 	for building: Node3D in _training.busy_buildings():
@@ -85,6 +97,10 @@ func _process(delta: float) -> void:
 	var taken: Dictionary = {}   # cell -> building
 	for cell: Vector2i in BuildGrid.occupied_cells():
 		taken[cell] = BuildGrid.get_building(cell)
+	_runs.clear()
+	for building: Node3D in taken.values():
+		if BuildingLook.of(building).has_motion("run") and not _runs.has(building):
+			_runs.append(building)
 	var sites := BuildGrid.sites()
 	for building: Node3D in sites:
 		var area: Rect2i = BuildGrid.footprint_of(building)

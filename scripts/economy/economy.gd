@@ -8,6 +8,9 @@ extends Node
 
 ## Emitted whenever anything shown about the resources may have changed.
 signal changed
+## Emitted when the player gets something from a spot on the ground. building is what it came
+## from, or null.
+signal gained(amounts: Dictionary, at: Vector3, building: Node3D)
 
 const MONEY := "money"
 const STONE := "stone"
@@ -100,7 +103,9 @@ func _process(delta: float) -> void:
 			producer.income_left -= delta
 			if producer.income_left <= 0.0:
 				producer.income_left += producer.income.interval
-				_pay(income_of(producer.building), StatBonus.Stat.INCOME, producer.rest)
+				_pay(
+					producer.building, income_of(producer.building), StatBonus.Stat.INCOME,
+					producer.rest)
 
 
 # ---------------------------------------------------------------------------
@@ -129,6 +134,18 @@ func add(amounts: Dictionary) -> void:
 		else:
 			_amounts[type] = _amounts.get(type, 0) + amounts[type]
 	changed.emit()
+
+
+## Add what a building gives, or gives back. It shows over the building.
+func gain_from(building: Node3D, amounts: Dictionary) -> void:
+	add(amounts)
+	gained.emit(amounts, building.position, building)
+
+
+## Add what a spot on the ground gives, such as a felled tree. It shows over the spot.
+func gain_at(at: Vector3, amounts: Dictionary) -> void:
+	add(amounts)
+	gained.emit(amounts, at, null)
 
 
 func can_afford(cost: Dictionary) -> bool:
@@ -274,20 +291,22 @@ func income_of(building: Node3D) -> Dictionary:
 	return result
 
 
-## Take in what a unit has gathered, with the bonus on extraction.
-func deliver(amounts: Dictionary) -> void:
-	_pay(amounts, StatBonus.Stat.EXTRACTION, _delivery_rest)
+## Take in what a unit has gathered and brought to a node, with the bonus on extraction.
+func deliver(node: Node3D, amounts: Dictionary) -> void:
+	_pay(node, amounts, StatBonus.Stat.EXTRACTION, _delivery_rest)
 
 
-## Pay out amounts with their bonus. What is less than one whole waits in rest for the next
-## time.
-func _pay(amounts: Dictionary, stat: StatBonus.Stat, rest: Dictionary) -> void:
+## Pay out what a building brings in, with its bonus. What is less than one whole waits in
+## rest for the next time.
+func _pay(
+	building: Node3D, amounts: Dictionary, stat: StatBonus.Stat, rest: Dictionary
+) -> void:
 	var whole: Dictionary = {}
 	for type: String in amounts:
 		var due: float = amounts[type] * Progress.factor(stat) + rest.get(type, 0.0)
 		whole[type] = floori(due + 0.0001)
 		rest[type] = due - whole[type]
-	add(whole)
+	gain_from(building, whole)
 
 
 ## A building came, went or changed: add up the upkeep of those that stand or walk.
@@ -297,11 +316,19 @@ func _change_upkeep(data: BuildingData, count: int) -> void:
 		_building_upkeep = sum(_building_upkeep, multiply(ability.per_minute, count))
 
 
+## A building supports more or fewer supplies than before.
+func _change_supplies(building: Node3D, by: int) -> void:
+	var before := amount(SUPPLIES)
+	_supplies_total += by
+	if amount(SUPPLIES) > before:
+		gained.emit({SUPPLIES: amount(SUPPLIES) - before}, building.position, building)
+
+
 func _on_building_registered(building: Node3D, data: BuildingData, _cell: Vector2i) -> void:
 	_change_upkeep(data, 1)
 	var supplies := SuppliesAbility.of(data)
 	if supplies != null:
-		_supplies_total += supplies.amount
+		_change_supplies(building, supplies.amount)
 	var income := IncomeAbility.of(data)
 	if income != null:
 		var producer := Producer.new()
@@ -318,10 +345,10 @@ func _on_building_upgraded(building: Node3D, old_data: BuildingData, data: Build
 	_change_upkeep(data, 1)
 	var old_supplies := SuppliesAbility.of(old_data)
 	var supplies := SuppliesAbility.of(data)
-	_supplies_total += (
+	_change_supplies(building, (
 		(supplies.amount if supplies != null else 0)
 		- (old_supplies.amount if old_supplies != null else 0)
-	)
+	))
 	# The next delivery comes when it would have, with the new amounts.
 	if _producers.has(building):
 		var producer: Producer = _producers[building]

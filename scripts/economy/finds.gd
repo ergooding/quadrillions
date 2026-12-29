@@ -79,7 +79,7 @@ func _is_somebody_at(cell: Vector2i) -> bool:
 
 func _take(cell: Vector2i) -> void:
 	var thing := map.scenery_at(cell)
-	Economy.add(FindAbility.of(thing).yields)
+	Economy.gain_at(BuildGrid.cell_to_world_center(cell, Vector2i.ONE), FindAbility.of(thing).yields)
 	Terrain.clear([cell] as Array[Vector2i])
 	taken.emit(cell, thing)
 

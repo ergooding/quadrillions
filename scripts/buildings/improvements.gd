@@ -170,7 +170,7 @@ func cancel(building: Node3D, what: ImprovementData) -> Dictionary:
 		return {}
 	_end(building, what)
 	var refund := what.steps[level_of(building, what)].cost
-	Economy.add(refund)
+	Economy.gain_from(building, refund)
 	return refund
 
 

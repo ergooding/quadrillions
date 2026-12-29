@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://scripts/abilities/train_ability.gd" id="train"]
 [ext_resource type="Resource" path="res://resources/materials/wood.tres" id="material"]
 [ext_resource type="Script" path="res://scripts/abilities/sight_ability.gd" id="sight_ability"]
+[ext_resource type="PackedScene" path="res://resources/models/forestry_station.glb" id="model"]
 
 [sub_resource type="Resource" id="ExtractAbility"]
 script = ExtResource("extract")
@@ -33,6 +34,7 @@ hotkey = "L"
 footprint = Vector2i(2, 2)
 cost = {"money": 50}
 color = Color(0.6, 0.4, 0.2, 1.0)
+model = ExtResource("model")
 height = 1.2
 max_health = 30.0
 build_time = 15.0

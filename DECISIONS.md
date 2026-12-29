@@ -10,6 +10,18 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-29
 
+### Every gain floats up over its source
+Whenever the player gets a resource, the amount floats up from where it comes from.
+- **Decided by Evan:** that gathering should be more visibly obvious, that any increase of a resource shows, similar to what kills yield, and that it floats over the source.
+- **Result:** in `main`, for gathered batches, the income of buildings, finds, felled trees, shipments from orbit, orders that yield something, supplies, and costs that are given back. Finds and felled trees no longer share the faint counters under "What is gained adds up in faint counters", which now only has kills.
+- **Unconfirmed:** that the source of a gathered batch is the node it is brought to, since that is when it counts, and not the rock or tree. That gains are fully opaque and rise for 2 seconds, unlike the loot of kills, which stays a faint counter in place. That what one building gives within 0.75 seconds shows as one number. That costs given back and new supplies show too.
+
+### Units and natives can catch fire
+One by one, also within a squad. They burn on after they have left the fire.
+- **Decided by Evan:** that individual units can be set on fire, that it shows on them, and that the flames do damage.
+- **Result:** in `main`, and saved with the run.
+- **Unconfirmed:** that natives burn too, not only the player's units. That they catch fire from a fire they stand in and from hits that start fires, and only from those of the other side. That it lasts about 6 seconds, less in rain, and does 3 damage per second and 1.5% of full health, past armor. That flesh catches fire more easily than before (0.5 instead of 0.15, which nothing used). That what is made of metal never burns, which spares Striders, heavy natives and their leaders. That whoever burns goes on with what they were doing, and doesn't set others or trees on fire, so that firebreaks hold.
+
 ### Queues of 12 at the Barracks
 - **Decided by Evan:** a Barracks can queue 12 units at once.
 - **Result:** in `main`. The size is a setting of `TrainAbility`. The buttons of the queue are narrower, so that 12 fit in one row, with the progress below them.
@@ -71,8 +83,8 @@ In Exploration, first contact starts a second countdown. When it runs out, all s
 What moves tells a story that ends in its job, with moments of rest in between, instead of swaying all the time. Buildings run while they have something to do and stand still otherwise.
 - **Why:** Evan finds most animations "kinda nonsensical undulations", fun and more effective than expected, but wants to see more purposeful ones. Remodeling is fine for it.
 - **Decided by Evan:** to go this way for units and for buildings, after seeing clips of the Mauler, the Spitter, the worker, the Stone Cutter, the Gun Tower and the Town Hall.
-- **Result:** those six, all other units of the player and all natives are in `main`. The other buildings follow in [issue #46](https://github.com/ergooding/quadrillions/issues/46). Units no longer rise and sink, and their flesh no longer ripples; that of buildings still does, as in "The style leans into gross body horror".
-- **Unconfirmed:** what each of them does. That a unit fills the whole time between two blows with what it does with its catch and how it winds up. That the Stone Cutter saws two rocks for every batch a Quarrier brings, and that its first model looks like it does. That a tower without a target looks to one side and then to the other, and that the dish of the Town Hall turns in steps.
+- **Result:** all units, all natives and all buildings of the player are in `main`. The eight buildings that only had a stand-in got models of their own: the Barracks dunks a recruit into a vat, the Factory puts a driver on wheels, the Laboratory shocks a specimen, the Habitat waters and mows its field, the Market weighs goods against coins, the Forestry Station saws, the Forward Operating Base looks around, and the rocket of the Launch Pad is gone for as long as a shipment is under way. Units no longer rise and sink, and their flesh no longer ripples; that of buildings still does, as in "The style leans into gross body horror".
+- **Unconfirmed:** what each of them does, and how the eight new buildings look. That the Habitat, the Market and the Forward Operating Base work all the time, because they always earn or watch something. That a unit fills the whole time between two blows with what it does with its catch and how it winds up. That the Stone Cutter saws two rocks for every batch a Quarrier brings, and that its first model looks like it does. That a tower without a target looks to one side and then to the other, and that the dish of the Town Hall turns in steps.
 
 ## 2026-12-28
 

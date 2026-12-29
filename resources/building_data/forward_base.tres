@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="Resource" path="res://resources/materials/metal.tres" id="metal"]
 [ext_resource type="Script" path="res://scripts/abilities/sight_ability.gd" id="sight_ability"]
+[ext_resource type="PackedScene" path="res://resources/models/forward_base.glb" id="model"]
 
 [sub_resource type="Resource" id="TerritoryAbility"]
 script = ExtResource("territory_ability")
@@ -26,6 +27,7 @@ cost = {"money": 120, "stone": 40, "timber": 40}
 footprint = Vector2i(2, 2)
 build_time = 20.0
 color = Color(0.36, 0.55, 0.62, 1)
+model = ExtResource("model")
 height = 1.6
 max_health = 150.0
 abilities = Array[ExtResource("ability")]([SubResource("TerritoryAbility"), SubResource("SightAbility")])

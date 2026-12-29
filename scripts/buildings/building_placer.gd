@@ -577,7 +577,7 @@ func unmount(node: Node3D, below: BuildingData, data: BuildingData) -> Dictionar
 		return {}
 	var refund := improvements.cancel_all(node)
 	var paid := Economy.sum(data.cost, Improvements.price_of(Improvements.levels_of(node)))
-	Economy.add(paid)
+	Economy.gain_from(node, paid)
 	Improvements.clear(node)
 	if BuildGrid.is_site(node):
 		_change_site(node, below)
@@ -627,7 +627,7 @@ func _remove_one(node: Node3D) -> void:
 	else:
 		BuildGrid.remove_building(node, data.footprint, data)
 	var refund := cost_of(node)
-	Economy.add(refund)
+	Economy.gain_from(node, refund)
 	_placed_data.erase(node)
 	_placed_cell.erase(node)
 	building_removed.emit(node, data, refund)
