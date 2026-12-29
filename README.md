@@ -27,7 +27,7 @@ You are the monsters. Your species comes from the stars and takes one world afte
 
 ## Try it
 
-**[Download the game for Windows](https://ergooding.github.io/quadrillions/)**, unpack the whole folder and open `TerrorTopia.exe`. You need 64-bit Windows 10 or 11 and a graphics card with Vulkan support. Windows may warn you, because the game isn't signed.
+**[Download the game for Windows](https://ergooding.github.io/quadrillions/)**, open it to unpack the game, and start `TerrorTopia.exe`. You need 64-bit Windows 10 or 11 and a graphics card with Vulkan support. Windows may warn you, because the game isn't signed.
 
 To run the newest state from the source, you need [Godot 4.3](https://godotengine.org/download/archive/4.3-stable/) (the standard version) and the same kind of graphics card. It has only been tried on Windows.
 

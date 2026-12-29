@@ -10,6 +10,11 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-29
 
+### Releases unpack themselves
+- **Decided by Evan:** a new release, as a self-extracting archive.
+- **Result:** 0.3.0, from the commit 3dcd611. `release/build.sh` puts a part of 7-Zip in front of the archive, and this replaces the zip.
+- **Unconfirmed:** that there is no plain zip beside it, and the version number.
+
 ### Research is split over a building for each discipline
 - **Decided by Evan:** the Laboratory keeps the research about flesh. The Chapel of Trajectories gets the research for towers and the upgrades of units that shoot. The Masons' Cloister gets the strength of walls, elevators, and the economy with the Launch Pad. That some units are locked behind these buildings. The names, which are Claude's suggestions, and that the Laboratory keeps its own.
 - **Result:** in `main` (#66). This changes "Each size of unit needs a new step", because Marksmen and Striders now need a building more, and walls are no longer upgraded at the Stone Cutter.
