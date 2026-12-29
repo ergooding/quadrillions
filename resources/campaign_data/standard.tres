@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="CampaignRecipe" load_steps=30 format=3]
+[gd_resource type="Resource" script_class="CampaignRecipe" load_steps=28 format=3]
 
 [ext_resource type="Script" path="res://scripts/campaign/campaign_recipe.gd" id="campaign_recipe"]
 [ext_resource type="Resource" path="res://resources/world_types/verdant.tres" id="verdant"]
@@ -10,7 +10,6 @@
 [ext_resource type="Resource" path="res://resources/world_types/novitiate.tres" id="novitiate"]
 [ext_resource type="Resource" path="res://resources/infrastructure/orbital_dock.tres" id="orbital_dock"]
 [ext_resource type="Resource" path="res://resources/infrastructure/refinery.tres" id="refinery"]
-[ext_resource type="Resource" path="res://resources/infrastructure/war_college.tres" id="war_college"]
 [ext_resource type="Resource" path="res://resources/infrastructure/gene_archive.tres" id="gene_archive"]
 [ext_resource type="Resource" path="res://resources/infrastructure/garrison.tres" id="garrison"]
 [ext_resource type="Script" path="res://scripts/campaign/faction_asset.gd" id="faction_asset"]
@@ -20,7 +19,6 @@
 [ext_resource type="Resource" path="res://resources/doctrines/harvesters.tres" id="harvesters"]
 [ext_resource type="Resource" path="res://resources/doctrines/technocracy.tres" id="technocracy"]
 [ext_resource type="Resource" path="res://resources/doctrines/exodus.tres" id="exodus"]
-[ext_resource type="Resource" path="res://resources/doctrines/gunboats.tres" id="gunboats"]
 [ext_resource type="Resource" path="res://resources/doctrines/appeasement.tres" id="appeasement"]
 [ext_resource type="Script" path="res://scripts/hordes/civilization.gd" id="civilization"]
 [ext_resource type="Resource" path="res://resources/civilizations/city_states.tres" id="city_states"]
@@ -43,5 +41,5 @@ settlements = Array[Vector2i]([Vector2i(1, 2), Vector2i(2, 3), Vector2i(3, 4), V
 first_danger = 0.64
 danger_per_ring = 0.3
 starting_stock = {"money": 150, "stone": 50, "timber": 50}
-infrastructure = Array[ExtResource("faction_asset")]([ExtResource("orbital_dock"), ExtResource("refinery"), ExtResource("war_college"), ExtResource("gene_archive"), ExtResource("garrison")])
-doctrines = Array[ExtResource("faction_asset")]([ExtResource("stone_and_steel"), ExtResource("cult_of_flesh"), ExtResource("free_trade"), ExtResource("harvesters"), ExtResource("technocracy"), ExtResource("exodus"), ExtResource("gunboats"), ExtResource("appeasement")])
+infrastructure = Array[ExtResource("faction_asset")]([ExtResource("orbital_dock"), ExtResource("refinery"), ExtResource("gene_archive"), ExtResource("garrison")])
+doctrines = Array[ExtResource("faction_asset")]([ExtResource("stone_and_steel"), ExtResource("cult_of_flesh"), ExtResource("free_trade"), ExtResource("harvesters"), ExtResource("technocracy"), ExtResource("exodus"), ExtResource("appeasement")])

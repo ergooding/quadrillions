@@ -299,7 +299,6 @@ func spawn(data: EnemyData, spawn_pos: Vector3, territory: Territory = null) -> 
 		u.think_left = randf() * Territories.THINK_INTERVAL
 		territory.natives.append(u)
 		return true
-	u.is_of_assault = _spawner.is_spawning() and _spawner.is_assault()
 	if not _needed.has(data):
 		_needed[data] = true
 		_fields_outdated = true   # it waits until its field is ready
@@ -998,11 +997,6 @@ func raider_count() -> int:
 	return result
 
 
-## True while anyone who came with the final assault is alive.
-func is_assault_alive() -> bool:
-	return units.any(func(u: HordeUnit) -> bool: return u.is_of_assault)
-
-
 ## Everybody and everything of the natives that can be hurt, seen or not.
 func all_natives() -> Array[HordeUnit]:
 	var result := units.duplicate()
@@ -1289,8 +1283,7 @@ func _die(unit: HordeUnit, looted: bool, way: Vector3 = Vector3.ZERO) -> void:
 	var crew := CrewAbility.of(unit.data)
 	if crew != null:
 		for i: int in range(crew.count):
-			if spawn(crew.enemy, unit.position, unit.territory):
-				units.back().is_of_assault = unit.is_of_assault
+			spawn(crew.enemy, unit.position, unit.territory)
 	var ability := BurstAbility.of(unit.data)
 	if ability != null:
 		unit.flight = null   # nothing is left of it

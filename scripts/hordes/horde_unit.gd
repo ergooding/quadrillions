@@ -11,7 +11,7 @@ enum State { MOVING, ATTACKING, DEAD }
 const SAVED: Array[StringName] = [
 	&"position", &"velocity", &"lane", &"spill", &"steady", &"run", &"heading", &"speed",
 	&"hp", &"state", &"braced", &"lateral_offset", &"preferred_offset", &"wanted_offset",
-	&"waited", &"is_of_assault", &"post", &"think_left", &"chase_left", &"keeps_in",
+	&"waited", &"post", &"think_left", &"chase_left", &"keeps_in",
 	&"stray_wait", &"is_affected", &"slowed_for", &"slowed_by", &"marked_for", &"marked_by",
 	&"stunned_for", &"afraid_for", &"afraid_of", &"steady_for", &"corroded", &"floor_height",
 	&"mend_left", &"walked", &"size", &"facing",
@@ -53,9 +53,6 @@ var wanted_offset: Vector3 = Vector3.ZERO
 
 ## Seconds since it last moved, because in a large horde they take turns; see HordeManager.
 var waited: float = 0.0
-
-## It came with the final assault, or from one that did.
-var is_of_assault: bool = false
 
 ## Where it lives, if it isn't part of a wave, or null. It only leaves to chase the player; see Territories.
 var territory: Territory = null

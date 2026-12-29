@@ -7,5 +7,5 @@
 - **Don't delete a mission that was offered**, or runs saved with it can't be loaded. Set `is_retired`, and take it out of the kinds of world.
 - **Waiting must not pay**: where a mission doesn't end by itself, the waves go on and grow. The time before the first contact in Exploration is an exception, by Evan's decision.
 - **Every mission must stay winnable when the player destroys all settlements**, because then no more waves come.
-- **Peace must not make it easy:** a mission in Exploration has to make the player meet the natives, and one with a project sets `least_assault`.
+- **Peace must not make it easy:** a mission in Exploration has to make the player meet the natives.
 - Missions are offered by the kinds of world in `resources/world_types/`, and those for defending by `uprisings` in `resources/campaign_data/`. Check that the world has what the mission asks for.

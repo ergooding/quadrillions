@@ -72,9 +72,10 @@ static func restored(saved: Dictionary) -> RunSetup:
 	result.world_type = SaveLinks.data_at(saved["world_type"]) as WorldType
 	result.civilization = SaveLinks.data_at(saved["civilization"]) as Civilization
 	result.mission = SaveLinks.data_at(saved["mission"]) as MissionData
-	result.assets.assign(SaveLinks.all_at(saved["assets"]))
 	# Older saved games are from when every doctrine could be picked once.
 	var picks: Array = saved.get("picks", [])
-	for i: int in range(mini(result.assets.size(), picks.size())):
-		result.assets[i] = result.assets[i].at_pick(picks[i])
+	for i: int in range(saved["assets"].size()):
+		var asset := SaveLinks.data_at(saved["assets"][i]) as FactionAsset
+		if asset != null:   # it may have left the game since
+			result.assets.append(asset.at_pick(picks[i] if i < picks.size() else 1))
 	return result

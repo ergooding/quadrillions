@@ -10,7 +10,6 @@ words = PackedStringArray("mission", "missions")
 text = "What wins a world depends on its mission, which asks for one of these or two together:
 
 - Hold out for a number of waves.
-- Finish a project.
 - Send resources to orbit with a Launch Pad.
 - Destroy one settlement of the locals, or all of them.
 

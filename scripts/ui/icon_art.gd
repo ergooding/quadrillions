@@ -99,17 +99,14 @@ const PICTURES: Dictionary = {
 	"siegecraft": "8 8 10 10 dark; 10 6 6 2 dark; 12 3 2 3 wood; 14 1 3 3 orange!; 10 10 3 3 steel!; 3 4 3 2 red!; 21 5 3 2 red!; 2 15 3 2 red!; 21 16 3 2 red!",
 	"incendiaries": "9 6 8 13 orange!; 7 10 12 8 orange!; 11 2 3 5 orange!; 16 4 2 4 orange!; 10 11 6 8 yellow!; 12 8 2 4 yellow!; 11 15 4 4 white!",
 	"rangefinding": "3 8 13 6 dark; 16 6 6 10 steel; 1 9 2 4 steel; 18 8 3 6 sky!; 8 14 2 6 wood; 5 18 8 1 wood!; 7 5 5 3 gold",
-	"orbital_lance": "7 1 12 5 steel; 2 2 5 3 blue; 19 2 5 3 blue; 12 6 2 12 red!; 11 6 1 12 orange!; 14 6 1 12 orange!; 8 17 10 2 yellow!; 5 19 16 1 orange!",
 	"grafting": "3 8 9 7 flesh; 14 8 9 7 violet; 12 7 2 9 pink; 10 8 6 1 black!; 10 11 6 1 black!; 10 14 6 1 black!; 18 1 2 7 steel!",
 	"symbiosis": "3 4 11 11 teal; 12 8 11 11 violet; 12 8 2 7 white!; 6 7 2 2 black!; 18 13 2 2 black!",
 	"musculature": "4 11 7 7 flesh; 9 7 10 8 flesh; 17 3 5 8 flesh; 18 1 5 3 pink; 11 5 6 3 flesh; 11 7 4 2 pink!; 5 15 5 3 dark",
 	"quickening": "13 1 6 3 yellow!; 11 4 6 3 yellow!; 9 7 6 3 yellow!; 9 10 9 2 yellow!; 13 12 4 3 yellow!; 11 15 4 3 yellow!; 9 18 3 2 yellow!; 3 6 4 1 flesh!; 2 10 5 1 flesh!; 3 14 4 1 flesh!",
-	"progenitor": "5 3 16 11 pink; 7 14 12 4 pink; 9 18 8 2 dark; 8 7 4 3 black!; 14 7 4 3 black!; 9 8 2 1 lime!; 15 8 2 1 lime!; 12 2 2 12 flesh!; 7 5 4 1 flesh!; 15 5 4 1 flesh!",
 	"supply_lines": "2 12 9 7 wood; 13 12 9 7 wood; 7 5 9 7 wood; 5 12 2 7 gold!; 16 12 2 7 gold!; 10 5 2 7 gold!; 19 2 5 2 green!; 21 0 1 6 green!",
 	"commerce": "4 13 8 3 gold; 4 16 8 3 gold; 4 10 8 3 gold; 14 16 8 3 gold; 14 13 8 3 gold; 15 6 6 2 green!; 17 2 2 9 green!; 16 4 4 1 green!",
 	"prefabrication": "3 11 8 8 steel; 12 11 8 8 steel; 7 3 8 7 steel; 5 13 4 3 sky!; 14 13 4 3 sky!; 9 5 4 3 sky!; 21 2 2 9 gold; 15 1 8 2 gold",
 	"deep_extraction": "2 14 22 6 stone; 10 1 6 6 steel; 11 7 4 3 gold; 11 10 4 3 steel; 12 13 2 5 steel; 4 16 3 2 gold!; 18 15 3 2 gold!; 8 18 2 1 gold!",
-	"planetary_charter": "5 2 15 17 white; 7 5 11 1 dark!; 7 8 11 1 dark!; 7 11 7 1 dark!; 15 12 6 6 red; 17 14 2 2 gold!; 16 18 2 3 red!; 19 18 2 3 red!",
 	# People
 	"quartermaster": "3 1 14 21 dark; 5 0 10 3 dark; 6 4 8 9 black!; 7 5 6 7 flesh; 8 7 2 2 yellow!; 11 7 1 1 black!; 12 8 1 2 pink; 8 10 5 1 black!; 9 10 1 1 white!; 11 10 1 1 white!; 5 13 10 2 violet; 9 13 2 9 gold!; 15 9 9 11 wood; 16 10 7 9 white; 17 12 5 1 dark!; 17 14 4 1 dark!; 17 16 5 1 dark!; 14 14 3 4 steel; 22 5 1 7 sand!",
 	# Decrees

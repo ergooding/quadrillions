@@ -6,8 +6,6 @@ class_name Research
 extends Node
 
 signal learned(tech: TechData)
-## The last technology of a branch has been started; see TechData.
-signal project_started(tech: TechData)
 
 
 ## A building that is working something out.
@@ -17,8 +15,6 @@ class Work:
 
 
 var _works: Dictionary = {}   # building node -> Work
-## A project brings on the assault only once, also if it is stopped and started again.
-var _has_started_project: bool = false
 
 
 func _ready() -> void:
@@ -65,9 +61,6 @@ func order(building: Node3D, tech: TechData) -> String:
 	work.tech = tech
 	work.time_left = tech.research_time
 	_works[building] = work
-	if tech.is_project and not _has_started_project:
-		_has_started_project = true
-		project_started.emit(tech)
 	return ""
 
 
@@ -129,15 +122,6 @@ func time_left(building: Node3D) -> float:
 	)
 
 
-## How far along a project is, from 0 to 1, or -1 if none is going on.
-func project_progress() -> float:
-	var best := -1.0
-	for work: Work in _works.values():
-		if work.tech.is_project:
-			best = maxf(best, 1.0 - work.time_left / work.tech.research_time)
-	return best
-
-
 # ---------------------------------------------------------------------------
 # Saving
 # ---------------------------------------------------------------------------
@@ -147,13 +131,14 @@ func save(links: SaveLinks) -> Dictionary:
 	for building: Node3D in _works:
 		works[links.number_of(building)] = [
 			SaveLinks.path_of(_works[building].tech), _works[building].time_left]
-	return {"works": works, "has_started_project": _has_started_project}
+	return {"works": works}
 
 
 func restore(saved: Dictionary, links: SaveLinks) -> void:
-	_has_started_project = saved["has_started_project"]
 	for number: int in saved["works"]:
 		var work := Work.new()
 		work.tech = SaveLinks.data_at(saved["works"][number][0]) as TechData
+		if work.tech == null:
+			continue   # it has left the game since
 		work.time_left = saved["works"][number][1]
 		_works[links.building(number)] = work

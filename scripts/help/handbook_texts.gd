@@ -182,8 +182,6 @@ static func _add_native_group(result: HandbookArticle, data: NativeGroup) -> voi
 static func _add_tech(result: HandbookArticle, data: TechData, types: Dictionary) -> void:
 	if not data.bonuses.is_empty():
 		result.add("Effect", _sentence(StatBonus.describe_all(data.bonuses)))
-	if data.is_project:
-		result.add("Project", "Starting it brings on the final assault, and finishing it wins missions that ask for a project.")
 	result.add("Researched at", _names(types.building_data.filter(
 		func(building: BuildingData) -> bool:
 			var research := ResearchAbility.of(building)

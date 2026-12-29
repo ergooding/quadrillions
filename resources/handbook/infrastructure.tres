@@ -7,6 +7,6 @@ script = ExtResource("handbook_page")
 title = "Holding worlds"
 order = 200
 words = PackedStringArray("infrastructure")
-text = "A world that you hold has room for one of these: an Orbital Dock, a Refinery, a War College, a Gene Archive or a Garrison. They are paid out of the stockpile in orbit.
+text = "A world that you hold has room for one of these: an Orbital Dock, a Refinery, a Gene Archive or a Garrison. They are paid out of the stockpile in orbit.
 
 All but the Refinery help every expedition of the campaign. If you lose the world, you lose what is built on it."

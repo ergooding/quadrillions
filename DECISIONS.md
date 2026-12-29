@@ -10,6 +10,11 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-29
 
+### Nothing skips a step of the way up
+- **Decided by Evan:** no units, upgrades or items that change the stage a game is in. "The ramp is part of the overall experience and offering shortcuts to it hurts the game." The Progenitor goes, and everything like it.
+- **Result:** in `main`. Gone are the three projects at the ends of the tech tree (The Progenitor, Orbital Lance and Planetary Charter), which could end a world early and gave a large bonus at once; the doctrine Gunboat Diplomacy, which brought Ballistics along; and the War College, which landed eight fighters with every expedition. This replaces "projects end branches of the tech tree" and the project as another way to win The Cradle in "Destroying every settlement always wins an exploration world".
+- **Unconfirmed:** that Evan's rule covers all of these and not only The Progenitor. That The Cradle is now won only by destroying every settlement, without a final assault. That saved campaigns lose a Gunboat Diplomacy or War College they have, without getting anything back, and the world gets its place for infrastructure back. That these stay, because they only make the same steps quicker or cheaper: cargo and the Orbital Dock, Exodus (one more worker), Gene Archive and Technocracy (faster research), Quickening, Levy, and what is found on the map.
+
 ### Requests become issues unless Evan wants them done now
 - **Decided by Evan:** "assume I want issues created not work done unless I specify that I want it done now".
 - **Why:** Evan thinks the game is in a good spot to evaluate.
@@ -77,7 +82,7 @@ A box called "New to TerrorTopia?" in the window for a new campaign decides whet
 
 ### Destroying every settlement always wins an exploration world
 This also counts on The Cradle, and whatever else the mission asks for. Claim, whose only goal was to finish a project, is gone.
-- **Decided by Evan:** both. Evan noticed that Claim was never discussed and didn't seem to have a working win condition. Shipping resources and the project on The Cradle stay as another way to win. This changes "New worlds are explored, and held worlds can rise up and be lost", where finishing a project was a goal of other worlds too.
+- **Decided by Evan:** both. Evan noticed that Claim was never discussed and didn't seem to have a working win condition. Shipping resources and the project on The Cradle stay as another way to win (the project is gone since "Nothing skips a step of the way up"). This changes "New worlds are explored, and held worlds can rise up and be lost", where finishing a project was a goal of other worlds too.
 - **Result:** in `main`. The box with the mission shows both ways. A saved run of Claim goes on, and can be won either way.
 - **Unconfirmed:** that worlds which offered Claim offer the other missions they had. An unplayed world in a saved campaign can get another mission by that.
 
@@ -954,7 +959,7 @@ Only the four that are stocked, 100 at a time, for a fee. What is in orbit is sa
 - **Why:** it makes orbit a real place in a level: saving up there competes with defending now. A cargo limit keeps a rich faction from skipping the start of a world.
 
 ### Missions say what wins a world, and projects end branches of the tech tree
-Survive, finish a project, or export. Starting a project calls the final assault. (#18)
+Survive, finish a project, or export. Starting a project calls the final assault. (#18) Projects are gone since "Nothing skips a step of the way up".
 - **Why:** the suggestion in #18. The player picks how and when to win, and waves that keep growing make stalling pay less.
 
 ### The tech tree is fixed and starts over on every world

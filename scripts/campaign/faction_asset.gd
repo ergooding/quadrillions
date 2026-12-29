@@ -17,8 +17,6 @@ extends Resource
 @export var bonuses: Array[StatBonus] = []
 ## They land with every expedition.
 @export var units: Array[UnitData] = []
-## Known from the start.
-@export var techs: Array[TechData] = []
 ## The strength of the natives is multiplied by this.
 @export var danger_factor: float = 1.0
 ## How much more of each resource an expedition can take along.
@@ -83,8 +81,6 @@ func effects() -> Array[EffectLine]:
 	if not units.is_empty():
 		result.append(EffectLine.new(
 			"start with %d x %s" % [units.size(), units[0].display_name], true))
-	for tech: TechData in techs:
-		result.append(EffectLine.new("start knowing %s" % tech.display_name, true))
 	if danger_factor != 1.0:
 		result.append(EffectLine.new(
 			"%s locals" % StatBonus.percent(danger_factor), danger_factor < 1.0))
