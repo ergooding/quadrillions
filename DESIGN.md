@@ -238,11 +238,12 @@ The controls are those of Warcraft 3, with its default keys. **A letter presses 
 - **A Stone Cutter comes with a Quarrier, and a Forestry Station with a Woodcutter.** More can be trained there. They can't fight, locals attack them like any unit, and they take up supplies.
 - **They gather by themselves**: each goes to a deposit, works until it has a batch, and carries it to its node. Only what gets there counts. The load shows on their back.
 - **The deposit nearest to their node comes first**, by the way they have to walk. Every cell has room for one, so the next one goes a little farther, as far as it takes. A node close to its deposit brings in more.
+- **Gathering has three levels**, upgraded at each node for everybody who gathers for it. Level 1 is half as fast as level 3, and level 2 is in between. Level 2 needs Town Hall level 2, and level 3 any of the three ways to level 3 (Town Hall III, Citadel, Governor's Palace). The way there and back takes as long as before. The upgrade costs only money, and the node keeps working meanwhile. Several nodes are upgraded together, those furthest behind first.
 - **While placing a node**, an outline shows the deposit that its first worker will go to, and the panel says about how much that brings in a minute. With a node selected, it does so for all its workers.
 - **A right click on a deposit** sends selected gatherers there, and they go on around that spot until their next order. For Woodcutters, dense forest is the exception: they clear it.
 - Walls can shut gatherers off from their node. They keep what they carry, and go on once there is a way.
 - If a node is gone, its workers bring what they gather to the nearest other one. A new node takes in one of them instead of bringing another. Undo gives a node its workers back.
-- `resources/unit_data/` has the size of a batch and the time it takes.
+- `resources/unit_data/` has the size of a batch and the time it takes at level 1, and `resources/improvement_data/gathering.tres` the levels.
 
 ## Deposits
 - **Every cell of rocks or trees holds an amount**, solid rock and dense forest the most. Each batch is taken out of it, and it shrinks as it empties. An empty cell is bare ground for good, so using up dense forest or solid rock opens a way, for locals too.
@@ -276,7 +277,7 @@ Selecting a building puts its own actions in place of the build menu. They follo
 |---|---|
 | Town Hall | Train workers, upgrade, government, repair |
 | Barracks, Factory | Train units, upgrade types of units, repair |
-| Stone Cutter, Forestry Station | Train gatherers, repair; the Stone Cutter also upgrades walls |
+| Stone Cutter, Forestry Station | Train gatherers, upgrade gathering, repair; the Stone Cutter also upgrades walls |
 | Laboratory | Research, by branch, and repair |
 | Launch Pad | Send resources up or bring them down, and repair |
 | Towers | Upgrade damage, speed or range, choose a target, repair |

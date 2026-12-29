@@ -9,8 +9,9 @@ extends Ability
 ## How much it carries at once.
 @export var batch: int = 6
 
-## Seconds it takes to gather that much.
-@export var work_time: float = 8.0
+## Seconds it takes to gather that much, for a building without upgrades. Those make it
+## faster: see ImprovementStep.gather_factor.
+@export var work_time: float = 16.0
 
 ## How close it must get to the edge of a deposit or building, in world units.
 @export var reach: float = 1.0

@@ -48,7 +48,8 @@ class Cell extends BaseButton:
 		levels.clear()
 		if first is Node3D and not is_site:
 			for each: ImprovementData in (data_of(first) as BuildingData).improvements:
-				levels.append(Vector2i(Improvements.level_of(first, each), each.steps.size()))
+				levels.append(Vector2i(
+					each.shown_level(Improvements.level_of(first, each)), each.shown_levels()))
 			if levels.all(func(level: Vector2i) -> bool: return level.x == 0):
 				levels.clear()
 		var data := data_of(first) as EntityData

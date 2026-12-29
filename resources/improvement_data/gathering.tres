@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ImprovementData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/buildings/improvement_data.gd" id="improvement_data"]
+[ext_resource type="Script" path="res://scripts/buildings/improvement_step.gd" id="improvement_step"]
+
+[sub_resource type="Resource" id="Step1"]
+script = ExtResource("improvement_step")
+cost = {"money": 80}
+time = 15.0
+needs_level = 2
+gather_factor = 1.5
+
+[sub_resource type="Resource" id="Step2"]
+script = ExtResource("improvement_step")
+cost = {"money": 160}
+time = 25.0
+needs_level = 3
+gather_factor = 2.0
+
+[resource]
+script = ExtResource("improvement_data")
+id = "gathering"
+display_name = "Gathering"
+description = "For everybody who gathers for this building."
+hotkey = "G"
+first_level = 1
+steps = Array[ExtResource("improvement_step")]([SubResource("Step1"), SubResource("Step2")])

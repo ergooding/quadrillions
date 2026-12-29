@@ -115,9 +115,10 @@ static func _add_building(result: HandbookArticle, data: BuildingData, types: Di
 	for what: ImprovementData in data.improvements:
 		var steps := PackedStringArray()
 		for step: ImprovementStep in what.steps:
-			steps.append("%s for %s%s" % [
+			steps.append("%s for %s%s%s" % [
 				step.describe(), _amounts(step.cost),
-				", after %s" % step.needs_tech.display_name if step.needs_tech != null else ""
+				", after %s" % step.needs_tech.display_name if step.needs_tech != null else "",
+				", from Town Hall level %d on" % step.needs_level if step.needs_level > 0 else ""
 			])
 		improvements.append("- %s: %s" % [what.display_name, "; ".join(steps)])
 	result.add("Upgrades", "\n".join(improvements))
@@ -421,7 +422,7 @@ static func _numbers(data: EntityData) -> String:
 			lines.append("Comes with a %s" % extract.worker.display_name)
 	var gather := GatherAbility.of(data)
 	if gather != null:
-		lines.append("Gathers %d %s in %s seconds, and carries them back" % [
+		lines.append("Gathers %d %s in %s seconds at first, and carries them back" % [
 			gather.batch, Economy.display_name(gather.resource).to_lower(), _number(gather.work_time)
 		])
 	var supplies := SuppliesAbility.of(data)

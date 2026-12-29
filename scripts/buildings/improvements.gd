@@ -68,11 +68,12 @@ static func have_same_levels(a: Node3D, b: Node3D) -> bool:
 	return a.get_meta(LEVELS, {}) == b.get_meta(LEVELS, {})
 
 
-## Such as "Damage II, Range I", in the order of the buttons, or "" for none.
+## Such as "Damage II, Range I", in the order of the buttons, or "" for none. What every
+## building has from the start is always in it.
 static func describe_levels(building: Node3D) -> String:
 	var parts := PackedStringArray()
 	for what: ImprovementData in (building.get_meta("building_data") as BuildingData).improvements:
-		if level_of(building, what) > 0:
+		if what.shown_level(level_of(building, what)) > 0:
 			parts.append(what.level_name(level_of(building, what)))
 	return ", ".join(parts)
 
@@ -92,9 +93,19 @@ static func clear(building: Node3D) -> void:
 ## The attack of a building with its improvements, or null. Use this instead of
 ## AttackAbility.of for a building that is there.
 static func attack_of(building: Node3D) -> AttackAbility:
-	if building.has_meta(LEVELS):
+	if building.has_meta(ATTACK):   # not there for a building that can't attack
 		return building.get_meta(ATTACK)
 	return AttackAbility.of(building.get_meta("building_data"))
+
+
+## How much faster than at first the gatherers of a building work.
+static func gather_factor_of(building: Node3D) -> float:
+	var result := 1.0
+	var levels := levels_of(building)
+	for what: ImprovementData in levels:
+		if levels[what] > 0:
+			result *= what.steps[levels[what] - 1].gather_factor
+	return result
 
 
 static func _improve(attack: AttackAbility, levels: Dictionary) -> AttackAbility:
@@ -156,8 +167,8 @@ func order(building: Node3D, what: ImprovementData) -> String:
 	if level == what.steps.size():
 		return "It can't get any better."
 	var step := what.steps[level]
-	if Progress.tech_problem(step.needs_tech) != "":
-		return Progress.tech_problem(step.needs_tech)
+	if step.problem() != "":
+		return step.problem()
 	var missing := Economy.missing(step.cost)
 	if not Economy.try_spend(step.cost):
 		return "Not enough %s. %s costs %s." % [

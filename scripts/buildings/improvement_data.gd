@@ -6,10 +6,26 @@ extends EntityData
 
 const NUMERALS: Array[String] = ["", "I", "II", "III", "IV", "V"]
 
-## The first is level 1.
+## The first is level 1, or the one after `first_level`.
 @export var steps: Array[ImprovementStep] = []
 
+## The level that the player sees on a building without any step. 1 for what every building
+## does from the start, such as gathering.
+@export var first_level: int = 0
 
-## Such as "Damage II", or only the name if there is a single level.
-func level_name(level: int) -> String:
-	return display_name if steps.size() == 1 else "%s %s" % [display_name, NUMERALS[level]]
+
+## Such as "Damage II" after two steps, or only the name if there is a single level.
+func level_name(steps_done: int) -> String:
+	if shown_levels() == 1:
+		return display_name
+	return "%s %s" % [display_name, NUMERALS[shown_level(steps_done)]]
+
+
+## The level that the player sees after some steps.
+func shown_level(steps_done: int) -> int:
+	return first_level + steps_done
+
+
+## How many levels the player sees.
+func shown_levels() -> int:
+	return first_level + steps.size()

@@ -159,7 +159,7 @@ func expected_at(data: BuildingData, area: Rect2i) -> Dictionary:
 	var patch := first_patch(data, area)
 	if patch == null:
 		return {}
-	return {extract.resource: roundi(_per_minute(extract.worker, patch))}
+	return {extract.resource: roundi(_per_minute(extract.worker, patch, null))}
 
 
 ## What the gatherers of a node bring in a minute, as they work now.
@@ -170,8 +170,13 @@ func income_of(node: Node3D) -> Dictionary:
 	for unit: PlayerUnit in _jobs:
 		var job: Job = _jobs[unit]
 		if job.node == node and job.patch != null:
-			total += _per_minute(unit.data, job.patch)
+			total += _per_minute(unit.data, job.patch, node)
 	return {(_nodes[node] as ExtractAbility).resource: roundi(total)}
+
+
+## Seconds that a unit takes for a batch as things are, or 0 if it doesn't gather.
+func work_time_of(unit: PlayerUnit) -> float:
+	return 0.0 if GatherAbility.of(unit.data) == null else _work_time(unit.data, _node_of(unit))
 
 
 ## The gatherers that belong to a building, or work for it because theirs is gone.
@@ -251,7 +256,7 @@ func _work(unit: PlayerUnit, delta: float) -> void:
 		unit.mover.face(BuildGrid.cell_to_world_center(job.patch.cell, Vector2i.ONE) - unit.position)
 		unit.show_work()
 		job.done += delta
-		if job.done >= skill.work_time:
+		if job.done >= _work_time(unit.data, job.node):
 			# The last batch of a cell may be smaller.
 			_loads[unit] = {skill.resource: Terrain.gather(job.patch.cell, skill.batch)}
 			if not _bring_back(unit, job):
@@ -467,12 +472,21 @@ func _let_out_due() -> void:
 # Deposits
 # ---------------------------------------------------------------------------
 
-func _per_minute(data: UnitData, patch: Patch) -> float:
+## What a gatherer brings in a minute from a deposit to a node, or to a new one if it is null.
+func _per_minute(data: UnitData, patch: Patch, node: Node3D) -> float:
 	var skill := GatherAbility.of(data)
 	var walk := 2.0 * patch.distance / MoveAbility.of(data).speed
 	return (
-		skill.batch * Progress.factor(StatBonus.Stat.EXTRACTION) * 60.0 / (skill.work_time + walk)
+		skill.batch * Progress.factor(StatBonus.Stat.EXTRACTION) * 60.0
+		/ (_work_time(data, node) + walk)
 	)
+
+
+## Seconds that a gatherer takes for a batch when it works for a node, or for a new one if it
+## is null.
+static func _work_time(data: UnitData, node: Node3D) -> float:
+	var faster := 1.0 if node == null else Improvements.gather_factor_of(node)
+	return GatherAbility.of(data).work_time / faster
 
 
 func _is_deposit(cell: Vector2i, resource: String) -> bool:

@@ -108,6 +108,7 @@ const PICTURES: Dictionary = {
 	"supply_lines": "2 12 9 7 wood; 13 12 9 7 wood; 7 5 9 7 wood; 5 12 2 7 gold!; 16 12 2 7 gold!; 10 5 2 7 gold!; 19 2 5 2 green!; 21 0 1 6 green!",
 	"commerce": "4 13 8 3 gold; 4 16 8 3 gold; 4 10 8 3 gold; 14 16 8 3 gold; 14 13 8 3 gold; 15 6 6 2 green!; 17 2 2 9 green!; 16 4 4 1 green!",
 	"prefabrication": "3 11 8 8 steel; 12 11 8 8 steel; 7 3 8 7 steel; 5 13 4 3 sky!; 14 13 4 3 sky!; 9 5 4 3 sky!; 21 2 2 9 gold; 15 1 8 2 gold",
+	"gathering": "6 6 14 3 steel; 3 8 5 3 steel; 18 8 5 3 steel; 12 9 3 12 wood; 1 15 9 6 stone; 17 15 8 6 stone; 2 15 7 1 white!; 18 15 6 1 white!",
 	"deep_extraction": "2 14 22 6 stone; 10 1 6 6 steel; 11 7 4 3 gold; 11 10 4 3 steel; 12 13 2 5 steel; 4 16 3 2 gold!; 18 15 3 2 gold!; 8 18 2 1 gold!",
 	"planetary_charter": "5 2 15 17 white; 7 5 11 1 dark!; 7 8 11 1 dark!; 7 11 7 1 dark!; 15 12 6 6 red; 17 14 2 2 gold!; 16 18 2 3 red!; 19 18 2 3 red!",
 	# People

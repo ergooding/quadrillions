@@ -13,7 +13,7 @@ A building is a data file made of parts. Read [the building blocks](../abilities
 
 **A next level** is a file of its own with the same `id` and `footprint`, listed in `upgrades` of the level before. If there are several, the player picks one. Its `cost` is the price of the upgrade. `icon` names a picture of its own if the level is a different kind, such as the Citadel.
 
-**An improvement** is a file in `resources/improvement_data/`, listed in `improvements` of every type that can have it. Use it for a single number that gets better while the building stays what it is, and a next level when it becomes something else. Each step names its whole effect, not what it adds to the step before. For the attack of a building that is there, ask `Improvements.attack_of`.
+**An improvement** is a file in `resources/improvement_data/`, listed in `improvements` of every type that can have it. Use it for a single number that gets better while the building stays what it is, and a next level when it becomes something else. Each step names its whole effect, not what it adds to the step before. `needs_level` of a step asks for a level of the Town Hall. With `first_level = 1`, a building without any step shows as level 1. For the attack of a building that is there, ask `Improvements.attack_of`.
 
 **What can go on top of a building**, such as a tower on a wall, is listed in its `can_carry`. It must have the same footprint, and be as strong as what carries it.
 

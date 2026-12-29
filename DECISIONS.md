@@ -10,6 +10,13 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-29
 
+### Gathering starts slower and has three levels
+The Stone Cutter and the Forestry Station can be upgraded to gather faster. The third level is as fast as gathering was before. Level 2 needs level 2 of the Town Hall, and level 3 needs level 3. (#67)
+- **Decided by Evan:** all of the above, and that any of the three choices for level 3 of the Town Hall unlocks level 3.
+- **Why:** the current rate of stone and wood felt too fast.
+- **Result:** in `main`. It changes the 8 seconds per batch under "Specialized workers gather the resources" to 16 at level 1.
+- **Unconfirmed:** that a worker gathers at half the speed at level 1 and at three quarters at level 2, so one beside its deposit brings in about 21, 32 and 42 a minute. That every node is upgraded on its own, for 80 and 160 money and 15 and 25 seconds. That Deep Extraction still goes on top. That clearing dense forest is as fast as before. That nothing on the building shows its level.
+
 ### Requests become issues unless Evan wants them done now
 - **Decided by Evan:** "assume I want issues created not work done unless I specify that I want it done now".
 - **Why:** Evan thinks the game is in a good spot to evaluate.
@@ -673,7 +680,7 @@ Every weapon has its own kind of shot instead of a thin line: a flash that light
 Every resource node (Stone Cutter, Forestry Station) comes with a specialized worker once it is built, and more can be built there. They are how resources are gathered. They bring them back to the node in batches, and can roam to any deposit around, but the nearest to their node comes first. This replaces extraction buildings that collect from the cells in reach by themselves.
 - **Why:** Evan's request. No reason recorded.
 - **Result:** in `main`. "Gathering" in [DESIGN.md](DESIGN.md) says how it works.
-- **Unconfirmed:** 6 stone or timber per batch and 8 seconds to gather it, so one worker beside its deposit brings in about 42 a minute, two about 84 and three about 126. A node used to bring in 60 to 90 a minute at a good spot and up to 150 at the best one. That another worker costs 30 money and 8 seconds, and that each takes up 1 of the supplies, the free one too. That nearest means the shortest walk from the node, around walls and cliffs. That a cell has room for one worker, so more of them go farther. That deposits still never run out (replaced by "Gatherers use up the deposits"). That the worker of the Forestry Station is the Woodcutter, who still clears dense forest where told to, and that the one of the Stone Cutter is a new Quarrier, a blue version of the Woodcutter's walker. That a right click sends selected ones to another deposit, until their next order. That workers whose node is gone help the nearest other one, and that a new node takes one of those in instead of bringing another, so that demolishing and rebuilding doesn't make free workers.
+- **Unconfirmed:** 6 stone or timber per batch and 8 seconds to gather it (now only at level 3, see "Gathering starts slower and has three levels"), so one worker beside its deposit brings in about 42 a minute, two about 84 and three about 126. A node used to bring in 60 to 90 a minute at a good spot and up to 150 at the best one. That another worker costs 30 money and 8 seconds, and that each takes up 1 of the supplies, the free one too. That nearest means the shortest walk from the node, around walls and cliffs. That a cell has room for one worker, so more of them go farther. That deposits still never run out (replaced by "Gatherers use up the deposits"). That the worker of the Forestry Station is the Woodcutter, who still clears dense forest where told to, and that the one of the Stone Cutter is a new Quarrier, a blue version of the Woodcutter's walker. That a right click sends selected ones to another deposit, until their next order. That workers whose node is gone help the nearest other one, and that a new node takes one of those in instead of bringing another, so that demolishing and rebuilding doesn't make free workers.
 
 ### Units are mobile obstacles, or stand alone and are cheap
 The player's units are split into two groups: those that serve as mobile obstacles, and those that stand alone. Mobile obstacles take upkeep while they live: some money every minute. Who can't pay has them fight worse, but never die. Cheap units have no upkeep.

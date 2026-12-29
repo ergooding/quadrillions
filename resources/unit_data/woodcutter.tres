@@ -25,7 +25,7 @@ reach = 1.0
 script = ExtResource("gather")
 resource = "timber"
 batch = 6
-work_time = 8.0
+work_time = 16.0
 reach = 1.0
 
 [sub_resource type="Resource" id="SightAbility"]

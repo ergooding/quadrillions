@@ -548,7 +548,7 @@ func _explain(action: EntityData) -> PackedStringArray:
 			text = "%s. This is as good as it gets." % _capital(what.steps[level - 1].describe())
 		else:
 			var step := what.steps[level]
-			var problem := Progress.tech_problem(step.needs_tech)
+			var problem := step.problem()
 			var count := _improvements.next_in(_selection.leading_buildings(), what).size()
 			title = "Upgrade: %s" % what.level_name(level + 1)
 			text = "%s%s%s%s. %s" % [
@@ -1886,7 +1886,7 @@ func _show_tiles(is_single: bool) -> void:
 		_aim_label.text = work if work != "" else (
 			"Target: %s" % TowerSystem.AIM_NAMES[_tower_system.aim_of(building)])
 	else:
-		_stat_tiles.show_unit(unit)
+		_stat_tiles.show_unit(unit, _gathering.work_time_of(unit))
 		if _can_kill(unit):
 			facts.append(_kills_text([unit]))
 		_aim_label.text = ("On fire! %s" % _doing) if _burning.is_burning(unit) else _doing
@@ -2319,7 +2319,8 @@ func _refresh_actions() -> void:
 		var dimmed := _is_dimmed(action)
 		button.price = _price_of(action)
 		if action is ImprovementData:
-			button.show_level(_level_of(action), (action as ImprovementData).steps.size())
+			var what := action as ImprovementData
+			button.show_level(what.shown_level(_level_of(what)), what.shown_levels())
 		elif action is UnitUpgradeData:
 			button.show_level(1 if Progress.knows(action.id) else 0, 1)
 		else:
@@ -2383,7 +2384,7 @@ func _is_dimmed(action: EntityData) -> bool:
 		var level := _level_of(what)
 		return level == what.steps.size() or (
 			not Economy.can_afford(what.steps[level].cost)
-			or Progress.tech_problem(what.steps[level].needs_tech) != ""
+			or what.steps[level].problem() != ""
 		)
 	if action is TechData and _research.problem(action) != "":
 		return true

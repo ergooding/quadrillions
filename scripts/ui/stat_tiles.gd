@@ -116,8 +116,9 @@ func show_building(building: Node3D, jobs: Dictionary) -> void:
 	_show(_stats_of_building(building), data.description, building, jobs)
 
 
-func show_unit(unit: PlayerUnit) -> void:
-	_show(_stats_of_unit(unit), unit.data.description)
+## Show what a unit can do. work_time is how long it gathers for a batch, if it does.
+func show_unit(unit: PlayerUnit, work_time: float) -> void:
+	_show(_stats_of_unit(unit, work_time), unit.data.description)
 
 
 ## The text is only there if the tiles leave room for it.
@@ -187,7 +188,7 @@ static func _stats_of_building(building: Node3D) -> Array[Dictionary]:
 	return result
 
 
-static func _stats_of_unit(unit: PlayerUnit) -> Array[Dictionary]:
+static func _stats_of_unit(unit: PlayerUnit, work_time: float) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	var plain: AttackAbility = _find(unit.data.abilities, AttackAbility)
 	if unit.weapon != null:
@@ -198,6 +199,14 @@ static func _stats_of_unit(unit: PlayerUnit) -> Array[Dictionary]:
 			result.remove_at(2)   # hand to hand
 	result.append_array(_other_stats(
 		Progress.parts_of(unit.data), unit.data.abilities, BuildGrid.has_stand(unit)))
+	var gather: GatherAbility = _find(unit.data.abilities, GatherAbility)
+	if gather != null:
+		result.append({
+			"title": "Load", "icon": gather.resource, "value": str(gather.batch),
+			"note": "in %ss" % UiArt.number(work_time),
+			"help": "How much %s it gathers before it brings that back, and how long that takes." % (
+				Economy.display_name(gather.resource).to_lower()),
+		})
 	return result
 
 
@@ -280,14 +289,6 @@ static func _other_stats(
 			"note": "area %s" % UiArt.number(burst.radius),
 			"gain": 0 if before == null else _gain(burst.damage, before.damage),
 			"help": "What it does to those around it when it blows up.",
-		})
-	var gather: GatherAbility = _find(parts, GatherAbility)
-	if gather != null:
-		result.append({
-			"title": "Load", "icon": gather.resource, "value": str(gather.batch),
-			"note": "in %ss" % UiArt.number(gather.work_time),
-			"help": "How much %s it gathers before it brings that back, and how long that takes." % (
-				Economy.display_name(gather.resource).to_lower()),
 		})
 	return result
 
