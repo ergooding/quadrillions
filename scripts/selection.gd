@@ -134,10 +134,28 @@ func leading_buildings() -> Array[Node3D]:
 ## One of each type that is selected. Buildings at different levels are different types, those
 ## of their improvements included.
 func types() -> Array:
-	var result: Array = []
-	for thing: Variant in all():
-		if not result.any(func(other: Variant) -> bool: return _are_alike(thing, other)):
-			result.append(thing)
+	return subgroups().map(func(things: Array) -> Variant: return things[0])
+
+
+## All that is selected, with one array for each type.
+func subgroups() -> Array[Array]:
+	var result: Array[Array] = []
+	var built: Array[Array] = []
+	for node: Node3D in buildings:
+		var home := built.filter(func(things: Array) -> bool: return _are_alike(things[0], node))
+		if home.is_empty():
+			built.append([node])
+		else:
+			home[0].append(node)
+	# There can be thousands of natives, so these are told apart by their data alone.
+	var by_data: Dictionary = {}
+	for list: Array in [own_units, units]:
+		for thing: Variant in list:
+			if not by_data.has(thing.data):
+				by_data[thing.data] = []
+			by_data[thing.data].append(thing)
+	result.assign(by_data.values())
+	result.append_array(built)
 	return result
 
 
@@ -162,6 +180,22 @@ func lead_next(step: int) -> void:
 			at = i
 	_lead = found[posmod(at + step, found.size())]
 	changed.emit()
+
+
+## An icon of the selection was clicked. If its type doesn't lead yet, it does now. Otherwise only
+## what the icon stands for stays selected. With Shift, that is what goes.
+func pick(things: Array, with_shift: bool) -> void:
+	var there := all()
+	things = things.filter(func(thing: Variant) -> bool: return there.has(thing))
+	if things.is_empty():
+		return
+	if with_shift:
+		_select(there.filter(func(thing: Variant) -> bool: return not things.has(thing)))
+	elif not _are_alike(things[0], _lead):
+		_lead = things[0]
+		changed.emit()
+	else:
+		_select(things)
 
 
 ## Select one thing.

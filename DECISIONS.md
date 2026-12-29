@@ -16,6 +16,10 @@ A few sentences about who they are and where they come from, in their article un
 - **Result:** all 17 units of the player and all 21 natives have one.
 - **Unconfirmed:** the texts. That the cult is cheerful about what it does, while the natives are bakers, clockmakers and students who had other plans. That buildings have none.
 
+### The settings start out as Evan has them
+- **Decided by Evan:** the drone feed is on at 20% strength, 15% interference, 35% glow, 10% afterimage, 15% softness and 70% glass, without the camera readout, and only over the world, not the interface. The other settings keep the defaults they had.
+- **Result:** in `main`.
+
 ### The end of a mission shows stats
 The screen at the end of a run shows how long it took, when the first contact was, how many units were trained and lost, and when each settlement was destroyed.
 - **Decided by Evan:** basic stats when a mission is done, such as the time to first contact, the time to the destruction of each settlement, units trained and killed, and the overall time.
@@ -60,6 +64,12 @@ What moves tells a story that ends in its job, with moments of rest in between, 
 - **Unconfirmed:** what each of them does. That a unit fills the whole time between two blows with what it does with its catch and how it winds up. That the Stone Cutter saws two rocks for every batch a Quarrier brings, and that its first model looks like it does. That a tower without a target looks to one side and then to the other, and that the dish of the Town Hall turns in steps.
 
 ## 2026-12-28
+
+### What is selected shows as icons, like in Warcraft 3
+A selection of several things is rows of icons with their health instead of a list in words, and the player hops between its subgroups.
+- **Decided by Evan:** to go towards Warcraft 3 and They Are Billions, that hopping between subgroups is important, and the look, after seeing pictures of a trial.
+- **Result:** in `main`. Tab already changed the type that leads, but it could hardly be seen.
+- **Unconfirmed:** what clicks on the icons do: the first makes a type lead, the next selects only that one, and Shift takes it out. That there is room for 18 icons, and beyond that every type is one icon with a number. That a single unit or building looks as before.
 
 ### Towers are only alike with the same upgrades
 - **Decided by Evan:** that towers count as alike only if they are on the same upgrade level. It adds to "Several things can be selected at once", where the level already had to match for buildings.
@@ -152,12 +162,16 @@ Kills no longer show an icon each. A see-through counter such as "+240" with the
 - **Unconfirmed:** that there is a counter for each fight, over the place where it began, rather than one for the whole map. That gains within 10 cells or close by on screen share one. That it stays until 1.6 seconds after the last gain and then fades, at 60% opacity.
 
 ### The drone feed starts out fainter
+- **Status:** the other parts got new defaults on 2026-12-29.
+
 At 60% strength and 40% interference it was too strong.
 - **Decided by Evan:** about 20% strength and 15% interference, where it starts to feel good. Something still felt missing.
 - **Result:** in `main`, with those defaults.
 - **Unconfirmed:** what was missing. Four parts of a tube television were added, each with a slider: glow, afterimage, softness and glass (a bowed rim and a reflection). They start at 50%, 40%, 20% and 50%, and are there in full at a low strength, like the readout now.
 
 ### The screen can look like an 80s drone feed, and there are settings
+- **Status:** since 2026-12-29 the readout is off at first, and the effect lies only over the world.
+
 An effect of video tape, antenna and tube television lies over the screen, as if the player watched through a drone with the technology of the 1980s. It can be faded and turned off.
 - **Decided by Evan:** the effect, that it can be faded and toggled, and that the game gets some settings.
 - **Result:** in `main`. See "The drone feed" and "Settings" in `DESIGN.md`.

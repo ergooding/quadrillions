@@ -18,6 +18,8 @@ signal from_edge_requested
 ## The player pressed one of the orders for the selected units.
 signal order_requested(command: UnitOrders.Command)
 signal cancel_requested
+## An icon of what is selected was clicked; see Selection.pick.
+signal selection_picked(things: Array, with_shift: bool)
 signal pause_requested
 ## The player wants to start over; see MapPanel.
 signal restart_requested(run_seed: int)
@@ -176,6 +178,8 @@ var _stats_label: Label = null
 var _placing_price: PriceRow = null
 var _description_label: Label = null
 var _help: Control = null
+## What is selected as icons, if it is more than one thing.
+var _icons: SelectionIcons = null
 var _queue_row: Control = null
 var _queue_buttons: Array[ConsoleButton] = []
 var _training_bar: Control = null
@@ -1022,6 +1026,13 @@ func _build_info_panel() -> void:
 	screen.add_child(_description_label)
 
 	_build_queue_row(screen)
+	_icons = SelectionIcons.new()
+	_icons.position = Vector2(3.0, 32.0)
+	_icons.visible = false
+	_icons.picked.connect(selection_picked.emit)
+	screen.add_child(_icons)
+	for cell: SelectionIcons.Cell in _icons.cells:
+		_attach_tooltip_from(cell, _explain_icon.bind(cell))
 
 	_help = Control.new()
 	_help.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1503,7 +1514,7 @@ func _refresh_info() -> void:
 		_show_stats(stats + ("    " + _stats_label.text if _stats_label.text != "" else ""))
 		_health_bar.visible = false
 	elif _selection.all().size() > 1:
-		_show_group(_selection.all())
+		_show_group()
 	elif _selection.building != null:
 		var data: BuildingData = _selection.building.get_meta("building_data")
 		_show_building_type(
@@ -1616,6 +1627,14 @@ func _refresh_info() -> void:
 		_description_label.visible = false
 	if not has_subject:
 		_health_bar.visible = false
+	_icons.visible = placing == null and _selection.all().size() > 1
+	_stats_label.position = Vector2(14.0, 57.0)
+	if _icons.visible:
+		_health_bar.visible = false
+		_health_label.visible = false
+		_description_label.visible = false
+		# Behind the name, in the same line.
+		_stats_label.position = Vector2(26.0 + UiArt.text_width(_name_label.text, 3), 8.0)
 
 
 ## What a finished building is busy with, besides training, or "".
@@ -1652,73 +1671,69 @@ func _work_text(building: Node3D) -> String:
 
 
 ## Fill in several things that are selected together.
-func _show_group(things: Array) -> void:
-	var hp := 0.0
-	var max_hp := 0.0
-	var sites := 0
-	var built := 0.0
-	var upgrading := 0
-	var in_training := 0
-	for thing: Variant in things:
-		var data: Resource = thing.get_meta("building_data") if thing is Node3D else thing.data
-		if thing is Node3D and BuildGrid.is_site(thing):
-			sites += 1
-			built += _construction.progress_of(thing)
-			continue
-		max_hp += thing.max_health() if thing is PlayerUnit else data.full_health()
-		hp += maxf(BuildGrid.get_health(thing) if thing is Node3D else thing.hp, 0.0)
-		if thing is Node3D:
-			upgrading += int(
-				_upgrades.is_upgrading(thing) or not _improvements.jobs_of(thing).is_empty()
-			)
-			in_training += _training.queue_of(thing).size()
-
-	var types := _selection.types()
+func _show_group() -> void:
 	var lead: Variant = _selection.leader()
-	var first: Resource = lead.get_meta("building_data") if lead is Node3D else lead.data
-	_portrait.show_type(first)
+	var data := SelectionIcons.Cell.data_of(lead)
+	var alike := _selection.alike(lead)
+	_portrait.show_type(data)
+	_name_label.text = "%d x %s" % [alike.size(), data.display_name]
 	_name_label.add_theme_color_override(
-		"font_color", UiArt.RED if _selection.unit != null else UiArt.TEXT
-	)
-	if types.size() == 1:
-		_name_label.text = "%d x %s" % [things.size(), first.display_name]
-		_description_label.text = _loot_text(first) if first is EnemyData else first.description
-	else:
-		# The type whose commands show. Tab goes to the next one.
-		_name_label.text = _count_text(lead)
-		var parts := PackedStringArray()
-		for thing: Variant in types:
-			parts.append(_count_text(thing))
-		_description_label.text = "Selected: %s. [Tab] for the next type." % ", ".join(parts)
+		"font_color", UiArt.RED if _selection.unit != null else UiArt.TEXT)
+	var subgroups := _selection.subgroups()
+	var leading := 0
+	for i: int in range(subgroups.size()):
+		var type := SelectionIcons.Cell.data_of(subgroups[i][0]) as EntityData
+		if type == data and subgroups[i].has(lead):
+			leading = i
+		_icon_studio.add(type)   # natives and later levels have no button that asked for one
+	_icons.show_types(subgroups, leading, _condition_of)
 
+	# About those that lead.
 	var notes := PackedStringArray()
-	if sites > 0:
-		notes.append("%d not finished" % sites)
+	if lead is Node3D and Improvements.describe_levels(lead) != "":
+		notes.append(Improvements.describe_levels(lead))
+	var in_training := 0
+	var upgrading := 0
+	for thing: Variant in alike:
+		if thing is Node3D and not BuildGrid.is_site(thing):
+			in_training += _training.queue_of(thing).size()
+			upgrading += int(
+				_upgrades.is_upgrading(thing) or not _improvements.jobs_of(thing).is_empty())
+	if lead is Node3D and BuildGrid.is_site(lead):
+		notes.append("not finished")
 	if upgrading > 0:
-		notes.append("Upgrading %d of %d" % [upgrading, things.size()])
+		notes.append("Upgrading %d" % upgrading)
 	if in_training > 0:
-		notes.append("Training %d units" % in_training)
-	var fighters := things.filter(_can_kill)
-	if not fighters.is_empty():
-		notes.append(_kills_text(fighters))
-	_show_stats("    ".join(notes))
-	if sites == things.size():
-		_shown_health = built / sites
-		_health_label.text = "%d%% built" % floori(_shown_health * 100.0)
-		_health_label.position.x = 194.0
-		_health_bar.visible = true
-		_health_bar.queue_redraw()
-	else:
-		_show_health(hp, max_hp)
+		notes.append("Training %d" % in_training)
+	if notes.is_empty() and _can_kill(lead):
+		notes.append(_kills_text(alike))
+	_show_stats("   ".join(notes))
 
 
-## How many of a type are selected, such as "3 x Gun Tower (Damage II)".
-func _count_text(thing: Variant) -> String:
-	var data: Resource = thing.get_meta("building_data") if thing is Node3D else thing.data
-	var levels := Improvements.describe_levels(thing) if thing is Node3D else ""
-	return "%d x %s%s" % [
-		_selection.alike(thing).size(), data.display_name,
-		" (%s)" % levels if levels != "" else ""]
+## The health of something as a fraction, or how far a site is.
+func _condition_of(thing: Variant) -> float:
+	if thing is Node3D:
+		if BuildGrid.is_site(thing):
+			return _construction.progress_of(thing)
+		return BuildGrid.get_health(thing) / (thing.get_meta("building_data") as BuildingData).full_health()
+	return maxf(thing.hp, 0.0) / (
+		thing.max_health() if thing is PlayerUnit else thing.data.max_health)
+
+
+func _explain_icon(cell: SelectionIcons.Cell) -> PackedStringArray:
+	var first: Variant = cell.things[0]
+	var data := SelectionIcons.Cell.data_of(first)
+	var levels := Improvements.describe_levels(first) if first is Node3D else ""
+	return PackedStringArray([
+		data.display_name if cell.things.size() == 1 else "%d x %s" % [cell.things.size(), data.display_name],
+		"[Tab]" if not cell.leads else "",
+		"%s%s Shift-click takes %s out." % [
+			levels + ". " if levels != "" else "",
+			"Click to select only %s." % ("this" if cell.things.size() == 1 else "these") if cell.leads
+			else "Click to command this type.",
+			"it" if cell.things.size() == 1 else "them",
+		],
+	])
 
 
 ## Whether a unit or building of the player has anything to hurt natives with.

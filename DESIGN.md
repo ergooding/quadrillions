@@ -92,7 +92,7 @@ A run can be saved at any time once the Town Hall has landed, and it goes on fro
 The game looks like a comic: light in hard steps, cool shade, strong colors and dark outlines around everything that stands on the ground. The ground itself is drawn in hard pixels. Smoke, fire and clouds are flat shapes with hard edges, and smoke stays see-through, so it doesn't hide the fight.
 
 ### The drone feed
-The game can look as if a drone sent it by antenna to a television of the 1980s: tape with bleeding colors, snow, echoes and torn lines, on a tube with visible lines and dark, rounded corners. Bright things glow, what moves leaves a short afterimage, the picture is a little soft, and the tube has a bowed rim with a reflection. A readout in the picture shows whether it records or is paused, the time, and the heading and height of the camera.
+The game can look as if a drone sent it by antenna to a television of the 1980s: tape with bleeding colors, snow, echoes and torn lines, on a tube with visible lines and dark, rounded corners. Bright things glow, what moves leaves a short afterimage, the picture is a little soft, and the tube has a bowed rim with a reflection. At first only the world looks like that, and not the interface. A readout, which can be turned on, shows whether it records or is paused, the time, and the heading and height of the camera.
 - **F3 turns it on and off**, and its strength fades it in and out.
 - It changes nothing about the game. The picture isn't bent, so clicks land on what is under the cursor.
 
@@ -147,6 +147,7 @@ The controls are those of Warcraft 3, with its default keys. **A letter presses 
 | Double click, Ctrl+click | Everything of that type in view. Every level of a building is a type of its own, and so is an unfinished one. Towers are only alike if all of their upgrades are at the same level |
 | Ctrl+number, Shift+number, number | Keep the selection as a group, add to it, select it. Twice: look there |
 | Tab, Shift+Tab | The next or previous type in a mixed selection. Its commands are the ones that show |
+| Click an icon of the selection | Its type leads. If it leads already, only that one stays selected. With Shift, it is taken out |
 | Right click | The usual order, on the map or the minimap: move, attack or work; the flag of buildings that train; the way of buildings that walk. It counts when the button is let go, for the spot where it went down |
 | M, S, H, A, P | Move, Stop, Hold, Attack, Patrol; see "Orders" |
 | Shift with an order | After the orders the unit already has |
@@ -159,6 +160,8 @@ The controls are those of Warcraft 3, with its default keys. **A letter presses 
 | Insert, Delete | Turn the camera. It stays turned, instead of springing back |
 | Alt | Health bars over everything, and what is left in deposits |
 | F9, F10 | Mission (quests); settings, in place of the menu, which pauses |
+
+**What is selected shows as icons**, each with its health, if it is more than one thing. The type that leads has gold frames, and the portrait and the commands are for it. Small lamps show the upgrades of a tower, one column for each. From 19 things on, each type is one icon with a number. Buildings that go up show how far they are in gold.
 
 | Only in this game | |
 |---|---|
