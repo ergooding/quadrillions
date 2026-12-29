@@ -16,23 +16,29 @@ enum Status {
 var data: BuildingData = null
 var cell: Vector2i = Vector2i.ZERO
 var status: Status = Status.OK
+## Which way its front looks, see BuildingData.AHEAD.
+var facing: int = 0
 
 
-func _init(p_data: BuildingData, p_cell: Vector2i, p_status: Status) -> void:
+func _init(p_data: BuildingData, p_cell: Vector2i, p_status: Status, p_facing: int = 0) -> void:
 	data = p_data
 	cell = p_cell
 	status = p_status
+	facing = p_facing
 
 
 ## The middle of the footprint, on the ground.
 func center() -> Vector3:
-	return BuildGrid.cell_to_world_center(cell, data.footprint)
+	return BuildGrid.cell_to_world_center(cell, data.turned(facing))
 
 
 ## The cells it takes up.
 func footprint() -> Rect2i:
-	return Rect2i(cell, data.footprint)
+	return Rect2i(cell, data.turned(facing))
 
 
 func same_as(other: PlannedBuilding) -> bool:
-	return data == other.data and cell == other.cell and status == other.status
+	return (
+		data == other.data and cell == other.cell and status == other.status
+		and facing == other.facing
+	)

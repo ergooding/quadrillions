@@ -289,7 +289,7 @@ func _note(what: String, more: Dictionary) -> void:
 
 func _note_building(what: String, building: Node3D, data: BuildingData) -> void:
 	# Its footprint is the same when it is gone, but the grid no longer knows it then.
-	var area := BuildGrid.footprint_at(building.position, data.footprint)
+	var area := BuildGrid.footprint_at(building.position, BuildGrid.size_of(building))
 	_note(what, {
 		"what": data.id, "at": [area.position.x, area.position.y, area.size.x, area.size.y]})
 

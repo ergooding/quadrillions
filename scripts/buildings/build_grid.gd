@@ -165,8 +165,17 @@ func footprints() -> Array[Rect2i]:
 
 ## The cells of a building that stands, or the ones a site has reserved.
 func footprint_of(building: Node3D) -> Rect2i:
-	var data: BuildingData = building.get_meta("building_data")
-	return Rect2i(_first_cells.get(building, _sites.get(building, Vector2i.ZERO)), data.footprint)
+	return Rect2i(_first_cells.get(building, _sites.get(building, Vector2i.ZERO)), size_of(building))
+
+
+## Which way the front of a building looks, see BuildingData.AHEAD.
+func facing_of(building: Node3D) -> int:
+	return building.get_meta("facing", 0)
+
+
+## How many cells a building takes up along X and Z, the way it faces.
+func size_of(building: Node3D) -> Vector2i:
+	return (building.get_meta("building_data") as BuildingData).turned(facing_of(building))
 
 
 ## The free cell closest to a cell, which may be that cell itself.
@@ -270,7 +279,7 @@ func finish_site(building: Node3D) -> void:
 	var data: BuildingData = building.get_meta("building_data")
 	var cell: Vector2i = _sites[building]
 	_drop_site(building)
-	place_building(cell, data.footprint, building, data)
+	place_building(cell, size_of(building), building, data)
 
 
 ## Let a site become another building with the same footprint.
@@ -292,8 +301,7 @@ func _drop_site(building: Node3D) -> void:
 
 
 func _cells_of_site(building: Node3D) -> Array[Vector2i]:
-	return _cells_in(Rect2i(
-		_sites[building], (building.get_meta("building_data") as BuildingData).footprint))
+	return _cells_in(Rect2i(_sites[building], size_of(building)))
 
 
 func _cells_in(area: Rect2i) -> Array[Vector2i]:
@@ -325,9 +333,8 @@ func is_reserved(area: Rect2i) -> bool:
 
 ## True if nothing stands on a site. Only a walking building can get there.
 func is_site_clear(building: Node3D) -> bool:
-	var data: BuildingData = building.get_meta("building_data")
 	var cell: Vector2i = _sites[building]
-	return fits(cell, data.footprint) and not _is_walked_on(Rect2(cell, data.footprint))
+	return fits(cell, size_of(building)) and not _is_walked_on(Rect2(cell, size_of(building)))
 
 
 ## True if a footprint is on the map and all its cells are free, or taken by the
@@ -393,11 +400,12 @@ func lift_building(building: Node3D) -> void:
 func settle_building(building: Node3D, cell: Vector2i) -> void:
 	var data: BuildingData = building.get_meta("building_data")
 	_walking.erase(building)
-	for dx: int in range(data.footprint.x):
-		for dy: int in range(data.footprint.y):
+	var size := size_of(building)
+	for dx: int in range(size.x):
+		for dy: int in range(size.y):
 			_occupied[cell + Vector2i(dx, dy)] = building
 	_first_cells[building] = cell
-	building.position = cell_to_world_center(cell, data.footprint)
+	building.position = cell_to_world_center(cell, size)
 	building_settled.emit(building, data, cell)
 	buildings_changed.emit()
 
@@ -450,7 +458,7 @@ func nearest_building(at: Vector3, distance: float) -> Node3D:
 
 ## The ground a building covers, also while it is between cells.
 func _area_of(building: Node3D) -> Rect2:
-	var size := Vector2((building.get_meta("building_data") as BuildingData).footprint)
+	var size := Vector2(size_of(building))
 	return Rect2(Vector2(building.position.x, building.position.z) - size * 0.5, size)
 
 
@@ -499,7 +507,7 @@ func damage_building(building_node: Node3D, amount: float) -> void:
 		building_node.get_parent().remove_child(building_node)
 
 	# Emits buildings_changed so NavManager rebakes (and navmesh_updated fires).
-	remove_building(building_node, data.footprint, data)
+	remove_building(building_node, size_of(building_node), data)
 
 	# Notify interested systems (BuildingPlacer, TowerSystem, HordeManager).
 	building_destroyed.emit(building_node, data)

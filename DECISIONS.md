@@ -10,6 +10,12 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-29
 
+### Buildings can be turned, and show their front
+While a building is being placed, Q and E rotate it, and the player gets a good way to tell what its intended front is.
+- **Why:** Evan's request. No reason recorded.
+- **Result:** in `main`. "Planning and building" in [DESIGN.md](DESIGN.md) says how it works.
+- **Unconfirmed:** that E turns with the clock and Q against it, by quarters, and that the direction stays for the next building. That Q and E keep their meaning for walls, which look the same from everywhere. The white arrow and the word "Front", that the building itself shows while it is placed instead of a green block, and that the arrow also shows on a selected building, unless that shoots or walks. That the front is where the flag starts, so that units come out there. That an elevator can't be turned, because it always has the cliff behind it, and that a building that walked stays the way it went.
+
 ### Built issues are closed, and what is left moves to new ones
 - **Decided by Evan:** "anything that points to a future state should be moved to a new issue but anything else that's been implemented can be closed".
 - **Why:** Evan is generally very happy with things as they are, and thinks it is a good spot to continue iterating.

@@ -11,6 +11,10 @@ const AUTOSAVE_TIME: float = 300.0
 ## A game that was saved this many seconds of play ago is as good as the one that is running.
 const JUST_SAVED: float = 5.0
 
+## Turn what is being placed against the clock and with it. Walls use these letters for shapes.
+const TURN_LEFT_KEY: Key = KEY_Q
+const TURN_RIGHT_KEY: Key = KEY_E
+
 ## What the player can build, in build menu order, and the Town Hall. Their data files name
 ## what they can be upgraded to.
 const BUILDINGS: Array[String] = [
@@ -1037,16 +1041,18 @@ func _leave() -> void:
 func _on_build_requested(data: BuildingData) -> void:
 	_hud.open_category(data.category)
 	_placer.start_placement(data)
-	var hint := "Click to place the %s, with Shift to place more." % data.display_name
+	var hint := "Click to place the %s. Shift places more." % data.display_name
 	if data.is_drawn:
 		hint = _hud.wall_hint()
 	elif data.is_repeated:
 		hint = "Click to place %ss, one after another." % data.display_name
 	var extract := ExtractAbility.of(data)
 	if extract != null:
-		hint = "Place the %s close to %s, with Shift to place more." % [
+		hint = "Place the %s close to %s. Shift places more." % [
 			data.display_name, "rocks" if extract.resource == Economy.STONE else "trees"
 		]
+	if data.can_turn():
+		hint += " Q and E turn it."
 	var missing := Economy.missing(data.cost)
 	if not missing.is_empty():
 		hint = "Not enough %s for a %s yet." % [" or ".join(missing), data.display_name]
@@ -1606,6 +1612,11 @@ func _look_at_selected(thing: Variant) -> void:
 ## A letter presses the button that shows it, as in Warcraft 3. So the same letter can mean
 ## something else for every selection.
 func _press_button_key(key: InputEventKey) -> void:
+	var placed := _placer.get_active_data()
+	if placed != null and placed.has_front() and key.keycode in [TURN_LEFT_KEY, TURN_RIGHT_KEY]:
+		if not _placer.turn(1 if key.keycode == TURN_RIGHT_KEY else -1):
+			_hud.show_message("The %s always has the cliff behind it." % placed.display_name)
+		return
 	if _hud.are_actions_open():
 		for action: EntityData in _hud.open_actions():
 			if _is_hotkey(key, _hud.key_of(action)):

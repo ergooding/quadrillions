@@ -47,6 +47,8 @@ A system that acts on buildings listens to `BuildGrid` and keeps its own state p
 ## Rules
 
 - **What you see is what you build.** `BuildingPlacer.plan` lists what the next click places. The preview draws it and placing builds it, so a new placement rule goes there and in neither of the two.
+- **A building can face four ways**, its `facing` (`BuildingData.AHEAD`). `footprint` in the data file is for the first of them, so for cells ask `BuildGrid.size_of` or `footprint_of` for a building, `PlannedBuilding.footprint` for a planned one, and otherwise `BuildingData.turned`. Only the model in a `BuildingLook` is turned, the rest of it has the directions of the world. `FrontMark` is the arrow at the front.
+- What walks must be as wide as it is deep, because it takes on the direction it went.
 - **Building is only possible in the `BuildArea`**, around buildings with a `TerritoryAbility`. Every level of such a building needs the part, or the area shrinks with the upgrade.
 - **Walls are drawn in shapes** (`is_drawn` in the data file). A shape is a function in `WallShapes` that returns its cells in order, a `BuildingPlacer.Tool`, and a line in `HUD.WALL_TOOLS`. Each cell must touch the next.
 - Gaps of one cell are open to enemies and units, and buildings that touch only at a corner are closed.

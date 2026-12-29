@@ -44,7 +44,7 @@ Buildings are clean colony machines, onto which bone and flesh are grafted as th
 
 ## Rules
 
-- One unit is one cell. The front faces -Y, towards the player. A building stays within its footprint.
+- One unit is one cell. The front faces -Y, towards the player. On a building that is where its door is and units come out, and the game points an arrow at it. The player can turn buildings, so no side may be left bare. A building stays within its footprint.
 - What must move or appear by itself is a `part` with a name. `BuildingLook` lists the names and what they do.
 - There is one material for models, `building.gdshader`, and `swaying.gdshader` for plants, which reads the same data. Color, light, gloss and what breathes are stored in the mesh, so a new `mat` needs no work in the game, and thousands of pieces can be drawn at once.
 - Keep walls near 1,000 triangles, towers near 5,000 before improvements and 16,000 with all of them, and a pose of a unit near 4,000.

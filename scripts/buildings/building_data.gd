@@ -10,7 +10,8 @@ enum Category { CIVIC, MILITARY, DEFENSIVE }
 ## Page of the build menu it is on.
 @export var category: Category = Category.CIVIC
 
-## Footprint in grid cells (x = width, y = depth).
+## Footprint in grid cells (x = width, y = depth), with the front along the width. See turned
+## for one that faces another way. What walks must be as wide as it is deep.
 @export var footprint: Vector2i = Vector2i(1, 1)
 
 ## Seconds of work it takes one worker to put it up. For the next level of a
@@ -53,6 +54,41 @@ enum Category { CIVIC, MILITARY, DEFENSIVE }
 
 ## True if only one may exist at a time (Town Hall).
 @export var unique: bool = false
+
+
+## The ways a building can face, as its front does, clockwise. Its "facing" is a place in this
+## list. BuildGrid.facing_of tells that of a building.
+const AHEAD: Array[Vector3] = [Vector3.BACK, Vector3.LEFT, Vector3.FORWARD, Vector3.RIGHT]
+
+
+## The direction of the front.
+static func ahead(facing: int) -> Vector3:
+	return AHEAD[facing]
+
+
+## How far a model is turned around Y.
+static func angle_of(facing: int) -> float:
+	return facing * -PI * 0.5
+
+
+## The facing that is closest to a direction.
+static func facing_towards(way: Vector3) -> int:
+	return posmod(roundi(atan2(-way.x, way.z) / (PI * 0.5)), 4)
+
+
+## The cells it takes up on the grid.
+func turned(facing: int) -> Vector2i:
+	return footprint if facing % 2 == 0 else Vector2i(footprint.y, footprint.x)
+
+
+## True if it has a front that can face another way. Walls look the same from everywhere.
+func has_front() -> bool:
+	return not is_drawn
+
+
+## True if the player can turn it. An elevator always has the cliff behind it.
+func can_turn() -> bool:
+	return has_front() and ElevatorAbility.of(self) == null
 
 
 ## The health of a building of this type when nothing is broken, with what the player has

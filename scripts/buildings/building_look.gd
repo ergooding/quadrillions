@@ -83,6 +83,9 @@ static var _slab_material: StandardMaterial3D = null
 static var _arms: Dictionary = {}       # BuildingData that joins up -> its meshes for "arm" and "diagonal"
 
 var data: BuildingData = null
+## Which way its front looks, see BuildingData.AHEAD. Only the model is turned, so everything
+## else here has the directions of the world.
+var facing: int = 0
 
 var _model: Node3D = null
 var _turrets: Array[Node3D] = []
@@ -121,10 +124,11 @@ var _pattern: int = randi() % HARM_PATTERNS
 var _smoke: DamageSmoke = null
 
 
-static func create(p_data: BuildingData) -> BuildingLook:
+static func create(p_data: BuildingData, p_facing: int = 0) -> BuildingLook:
 	var result := BuildingLook.new()
 	result.name = "Look"
 	result.data = p_data
+	result.facing = p_facing if p_data.has_front() else 0
 	result._build()
 	return result
 
@@ -145,6 +149,7 @@ func _build() -> void:
 		add_child(_model)
 	else:
 		_build_stand_in()
+	_model.rotation.y += BuildingData.angle_of(facing)
 	_legs = WalkerLegs.of(_model)
 	_mover = _model.get_node_or_null("AnimationPlayer")
 	if _mover != null:
@@ -185,8 +190,10 @@ func show_platform(top: Vector3, height: float) -> void:
 				Vector3(signf(top.x), 0.0, 0.0) if absf(top.x) > absf(top.z)
 				else Vector3(0.0, 0.0, signf(top.z)))
 			var edge := data.footprint.x * 0.5
-			_bridge.position = way * edge + Vector3.UP * top.y
-			_bridge.rotation.y = atan2(way.x, way.z)
+			# The bridge belongs to the model, which may be turned.
+			var turn := _model.rotation.y
+			_bridge.position = (way * edge).rotated(Vector3.UP, -turn) + Vector3.UP * top.y
+			_bridge.rotation.y = atan2(way.x, way.z) - turn
 			_bridge.scale.z = maxf(maxf(absf(top.x), absf(top.z)) - edge - 0.5, 1.0)
 
 
@@ -247,9 +254,8 @@ func _make_slab() -> MeshInstance3D:
 		_slab_material = StandardMaterial3D.new()
 		_slab_material.albedo_color = SLAB_COLOR
 	var box := BoxMesh.new()
-	box.size = Vector3(
-		data.footprint.x - SEAM, SLAB_HEIGHT + BASE_DEPTH, data.footprint.y - SEAM
-	)
+	var size := data.turned(facing)
+	box.size = Vector3(size.x - SEAM, SLAB_HEIGHT + BASE_DEPTH, size.y - SEAM)
 	var slab := MeshInstance3D.new()
 	slab.name = "Slab"
 	slab.mesh = box
@@ -368,7 +374,7 @@ func show_harm(share: float) -> void:
 			_smoke = null
 		return
 	if _smoke == null:
-		_smoke = DamageSmoke.new(Vector3(data.footprint.x, _top, data.footprint.y))
+		_smoke = DamageSmoke.new(Vector3(data.turned(facing).x, _top, data.turned(facing).y))
 		add_child(_smoke)
 	_smoke.show_harm(smoke)
 
@@ -511,6 +517,15 @@ func walk(is_walking: bool) -> void:
 		_next.get_node("Slab").visible = false
 
 
+## A building that walked stands with its front this way from now on.
+func face(p_facing: int) -> void:
+	facing = p_facing
+	if _legs != null:
+		_legs.stand_towards(BuildingData.angle_of(facing))
+	if _next != null:
+		_next.face(facing)
+
+
 ## It stamps on the ground.
 func stomp() -> void:
 	if _legs != null:
@@ -583,7 +598,7 @@ func show_progress(fraction: float) -> void:
 ## building already is the next level, above it still the old one.
 func show_change(next: BuildingData, fraction: float) -> void:
 	if _next == null:
-		_next = BuildingLook.create(next)
+		_next = BuildingLook.create(next, facing)
 		_next.name = "Next"
 		_next.go_on_from(self)
 		add_child(_next)
@@ -619,7 +634,7 @@ func _show_scaffold(fraction: float) -> void:
 	if fraction <= 0.0:
 		return
 	if _scaffold == null:
-		_scaffold = Scaffold.new(Vector2(data.footprint), _top)
+		_scaffold = Scaffold.new(Vector2(data.turned(facing)), _top)
 		add_child(_scaffold)
 	_scaffold.show_at(_line_at(fraction))
 

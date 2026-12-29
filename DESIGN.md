@@ -133,6 +133,8 @@ Building relative to other buildings only works if the player can see the rules,
   - **Part of a circle**: the same, with the edge where the wall starts. Then go around, either way, and click where it ends. The rest of the circle shows as a guide.
   - **Edge first**: a button beside the circles swaps the first two clicks, so that the first sets the edge and the second the center. The circle then goes exactly through the first cell. The choice stays until it is changed.
   - Every shape is closed: each wall touches the next at a side or a corner. Where something is in the way it leaves a hole, and walls that are there already are kept and not paid again. Right click or Esc drops the shape. Placing walls always starts with the line.
+- **Turning**: while a building is being placed, E turns it by a quarter with the clock and Q against it. The next one starts the way the last one was left. A building that is wider than deep, such as the Barracks, takes up other cells when it is turned. Walls can't be turned, and an elevator turns by itself, with the cliff behind it.
+- **The front**: while placing, the building itself shows where it would stand, with a white arrow and the word "Front" on the side that is its front. A selected building has the arrow too, unless it shoots or walks and so turns by itself. The flag of a building that trains starts out at its front, so units come out there until the flag is moved. A building that walked stays the way it went.
 - **Distances**: while a wall or tower is being placed, blue tiles and a number show the free cells to the next wall or tower, built or not, in each of the four directions, up to 10. Other buildings show no distances, and none are shown to them.
 - **Route preview**: while placing or paused, arrows show the streams the next wave will form, in a color per enemy type, as if the planned and unfinished buildings stood. It moves bodies by the same code as the enemies, so it can't disagree with them. If there is no way in, it marks the building they will break through.
 - Sealing the map is allowed. Enemies then break through the weakest point.
@@ -164,6 +166,7 @@ The controls are those of Warcraft 3, with its default keys. **A letter presses 
 | M, S, H, A, P | Move, Stop, Hold, Attack, Patrol; see "Orders" |
 | Shift with an order | After the orders the unit already has |
 | B, then a letter | Build: F Habitat (Farm), B Barracks, L Forestry Station (Lumber Mill), T Gun Tower (Scout Tower), S Laboratory (Blacksmith), V Market (Arcane Vault), G Launch Pad (Gryphon Aviary), R Factory |
+| Q, E while placing a building | Turn it. For walls, these are the edge first and the circle |
 | P, U, R, Y | Train a worker, upgrade, repair, rally point |
 | Esc | One step back: calls off what is being placed or ordered, takes back the last unit in training, the last upgrade or research of a building, or lets go of the selection. With nothing of that left, it opens the menu, and closes it again |
 | F8 or the key left of 1, Backspace | The next idle worker, the Town Hall |

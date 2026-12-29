@@ -56,6 +56,8 @@ var _size: float = 1.0
 var _step_time: float = STEP_TIME
 var _stomp_left: float = 0.0
 var _is_walking: bool = false
+## How the model is turned while it stands.
+var _stand: float = 0.0
 ## False while it stands and has nothing to do.
 var _is_moving: bool = false
 var _last := Vector3.ZERO
@@ -76,6 +78,7 @@ static func of(model: Node3D) -> WalkerLegs:
 	result._model = model
 	result._trunk = model.get_node("trunk")
 	result._seat = result._trunk.position
+	result._stand = model.rotation.y
 	var i := 1
 	while model.has_node("thigh_%d" % i):
 		var leg := Leg.new()
@@ -101,6 +104,12 @@ func walk(is_walking: bool) -> void:
 	_is_walking = is_walking
 	if is_walking:
 		_wake()
+
+
+## Turn this way, and stand so from now on.
+func stand_towards(angle: float) -> void:
+	_stand = angle
+	_wake()
 
 
 func is_walking() -> bool:
@@ -141,6 +150,8 @@ func update(delta: float) -> void:
 	# It looks where it goes, and stands along the grid.
 	var heading := _model.rotation.y
 	var wanted := roundf(heading / (PI * 0.5)) * PI * 0.5
+	if not _is_walking:
+		wanted = heading + angle_difference(heading, _stand)
 	if is_under_way:
 		wanted = atan2(_velocity.x, _velocity.z)
 	_model.rotation.y = rotate_toward(heading, wanted, TURN_SPEED * delta)

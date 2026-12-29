@@ -62,8 +62,8 @@ func _ready() -> void:
 	Terrain.reshaped.connect(_on_reshaped)
 	# A site has shaped the ground already, but only a finished building covers it.
 	BuildGrid.building_registered.connect(
-		func(_building: Node3D, data: BuildingData, cell: Vector2i) -> void:
-			_on_reshaped(Rect2i(cell, data.footprint)))
+		func(building: Node3D, _data: BuildingData, cell: Vector2i) -> void:
+			_on_reshaped(Rect2i(cell, BuildGrid.size_of(building))))
 	Terrain.cleared.connect(_on_cleared)
 	Terrain.gathered_from.connect(func(cell: Vector2i) -> void:
 		if _places.has(cell):

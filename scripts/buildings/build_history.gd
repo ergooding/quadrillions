@@ -30,6 +30,7 @@ class Entry:
 	var node: Node3D = null
 	## What it was like when it was last removed.
 	var cell: Vector2i
+	var facing: int = 0
 	var progress: float = 0.0
 	## Negative if it was not finished.
 	var health: float = -1.0
@@ -163,7 +164,7 @@ func _replay_mount(step: Step, is_undo: bool) -> Array:
 	if step.mounted not in (node.get_meta("building_data") as BuildingData).can_carry:
 		return []
 	_is_replaying = true
-	var refusal := placer.mount(node, step.mounted)
+	var refusal := placer.mount(node, step.mounted, BuildGrid.facing_of(node))
 	_is_replaying = false
 	if refusal != "":
 		return [false, refusal]
@@ -176,7 +177,7 @@ func _replay_mount(step: Step, is_undo: bool) -> Array:
 ## area doesn't matter, because they were in it when they were placed.
 func _problem(step: Step) -> String:
 	for entry: Entry in step.entries:
-		if not BuildGrid.can_place(entry.cell, entry.data.footprint, entry.data):
+		if not BuildGrid.can_place(entry.cell, entry.data.turned(entry.facing), entry.data):
 			return "Can't put the %s back. Something is in the way." % entry.data.display_name
 	var missing := Economy.missing(_cost_of(step))
 	if not missing.is_empty():
@@ -202,7 +203,7 @@ func _describe(step: Step) -> String:
 ## Put a building back as a site. One that was finished has all its work done, so it
 ## stands again as soon as time goes on.
 func _put_back(entry: Entry) -> void:
-	entry.node = placer.put_site(entry.data, entry.cell, entry.first_level)
+	entry.node = placer.put_site(entry.data, entry.cell, entry.facing, entry.first_level)
 	KillCount.of_building(entry.node).kills = entry.kills
 	if not entry.improvements.is_empty():
 		Improvements.set_levels(entry.node, entry.improvements)
@@ -253,7 +254,8 @@ func _on_building_removing(node: Node3D) -> void:
 	entry.improvements = Improvements.levels_of(node)
 	entry.kills = KillCount.of_building(node).kills
 	# A walking building may no longer be where it was placed.
-	entry.cell = BuildGrid.footprint_at(node.position, entry.data.footprint).position
+	entry.facing = BuildGrid.facing_of(node)
+	entry.cell = BuildGrid.footprint_at(node.position, BuildGrid.size_of(node)).position
 	entry.progress = construction.progress_of(node)
 	entry.removed_at = _clock
 	if not BuildGrid.is_site(node):

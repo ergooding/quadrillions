@@ -12,6 +12,7 @@ text = "Space stops time, but never you. While paused you can place buildings, g
 - You can only build near the Town Hall, inside the blue line. A Forward Operating Base at the edge lets you build around it as well. If it is lost, what stands there stays, but you can't add to it.
 - Ctrl+Z takes back the last building, line or circle of walls or removal. Undoing gives the full cost back.
 - A click places one building. Hold Shift to place more of them. Towers go on without it, until a right click.
+- E and Q turn a building while you place it. The white arrow shows its front, where units come out until you move the flag.
 - Drag to place a line of walls at any angle, in steps of 5 degrees, and hold Shift to turn a corner.
 - Blue numbers count the free cells from a wall or tower to the next ones.
 - For a circle of walls, press E and click the center, then the edge. A center on a building goes evenly around it.

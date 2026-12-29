@@ -172,8 +172,7 @@ func _start() -> void:
 	var footprints: Dictionary = {}
 	for cell: Vector2i in BuildGrid.occupied_cells():
 		var building := BuildGrid.get_building(cell)
-		var data: BuildingData = building.get_meta("building_data")
-		footprints[cell] = BuildGrid.footprint_at(building.position, data.footprint)
+		footprints[cell] = BuildGrid.footprint_at(building.position, BuildGrid.size_of(building))
 	var plan := placer.plan.filter(func(planned: PlannedBuilding) -> bool:
 		return planned.status == PlannedBuilding.Status.OK)
 	plan.append_array(construction.planned())

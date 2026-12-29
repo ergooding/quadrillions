@@ -67,12 +67,16 @@ var _active_data: BuildingData = null
 # Root cell of the building under the cursor, and whether the cursor is on the map.
 var _cell: Vector2i = Vector2i.ZERO
 var _is_pointing: bool = false
+var _spot := Vector3.ZERO   # where on the map the cursor is
 
 ## The shape that walls are drawn in; see set_tool.
 var tool: Tool = Tool.LINE
 ## Whether circles begin with a click on the edge and then one on the center, instead of the
 ## center first. It stays as the player left it.
 var from_edge: bool = false
+## Which way the front of what is placed looks, see BuildingData.AHEAD. It stays as the player
+## left it. An elevator turns by itself; see facing_at.
+var facing: int = 0
 
 # The shape being drawn: the cell where the button went down, and for circles the center in
 # cells, the radius, the angle where it starts and how far it goes around from there.
@@ -119,6 +123,27 @@ func set_tool(new_tool: Tool) -> void:
 	tool = new_tool
 	_step = Step.NONE
 	_update_plan()
+
+
+## Turn what is being placed by quarters, clockwise as seen from above. Returns false if it
+## can't be turned.
+func turn(quarters: int) -> bool:
+	if _active_data == null or not _active_data.can_turn():
+		return false
+	facing = posmod(facing + quarters, 4)
+	if _is_pointing:
+		aim_at(_spot)
+	_update_plan()
+	return true
+
+
+## Which way a building would face if it were placed at a cell now.
+func facing_at(data: BuildingData, cell: Vector2i) -> int:
+	if data.can_turn():
+		return facing
+	var elevator := ElevatorAbility.of(data)
+	var lift := null if elevator == null else Elevators.lift_at(cell, data.footprint, elevator)
+	return 0 if lift == null else BuildingData.facing_towards(lift.platform - lift.head)
 
 
 func is_placing() -> bool:
@@ -232,8 +257,10 @@ func point_at(screen_pos: Vector2) -> void:
 ## Aim at a spot on the map.
 func aim_at(spot: Vector3) -> void:
 	_is_pointing = true
+	_spot = spot
 	# Center the footprint on the cursor.
-	_cell = BuildGrid.footprint_at(spot, _active_data.footprint).position
+	_cell = BuildGrid.footprint_at(
+		spot, _active_data.turned(facing if _active_data.can_turn() else 0)).position
 	if not is_drawing() or tool == Tool.LINE:
 		return
 	if _step == Step.STRETCHING and from_edge:
@@ -319,9 +346,9 @@ func _build_plan() -> bool:
 		if planned.status == PlannedBuilding.Status.OK:
 			var below := carrier_at(planned.data, planned.cell)
 			if below != null:
-				mounted = mount(below, planned.data) == "" or mounted
+				mounted = mount(below, planned.data, planned.facing) == "" or mounted
 				continue
-			var node := _do_place(planned.data, planned.cell)
+			var node := _do_place(planned.data, planned.cell, planned.facing)
 			if node != null:
 				placed.append(node)
 	if not placed.is_empty():
@@ -329,7 +356,7 @@ func _build_plan() -> bool:
 	elif not mounted and not plan.is_empty():
 		# Say why. For a shape, the first cell with a real problem explains it.
 		for planned: PlannedBuilding in plan:
-			var reason := _refusal(planned.data, planned.cell)
+			var reason := _refusal(planned.data, planned.cell, planned.facing)
 			if planned.status != PlannedBuilding.Status.ALREADY_BUILT and reason != "":
 				placement_refused.emit(reason)
 				break
@@ -345,7 +372,7 @@ func _build_plan() -> bool:
 ## what stands around, or how much money there is, may have changed. A click always makes it anew.
 func _keep_plan_fresh() -> void:
 	var made_for := [
-		_active_data, _is_pointing, _cell, tool, _step, _start, _center, _radius, _start_angle,
+		_active_data, _is_pointing, _cell, facing, tool, _step, _start, _center, _radius, _start_angle,
 		_turn, is_drawing() and _is_turning_corner(),
 	]
 	if made_for != _planned_for or Time.get_ticks_msec() - _planned_at >= PLAN_LASTS:
@@ -373,18 +400,19 @@ func _make_plan() -> Array[PlannedBuilding]:
 	var count := 0
 	for cell: Vector2i in _cells_to_build():
 		var status := PlannedBuilding.Status.OK
+		var faces := facing_at(_active_data, cell)
 		var standing := BuildGrid.get_building(cell)
 		if standing == null:
 			standing = BuildGrid.site_at(cell)
 		if _active_data.is_drawn and standing != null and _is_part_of_wall(standing):
 			status = PlannedBuilding.Status.ALREADY_BUILT
-		elif _site_problem(_active_data, cell) != "":
+		elif _site_problem(_active_data, cell, faces) != "":
 			status = PlannedBuilding.Status.BLOCKED
 		elif not Economy.can_afford(Economy.multiply(_active_data.cost, count + 1)):
 			status = PlannedBuilding.Status.TOO_EXPENSIVE
 		else:
 			count += 1
-		result.append(PlannedBuilding.new(_active_data, cell, status))
+		result.append(PlannedBuilding.new(_active_data, cell, status, faces))
 	return result
 
 
@@ -424,7 +452,7 @@ func _is_part_of_wall(building: Node3D) -> bool:
 
 
 ## Why a building can't be placed at a cell, or "" if it can.
-func _refusal(data: BuildingData, cell: Vector2i) -> String:
+func _refusal(data: BuildingData, cell: Vector2i, faces: int) -> String:
 	if Progress.problem(data) != "":
 		return Progress.problem(data)
 	var missing := Economy.missing(data.cost)
@@ -432,22 +460,23 @@ func _refusal(data: BuildingData, cell: Vector2i) -> String:
 		return "Not enough %s. A %s costs %s." % [
 			" or ".join(missing), data.display_name, Economy.describe(data.cost)
 		]
-	return _site_problem(data, cell)
+	return _site_problem(data, cell, faces)
 
 
 ## What is wrong with a spot, leaving the cost aside, or "".
-func _site_problem(data: BuildingData, cell: Vector2i) -> String:
-	var problem := Terrain.problem(Rect2i(cell, data.footprint))
+func _site_problem(data: BuildingData, cell: Vector2i, faces: int) -> String:
+	var area := Rect2i(cell, data.turned(faces))
+	var problem := Terrain.problem(area)
 	if problem != "":
 		return problem
-	if not build_area.covers(Rect2i(cell, data.footprint)):
+	if not build_area.covers(area):
 		return "That is outside your building area. A Forward Operating Base extends it."
 	if carrier_at(data, cell) != null:
 		return ""
-	if not BuildGrid.can_place(cell, data.footprint, data):
+	if not BuildGrid.can_place(cell, area.size, data):
 		return "Can't build there."
 	var extract := ExtractAbility.of(data)
-	if extract != null and gathering.first_patch(data, cell) == null:
+	if extract != null and gathering.first_patch(data, area) == null:
 		return "No free %s can be reached from there." % Economy.display_name(extract.resource).to_lower()
 	var elevator := ElevatorAbility.of(data)
 	if elevator != null and Elevators.lift_at(cell, data.footprint, elevator) == null:
@@ -460,7 +489,7 @@ func _site_problem(data: BuildingData, cell: Vector2i) -> String:
 func get_ghost_extraction() -> Dictionary:
 	if plan.is_empty():
 		return {}
-	return gathering.expected_at(plan.back().data, plan.back().cell)
+	return gathering.expected_at(plan.back().data, plan.back().footprint())
 
 
 ## True while the cursor is on a panel or button rather than the map.
@@ -503,7 +532,8 @@ func distance_to_building(building: Node3D, screen_pos: Vector2) -> float:
 ## The space a building takes up as it is drawn.
 func building_box(building: Node3D) -> AABB:
 	var data: BuildingData = building.get_meta("building_data")
-	var size := Vector3(data.footprint.x, data.height, data.footprint.y)
+	var cells := BuildGrid.size_of(building)
+	var size := Vector3(cells.x, data.height, cells.y)
 	var corner := building.global_position - Vector3(size.x * 0.5, 0.0, size.z * 0.5)
 	return AABB(corner + Vector3(0.0, floor_of(building), 0.0), size)
 
@@ -515,24 +545,25 @@ static func floor_of(building: Node3D) -> float:
 
 ## Put down a single building at the given cell, for workers to construct. Returns it,
 ## or null if that was not possible.
-func _do_place(data: BuildingData, cell: Vector2i) -> Node3D:
-	if _refusal(data, cell) != "" or not Economy.try_spend(data.cost):
+func _do_place(data: BuildingData, cell: Vector2i, faces: int) -> Node3D:
+	if _refusal(data, cell, faces) != "" or not Economy.try_spend(data.cost):
 		return null
-	var node := put_site(data, cell)
+	var node := put_site(data, cell, faces)
 	building_placed.emit(node, data, cell)
 	return node
 
 
 ## Mark the site of a building, without paying for it or checking the spot. If it goes
 ## up as a later level, first_level is the type it was placed as.
-func put_site(data: BuildingData, cell: Vector2i, first_level: BuildingData = null) -> Node3D:
-	var node := build_node(data, cell)
+func put_site(
+		data: BuildingData, cell: Vector2i, faces: int, first_level: BuildingData = null) -> Node3D:
+	var node := build_node(data, cell, faces)
 	buildings_parent.add_child(node)
 
 	_placed_data[node] = data if first_level == null else first_level
 	_placed_cell[node] = cell
 
-	var outline := Selection.make_outline(Vector2(data.footprint) - Vector2.ONE * 0.4, SITE_COLOR)
+	var outline := Selection.make_outline(Vector2(data.turned(faces)) - Vector2.ONE * 0.4, SITE_COLOR)
 	outline.name = "SiteOutline"
 	node.add_child(outline)
 	BuildGrid.add_site(node, cell)
@@ -552,18 +583,21 @@ func carrier_at(data: BuildingData, cell: Vector2i) -> Node3D:
 ## Pay for a building and put it on top of one that can carry it. One that stands goes on
 ## closing the way until it is done, and a site just becomes the other building. Returns why
 ## that is not possible, or "".
-func mount(below: Node3D, data: BuildingData) -> String:
+func mount(below: Node3D, data: BuildingData, faces: int = 0) -> String:
 	var old: BuildingData = below.get_meta("building_data")
 	if BuildGrid.is_site(below):
 		if Progress.problem(data) != "":
 			return Progress.problem(data)
 		if not Economy.try_spend(data.cost):
 			return "Not enough %s." % " or ".join(Economy.missing(data.cost))
+		below.set_meta("facing", faces)
 		_change_site(below, data)
 	else:
 		var refusal := upgrades.order(below, data)
 		if refusal != "":
 			return refusal
+		# A wall looks the same from everywhere, so nobody sees it turn.
+		below.set_meta("facing", faces)
 	building_mounted.emit(below, old, data)
 	return ""
 
@@ -625,7 +659,7 @@ func _remove_one(node: Node3D) -> void:
 	if BuildGrid.is_site(node):
 		BuildGrid.cancel_site(node)
 	else:
-		BuildGrid.remove_building(node, data.footprint, data)
+		BuildGrid.remove_building(node, BuildGrid.size_of(node), data)
 	var refund := cost_of(node)
 	Economy.gain_from(node, refund)
 	_placed_data.erase(node)
@@ -654,13 +688,14 @@ func show_progress(node: Node3D, fraction: float) -> void:
 
 ## Construct a fully-placed building node.
 ## Public so main.gd can call it for the auto-placed Town Hall.
-func build_node(data: BuildingData, cell: Vector2i) -> Node3D:
+func build_node(data: BuildingData, cell: Vector2i, faces: int = 0) -> Node3D:
 	var body := Node3D.new()
 	body.name = data.id + "_" + str(cell.x) + "_" + str(cell.y)
 
 	body.set_meta("building_data", data)
+	body.set_meta("facing", faces)
 
-	var center := BuildGrid.cell_to_world_center(cell, data.footprint)
+	var center := BuildGrid.cell_to_world_center(cell, data.turned(faces))
 	body.position = center
 
 	dress(body, data)
@@ -673,11 +708,11 @@ func dress(body: Node3D, data: BuildingData) -> void:
 	if old != null:
 		body.remove_child(old)
 		old.queue_free()
-	var look := BuildingLook.create(data)
+	var look := BuildingLook.create(data, BuildGrid.facing_of(body))
 	if old != null:
 		look.go_on_from(old)
 	look.position.y = Terrain.plane_height(
-		BuildGrid.footprint_at(body.position, data.footprint)
+		BuildGrid.footprint_at(body.position, BuildGrid.size_of(body))
 	)
 	body.add_child(look)
 	look.show_levels(Improvements.levels_of(body))
@@ -717,9 +752,10 @@ func save(links: SaveLinks) -> Array[Dictionary]:
 			"first_type": SaveLinks.path_of(_placed_data.get(building)),
 			"placed_at": _placed_cell.get(building, Vector2i.ZERO),
 			"cell": (
-				BuildGrid.footprint_at(building.position, data.footprint).position if is_walking
+				BuildGrid.footprint_at(building.position, BuildGrid.size_of(building)).position if is_walking
 				else BuildGrid.footprint_of(building).position),
 			"position": building.position,
+			"facing": BuildGrid.facing_of(building),
 			"is_site": BuildGrid.is_site(building),
 			"is_walking": is_walking,
 			"health": BuildGrid.get_health(building),
@@ -737,15 +773,16 @@ func restore(saved: Array, links: SaveLinks) -> void:
 		var data := SaveLinks.data_at(row["type"]) as BuildingData
 		var first := SaveLinks.data_at(row["first_type"]) as BuildingData
 		var cell: Vector2i = row["cell"]
+		var faces: int = row.get("facing", 0)
 		var building: Node3D = null
 		if row["is_site"]:
-			building = put_site(data, cell, first)
+			building = put_site(data, cell, faces, first)
 		else:
-			building = build_node(data, cell)
+			building = build_node(data, cell, faces)
 			buildings_parent.add_child(building)
 			if first != null:
 				_placed_data[building] = first
-			BuildGrid.place_building(cell, data.footprint, building, data)
+			BuildGrid.place_building(cell, data.turned(faces), building, data)
 			if row["is_walking"]:
 				BuildGrid.lift_building(building)
 				building.position = row["position"]
