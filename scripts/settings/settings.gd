@@ -13,12 +13,12 @@ const DEFAULTS: Dictionary = {
 	&"feed_on": true,          ## see DroneFeed
 	&"feed_strength": 0.2,     ## from 0 to 1, like the next five
 	&"feed_interference": 0.15,
-	&"feed_glow": 0.5,
-	&"feed_afterimage": 0.4,
-	&"feed_softness": 0.2,
-	&"feed_glass": 0.5,
-	&"feed_readout": true,     ## the recording lamp, clock and heading in the picture
-	&"feed_over_interface": true,
+	&"feed_glow": 0.35,
+	&"feed_afterimage": 0.1,
+	&"feed_softness": 0.15,
+	&"feed_glass": 0.7,
+	&"feed_readout": false,    ## the recording lamp, clock and heading in the picture
+	&"feed_over_interface": false,
 	&"full_screen": false,
 	&"edge_panning": true,
 	&"pan_speed": 1.0,         ## times the speed of the camera
