@@ -11,15 +11,11 @@
 
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move_ability")
-speed = 5.2
 variation = 0.6
 weight = 0.3
 
 [sub_resource type="Resource" id="AttackAbility"]
 script = ExtResource("attack_ability")
-damage = 1.5
-interval = 0.7
-reach = 0.5
 
 [sub_resource type="Resource" id="LootChoice"]
 script = ExtResource("loot_choice")
@@ -43,7 +39,6 @@ display_name = "Runner"
 description = "Carries word between the cities, and now a blade. Fast and never alone, but without armor."
 story = "The cities cannot agree on what month it is, but they have never lost a letter. I have read some of them for the inventory, and they mostly ask after each other's knees. The last one only said: all of us, now. The runner who carried it had been bitten in half by Oss, and was still on time."
 material = ExtResource("flesh")
-max_health = 9.0
 unit_reach = 1.0
 momentum = 0.15
 spread = 5.5

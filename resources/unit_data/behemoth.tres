@@ -24,28 +24,22 @@
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move_ability")
 travel = ExtResource("travel")
-speed = 1.7
 weight = 14.0
 
 [sub_resource type="Resource" id="Push"]
 script = ExtResource("push")
 speed = 9.0
 lift = 7.0
-radius = 3.8
 arc = 160.0
 
 [sub_resource type="Resource" id="AttackAbility"]
 script = ExtResource("attack_ability")
-damage = 28.0
-interval = 2.8
-reach = 3.4
 arc = 160.0
 wind_up = 1.0
 push = SubResource("Push")
 
 [sub_resource type="Resource" id="ArmorAbility"]
 script = ExtResource("armor_ability")
-amount = 3.0
 
 [sub_resource type="Resource" id="SightAbility"]
 script = ExtResource("sight_ability")
@@ -72,7 +66,6 @@ hotkey = "B"
 needs_tech = ExtResource("musculature")
 cost = {"money": 340, "stone": 40, "organic": 200}
 train_time = 70.0
-max_health = 900.0
 population = 10
 guard_range = 10.0
 color = Color(0.48, 0.22, 0.42, 1)

@@ -12,21 +12,14 @@
 
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move_ability")
-speed = 2.7
 variation = 0.2
 weight = 0.9
 
 [sub_resource type="Resource" id="AttackAbility"]
 script = ExtResource("attack_ability")
-damage = 4.0
-interval = 1.4
-reach = 0.5
 
 [sub_resource type="Resource" id="MendAbility"]
 script = ExtResource("mend_ability")
-amount = 3.0
-radius = 4.0
-interval = 2.0
 
 [sub_resource type="Resource" id="LootChoice"]
 script = ExtResource("loot_choice")
@@ -45,7 +38,6 @@ display_name = "Physician"
 description = "Treats the wounded where they stand. Get to this one first."
 story = "Physicians swear to treat whoever is hurt, and one of them stopped to bandage Brother Loam while he was eating her assistant. She told him to take smaller bites, and she was right. The assistant agreed. Brother Loam asks for her at every meal, and has begun to wash the hand, and the other hand, and the one he found."
 material = ExtResource("flesh")
-max_health = 60.0
 unit_reach = 1.2
 momentum = 0.35
 spread = 3.0

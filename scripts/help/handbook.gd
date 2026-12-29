@@ -87,6 +87,7 @@ static func _plain(text: String) -> String:
 static func _load() -> void:
 	if not _articles.is_empty():
 		return
+	CombatTables.ensure()
 	var pages: Array = _files("handbook")
 	pages.sort_custom(func(a: HandbookPage, b: HandbookPage) -> bool: return a.order < b.order)
 	for page: HandbookPage in pages:

@@ -16,6 +16,12 @@ This also counts on The Cradle, and whatever else the mission asks for. Claim, w
 - **Result:** in `main`. The box with the mission shows both ways. A saved run of Claim goes on, and can be won either way.
 - **Unconfirmed:** that worlds which offered Claim offer the other missions they had. An unplayed world in a saved campaign can get another mission by that.
 
+### Combat numbers are in tables of their own
+- **Decided by Evan:** that health, armor, damage, blast radius and the like are in their own config files, so that they are easy to tune and ratios for the balance can be worked out.
+- **Result:** in `main`: four tables in [resources/combat](resources/combat/README.md). All numbers are the same as before.
+- **Unconfirmed:** CSV tables with a row per type, rather than a file per type, so that types can be compared and Excel opens them. That speed, healing, stomps and shields are in them too, and upgrades, prices and waves are not. That a change counts from the next run on, and that a mistake in a table is shown in red when a run starts.
+- **Open:** damage types, which the game doesn't have.
+
 ### The game is called TerrorTopia
 - **Decided by Evan:** TerrorTopia, "for the time being". This replaces the name in "A version for friends, called Quadrillions".
 - **Result:** in `main`: the window, the main menu, the release and its README, and the documentation.

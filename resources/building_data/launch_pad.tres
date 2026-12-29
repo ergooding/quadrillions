@@ -34,6 +34,5 @@ build_time = 25.0
 color = Color(0.7, 0.72, 0.75, 1)
 model = ExtResource("model")
 height = 0.5
-max_health = 120.0
 abilities = Array[ExtResource("ability")]([SubResource("OrbitAbility"), SubResource("SightAbility")])
 sound = ExtResource("sound_set")

@@ -11,9 +11,6 @@
 
 [sub_resource type="Resource" id="AttackAbility"]
 script = ExtResource("attack_ability")
-damage = 8.0
-interval = 1.6
-reach = 8.0
 shot_color = Color(0.55, 0.42, 0.3, 1)
 look = ExtResource("look")
 
@@ -27,7 +24,6 @@ id = "kingdom_tower"
 display_name = "Archer Tower"
 description = "Shoots at whoever comes close."
 material = ExtResource("rock")
-max_health = 300.0
 least = 1
 frequency = 1.0
 variety = 0.0

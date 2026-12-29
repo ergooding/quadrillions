@@ -29,5 +29,4 @@ build_time = 20.0
 color = Color(0.36, 0.55, 0.62, 1)
 model = ExtResource("model")
 height = 1.6
-max_health = 150.0
 abilities = Array[ExtResource("ability")]([SubResource("TerritoryAbility"), SubResource("SightAbility")])

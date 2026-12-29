@@ -26,7 +26,6 @@ id = "city_guard"
 display_name = "Guard House"
 description = "Spear Guards come out of it when the settlement is attacked."
 material = ExtResource("rock")
-max_health = 400.0
 least = 1
 frequency = 0.9
 variety = 0.0

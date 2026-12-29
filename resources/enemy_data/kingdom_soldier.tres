@@ -11,14 +11,10 @@
 
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move_ability")
-speed = 3.0
 variation = 0.5
 
 [sub_resource type="Resource" id="AttackAbility"]
 script = ExtResource("attack_ability")
-damage = 5.0
-interval = 1.0
-reach = 0.5
 
 [sub_resource type="Resource" id="LootChoice"]
 script = ExtResource("loot_choice")
@@ -47,7 +43,6 @@ display_name = "Man-at-Arms"
 description = "Mail, shield and sword, and the training to use them. Holds the line for the crown."
 story = "They train for seven years, keep their mail clean, and say good morning to their horses. Before a fight they strike the ground twice, once for those who are here and once for those who are not. We hold most of the second group, and they still knock back. It has made digestion very solemn."
 material = ExtResource("flesh")
-max_health = 30.0
 unit_reach = 1.2
 momentum = 0.35
 spread = 4.0

@@ -16,11 +16,7 @@
 
 [sub_resource type="Resource" id="AttackAbility"]
 script = ExtResource("attack_ability")
-damage = 10.0
-interval = 0.7
-reach = 6.5
 shot_color = Color(1, 0.6, 0.2, 1)
-splash = 2.0
 look = ExtResource("look")
 
 [sub_resource type="Resource" id="SightAbility"]
@@ -44,6 +40,5 @@ repair_time = 10.0
 color = Color(1.0, 0.5, 0.1, 1)
 model = ExtResource("model")
 height = 2.35
-max_health = 1000.0
 abilities = Array[ExtResource("ability")]([SubResource("AttackAbility"), SubResource("SightAbility")])
 sound = ExtResource("sound_set")

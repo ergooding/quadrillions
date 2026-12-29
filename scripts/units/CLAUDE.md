@@ -6,7 +6,7 @@ A unit is a data file made of parts. Read [the building blocks](../abilities/CLA
 
 This needs no code, apart from an icon:
 
-1. Copy a file in `resources/unit_data/` and give it a new `id`, stats and parts. See [the data file rules](../../resources/CLAUDE.md).
+1. Copy a file in `resources/unit_data/` and give it a new `id`, stats and parts, and a row in `resources/combat/units.csv` for its combat numbers. See [the data file rules](../../resources/CLAUDE.md).
 2. List it in the `TrainAbility` of the building that trains it: the Factory for a mobile obstacle, the Barracks for one that stands alone. A building with more units than fit on its page puts some on one of its `pages`.
 3. Give it a `model` and its `stride`: see [art](../../art/CLAUDE.md). Without a model it is a capsule.
 4. Draw an icon for its `id` in `IconArt.PICTURES`.

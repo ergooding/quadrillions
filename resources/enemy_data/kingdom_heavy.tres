@@ -14,19 +14,14 @@
 
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move_ability")
-speed = 1.9
 variation = 0.2
 weight = 4.0
 
 [sub_resource type="Resource" id="AttackAbility"]
 script = ExtResource("attack_ability")
-damage = 20.0
-interval = 1.6
-reach = 0.6
 
 [sub_resource type="Resource" id="ArmorAbility"]
 script = ExtResource("armor_ability")
-amount = 2.0
 
 [sub_resource type="Resource" id="LootChoice"]
 script = ExtResource("loot_choice")
@@ -59,7 +54,6 @@ display_name = "Knight"
 description = "Plate from head to foot, on an armored horse. Gets up to speed on a straight way, and then its first blow hits hard and throws whoever stands there. A turn slows it down again. Light shots hardly scratch it."
 story = "The horse is chosen first, and the rider has to earn it, which takes ten years and a great many apples. Neither of them likes to turn. Canon Bartle's legs were so taken with the horse that they knelt, with him on top, and were ridden over in a perfectly straight line. They have asked me whether it is married."
 material = ExtResource("metal")
-max_health = 210.0
 unit_reach = 1.5
 momentum = 0.8
 spread = 2.0

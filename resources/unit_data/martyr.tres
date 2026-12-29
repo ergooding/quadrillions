@@ -24,25 +24,18 @@
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move_ability")
 travel = ExtResource("travel")
-speed = 3.8
 weight = 4.0
 
 [sub_resource type="Resource" id="AttackAbility"]
 script = ExtResource("attack_ability")
-damage = 1.0
-interval = 1.0
-reach = 1.7
 
 [sub_resource type="Resource" id="Push"]
 script = ExtResource("push")
 speed = 9.0
 lift = 9.0
-radius = 5.5
 
 [sub_resource type="Resource" id="BurstAbility"]
 script = ExtResource("burst_ability")
-damage = 285.0
-radius = 3.2
 on_contact = true
 color = Color(1.0, 0.45, 0.3, 1)
 push = SubResource("Push")
@@ -72,7 +65,6 @@ hotkey = "T"
 needs_tech = ExtResource("symbiosis")
 cost = {"money": 70, "timber": 10, "organic": 50}
 train_time = 18.0
-max_health = 320.0
 population = 3
 guard_range = 8.0
 color = Color(1.0, 0.55, 0.35, 1)

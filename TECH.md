@@ -114,6 +114,7 @@ Rationale:
 ### Abilities
 - `BuildingData`, `UnitData`, `EnemyData` and `SceneryData` all extend `EntityData`, which has a material and a list of `Ability` resources (`scripts/abilities/`). An ability holds only settings, shared by everything of the type.
 - Systems do the work for whatever has the ability: `TowerSystem` (buildings that attack), `WalkingBuildings` (buildings that move), `BuildingPowers` (buildings that heal or stomp), `UnitManager` (units), `Economy` (income, supplies, upkeep), `Construction` (workers, also for `Repairs`), `Vision` (sight), `Elevators`, `NativeBuildings`, `Gathering` (units that gather, and the nodes they bring it to), `Forestry` (woodcutters), `Training`, `HordeManager` (enemies) and `Terrain` (scattered things that block). State during play is kept there, in `Weapon` and `Mover` objects for attacking and moving.
+- **Combat numbers** are in the tables in `resources/combat/`. `CombatTables` puts them into the data files when a run starts, or before the Handbook is written, and keeps those in memory, so that every `load` gets the same ones. A script that reads such a number without a run or the Handbook calls `CombatTables.ensure()` first. The Godot editor shows defaults for them.
 - Whether a shot reaches its target is decided by `AttackAbility.can_reach`, for buildings and units alike. `RangeOutline` draws the same rule on the ground.
 - A squad is one `PlayerUnit` with a `Squad`, whose members have a position, a place in the line and a `Weapon` each. Only the leader finds paths; members follow the way it took. Twelve squads took about 1 ms per frame on the slow cloud machine, and more in the middle of a crowd of 2000 enemies.
 - The health of a building when nothing is broken is `BuildingData.full_health()`, which counts what has been researched. Don't use `max_health` for a building that is there.
@@ -243,6 +244,7 @@ billions-clone/
     sounds/                 # the same
     music/                  # the same
     sound_data/             # what is heard when, and how it is mixed
+    combat/                 # tables with the combat numbers of everything
     building_data/          # .tres resource files: cost, footprint, abilities
     improvement_data/       # what can be upgraded about a building, step by step
     enemy_data/             # stats and loot

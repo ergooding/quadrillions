@@ -15,18 +15,13 @@
 
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move_ability")
-speed = 1.6
 weight = 20.0
 
 [sub_resource type="Resource" id="AttackAbility"]
 script = ExtResource("attack_ability")
-damage = 45.0
-interval = 1.8
-reach = 0.7
 
 [sub_resource type="Resource" id="ArmorAbility"]
 script = ExtResource("armor_ability")
-amount = 3.0
 
 [sub_resource type="Resource" id="CrewAbility"]
 script = ExtResource("crew_ability")
@@ -50,8 +45,6 @@ weight = 1.0
 
 [sub_resource type="Resource" id="ShieldAbility"]
 script = ExtResource("shield_ability")
-share = 0.6
-radius = 5.0
 is_behind_only = true
 
 [resource]
@@ -61,7 +54,6 @@ display_name = "Covered Ram"
 description = "An iron head under a roof of shields. Most of what is shot straight at those who walk behind it hits the roof. Its crew fights on when it is destroyed."
 story = "The carpenters who built it walk along inside, and sing to keep in step. It is a good song. By the second verse our own gatekeepers were humming it with every mouth they had, which is how we lost the gate. The roof is oak and shields and tastes of varnish, and I am told there is a third verse."
 material = ExtResource("metal")
-max_health = 1080.0
 unit_reach = 1.9
 momentum = 1.0
 spread = 1.0

@@ -12,14 +12,10 @@
 
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move_ability")
-speed = 3.0
 variation = 0.5
 
 [sub_resource type="Resource" id="AttackAbility"]
 script = ExtResource("attack_ability")
-damage = 5.0
-interval = 1.0
-reach = 0.5
 
 [sub_resource type="Resource" id="LootChoice"]
 script = ExtResource("loot_choice")
@@ -43,8 +39,6 @@ weight = 1.0
 
 [sub_resource type="Resource" id="ShieldAbility"]
 script = ExtResource("shield_ability")
-share = 0.1
-radius = 2.0
 
 [resource]
 script = ExtResource("enemy_data")
@@ -53,7 +47,6 @@ display_name = "Spear Guard"
 description = "A citizen with a bronze shield and a long spear. Covers everybody close by, so a tight group stops most of what is shot straight at it."
 story = "These are bakers, roofers and teachers who learned to lock their shields in the square between two market days, and they are a great deal better at it than I was told. Each of them covers the neighbor to the left, which our theologians call a waste of a neighbor. I have tried their bread. In hindsight, we should have asked for the recipe first."
 material = ExtResource("flesh")
-max_health = 30.0
 unit_reach = 1.2
 momentum = 0.35
 spread = 4.0

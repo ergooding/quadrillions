@@ -15,14 +15,10 @@
 
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move_ability")
-speed = 1.6
 weight = 20.0
 
 [sub_resource type="Resource" id="AttackAbility"]
 script = ExtResource("attack_ability")
-damage = 3.0
-interval = 0.4
-reach = 9.0
 shot_color = Color(1.0, 0.82, 0.35, 1)
 builds_up = 0.1
 most_built_up = 4.0
@@ -31,7 +27,6 @@ look = ExtResource("look")
 
 [sub_resource type="Resource" id="ArmorAbility"]
 script = ExtResource("armor_ability")
-amount = 3.0
 
 [sub_resource type="Resource" id="CrewAbility"]
 script = ExtResource("crew_ability")
@@ -60,7 +55,6 @@ display_name = "Sun Mirror"
 description = "A dish of polished bronze that gathers sunlight and burns one building from far away. The longer the ray stays on it, the hotter it gets. Whoever gets close to the mirror puts an end to that. Its crew fights on when it is destroyed."
 story = "Their astronomers built it to guide ships home, and needed one evening of arithmetic to turn it on us. It takes its time. Sister Ondine testifies that the first minute is like being loved by the God, and the second like being served to Him. She is in the third jar from the left, and recommends shade."
 material = ExtResource("metal")
-max_health = 1080.0
 unit_reach = 1.9
 momentum = 1.0
 spread = 1.0

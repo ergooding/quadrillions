@@ -10,9 +10,6 @@
 
 [sub_resource type="Resource" id="MendAbility"]
 script = ExtResource("mend_ability")
-amount = 4.0
-radius = 6.0
-interval = 2.0
 
 [sub_resource type="Resource" id="LootChoice"]
 script = ExtResource("loot_choice")
@@ -24,7 +21,6 @@ id = "kingdom_healer"
 display_name = "Infirmary"
 description = "Clean beds, herbs and surgeons. Heals the locals and buildings around it."
 material = ExtResource("rock")
-max_health = 250.0
 least = 0
 frequency = 0.7
 variety = 0.0

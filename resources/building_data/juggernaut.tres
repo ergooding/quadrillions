@@ -14,15 +14,11 @@
 
 [sub_resource type="Resource" id="AttackAbility"]
 script = ExtResource("attack")
-damage = 24.0
-interval = 1.2
-reach = 7.0
 shot_color = Color(1, 0.45, 0.3, 1)
 look = ExtResource("look")
 
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move")
-speed = 1.6
 
 [sub_resource type="Resource" id="UpkeepAbility"]
 script = ExtResource("upkeep")
@@ -46,7 +42,6 @@ cost = {"money": 100, "stone": 20, "timber": 30, "organic": 40}
 color = Color(0.66, 0.30, 0.36, 1.0)
 height = 2.6
 model = ExtResource("model")
-max_health = 120.0
 build_time = 30.0
 abilities = Array[ExtResource("ability")]([SubResource("AttackAbility"), SubResource("MoveAbility"), SubResource("UpkeepAbility"), SubResource("SightAbility")])
 sound = ExtResource("sound_set")

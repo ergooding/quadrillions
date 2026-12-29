@@ -12,7 +12,6 @@ id = "city_house"
 display_name = "Courtyard House"
 description = "A home around a garden, with the savings of a family."
 material = ExtResource("rock")
-max_health = 200.0
 least = 1
 frequency = 1.5
 variety = 0.0
