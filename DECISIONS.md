@@ -10,6 +10,11 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-29
 
+### Escape opens the menu
+- **Decided by Evan:** Esc opens the menu.
+- **Result:** in `main`.
+- **Unconfirmed:** that it only does so once there is nothing to step back from. While something is being placed, ordered or selected, Esc still calls that off first, as before.
+
 ### The interface makes room for the map
 With nothing selected, the map now has about 80% of the window instead of 60%, and about 70% with a selection.
 - **Decided by Evan:** a cleanup of the interface into a more cohesive version of what there was, with a lot of visibility, because the map will be expanded. That it goes into `main` right away, to try it out.

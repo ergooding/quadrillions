@@ -912,7 +912,7 @@ func _build_top_bar() -> void:
 	_build_wave_clock(row)
 
 	x = -6.0
-	x = _add_bar_button(row, "Menu", x, 68.0, open_menu, "Menu", "", func() -> String:
+	x = _add_bar_button(row, "Menu", x, 68.0, open_menu, "Menu", "[Esc]", func() -> String:
 		return "Save or load, settings, another map or the way out, and a list of keys.").offset_left
 	x = _add_bar_button(row, "?", x - 3.0, 30.0, func() -> void:
 		HandbookWindow.open(get_tree(), handbook_topic()), "Handbook", "[F1]", func() -> String:

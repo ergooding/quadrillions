@@ -162,7 +162,7 @@ The controls are those of Warcraft 3, with its default keys. **A letter presses 
 | Shift with an order | After the orders the unit already has |
 | B, then a letter | Build: F Habitat (Farm), B Barracks, L Forestry Station (Lumber Mill), T Gun Tower (Scout Tower), S Laboratory (Blacksmith), V Market (Arcane Vault), G Launch Pad (Gryphon Aviary), R Factory |
 | P, U, R, Y | Train a worker, upgrade, repair, rally point |
-| Esc | One step back; for a building, takes back the last unit in training, the last upgrade or research |
+| Esc | One step back: calls off what is being placed or ordered, takes back the last unit in training, the last upgrade or research of a building, or lets go of the selection. With nothing of that left, it opens the menu, and closes it again |
 | F8 or the key left of 1, Backspace | The next idle worker, the Town Hall |
 | Arrow keys, edges of the window | Move the camera |
 | Wheel, Page Up, Page Down | Zoom; the wheel goes towards the cursor |

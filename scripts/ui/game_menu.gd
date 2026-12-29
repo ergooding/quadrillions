@@ -16,6 +16,7 @@ const BUTTON_HEIGHT: float = 32.0
 const ROW: float = 27.0
 const KEYS: Array[Array] = [
 	["Left click", "select"], ["Right click", "order"], ["Space", "pause"],
+	["Esc", "back, menu"],
 	["Arrows", "move the camera"], ["Ctrl+1", "keep a group"], ["1", "select it"],
 	["F8", "idle worker"], ["Backspace", "Town Hall"], ["Enter", "last alert"],
 	["Alt", "health, deposits"], ["Ctrl+Z", "undo building"], ["F9", "hide the mission"],

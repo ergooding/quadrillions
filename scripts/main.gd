@@ -1282,11 +1282,14 @@ func _on_undo_requested(redo: bool) -> void:
 ## Go back one step: the walls being drawn, the box being dragged, an order waiting for a click,
 ## placing, the build menu's page, the build menu of selected workers, what the selected
 ## buildings are making, and finally the selection.
+## One step back. With nothing left to step back from, the menu opens.
 func _on_cancel_requested() -> void:
 	if _selection.is_drawing_box():
 		_selection.cancel_box()
 	elif _unit_orders.is_aiming():
 		_unit_orders.stop_aiming()
+	elif _debug_mode != null and _debug_mode.is_placing():
+		_debug_mode.stop_placing()
 	elif _placer.is_placing():
 		_placer.cancel_step()
 	elif _hud.is_page_open():
@@ -1295,8 +1298,11 @@ func _on_cancel_requested() -> void:
 		_hud.close_category()
 	elif _hud.is_build_menu_of_units():
 		_hud.close_build_menu()
-	elif not _cancel_work():
-		_selection.clear()
+	elif not _selection.all().is_empty():
+		if not _cancel_work():
+			_selection.clear()
+	elif not _is_over:
+		_hud.open_menu()
 
 
 ## Call off the last thing that the leading buildings were told to make: a unit in training,
