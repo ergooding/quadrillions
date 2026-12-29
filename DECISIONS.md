@@ -50,6 +50,7 @@ An explosion shoves the drone away from it, and it rattles until it has settled.
 ### Selected units are heard as they walk
 - **Decided by Evan:** smaller units do have movement noises while they are selected, driven by the members of the group, so that moving a whole army sounds like a cacophony. This replaces that nothing smaller than a giant makes any, in the entry below.
 - **Result:** in `main`. Six kinds of steps, one for every few types of unit.
+- **Decided by Evan, after playing it:** the skittering of the Stalker is cool, but was a little too loud when selected. It is 5 decibels quieter, also for the Revenant and the Lure, who share it.
 - **Unconfirmed:** that they are only heard while the units walk and not while they stand, that everybody in a squad takes steps of their own, which types share a sound, and that locals stay silent as they walk when one is selected.
 
 ### Music follows the fight, and only giants make a noise as they move

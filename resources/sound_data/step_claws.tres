@@ -13,6 +13,6 @@ script = ExtResource("script")
 sounds = Array[AudioStream]([ExtResource("step_claws_1"), ExtResource("step_claws_2"), ExtResource("step_claws_3")])
 many = Array[AudioStream]([ExtResource("step_claws_many_1"), ExtResource("step_claws_many_2"), ExtResource("step_claws_many_3")])
 many_from = 3
-loudness = -9.0
+loudness = -14.0
 weight = 0.2
 most = 3
