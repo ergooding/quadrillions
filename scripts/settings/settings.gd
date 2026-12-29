@@ -7,6 +7,8 @@ signal changed
 
 const PATH: String = "user://settings.cfg"
 const SECTION: String = "settings"
+const WIDE_LINES: float = 1080.0
+const SMALLEST_WIDE: float = 0.75
 
 ## Everything there is, with what it is for somebody who never changed it.
 const DEFAULTS: Dictionary = {
@@ -41,6 +43,7 @@ func _ready() -> void:
 	if is_on(&"full_screen"):
 		_apply_window()
 	_apply_size()
+	get_tree().root.size_changed.connect(_apply_size)
 	add_child(DroneFeed.new())
 
 
@@ -107,8 +110,16 @@ func _apply_window() -> void:
 		else DisplayServer.WINDOW_MODE_WINDOWED)
 
 
+## Everything grows with the height of the window. If it is much wider than high, only up to
+## what it is with 1080 lines, so that the extra room goes to the map.
 func _apply_size() -> void:
-	get_tree().root.content_scale_factor = clampf(amount(&"interface_size"), 0.5, 1.0)
+	var root := get_tree().root
+	var factor := amount(&"interface_size")
+	if root.size.x > root.size.y * HUD.WIDE_ASPECT:
+		factor *= clampf(WIDE_LINES / root.size.y, SMALLEST_WIDE, 1.0)
+	factor = clampf(factor, 0.5, 1.0)
+	if not is_equal_approx(root.content_scale_factor, factor):
+		root.content_scale_factor = factor
 
 
 ## Windows over the game keep their keys to themselves, so this only hears the rest.
