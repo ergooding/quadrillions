@@ -10,6 +10,11 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-29
 
+### Melee units pass ranged ones when a group turns
+- **Decided by Evan:** that when units who fight hand to hand have to get through ranged ones on a group move, such as after turning around, the ranged ones try to get out of their way and they try to use the open space. That they go faster than the ranged ones, if they can, until the usual spacing is reached again. This is an exception to going as slow as the slowest, under "Groups stay together on the way".
+- **Result:** in `main`.
+- **Unconfirmed:** that it goes for all rows of the formation, so those who shoot also pass those who can't fight. That those in the way slow down to a quarter meanwhile. That whoever has arrived already stays where it is, and the others go around it. How early they step aside (6 cells) and how fast (60% of their speed).
+
 ### Built issues are closed, and what is left moves to new ones
 - **Decided by Evan:** "anything that points to a future state should be moved to a new issue but anything else that's been implemented can be closed".
 - **Why:** Evan is generally very happy with things as they are, and thinks it is a good spot to continue iterating.

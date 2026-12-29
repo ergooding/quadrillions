@@ -67,6 +67,11 @@ func goal() -> Vector3:
 	return Vector3.INF if _path.is_empty() else _path[-1]
 
 
+## The next point on its path, or INF without one.
+func next_spot() -> Vector3:
+	return _path[_next] if _next < _path.size() else Vector3.INF
+
+
 ## How far it still has to go along its path.
 func distance_left(from: Vector3) -> float:
 	var result := 0.0

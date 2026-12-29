@@ -81,6 +81,8 @@ var travel: Travel = null
 var together: Travel = null
 ## Who goes ahead of whom there, or null.
 var march: Formation.March = null
+## Set while it is beside its way, to let others of its group pass or to pass them.
+var is_aside: bool = false
 ## True once it has looked for the way to where it was sent last.
 var has_checked_way: bool = false
 ## Set while it waits for an elevator or is on it.

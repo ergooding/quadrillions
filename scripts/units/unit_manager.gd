@@ -40,6 +40,11 @@ const POST_SPACING: float = 1.0
 ## This close to its enemy, a unit no longer waits for those it marches with.
 const CHARGES_FROM: float = 6.0
 
+## Whoever steps aside needs so much free ground ahead there.
+const SEES_AHEAD: float = 0.5
+## And this close to a bend in its way it doesn't.
+const AT_BEND: float = 0.8
+
 ## A unit this close to the middle of its cells has got there.
 const ARRIVED: float = 0.6
 
@@ -666,6 +671,8 @@ func _update_unit(unit: PlayerUnit, delta: float) -> void:
 	elif not stops_to_fight or unit.order in [PlayerUnit.Order.GUARD, PlayerUnit.Order.HOLD]:
 		if unit.squad == null or not unit.squad.is_scattered():
 			unit.position = unit.mover.walk(unit.position, delta)
+			if unit.march != null and unit.mover.is_walking() and unit.mover.lift == null:
+				_step_aside(unit, delta)
 			_break_through(unit)
 			if unit.mover.lift != null:
 				elevators.wait(unit, unit.mover.lift)
@@ -1005,6 +1012,27 @@ func _attack(unit: PlayerUnit) -> void:
 # Movement
 # ---------------------------------------------------------------------------
 
+## Let others of its group pass, or get past them. See Passing.
+func _step_aside(unit: PlayerUnit, delta: float) -> void:
+	# As slow as it walks on this ground, so that it always gets further on its way.
+	var step := unit.march.passing.aside(unit) * unit.mover.ground_pace * delta
+	if step == Vector3.ZERO:
+		if unit.is_aside:
+			# Around whatever is between here and the way it was on.
+			unit.is_aside = false
+			unit.needs_path = true
+		return
+	if unit.position.distance_to(unit.mover.next_spot()) < AT_BEND:
+		return   # it has to get around the corner first
+	var next := unit.position + step
+	if not NavManager.is_open_line(next, next + unit.mover.facing * SEES_AHEAD, unit.travel):
+		return
+	unit.position = next
+	unit.is_aside = true
+	if unit.squad != null and not unit.march.passing.passing.has(unit):
+		unit.squad.step_aside(step)
+
+
 ## Push apart units that overlap, so that a squad doesn't look like one unit.
 ## Units standing at their post stay where they are, and so do those holding theirs.
 func _separate(delta: float) -> void:
@@ -1027,6 +1055,13 @@ func _separate(delta: float) -> void:
 				continue
 			if offset.length_squared() < 0.0001:
 				offset = Vector3.RIGHT.rotated(Vector3.UP, i * 2.4)
+			if unit.march != null and unit.march == units[j].march and (
+				Formation.row_of(unit) != Formation.row_of(units[j])
+			):
+				# Those who pass each other don't hold each other up.
+				offset -= unit.mover.facing * offset.dot(unit.mover.facing)
+				if offset.length_squared() < 0.0001:
+					continue
 			push += offset.normalized()
 		if push == Vector3.ZERO:
 			continue

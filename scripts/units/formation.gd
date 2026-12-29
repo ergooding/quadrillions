@@ -16,7 +16,8 @@ const WIDEST: int = 10
 
 ## Keeps those who were sent somewhere together in their places on the way: nobody gets further
 ## ahead than their row allows. Whoever has fallen behind catches up as fast as it can, and the
-## others go no faster than the slowest of them. A walking building can be among them.
+## others go no faster than the slowest of them. After a turn, those who belong in front pass the
+## others as fast as they can, see Passing. A walking building can be among them.
 class March:
 	## Whoever is further ahead than it should be goes this much slower at most, and slows
 	## down fully once it is so many cells too far. A little is allowed.
@@ -25,6 +26,8 @@ class March:
 	const SLACK: float = 0.5
 	## Whoever is this far behind the first hurries.
 	const HURRIES: float = 1.5
+	## Those who belong in front hurry until they are so close to their place ahead of the others.
+	const IN_PLACE: float = 0.25
 	## So much further back is each row.
 	const APART: float = 1.0
 	## If there is a hole this long between some and the rest, neither waits for the other.
@@ -36,6 +39,7 @@ class March:
 	var walkers: Dictionary = {}   # building among them -> WalkingBuildings.Walker
 	## What ground all of them can cross, or null if they all travel alike.
 	var together: Travel = null
+	var passing: Passing = Passing.new()
 
 	var _looked_at: int = -LOOKS_EVERY
 	var _ahead: Dictionary = {}    # who is on the way -> how far ahead of the last
@@ -47,25 +51,33 @@ class March:
 		if Engine.get_physics_frames() - _looked_at >= LOOKS_EVERY:
 			_looked_at = Engine.get_physics_frames()
 			_look()
+		if member is PlayerUnit:
+			passing.choose(member)
 		mover.held = 1.0
 		mover.pace = INF
 		if _ahead.has(member):
 			mover.held = clampf(1.0 - (_ahead[member] - SLACK) / EASES, SLOWEST, 1.0)
-			if _behind[member] < HURRIES:
+			if passing.passing.has(member):
+				mover.held = 1.0
+			elif _behind[member] < HURRIES:
 				mover.pace = _paces[member]
 
 	func _look() -> void:
 		_ahead.clear()
 		_behind.clear()
 		_paces.clear()
+		var standing: Array[PlayerUnit] = []   # who has got there already
 		var on_way: Array = []   # [how far it still has to go, who, speed], in its row
 		for member: Variant in rows:
 			if not is_instance_valid(member):
 				continue
 			var mover: Mover = null
 			if member is PlayerUnit:
-				if member.march == self and member.is_alive() and member.is_under_way:
-					mover = member.mover
+				if member.march == self and member.is_alive():
+					if member.is_under_way:
+						mover = member.mover
+					else:
+						standing.append(member)
 			elif walkers.has(member) and walkers[member].march == self:
 				mover = walkers[member].mover
 			if mover != null and mover.is_walking():
@@ -73,6 +85,7 @@ class March:
 					mover.distance_left(member.position) - rows[member] * APART, member, mover.speed])
 		on_way.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
 		var first := 0
+		var late: Dictionary = {}   # who has yet to pass others -> true
 		for i: int in range(on_way.size()):
 			if i + 1 < on_way.size() and on_way[i + 1][0] - on_way[i][0] <= LOST:
 				continue
@@ -84,7 +97,59 @@ class March:
 				_ahead[each[1]] = on_way[i][0] - each[0]
 				_behind[each[1]] = each[0] - on_way[first][0]
 				_paces[each[1]] = pace
+			_find_late(together, late)
 			first = i + 1
+		var bodies: Array[Passing.Body] = []
+		if not late.is_empty():
+			for each: Array in on_way:
+				bodies.append(_body_of(each[1], each[2]))
+			for unit: PlayerUnit in standing:
+				bodies.append(_body_of(unit, 0.0))
+		passing.update(bodies, late)
+
+	## Whoever isn't as far ahead of those behind it in the order as it belongs. together is
+	## sorted, the first in front.
+	func _find_late(together: Array, late: Dictionary) -> void:
+		var last_row := -1
+		var ahead_of := {}   # row -> how far the first of the rows behind it still has to go
+		for each: Array in together:
+			last_row = maxi(last_row, rows[each[1]])
+		for row: int in range(last_row):
+			for each: Array in together:
+				if rows[each[1]] > row:
+					ahead_of[row] = each[0]
+					break
+		for each: Array in together:
+			if each[1] is PlayerUnit and each[0] - ahead_of.get(rows[each[1]], INF) > IN_PLACE:
+				late[each[1]] = true
+
+	func _body_of(member: Variant, speed: float) -> Passing.Body:
+		var body := Passing.Body.new()
+		body.who = member
+		body.row = rows[member]
+		body.at = member.position
+		body.speed = speed
+		body.left = (walkers[member].mover if walkers.has(member) else member.mover).distance_left(body.at)
+		if member is PlayerUnit:
+			var unit: PlayerUnit = member
+			body.way = unit.mover.facing
+			body.travel = unit.travel
+			body.spots = unit.bodies()
+			if body.spots.size() > 3:
+				# Its column is as well described by a few of them.
+				var few := PackedVector3Array([body.at])
+				for i: int in range(0, body.spots.size(), 2):
+					few.append(body.spots[i])
+				body.spots = few
+			body.half = unit.data.radius if unit.width() <= 1 else unit.width() * 0.5
+			if unit.squad != null:
+				body.half += Squad.BESIDE
+		else:
+			body.way = walkers[member].mover.facing
+			body.spots = PackedVector3Array([body.at])
+			var footprint: Vector2i = member.get_meta("building_data").footprint
+			body.half = maxi(footprint.x, footprint.y) * 0.5
+		return body
 
 
 ## Everybody, those in front first.

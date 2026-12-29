@@ -502,11 +502,12 @@ Units are obstacles that walk, so that the player can rebuild the enemies' way a
 - Stalkers stand alone and never close the way.
 
 ## Armies
-An army is whatever is selected, or kept under a number. Units that are ordered to move, attack a spot, patrol or dig in together walk at the pace of the slowest.
+An army is whatever is selected, or kept under a number. Units that are ordered to move, attack a spot, patrol or dig in together walk at the pace of the slowest, once they are in their order.
 
 - **Walking buildings can be part of an army**, such as the Juggernaut. Units don't mix with other buildings. It gets Move, Attack, Stop and Hold along with the units, and stands behind them. With Attack it stops on the way while it can shoot at something. It doesn't patrol or dig in. Tab goes to its own actions.
 - **They stop on the side of the walls they were sent to.** If it gets tight, they stand closer together, and only go through a gap or around a wall once there is no room left. A click on a wall means the side that is closer to the cursor.
 - **They stay together on the way**: those who are ahead slow down, and those who have fallen behind hurry. Nobody waits for units that are very far behind. Close to an enemy, everybody fights.
+- **After a turn, those who belong in front pass the others.** They go as fast as they can until they are as far ahead as usual, and pick the widest gap. Those in their way slow down and step aside, as far as walls and cliffs allow. So Maulers get past Spitters when an army turns around.
 - **They arrange themselves** when they are sent somewhere together. From the front to the back: lines and squares that fight hand to hand, single units that do, lines and squares that shoot, single units that do, and those that can't fight. The front looks towards the locals' route after a Move, and ahead after an Attack or a Patrol. They keep that order on the way. A single type stands as before.
 - **Those that can't fight** come along behind when the others are sent to attack a spot, except for workers and gatherers.
 - **Dig in** turns an army into a ring that is closed all around. It takes at least one squad that can close the way. Workers, woodcutters and quarriers can't dig in.

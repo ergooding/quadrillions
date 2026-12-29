@@ -16,6 +16,8 @@ signal navmesh_updated
 const CLOSE: float = 0.3
 ## Close enough to a building to do something with it, such as the end of a way to its middle.
 const NEAR: float = 3.0
+## Room to leave to walls when somebody leaves its way.
+const WALL_ROOM: float = 0.25
 ## A ride counts as much as walking this far, with the wait.
 const RIDE_COST: float = 9.0
 
@@ -339,6 +341,22 @@ func standable(at: Vector3, travel: Travel = null) -> Vector3:
 	if BuildGrid.is_free(cell):
 		return at
 	return BuildGrid.cell_to_world_center(BuildGrid.nearest_free_cell(cell), Vector2i.ONE)
+
+
+## True if somebody can go straight from one spot to another, with the room to walls that the
+## navmesh keeps too. For short side steps: a way comes from find_path.
+func is_open_line(from: Vector3, to: Vector3, travel: Travel = null) -> bool:
+	if travel != null and not travel.is_plain():
+		return _grid_for(travel).is_open_line(from, to)
+	var steps := ceili(from.distance_to(to) / WALL_ROOM)
+	for i: int in range(steps + 1):
+		var at := from.lerp(to, float(i) / maxi(steps, 1))
+		for corner: Vector3 in [
+			Vector3(1, 0, 1), Vector3(1, 0, -1), Vector3(-1, 0, 1), Vector3(-1, 0, -1)
+		]:
+			if not BuildGrid.is_free(BuildGrid.world_to_cell(at + corner * WALL_ROOM)):
+				return false
+	return true
 
 
 ## Reset for scene reload. Called by GameRun before

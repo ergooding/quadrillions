@@ -158,6 +158,13 @@ func follow(leader: Vector3) -> void:
 		members[i].place = _trail[back] + (beside if i % 2 == 0 else -beside)
 
 
+## Have the whole column step to the side with its leader, except for who has no room there.
+func step_aside(step: Vector3) -> void:
+	for i: int in range(_trail.size()):
+		if NavManager.is_open_line(_trail[i] + step, _trail[i] + step):
+			_trail[i] += step
+
+
 ## They were somewhere else than behind their leader, and follow it again from here.
 func regroup() -> void:
 	_is_in_line = true

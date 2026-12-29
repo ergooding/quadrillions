@@ -80,6 +80,15 @@ func find_path(from: Vector3, to: Vector3) -> PackedVector3Array:
 
 
 ## A spot, or the nearest one with enough room.
+## True if something with its middle on a straight line fits everywhere along it.
+func is_open_line(from: Vector3, to: Vector3) -> bool:
+	var steps := ceili(from.distance_to(to) / LOOK_STEP)
+	for i: int in range(steps + 1):
+		if _pace_of(_to_point(from.lerp(to, float(i) / maxi(steps, 1)))) == 0.0:
+			return false
+	return true
+
+
 func standable(at: Vector3) -> Vector3:
 	return at if _pace_of(_to_point(at)) > 0.0 else _to_world(Vector2(_nearest_open(at)))
 
