@@ -642,7 +642,7 @@ def steam():
     return crush(out, 1.3)
 
 
-# Steps of the giants, and of nobody else.
+# Steps. Those of the giants are always heard, the others only of whoever is selected.
 
 def servo_step(size=1.0):
     """A motor whines up and down as the leg swings, and a metal foot comes down."""
@@ -669,6 +669,91 @@ def servo_step_large():
 
 def servo_step_huge():
     return servo_step(2.2)
+
+
+def step_heavy():
+    """A boot with plate on it, under far too much muscle."""
+    out = tone(0.2, rng.uniform(150, 185), 70, 0.025) * fade(0.2, 0.001, 0.035) * 1.5
+    out += noise(0.2, 250, 1400) * fade(0.2, 0.001, 0.012) * 0.6
+    put_once(out, ring_of(rng.uniform(750, 950), [1.0, 1.51, 2.37], 0.1, 0.018), 0.012, 0.4)
+    return out
+
+
+def step_heavy_many():
+    return gather(step_heavy, 6, 0.14, 0.36)
+
+
+def step_light():
+    """A boot, a strap and a buckle."""
+    out = tone(0.12, rng.uniform(210, 260), 120, 0.02) * fade(0.12, 0.001, 0.02)
+    out += noise(0.12, 500, 2200) * fade(0.12, 0.001, 0.01) * 0.6
+    put_once(out, noise(0.03, 2800, 5000) * fade(0.03, 0.001, 0.007), 0.045, 0.2)
+    return out
+
+
+def step_light_many():
+    return gather(step_light, 6, 0.12, 0.26)
+
+
+def step_claws():
+    """Three claws, one after the other, and the pad behind them."""
+    out = np.zeros(int(0.13 * RATE))
+    for i in range(3):
+        f = rng.uniform(1900, 3400)
+        put_once(out, noise(0.02, f, f * 1.5) * fade(0.02, 0.0006, 0.004), i * rng.uniform(0.008, 0.014),
+                 rng.uniform(0.5, 1.0))
+    put_once(out, tone(0.08, 190, 110, 0.02) * fade(0.08, 0.002, 0.018), 0.03, 0.9)
+    return out
+
+
+def step_claws_many():
+    return gather(step_claws, 6, 0.12, 0.27)
+
+
+def step_wet():
+    """A bare foot that sticks a little."""
+    out = noise(0.17, 250, 1300) * fade(0.17, 0.004, 0.02) * 0.7
+    out += tone(0.17, 160, 90, 0.03) * fade(0.17, 0.002, 0.025)
+    pitch = rng.uniform(260, 380)
+    put_once(out, tone(0.06, pitch, pitch * 2.1, 0.03) * fade(0.06, 0.012, 0.014), 0.06, 0.8)
+    return out
+
+
+def step_wet_many():
+    return gather(step_wet, 6, 0.14, 0.33)
+
+
+def step_walker():
+    """A thin metal leg with a small motor."""
+    out = np.zeros(int(0.17 * RATE))
+    t = seconds(0.07)
+    phase = np.cumsum(rng.uniform(620, 720) * (1.0 + 4.0 * t)) / RATE
+    zip_up = np.sin(2 * np.pi * phase) + 0.5 * np.sin(2 * np.pi * phase * 3)
+    put_once(out, zip_up * np.sin(np.pi * t / 0.07), 0.0, 0.3)
+    put_once(out, ring_of(rng.uniform(900, 1100), [1.0, 1.51, 2.37], 0.09, 0.016), 0.065, 0.8)
+    put_once(out, tone(0.08, 240, 140, 0.02) * fade(0.08, 0.001, 0.016), 0.065, 0.9)
+    return out
+
+
+def step_walker_many():
+    return gather(step_walker, 5, 0.12, 0.3)
+
+
+def step_wheel():
+    """A turn of an axle: a rattle, a tooth of the ratchet, and now and then a creak."""
+    length = 0.42
+    shape = np.sin(np.pi * seconds(length) / length)
+    out = noise(length, 90, 420) * shape * 0.5
+    for i in range(3):
+        put_once(out, ring_of(rng.uniform(1100, 1350), [1.0, 1.7], 0.05, 0.009),
+                 0.05 + i * 0.12, rng.uniform(0.4, 0.8))
+    pitch = rng.uniform(330, 460)
+    out += band(tone(length, pitch, pitch * 1.25, 0.2, "saw"), 400, 1800) * shape ** 2 * 0.22
+    return out
+
+
+def step_wheel_many():
+    return gather(step_wheel, 4, 0.15, 0.6)
 
 
 # Deaths: what is left of somebody falls down.
@@ -754,7 +839,9 @@ ONCE = [gun, gun_heavy, cannon, mortar, bow, spit, beam, landing, knock, knock_h
         clash_heavy, death, death_heavy, explosion, burst, collapse, switch, scatter, rifle,
         rifle_many, rail, great_gun, sling, heave, claw, claw_many, slash, slash_many, maul, shield, slam, piston,
         spear, spear_many, sword, sword_many, butt, butt_many, gears, lance, ram, steam, servo_step,
-        servo_step_large, servo_step_huge, death_city,
+        servo_step_large, servo_step_huge, step_heavy,
+        step_heavy_many, step_light, step_light_many, step_claws, step_claws_many, step_wet,
+        step_wet_many, step_walker, step_walker_many, step_wheel, step_wheel_many, death_city,
         death_kingdom, death_industry, death_clockwork, death_horse, death_timber, death_boiler]
 
 

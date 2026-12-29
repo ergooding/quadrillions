@@ -1,8 +1,10 @@
-[gd_resource type="Resource" script_class="SoundSet" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="SoundSet" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/sound/sound_set.gd" id="script"]
 [ext_resource type="Resource" path="res://resources/sound_data/claw.tres" id="strike"]
+[ext_resource type="Resource" path="res://resources/sound_data/step_heavy.tres" id="step"]
 
 [resource]
 script = ExtResource("script")
 strike = ExtResource("strike")
+step = ExtResource("step")

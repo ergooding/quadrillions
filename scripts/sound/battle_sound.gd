@@ -27,7 +27,7 @@ var mixer := SoundMixer.new()
 ## What is always heard of the selected thing.
 var _own: AudioStreamPlayer3D = null
 var _switch: AudioStreamPlayer3D = null
-## Those whose steps are heard: who -> [where it was, how far it is from its next step].
+## Those whose steps are heard: who -> [where it was, how far it is to its next step].
 var _walks: Dictionary = {}
 
 
@@ -124,26 +124,47 @@ static func _death_of(data: EntityData, usual: SoundKind) -> SoundKind:
 # Steps
 # ---------------------------------------------------------------------------
 
-## Only giants and walking buildings are heard as they walk, and nothing while they stand.
+## Whoever is selected is heard as it walks, everybody in it, so that an army is a cacophony.
+## Giants always are. Nobody makes a noise while standing.
 func _hear_steps() -> void:
 	var before := _walks
 	_walks = {}
 	for unit: PlayerUnit in unit_manager.units:
-		if unit.data.sound != null and unit.data.sound.step != null and unit.flight == null:
-			_walk(unit, unit.position, unit.data.sound, before)
+		var set := unit.data.sound
+		if set == null or set.step == null or unit.flight != null:
+			continue
+		var is_selected := selection.own_units.has(unit)
+		if not is_selected and not set.is_always_heard:
+			continue
+		var length := set.step_length if set.step_length > 0.0 else unit.data.stride
+		if unit.squad == null:
+			_walk(unit, unit.position, set.step, length, is_selected, before)
+			continue
+		for member: Squad.Member in unit.squad.members:
+			if member.flight == null:
+				_walk(member, member.position, set.step, length, is_selected, before)
 	for building: Node3D in BuildGrid.walking_buildings():
-		var data: BuildingData = building.get_meta("building_data")
-		if data.sound != null and data.sound.step != null:
-			_walk(building, building.position, data.sound, before)
+		var set := (building.get_meta("building_data") as BuildingData).sound
+		if set != null and set.step != null:
+			_walk(
+				building, building.position, set.step, set.step_length,
+				selection.buildings.has(building), before)
 
 
-func _walk(who: Object, at: Vector3, set: SoundSet, before: Dictionary) -> void:
-	var walk: Array = before.get(who, [at, set.step_length])
-	var left: float = walk[1] - Vector2(at.x - walk[0].x, at.z - walk[0].z).length()
-	if left <= 0.0:
-		left = set.step_length
-		voices.hear(set.step, at)
-	_walks[who] = [at, left]
+func _walk(
+		who: Object, at: Vector3, step: SoundKind, length: float, is_selected: bool,
+		before: Dictionary) -> void:
+	var walk: Array = before.get(who, [])
+	if walk.is_empty():
+		# Nobody in a group walks in step.
+		walk = [at, randf() * length]
+	var way := Vector2(at.x - walk[0].x, at.z - walk[0].z).length()
+	walk[0] = at
+	walk[1] -= way
+	if walk[1] <= 0.0:
+		walk[1] = length
+		voices.hear(step, at, 1.0, is_selected)
+	_walks[who] = walk
 
 
 # ---------------------------------------------------------------------------

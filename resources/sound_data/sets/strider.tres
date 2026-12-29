@@ -11,3 +11,4 @@ strike = ExtResource("strike")
 death = ExtResource("death")
 step = ExtResource("step")
 step_length = 1.2
+is_always_heard = true

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SoundKind" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/sound/sound_kind.gd" id="script"]
+[ext_resource type="AudioStream" path="res://resources/sounds/step_walker_1.wav" id="step_walker_1"]
+[ext_resource type="AudioStream" path="res://resources/sounds/step_walker_2.wav" id="step_walker_2"]
+[ext_resource type="AudioStream" path="res://resources/sounds/step_walker_3.wav" id="step_walker_3"]
+[ext_resource type="AudioStream" path="res://resources/sounds/step_walker_many_1.wav" id="step_walker_many_1"]
+[ext_resource type="AudioStream" path="res://resources/sounds/step_walker_many_2.wav" id="step_walker_many_2"]
+[ext_resource type="AudioStream" path="res://resources/sounds/step_walker_many_3.wav" id="step_walker_many_3"]
+
+[resource]
+script = ExtResource("script")
+sounds = Array[AudioStream]([ExtResource("step_walker_1"), ExtResource("step_walker_2"), ExtResource("step_walker_3")])
+many = Array[AudioStream]([ExtResource("step_walker_many_1"), ExtResource("step_walker_many_2"), ExtResource("step_walker_many_3")])
+many_from = 3
+loudness = -9.0
+weight = 0.2
+most = 3

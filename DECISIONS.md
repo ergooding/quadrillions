@@ -21,6 +21,11 @@ An explosion shoves the drone away from it, and it rattles until it has settled.
 - **Result:** in `main`.
 - **Unconfirmed:** that it goes for all rows of the formation, so those who shoot also pass those who can't fight. That those in the way slow down to a quarter meanwhile. That whoever has arrived already stays where it is, and the others go around it. How early they step aside (6 cells) and how fast (60% of their speed).
 
+### Selected units are heard as they walk
+- **Decided by Evan:** smaller units do have movement noises while they are selected, driven by the members of the group, so that moving a whole army sounds like a cacophony. This replaces that nothing smaller than a giant makes any, in the entry below.
+- **Result:** in `main`. Six kinds of steps, one for every few types of unit.
+- **Unconfirmed:** that they are only heard while the units walk and not while they stand, that everybody in a squad takes steps of their own, which types share a sound, and that locals stay silent as they walk when one is selected.
+
 ### Music follows the fight, and only giants make a noise as they move
 - **Decided by Evan:** music "somewhere between our current sounds and the starcraft 1 soundtrack for inspiration". After a sample: "i love the music approach and am very on board with it".
 - **Decided by Evan:** nothing smaller than one of the giants makes movement noises, and the giants sound more like RoboCop when he moves around. The noise that played while a unit was selected ("boom ssshk") was confusing. This replaces the sounds of their own that selected units and locals had in the direct feed.

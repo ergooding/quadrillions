@@ -9,3 +9,4 @@ script = ExtResource("script")
 strike = ExtResource("strike")
 step = ExtResource("step")
 step_length = 0.926
+is_always_heard = true

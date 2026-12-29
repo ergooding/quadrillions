@@ -7,9 +7,12 @@ extends Resource
 ## For a building that stands still: a loop that is heard while it is selected. Nothing in it
 ## should beat or sound like something that happens. Units have none.
 @export var own: AudioStream = null
-## Each step, for giants and walking buildings only, and how many cells lie between two.
+## Each step of a unit or a walking building. Of a squad, everybody takes their own.
 @export var step: SoundKind = null
-@export var step_length: float = 1.0
+## How many cells lie between two steps, or 0 for one in every round of its walk.
+@export var step_length: float = 0.0
+## True for giants, whose steps are heard of all of them. Others only while they are selected.
+@export var is_always_heard: bool = false
 ## A blow by hand. Shots are in the ShotLook of the weapon.
 @export var strike: SoundKind = null
 @export var death: SoundKind = null

@@ -7,3 +7,4 @@
 script = ExtResource("script")
 step = ExtResource("step")
 step_length = 1.0
+is_always_heard = true

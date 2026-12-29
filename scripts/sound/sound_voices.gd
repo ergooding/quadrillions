@@ -24,6 +24,7 @@ class Happening:
 	var count: float = 0.0
 	var sum: Vector3 = Vector3.ZERO
 	var times: int = 0
+	var is_selected: bool = false
 	var at: Vector3
 	var in_feed: bool = false
 	var rank: float = 0.0
@@ -54,8 +55,9 @@ func fill(mixer: SoundMixer) -> void:
 
 
 ## Something happens at a spot. count is how many of the usual it is worth. Call it as often as it
-## happens: this only writes it down.
-func hear(kind: SoundKind, at: Vector3, count: float = 1.0) -> void:
+## happens: this only writes it down. is_selected is for what somebody selected does: the direct
+## feed has it, however far from the one that leads.
+func hear(kind: SoundKind, at: Vector3, count: float = 1.0, is_selected: bool = false) -> void:
 	if kind == null:
 		return
 	var places: Dictionary = _waiting.get(kind, {})
@@ -70,6 +72,7 @@ func hear(kind: SoundKind, at: Vector3, count: float = 1.0) -> void:
 	happening.count += count
 	happening.sum += at
 	happening.times += 1
+	happening.is_selected = happening.is_selected or is_selected
 
 
 func update(delta: float) -> void:
@@ -99,11 +102,12 @@ func _judge(what: Happening) -> bool:
 	what.at = what.sum / what.times
 	if not vision.sees(what.at):
 		return false
-	what.in_feed = ear.is_in_feed(what.at)
+	var is_own := what.is_selected and ear.subject != null
+	what.in_feed = is_own or ear.is_in_feed(what.at)
 	# Four times as many sound about twice as loud, up to a point.
 	var doublings := log(maxf(what.count, 1.0)) / log(2.0)
 	what.loudness = (
-		what.kind.loudness + ear.loss(what.at, what.in_feed) + minf(doublings * 1.5, 7.0))
+		what.kind.loudness + ear.loss(what.at, what.in_feed, is_own) + minf(doublings * 1.5, 7.0))
 	var weight := minf(what.kind.weight + doublings * 0.07, 1.0)
 	what.rank = what.loudness + weight * WEIGHT_WORTH
 	return what.loudness > SoundEar.SILENT and (what.in_feed or weight >= ear.needed())
