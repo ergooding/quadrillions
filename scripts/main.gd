@@ -989,24 +989,24 @@ func _on_settlement_found(settlement: Settlement) -> void:
 	if spawner.waits_for_contact:
 		spawner.make_contact(settlement)
 		var warning := spawner.time_to_warning()
-		_tell("You have found the natives, and they have seen you. They will come%s." % (
-			", and warn the others in %s" % HUD.clock(warning) if warning >= 0.0 else ""), UiArt.RED)
+		_tell("The natives have seen you, and will come." if warning < 0.0 else (
+			"The natives have seen you. They warn the others in %s." % HUD.clock(warning)), UiArt.RED)
 	elif not spawner.do_all_know:
 		spawner.make_contact(settlement)
-		_tell("You have found another settlement of the natives. It will send some too.", UiArt.RED)
+		_tell("Another settlement has seen you. It will attack too.", UiArt.RED)
 	else:
 		_tell("You have found another settlement of the natives.", UiArt.RED)
 
 
 func _on_settlement_destroyed(_settlement: Settlement) -> void:
 	if _horde_manager.get_wave_spawner().waits_for_contact:
-		_tell("The settlement is destroyed, and the others know nothing. No natives come until you find them.")
+		_tell("Settlement destroyed. The others were never warned.")
 	else:
 		_tell("The settlement is destroyed.")
 
 
 func _on_others_warned() -> void:
-	_tell("The natives have warned each other. Waves can come from every settlement now.", UiArt.RED)
+	_tell("Every native settlement knows about you now.", UiArt.RED)
 
 
 ## Back to where the run was started from.
