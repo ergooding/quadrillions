@@ -4,9 +4,9 @@ can be seen, as in works.py.
 """
 from kit import *
 
-cloud = mat("cloud", (0.62, 0.60, 0.56), .9, edge=1.1)
+cloud = mat("cloud", (0.62, 0.60, 0.56), .9, edge=1.1, skin="wool")
 pinkish = mat("pink", (0.78, 0.52, 0.44), .4)
-soaked = mat("soaked", (1.0, 1.0, 1.0), .3, tinted=True, skin="skin")
+soaked = mat("soaked", (1.0, 1.0, 1.0), .3, tinted=True, skin="wet")
 
 
 def pad(w, d):
@@ -40,7 +40,11 @@ def barracks():
     pad(3, 2)
     Y, TOP, L, R = -.28, 1.52, -1.12, 1.12
     # The long house at the back
-    box(hull, 0, .60, .10, 2.70, .56, .66, .05, top=.97); box(tint, 0, .60, .76, 2.74, .62, .10, .03, top=.94, topy=.70); box(hull2, 0, .60, .86, 2.30, .20, .07, .02)
+    box(plank, 0, .60, .10, 2.70, .56, .66, .05, top=.97)
+    rod(carved, (-1.42, .62, 1.16), (1.42, .62, 1.16), .045, n=8)
+    for s in (-1, 1):
+        canopy([dyed, tarp] * 3 + [dyed], (-1.36, .62, 1.17), (1.36, .62, 1.17), .46, .40, .07, out=(0, s, 0), hem=.10)
+        for y in (.40, .82): rod(carved2, (s * 1.30, y, .70), (s * 1.32, .62, 1.16), .035, n=6)
     for i in range(6):
         x = -1.10 + i * .44; box(black, x, .315, .34, .26, .03, .20, .01); box(glow, x, .305, .38, .18, .02, .12, 0)
     for x in (-.88, 0, .88):
@@ -48,13 +52,13 @@ def barracks():
     # Where they go in, and where they come out
     for x in (L, R):
         w = .62
-        box(hull, x, Y + .24, .10, w, .10, .70, .02)
+        box(plank2, x, Y + .24, .10, w, .10, .70, .02)
         for s in (-1, 1):
-            box(hull, x + s * (w / 2 - .04), Y - .05, .10, .08, .62, .70, .02)
+            box(plank2, x + s * (w / 2 - .04), Y - .05, .10, .08, .62, .70, .02)
         box(hull2, x, Y - .05, .11, w - .16, .52, .03, 0); box(black, x, Y - .05, .14, w - .16, .52, .012, 0)
         for s in (-1, 1):
-            box(tint if x > 0 else pale, x + s * (w / 2 - .04), Y - .05, .80, .12, .68, .06, .015)
-        box(tint if x > 0 else pale, x, Y + .25, .80, w + .04, .12, .06, .015)
+            box(carved, x + s * (w / 2 - .04), Y - .05, .80, .12, .68, .06, .015)
+        box(carved, x, Y + .25, .80, w + .04, .12, .06, .015)
     box(hull, L, Y - .33, .10, .62, .08, .70, .02); box(pale, L, Y - .34, .80, .66, .12, .06, .015); box(black, L, Y - .378, .30, .34, .012, .30, .01)
     for i in range(3):
         box(pinkish, L - .10 + i * .10, Y - .386, .34 + .05 * (i % 2), .06, .01, .16, 0)
@@ -62,13 +66,13 @@ def barracks():
         box(paint, 0, 0, .02, .46, .05, .66, .015); box(hull2, 0, -.03, .10, .34, .02, .10, .005); box(hull2, 0, -.03, .42, .34, .02, .10, .005)
     box(cyan, R, Y - .375, .815, .44, .012, .035, 0)
     # The vat
-    cyl(hull2, 0, Y, .10, .46, .08, n=16); cyl(hull, 0, Y, .16, .42, .42, .45, n=16, bevel=.02); cyl(chrome, 0, Y, .54, .475, .06, n=16, bevel=.01); cyl(black, 0, Y, .585, .41, .02, n=16, bevel=0)
+    cyl(hull2, 0, Y, .10, .46, .08, n=16); cyl(plank, 0, Y, .16, .42, .42, .45, n=16, bevel=.02); cyl(gold, 0, Y, .24, .447, .05, n=16, bevel=0); cyl(chrome, 0, Y, .54, .475, .06, n=16, bevel=.01); cyl(fluid, 0, Y, .585, .41, .02, n=16, bevel=0)
     for a in (-2.4, -1.57, -.74):
         box(black, math.cos(a) * .43, Y + math.sin(a) * .43, .28, .16, .04, .18, .01, (0, 0, a + 1.57)); box(fluid, math.cos(a) * .445, Y + math.sin(a) * .445, .30, .11, .03, .14, 0, (0, 0, a + 1.57))
     with part("soup", (0, Y, .56)):
-        cyl(fluid, 0, 0, -.02, .40, .06, .38, n=16, bevel=.01)
+        cyl(fluid, 0, 0, -.02, .41, .085, .39, n=16, bevel=.01)
         for x, y, r in ((-.18, .10, .07), (.14, -.16, .09), (.20, .14, .05), (-.08, -.20, .05)):
-            ball(fluid, x, y, .035, r, (1, 1, .6), seg=8)
+            ball(fluid, x, y, .055, r, (1, 1, .6), seg=8)
     for s in (-1, 1):
         tube(hose, [(s * .40, Y + .20, .30), (s * .52, Y + .42, .40), (s * .40, .36, .62)], [.05] * 3, 8)
     with part("splash", (0, Y, .60)):

@@ -1,0 +1,84 @@
+// Metal, wood, cloth and clay, which everything made or alive is of. Each takes the light in a way
+// of its own, in the hard steps of the comic look. art/materials.py paints their tiles, in this
+// order: steel, enamel, rivets | boards, carved | canvas, wool | clay, wet, bricks, stones, shingles.
+// A model has the number of its tile plus MADE_FROM in the alpha of its color. Whatever includes
+// this includes it before cel.gdshaderinc, and sets the varyings in fragment().
+
+const float MADE_FROM = 100.0;
+const float STEEL = 0.0;
+const float ENAMEL = 1.0;
+const float LAST_METAL = 2.5;
+const float LAST_WOOD = 4.5;
+const float LAST_CLOTH = 6.5;
+const float WET = 8.0;
+// Below this a surface is plain, of nature or a light, and is lit like everything else.
+const float PLAIN = -0.5;
+
+// How deep the relief of the tiles looks, and how much metal mirrors.
+const float RELIEF = 1.25;
+const float MIRROR = 0.85;
+// How often a second clay looks touched again, and how far it moves then.
+const float TOUCHES = 8.0;
+const float TOUCH = 0.0035;
+
+uniform sampler2DArray made : filter_linear_mipmap_anisotropic, repeat_enable;
+
+// The number of its tile, or below PLAIN, and which way it is brushed or grown.
+varying float made_of;
+varying vec3 fibre;
+// The color of its glints.
+varying vec3 glint_color;
+
+// What metal mirrors: a deep sky that is white at the horizon, a hard dark line of woods, lit ground, and a lamp.
+vec3 around(vec3 r) {
+	r = normalize(r);
+	float lamp = dot(r, normalize(vec3(-0.35, 0.72, 0.55)));
+	// Bands with clean edges, by height, so that the colors stay true.
+	float up = r.y * 5.0;
+	float soft = max(fwidth(up), 0.02);
+	float h = (floor(up) + smoothstep(0.5 - soft, 0.5 + soft, fract(up))) / 5.0;
+	vec3 low = mix(vec3(0.05, 0.045, 0.06), vec3(0.30, 0.24, 0.16), smoothstep(-0.15, -0.7, h));
+	vec3 sky = mix(vec3(1.30, 1.22, 1.06), vec3(0.30, 0.40, 0.56), smoothstep(0.08, 0.42, h)) * mix(1.0, 0.72, smoothstep(0.5, 1.0, h));
+	float edge = max(fwidth(lamp), 0.004);
+	vec3 c = mix(low, sky, smoothstep(-0.01, 0.02, r.y));
+	return c + vec3(1.5, 1.45, 1.3) * smoothstep(0.93 - edge, 0.93 + edge, lamp);
+}
+
+// In three steps with clean edges.
+float in_steps(float v) {
+	float s = v * 3.0;
+	return clamp((floor(s) + smoothstep(0.42, 0.58, fract(s))) / 3.0, 0.0, 1.0);
+}
+
+// How much light falls on it, and what it glints with.
+void made_light(float kind, vec3 along_it, vec3 glint, vec3 normal, vec3 to_light, vec3 view, out vec3 lit, out vec3 gleam) {
+	float ndl = dot(normal, to_light);
+	vec3 h = normalize(to_light + view);
+	float nh = max(dot(normal, h), 0.0);
+	float nv = max(dot(normal, view), 0.0);
+	lit = vec3(max(ndl, 0.0));
+	gleam = vec3(0.0);
+	if (kind < LAST_METAL) {
+		float along = dot(along_it, h);
+		float streak = pow(max(1.0 - along * along, 0.0), 40.0) * pow(nh, 6.0);
+		float sharp = pow(nh, 44.0) * 1.8;
+		if (kind < STEEL + 0.5) { sharp = mix(pow(nh, 90.0), streak, 0.55) * 2.6; } else if (kind < ENAMEL + 0.5) { sharp = pow(nh, 110.0) * 1.7; }
+		gleam = glint * sharp;
+	} else if (kind < LAST_WOOD) {
+		lit = vec3(max((ndl + 0.15) / 1.15, 0.0));
+		float along = dot(along_it, h);
+		gleam = vec3(0.30, 0.24, 0.16) * pow(max(1.0 - along * along, 0.0), 14.0) * pow(nh, 8.0);
+	} else if (kind < LAST_CLOTH) {
+		lit = vec3(max((ndl + 0.45) / 1.45, 0.0)) * 0.95;
+		gleam = vec3(0.16) * pow(1.0 - nv, 2.5) * max(ndl + 0.3, 0.0);
+	} else {
+		// Light goes a little way into clay, and red comes back out furthest.
+		vec3 wrap = vec3(0.36, 0.32, 0.29);
+		lit = max((vec3(ndl) + wrap) / (1.0 + wrap), vec3(0.0));
+		gleam = vec3(0.17 * pow(nh, 14.0) + 0.10 * pow(nh, 60.0));
+		if (abs(kind - WET) < 0.5) { gleam = vec3(1.1 * pow(nh, 70.0) + 0.25 * pow(nh, 12.0)); }
+	}
+	lit = vec3(in_steps(lit.r), in_steps(lit.g), in_steps(lit.b));
+	gleam = floor(gleam * 4.0 + 0.5) / 4.0;
+	gleam *= step(0.0, ndl);
+}

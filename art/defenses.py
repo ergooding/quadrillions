@@ -15,16 +15,19 @@ def run(x0, x1):
     """Wall along X, from x0 to x1."""
     w, x = x1 - x0, (x0 + x1) / 2
     box(hull2, x, 0, -.6, w, .72, .74, 0)
-    box(hull, x, 0, .14, w, .64, .86, 0, topy=.72)
-    box(pale, x, 0, 1.0, w, .56, .13, 0)
+    box(plank, x, 0, .14, w, .64, .86, 0, topy=.72)
+    box(hull, x, 0, 1.0, w, .56, .13, 0)
     for s in (-1, 1):
-        box(hull, x, s * .22, 1.13, w, .09, .13, 0)
+        box(carved, x, s * .22, 1.13, w, .10, .13, 0)
 
 
 reset()
 with part("post"):
     box(hull2, 0, 0, -.6, .84, .84, .74, .05)
-    box(hull, 0, 0, .14, .76, .76, 1.06, .07, top=.82)
+    box(plank2, 0, 0, .14, .70, .70, 1.06, .03, top=.82)
+    for sx in (-1, 1):
+        for sy in (-1, 1): rod(carved, (sx * .36, sy * .36, .06), (sx * .30, sy * .30, 1.34), .085, .075, n=9)
+    for z in (.34, 1.02): box(hull2, 0, 0, z, .84 - .10 * z, .84 - .10 * z, .07, .02)
     for i in range(4):
         a = i * math.pi / 2
         x, y, _ = at(.352, a, 0)
@@ -41,10 +44,10 @@ with part("diagonal"):                        # to a neighbor that it only touch
 with part("straight"):
     run(-.5, .5)
     for s in (-1, 1):                         # an armor plate with a stripe, and a strut at each seam
-        box(hull2, 0, s * .315, .3, .72, .05, .46, .02, (s * .1, 0, 0))
+        box(hull2, 0, s * .315, .3, .60, .05, .34, .02, (s * .1, 0, 0))
         box(paint, 0, s * .325, .4, .5, .05, .13, .01, (s * .1, 0, 0))
         for x in (-.44, .44):
-            box(hull2, x, s * .3, .1, .1, .14, .95, .02, topy=.6)
+            rod(carved2, (x, s * .34, .05), (x, s * .25, 1.10), .062, .055, n=8)
     box(cyan, 0, 0, 1.12, .5, .07, .03, 0)
 export("wall", ground=None)
 
@@ -57,8 +60,10 @@ SIDES = (-1, 1)
 def tower_base(r, top, bands=1):
     """An eight-sided foot that holds on to the ground with four claws."""
     cyl(hull2, 0, 0, 0, r + .05, .14, r, n=8, turn=E8, bevel=.03)
-    cyl(hull, 0, 0, .14, r * .96, top * .42, r * .74, n=8, turn=E8, bevel=.03)
-    cyl(pale, 0, 0, .14 + top * .42, r * .84, .07, r * .78, n=8, turn=E8, bevel=.02)
+    cyl(plank, 0, 0, .14, r * .96, top * .42, r * .74, n=8, turn=E8, bevel=.03)
+    cyl(hull2, 0, 0, .14 + top * .42, r * .84, .07, r * .78, n=8, turn=E8, bevel=.02)
+    for i in range(8):
+        a = i * math.tau / 8 + E8; rod(carved, at(r * .99, a, .12), at(r * .78, a, .14 + top * .44), .042, .036, n=7)
     for i in range(4):
         a = i * math.pi / 2 + math.pi / 4
         tube(hull2, [at(r * .74, a, top * .50), at(r * 1.12, a, top * .36), at(r * 1.18, a, .12), at(r * 1.26, a, .0)], [.055, .075, .06, .03], 6)
@@ -73,7 +78,7 @@ def neck(z0, z1, r, rings):
     cyl(black, 0, 0, z0, r * .7, z1 - z0, n=10, bevel=0)
     h = (z1 - z0) / rings
     for i in range(rings):
-        cyl(hull if i % 2 else tint, 0, 0, z0 + h * (i + .12), r * (1.05 - .05 * i), h * .72, r * (.95 - .05 * i), n=10, bevel=.02)
+        cyl(knit if i % 2 else dyed, 0, 0, z0 + h * (i + .12), r * (1.05 - .05 * i), h * .72, r * (.95 - .05 * i), n=10, bevel=.02)
         box(pale, 0, r * .98, z0 + h * (i + .2), .10, .14, h * .5, .02, top=.6)
     for s in SIDES:
         rod(hull2, (s * r * 1.2, -.05, z0 - .02), (s * r * 1.12, -.05, z0 + (z1 - z0) * .55), .035, n=8); rod(chrome, (s * r * 1.12, -.05, z0 + (z1 - z0) * .5), (s * r * 1.02, -.05, z1), .022, n=8)
@@ -220,7 +225,10 @@ neck(.62, 1.60, .24, 4)
 with part("turret", (0, 0, 1.62)):                # a long skull of steel
     cyl(hull2, 0, 0, 0, .29, .07, n=16)
     box(hull, 0, .12, .06, .54, .54, .34, .08, top=.74); box(hull, 0, -.20, .08, .44, .26, .26, .05, top=.8)
-    box(tint, 0, .10, .39, .22, .44, .06, .02); box(pale, 0, -.17, .32, .40, .28, .07, .03, (.22, 0, 0), top=.8)
+    canopy([dyed, tarp, dyed, tarp], (-.36, .44, .50), (.36, .44, .50), .66, .06, .05, hem=.12)
+    for q in SIDES:
+        for y in (-.18, .42): rod(carved, (q * .30, y, .30), (q * .33, y, .49), .022, n=6)
+    box(pale, 0, -.17, .32, .40, .28, .07, .03, (.22, 0, 0), top=.8)
     for s in SIDES:
         box(hull2, s * .28, .08, .10, .09, .44, .22, .03, top=.75); box(paint, s * .322, .16, .16, .03, .16, .08, .01)
     lens(0, -.335, .30, .062)

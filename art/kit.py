@@ -28,24 +28,31 @@ def reset(detail=1.0, worn=True):
         bpy.data.objects.remove(o)
 
 
-# Which tile of textures.py a material shows. One without a tile stays plain, such as lights.
+# The tiles of textures.py, which only nature still shows.
 SKINS = ["hull", "machine", "plate", "paint", "chrome", "metal", "bone", "flesh",
          "skin", "hide", "slime", "hose", "cloth", "stone", "wood", "rust",
          "leaf", "brick", "masonry", "roof", "iron", "fabric", "planks"]
+# The four materials that everything made or alive is of, see materials.py: metal, wood, cloth and
+# clay. The game lights each in its own way. Their tiles count from 100.
+MADE = ["steel", "enamel", "rivets", "boards", "carved", "canvas", "wool", "clay", "wet", "bricks", "stones", "shingles"]
+METAL = ("steel", "enamel", "rivets")
+# Which tile a material shows. One without a tile stays plain.
 SURFACE = {
-    "hull": "hull", "hull2": "machine", "pale": "plate", "paint": "paint", "tint": "paint", "rust": "rust",
-    "gold": "metal", "violet": "cloth", "bone": "bone", "flesh": "flesh", "slime": "slime", "pus": "slime", "skin": "skin",
-    "core": "slime", "suit": "cloth", "chrome": "metal", "hose": "hose", "fluid": "slime",
+    "hull": "rivets", "hull2": "rivets", "dark": "rivets", "pale": "boards", "paint": "enamel", "tint": "enamel", "rust": "steel",
+    "gold": "steel", "violet": "canvas", "glass": "canvas", "bone": "clay", "flesh": "wet", "slime": "wet", "pus": "wet", "skin": "clay",
+    "suit": "canvas", "chrome": "steel", "hose": "wool",
     # cult.py
-    "tskin": "skin", "hide": "hide", "pink": "skin", "greyhide": "hide", "sallow": "skin", "gum": "hose", "goo": "slime",
-    "chromium": "chrome", "bright": "metal", "night": "machine", "old": "hide",
+    "tskin": "clay", "hide": "clay", "pink": "clay", "greyhide": "clay", "sallow": "clay", "gum": "wet", "pit": "clay",
+    "chromium": "steel", "bright": "steel", "night": "rivets", "old": "canvas",
+    # what shines by itself
+    "core": "slime", "fluid": "slime", "goo": "slime",
     # landscape.py and finds.py
     "bark": "wood", "wood": "wood", "heart": "wood", "stone": "stone", "stone_pale": "stone", "crag": "stone", "crag_pale": "stone",
     "chip": "stone", "grit": "stone", "leaf_low": "leaf", "leaf": "leaf", "leaf_tip": "leaf", "cap": "leaf", "cap_top": "leaf", "meat": "flesh",
 }
 SHOWS = {}              # name of a material -> its tile, or None
 TILE = 2.0              # cells that a tile covers
-MADE = [0]              # shapes so far, so that each starts at another spot of its tile
+SHAPES = [0]            # shapes so far, so that each starts at another spot of its tile
 
 
 # --- materials ----------------------------------------------------------------
@@ -53,7 +60,7 @@ MADE = [0]              # shapes so far, so that each starts at another spot of 
 def mat(name, color, rough=0.6, light=0.0, tinted=False, alive=False, edge=None, skin=None):
     """light: how much it shines by itself. tinted: takes the color of the building type.
     alive: breathes, or pulses if it shines; 1 also has veins, and slime has a little less. Edges are drawn lighter, like worn paint.
-    skin: the tile of textures.py it shows, if not the one that SURFACE has for its name."""
+    skin: the tile it shows, of MADE or SKINS, if not the one that SURFACE has for its name."""
     m = bpy.data.materials.new(name)
     SHOWS[m.name] = skin or SURFACE.get(name)
     MATS[m.name] = (color, light, rough, tinted, alive)   # Blender adds a number if the name is taken
@@ -65,20 +72,27 @@ def mat(name, color, rough=0.6, light=0.0, tinted=False, alive=False, edge=None,
     SHOWS[e.name] = SHOWS[m.name]
     MATS[e.name] = (tuple(min(1.0, c * k + 0.015) for c in color), 0.0, rough * .8, tinted, False)
     m["edge"] = e.name
+    if SHOWS[m.name] in METAL:               # worn bare along its edges, and polished there
+        dim = max(color)
+        SHOWS[e.name] = "steel"
+        bare = (.30, .32, .37) if dim < .06 else (.52, .55, .61) if dim < .14 else (.80, .83, .88)
+        if SHOWS[m.name] == "steel" and max(color) - min(color) > .2:      # brass and copper
+            bare = tuple(min(1.0, c * 1.35 + .10) for c in color)
+        MATS[e.name] = (bare, 0.0, .1, False, False)
     return m
 
 
-hull = mat("hull", (0.20, 0.22, 0.25), 0.5)
-hull2 = mat("hull2", (0.085, 0.093, 0.112), 0.5)
-pale = mat("pale", (0.50, 0.49, 0.45), 0.6, edge=1.4)
+hull = mat("hull", (0.34, 0.36, 0.40), 0.5)
+hull2 = mat("hull2", (0.17, 0.175, 0.20), 0.5)
+pale = mat("pale", (0.52, 0.32, 0.155), 0.6, edge=1.4)
 paint = mat("paint", (0.80, 0.42, 0.03), 0.5, edge=1.5)
 tint = mat("tint", (1.0, 1.0, 1.0), 0.5, tinted=True, edge=1.4)
 black = mat("black", (0.02, 0.02, 0.025))
-rust = mat("rust", (0.22, 0.09, 0.04), 0.85)
-gold = mat("gold", (0.85, 0.50, 0.07), 0.35, edge=1.3)
+rust = mat("rust", (0.62, 0.26, 0.10), 0.85)
+gold = mat("gold", (0.85, 0.55, 0.16), 0.35, edge=1.3)
 violet = mat("violet", (0.24, 0.05, 0.27), 0.85)
-glass = mat("glass", (0.9, 0.42, 0.06), 0.1)
-bone = mat("bone", (0.66, 0.55, 0.38), 0.65)
+glass = mat("glass", (0.80, 0.30, 0.06), 0.1)
+bone = mat("bone", (0.80, 0.70, 0.50), 0.65)
 flesh = mat("flesh", (0.50, 0.11, 0.11), 0.3, alive=True)
 slime = mat("slime", (0.50, 0.56, 0.13), 0.08, alive=0.6)
 pus = mat("pus", (0.86, 0.66, 0.26), 0.12, alive=0.6)
@@ -93,7 +107,17 @@ visor = mat("visor", (0.3, 0.9, 1.0), light=1.0)
 chrome = mat("chrome", (0.80, 0.82, 0.86), 0.25, edge=1.1)
 fluid = mat("fluid", (0.40, 1.0, 0.15), light=0.9)
 amber = mat("amber", (1.0, 0.45, 0.05), light=0.8)
-hose = mat("hose", (0.03, 0.03, 0.035), 0.5)
+hose = mat("hose", (0.13, 0.10, 0.12), 0.5)
+plank = mat("plank", (0.46, 0.27, 0.12), .8, skin="boards", edge=1.5)
+plank2 = mat("plank2", (0.27, 0.155, 0.08), .8, skin="boards", edge=1.5)
+carved = mat("carved", (0.56, 0.35, 0.17), .8, skin="carved", edge=1.4)
+carved2 = mat("carved2", (0.30, 0.17, 0.085), .8, skin="carved", edge=1.4)
+tarp = mat("tarp", (0.70, 0.60, 0.43), .9, skin="canvas", edge=1.2)
+sail = mat("sail", (0.72, 0.17, 0.08), .9, skin="canvas", edge=1.2)
+dyed = mat("dyed", (1.0, 1.0, 1.0), .9, tinted=True, skin="canvas", edge=1.2)
+knit = mat("knit", (0.60, 0.16, 0.12), .9, skin="wool")
+smooth_clay = mat("smooth_clay", (0.72, 0.60, 0.44), .9, skin="clay")
+rope_ = mat("rope", (0.62, 0.48, 0.28), .9, skin="wool")
 
 
 # --- shapes ---------------------------------------------------------------------
@@ -119,8 +143,8 @@ def mesh(name, verts, faces, m, bevel=0.0, loc=(0, 0, 0), rot=(0, 0, 0), smooth=
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     bm.to_mesh(me); bm.free()
     # Every shape shows another spot of its tile, but the same one in every pose of a unit.
-    MADE[0] += 1
-    off = (MADE[0] * .618034 % 1 * TILE, MADE[0] * .754878 % 1 * TILE)
+    SHAPES[0] += 1
+    off = (SHAPES[0] * .618034 % 1 * TILE, SHAPES[0] * .754878 % 1 * TILE)
     lay = me.uv_layers.new(name="tile").data
     for f in me.polygons:
         for k in f.loop_indices:
@@ -260,6 +284,44 @@ def sheet(m, a, b, sag=0.0, n=5, thick=0.012):
     return mesh("sheet", v, f, m, 0, smooth=True)
 
 
+def curtain(m, a, b, drop, folds=5, deep=.05, flare=0.0, out=(0, -1, 0), ragged=.0, thick=.012):
+    """Cloth that hangs in folds from the line between a and b."""
+    a, b, out = Vector(a), Vector(b), Vector(out).normalized()
+    n = folds * 4
+    top, low = [], []
+    for i in range(n + 1):
+        t = i / n; w = math.cos(t * folds * math.tau)
+        p = a.lerp(b, t)
+        top.append(p + out * w * deep * .35)
+        low.append(p + out * (w * deep + flare) - Vector((0, 0, drop * (1 - ragged * (.5 + .5 * math.sin(i * 2.4))))))
+    return sheet(m, top, low, 0.0, 4, thick)
+
+
+def canopy(ms, a, b, reach, fall, sag=.05, out=(0, -1, 0), hem=.10):
+    """A striped awning from the wall between a and b, with a scalloped hem."""
+    a, b, out = Vector(a), Vector(b), Vector(out).normalized()
+    n = len(ms)
+    for i, m in enumerate(ms):
+        p, q = a.lerp(b, i / n), a.lerp(b, (i + 1) / n)
+        k = 4
+        row = lambda s: [p.lerp(q, j / k) + Vector((0, 0, -sag * .35 * math.sin(math.pi * j / k))) + (out * reach - Vector((0, 0, fall))) * s for j in range(k + 1)]
+        sheet(m, row(0), row(1), sag, 5, .014)
+        edge = row(1)
+        sheet(m, edge, [e - Vector((0, 0, hem * (.45 + .55 * math.sin(math.pi * j / k)))) for j, e in enumerate(edge)], 0, 2, .014)
+
+
+def tie(p, q, sag=.08, r=.018):
+    p, q = Vector(p), Vector(q)
+    return tube(rope_, [p, p.lerp(q, .5) - Vector((0, 0, sag)), q], [r] * 3, 6)
+
+
+def pennant(m, x, y, z, w, h, way=1):
+    """A flag that waves, on a pole that is already there."""
+    top = [(x + way * w * i / 6, y + .05 * math.sin(i * 1.3), z - .03 * i / 6) for i in range(7)]
+    low = [(x + way * w * i / 6, y + .05 * math.sin(i * 1.3 + .5), z - h * (1 - .55 * i / 6)) for i in range(7)]
+    return sheet(m, top, low, 0, 3, .010)
+
+
 def string(p, q, r=0.02, sag=0.1):
     """Slime that hangs between two spots."""
     p, q = Vector(p), Vector(q)
@@ -319,7 +381,7 @@ class part:
         self.name, self.pivot, self.turn, self.parent, self.own_space, self.size = name, Vector(pivot), turn, parent, own_space, size
 
     def __enter__(self):
-        MADE[0] = 0
+        SHAPES[0] = 0
         self.before = set(bpy.data.objects)
 
     def __exit__(self, *_):
@@ -433,7 +495,7 @@ def _join(p, scale, ground):
     tile = me.uv_layers.new(name="tile")
     k = 0
     for f, name in zip(faces, paints):
-        which = SKINS.index(SHOWS[name]) if SHOWS[name] else 255
+        which = 255 if SHOWS[name] is None else 100 + MADE.index(SHOWS[name]) if SHOWS[name] in MADE else SKINS.index(SHOWS[name])
         color, light, rough, tinted, alive = MATS[name]
         for _ in f:
             open_ = 1.0 if light else .42 + .58 * min(1.0, shade[k] * 1.25)

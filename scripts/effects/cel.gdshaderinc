@@ -7,6 +7,8 @@
 #define CEL_ROUGHNESS ROUGHNESS
 #endif
 
+// With FOUR_MATERIALS defined, and materials.gdshaderinc included before this, what is metal, wood,
+// cloth or clay is lit in its own way.
 const float OUTLINED = 0.9;
 // The same for trees and rocks, which mist may cover. mist.gdshader tells them from units and buildings.
 const float SCENERY = 0.94;
@@ -23,6 +25,16 @@ vec3 vivid(vec3 plain, float strength) {
 }
 
 void light() {
+#ifdef FOUR_MATERIALS
+	if (made_of > PLAIN) {
+		vec3 lands;
+		vec3 gleam;
+		made_light(made_of, fibre, glint_color, NORMAL, LIGHT, VIEW, lands, gleam);
+		float open = smoothstep(0.4, 0.6, ATTENUATION);
+		DIFFUSE_LIGHT += lands * open * LIGHT_COLOR / PI + (1.0 - lands * open) * SHADE;
+		SPECULAR_LIGHT += gleam * open * LIGHT_COLOR / PI;
+	} else {
+#endif
 	float facing = dot(NORMAL, LIGHT);
 	// What the sun only grazes counts as turned away, because shadows are speckled there.
 	float lit = step(0.12, facing) * HALF_LIGHT + step(0.42, facing) * (1.0 - HALF_LIGHT);
@@ -30,4 +42,7 @@ void light() {
 	DIFFUSE_LIGHT += lit * SUNLIGHT * LIGHT_COLOR / PI + (1.0 - lit) * SHADE;
 	float glint = pow(max(dot(NORMAL, normalize(LIGHT + VIEW)), 0.0), mix(160.0, 14.0, CEL_ROUGHNESS));
 	SPECULAR_LIGHT += step(0.5, glint) * step(CEL_ROUGHNESS, 0.8) * step(0.01, lit) * GLINT * LIGHT_COLOR / PI;
+#ifdef FOUR_MATERIALS
+	}
+#endif
 }

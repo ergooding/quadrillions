@@ -11,7 +11,8 @@ Without Blender, such as in the cloud, `pip install bpy` does the same: run a sc
 
 | Script | Makes |
 |---|---|
-| `textures.py` | The textures of everything, not in Blender: `python3 art/textures.py`, with numpy and Pillow |
+| `materials.py` | The four materials of everything made or alive, not in Blender: `python3 art/materials.py`, with numpy and Pillow |
+| `textures.py` | The textures of nature and the ground, not in Blender: `python3 art/textures.py`, with numpy and Pillow |
 | `sounds.py` | The sounds, not in Blender either: `python3 art/sounds.py`, with numpy. See [sound](../scripts/sound/CLAUDE.md) |
 | `stacker/` | Guns, marches and footsteps, stacked from what happens in them. `sounds.py` runs it. See [sound](../scripts/sound/CLAUDE.md) |
 | `shaper/` | How Evan shapes sounds in the [unit editor](../editor/CLAUDE.md), and the scripts that put the result into the game |
@@ -63,10 +64,11 @@ Buildings are clean colony machines, onto which bone and flesh are grafted as th
 - Nothing may float: whatever sits beside a machine needs a bracket, a rod or a hose that one can see.
 - `export` packs every file (`pack.py`), so poses cost less than half of what they would. Keep a unit near 15 MB.
 - **What an upgrade adds to a unit** is made inside `with p.graft("1"):`, at the end of the function, from the same joints as the rest. It is only added, never taken away, and must be seen from the game's camera.
-- **Every material shows a tile of `skins.png`**: the one that `SURFACE` in `kit.py` has for its name, or the `skin` it is given. Shapes from `kit.py` lay the tile on by themselves, along a limb and around it, so that it stays in place when the limb moves. What shines, `black` and the faces of natives stay plain. A tile holds light and dark, not the color, so use one there is before you paint another.
+- **Everything made or alive is of metal, wood, cloth or clay**, and each takes the light in its own way. Metal mirrors, and is worn bare along its edges. Wood has grain. Cloth is soft and stirs in the wind. Clay is flesh, bone, skin, brick and stone, and moves a little as if it were touched between pictures. Why: "Buildings and units will be made of metal, wood, cloth and clay" in [DECISIONS.md](../DECISIONS.md).
+- **Every material shows a tile**, one of `MADE` (painted by `materials.py`) or, for nature, of `SKINS`: the one that `SURFACE` in `kit.py` has for its name, or the `skin` it is given. Shapes from `kit.py` lay the tile on by themselves, along a limb and around it, so that it stays in place when the limb moves. `black` and lights stay plain. A tile holds light and dark, not the color, so use one there is before you paint another.
 - **What is painted reads from afar as nothing**, because it blurs. What must be seen from the game's camera is still a shape or a color.
 - **Tiles of natives are clean**: brick, cut stone, shingles, riveted iron. Rust, dirt, moss, patches and veins are for the player and for nature.
-- A new tile is a function in `textures.py` and a name at the end of `SKINS` there and in `kit.py`. Set the number of slices in the `.import` file too.
+- A new tile of nature is a function in `textures.py` and a name at the end of `SKINS` there and in `kit.py`. One of the four materials goes into `materials.py` and `MADE`, and its place there decides how it is lit, see `materials.gdshaderinc`. Set the number of slices in the `.import` file too.
 - Models are made whole. Damage comes from the shader, so don't model any wear.
 - **A tower must work inside a wall**, which hides everything below 1.26: put the turret and what upgrades add above that. No barrel may point along the view of the camera, 55 degrees up, or one only sees a hole.
 - A turret is a head on a neck. **What an improvement adds shows what it does**, in the same way on every turret, and one can count its levels: damage makes what it shoots bigger (a wider barrel, a mouth around it, a throat that shoots along), speed gives it hands that load it (one, two, and a heart that drives them), range gives it one more eye on a stalk per level and a longer barrel, and fire is a flame that burns at its mouth. All of it moves in `fire`. A part of an improvement can be called `speed_1_arm`: what comes after the level is free. Why: "Upgrades of towers show what they do" in [DECISIONS.md](../DECISIONS.md).

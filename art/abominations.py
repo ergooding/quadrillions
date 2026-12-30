@@ -20,6 +20,13 @@ def mauler(p):
     chew = p.do(.55, [(0, .5), (.16, .5), (.28, 1.25), (.40, 1.25), (.46, 0, "in"), (.54, .45), (.61, .05), (.70, .5)], [(0, .55), (.80, .55), (.84, 1), (.87, .1, "in"), (.91, .8), (.94, .1, "in")])
     blob(tskin, m + V((0, .10, 0)), .19 + .05 * fed, (1.15, .8, 1), B.Rc, .08, 11)
     m += B.way(0, -.05 * fed, 0); maw(m, B.way(0, -1, -.02), .165 + .035 * min(chew, 1), 10, chew); drip(m + B.way(.05, -.07, -.13), .13, .02)
+    # A rag around its hips, a yoke of wood on its back, and a sling of canvas
+    for s in (-1, 1):
+        y = s * -.215
+        curtain(dyed if s > 0 else tarp, B.h(-.17 * s, y, .10), B.h(.17 * s, y, .10), .36, 3, .030, .03, B.Rp @ V((0, -s, 0)), .25)
+    tube(rope_, [B.h(.23 * math.cos(a), .20 * math.sin(a), .11) for a in [i * math.tau / 10 for i in range(11)]], [.028] * 11, 6)
+    rod(carved, B.c(-.50, .17, .20), B.c(.50, .17, .24), .06, .05, n=8)
+    for s in (-1, 1): tube(sail, [B.c(s * .20, .20, .22), B.c(s * .27, -.06, .25), B.c(s * .22, -.25, .02), B.c(s * .14, -.26, -.14)], [.022, .030, .028, .018], 6)
     # Its head is sunk between the shoulders, and looks ahead whatever they do
     H = turned(p.do(0, [(0, -.25), (.32, .1), (.46, 0), (.84, .2)], [(0, 0), (.08, 0), (.15, .75), (.36, .75), (.46, -.75), (.68, -.75), (.78, 0)]), p.do(.05, [(0, .30), (.32, .1), (.40, .5), (.50, .5), (.84, -.05)], [(0, .1)])); hc = B.c(0, -.20, .20); q = lambda *z: hc + H @ V(z)
     tube(grey, [B.c(0, .02, .14), hc], [.15, .11], 7); blob(tskin, hc, .135, (.9, 1.1, 1), H, .06, 11)

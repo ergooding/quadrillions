@@ -19,7 +19,7 @@ The game can be played from the menu to the end of a campaign. Most of it was bu
 | **Tutorial**: a first world with the quartermaster explaining the game | In. Only played by a script so far |
 | **Saved games, settings, handbook** | In |
 | **Updates** | The downloaded game finds and installs newer versions by itself, from the first release after 0.3.0 on |
-| **Look**: models for all units and buildings, the comic look, the drone feed, animations | A first version of everything, which Evan is going through |
+| **Look**: models for all units and buildings, made of metal, wood, cloth and clay, the comic look, the drone feed, animations | A first version of everything, which Evan is going through |
 | **Interface** | Rebuilt on 2026-12-28 and 29 to leave room for the map, with a layout for ultrawide screens. Guiding players toward better ways to play is open ([#43](https://github.com/ergooding/quadrillions/issues/43)) |
 | **Sound** | A second version with stand-in sounds, quieter about the drone and different for each kind of unit after what Evan said about the first ([#51](https://github.com/ergooding/quadrillions/issues/51)). Guns and marches are stacked from what happens in them, and units follow with the materials ([#77](https://github.com/ergooding/quadrillions/issues/77)). One piece of music that follows the fight. Another for the menu. Nothing for the interface or weather |
 | **A download** | [For Windows](https://ergooding.github.io/quadrillions/), 0.4.1 at the moment, with a landing page. Not signed, and not yet tried on many computers |

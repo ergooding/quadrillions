@@ -1,5 +1,7 @@
 """The kingdoms: castles, steel and timber, banners and heraldry."""
 from peoples import *
+shingle = mat("shingle", (1.0, 1.0, 1.0), .6, tinted=True, skin="shingles")
+cloth_ = mat("cloth_", (1.0, 1.0, 1.0), .9, tinted=True, skin="canvas")
 
 
 def helmet(h, m, brim=0.0):
@@ -19,7 +21,7 @@ def soldier(p):
     e = hand + tilt * .74; mesh("axe", [e + V((.02, 0, .10)), e + V((.22, -.02, .16)), e + V((.24, -.02, -.12)), e + V((.02, 0, -.06)), e + V((.10, .025, .0))], [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4), (3, 2, 1, 0)], iron)
     hand = V((-.24, -.25 + d, .66 + b)); arm(iron2, -1, hand, b, d)
     pts = [(-.19, .27), (.19, .27), (.19, -.02), (0, -.34), (-.19, -.02)]
-    for k, m, o in ((1.1, iron, 0), (1.0, cloth, .018)):
+    for k, m, o in ((1.1, iron, 0), (1.0, painted, .018)):
         c = hand + V((-.03, -.05 - o, .02)); v = [c + V((x * k, abs(x) * .25, z * k)) for x, z in pts] + [c + V((x * k, abs(x) * .25 + .03, z * k)) for x, z in pts]
         mesh("shield", v, [(0, 1, 2, 3, 4), (9, 8, 7, 6, 5)] + [(i, (i + 1) % 5, 5 + (i + 1) % 5, 5 + i) for i in range(5)], m)
     for z in (.14, .0, -.14):
@@ -52,7 +54,7 @@ def leader(p):
     for s in (-1, 1):
         for i in range(4):                    # shingles
             t0 = i / 4; x0, z0 = .62 - .60 * t0, 1.02 + .66 * t0
-            box(cloth if i == 1 else slate, s * (x0 - .08), 0, z0, .22, 1.86 - .02 * i, .05, 0, (0, s * .83, 0))
+            box(painted if i == 1 else slate, s * (x0 - .08), 0, z0, .22, 1.86 - .02 * i, .05, 0, (0, s * .83, 0))
         for i in range(3): box(iron, s * .30, -.62 + i * .62, 1.30, .60, .05, .06, 0, (0, s * .83, 0))
     rod(wood2, (0, -.95, 1.70), (0, .95, 1.70), .05, n=6); 
     for s in (-1, 1): box(wood, s * .43, .1, .52, .05, 1.35, .36, 0); 
@@ -157,7 +159,7 @@ def heavy(p):
     limb(iron, o + V((.23, 0, .36)), hand, .24, .24, (1, .5, -.4), .06, .045, 6); rod(cloth, hand - w * .40, hand + w * 1.0, .045, .03, n=7); rod(linen, hand + w * .30, hand + w * .42, .046, n=7); rod(iron, hand + w * .10, hand + w * .02, .05, .13, n=9); spike(iron, hand + w * .98, hand + w * 1.24, .035)
     hand = o + V((-.32, -.20, .10)); limb(iron, o + V((-.23, 0, .36)), hand, .24, .24, (-1, .5, -.4), .06, .045, 6)
     pts = [(-.19, .24), (.19, .24), (.19, -.02), (0, -.32), (-.19, -.02)]
-    for k, m, q in ((1.1, iron, 0), (1.0, cloth, .02)):
+    for k, m, q in ((1.1, iron, 0), (1.0, painted, .02)):
         a = hand + V((-.06 - q, -.02, .02)); v = [a + V((-abs(x) * -.2, x * k, z * k)) for x, z in pts] + [a + V((.04 + abs(x) * .2, x * k, z * k)) for x, z in pts]
         mesh("shield", v, [(4, 3, 2, 1, 0), (5, 6, 7, 8, 9)] + [(i, 5 + i, 5 + (i + 1) % 5, (i + 1) % 5)[::-1] for i in range(5)], m)
 
@@ -216,7 +218,11 @@ def guard():
 
 def house():
     """A town house with a timber frame."""
-    box(stone, 0, .02, 0, 1.0, 1.10, .34, 0); box(linen, 0, .0, .34, 1.08, 1.16, .46, 0); beams(0, -.59, .34, 1.06, .46, 5); gable(cloth, 0, .0, .80, 1.08, 1.16, .62)
+    box(stone, 0, .02, 0, 1.0, 1.10, .34, .02); box(smooth_clay, 0, .0, .34, 1.08, 1.16, .46, .02); beams(0, -.59, .34, 1.06, .46, 5); gable(shingle, 0, .0, .80, 1.08, 1.16, .62)
+    canopy([cloth_, linen, cloth_, linen], (-.50, -.60, .40), (.18, -.60, .40), .34, .12, .04, hem=.07)
+    for x in (-.48, .16): rod(wood, (x, -.92, 0), (x, -.92, .30), .022, n=6)
+    for i, m in enumerate((linen, cloth_, linen)): curtain(m, (.62, -.30 + i * .24, .70), (.62, -.12 + i * .24, .70), .26, 2, .02, out=(1, 0, 0))
+    tie((.62, -.50, .74), (.62, .52, .74), .05, .012)
     box(wood2, -.16, -.545, 0, .24, .05, .30, 0, top=.9); box(window, .22, -.545, .10, .18, .05, .15, 0)
     for s in (-1, 1): box(window, s * .27, -.60, .50, .15, .05, .18, 0)
     box(window, 0, -.595, .94, .13, .05, .16, 0); box(stone, .36, .34, .8, .17, .17, .72, 0); box(stone2, .36, .34, 1.50, .21, .21, .06, 0)

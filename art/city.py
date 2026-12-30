@@ -29,7 +29,7 @@ def soldier(p):
     hand = V((-.24, -.26 + d, .66 + b)); arm(linen, -1, hand, b, d)
     for i in range(3):                        # a curved shield
         a = (i - 1) * .55; c = hand + V((math.sin(a) * .24, -.03 - math.cos(a) * .10 + .06, -.32))
-        box(brass, *c, .15, .03, .66, 0, (0, 0, a)); box(cloth, c.x + math.sin(a) * .015, c.y - .016 * math.cos(a), c.z + .04, .12, .03, .58, 0, (0, 0, a))
+        box(brass, *c, .15, .03, .66, 0, (0, 0, a)); box(painted, c.x + math.sin(a) * .015, c.y - .016 * math.cos(a), c.z + .04, .12, .03, .58, 0, (0, 0, a))
     star(hand + V((0, -.115, .02)), .14, brass)
 
 
@@ -112,7 +112,7 @@ def runner(p):
     hand = p.reach((.28, .14, 1.05), (.25, -.16 + .16 * p.sway(), .62 + b), (.10, -.52, .80)); arm(linen, 1, hand, b, d)
     blade(brass, leather, hand, p.aim((0, -.8, .5), (-.1, -1, .05)), .40)
     hand = V((-.22, -.28 + d * .5 - .10 * p.sway(), .66 + b)); arm(linen, -1, hand, b, d)
-    ring(cloth, hand + V((-.02, -.04, 0)), (-.3, -1, .1), .15, .03, 9); ring(brass, hand + V((-.03, -.065, 0)), (-.3, -1, .1), .06, .03, 8)
+    ring(painted, hand + V((-.02, -.04, 0)), (-.3, -1, .1), .15, .03, 9); ring(brass, hand + V((-.03, -.065, 0)), (-.3, -1, .1), .06, .03, 8)
 
 
 def bomber(p):
@@ -122,8 +122,8 @@ def bomber(p):
     ball(tile, h.x, h.y + .02, h.z + .04, .15, (1, 1.05, .8), seg=9, cut=.0)
     y = -.40 + d; z = .30 + b
     sling(leather, b, d)
-    ball(cloth, 0, y, z + .22, .24, (1, 1, 1.05), seg=12); cyl(tile, 0, y, z + .16, .247, .05, n=12, bevel=0, smooth=False); cyl(tile, 0, y, z + .28, .235, .04, n=12, bevel=0, smooth=False)
-    cyl(cloth, 0, y, z + .43, .10, .08, .13, n=10, bevel=0, smooth=False); ball(fire, 0, y, z + .54, .085 + .02 * p.sway(0, 3), (1, 1, 1.5), seg=8)
+    ball(painted, 0, y, z + .22, .24, (1, 1, 1.05), seg=12); cyl(tile, 0, y, z + .16, .247, .05, n=12, bevel=0, smooth=False); cyl(tile, 0, y, z + .28, .235, .04, n=12, bevel=0, smooth=False)
+    cyl(painted, 0, y, z + .43, .10, .08, .13, n=10, bevel=0, smooth=False); ball(fire, 0, y, z + .54, .085 + .02 * p.sway(0, 3), (1, 1, 1.5), seg=8)
     for s in (-1, 1): tube(brass, [(s * .10, y, z + .46), (s * .27, y, z + .42), (s * .24, y, z + .24)], [.022] * 3, 6); arm(linen, s, V((s * .24, y - .02, z + .14)), b, d)
 
 
@@ -153,7 +153,7 @@ def heavy(p):
     c = V((0, -.10 + d, 1.60 + b)); cyl(brass, *(c + V((0, .04, -.16))), .13, .10, n=10, bevel=0); ball(brass, *c, .19, (1, 1.05, 1.1), seg=11)
     box(black, 0, c.y - .185, c.z - .01, .26, .05, .08, 0)
     for s in (-1, 1): ball(eye, s * .065, c.y - .20, c.z + .03, .034, seg=7)
-    ring(cloth, c + V((0, .06, .20)), (0, -1, 0), .20, .04, 14); ring(brass, c + V((0, .01, .20)), (0, -1, 0), .14, .04, 12); star(c + V((0, -.02, .20)), .11, tile)
+    ring(painted, c + V((0, .06, .20)), (0, -1, 0), .20, .04, 14); ring(brass, c + V((0, .01, .20)), (0, -1, 0), .14, .04, 12); star(c + V((0, -.02, .20)), .11, tile)
     for s in (-1, 1):
         sh = V((s * .44, .02 + d * .6, 1.28 + b)); ball(tile, *sh, .17, seg=10); ring(brass, sh, (s, 0, 0), .10, .19, 8)
         rest = V((s * .56, -.28 + s * .06 * p.sway(), .74 + b + (.16 * p.do(0, None, TAP) if s > 0 else 0))); hand = p.reach((s * .52, .05, 1.85), rest, (s * .20, -.76, .72)) if s > 0 else rest
@@ -162,7 +162,7 @@ def heavy(p):
             w = p.aim(V((0, -.35, 1)), V((0, -1, -.15)))
             rod(wood2, hand - w * .30, hand + w * .62, .04, n=7); e = hand + w * .62; q = V((1, 0, 0)).cross(w); rod(brass, e - q * .24, e + q * .24, .15, n=8); rod(tile, e - q * .06, e + q * .06, .17, n=8)
         else:
-            ring(brass, hand + V((-.10, -.10, .06)), (-.5, -1, 0), .40, .05, 16); ring(cloth, hand + V((-.12, -.14, .06)), (-.5, -1, 0), .33, .03, 14); star(hand + V((-.135, -.175, .06)), .26, brass, (-.5, -1, 0))
+            ring(brass, hand + V((-.10, -.10, .06)), (-.5, -1, 0), .40, .05, 16); ring(painted, hand + V((-.12, -.14, .06)), (-.5, -1, 0), .33, .03, 14); star(hand + V((-.135, -.175, .06)), .26, brass, (-.5, -1, 0))
 
 
 # --- buildings ---------------------------------------------------------------------
@@ -182,7 +182,7 @@ def tower():
         rod(brass, (s * .20, .05, 2.06), (s * .30, -.02, 2.72), .035, n=6)
     out = V((0, -1, .12)); ring(brass, (0, 0, 2.72), out, .34, .10, 18); ring(water, (0, -.03, 2.72), out, .27, .10, 16); ring(eye, (0, -.10, 2.73), out, .09, .06, 10)
     for i in range(8): a = i * T / 8; spike(tile, V((0, -.03, 2.72)) + around(.33, a).x * V((1, 0, 0)) + around(.33, a).y * V((0, 0, 1)), V((0, -.03, 2.72)) + around(.50, a).x * V((1, 0, 0)) + around(.50, a).y * V((0, 0, 1)), .05, 5)
-    for s in (-1, 1): box(cloth, s * .30, -.475, .30, .15, .03, .60, 0); star((s * .30, -.47, .72), .06, brass)
+    for s in (-1, 1): box(painted, s * .30, -.475, .30, .15, .03, .60, 0); star((s * .30, -.47, .72), .06, brass)
 
 
 def healer():
@@ -204,7 +204,7 @@ def guard():
         for s in (-1, 1): box(linen, -.72 + i * .36, .15 + s * .62, .99, .20, .12, .16, 0); box(linen, s * .80, -.42 + i * .285, .99, .12, .16, .16, 0)
     box(stone, 0, -.58, .14, .74, .20, .80, 0); box(black, 0, -.69, .14, .44, .04, .56, 0, top=.8); box(tile, 0, -.60, .94, .86, .28, .08, 0); star((0, -.69, .82), .10, brass)
     for s in (-1, 1):
-        for i in range(2): x = s * (.52 + i * .24); ring(brass, (x, -.56, .58), (0, -1, 0), .125, .05, 12); ring(cloth, (x, -.60, .58), (0, -1, 0), .10, .03, 12); star((x, -.62, .58), .07, brass)
+        for i in range(2): x = s * (.52 + i * .24); ring(brass, (x, -.56, .58), (0, -1, 0), .125, .05, 12); ring(painted, (x, -.60, .58), (0, -1, 0), .10, .03, 12); star((x, -.62, .58), .07, brass)
         rod(brass, (s * .50, -.62, .94), (s * .50, -.62, 1.62), .02, n=5); flag(cloth, s * .50, -.62, 1.60, s * .26, .40)
         green(s * .92, -.72, .10, .11)
 

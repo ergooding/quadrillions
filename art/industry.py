@@ -40,7 +40,7 @@ def leader(p):
     k = 0 if p.walk is None else p.walk
     for s in (-1, 1):
         pts = [(-1.02, .52), (-.72, .16 - .13), (.70, .03), (1.00, .34), (.78, .74), (-.66, .92)]
-        for x, w, m, g in ((s * .50, .30, iron2, 1.0), (s * .50, .34, cloth, .82)):
+        for x, w, m, g in ((s * .50, .30, iron2, 1.0), (s * .50, .34, painted, .82)):
             v = [(x + o * w / 2, y * g, .46 + (z - .46) * g) for o in (-1, 1) for y, z in pts]
             mesh("track", v, [(0, 1, 2, 3, 4, 5), (11, 10, 9, 8, 7, 6)] + [(i, (i + 1) % 6, 6 + (i + 1) % 6, 6 + i) for i in range(6)], m)
         per = []
@@ -52,10 +52,10 @@ def leader(p):
             a, q = per[j]; e = (q - a).normalized(); c = a + e * u; out = V((0, e.z, -e.y))
             rod(iron, c + out * .02 + V((s * .34, 0, 0)), c + out * .02 + V((s * .66, 0, 0)), .035, n=5)
         for i in range(4): ring(brass, (s * .665, -.48 + i * .33, .46), (s, 0, 0), .075, .03, 8)
-        ball(cloth, s * .66, -.10, .60, .20, (1, 1.2, .9), seg=9); rod(iron2, (s * .74, -.22, .60), (s * .82, -.62 + .08 * p.hit, .60), .045, n=7)
-    box(cloth, 0, -.02, .34, .72, 1.50, .52, .0, topy=.86); box(iron, 0, -.70, .44, .66, .14, .34, 0, (-.2, 0, 0))
+        ball(painted, s * .66, -.10, .60, .20, (1, 1.2, .9), seg=9); rod(iron2, (s * .74, -.22, .60), (s * .82, -.62 + .08 * p.hit, .60), .045, n=7)
+    box(painted, 0, -.02, .34, .72, 1.50, .52, .0, topy=.86); box(iron, 0, -.70, .44, .66, .14, .34, 0, (-.2, 0, 0))
     for s in (-1, 1): box(window, s * .17, -.79, .64, .14, .04, .06, 0)
-    cyl(cloth, 0, -.24, .86, .33, .30, .29, n=10, bevel=0, smooth=False); cyl(iron2, 0, -.24, 1.16, .30, .04, n=10, bevel=0)
+    cyl(painted, 0, -.24, .86, .33, .30, .29, n=10, bevel=0, smooth=False); cyl(iron2, 0, -.24, 1.16, .30, .04, n=10, bevel=0)
     kk = .12 * max(0, p.hit); rod(iron2, (0, -.50, 1.02), (0, -1.16 + kk, 1.08), .075, n=9); rod(brass, (0, -1.06 + kk, 1.07), (0, -1.20 + kk, 1.084), .10, n=9)
     if p.hit > .7: ball(fire, 0, -1.34, 1.09, .15, (1, 1.5, 1), seg=8)
     rod(brass, (0, .10, 1.02), (0, .74, 1.02), .24, n=12)          # the boiler
@@ -78,12 +78,12 @@ def hall():
     for x in (-.96, -.25, .45, 1.15): box(brick2, x, -.50, .08, .12, .12, 1.0, 0)
     for x, hh in ((.88, 2.45), (.46, 2.10)):
         cyl(brick, x, 1.05, 0, .19, hh, .13, n=10, bevel=0, smooth=False); cyl(brick2, x, 1.05, hh - .14, .17, .14, n=10, bevel=0); cyl(linen, x, 1.05, hh - .36, .155, .10, n=10, bevel=0); cyl(fire, x, 1.05, hh, .10, .02, n=8, bevel=0)
-    box(iron, -.25, -.62, .08, .62, .16, .62, 0); box(black, -.25, -.71, .08, .46, .03, .48, 0); box(cloth, -.25, -.72, .60, .60, .04, .16, 0); box(brass, -.25, -.745, .64, .12, .02, .08, 0)
+    box(iron, -.25, -.62, .08, .62, .16, .62, 0); box(black, -.25, -.71, .08, .46, .03, .48, 0); box(painted, -.25, -.72, .60, .60, .04, .16, 0); box(brass, -.25, -.745, .64, .12, .02, .08, 0)
     x, y = -1.12, -.90                        # a watchtower with a light
     for sx in (-1, 1):
         for sy in (-1, 1): rod(iron2, (x + sx * .20, y + sy * .20, 0), (x + sx * .13, y + sy * .13, 1.45), .028, n=5)
     for z in (.35, .85): rod(iron2, (x - .19, y - .19, z), (x + .15, y - .15, z + .45), .018, n=4); rod(iron2, (x + .19, y - .19, z), (x - .15, y - .15, z + .45), .018, n=4)
-    box(cloth, x, y, 1.42, .44, .44, .26, 0); box(slate, x, y, 1.95, .52, .52, .12, 0, top=.2)
+    box(painted, x, y, 1.42, .44, .44, .26, 0); box(slate, x, y, 1.95, .52, .52, .12, 0, top=.2)
     for s in (-1, 1): rod(iron2, (x + s * .18, y + .18, 1.6), (x + s * .18, y + .18, 1.97), .02, n=4)
     rod(brass, (x, y - .08, 1.82), (x, y - .28, 1.78), .10, .13, n=9); rod(window, (x, y - .27, 1.782), (x, y - .30, 1.775), .115, n=9)
     for a, q in (((1.05, -.85, .08), 0), ((.80, -1.0, .08), .5), ((.95, -.93, .30), .2)): box(wood, *a, .26, .24, .22, 0, (0, 0, q))
@@ -131,17 +131,17 @@ def heavy(p):
         rod(iron, hip.lerp(k, .3) + V((0, -.12, 0)), k.lerp(foot, .6) + V((0, -.08, 0)), .035, n=6)
         box(iron, foot.x, foot.y - .02, foot.z - .10, .28, .46, .10, 0, top=.8)
     box(iron2, 0, .04, .78 + b, .46, .34, .16, 0)
-    box(cloth, 0, .0 + d * .5, .92 + b, .76, .62, .62, 0, top=.9, topy=.85); box(iron, 0, -.30 + d * .5, .96 + b, .62, .08, .22, 0)
+    box(painted, 0, .0 + d * .5, .92 + b, .76, .62, .62, 0, top=.9, topy=.85); box(iron, 0, -.30 + d * .5, .96 + b, .62, .08, .22, 0)
     for s in (-1, 1): ring(brass, (s * .22, -.345 + d * .5, 1.07 + b), (0, -1, 0), .045, .03, 7)
     box(eye, 0, -.255 + d * .5, 1.24 + b, .40, .07, .20, 0); rod(iron2, (0, -.30 + d * .5, 1.23 + b), (0, -.29 + d * .5, 1.45 + b), .018, n=4)
-    ball(cloth, 0, .02 + d * .5, 1.52 + b, .30, (1.1, .95, .5), seg=11); cyl(brass, 0, .0 + d * .5, 1.64 + b, .12, .05, n=9, bevel=0)
+    ball(painted, 0, .02 + d * .5, 1.52 + b, .30, (1.1, .95, .5), seg=11); cyl(brass, 0, .0 + d * .5, 1.64 + b, .12, .05, n=9, bevel=0)
     rod(brass, (0, .34 + d * .5, .92 + b), (0, .40 + d * .5, 1.56 + b), .22, n=11)
     for z in (1.02, 1.36): cyl(iron2, 0, .36 + d * .5, z + b, .235, .05, n=11, bevel=0, smooth=False)
     for s in (-1, 1): cyl(iron2, s * .13, .44 + d * .5, 1.50 + b, .06, .42, .05, n=7, bevel=0); cyl(fire, s * .13, .44 + d * .5, 1.91 + b, .045, .02, n=7, bevel=0)
     for s in (-1, 1):
         sh = V((s * .46, .0 + d * .6, 1.34 + b)); ball(brass, *sh, .15, seg=9)
         rest = V((s * .56, -.30 + s * .06 * p.sway(), .82 + b + (.20 * p.do(0, None, TAP) if s < 0 else 0))); hand = p.reach((s * .56, .16, 1.05), rest, (s * .26, -.80, .84)) if s > 0 else rest
-        k = bend(sh, hand, .36, .36, (s, .7, -.2)); rod(iron2, sh, k, .075, n=7); rod(cloth, k, hand, .10, .12, n=8); ball(brass, *k, .09, seg=8)
+        k = bend(sh, hand, .36, .36, (s, .7, -.2)); rod(iron2, sh, k, .075, n=7); rod(painted, k, hand, .10, .12, n=8); ball(brass, *k, .09, seg=8)
         if s > 0:                             # a drill
             w = p.aim(V((0, -1, -.25)), V((0, -1, .0))); rod(iron, hand, hand + w * .14, .15, n=9); rod(iron, hand + w * .14, hand + w * .56, .13, .01, n=8)
             for i in range(3): rod(iron2, hand + w * (.18 + i * .11), hand + w * (.22 + i * .11), .135 - i * .032, .125 - i * .032, n=8)
@@ -161,7 +161,7 @@ def tower():
         u = min(1, t + .36)
         for s in (-1, 1):
             for a, c in ((q(-1, s, t), q(1, s, u)), (q(1, s, t), q(-1, s, u)), (q(s, -1, t), q(s, 1, u)), (q(s, 1, t), q(s, -1, u))): rod(iron2, a, c, .022, n=4)
-    box(iron2, 0, 0, 1.98, .98, .98, .08, 0); box(cloth, 0, 0, 2.06, .86, .86, .40, 0); box(iron, 0, -.44, 2.10, .60, .05, .30, 0)
+    box(iron2, 0, 0, 1.98, .98, .98, .08, 0); box(painted, 0, 0, 2.06, .86, .86, .40, 0); box(iron, 0, -.44, 2.10, .60, .05, .30, 0)
     for s in (-1, 1):
         for t in (-1, 1): rod(iron2, (s * .37, t * .37, 2.4), (s * .37, t * .37, 2.78), .03, n=5)
     box(slate, 0, 0, 2.76, 1.08, 1.08, .20, 0, top=.25)
@@ -190,7 +190,7 @@ def guard():
     mesh("roof", v, [(i, i + 1, n + 2 + i, n + 1 + i)[::-1] for i in range(n)] + [tuple(range(n + 1))[::-1], tuple(range(n + 1, 2 * n + 2))], slate, smooth=False)
     for y in (-.62, -.12, .38, .88): tube(iron2, [(.91 * math.cos(math.pi * i / n), y, .62 + .57 * math.sin(math.pi * i / n)) for i in range(n + 1)], [.03] * (n + 1), 5)
     box(iron, 0, -.57, .08, .86, .08, .64, 0)
-    for s in (-1, 1): box(cloth, s * .20, -.62, .10, .36, .04, .56, 0); box(brass, s * .06, -.645, .34, .03, .03, .12, 0); box(brick2, s * .80, -.58, .08, .14, .14, .62, 0); box(window, s * .60, -.56, .32, .18, .05, .24, 0)
+    for s in (-1, 1): box(painted, s * .20, -.62, .10, .36, .04, .56, 0); box(brass, s * .06, -.645, .34, .03, .03, .12, 0); box(brick2, s * .80, -.58, .08, .14, .14, .62, 0); box(window, s * .60, -.56, .32, .18, .05, .24, 0)
     ring(linen, (0, -.63, .90), (0, -1, 0), .14, .04, 14); rod(iron2, (0, -.68, .90), (0, -.68, 1.0), .012, n=4); rod(iron2, (0, -.68, .90), (.07, -.68, .90), .012, n=4)
     rod(iron2, (-.92, -.74, .0), (-.92, -.74, 1.60), .025, n=5); flag(cloth, -.92, -.74, 1.58, .42, .28)
     for i in range(4): box(wood, .74 + (i % 2) * .22, -.80, .08 + (i // 2) * .16, .20, .20, .15, 0)
@@ -202,7 +202,7 @@ def house():
     for s in (-1, 1):
         x = s * .29; box(brick, x, .06, .06, .57, .90, .78, 0); box(brick2, x, -.395, .42, .58, .03, .05, 0)
         v = [(x + a, y, z) for y in (-.44, .56) for a, z in ((-.31, .82), (0, 1.16), (.31, .82))]; mesh("roof", v, [(1, 0, 3, 4), (2, 1, 4, 5), (0, 2, 5, 3)], slate); mesh("end", [(x - .285, -.395, .83), (x + .285, -.395, .83), (x, -.395, 1.13), (x - .285, .515, .83), (x + .285, .515, .83), (x, .515, 1.13)], [(0, 1, 2), (5, 4, 3)], brick)
-        box(cloth, x - s * .12, -.40, .06, .16, .04, .32, 0); box(window, x + s * .11, -.40, .18, .14, .04, .18, 0); box(linen, x + s * .11, -.41, .155, .18, .05, .025, 0)
+        box(painted, x - s * .12, -.40, .06, .16, .04, .32, 0); box(window, x + s * .11, -.40, .18, .14, .04, .18, 0); box(linen, x + s * .11, -.41, .155, .18, .05, .025, 0)
         for k in (-1, 1): box(window, x + k * .12, -.40, .54, .12, .04, .18, 0)
         box(brick2, x + s * .18, .26, .8, .14, .18, .50, 0); cyl(iron2, x + s * .18, .26, 1.29, .04, .10, n=7, bevel=0)
 

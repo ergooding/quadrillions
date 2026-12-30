@@ -3,8 +3,8 @@ still when there is nothing to do.
 """
 from kit import *
 
-rock = mat("stone", (0.56, 0.44, 0.31), 0.8)
-cut = mat("stone_pale", (0.86, 0.78, 0.62), 0.7)
+rock = mat("stone", (0.56, 0.44, 0.31), 0.8, skin="clay")
+cut = mat("stone_pale", (0.86, 0.78, 0.62), 0.7, skin="clay")
 
 
 # --- stone cutter -----------------------------------------------------------------
@@ -129,7 +129,7 @@ def stone_cutter():
 
 def forestry_station():
     reset(.8)
-    bark, wood = mat("bark", (0.24, 0.14, 0.07), .9), mat("heart", (0.86, 0.60, 0.30), .7)
+    bark, wood = mat("bark", (0.24, 0.14, 0.07), .9, skin="carved"), mat("heart", (0.86, 0.60, 0.30), .7, skin="carved")
     box(hull2, 0, 0, 0, 1.84, 1.84, .10, .03)
     for x, y in ((-.86, -.86), (.86, -.86), (.86, .86), (-.86, .86)):
         box(paint, x, y, .02, .14, .14, .14, .02)
@@ -209,7 +209,7 @@ def forestry_station():
 
 def market():
     reset(.8)
-    wood = mat("heart", (0.72, 0.46, 0.22), .8)
+    wood = mat("heart", (0.72, 0.46, 0.22), .8, skin="carved")
     box(hull2, 0, 0, 0, 1.84, 1.84, .10, .03)
     for x, y in ((-.86, -.86), (.86, -.86), (.86, .86), (-.86, .86)):
         box(paint, x, y, .02, .14, .14, .14, .02)
@@ -293,8 +293,8 @@ def market():
 
 def habitat():
     reset(.8)
-    leaf, soil = mat("leaf_tip", (0.16, 0.62, 0.20), .8), mat("grit", (0.10, 0.06, 0.04), .9)
-    fruit = mat("fruit", (1.0, .30, .12), .4)
+    leaf, soil = mat("leaf_tip", (0.16, 0.62, 0.20), .8, skin="wool"), mat("grit", (0.10, 0.06, 0.04), .9, skin="clay")
+    fruit = mat("fruit", (1.0, .30, .12), .4, skin="wet")
     box(hull2, 0, 0, 0, 1.84, 1.84, .10, .03)
     for x, y in ((-.86, -.86), (.86, -.86), (.86, .86), (-.86, .86)):
         box(paint, x, y, .02, .14, .14, .14, .02)

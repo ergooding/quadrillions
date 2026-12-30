@@ -12,8 +12,9 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ### Buildings and units will be made of metal, wood, cloth and clay
 - **Decided by Evan:** everything built and everybody in the world is to be made of four materials, metal, wood, cloth and clay or putty, with more advanced shaders to give more life to the world. Of two trial versions, a comic one with outlines and a soft one like a miniature, Evan chose the comic one. Its metal should have more sheen, reflections and edge.
-- **Result:** examples only, nothing is in the game yet. The rollout is [issue 78](https://github.com/ergooding/quadrillions/issues/78). The comic look with its outlines stays.
-- **Unconfirmed:** that clay stands for flesh, bone, brick and stone. How much of the player's chrome becomes wood. That metal is worn bare along its edges, and that clay moves a little as if it were touched between frames.
+- **Result:** in `main`, for all buildings, the player's units and the three civilizations. Evan liked the shinier metal and said to start building it. The comic look with its outlines stays. With 2000 locals the graphics card needs at most 0.3 ms more per frame.
+- **Decided by Evan:** the vat of the Barracks is always full of goo.
+- **Unconfirmed:** that clay stands for flesh, bone, brick and stone. How much of the player's chrome became wood, such as the plates of walls. That metal is worn bare along its edges, that cloth stirs in the wind, and that clay moves a little as if it were touched between frames. That machines and shields of the locals are painted metal in their color, and only clothes, flags and awnings are cloth. That trees, rocks and the ground keep their old textures.
 
 ### The Mortar disperses crowds more than it kills
 - **Decided by Evan:** the damage of Mortars was "still too high given how effective they are at dispersing crowds".

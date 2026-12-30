@@ -1,7 +1,8 @@
 // The models of buildings and units. What art/kit.py stores in a model:
 // COLOR = square root of the color, UV = (light, gloss), UV2 = (tinted, alive).
 // Flesh has 1 for alive, and slime a little less, so that it has no veins.
-// COLOR.a = the tile of its texture, or 255 for none, and CUSTOM0 = the spot on that tile.
+// COLOR.a = the tile of its texture, from 100 on one of the four materials in
+// materials.gdshaderinc, or 255 for none, and CUSTOM0 = the spot on that tile.
 shader_type spatial;
 render_mode cull_disabled;
 
@@ -42,6 +43,8 @@ const float HARM_PIXELS = 24.0;
 const float PIXELS = 16.0;
 
 #include "res://scripts/effects/crowd_shade.gdshaderinc"
+#define FOUR_MATERIALS
+#include "res://scripts/effects/materials.gdshaderinc"
 #include "res://scripts/effects/cel.gdshaderinc"
 
 varying vec3 at;
@@ -54,6 +57,8 @@ varying flat vec3 hurt;
 varying flat float native;
 varying vec2 tile;
 varying flat float skin_of;
+// The tile of the four materials, or -1.
+varying flat float layer;
 
 float grain(vec3 p) {
 	vec3 i = floor(p);
@@ -80,6 +85,17 @@ void vertex() {
 	// Now and then a ripple runs through it.
 	float wave = sin(TIME * 1.7 - VERTEX.y * 5.0 + VERTEX.z * 4.0 + VERTEX.x * 2.0);
 	VERTEX += NORMAL * ripples * step(0.8, alive) * (1.0 - UV.x) * 0.030 * pow(max(wave, 0.0), 8.0);
+	layer = skin_of >= MADE_FROM && skin_of < 250.0 ? skin_of - MADE_FROM : -1.0;
+	if (layer > LAST_CLOTH) {
+		// Clay is pressed by hand, and touched again for every picture, like in stop motion.
+		float frame = floor(TIME * TOUCHES);
+		vec3 p = VERTEX * 5.0;
+		VERTEX += 0.016 * vec3(sin(p.y * 2.1 + p.z * 1.3), sin(p.x * 1.7 + p.z * 2.3), sin(p.x * 2.2 + p.y * 1.9));
+		VERTEX += TOUCH * vec3(sin(p.y * 3.0 + frame * 2.4), sin(p.z * 3.0 + frame * 4.1), sin(p.x * 3.0 + frame * 3.3));
+	} else if (layer > LAST_WOOD) {
+		// Cloth stirs in the wind.
+		VERTEX += 0.012 * vec3(sin(TIME * 3.1 + VERTEX.y * 6.0), 0.0, sin(TIME * 2.3 + VERTEX.x * 7.0 + VERTEX.y * 4.0));
+	}
 	at = vec3(VERTEX.x, VERTEX.y * stretch + lift, VERTEX.z);
 	place = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	place.y += lift - MODEL_MATRIX[3].y;
@@ -93,7 +109,47 @@ void fragment() {
 	}
 	vec3 color = COLOR.rgb * COLOR.rgb * mix(vec3(1.0), tint, UV2.x);
 	vec4 painted = vec4(0.0);
-	if (skin_of < 250.0) {
+	// How much of it is bare metal, which mirrors.
+	float bare = 0.0;
+	vec3 smooth_normal = NORMAL;
+	made_of = layer;
+	fibre = vec3(0.0);
+	if (layer > PLAIN) {
+		vec2 spot = tile;
+		if (layer > LAST_CLOTH) {
+			float frame = floor(TIME * TOUCHES);
+			spot += 0.006 * vec2(sin(frame * 12.9), cos(frame * 7.7));
+		}
+		vec4 surface = texture(made, vec3(spot, layer));
+		// Which way the tile lies on it.
+		vec3 dx = dFdx(VERTEX);
+		vec3 dy = dFdy(VERTEX);
+		vec2 du = dFdx(tile);
+		vec2 dv = dFdy(tile);
+		vec3 across = dx * dv.y - dy * du.y;
+		vec3 along = dy * du.x - dx * dv.x;
+		float size = max(dot(across, across), dot(along, along));
+		if (size > 1e-20) {
+			across *= inversesqrt(size);
+			along *= inversesqrt(size);
+			// What is finer than the picture fades out, or a crowd would sparkle.
+			float near = smoothstep(0.03, 0.006, length(fwidth(tile)));
+			vec2 lean = (surface.rg * 2.0 - 1.0) * RELIEF * mix(0.35, 1.0, near);
+			NORMAL = normalize(NORMAL * sqrt(max(1.0 - dot(lean, lean), 0.05)) + across * lean.x + along * lean.y);
+			fibre = normalize((abs(layer - 4.0) < 0.5 ? along : across) + 1e-6);
+		}
+		color *= mix(1.0, surface.b * 2.0, 0.9);
+		if (layer < STEEL + 0.5) {
+			bare = 1.0;
+			color *= 0.66;
+		} else if (layer < ENAMEL + 0.5) {
+			bare = surface.a * 0.95;
+			color = mix(color * vec3(1.18, 1.32, 1.0), vec3(0.42, 0.40, 0.38), bare);
+		} else if (layer < LAST_METAL) {
+			bare = 0.90 * (1.0 - surface.a * 0.85);
+			color = mix(color, color * vec3(0.55, 0.40, 0.30), surface.a * 0.7);
+		}
+	} else if (skin_of < MADE_FROM) {
 		painted = texture(skins, vec3(tile, skin_of));
 		color *= painted.rgb * 2.0;
 	} else {
@@ -102,10 +158,11 @@ void fragment() {
 		float mottle = 0.6 * grain(square * 3.1) + 0.4 * grain(square * 11.0);
 		color *= 0.90 + 0.10 * (step(0.42, mottle) + step(0.60, mottle));
 	}
-	color *= mix(floor(crowd_light(place.xz, place.y) * 4.0 + 0.5) / 4.0, 1.0, UV.x);
+	float crowd = floor(crowd_light(place.xz, place.y) * 4.0 + 0.5) / 4.0;
+	color *= mix(crowd, 1.0, UV.x);
 	color = vivid(color, 1.35) * 1.15;
 	ROUGHNESS = 1.0 - UV.y;
-	if (alive > 0.8 && UV.x < 0.5) {
+	if (alive > 0.8 && UV.x < 0.5 && layer < PLAIN) {
 		// Wet flesh glistens.
 		ROUGHNESS = 0.12;
 		SPECULAR = 0.75;
@@ -125,6 +182,8 @@ void fragment() {
 			float shaky = step(0.35, harm) * step(0.55, grain(vec3(TIME * 9.0, lamp * 40.0, 0.0)));
 			shine = lamp < harm * 0.75 ? 0.06 : 1.0 - 0.6 * shaky;
 		} else if (depth > 0.0) {
+			bare = 0.0;
+			crowd *= 0.2;
 			if (harm > 0.0 && depth > 0.15 && FRONT_FACING) {
 				// A hole. What shows is the inside of the shell.
 				discard;
@@ -139,6 +198,7 @@ void fragment() {
 			ember = harm > 0.0 ? step(0.128, depth) : 0.0;
 		} else if (!bleeds && native < 0.5 && grain(spot * vec3(5.0, 26.0, 5.0)) > mix(1.0, 0.76, hurt.x)) {
 			color = mix(color, BARE_METAL, 0.7);
+			bare = max(bare, 0.6 * step(PLAIN, layer) * step(layer, LAST_METAL));
 		}
 	}
 	SPECULAR = 0.35;
@@ -161,6 +221,31 @@ void fragment() {
 		if (FRONT_FACING) {
 			ALBEDO = color * (1.0 - UV.x);
 			EMISSION = color * UV.x * 1.15 * pulse * shine;
+			glint_color = mix(vec3(1.0), color * 2.2, bare);
+			if (layer > PLAIN) {
+				float rim = pow(1.0 - max(dot(NORMAL, VIEW), 0.0), 4.0);
+				float mirrors = 0.0;
+				vec3 facing = NORMAL;
+				if (layer < LAST_METAL) {
+					facing = normalize(mix(smooth_normal, NORMAL, 0.30));
+					mirrors = layer < STEEL + 0.5 ? bare * (1.0 + rim * 0.5) : 0.95 * bare;
+					mirrors += layer > ENAMEL - 0.5 && layer < ENAMEL + 0.5 ? (0.13 + rim * 0.35) * (1.0 - bare) : 0.0;
+				} else if (abs(layer - WET) < 0.5) {
+					mirrors = 0.10 + rim * 0.6;
+				} else if (layer > LAST_WOOD && layer < LAST_CLOTH) {
+					// The fuzz of cloth against the light.
+					EMISSION += color * rim * 0.45 * MIRROR;
+				}
+				if (mirrors > 0.0) {
+					vec3 seen = (INV_VIEW_MATRIX * vec4(reflect(-VIEW, facing), 0.0)).xyz;
+					// Plates are never quite flat, so what they mirror bends, and slides as one looks around.
+					seen += vec3(0.25, 0.42, 0.25) * step(layer, LAST_METAL) * vec3(
+						sin(place.x * 2.3 + place.y * 3.1), sin(place.x * 3.4 - place.z * 2.3 + place.y * 4.6),
+						sin(place.z * 2.1 - place.y * 1.5));
+					EMISSION += around(seen) * mix(vec3(1.0), color * 1.5 + 0.07, bare) * mirrors * MIRROR * crowd;
+				}
+				ALBEDO *= 1.0 - 0.72 * bare;
+			}
 			// What is pumped through circuits.
 			EMISSION += painted.rgb * painted.a * (0.55 + 0.45 * sin(TIME * 5.0 - (tile.x + tile.y) * 40.0));
 			EMISSION += EMBER * ember * (0.35 + 1.3 * grain(vec3(at.xz * 7.0, TIME * 1.5)));

@@ -30,6 +30,7 @@ extends Node3D
 
 const SHADER: Shader = preload("res://scripts/buildings/building.gdshader")
 const SKINS: TextureLayered = preload("res://resources/textures/skins.png")
+const MADE: TextureLayered = preload("res://resources/textures/made.png")
 
 ## The stand-ins, by footprint, and how high each was modeled.
 const STAND_INS: Dictionary = {
@@ -276,6 +277,7 @@ static func finished_material(tint: Color, harm: int = 0, pattern: int = 0) -> S
 		material.shader = SHADER
 		material.set_shader_parameter("tint", tint)
 		material.set_shader_parameter("skins", SKINS)
+		material.set_shader_parameter("made", MADE)
 		CrowdShade.follow(material)
 		material.set_shader_parameter("harm", float(harm) / HARM_STEPS)
 		material.set_shader_parameter("harm_pattern", float(pattern))
