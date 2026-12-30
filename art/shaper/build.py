@@ -66,7 +66,8 @@ GROUPS = [
         ("radio", "Hiss", "The antenna"), ("crackle", "Crackle", "The antenna"), ("switch", "Feed changes over", "Selecting something")]),
 ]
 LOOPS = ("march_", "own_", "swarm", "roar", "machine", "radio")
-PARTS = [("sounds", "Single"), ("many", "Many at once"), ("close", "When selected")]
+PARTS = [("sounds", "Single"), ("many", "Many at once"), ("close", "When selected"),
+         ("afar", "Selected, from far away")]
 
 
 def files_of(stem):

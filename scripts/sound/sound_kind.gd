@@ -18,6 +18,11 @@ extends Resource
 ## Instead of both in the direct feed: the full weight of it, which the drone can't take in. Guns
 ## and whatever explodes have one. For a blow, only those of whoever is selected play it.
 @export var close: Array[AudioStream] = []
+## Instead of close, for what the direct feed takes in from far away. It has to be wet, hard or
+## whatever it is below 1,300 hertz, because nothing higher arrives. A kind that has it is heard by
+## itself near, in the middle and afar, with its own most in each, so that the near ones don't take
+## the place of the others.
+@export var afar: Array[AudioStream] = []
 ## In decibels, close by.
 @export var loudness: float = -6.0
 ## Decibels by which its files are quieter than others, because they are shaped. It is made up for when
@@ -27,7 +32,7 @@ extends Resource
 ## How much it matters, from 0 to 1. What matters more is heard first when there is too much, and
 ## from higher up.
 @export_range(0.0, 1.0) var weight: float = 0.3
-## How many of it are heard at the same time.
+## How many of it are heard at the same time. See also afar.
 @export var most: int = 4
 ## How much higher or lower each can be, as a share.
 @export var variety: float = 0.12

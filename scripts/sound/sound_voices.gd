@@ -25,6 +25,8 @@ const BETTER: float = 3.0
 ## All of a kind that happen at one place.
 class Happening:
 	var kind: SoundKind
+	var key: Variant   # what it is counted with
+	var bus: StringName
 	var count: float = 0.0
 	var sum: Vector3 = Vector3.ZERO
 	var times: int = 0
@@ -52,8 +54,8 @@ var _voices: Array[Voice] = []
 var _waiting: Array[Dictionary] = [{}, {}]   # kind -> place -> Happening
 var _left: float = GATHERING
 var _later: Array = []   # [seconds left, kind, where]
-var _pace: Array[Dictionary] = [{}, {}]    # kind -> how many there were in about the last second
-var _rests: Array[Dictionary] = [{}, {}]   # kind -> seconds until many of it may be heard again
+var _pace: Array[Dictionary] = [{}, {}]    # key of a Happening -> how many there were in about the last second
+var _rests: Array[Dictionary] = [{}, {}]   # key -> seconds until many of it may be heard again
 
 
 func fill(mixer: SoundMixer) -> void:
@@ -102,9 +104,9 @@ func update(delta: float) -> void:
 	for voice: Voice in _voices:
 		voice.rank -= AGING * delta
 	for whose: int in range(2):
-		for kind: SoundKind in _pace[whose]:
-			_pace[whose][kind] *= exp(-delta)
-			_rests[whose][kind] = maxf(_rests[whose].get(kind, 0.0) - delta, 0.0)
+		for key: Variant in _pace[whose]:
+			_pace[whose][key] *= exp(-delta)
+			_rests[whose][key] = maxf(_rests[whose].get(key, 0.0) - delta, 0.0)
 	_left -= delta
 	if _left > 0.0:
 		return
@@ -112,7 +114,9 @@ func update(delta: float) -> void:
 	var heard: Array[Happening] = []
 	for whose: int in range(2):
 		for kind: SoundKind in _waiting[whose]:
-			_look_at(kind, _waiting[whose][kind].values(), _pace[whose], _rests[whose], heard)
+			var groups := _by_depth(kind, _waiting[whose][kind].values())
+			for key: Variant in groups:
+				_look_at(kind, key, groups[key], _pace[whose], _rests[whose], heard)
 		_waiting[whose] = {}
 	if heard.is_empty():
 		return
@@ -122,20 +126,38 @@ func update(delta: float) -> void:
 		if voice != null:
 			_play(voice, happening)
 			if happening.is_many:
-				_rests[int(happening.is_selected)][happening.kind] = (
+				_rests[int(happening.is_selected)][happening.key] = (
 					happening.kind.many_rest * randf_range(0.5, 1.5))
+
+
+## Work out where each is, and what is counted together: all of a kind, or if it has a version for
+## afar, what comes through the same bus. Returns key -> happenings.
+func _by_depth(kind: SoundKind, happenings: Array) -> Dictionary:
+	var groups: Dictionary = {}
+	for what: Happening in happenings:
+		what.at = what.sum / what.times
+		what.in_feed = ear.subject != null and (what.is_selected or ear.is_in_feed(what.at))
+		what.bus = ear.place(what.at) if what.in_feed else SoundMixer.VOICES
+		what.key = kind if kind.afar.is_empty() else [kind, what.bus]
+		if not groups.has(what.key):
+			groups[what.key] = []
+		groups[what.key].append(what)
+	return groups
 
 
 ## Add to heard what can be heard of one kind.
 func _look_at(
-		kind: SoundKind, happenings: Array, pace: Dictionary, rests: Dictionary,
+		kind: SoundKind, key: Variant, happenings: Array, pace: Dictionary, rests: Dictionary,
 		heard: Array[Happening]) -> void:
-	if kind.many_pace > 0.0 and not kind.many.is_empty():
-		pace[kind] = happenings.reduce(
+	# What is close by is heard one by one, however many there are.
+	var is_apart: bool = not kind.afar.is_empty() and happenings[0].bus in [
+		SoundMixer.DIRECT, SoundMixer.MIDDLE]
+	if kind.many_pace > 0.0 and not kind.many.is_empty() and not is_apart:
+		pace[key] = happenings.reduce(
 			func(sum: float, happening: Happening) -> float: return sum + happening.count,
-			pace.get(kind, 0.0))
-		if pace[kind] >= kind.many_pace:
-			if rests.get(kind, 0.0) > 0.0:
+			pace.get(key, 0.0))
+		if pace[key] >= kind.many_pace:
+			if rests.get(key, 0.0) > 0.0:
 				return   # part of the many that are on
 			for happening: Happening in happenings:
 				happening.is_many = true
@@ -146,14 +168,12 @@ func _look_at(
 
 ## Work out how loud it is and how much it matters. Returns false if it isn't heard at all.
 func _judge(what: Happening) -> bool:
-	what.at = what.sum / what.times
 	if not vision.sees(what.at):
 		return false
 	var is_own := what.is_selected and ear.subject != null
-	what.in_feed = is_own or ear.is_in_feed(what.at)
 	# Four times as many sound about twice as loud, up to a point.
 	var many: float = (
-		_pace[int(what.is_selected)][what.kind] / what.kind.many_pace if what.is_many else 1.0)
+		_pace[int(what.is_selected)][what.key] / what.kind.many_pace if what.is_many else 1.0)
 	var doublings := log(maxf(what.count, many)) / log(2.0) if maxf(what.count, many) > 1.0 else 0.0
 	what.loudness = (
 		what.kind.loudness + ear.loss(what.at, what.in_feed, is_own) + minf(doublings * 1.5, 7.0))
@@ -184,7 +204,7 @@ func _place_for(what: Happening) -> Voice:
 		on += 1
 		if worst == null or voice.rank < worst.rank:
 			worst = voice
-		if voice.kind == what.kind:
+		if voice.kind == what.kind and (what.kind.afar.is_empty() or voice.player.bus == what.bus):
 			on_of_kind += 1
 			if worst_of_kind == null or voice.rank < worst_of_kind.rank:
 				worst_of_kind = voice
@@ -207,10 +227,11 @@ func _play(voice: Voice, what: Happening) -> void:
 	voice.in_feed = what.in_feed
 	var player := voice.player
 	player.stop()
-	player.bus = ear.place(what.at) if what.in_feed else SoundMixer.VOICES
+	player.bus = what.bus
 	var is_close := what.in_feed and not kind.close.is_empty() and (
 		not kind.is_blow or what.is_selected and not is_many)
-	player.stream = (kind.close if is_close else kind.many if is_many else kind.sounds).pick_random()
+	var is_afar := what.bus == SoundMixer.AFAR and not kind.afar.is_empty()
+	player.stream = (kind.afar if is_afar else kind.close if is_close else kind.many if is_many else kind.sounds).pick_random()
 	player.volume_db = what.loudness + (recipe.close_louder if is_close and not kind.is_blow else kind.makeup) - (
 		randf() * kind.unevenness)
 	player.pitch_scale = randf_range(1.0 - kind.variety, 1.0 + kind.variety)

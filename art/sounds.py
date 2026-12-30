@@ -514,14 +514,35 @@ def squish_many():
 
 def squish_close():
     """From right beside it: it goes deep into the body, and what flies off patters down."""
-    out = np.zeros(int(0.6 * RATE))
-    put_once(out, squish(), 0.0, 0.8)
-    out += weight(0.6, 45, 210, 0.05) * 1.3
-    out += noise(0.6, 240, 900) * np.abs(noise(0.6, 9, 40)) ** 1.5 * fade(0.6, 0.02, 0.08) * 0.35
+    out = np.zeros(int(0.8 * RATE))
+    put_once(out, squish(), 0.0, 0.95)
+    out += weight(0.8, 45, 210, 0.06) * 1.5
+    out += noise(0.8, 240, 900) * np.abs(noise(0.8, 9, 40)) ** 1.5 * fade(0.8, 0.02, 0.1) * 0.4
+    # The body closes behind it: slow, low and thick.
+    out += noise(0.8, 80, 340) * np.abs(noise(0.8, 5, 18)) ** 1.5 * fade(0.8, 0.05, 0.13) * 0.45
+    for _ in range(4):
+        low = rng.uniform(110, 210)
+        put_once(out, tone(0.1, low, low * rng.uniform(1.6, 2.2), 0.05) * fade(0.1, 0.012, 0.03),
+                 rng.uniform(0.05, 0.32), rng.uniform(0.25, 0.5))
     for _ in range(9):
         put_once(out, noise(0.025, 600, 3200) * fade(0.025, 0.0008, 0.005), 0.14 + rng.exponential(0.12),
                  rng.uniform(0.05, 0.2))
     return crush(out, 1.4)
+
+
+def squish_afar():
+    """What gets through from the rest of the front: slaps, one after the other, and a deep, thick
+    slosh. The air takes all that is high, so what is wet about it has to be low."""
+    out = np.zeros(int(1.1 * RATE))
+    for _ in range(7):
+        at = rng.uniform(0, 0.5)
+        put_once(out, weight(0.3, 90, 420, 0.03), at, rng.uniform(0.6, 1.2))
+        for _ in range(3):
+            low = rng.uniform(170, 420)
+            put_once(out, tone(0.09, low, low * rng.uniform(1.7, 2.5), 0.04) * fade(0.09, 0.01, 0.024),
+                     at + rng.uniform(0.02, 0.2), rng.uniform(0.2, 0.5))
+    out += noise(1.1, 200, 950) * np.abs(noise(1.1, 7, 26)) ** 1.5 * fade(1.1, 0.12, 0.25) * 0.42
+    return crush(out, 1.2)
 
 
 def ping():
@@ -541,6 +562,17 @@ def ping_close():
     put_once(out, ping(), 0.0, 1.0)
     put_once(out, plate(rng.uniform(210, 300), 0.4, 0.05, 1500), 0.0, 0.8)
     return crush(out + weight(0.45, 55, 260, 0.035), 1.3)
+
+
+def ping_afar():
+    """Clanks from the rest of the front, without what is high about them."""
+    out = np.zeros(int(0.9 * RATE))
+    for _ in range(5):
+        at = rng.uniform(0, 0.5)
+        put_once(out, weight(0.3, 120, 600, 0.02), at, rng.uniform(0.5, 1.0))
+        put_once(out, plate(rng.uniform(420, 700), 0.3, rng.uniform(0.03, 0.05), 1600), at,
+                 rng.uniform(0.4, 0.8))
+    return crush(out, 1.2)
 
 
 def explosion():
@@ -1179,7 +1211,7 @@ def death_boiler():
     return crush(out, 1.3)
 
 
-ONCE = [squish, squish_many, squish_close, ping, ping_many, ping_close, crackle, gun, gun_heavy, cannon, mortar, bow, spit, beam, landing, knock, knock_heavy, clash,
+ONCE = [squish, squish_many, squish_close, squish_afar, ping, ping_many, ping_close, ping_afar, crackle, gun, gun_heavy, cannon, mortar, bow, spit, beam, landing, knock, knock_heavy, clash,
         clash_heavy, death, death_heavy, explosion, burst, collapse, switch, scatter, rifle,
         rifle_many, rail, great_gun, sling, heave, claw, claw_many, slash, slash_many, maul,
         maul_many, shield, slam, piston,
@@ -1196,7 +1228,7 @@ ONCE = [squish, squish_many, squish_close, ping, ping_many, ping_close, crackle,
         spear_close, sword_close, butt_close, gears_close, lance_close, ram_close, steam_close]
 
 
-BLOWS = [squish, squish_many, squish_close, ping, ping_many, ping_close, knock, knock_heavy, clash, clash_heavy, claw, claw_many, slash, slash_many, maul, maul_many,
+BLOWS = [squish, squish_many, squish_close, squish_afar, ping, ping_many, ping_close, ping_afar, knock, knock_heavy, clash, clash_heavy, claw, claw_many, slash, slash_many, maul, maul_many,
          shield, slam, piston, spear, spear_many, sword, sword_many, butt, butt_many, gears,
          gears_many, lance, ram, steam, steam_many,
          claw_close, slash_close, maul_close, shield_close, slam_close, piston_close,
