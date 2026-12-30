@@ -79,7 +79,7 @@ wait = 5.0
 [sub_resource type="Resource" id="alert_lost_signal"]
 script = ExtResource("sound_alert")
 sound = ExtResource("alert_lost")
-loudness = -2.0
+loudness = 1.5
 rank = 2
 wait = 5.0
 
@@ -93,7 +93,7 @@ wait = 5.0
 [sub_resource type="Resource" id="alert_fire_signal"]
 script = ExtResource("sound_alert")
 sound = ExtResource("alert_fire")
-loudness = -3.0
+loudness = -4.0
 rank = 1
 wait = 9.0
 

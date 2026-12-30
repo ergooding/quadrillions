@@ -3,7 +3,7 @@
 // Don't run it by itself, but python3 art/sounds.py, with the names of sets or without for all. That
 // makes the sounds anew and then calls this. Files that are shaped already would be shaped twice.
 const fs = require('fs'), path = require('path');
-const { shape, filter, top, RATE } = require('./shape.js');
+const { shape, filter, top, dice, hash, RATE } = require('./shape.js');
 const FOLDER = path.join(__dirname, '..', '..', 'resources', 'sounds');
 const FILE = path.join(__dirname, 'shapes.json');
 
@@ -39,6 +39,21 @@ function heard(x) {
 const soft = (x, by) => { const peak = top(x); return x.map(v => { const a = Math.abs(v * by); return a <= 0.6 || peak * by <= 0.95 ? v * by : Math.sign(v) * (0.6 + 0.35 * Math.tanh((a - 0.6) / 0.35)); }); };
 const mean = list => list.reduce((a, b) => a + b, 0) / list.length;
 
+// A loudspeaker with a loose wire: the note wavers, and now and then it cuts out for a moment.
+function loose(x, share, seed) {
+  const r = dice(seed), y = new Float32Array(x.length), deep = 0.0011 * share, slow = 3 + 2 * r(), quick = 11 + 5 * r();
+  for (let i = 0; i < x.length; i++) {
+    const t = i / RATE, p = i - RATE * deep * (1 + 0.7 * Math.sin(6.283 * slow * t) + 0.3 * Math.sin(6.283 * quick * t)), k = Math.floor(p);
+    if (k >= 0 && k + 1 < x.length) y[i] = x[k] + (x[k + 1] - x[k]) * (p - k);
+  }
+  for (let at = 0.05 + 0.1 * r(); at < x.length / RATE; at += 0.05 + 0.3 * r() / share) {
+    const from = Math.round(at * RATE), long = Math.round((0.006 + 0.016 * r()) * RATE), rest = 0.1 + 0.2 * r();
+    for (let i = 0; i < long && from + i < y.length; i++) y[from + i] *= 1 - (1 - rest) * Math.min(1, i / 40, (long - i) / 40);
+    at += long / RATE;
+  }
+  return y;
+}
+
 // shapes.json: set -> {
 //   files, loop, hits   as in the catalog of the page
 //   settings            what Evan set on the page, or what was chosen to follow a note of Evan's
@@ -47,6 +62,7 @@ const mean = list => list.reduce((a, b) => a + b, 0) / list.length;
 //   change              settings that replace some of Evan's, because of a note
 //   then                settings for a second round over the result
 //   beats               [[seconds, decibels], ...]: play it so many times, each a little different
+//   loose               from 0 to 1: how much of a loose wire the loudspeaker has, for alerts
 //   raised              the makeup in the sound's data: the files are so many decibels quieter than
 //                       before, to leave room for sharp peaks. With it, a sound is as loud as it was.
 //                       0 for the close versions of guns, which play without it
@@ -66,6 +82,7 @@ function make(stem) {
   return made[stem] = s.files.map((_, i) => {
     const one = (k, number) => {
       let x = round(from[k % from.length], { ...s.settings, ...s.change }, number, k);
+      if (s.loose) x = loose(x, s.loose, hash(stem) + number);
       if (s.then) x = round(x, s.then, number + 50, k);
       return x;
     };

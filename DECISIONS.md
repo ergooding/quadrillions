@@ -10,6 +10,11 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-30
 
+### Alerts sound like weathered alarms
+- **Decided by Evan:** "Unit lost" and "Fire breaks out" as Evan shaped them, and that kind of modulation and dirt over all noises of the drone and all alerts, like an unreliable speaker and weathered alarms.
+- **Result:** in `main`, in `art/shaper/shapes.json`. Rhythms and melodies are as they were.
+- **Unconfirmed:** how much of it the other four alerts have, and that their speaker has a loose wire on top (`loose`): the note wavers and cuts out for a moment. That the hiss and the crackle only get a little of it, because Evan found the first drone too much. That fire is 1 dB quieter than before, because Evan turned it down.
+
 ### Evan's own guns and blows
 - **Decided by Evan:** the claws, slash, maul, mortar and great gun as Evan shaped them on the page of `art/shaper/`, evened out in loudness. The Bolt Gun is the basis for all firearms, more of a crack and a boom than a kettledrum. The Scatter Gun is a more papery Bolt Gun, with two snaps on "1 &" and more shots on "3" and "4".
 - **Result:** in `main`. Evan's settings are in `art/shaper/shapes.json`. The Rifle, the Cannon, the Spike Rail and the Scatter Gun start from the shaped Bolt Gun. Four beats of the Scatter Gun are 0.7 seconds, the time between two shots of the tower, so one tower keeps the beat.
