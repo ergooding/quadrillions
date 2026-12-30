@@ -2,6 +2,8 @@
 to resources/materials/made_of.tres. The game takes the material of a thing from there, see MadeOf.
 Without Blender: python3 art/made_of.py, with numpy. export.sh runs it after every export. It prints the
 models that changed, so that a surprise is seen at once, and all of them with "all" behind it.
+With "parts" and the name of a model, it prints the materials to stack its sounds from instead, for
+art/stacker/units.json.
 
 Which tiles belong to which material is in the files in resources/materials/.
 """
@@ -71,8 +73,24 @@ def measure(path, owner):
     return {k: round(v / total, 2) for k, v in sorted(area.items(), key=lambda x: -x[1]) if v / total >= .005} if total else {}
 
 
+# What the materials are called in art/stacker/stack.js. It has nothing for stone yet.
+STACKED = {"metal": "metal", "wood": "wood", "cloth": "cloth", "flesh": "clay"}
+
+
+def parts(name, owner):
+    """Amounts to begin with. What shows less is still heard, so they are closer together than the shares."""
+    shares = {STACKED[k]: v for k, v in measure(os.path.join(MODELS, name + ".glb"), owner).items() if k in STACKED}
+    most = max(shares.values())
+    amounts = {k: round((v / most) ** .5 * 16) * 5 for k, v in shares.items()}
+    return {k: v for k, v in amounts.items() if v >= 15}
+
+
 if __name__ == "__main__":
     owner = tiles()
+    if sys.argv[1:2] == ["parts"]:
+        for name in sys.argv[2:]:
+            print('"%s": %s' % (name, json.dumps({"parts": parts(name, owner)})))
+        sys.exit()
     out = os.path.join(FOLDER, "made_of.tres")
     before = open(out, encoding="utf-8").read().splitlines() if os.path.exists(out) and "all" not in sys.argv else []
     before = {line.rstrip(",") for line in before}

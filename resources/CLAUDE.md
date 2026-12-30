@@ -34,7 +34,7 @@ Types and numbers live here, so that a new building, unit or enemy needs little 
 | `world_types/`, `infrastructure/`, `doctrines/`, `campaign_data/` | a kind of world, something the faction can have, and the rules of a campaign | [the campaign](../scripts/campaign/CLAUDE.md) |
 
 - **What a building, unit or local is made of follows from its model**, so don't set `material` in its file. Ask `made_of()`. Set it only to overrule the model, and write the reason into `DECISIONS.md`. Scenery and kinds of ground name theirs.
-- **Everything that follows from a material goes into its file in `materials/`.** For a new behavior, add a property to `Substance` and ask for that. A new material needs its `tiles`, how it burns, and a `hit` and a `blow`. `made_of.tres` there is written by `art/made_of.py`: never edit it.
+- **Everything that follows from a material goes into its file in `materials/`**, see [the style guide](materials/CLAUDE.md).
 - **What a building, unit, enemy or scattered thing can do is its list of `abilities`.** Read [the building blocks](../scripts/abilities/CLAUDE.md) before adding or combining them.
 - **Combat numbers are in the tables in [combat](combat/README.md)**, not in the `.tres`: what has a column there is ignored in the data file. A new unit, building or native needs a row. A column is a line in `CombatTables`.
 - **Copy an existing file and edit that.** Each part is a `sub_resource` with its own script as an `ext_resource`. The list looks like `abilities = Array[ExtResource("ability")]([SubResource("MoveAbility")])`, where `ability` is `ability.gd`.

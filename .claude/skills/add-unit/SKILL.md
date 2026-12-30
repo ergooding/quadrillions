@@ -46,13 +46,13 @@ The rules are in the `CLAUDE.md` files, and this file says when you need which. 
 
 Read [scripts/sound](../../../scripts/sound/CLAUDE.md). Every sound models several things that happen, not one.
 
-1. A `SoundSet` that exists may fit. Otherwise add one in `resources/sound_data/sets/`.
+1. A `SoundSet` that exists may fit. Otherwise stack its step, blow and death from its materials, after the model is made: [Sounds from materials](../../../resources/materials/CLAUDE.md#sounds-from-materials).
 2. A new gun or blast is a recipe in `art/stacker/units.json` and `game_sounds.json`, made with `python3 art/sounds.py <name> <name>_close`. It says if one is too loud.
 3. Add the unit to `GROUPS` in `art/shaper/build.py`, or the unit editor leaves it out.
 
 ## 5. Model
 
-Read [art](../../../art/CLAUDE.md). The function for the unit goes into `art/grafted.py`, with `person` from `cult.py`.
+Read [art](../../../art/CLAUDE.md) and [the style guide of the materials](../../../resources/materials/CLAUDE.md). The function for the unit goes into `art/grafted.py`, with `person` from `cult.py`.
 
 - **What Evan likes:** more metal than wood, dark oiled wood, very little cloth, chunky clay for flesh, tubes and pistons, original designs only.
 - It has to be known from above and far away. Give it one large shape that no other unit has.
