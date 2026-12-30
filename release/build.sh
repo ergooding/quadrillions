@@ -1,7 +1,7 @@
 #!/bin/bash
 # Makes the version of the game for other people: bash release/build.sh [folder]
 # It writes TerrorTopia-<version>-windows.exe there, or to build/, a file that unpacks itself. The version is
-# config/version in project.godot with the commit behind it, and what isn't committed is left out.
+# config/version in project.godot, or RELEASE_NUMBER, with the commit behind it, and what isn't committed is left out.
 #
 # It needs Linux (or WSL) with: apt-get install git p7zip-full curl unzip g++-mingw-w64-x86-64-posix wine
 # The first time it fetches Godot and its export templates, 1.1 GB.
@@ -38,7 +38,7 @@ GODOT="$WORK/Godot_v4.3-stable_linux.x86_64"
 # A fresh copy of the last commit, so that nothing gets in by accident.
 git archive --prefix=game/ HEAD | tar -x -C "$WORK"
 GAME="$WORK/game"
-NUMBER="$(sed -n 's/^config\/version="\(.*\)"/\1/p' project.godot)"
+NUMBER="${RELEASE_NUMBER:-$(sed -n 's/^config\/version="\(.*\)"/\1/p' project.godot)}"
 VERSION="$NUMBER-$(git rev-parse --short=7 HEAD)"
 sed -i "s/^config\/version=.*/config\/version=\"$VERSION\"/" "$GAME/project.godot"
 
@@ -51,6 +51,8 @@ echo "Importing, which takes a minute or two the first time..."
 # The first import can print errors about classes it hasn't read yet. The second one must not.
 "$GODOT" --headless --path "$GAME" --import >"$WORK/import.log" 2>&1 || true
 "$GODOT" --headless --path "$GAME" --import >"$WORK/import.log" 2>&1
+"$GODOT" --headless --path "$GAME" --script "$GAME/release/uncompress.gd" >"$WORK/uncompress.log" 2>&1 \
+	|| { cat "$WORK/uncompress.log"; exit 1; }
 rm -rf "$CACHE/imported"
 cp -a "$GAME/.godot/imported" "$CACHE/imported"
 "$GODOT" --headless --path "$GAME" --export-release Windows "$DONE/TerrorTopia.exe" >"$WORK/export.log" 2>&1 \
@@ -82,7 +84,7 @@ sed "s/@VERSION@/$VERSION/" "$GAME/release/README.txt" | sed 's/$/\r/' >"$DONE/R
 rcedit "$WORK/7z.sfx" --set-icon "$GAME/resources/icon.ico" --set-file-version "$NUMBER.0" \
 	--set-product-version "$NUMBER.0" --set-version-string ProductName TerrorTopia \
 	--set-version-string FileDescription "TerrorTopia, unpacks itself"
-(cd "$WORK" && 7z a -mx=7 game.7z TerrorTopia >/dev/null)
+(cd "$WORK" && 7z a -mx=7 -md=64m game.7z TerrorTopia >/dev/null)
 FILE="$OUT/TerrorTopia-$VERSION-windows.exe"
 cat "$WORK/7z.sfx" "$WORK/game.7z" >"$FILE"
 7z t "$FILE" >/dev/null

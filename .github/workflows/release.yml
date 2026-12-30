@@ -1,0 +1,129 @@
+# Publishes a release: Actions > Release > Run workflow, or `gh workflow run release.yml`.
+# How it works is under "Releases" in TECH.md. A push that changes how releases are made only
+# builds and tests one, and publishes nothing.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      notes:
+        description: What is new, one thing per line. Empty for the list of commits.
+        type: string
+      version:
+        description: Version, such as 0.5.0. Empty for the one in project.godot.
+        type: string
+  push:
+    branches: [main]
+    paths: [release/**, export_presets.cfg, .github/workflows/release.yml]
+
+permissions:
+  contents: read
+
+concurrency: release-${{ github.event_name }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      number: ${{ steps.number.outputs.number }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Which version
+        id: number
+        env:
+          WANTED: ${{ inputs.version }}
+          GH_TOKEN: ${{ github.token }}
+          PUBLISH: ${{ github.event_name == 'workflow_dispatch' }}
+        run: |
+          NUMBER="${WANTED:-$(sed -n 's/^config\/version="\(.*\)"/\1/p' project.godot)}"
+          [[ "$NUMBER" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::$NUMBER is not a version like 0.5.0"; exit 1; }
+          if [ "$PUBLISH" = true ] && gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v$NUMBER" >/dev/null 2>&1; then
+            echo "::error::v$NUMBER is out already"; exit 1
+          fi
+          echo "number=$NUMBER" >>"$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/quadrillions-release
+            ~/.local/share/godot/export_templates
+          key: release-${{ github.sha }}
+          restore-keys: release-
+      - name: Install what the build needs
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -qq --no-install-recommends p7zip-full g++-mingw-w64-x86-64-posix wine wine64 >/dev/null
+      - name: Build
+        env:
+          RELEASE_NUMBER: ${{ steps.number.outputs.number }}
+        run: bash release/build.sh build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: game
+          path: build/*-windows.exe
+          compression-level: 0
+          if-no-files-found: error
+
+  try:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: game
+      - name: Unpack it and start the game without a window
+        shell: bash
+        run: |
+          ./*-windows.exe -y
+          ls -l TerrorTopia
+          cd TerrorTopia
+          ./TerrorTopia.exe --headless --fixed-fps 60 --quit-after 3000 res://scenes/main.tscn >../log.txt 2>&1
+          head -3 ../log.txt
+          grep -q "Godot Engine" ../log.txt
+          if grep -A3 "SCRIPT ERROR" ../log.txt; then exit 1; fi
+
+  publish:
+    if: github.event_name == 'workflow_dispatch'
+    needs: [build, try]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      NUMBER: ${{ needs.build.outputs.number }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: game
+          path: build
+      - name: Publish
+        env:
+          NOTES: ${{ inputs.notes }}
+        run: |
+          LAST="$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)"
+          {
+            echo "**New since ${LAST#v}**"
+            if [ -n "$NOTES" ]; then printf '%s\n' "$NOTES" | sed 's/^[-* ]*/- /'
+            else git log --no-merges --format='- %s' "${LAST:+$LAST..}HEAD"; fi
+            echo; cat release/notes.md
+          } >"$RUNNER_TEMP/notes.md"
+          gh release create "v$NUMBER" build/*-windows.exe --target "$GITHUB_SHA" \
+            --title "TerrorTopia $NUMBER" --prerelease --notes-file "$RUNNER_TEMP/notes.md"
+      - name: Raise the version for the next one
+        run: |
+          FILE="$(basename build/*-windows.exe)"
+          SIZE="$(stat -c %s build/*-windows.exe)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for try in 1 2 3; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            bash release/raise.sh "$NUMBER" "$FILE" "$SIZE"
+            git commit -qam "Point to $NUMBER and raise the version"
+            git push -q origin HEAD:main && exit 0
+          done
+          exit 1

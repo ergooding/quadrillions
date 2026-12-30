@@ -10,6 +10,11 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-30
 
+### Point releases are published by GitHub
+- **Decided by Evan:** there has to be a faster way to publish point updates.
+- **Result:** one step on GitHub builds, tests and publishes `main`, and the download is less than half as large. "Releases" in [TECH.md](TECH.md) says how. This replaces building in the cloud and publishing from Evan's PC.
+- **Unconfirmed:** that it never publishes by itself after a push. That the unpacked game takes about 840 MB instead of 360 for the smaller download. That Defender no longer scans each release. The words in every release.
+
 ### Selecting all walls goes by whether they are lowered
 - **Decided by Evan:** "select all" takes the state of a wall into account, lowered or raised, and only matches the same kind.
 - **Result:** in `main`. A double click or Ctrl+click on a lowered wall takes the lowered ones in view, and on a standing wall the standing ones.
