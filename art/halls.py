@@ -40,10 +40,10 @@ def barracks():
     pad(3, 2)
     Y, TOP, L, R = -.28, 1.52, -1.12, 1.12
     # The long house at the back
-    box(plank, 0, .60, .10, 2.70, .56, .66, .05, top=.97)
+    box(hull, 0, .60, .10, 2.70, .56, .66, .05, top=.97)
     rod(carved, (-1.42, .62, 1.16), (1.42, .62, 1.16), .045, n=8)
     for s in (-1, 1):
-        canopy([dyed, tarp] * 3 + [dyed], (-1.36, .62, 1.17), (1.36, .62, 1.17), .46, .40, .07, out=(0, s, 0), hem=.10)
+        canopy([tint, pale] * 3 + [tint], (-1.36, .62, 1.17), (1.36, .62, 1.17), .46, .40, .0, out=(0, s, 0), hem=.10)
         for y in (.40, .82): rod(carved2, (s * 1.30, y, .70), (s * 1.32, .62, 1.16), .035, n=6)
     for i in range(6):
         x = -1.10 + i * .44; box(black, x, .315, .34, .26, .03, .20, .01); box(glow, x, .305, .38, .18, .02, .12, 0)
@@ -52,9 +52,9 @@ def barracks():
     # Where they go in, and where they come out
     for x in (L, R):
         w = .62
-        box(plank2, x, Y + .24, .10, w, .10, .70, .02)
+        box(hull2, x, Y + .24, .10, w, .10, .70, .02)
         for s in (-1, 1):
-            box(plank2, x + s * (w / 2 - .04), Y - .05, .10, .08, .62, .70, .02)
+            box(hull, x + s * (w / 2 - .04), Y - .05, .10, .08, .62, .70, .02)
         box(hull2, x, Y - .05, .11, w - .16, .52, .03, 0); box(black, x, Y - .05, .14, w - .16, .52, .012, 0)
         for s in (-1, 1):
             box(carved, x + s * (w / 2 - .04), Y - .05, .80, .12, .68, .06, .015)
@@ -66,7 +66,7 @@ def barracks():
         box(paint, 0, 0, .02, .46, .05, .66, .015); box(hull2, 0, -.03, .10, .34, .02, .10, .005); box(hull2, 0, -.03, .42, .34, .02, .10, .005)
     box(cyan, R, Y - .375, .815, .44, .012, .035, 0)
     # The vat
-    cyl(hull2, 0, Y, .10, .46, .08, n=16); cyl(plank, 0, Y, .16, .42, .42, .45, n=16, bevel=.02); cyl(gold, 0, Y, .24, .447, .05, n=16, bevel=0); cyl(chrome, 0, Y, .54, .475, .06, n=16, bevel=.01); cyl(fluid, 0, Y, .585, .41, .02, n=16, bevel=0)
+    cyl(hull2, 0, Y, .10, .46, .08, n=16); cyl(hull, 0, Y, .16, .42, .42, .45, n=16, bevel=.02); cyl(gold, 0, Y, .24, .447, .05, n=16, bevel=0); cyl(chrome, 0, Y, .54, .475, .06, n=16, bevel=.01); cyl(fluid, 0, Y, .585, .41, .02, n=16, bevel=0)
     for a in (-2.4, -1.57, -.74):
         box(black, math.cos(a) * .43, Y + math.sin(a) * .43, .28, .16, .04, .18, .01, (0, 0, a + 1.57)); box(fluid, math.cos(a) * .445, Y + math.sin(a) * .445, .30, .11, .03, .14, 0, (0, 0, a + 1.57))
     with part("soup", (0, Y, .56)):

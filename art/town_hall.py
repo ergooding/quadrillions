@@ -14,12 +14,12 @@ def base():
     # Pad and an eight-sided hull in tiers
     cyl(hull2, 0, 0, 0, 1.55, .12, 1.5, n=8, turn=E, bevel=.03)
     cyl(hull2, 0, 0, .12, 1.2, .3, 1.2, n=8, turn=E, bevel=.02)
-    cyl(plank, 0, 0, .36, 1.3, .5, 1.42, n=8, turn=E, bevel=.05)
+    cyl(hull, 0, 0, .36, 1.3, .5, 1.42, n=8, turn=E, bevel=.05)
     for i in range(8): rod(carved, at(1.34, i * math.tau / 8 + E, .30), at(1.46, i * math.tau / 8 + E, .92), .075, .07, n=8)
     cyl(hull2, 0, 0, .86, 1.36, .09, n=8, turn=E, bevel=.02)
     cyl(pale, 0, 0, .95, 1.42, .42, 1.02, n=8, turn=E, bevel=.05)
     cyl(hull2, 0, 0, 1.36, .98, .12, n=8, turn=E, bevel=.02)
-    cyl(plank2, 0, 0, 1.46, .95, .42, .82, n=8, turn=E, bevel=.04)
+    cyl(hull, 0, 0, 1.46, .95, .42, .82, n=8, turn=E, bevel=.04)
 
     for i in range(8):
         a = i * math.tau / 8
@@ -32,7 +32,7 @@ def base():
                 box(glow, x + math.cos(a) * .05 - math.sin(a) * k, y + math.sin(a) * .05 + math.cos(a) * k, z + .05, .05, .14, .12, .01, (0, 0, a))
         x, y, z = at(1.16, a, 1.08)
         slope = math.atan2(.4, .42)
-        box(paint if i % 2 == 0 else tarp, x, y, z, .46, .62, .07, .025, (0, slope, a))
+        box(paint if i % 2 == 0 else hull, x, y, z, .46, .62, .07, .025, (0, slope, a))
         if i % 2 == 0:
             for k in (-.16, 0, .16):
                 box(hull2, x + math.cos(a) * .04 - math.sin(a) * k, y + math.sin(a) * .04 + math.cos(a) * k, z + .035, .3, .035, .07, 0, (0, slope, a))
@@ -53,10 +53,10 @@ def bridge(lift):
     cyl(hull2, 0, 0, 1.88, .74, .1, n=8, turn=E, bevel=.02)
     cyl(pale, 0, 0, 1.98, .7, .16, .62, n=8, turn=E, bevel=.03)
     ball(glass, 0, 0, 2.1, .54, (1, 1, .95), cut=0, lump=.05)
-    rod(carved, (0, 0, 2.5), (0, 0, 3.15), .028, n=7); pennant(dyed, 0, 0, 3.13, .55, .28)
+    rod(chrome, (0, 0, 2.5), (0, 0, 3.15), .028, n=7); pennant(dyed, 0, 0, 3.13, .55, .28)
     for i in range(8):
         a = i * math.tau / 8 + E
-        tube(rope_, [at(.555 * math.cos(t), a, 2.1 + .53 * math.sin(t)) for t in (0, .4, .8, 1.2, 1.5)], [.026] * 5, 8)
+        tube(chrome, [at(.555 * math.cos(t), a, 2.1 + .53 * math.sin(t)) for t in (0, .4, .8, 1.2, 1.5)], [.026] * 5, 8)
     cyl(hull2, 0, 0, 2.53, .14, .09, n=12)
     for o in set(bpy.data.objects) - old:
         o.location.z += lift
@@ -83,9 +83,13 @@ def press():
 
 def gate():
     # Gate and ramp
-    box(plank, 0, -1.22, .12, 1.0, .55, .95, .06, top=.86)
+    box(hull, 0, -1.22, .12, 1.0, .55, .95, .06, top=.86)
     for s in (-1, 1):
-        curtain(sail, (s * .52, -1.52, .92), (s * .86, -1.42, .92), .62, 2, .035, ragged=.25); rod(carved, (s * .48, -1.53, .94), (s * .92, -1.41, .94), .026, n=7)
+# A post of oiled wood, and a cooler of bright fins that breathes for the gate
+        rod(carved, (s * .50, -1.50, .10), (s * .50, -1.48, .94), .060, .052, n=8)
+        box(hull2, s * .74, -1.40, .30, .34, .12, .56, .02, (0, 0, s * .28))
+        for k in range(4): box(chrome, s * .74 + s * .03, -1.47, .35 + k * .12, .32, .10, .055, .015, (0, 0, s * .28))
+        tube(hose, [(s * .74, -1.42, .84), (s * .80, -1.36, 1.02), (s * .66, -1.22, 1.04)], [.045, .055, .045], 8)
     box(paint, 0, -1.36, .93, 1.08, .42, .14, .04)
     box(black, 0, -1.49, .14, .62, .1, .68, .02, top=.85)
     box(glow, 0, -1.535, .17, .50, .012, .54, 0)
@@ -103,7 +107,7 @@ def gate():
 def extras():
     # Pipes, crates, a flag in player color
     for k in range(3):
-        tube(knit if k == 1 else rust, [at(1.3, math.radians(196 + k * 6), .95), at(1.55, math.radians(196 + k * 6), .7), at(1.5, math.radians(196 + k * 6), .1)], [.045] * 3, 8)
+        tube(gold if k == 1 else rust, [at(1.3, math.radians(196 + k * 6), .95), at(1.55, math.radians(196 + k * 6), .7), at(1.5, math.radians(196 + k * 6), .1)], [.045] * 3, 8)
     box(pale, 1.3, -1.32, 0, .34, .34, .3, .03, (0, 0, .25)); box(paint, 1.05, -1.42, 0, .24, .24, .2, .03, (0, 0, -.3)); box(hull, 1.32, -1.3, .3, .22, .22, .18, .02)
 
 

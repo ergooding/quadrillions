@@ -90,7 +90,7 @@ void vertex() {
 		// Clay is pressed by hand, and touched again for every picture, like in stop motion.
 		float frame = floor(TIME * TOUCHES);
 		vec3 p = VERTEX * 5.0;
-		VERTEX += 0.016 * vec3(sin(p.y * 2.1 + p.z * 1.3), sin(p.x * 1.7 + p.z * 2.3), sin(p.x * 2.2 + p.y * 1.9));
+		VERTEX += LUMPS * vec3(sin(p.y * 2.1 + p.z * 1.3), sin(p.x * 1.7 + p.z * 2.3), sin(p.x * 2.2 + p.y * 1.9));
 		VERTEX += TOUCH * vec3(sin(p.y * 3.0 + frame * 2.4), sin(p.z * 3.0 + frame * 4.1), sin(p.x * 3.0 + frame * 3.3));
 	} else if (layer > LAST_WOOD) {
 		// Cloth stirs in the wind.
@@ -134,7 +134,7 @@ void fragment() {
 			along *= inversesqrt(size);
 			// What is finer than the picture fades out, or a crowd would sparkle.
 			float near = smoothstep(0.03, 0.006, length(fwidth(tile)));
-			vec2 lean = (surface.rg * 2.0 - 1.0) * RELIEF * mix(0.35, 1.0, near);
+			vec2 lean = (surface.rg * 2.0 - 1.0) * RELIEF * mix(0.35, 1.0, near) * (layer > LAST_CLOTH && layer < WET + 0.5 ? DENTS : 1.0);
 			NORMAL = normalize(NORMAL * sqrt(max(1.0 - dot(lean, lean), 0.05)) + across * lean.x + along * lean.y);
 			fibre = normalize((abs(layer - 4.0) < 0.5 ? along : across) + 1e-6);
 		}
@@ -227,11 +227,14 @@ void fragment() {
 				float mirrors = 0.0;
 				vec3 facing = NORMAL;
 				if (layer < LAST_METAL) {
-					facing = normalize(mix(smooth_normal, NORMAL, 0.30));
+					facing = normalize(mix(smooth_normal, NORMAL, layer < ENAMEL + 0.5 ? 0.30 : 0.16));
 					mirrors = layer < STEEL + 0.5 ? bare * (1.0 + rim * 0.5) : 0.95 * bare;
 					mirrors += layer > ENAMEL - 0.5 && layer < ENAMEL + 0.5 ? (0.13 + rim * 0.35) * (1.0 - bare) : 0.0;
+				} else if (layer < LAST_WOOD) {
+					// Oiled.
+					mirrors = 0.05 + rim * 0.40;
 				} else if (abs(layer - WET) < 0.5) {
-					mirrors = 0.10 + rim * 0.6;
+					mirrors = 0.06 + rim * 0.4;
 				} else if (layer > LAST_WOOD && layer < LAST_CLOTH) {
 					// The fuzz of cloth against the light.
 					EMISSION += color * rim * 0.45 * MIRROR;

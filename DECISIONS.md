@@ -24,6 +24,17 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 - **Result:** in `main`, `.claude/skills/add-unit/`.
 - **Unconfirmed:** its steps, and that it asks Evan first only if a unit needs a new system.
 
+### Buildings are metal, wood is dark and oiled, and clay is modeled
+- **Decided by Evan**, after seeing the four materials in the game: the Town Hall should be more metal than wood and cloth, and all buildings used wood in places where metal is more appropriate. Cloth is used sparingly. Wood is dark and oiled. Clay should look like something between what it was and the characters of the game Clayfighter. That game only says how clay looks: designs stay our own.
+- **Unconfirmed:**
+  - Where wood stays on the player's buildings: beams, posts, rims and handles. Walls and towers are riveted plates now, and awnings are striped sheet metal. Flags and a rag or an apron on some units are the only cloth of the player.
+  - That locals keep their wooden machines, only darker, and their clothes, and that the red and blue roofs of the kingdom are shingles instead of cloth.
+  - That clay is lit softly while everything else keeps its hard steps, with thumb marks one can see, and that arms and fingers of the player's units are thicker.
+
+### The Marksman has a gun for a head
+- **Decided by Evan:** the gun is its head instead of something it holds in front of its face, and its hands really hold the gun up.
+- **Unconfirmed:** its one eye is the scope, and its mouth is the muzzle. The right hand lets go to load.
+
 ### Up to 3,000 locals at once
 - **Decided by Evan:** around 3,000 locals is where the game starts to feel right, but it got slow there. Evan chose to put the faster swarm code into the game and to raise the limit to 3,000 (was 2,000). This replaces "Up to 2000 natives at once".
 - **Why it was slow:** the scripts, not the graphics card. What every local does in every tick is now in C++.
@@ -36,7 +47,7 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 - **Decided by Evan:** everything built and everybody in the world is to be made of four materials, metal, wood, cloth and clay or putty, with more advanced shaders to give more life to the world. Of two trial versions, a comic one with outlines and a soft one like a miniature, Evan chose the comic one. Its metal should have more sheen, reflections and edge.
 - **Result:** in `main`, for all buildings, the player's units and the three civilizations. Evan liked the shinier metal and said to start building it. The comic look with its outlines stays. With 2000 locals the graphics card needs at most 0.3 ms more per frame.
 - **Decided by Evan:** the vat of the Barracks is always full of goo.
-- **Unconfirmed:** that clay stands for flesh, bone, brick and stone. How much of the player's chrome became wood, such as the plates of walls. That metal is worn bare along its edges, that cloth stirs in the wind, and that clay moves a little as if it were touched between frames. That machines and shields of the locals are painted metal in their color, and only clothes, flags and awnings are cloth. That trees, rocks and the ground keep their old textures.
+- **Unconfirmed:** that clay stands for flesh, bone, brick and stone. How much of the player's chrome became wood, such as the plates of walls (since changed, see "Buildings are metal, wood is dark and oiled, and clay is modeled"). That metal is worn bare along its edges, that cloth stirs in the wind, and that clay moves a little as if it were touched between frames. That machines and shields of the locals are painted metal in their color, and only clothes, flags and awnings are cloth. That trees, rocks and the ground keep their old textures.
 
 ### The Mortar disperses crowds more than it kills
 - **Decided by Evan:** the damage of Mortars was "still too high given how effective they are at dispersing crowds".

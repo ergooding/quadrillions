@@ -5,8 +5,7 @@ thick clay with large, simple lumps.
 """
 from cult import *
 
-oiled = mat("oiled", (0.115, 0.060, 0.032), .3, skin="boards", edge=1.7)      # oak that drank oil for years
-oiled2 = mat("oiled2", (0.075, 0.040, 0.024), .3, skin="boards", edge=1.7)
+oiled, oiled2 = plank, plank2      # oak that drank oil for years
 sack = mat("sack", (0.40, 0.31, 0.19), .9, skin="canvas", edge=1.2)
 local = mat("local", (0.24, 0.42, 0.66), .4, skin="clay", edge=1.2)           # what is left of the locals
 gore = mat("gore", (0.42, 0.03, 0.05), .1, skin="wet", edge=1.2)

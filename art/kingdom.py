@@ -1,6 +1,7 @@
 """The kingdoms: castles, steel and timber, banners and heraldry."""
 from peoples import *
 shingle = mat("shingle", (1.0, 1.0, 1.0), .6, tinted=True, skin="shingles")
+roof_ = roof           # some functions have a roof of their own
 cloth_ = mat("cloth_", (1.0, 1.0, 1.0), .9, tinted=True, skin="canvas")
 
 
@@ -76,7 +77,7 @@ def battlements(x, y, z, w, d, m, n=4):
 def turret(x, y, r, h, roof=True):
     cyl(stone, x, y, 0, r * 1.12, .2, r, n=10, bevel=0); cyl(stone, x, y, .2, r, h - .2, r * .94, n=10, bevel=0, smooth=False); cyl(stone2, x, y, h, r * 1.16, .16, n=10, bevel=0, smooth=False)
     for i in range(3): box(window, x + math.cos(-1.57 + (i - 1) * .9) * r * .93, y + math.sin(-1.57 + (i - 1) * .9) * r * .93, h * .62, .07, .07, .17, 0, (0, 0, (i - 1) * .9))
-    if roof: cyl(cloth, x, y, h + .16, r * 1.28, r * 2.3, .01, n=10, bevel=0, smooth=False); rod(wood, (x, y, h + r * 2.2), (x, y, h + r * 2.2 + .45), .018, n=5); flag(linen, x, y, h + r * 2.2 + .43, .28, .16)
+    if roof: cyl(roof_, x, y, h + .16, r * 1.28, r * 2.3, .01, n=10, bevel=0, smooth=False); rod(wood, (x, y, h + r * 2.2), (x, y, h + r * 2.2 + .45), .018, n=5); flag(linen, x, y, h + r * 2.2 + .43, .28, .16)
     else:
         for i in range(6): box(stone, *(V((x, y, h + .16)) + around(r * 1.04, i * T / 6)), .13, .10, .14, 0, (0, 0, i * T / 6 + math.pi / 2))
 
@@ -90,7 +91,7 @@ def hall():
     for x, y in ((-1.14, -1.08), (1.14, -1.08), (-1.14, 1.14), (1.14, 1.14)): turret(x, y, .25, 1.20)
     box(stone, 0, .30, 0, 1.16, 1.06, 1.75, 0, top=.96); box(stone2, 0, .30, 1.70, 1.24, 1.14, .10, 0); battlements(0, .30, 1.80, 1.22, 1.12, stone, 5)
     for x in (-.32, 0, .32): box(window, x, -.235, 1.15, .11, .06, .26, 0, top=.6)
-    cyl(cloth, .0, .34, 1.80, .52, .78, .01, n=4, bevel=0, smooth=False, turn=T / 8); rod(wood, (0, .34, 2.5), (0, .34, 3.05), .022, n=5); flag(cloth, 0, .34, 3.02, .46, .28)
+    cyl(roof_, .0, .34, 1.80, .52, .78, .01, n=4, bevel=0, smooth=False, turn=T / 8); rod(wood, (0, .34, 2.5), (0, .34, 3.05), .022, n=5); flag(cloth, 0, .34, 3.02, .46, .28)
     for s in (-1, 1): box(stone, s * .34, -1.16, 0, .26, .36, 1.05, 0); battlements(s * .34, -1.16, 1.05, .28, .38, stone, 2); box(cloth, s * .34, -1.355, .30, .15, .02, .56, 0); box(linen, s * .34, -1.365, .56, .08, .02, .08, 0, (0, T / 8, 0))
     box(wood2, 0, -1.20, 0, .44, .12, .62, 0)
     for i in range(4): rod(iron, (-.16 + i * .107, -1.28, 0), (-.16 + i * .107, -1.28, .62), .018, n=5)
@@ -189,13 +190,13 @@ def tower():
     for i in range(10): a = (i + .5) * T / 10; c = around(.60, a); rod(wood2, (c.x, c.y, 2.2), (c.x, c.y, 2.50), .03, n=5)
     cyl(black, 0, 0, 2.22, .50, .26, n=12, bevel=0, smooth=False)
     for a in (-1.9, -1.2): c = around(.50, a, 2.34); ball(iron, *c, .10, seg=8); ball(eye, c.x * 1.18, c.y * 1.18, c.z - .02, .025, seg=6)
-    cyl(cloth, 0, 0, 2.48, .76, .74, .01, n=12, bevel=0, smooth=False); rod(wood, (0, 0, 3.1), (0, 0, 3.60), .02, n=5); flag(linen, 0, 0, 3.58, .34, .20)
+    cyl(roof_, 0, 0, 2.48, .76, .74, .01, n=12, bevel=0, smooth=False); rod(wood, (0, 0, 3.1), (0, 0, 3.60), .02, n=5); flag(linen, 0, 0, 3.58, .34, .20)
     box(cloth, .0, -.52, 1.06, .20, .03, .24, 0)
 
 
 def healer():
     """An infirmary: a stone hall with a herb garden and a green lantern."""
-    box(stone2, 0, 0, 0, 1.56, 1.50, .08, 0); box(stone, .10, .14, .08, .94, 1.10, .62, 0); gable(cloth2, .10, .14, .70, .94, 1.10, .56)
+    box(stone2, 0, 0, 0, 1.56, 1.50, .08, 0); box(stone, .10, .14, .08, .94, 1.10, .62, 0); gable(roof_, .10, .14, .70, .94, 1.10, .56)
     for y in (-.20, .14, .48): box(stone, .60, y, .08, .10, .12, .50, 0); box(stone, -.40, y, .08, .10, .12, .50, 0)
     box(wood2, .10, -.43, .08, .26, .05, .42, 0, top=.85); ring(stone, (.10, -.41, .92), (0, -1, 0), .15, .05, 12); ring(cure, (.10, -.44, .92), (0, -1, 0), .11, .04, 12)
     for s in (-1, 1): box(window, .10 + s * .30, -.43, .28, .12, .05, .26, 0, top=.7)
