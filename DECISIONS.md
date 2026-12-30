@@ -10,6 +10,15 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-30
 
+### A Mortar's shell runs out in a dense crowd
+- **Decided by Evan:** the Mortar was overpowered: "two mortars and a scatter can hold off almost entire planet regardless of the number of weak enemies". Its damage falls off with how many it hits, so that in a dense patch it only gets a couple, and falls off more steeply. The splash can be wider with that.
+- **Result:** in `main`. Two settings of any attack of the player, `blast_edge` and `blast_spent` in the combat tables. Only the Mortar has them. This replaces its splash in "Towers are far stronger than units".
+- **Unconfirmed:**
+  - Splash 3.5 (was 2.5), a quarter of the damage left at the edge, and 30% less for everybody hit before, from the middle outwards. Whom it was aimed at still takes all 120, so it is as good against a single large local as before.
+  - That how far it throws stays as it was, so it still delays a crowd.
+  - That the Scatter Tower and the walking buildings keep hurting everybody in their blast alike.
+  - In scripted fights in the open, two Mortars and a Scatter Tower without upgrades held waves of 600 and 1,000 before, and now lose to both. With all upgrades at level II they still hold 600, and 1,000 on two of three maps (three of three before), and lose to 1,300 as before. Most of those kills are the Scatter Tower's.
+
 ### Evan's drone settings are the defaults
 - **Decided by Evan:** what they had set for the drone, "in terms of sound and view", is what everybody starts with.
 - **Result:** in `main`. Picture: strength 35%, interference 20%, glow 5%, glass 50%, camera wobble 20%, and the readout on. Sound: microphone 60%, crackle 35%, how often 15%, in a fight 10%, overdrive 70%, hiss 10%. Afterimage and softness stay at 10% and 15%. This replaces the defaults in "The drone feed starts out fainter", "The camera settles like a drone" and "The drone feed crackles".

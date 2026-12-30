@@ -327,6 +327,9 @@ static func _numbers(data: EntityData) -> String:
 			lines.append("Up close: %s" % _attack_line(attack.at_close).to_lower())
 		if attack.splash > 0.0:
 			lines.append("Hits everything within %s of its target" % _number(attack.splash))
+		if attack.fades():
+			lines.append("Does less further from the target, down to %d%% at the edge, and %d%% less with everybody it has hit, so a dense crowd stops it" % [
+				roundi(attack.splash_edge * 100.0), roundi(attack.splash_spent * 100.0)])
 		if attack.push != null:
 			lines.append(_push_line(attack.push))
 		if attack.is_lobbed:

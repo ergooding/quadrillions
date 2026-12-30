@@ -27,6 +27,8 @@ static var _columns: Dictionary = {
 	"range": [AttackAbility, "reach"],
 	"least_range": [AttackAbility, "least_reach", 0.0],
 	"blast_radius": [AttackAbility, "splash", 0.0],
+	"blast_edge": [AttackAbility, "splash_edge", 1.0],
+	"blast_spent": [AttackAbility, "splash_spent", 0.0],
 	"throw_radius": [AttackAbility, "push:radius"],
 	"against_buildings": [AttackAbility, "against_buildings", 1.0],
 	"close_damage": [AttackAbility, "at_close:damage"],

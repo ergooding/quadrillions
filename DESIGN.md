@@ -297,7 +297,7 @@ Three kinds, each bad at what another is good at. All are on the Defensive page 
 |---|---|---|---|
 | **Gun Tower** | one local, hard | large ones, with Piercing also armored ones | crowds, and heavy armor without Piercing |
 | **Scatter Tower** | everything close to its target, a little | crowds | armor, and it has the shortest range |
-| **Mortar** (needs Siegecraft) | a whole group, very hard, over cliffs | crowds far away | what is closer than its least range, and fast locals |
+| **Mortar** (needs Siegecraft) | the few it lands on, very hard, and those around them a little, over cliffs | large ones and loose groups far away | dense hordes, what is closer than its least range, and fast locals |
 
 - **Damage, speed and range are separate upgrades**, three levels each. Every tower gets its own, in any order, and can have all of them. Several can be worked on at once, and the tower goes on shooting. Of several selected towers, the ones with the same upgrades take the next upgrade together, and Tab goes to the others. Choosing a target is for all of them. A single tower shows a tile for each of damage, shots a second, range and fire: the number as it is now with research, how much that is over a new tower, lamps for the levels, and a bar for the one being worked on. Level III needs Ballistics.
 - **Each has its own shot**: the Gun Tower fires its barrels in turn, the Scatter Tower a cone of pellets, and the Mortar a shell that can be seen flying. The shell follows its target and hurts only when it lands. Lobbers work the same way. All other shots hit at once.
@@ -306,6 +306,7 @@ Three kinds, each bad at what another is good at. All are on the Defensive page 
 - **Dead locals fall away from the shot** that killed them. Light troops are too small for that and burst into a splat.
 - **Piercing** is a fourth upgrade for the Gun Tower, with one level, and needs Ballistics. Its bullets then do piercing damage: far more to heavy armor, more to medium, and less to light. **Fire** is one for the Scatter Tower, with one level, and needs Incendiaries.
 - More range doesn't change a Mortar's least range.
+- **A Mortar's shell runs out.** Whom it was aimed at takes all of its damage. Everybody else in the blast takes less the further out they are, down to a quarter at the edge, and 30% less for everybody who was hit before them, from the middle outwards. In a dense crowd a shell without upgrades kills about five of the lightest locals, or two soldiers. More damage makes it go through a few more.
 - **Upgrades show on the tower**, and what is added does the job: wider barrels with a mouth around them for damage, whose shots look bigger too, arms that load it for speed, one eye on a stalk per level and longer barrels for range, and a flame at the mouth for fire.
 - **A group** of the same kind is upgraded together. A click takes the ones that are furthest behind one level further. The lamps on the button show their level.
 - The numbers are in `resources/building_data/` and `resources/improvement_data/`.

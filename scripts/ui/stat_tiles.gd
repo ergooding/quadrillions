@@ -231,6 +231,8 @@ static func _stats_of_attack(
 				"" if attack.types.is_empty() else ", as %s damage" % ArmorAbility.describe(attack.types),
 				" It hits everybody in front at once." if attack.is_sweep()
 				else " Each of the squad hits by itself." if members > 1
+				else " Those around who is hit get less, the further away and the more of them there are."
+				if attack.fades()
 				else " It also hurts everybody close to who is hit." if attack.splash > 0.0 else "",
 				"" if sources.is_empty() else " Counted in: %s." % ", ".join(sources),
 			],

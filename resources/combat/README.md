@@ -47,7 +47,9 @@ Distances are in cells, times in seconds. **An empty cell means that it doesn't 
 | `damage_type` | `generic`, `piercing`, `explosive`, `slash`, `pierce` or `crush`, or two with a plus, such as `crush+slash`, which do half of the damage each. `close_type`, `burst_type` and `stomp_type` are the same for those |
 | `damage`, `interval`, `range` | Damage of one hit, time between two, and how far it reaches. For a squad, that is for each member |
 | `least_range` | It can't hit anything closer than this |
-| `blast_radius` | Everybody this close to what was hit takes the same damage |
+| `blast_radius` | Everybody this close to what was hit takes the same damage, unless the next two say otherwise |
+| `blast_edge` | The share of the damage that is left at the edge of the blast, from 0 to 1. Empty is 1, the same everywhere. Only in `buildings.csv`, as is the next one |
+| `blast_spent` | The share of its force that a blast loses with everybody it hits, from the middle outwards, from 0 to 1. With 0.3 the second takes 70%, the third 49% and so on. Empty is 0 |
 | `throw_radius` | How far the explosion throws people. That is also how large it looks, and doesn't hurt anybody |
 | `against_buildings` | How many times its damage it does to buildings of the natives |
 | `close_...` | Its second attack, for what is right beside it (Strider) |

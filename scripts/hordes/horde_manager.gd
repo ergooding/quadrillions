@@ -1058,7 +1058,10 @@ func strike(
 	# Before anybody is hurt, so that the dead fly too.
 	if attack.push != null:
 		explode(at, attack.push, attack.shot_color)
-	if attack.splash > 0.0:
+	if attack.fades():
+		_strike_fading(unit, at, damage, attack, way, count)
+		unit = null
+	elif attack.splash > 0.0:
 		for other: HordeUnit in index.around(at, attack.splash):
 			if other != unit and other.spot_towards(at).distance_to(at) <= attack.splash:
 				# What explodes knocks everybody away from it.
@@ -1069,6 +1072,27 @@ func strike(
 		damage_unit(unit, damage, way, attack, count)
 	if attack.ignites > 0.0:
 		ignited.emit(at, attack.splash, attack.ignites, true)
+
+
+## The splash of an attack that gets weaker outwards and with everybody it hits. Whom it was aimed
+## at comes first, and then whoever is closest to the middle.
+func _strike_fading(
+		unit: HordeUnit, at: Vector3, damage: float, attack: AttackAbility, way: Vector3,
+		count: KillCount) -> void:
+	var hit: Array = []   # [distance, native]
+	for other: HordeUnit in index.around(at, attack.splash):
+		var distance := other.spot_towards(at).distance_to(at)
+		if other != unit and distance <= attack.splash:
+			hit.append([distance, other])
+	hit.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	if unit != null:
+		hit.push_front([0.0, unit])
+	for i: int in hit.size():
+		var other: HordeUnit = hit[i][1]
+		damage_unit(
+			other, damage * attack.splash_share(hit[i][0], i),
+			way if other == unit or attack.push == null else other.drawn_position() - at, attack,
+			count)
 
 
 ## A shot from a muzzle past a spot hits everybody along its line. Returns where it ends.

@@ -33,6 +33,13 @@ const SHOT_RANGE: float = 2.0
 ## Everything of the other side this close to what was hit is hurt as well. 0 hits one.
 @export var splash: float = 0.0
 
+## The share of the damage that is left at the edge of the splash. 1 hurts everybody in it alike.
+@export_range(0.0, 1.0) var splash_edge: float = 1.0
+
+## The share of its force that a splash loses with everybody it hits, from the middle outwards, so
+## that a dense crowd stops it. 0 never runs out. Only for attacks on natives, as is splash_edge.
+@export_range(0.0, 1.0) var splash_spent: float = 0.0
+
 ## It throws everybody around what was hit, on both sides, or null. That is drawn as an
 ## explosion, and doesn't hurt anybody by itself.
 @export var push: Push = null
@@ -141,6 +148,18 @@ func spare_reach(from: Vector3, height: float, to: Vector3, to_height: float) ->
 		if Terrain.is_cliff_between(from, to):
 			return -0.25
 	return spare
+
+
+## True if a splash doesn't do the same to everybody in it.
+func fades() -> bool:
+	return splash > 0.0 and (splash_edge < 1.0 or splash_spent > 0.0)
+
+
+## The share of the damage that a splash does this far from its middle, after it has hit so many
+## who were closer.
+func splash_share(distance: float, closer: int) -> float:
+	return lerpf(1.0, splash_edge, clampf(distance / splash, 0.0, 1.0)) * pow(
+		1.0 - splash_spent, closer)
 
 
 ## What is left of an enemy's hit after climbing this much to what it attacks, from 0 to 1.

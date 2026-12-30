@@ -6,7 +6,7 @@
 script = ExtResource("tech_data")
 id = "siegecraft"
 display_name = "Siegecraft"
-description = "Unlocks the Mortar, which hits whole groups from far away."
+description = "Unlocks the Mortar, which drops heavy shells from far away."
 hotkey = "S"
 cost = {"money": 120, "stone": 80}
 branch = 0
