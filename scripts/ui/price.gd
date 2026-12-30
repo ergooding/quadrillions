@@ -52,7 +52,7 @@ func resources() -> Array[String]:
 func is_short_of(type: String) -> bool:
 	if type == Economy.SUPPLIES:
 		return population > 0 and not Economy.can_support(population)
-	return Economy.amount(type) < cost.get(type, 0)
+	return not Economy.can_afford({type: cost.get(type, 0)})
 
 
 ## Changes whenever it should be drawn differently.

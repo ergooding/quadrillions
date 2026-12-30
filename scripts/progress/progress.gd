@@ -11,6 +11,12 @@ signal unit_upgraded(unit_id: String)
 ## Every type of building of this run, to say where something is researched. Set by main.gd.
 var building_types: Array[BuildingData] = []
 
+## True if nothing has to be researched, built or upgraded first. For DebugMode.
+var is_open: bool = false:
+	set(value):
+		is_open = value
+		changed.emit()
+
 var _known: Dictionary = {}     # id of a technology -> TechData
 ## What the faction has kept from other worlds. See bring.
 var _kept: Array[TechData] = []
@@ -22,6 +28,7 @@ var _parts: Dictionary = {}     # the same -> its parts with those, once somebod
 
 ## Forget the current run. Called before the scene is changed.
 func reset() -> void:
+	is_open = false
 	_known.clear()
 	_kept.clear()
 	_bonuses.clear()
@@ -83,7 +90,7 @@ func known_count() -> int:
 func problem(data: EntityData) -> String:
 	if level_problem(data.needs_level) != "":
 		return level_problem(data.needs_level)
-	if data.needs_building != null and not BuildGrid.buildings_by_age().any(
+	if data.needs_building != null and not is_open and not BuildGrid.buildings_by_age().any(
 		func(building: Node3D) -> bool:
 			return building.get_meta("building_data") == data.needs_building and (
 				not BuildGrid.is_site(building))):
@@ -93,6 +100,8 @@ func problem(data: EntityData) -> String:
 
 ## The same for what needs a level of the Town Hall.
 func level_problem(level: int) -> String:
+	if is_open:
+		return ""
 	var hall := BuildGrid.get_unique("town_hall")
 	if level > (0 if hall == null else hall_level(hall)):
 		return "Upgrade the Town Hall to level %d first." % level
@@ -106,7 +115,7 @@ static func hall_level(hall: Node3D) -> int:
 
 ## The same for what needs a technology, which may be null.
 func tech_problem(tech: TechData) -> String:
-	if tech == null or knows(tech.id):
+	if tech == null or is_open or knows(tech.id):
 		return ""
 	for building: BuildingData in building_types:
 		var research := ResearchAbility.of(building)

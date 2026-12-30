@@ -83,7 +83,7 @@ func state_of(data: BuildingData, decree: DecreeData) -> State:
 	var govern := GovernAbility.of(data)
 	if decree in _policies:
 		return State.IN_FORCE
-	if govern.level < decree.needs_level:
+	if govern.level < decree.needs_level and not Progress.is_open:
 		return State.LOCKED
 	if units_problem(decree) != "":
 		return State.UNKNOWN_UNITS

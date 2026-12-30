@@ -28,6 +28,8 @@ func announcement() -> PackedStringArray:
 	return result
 
 
-## The technologies that are still missing for it.
+## The technologies that are still missing for it. While Progress.is_open, that is only the step
+## before an upgrade of a unit, which builds on it.
 func missing() -> Array[TechData]:
-	return requires.filter(func(tech: TechData) -> bool: return not Progress.knows(tech.id))
+	return requires.filter(func(tech: TechData) -> bool:
+		return not Progress.knows(tech.id) and (not Progress.is_open or tech is UnitUpgradeData))

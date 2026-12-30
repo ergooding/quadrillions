@@ -7,10 +7,12 @@ signal clear_emitters_pressed
 signal batch_pressed(count: int)
 signal waves_pressed
 signal instant_pressed
+signal free_pressed
+signal open_pressed
 signal fog_pressed
 signal clear_enemies_pressed
 
-const WIDTH: float = 250.0
+const WIDTH: float = 284.0
 const EDGE: float = 18.0
 const ROW: float = 30.0
 const RATES: Array[float] = [0.5, 1.0, 2.0, 5.0, 10.0, 20.0]
@@ -26,6 +28,8 @@ var _next_y: float = 18.0
 var _place_button: ConsoleButton = null
 var _waves_button: ConsoleButton = null
 var _instant_button: ConsoleButton = null
+var _free_button: ConsoleButton = null
+var _open_button: ConsoleButton = null
 var _fog_button: ConsoleButton = null
 
 
@@ -56,6 +60,10 @@ func _ready() -> void:
 	set_waves(false)
 	_instant_button = _add_button("", func() -> void: instant_pressed.emit())
 	set_instant(true)
+	_free_button = _add_button("", func() -> void: free_pressed.emit())
+	set_free(true)
+	_open_button = _add_button("", func() -> void: open_pressed.emit())
+	set_open(true)
 	_fog_button = _add_button("", func() -> void: fog_pressed.emit())
 	set_fog(false)
 	_add_button("Clear enemies", func() -> void: clear_enemies_pressed.emit())
@@ -90,6 +98,16 @@ func set_waves(on: bool) -> void:
 func set_instant(on: bool) -> void:
 	_instant_button.text = "Instant building: on" if on else "Instant building: off"
 	_instant_button.queue_redraw()
+
+
+func set_free(on: bool) -> void:
+	_free_button.text = "Everything free: on" if on else "Everything free: off"
+	_free_button.queue_redraw()
+
+
+func set_open(on: bool) -> void:
+	_open_button.text = "All unlocked: on" if on else "All unlocked: off"
+	_open_button.queue_redraw()
 
 
 func set_fog(on: bool) -> void:
