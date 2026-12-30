@@ -21,6 +21,12 @@ extends Resource
 ## The final assault is so many times as strong as a wave at that time.
 @export var assault_strength: float = 2.2
 
+## Where the natives wait for the first contact, the first wave is stronger the longer that took,
+## and all others go on from there. The first free_wait seconds don't count, and after that every
+## wait_per_wave seconds make each wave as strong as the next would have been. 0 never does.
+@export var free_wait: float = 300.0
+@export var wait_per_wave: float = 480.0
+
 @export_group("Time")
 ## Seconds before the first wave, the others and the final assault. They count from when the
 ## last enemy of the wave before has set out.

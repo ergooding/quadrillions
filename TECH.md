@@ -153,7 +153,7 @@ Rationale:
 - A material is a `Substance` (`resources/materials/`), because Godot has a `Material` of its own. Kinds of ground have one too. Rules ask for a property, such as `is_liquid` or `flammability`, not for the material.
 
 ### Waves
-- A `WaveSchedule` (`resources/wave_data/`) has the rules, and a `WavePlan` makes the waves of a run from it, the seed and the danger. A wave is always the same when it is asked for again, so the preview can show the next one.
+- A `WaveSchedule` (`resources/wave_data/`) has the rules, and a `WavePlan` makes the waves of a run from it, the seed and the danger. A wave is always the same when it is asked for again, so the preview can show the next one. `WaveSpawner` counts the seconds until the first contact, and `set_wait` then moves all waves ahead by them, once.
 - The `GameMode` adds light troops on top of the schedule (`more_light_troops` and what follows it) and says whether waves can be called (`WaveSpawner.call_next_wave`). So one kind of world has different waves in each mode.
 
 ### Progress, missions and government

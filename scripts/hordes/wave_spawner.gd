@@ -31,6 +31,8 @@ var enabled: bool = true
 ## True until the player has met the natives, if the mode of the run says that they wait for
 ## that. The time until the next wave stands still. See make_contact.
 var waits_for_contact: bool = false
+## Seconds that the player has taken to meet them.
+var _waited: float = 0.0
 ## Whether waves may come from settlements that the player hasn't met.
 var do_all_know: bool = true
 ## Seconds until they do. Runs from the first contact on. See time_to_warning.
@@ -63,6 +65,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if waits_for_contact:
+		_waited += delta
 	if not enabled or waits_for_contact:
 		return
 	_tick_warning(delta)
@@ -265,6 +269,8 @@ func make_contact(settlement: Settlement) -> void:
 		do_all_know = true
 	elif settlement not in _met:
 		_met.append(settlement)
+	if waits_for_contact:
+		plan.set_wait(_waited)
 	waits_for_contact = false
 
 
@@ -335,6 +341,7 @@ func save() -> Dictionary:
 		"time_left": _timer,
 		"enabled": enabled,
 		"waits_for_contact": waits_for_contact,
+		"waited": _waited,
 		"do_all_know": do_all_know,
 		"warning_left": warning_left,
 		"plan": plan.save(_wave_index),
@@ -351,6 +358,7 @@ func restore(saved: Dictionary) -> void:
 	_timer = saved["time_left"]
 	enabled = saved["enabled"]
 	waits_for_contact = saved["waits_for_contact"]
+	_waited = saved.get("waited", 0.0)
 	# In older games everybody knew from the first contact on.
 	do_all_know = saved.get("do_all_know", not waits_for_contact)
 	warning_left = saved.get("warning_left", _warning_time)

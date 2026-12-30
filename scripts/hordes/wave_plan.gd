@@ -18,6 +18,9 @@ var _seed: int = 0
 var _danger: float = 1.0
 ## From 0 to 1, how much is left of the natives.
 var _strength: float = 1.0
+## Every wave is what the one so many after it would have been, which can lie between two. See
+## set_wait.
+var _head_start: float = 0.0
 var _waves: Dictionary = {}   # index -> WaveData
 var _assault_at: int = -1
 
@@ -55,6 +58,19 @@ func set_strength(strength: float, from: int) -> void:
 			_waves.erase(index)
 
 
+## The player took so many seconds to meet the natives. The first wave is stronger for it, and
+## all others go on from there.
+func set_wait(seconds: float) -> void:
+	if not grows_with_wait():
+		return
+	_head_start = maxf(seconds - _schedule.free_wait, 0.0) / _schedule.wait_per_wave
+	_waves.clear()
+
+
+func grows_with_wait() -> bool:
+	return _schedule.wait_per_wave > 0.0
+
+
 ## Every enemy type that can appear, also as the crew of another.
 func enemy_types() -> Array[EnemyData]:
 	var result: Array[EnemyData] = [_civilization.who(_schedule.plain.role)]
@@ -72,10 +88,12 @@ func _make_wave(index: int) -> WaveData:
 	rng.seed = hash([_seed, "wave", index])
 	var assault := is_assault(index)
 	var scale := _danger * _strength * _civilization.numbers
+	var stage := index + _head_start
 	var strength := scale * (
-		_schedule.first_strength + _schedule.more_each_wave * index
-		+ _schedule.more_squared * index * index
+		_schedule.first_strength + _schedule.more_each_wave * stage
+		+ _schedule.more_squared * stage * stage
 	)
+	var number := floori(stage) + 1   # what kinds it has goes by this
 	if assault:
 		strength *= _schedule.assault_strength
 	var result := WaveData.new()
@@ -84,11 +102,11 @@ func _make_wave(index: int) -> WaveData:
 	# Leaders come on top of the plain ones, but can't make up the whole wave.
 	var choices: Array[WaveOption] = []
 	for option: WaveOption in _schedule.options:
-		if index + 1 < option.from_wave:
+		if number < option.from_wave:
 			continue
 		if option.leads_every == 0:
 			choices.append(option)
-		elif assault or (index + 1) % option.leads_every == 0:
+		elif assault or number % option.leads_every == 0:
 			var leaders := clampi(roundi(strength * 0.25 / _worth_of(option)), 1, 12)
 			left -= _add(result, option, leaders)
 
@@ -158,11 +176,15 @@ func save(from: int) -> Dictionary:
 	for index: int in _waves:
 		if index >= from:
 			waves[index] = (_waves[index] as WaveData).save()
-	return {"strength": _strength, "assault_at": _assault_at, "waves": waves}
+	return {
+		"strength": _strength, "head_start": _head_start, "assault_at": _assault_at,
+		"waves": waves,
+	}
 
 
 func restore(saved: Dictionary) -> void:
 	_strength = saved["strength"]
+	_head_start = saved.get("head_start", 0.0)
 	_assault_at = saved["assault_at"]
 	_waves.clear()
 	for index: int in saved["waves"]:

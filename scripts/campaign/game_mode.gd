@@ -10,7 +10,8 @@ extends Resource
 ## The player only sees what is near their buildings and units, and has to find the natives.
 @export var has_fog: bool = false
 
-## No wave comes until the player has found the first settlement.
+## No wave comes until the player has found the first settlement. How strong the waves get
+## meanwhile is in WaveSchedule.
 @export var waits_for_contact: bool = false
 
 ## Seconds from then until all other settlements know about the player as well. They

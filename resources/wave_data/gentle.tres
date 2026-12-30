@@ -53,4 +53,5 @@ script = ExtResource("wave_schedule")
 plain = SubResource("Runner")
 more_each_wave = 1.35
 delay = 300.0
+wait_per_wave = 0.0
 options = Array[ExtResource("wave_option")]([SubResource("Soldier"), SubResource("Heavy"), SubResource("Shooter"), SubResource("Bomber"), SubResource("Medic"), SubResource("Leader")])

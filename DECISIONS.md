@@ -10,6 +10,11 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-30
 
+### Waves are stronger the longer the player waits
+- **Decided by Evan:** the power of the first wave goes up with the time that has elapsed in the mission, and all waves are relative to the first.
+- **Result:** in `main`. `WavePlan.set_wait`, with `free_wait` and `wait_per_wave` in the files in `resources/wave_data/`. Until now, waiting before the first contact cost nothing.
+- **Unconfirmed:** that the time counts until the first settlement is found, because the two minutes after that are the same for everybody. So the preview and the text can show the wave as it will come. That the first 5 minutes are free, and every 8 minutes after that put all waves one wave ahead, half as fast as waves grow once they come. That the kinds of locals come earlier with it, but not the number of settlements. That there is no limit. That the tutorial leaves it out, and the mode Waves has no wait to count. That the box with the mission says so while the player waits.
+
 ### Beating the first settlement only buys a minute
 - **Decided by Evan:** it was too lenient that the other locals don't find the player who quickly destroys the settlement they run into. It should just delay the first round by 1 minute.
 - **Result:** in `main`. `delay_if_beaten` of a `GameMode`. This replaces that the others send nobody, in "A settlement that is found warns the others, unless it is destroyed first".

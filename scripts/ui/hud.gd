@@ -1455,6 +1455,8 @@ func _refresh_tracker() -> void:
 	var lines := _mission.status()
 	if _wave_spawner.waits_for_contact:
 		lines.append("No locals come until you find a settlement.")
+		if _wave_spawner.plan.grows_with_wait():
+			lines.append("The longer that takes, the stronger all waves.")
 	elif not _wave_spawner.is_done():
 		var warning := _wave_spawner.time_to_warning()
 		if warning >= 0.0:
