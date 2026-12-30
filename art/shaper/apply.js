@@ -1,11 +1,9 @@
 // Shapes the sounds of the game as art/shaper/shapes.json says, with the same code as the page.
 //
-//     node art/shaper/apply.js            all that are in it
-//     node art/shaper/apply.js claw maul  only these sets
-//
-// It reads the sounds as art/sounds.py made them, so it runs once after that. art/sounds.py calls it.
+// Don't run it by itself, but python3 art/sounds.py, with the names of sets or without for all. That
+// makes the sounds anew and then calls this. Files that are shaped already would be shaped twice.
 const fs = require('fs'), path = require('path');
-const { shape } = require('./shape.js');
+const { shape, filter, top, RATE } = require('./shape.js');
 const FOLDER = path.join(__dirname, '..', '..', 'resources', 'sounds');
 const FILE = path.join(__dirname, 'shapes.json');
 
@@ -29,14 +27,66 @@ function write(name, x, isLoop) {
   fs.writeFileSync(path.join(FOLDER, name + '.wav'), chunk('RIFF', Buffer.concat(parts)));
 }
 
-// shapes.json: set -> { files, loop, hits, settings, other: { files, loop } }
+// The loudest tenth of a second, in decibels, with bass counting less, as in ears (ITU BS.1770).
+function heard(x) {
+  const y = new Float32Array(x.length + 6400); y.set(x, 3200);
+  filter(y, 'high', 60, 0, 0.5); filter(y, 'highshelf', 1500, 4);
+  let sum = 0, most = 0;
+  for (let i = 0; i < y.length; i++) { sum += y[i] * y[i]; if (i >= 3200) sum -= y[i - 3200] * y[i - 3200]; most = Math.max(most, sum); }
+  return 10 * Math.log10(most / 3200 + 1e-12);
+}
+// Rounds off what goes over 0.6, so that nothing goes over 0.95.
+const soft = (x, by) => { const peak = top(x); return x.map(v => { const a = Math.abs(v * by); return a <= 0.6 || peak * by <= 0.95 ? v * by : Math.sign(v) * (0.6 + 0.35 * Math.tanh((a - 0.6) / 0.35)); }); };
+const mean = list => list.reduce((a, b) => a + b, 0) / list.length;
+
+// shapes.json: set -> {
+//   files, loop, hits   as in the catalog of the page
+//   settings            what Evan set on the page, or what was chosen to follow a note of Evan's
+//   other               { files, loop }: what settings.other mixes in, always as art/sounds.py made it
+//   base                instead of its own files, start from those of this set, already shaped
+//   change              settings that replace some of Evan's, because of a note
+//   then                settings for a second round over the result
+//   beats               [[seconds, decibels], ...]: play it so many times, each a little different
+//   raised              the makeup in the sound's data: the files are so many decibels quieter than
+//                       before, to leave room for sharp peaks. With it, a sound is as loud as it was.
+//                       0 for the close versions of guns, which play without it
+// }
 const shapes = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE)) : {};
 const wanted = process.argv.slice(2);
-const jobs = Object.entries(shapes).filter(([stem]) => !wanted.length || wanted.includes(stem));
+const isWanted = stem => !wanted.length || wanted.includes(stem);
+const start = {}, made = {};
 // Everything is read before anything is written, because one can be mixed into another.
-const ready = jobs.map(([stem, s]) => [stem, s, s.files.map(read), s.other ? s.other.files.map(read) : null]);
-for (const [stem, s, from, mix] of ready) {
-  s.files.forEach((file, i) => write(file, shape(from[i], s.settings, {
-    name: stem, number: i + 1, isLoop: s.loop, hits: s.hits, other: mix && mix[i % mix.length], otherIsLoop: s.other && s.other.loop }), s.loop));
-  console.log('shaped', stem);
+for (const s of Object.values(shapes)) for (const file of [...s.files, ...(s.other ? s.other.files : [])]) start[file] = start[file] || read(file);
+
+function make(stem) {
+  if (made[stem]) return made[stem];
+  const s = shapes[stem], from = s.base ? make(s.base) : s.files.map(f => start[f]);
+  const round = (x, settings, number, k) => shape(x, settings, { name: stem, number, isLoop: s.loop, hits: s.hits,
+    other: s.other && start[s.other.files[k % s.other.files.length]], otherIsLoop: s.other && s.other.loop });
+  return made[stem] = s.files.map((_, i) => {
+    const one = (k, number) => {
+      let x = round(from[k % from.length], { ...s.settings, ...s.change }, number, k);
+      if (s.then) x = round(x, s.then, number + 50, k);
+      return x;
+    };
+    if (!s.beats) return one(i, i + 1);
+    const hits = s.beats.map(([, db], b) => one(i + b, i + 1 + 10 * b).map(v => v * Math.pow(10, db / 20)));
+    const all = new Float32Array(Math.max(...hits.map((x, b) => Math.round(s.beats[b][0] * RATE) + x.length)));
+    hits.forEach((x, b) => { const at = Math.round(s.beats[b][0] * RATE); for (let k = 0; k < x.length; k++) all[at + k] += x[k]; });
+    return all;
+  });
+}
+
+for (const stem of Object.keys(shapes).filter(isWanted)) {
+  const s = shapes[stem], result = make(stem);
+  if (s.loop) { s.files.forEach((file, i) => write(file, result[i], true)); continue; }
+  const level = mean(s.files.map(f => heard(start[f]))) - (s.raised || 0);
+  const peaks = result.map((x, i) => {
+    let y = x, by = 1;
+    for (let k = 0; k < 6; k++) { by *= Math.pow(10, (level - heard(y)) / 20); y = soft(x, by); }
+    write(s.files[i], y, false);
+    return top(x) * by;
+  });
+  const over = 20 * Math.log10(Math.max(...peaks) / 0.95);
+  console.log('shaped', stem.padEnd(16), over > 0 ? 'its peaks are rounded off by ' + over.toFixed(1) + ' dB' : '', over > 3 ? 'TOO LOUD, raise it' : '');
 }

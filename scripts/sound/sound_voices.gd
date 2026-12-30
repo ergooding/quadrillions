@@ -195,7 +195,7 @@ func _play(voice: Voice, what: Happening) -> void:
 	var is_close := what.in_feed and not kind.close.is_empty() and (
 		not kind.is_blow or what.is_selected and not is_many)
 	player.stream = (kind.close if is_close else kind.many if is_many else kind.sounds).pick_random()
-	player.volume_db = what.loudness + (recipe.close_louder if is_close and not kind.is_blow else 0.0) - (
+	player.volume_db = what.loudness + (recipe.close_louder if is_close and not kind.is_blow else kind.makeup) - (
 		randf() * kind.unevenness)
 	player.pitch_scale = randf_range(1.0 - kind.variety, 1.0 + kind.variety)
 	SoundMixer.put(player, ear.side(what.at, what.in_feed))

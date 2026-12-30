@@ -15,7 +15,8 @@
 script = ExtResource("script")
 sounds = Array[AudioStream]([ExtResource("gun_1"), ExtResource("gun_2"), ExtResource("gun_3")])
 many = Array[AudioStream]([ExtResource("gun_heavy_1"), ExtResource("gun_heavy_2"), ExtResource("gun_heavy_3")])
-loudness = -9.0
+loudness = -7.5
+makeup = 3.5
 weight = 0.4
 most = 5
 close = Array[AudioStream]([ExtResource("gun_close_1"), ExtResource("gun_close_2"), ExtResource("gun_close_3")])

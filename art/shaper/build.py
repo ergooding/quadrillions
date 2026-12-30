@@ -3,7 +3,7 @@
     python3 art/shaper/build.py <folder>
 
 It writes index.html, shape.js, catalog.json and one .wav for each set of sounds, with its versions one
-after the other. The sounds come from art/sounds.py as they are before any shaping.
+after the other. The files must not be shaped yet: move shapes.json away and run art/sounds.py first.
 """
 import glob
 import json

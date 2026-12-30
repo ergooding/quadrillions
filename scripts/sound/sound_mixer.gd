@@ -186,7 +186,7 @@ func _play_samples(delta: float) -> void:
 		recipe.shot, recipe.shot, recipe.blow_on_unit, recipe.blow_on_unit, recipe.burst,
 		recipe.explosion].pick_random()
 	_sample.stream = kind.sounds.pick_random()
-	_sample.volume_db = kind.loudness
+	_sample.volume_db = kind.loudness + kind.makeup
 	put(_sample, randf_range(-0.7, 0.7))
 	_sample.play()
 

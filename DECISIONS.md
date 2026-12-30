@@ -10,6 +10,11 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-30
 
+### Evan's own guns and blows
+- **Decided by Evan:** the claws, slash, maul, mortar and great gun as Evan shaped them on the page of `art/shaper/`, evened out in loudness. The Bolt Gun is the basis for all firearms, more of a crack and a boom than a kettledrum. The Scatter Gun is a more papery Bolt Gun, with two snaps on "1 &" and more shots on "3" and "4".
+- **Result:** in `main`. Evan's settings are in `art/shaper/shapes.json`. The Rifle, the Cannon, the Spike Rail and the Scatter Gun start from the shaped Bolt Gun. Four beats of the Scatter Gun are 0.7 seconds, the time between two shots of the tower, so one tower keeps the beat.
+- **Unconfirmed:** what follows from the notes. Evan's Bolt Gun keeps its settings, but its ring at 100 Hz is mostly gone, for a short crack and a boom without a note. That the mortar and the great gun stay as Evan shaped them. That evened out means as loud as the old version of each, plus 1.5 dB for all ten, because Evan turned most of them up.
+
 ### A Mortar's shell runs out in a dense crowd
 - **Decided by Evan:** the Mortar was overpowered: "two mortars and a scatter can hold off almost entire planet regardless of the number of weak enemies". Its damage falls off with how many it hits, so that in a dense patch it only gets a couple, and falls off more steeply. The splash can be wider with that.
 - **Result:** in `main`. Two settings of any attack of the player, `blast_edge` and `blast_spent` in the combat tables. Only the Mortar has them. This replaces its splash in "Towers are far stronger than units".

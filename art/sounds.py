@@ -3,13 +3,14 @@
     python3 art/sounds.py            # all of them
     python3 art/sounds.py gun roar   # only those
 
-It needs Python and numpy, not Blender, and Node if there is an art/shaper/shapes.json. These are stand-ins, to find out how a battle should be
-mixed. A better sound replaces one by taking its file name. What plays when, and how loud, is in
+It needs Python and numpy, not Blender, and Node for what Evan shaped (art/shaper/shapes.json). These
+are stand-ins, to find out how a battle should be mixed. A better sound replaces one by taking its file name. What plays when, and how loud, is in
 resources/sound_data/, and the rules are in scripts/sound/CLAUDE.md.
 
 Every sound comes out the same as long as its function does, because each has a seed of its own.
 Loops are made in a ring: whatever runs over the end goes on at the beginning, so nothing clicks.
 """
+import json
 import os
 import struct
 import subprocess
@@ -1208,7 +1209,7 @@ def write(name, signal, is_loop=False):
 
 def main():
     global rng
-    wanted = sys.argv[1:]
+    wanted = with_kin(sys.argv[1:])
     os.makedirs(FOLDER, exist_ok=True)
     for make in LOOPS + ONCE + ALERTS:
         name = make.__name__
@@ -1229,11 +1230,38 @@ def main():
     shape_them(wanted)
 
 
+SHAPER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "shaper")
+
+
+def shapes():
+    path = os.path.join(SHAPER, "shapes.json")
+    if not os.path.exists(path):
+        return {}
+    with open(path) as file:
+        return json.load(file)
+
+
+def with_kin(names):
+    """Shaped sounds can be made from each other, so those are made anew together."""
+    names = set(names)
+    while names:
+        more = set(names)
+        for name, shape in shapes().items():
+            kin = {name, shape.get("base", name), shape["settings"].get("other") or name}
+            if kin & more:
+                more |= kin
+        if more == names:
+            break
+        names = more
+    return sorted(names)
+
+
 def shape_them(names):
     """What Evan changed on the page of art/shaper goes on top."""
-    here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "shaper")
-    if os.path.exists(os.path.join(here, "shapes.json")):
-        subprocess.run(["node", os.path.join(here, "apply.js"), *names], check=True)
+    known = shapes()
+    names = [name for name in names or known if name in known]
+    if names:
+        subprocess.run(["node", os.path.join(SHAPER, "apply.js"), *names], check=True)
 
 
 main()

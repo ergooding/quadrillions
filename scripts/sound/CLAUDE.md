@@ -30,7 +30,8 @@
 - **What the player can't see isn't heard.** `SoundVoices` asks `Vision`, and `CrowdSounds` skips whoever isn't `is_seen`. Alerts are about the player's own things.
 - **Put players on a side with `SoundMixer.put`**, and get the loudness from `SoundEar.loss`. They don't stand where things happen, because the drone hears by what is in view and not by how far away the camera is.
 - **The files are stand-ins** that [art/sounds.py](../../art/sounds.py) makes. A better one takes the same file name. A loop must close without a click, and needs its loop points in the file.
-- **Evan's own shaping goes on top.** Evan changes sounds on the page in `art/shaper/`: `build.py <folder>` makes it from the current files, and `shape.js` is what both the page and the game's files use. Put Evan's settings into `art/shaper/shapes.json`, with one entry per set as `apply.js` describes, and run `art/sounds.py`. `volume` isn't in the file: it goes into the loudness in the sound's data. Never build the page from files that are already shaped, or everything is shaped twice.
+- **Evan's own shaping goes on top.** Evan changes sounds on the page in `art/shaper/`, which `build.py <folder>` makes from files that are not shaped. `shape.js` is what both the page and the game's files use. Evan's settings go into `art/shaper/shapes.json`, with one entry per set as `apply.js` describes, and `art/sounds.py` applies them. The files come out as loud as before, less the `raised` that is also the `makeup` of the `SoundKind`, so change how loud a sound is in its data.
+- **All firearms start from Evan's Bolt Gun** (`base` in `shapes.json`): a crack and a boom, never a note that rings like a kettledrum.
 
 ## Testing
 

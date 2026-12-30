@@ -20,6 +20,10 @@ extends Resource
 @export var close: Array[AudioStream] = []
 ## In decibels, close by.
 @export var loudness: float = -6.0
+## Decibels by which its files are quieter than others, because they are shaped. It is made up for when
+## it is played, and doesn't count for how much it matters. Not for close, unless it is a blow.
+## See art/shaper/shapes.json.
+@export var makeup: float = 0.0
 ## How much it matters, from 0 to 1. What matters more is heard first when there is too much, and
 ## from higher up.
 @export_range(0.0, 1.0) var weight: float = 0.3
