@@ -21,7 +21,7 @@ const COLORS: Dictionary = {
 const OUTSIDE: Array[String] = [
 	"habitat", "market", "laboratory", "trajectory_chapel", "masons_cloister", "launch_pad", "factory", "vehicles", "mortar",
 	"scatter_tower", "elevator", "strider", "forward_base", "citadel", "palace", "behemoth", "lobber", "mender", "stalker", "martyr",
-	"marksman", "bulwark", "breaker", "lure", "revenant", "impaler",
+	"marksman", "bulwark", "breaker", "warden", "grinder", "lure", "revenant", "impaler",
 	"quarrier", "siegebreaker", "worldbreaker", "living_bastion", "walking_citadel", "ravager", "leviathan",
 ]
 
@@ -55,6 +55,8 @@ const PICTURES: Dictionary = {
 	"marksman": "9 6 7 9 teal; 10 2 5 5 flesh; 13 3 2 1 sky!; 9 15 2 5 dark; 13 15 2 5 dark; 14 7 12 2 dark; 7 8 7 3 steel; 23 6 2 1 yellow!",
 	"bulwark": "2 4 10 14 steel; 14 4 10 14 steel; 3 5 8 2 blue; 15 5 8 2 blue; 12 3 2 16 sand; 5 18 3 3 dark; 18 18 3 3 dark; 11 7 4 1 sky!; 4 9 6 1 white!; 16 9 6 1 white!",
 	"breaker": "7 8 10 8 red; 10 3 6 5 flesh; 11 5 4 1 sky!; 7 16 3 4 dark; 14 16 3 4 dark; 18 4 2 14 steel; 14 1 10 5 steel; 14 1 2 5 red; 22 1 2 5 red; 4 9 3 5 flesh",
+	"warden": "10 8 8 8 gold; 12 3 5 5 flesh; 12 3 5 2 steel; 13 5 4 1 sky!; 10 16 3 4 dark; 15 16 3 4 dark; 3 5 8 13 wood; 3 5 8 2 steel; 3 16 8 2 steel; 6 10 2 3 white!; 18 8 3 3 flesh; 20 1 2 9 steel; 20 1 1 9 white!",
+	"grinder": "6 9 14 8 leaf; 7 1 12 2 steel; 8 3 10 2 steel; 10 5 6 3 steel; 9 1 3 1 flesh; 14 0 3 2 pink; 1 8 6 9 wood; 7 17 4 3 dark; 15 17 4 3 dark; 13 10 9 5 steel; 21 9 3 7 dark; 23 11 1 3 orange!; 8 10 3 3 red",
 	"lure": "9 9 6 7 orange; 10 5 5 4 flesh; 11 6 3 1 sky!; 9 16 2 4 dark; 13 16 2 4 dark; 5 9 4 6 red; 3 2 6 2 steel; 4 4 5 3 steel; 6 7 2 3 steel; 19 5 2 6 yellow!; 22 3 2 10 yellow!; 1 1 9 2 yellow!",
 	"revenant": "8 7 9 9 red; 10 2 6 5 flesh; 11 4 4 1 red!; 11 9 4 4 orange!; 8 16 3 4 dark; 14 16 3 4 dark; 4 8 4 3 flesh; 17 8 4 3 flesh; 2 11 2 6 sand; 5 11 1 6 sand; 20 11 1 6 sand; 22 11 2 6 sand; 7 1 2 4 sand; 17 1 2 4 sand",
 	"impaler": "3 11 16 5 steel; 5 7 6 4 flesh; 4 15 6 5 dark; 13 15 6 5 dark; 6 17 2 2 steel!; 15 17 2 2 steel!; 8 5 15 2 blue; 8 9 15 2 blue; 6 7 17 2 white!; 23 6 3 4 white!; 26 7 2 2 white!",
@@ -72,6 +74,7 @@ const PICTURES: Dictionary = {
 	"repair": "4 14 4 4 steel; 7 11 4 4 steel; 10 8 4 4 steel; 13 5 4 4 steel; 15 1 4 5 steel; 19 5 4 4 steel; 17 3 4 3 black!; 3 3 2 6 green!; 1 5 6 2 green!",
 	"rally": "7 2 2 17 white; 9 3 11 7 green; 20 5 2 3 green; 4 18 8 2 stone",
 	"patrol": "5 6 13 2 lime!; 17 3 2 8 lime!; 19 5 2 4 lime!; 8 15 13 2 lime!; 7 12 2 8 lime!; 5 14 2 4 lime!",
+	"shield_wall": "2 5 6 12 steel; 10 5 6 12 steel; 18 5 6 12 steel; 3 6 4 2 white!; 11 6 4 2 white!; 19 6 4 2 white!; 4 9 2 5 gold!; 12 9 2 5 gold!; 20 9 2 5 gold!; 2 19 22 2 dark",
 	"dig_in": "8 2 10 3 steel; 8 16 10 3 steel; 5 5 3 11 steel; 18 5 3 11 steel; 11 9 4 4 lime!; 1 9 3 3 red!; 22 9 3 3 red!",
 	"turn": "3 9 20 3 lime!; 12 2 3 17 steel; 4 15 6 2 gold!; 4 13 2 2 gold!; 17 4 6 2 gold!; 21 6 2 2 gold!",
 	"aim": "12 1 2 6 red!; 12 14 2 6 red!; 3 10 7 2 red!; 16 10 7 2 red!; 8 5 10 1 white!; 8 16 10 1 white!; 7 6 1 10 white!; 18 6 1 10 white!; 12 10 2 2 gold!",

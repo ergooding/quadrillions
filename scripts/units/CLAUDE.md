@@ -4,7 +4,7 @@ A unit is a data file made of parts. Read [the building blocks](../abilities/CLA
 
 ## Adding a type of unit
 
-This needs no code, apart from an icon:
+The skill `/add-unit` goes through all of it, from the idea to the push. In short, it needs no code, apart from an icon:
 
 1. Copy a file in `resources/unit_data/` and give it a new `id`, stats and parts, and a row in `resources/combat/units.csv` for its combat numbers. See [the data file rules](../../resources/CLAUDE.md).
 2. List it in the `TrainAbility` of the building that trains it: the Barracks up to medium size, the Factory for larger ones. Each new size needs a new step (`needs_tech`, `needs_level` or `needs_building`). A building with more units than fit on its page puts some on one of its `pages`.
@@ -29,6 +29,7 @@ If a type seems to need code of its own, what it does is probably a part that do
 - **Whether a type closes the way follows from its armor**: `CombatTables` gives those with medium or heavy armor a `BlockAbility` if their file has none. Light ones have none and slip past others.
 - **A unit that is no longer offered** keeps its file with `is_retired`, so that saved games with it load. Take it out of every `TrainAbility`. The set-aside ones that shoot have no `upgrades_at` yet.
 - **Large units and squads** have an `UpkeepAbility`. A type with a `BlockAbility` closes cells while it stands and must leave them (`BuildGrid.leave_stand`) as soon as it walks or dies. `holds` says how many natives fight it at a time. Its place comes from `StandPlanner`, and the outline, the route preview and the unit itself must all use the same one.
+- **A shield wall** is a `BlockAbility` with `is_on_order`: `PlayerUnit.wall` is that part, and `block` is null until `UnitManager.order_shield_wall` raises the shields (`is_walled`). So ask `block` for whether a unit closes the way now. Someone in a wall holds its place (`order_at_rest`), and `own_speed` is how fast it walks with its shield up. `abreast` makes the line wide before it gets deep.
 - **Vehicles and giants** have a square `BlockAbility` and a `travel` with a `width` to match. For those, use `PlayerUnit.width()` and `StandPlanner.find_square`.
 - **How a unit gets around is its `Travel`** (`resources/travel/`), a setting of `MoveAbility`. Always pass it to `NavManager.find_path`. Units sent together share one that suits them all (`PlayerUnit.together`).
 - **A unit on an elevator has a `ride`** and is moved by `Elevators` only. Whatever moves units or gives them something to do must skip it, as it does one with a `flight`.

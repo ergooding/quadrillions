@@ -1,10 +1,12 @@
-[gd_resource type="Resource" script_class="BuildingData" load_steps=15 format=3]
+[gd_resource type="Resource" script_class="BuildingData" load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="2"]
 [ext_resource type="Resource" path="res://resources/unit_data/stalker.tres" id="stalker"]
 [ext_resource type="Resource" path="res://resources/unit_data/marksman.tres" id="marksman"]
+[ext_resource type="Resource" path="res://resources/unit_data/warden.tres" id="warden"]
 [ext_resource type="Resource" path="res://resources/unit_data/breaker.tres" id="breaker"]
+[ext_resource type="Resource" path="res://resources/unit_data/grinder.tres" id="grinder"]
 [ext_resource type="Script" path="res://scripts/abilities/research_ability.gd" id="research"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="Script" path="res://scripts/abilities/train_ability.gd" id="train"]
@@ -15,7 +17,7 @@
 [sub_resource type="Resource" id="TrainAbility"]
 script = ExtResource("train")
 queue_size = 12
-units = Array[ExtResource("2")]([ExtResource("stalker"), ExtResource("marksman"), ExtResource("breaker")])
+units = Array[ExtResource("2")]([ExtResource("stalker"), ExtResource("marksman"), ExtResource("warden"), ExtResource("breaker"), ExtResource("grinder")])
 
 [sub_resource type="Resource" id="SightAbility"]
 script = ExtResource("sight_ability")

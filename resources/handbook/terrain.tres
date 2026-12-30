@@ -9,7 +9,7 @@ order = 85
 words = PackedStringArray("terrain", "on foot", "on legs")
 text = "What your units can cross depends on how they move.
 
-- On foot, as Stalkers, Marksmen, Breakers and everybody who works: ramps are no trouble, mire takes twice as long.
+- On foot, as Stalkers, Marksmen, Wardens, Breakers, Grinders and everybody who works: ramps are no trouble, mire takes twice as long.
 - On legs, as the Strider: ramps and mire are no trouble, and it climbs cliffs of one level, slowly. While it climbs it can't fight. It wades through shallow water. It needs gaps of two cells.
 
 Water gets deeper with every cell from the shore, and is shallow for the first two. While you plan, the pale water is shallow and the dark water is too deep. Only the Strider wades, and the locals never follow.

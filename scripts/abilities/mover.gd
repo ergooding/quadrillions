@@ -12,6 +12,9 @@ var speed: float = 0.0
 ## It walks no faster than this, to stay with others.
 var pace: float = INF
 
+## The share of its speed that what it carries leaves it, such as a raised shield.
+var burden: float = 1.0
+
 ## The share of that it goes with while it waits for others. See Formation.March.
 var held: float = 1.0
 
@@ -51,8 +54,13 @@ func can_move() -> bool:
 	return ability != null
 
 
+## As fast as it can go on open ground by itself.
+func own_speed() -> float:
+	return speed * burden
+
+
 func speed_now() -> float:
-	return minf(speed, pace) * held * ground_pace
+	return minf(own_speed(), pace) * held * ground_pace
 
 
 func follow(path: PackedVector3Array) -> void:

@@ -17,10 +17,11 @@ signal aiming_stopped
 ## The spot for the selected buildings, after wait_for_buildings.
 signal building_spot_picked(at: Vector3)
 
-## BUILDING_SPOT is for buildings: the click says where to gather or walk.
 const NOWHERE: Vector2i = Vector2i(-1, -1)
 
-enum Command { NONE, ATTACK, MOVE, STOP, HOLD, PATROL, TURN, DIG_IN, BUILDING_SPOT }
+## Saved games keep these numbers, so a new one goes to the end. BUILDING_SPOT is for buildings: the
+## click says where to gather or walk.
+enum Command { NONE, ATTACK, MOVE, STOP, HOLD, PATROL, TURN, DIG_IN, BUILDING_SPOT, SHIELD_WALL }
 
 
 ## An order that one unit carries out now or later.
@@ -146,6 +147,8 @@ func able_to(command: Command) -> Array[PlayerUnit]:
 				return unit.block != null and not unit.block.is_square and unit.camp == null
 			Command.DIG_IN:
 				return unit.dig_in != null and unit.mover.can_move()
+			Command.SHIELD_WALL:
+				return unit.wall != null and unit.camp == null
 		return true)
 
 
@@ -179,6 +182,8 @@ func give(command: Command) -> bool:
 			reason = "They don't stand in a line."
 		elif command == Command.DIG_IN:
 			reason = "They can't dig in."
+		elif command == Command.SHIELD_WALL:
+			reason = "They have no shields to form a wall with."
 		refused.emit(reason)
 		return false
 	if command == Command.DIG_IN and not group.any(
@@ -190,6 +195,9 @@ func give(command: Command) -> bool:
 		Command.TURN:
 			_dismiss(group)
 			unit_manager.order_turn(group)
+		Command.SHIELD_WALL:
+			unit_manager.order_shield_wall(
+				group, not group.all(func(unit: PlayerUnit) -> bool: return unit.is_walled))
 		Command.STOP:
 			_dismiss(group)
 			unit_manager.order_stop(group)
@@ -280,7 +288,7 @@ func _order(command: Command, at: Vector3, enemy: HordeUnit = null) -> void:
 			return
 	var pace := walking_buildings.speed_of(walkers)
 	for unit: PlayerUnit in group:
-		pace = minf(pace, unit.mover.speed)
+		pace = minf(pace, unit.mover.own_speed())
 	var together := _travel_of(group, walkers) if enemy == null else null
 	var works: Dictionary = {}   # spot -> true
 	var is_all_work := true

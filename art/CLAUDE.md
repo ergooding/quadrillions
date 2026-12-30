@@ -34,7 +34,8 @@ Without Blender, such as in the cloud, `pip install bpy` does the same: run a sc
 | `peoples.py` | People, their gear and materials, shared by the three below |
 | `city.py`, `kingdom.py`, `industry.py` | The soldiers, machines and buildings of a civilization. `ONLY="runner hall" bash art/export.sh city` makes just those |
 | `elevator.py` | The Elevator |
-| `abominations.py` | The player's fighting units, vehicles included |
+| `grafted.py` | The Warden and the Grinder, newer fighting units with more metal, dark oiled wood and hardly any cloth |
+| `abominations.py` | The player's other fighting units, vehicles included |
 
 ## Style
 
@@ -56,7 +57,7 @@ Buildings are clean colony machines, onto which bone and flesh are grafted as th
 - What must move or appear by itself is a `part` with a name. `BuildingLook` lists the names and what they do.
 - There is one material for models, `building.gdshader`, and `swaying.gdshader` for plants, which reads the same data. Color, light, gloss and what breathes are stored in the mesh, so a new `mat` needs no work in the game, and thousands of pieces can be drawn at once.
 - Keep walls near 1,000 triangles, towers near 5,000 before improvements and 16,000 with all of them, and a pose of a unit near 4,000.
-- **What moves is one mesh per pose**: `walk_00` and on, `attack_00` and on, `work_00` and on, and `idle`, `idle_01` and on. Make creatures with `person` in `cult.py` or `creature` in `motion.py`, which print the `stride` for the data file. A wrong stride makes feet slide.
+- **What moves is one mesh per pose**: `walk_00` and on, `attack_00` and on, `work_00` and on, and `idle`, `idle_01` and on. Those who form a shield wall also have `guard_00` and `jab_00` and on, which take the place of idle and attack in it (`wall` of `person`). Make creatures with `person` in `cult.py` or `creature` in `motion.py`, which print the `stride` for the data file. A wrong stride makes feet slide.
 - **A movement tells a story**, such as grab, tear loose, eat, wind up. Write it with `p.do(rest, act=[...], idle=[...])`: the moments of a part between two blows or in a round of work, and in a round of idling. Pose 0 of an attack is the moment it lands. Let blows speed up (`"in"`) and throws slow down (`"out"`), hold still before and after, and give each story one big gesture, because small ones are lost from the game's camera. Why: "Movements show what somebody or something does" in [DECISIONS.md](../DECISIONS.md).
 - A type with `idles` fills all of the time between two blows. One without them is made the old way, with `key`: at 35% of the poses it must be back at rest, because the game stands idle from there until the next swing.
 - **What moves on a building** by itself is a named motion made with `moves` in `kit.py`, a function of time per part: `train`, `research`, `run`, `batch`, `done`, `launch`, `away`, `land` or `fire`. `BuildingLook` says when each plays. It must begin and end the same, because the building rests there. A part rests the way it is at the beginning of the first movement that has it, so give a part a size of 0 there if it only shows while something happens.

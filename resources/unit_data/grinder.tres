@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="UnitData" load_steps=21 format=3]
+
+[ext_resource type="PackedScene" path="res://resources/models/grinder.glb" id="model"]
+[ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="unit_data"]
+[ext_resource type="Script" path="res://scripts/abilities/move_ability.gd" id="move_ability"]
+[ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack_ability"]
+[ext_resource type="Resource" path="res://resources/materials/flesh.tres" id="flesh"]
+[ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+[ext_resource type="Resource" path="res://resources/parts/dig_in.tres" id="dig_in"]
+[ext_resource type="Script" path="res://scripts/abilities/sight_ability.gd" id="sight_ability"]
+[ext_resource type="Resource" path="res://resources/travel/foot.tres" id="travel"]
+[ext_resource type="Resource" path="res://resources/shot_looks/viscera.tres" id="look"]
+[ext_resource type="Resource" path="res://resources/tech_data/grafting.tres" id="grafting"]
+[ext_resource type="Resource" path="res://resources/unit_upgrades/grinder_deep_hopper.tres" id="grinder_deep_hopper"]
+[ext_resource type="Resource" path="res://resources/unit_upgrades/grinder_long_snout.tres" id="grinder_long_snout"]
+[ext_resource type="Resource" path="res://resources/unit_upgrades/grinder_wide_mouth.tres" id="grinder_wide_mouth"]
+[ext_resource type="Resource" path="res://resources/unit_upgrades/grinder_slurry.tres" id="grinder_slurry"]
+[ext_resource type="Script" path="res://scripts/progress/unit_upgrade_data.gd" id="unit_upgrade_data"]
+[ext_resource type="Resource" path="res://resources/sound_data/sets/breaker.tres" id="sound_set"]
+
+[sub_resource type="Resource" id="MoveAbility"]
+script = ExtResource("move_ability")
+travel = ExtResource("travel")
+weight = 2.0
+
+[sub_resource type="Resource" id="AttackAbility"]
+script = ExtResource("attack_ability")
+arc = 60.0
+look = ExtResource("look")
+shot_color = Color(0.62, 0.06, 0.08, 1)
+
+[sub_resource type="Resource" id="SightAbility"]
+script = ExtResource("sight_ability")
+radius = 11.0
+
+[resource]
+script = ExtResource("unit_data")
+id = "grinder"
+display_name = "Grinder"
+material = ExtResource("flesh")
+description = "Grinds body parts and blasts them over everybody in front of it. Best against small crowds of weak locals up close, and poor against armor. Holds its ground."
+story = "Almoner Hobb was the cook, and in his own opinion still is. What the infirmary cannot use goes into the sack, what is in the sack goes into the hopper, and what comes out of his front has been blessed, minced and sent through eleven polite men at four paces. He counts the fingers aloud for the ledger, and is never more than two out. Do not hang your coat near the sack. He did return the buttons."
+hotkey = "G"
+cost = {"money": 45, "organic": 15}
+train_time = 14.0
+needs_tech = ExtResource("grafting")
+population = 2
+guard_range = 8.0
+color = Color(0.46, 0.56, 0.34, 1)
+radius = 0.4
+model = ExtResource("model")
+height = 1.2
+size = 0.95
+stride = 0.675
+abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("AttackAbility"), ExtResource("dig_in"), SubResource("SightAbility")])
+upgrades = Array[ExtResource("unit_upgrade_data")]([ExtResource("grinder_deep_hopper"), ExtResource("grinder_long_snout"), ExtResource("grinder_wide_mouth"), ExtResource("grinder_slurry")])
+sound = ExtResource("sound_set")

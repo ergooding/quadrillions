@@ -6,7 +6,7 @@
 script = ExtResource("tech_data")
 id = "grafting"
 display_name = "Grafting"
-description = "Lets a Barracks train Breakers, and opens the second upgrade of units that fight up close."
+description = "Lets a Barracks train Breakers and Grinders, and opens the second upgrade of units that fight up close."
 hotkey = "G"
 cost = {"money": 60, "organic": 60}
 branch = 1

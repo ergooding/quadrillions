@@ -702,7 +702,8 @@ func _build_units() -> void:
 			unit.data.display_name, unit.travel.limits if unit.travel != null else ""]))
 	_unit_manager.sweep_begun.connect(
 		func(unit: PlayerUnit, attack: AttackAbility, way: Vector3) -> void:
-			SweepMark.show_on(self, unit.position, way, attack))
+			if attack.look == null:   # a blast shows itself
+				SweepMark.show_on(self, unit.position, way, attack))
 
 	_training = Training.new()
 	_training.name = "Training"

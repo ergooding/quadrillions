@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="UnitUpgradeData" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/progress/unit_upgrade_data.gd" id="unit_upgrade_data"]
+[ext_resource type="Resource" path="res://resources/tech_data/grafting.tres" id="grafting"]
+[ext_resource type="Resource" path="res://resources/unit_upgrades/grinder_deep_hopper.tres" id="grinder_deep_hopper"]
+[ext_resource type="Script" path="res://scripts/progress/ability_change.gd" id="ability_change"]
+[ext_resource type="Script" path="res://scripts/progress/tech_data.gd" id="tech_data"]
+
+[sub_resource type="Resource" id="Change1"]
+script = ExtResource("ability_change")
+part = "AttackAbility"
+property = "reach"
+factor = 1.25
+
+[sub_resource type="Resource" id="Change2"]
+script = ExtResource("ability_change")
+part = "AttackAbility"
+property = "full_reach"
+factor = 1.4
+
+[resource]
+script = ExtResource("unit_upgrade_data")
+id = "grinder_long_snout"
+display_name = "Long Snout"
+description = "A longer barrel. It reaches a quarter further, and does its full damage further out."
+icon = "far_shot"
+hotkey = "L"
+cost = {"money": 90, "organic": 40}
+branch = 1
+research_time = 40.0
+unit = "grinder"
+level = 2
+graft = "2"
+requires = Array[ExtResource("tech_data")]([ExtResource("grafting"), ExtResource("grinder_deep_hopper")])
+changes = Array[ExtResource("ability_change")]([SubResource("Change1"), SubResource("Change2")])

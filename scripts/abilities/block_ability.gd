@@ -23,6 +23,16 @@ extends Ability
 ## So many natives of a wave attack it before the others go around it. See Holding.
 @export var holds: int = 0
 
+## It only closes the way while the player has it form a shield wall, and slips past others the
+## rest of the time. See PlayerUnit.is_walled.
+@export var is_on_order: bool = false
+
+## So many stand side by side before others make a second rank behind them, if there is room.
+@export var abreast: int = 1
+
+## The share of its speed that is left to it in a shield wall.
+@export var wall_pace: float = 1.0
+
 
 ## How many cells it closes in the open.
 func cell_count() -> int:

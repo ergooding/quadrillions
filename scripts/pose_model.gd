@@ -174,21 +174,22 @@ func pose_of(motion: String, rounds: float) -> int:
 
 
 ## The pose of somebody who has nothing to do. who is any number that it keeps, so that not
-## everybody does the same at once.
-func pose_of_idle(who: float) -> int:
-	return pose_of("idle", _clock / IDLE_TIME + who * 0.37)
+## everybody does the same at once. In a shield wall it does "guard" and "jab" instead of "idle"
+## and "attack", if its model has those.
+func pose_of_idle(who: float, is_walled: bool = false) -> int:
+	return pose_of("guard" if is_walled and _motions.has("guard") else "idle", _clock / IDLE_TIME + who * 0.37)
 
 
 ## The pose of somebody who fights. A blow is quick however long the wait for the next one is:
 ## it lands, the limb comes back, and just before the next one it is drawn back.
-func pose_of_attack(weapon: Weapon, who: float) -> int:
+func pose_of_attack(weapon: Weapon, who: float, is_walled: bool = false) -> int:
 	if weapon.is_ready() and weapon.winding <= 0.0:
-		return pose_of_idle(who)
+		return pose_of_idle(who, is_walled)
 	var since := weapon.since_attack()
 	if _fills_the_wait:
 		# A sweep lands wind_up after it was begun.
 		return pose_of(
-			"attack", (since - weapon.ability.wind_up) / maxf(weapon.ability.interval, 0.01))
+			"jab" if is_walled and _motions.has("jab") else "attack", (since - weapon.ability.wind_up) / maxf(weapon.ability.interval, 0.01))
 	if weapon.ability.is_sweep():
 		# It swings back while the ground is marked.
 		if weapon.winding > 0.0:

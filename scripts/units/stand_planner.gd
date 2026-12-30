@@ -24,10 +24,10 @@ static func axis_at(at: Vector3, length: int, natives_go: Vector2) -> Vector2i:
 ## The cells for a line near a spot. taken are those of other units, as the keys: a further
 ## line goes on at the end of the first or, if there is no room, behind it. Empty if there is
 ## no room anywhere near. natives_go is which way the natives go there: a line goes behind the
-## others rather than in front of them.
+## others rather than in front of them. abreast is how many cells fill up side by side before that.
 static func find(
 		at: Vector3, length: int, axis: Vector2i, taken: Dictionary,
-		natives_go: Vector2 = Vector2.ZERO) -> Array[Vector2i]:
+		natives_go: Vector2 = Vector2.ZERO, abreast: int = 1) -> Array[Vector2i]:
 	var start := BuildGrid.nearest_free_cell(BuildGrid.world_to_cell(at))
 	# Cells by how far they are, along the line first. Walls are not passed, and gaps only if
 	# there is no room on this side.
@@ -35,6 +35,7 @@ static func find(
 	var seen := {start: true}
 	var tried := 0
 	var away := 0
+	var behind := maxi(length, abreast / 2)
 	while away < slots.size() and tried < MOST_TRIED:
 		for cell: Vector2i in slots[away]:
 			tried += 1
@@ -45,7 +46,7 @@ static func find(
 				if seen.has(next) or not BuildGrid.is_free(next):
 					continue
 				seen[next] = true
-				var step := away + (1 if side.abs() == axis else length)
+				var step := away + (1 if side.abs() == axis else behind)
 				if Vector2(side).dot(natives_go) < 0.0 and side.abs() != axis:
 					step += 1
 				if Shelter.is_gap(next) and not Shelter.is_gap(cell):

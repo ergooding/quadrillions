@@ -157,6 +157,9 @@ const GUN = {
   throat: { level: -4, name: 'Living throat', kind: 'the machine', about: 'Flesh that gulps the next round down',
     shot: (r, k, l) => [[PARTS.clay.land(r, 0.6, k, l), 0.02, 0.5], [each(wet(r, 0.3 * l, 160 * k, 1000, 24), swell), 0.16 * l, 0.8], [bubble(r, 190 * k, 0.12 * l), 0.24 * l, 0.7]],
     load: (r, k, l) => [[each(wet(r, 0.6 * l, 160 * k, 1000, 20), swell), 0.05 * l, 0.9], [bubble(r, 160 * k, 0.16 * l), 0.35 * l, 0.8]] },
+  mill: { level: 3, name: 'Meat mill', kind: 'the machine', about: 'Teeth that grind the next load of bones',
+    shot: (r, k, l) => [[PARTS.bone.crack(r, 0.1 * l, k, l), 0.01, 0.6], [PARTS.gears.move(r, 0.55 * l, 1, k), 0.12 * l, 1], [PARTS.bone.crack(r, 0.3 * l, k * 0.8, l), 0.2 * l, 0.7], [PARTS.clay.move(r, 0.45 * l, 1, k), 0.14 * l, 0.8]],
+    load: (r, k, l) => [[PARTS.gears.move(r, 0.7 * l, 1, k), 0, 1], [PARTS.bone.crack(r, 0.5 * l, k * 0.8, l), 0.1 * l, 0.9], [PARTS.clay.move(r, 0.6 * l, 1, k), 0.05 * l, 0.8]] },
   echo: { level: 1, name: 'Echo', kind: 'around it', about: 'The shot comes back from hills and walls',
     shot: (r, k, l) => { const out = [[tail(r, 1.5 * Math.sqrt(l), 90, 850, 0.05), 0.05, 0.45]]; for (const at of [0.11, 0.19, 0.31, 0.46]) out.push([each(noise(r, 0.25, 160, 1500 - at * 1900), decay(0.006, 0.028)), at * between(r, 0.9, 1.1) * Math.sqrt(l), 0.55 * Math.exp(-at * 3)]); return out; } },
 };

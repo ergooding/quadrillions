@@ -9,8 +9,8 @@ order = 81
 words = PackedStringArray("size", "sizes")
 text = "Everybody who fights has a size, and the size says how much they are worth against a Gun Tower without any help.
 
-- Small: a hundred light locals bring down one Gun Tower, or fifty Stalkers, Marksmen or foot soldiers.
-- Medium: ten Breakers, or five heavy troops or Juggernauts.
+- Small: a hundred light locals bring down one Gun Tower, or fifty Stalkers, Marksmen, Wardens or foot soldiers.
+- Medium: ten Breakers or Grinders, or five heavy troops or Juggernauts.
 - Large: one Strider or one war machine is a match for one tower.
 - Very large: worth five towers. Colossal: worth ten.
 

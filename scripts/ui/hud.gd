@@ -120,8 +120,11 @@ const UNIT_ORDERS: Array[Array] = [
 		"Squads line up the other way around."],
 	[UnitOrders.Command.DIG_IN, "dig_in", "D", "Dig in",
 		"Then click a spot. They form a closed ring there that is harder to break and shoots further, but takes time to dig and to leave. Locals go for it like for a building."],
+	[UnitOrders.Command.SHIELD_WALL, "shield_wall", "W", "Shield wall",
+		"They stand shoulder to shoulder and close the way. They take less damage and never chase anybody, but walk slowly. Press it again to lower the shields."],
 ]
-## Slot and letter of the button that opens the build menu while workers are selected.
+## Slot and letter of the button that opens the build menu while workers are selected. Orders go
+## around it.
 const BUILD_MENU_SLOT: int = 7
 const BUILD_KEY: String = "B"
 const DEMOLISH_KEY: String = "X"
@@ -541,7 +544,10 @@ func _explain(action: EntityData) -> PackedStringArray:
 		var unit := action as UnitData
 		title = "Train %s" % title
 		var block := BlockAbility.of(unit)
-		if block != null:
+		if block != null and block.is_on_order:
+			text += " In a shield wall (W) it closes %d cell, and holds %d locals at a time." % [
+				block.cell_count(), block.holds]
+		elif block != null:
 			text += " Mobile obstacle: closes up to %d cells, and holds %d locals at a time." % [
 				block.cell_count(), block.holds]
 	elif action is BuildingData:
@@ -629,7 +635,7 @@ func _problem_text(data: EntityData) -> String:
 func _add_order_buttons() -> void:
 	for slot: int in range(UNIT_ORDERS.size()):
 		var order: Array = UNIT_ORDERS[slot]
-		var button := _add_command(slot, UiArt.icon(order[1]), order[2])
+		var button := _add_command(slot if slot < BUILD_MENU_SLOT else slot + 1, UiArt.icon(order[1]), order[2])
 		button.pressed.connect(func() -> void: order_requested.emit(order[0]))
 		_attach_tooltip(button, order[3], "[%s]" % order[2], func() -> String:
 			return order[4])
@@ -1881,7 +1887,7 @@ func _refresh_info() -> void:
 		elif unit.is_dug_in():
 			doing = "Dug in."
 		elif BuildGrid.has_stand(unit):
-			doing = "Closing the way."
+			doing = "In a shield wall." if unit.is_walled else "Closing the way."
 		elif unit.block != null and not unit.is_under_way and not unit.mover.is_walking():
 			doing = "Lining up."
 		elif unit.order == PlayerUnit.Order.HOLD:
@@ -2496,7 +2502,8 @@ func _refresh_orders() -> void:
 	var is_open := are_orders_open()
 	for command: UnitOrders.Command in _order_buttons:
 		_order_buttons[command].visible = is_open and (
-			command not in [UnitOrders.Command.TURN, UnitOrders.Command.DIG_IN]
+			command not in [
+				UnitOrders.Command.TURN, UnitOrders.Command.DIG_IN, UnitOrders.Command.SHIELD_WALL]
 			or not _unit_orders.able_to(command).is_empty()
 		)
 	_build_menu_button.visible = is_open and _can_units_build()
@@ -2507,11 +2514,15 @@ func _refresh_orders() -> void:
 			return unit.order == PlayerUnit.Order.HOLD and unit.camp == null)
 	var is_dug_in := _selection.own_units.all(
 		func(unit: PlayerUnit) -> bool: return unit.camp != null)
+	var with_shields := _unit_orders.able_to(UnitOrders.Command.SHIELD_WALL)
+	var is_walled := not with_shields.is_empty() and with_shields.all(
+		func(unit: PlayerUnit) -> bool: return unit.is_walled)
 	for command: UnitOrders.Command in _order_buttons:
 		var button: ConsoleButton = _order_buttons[command]
 		var active := _unit_orders.is_aiming(command) or (
 			command == UnitOrders.Command.HOLD and is_holding
-		) or (command == UnitOrders.Command.DIG_IN and is_dug_in)
+		) or (command == UnitOrders.Command.DIG_IN and is_dug_in) or (
+			command == UnitOrders.Command.SHIELD_WALL and is_walled)
 		if button.active != active:
 			button.active = active
 		var dimmed := not _unit_orders.can_follow(command)

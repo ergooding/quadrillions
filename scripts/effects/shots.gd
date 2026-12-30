@@ -205,6 +205,29 @@ func fire(muzzle: Vector3, at: Vector3, attack: AttackAbility, side: Vector3 = V
 				0.7, 0.2, 0.0, time + randf() * 0.1, 0.35, Color(1.0, 0.4, 0.08))
 
 
+## Show a sweep that is a blast: what it is loaded with flies out over all of its arc, and most of it
+## comes down on the way. way is the middle of the arc.
+func fan(muzzle: Vector3, way: Vector3, attack: AttackAbility) -> void:
+	var look := _look_of(attack)
+	if sounds != null:
+		sounds.shot(muzzle, look)
+	_flash(muzzle, way, look, attack.shot_color)
+	for i: int in range(look.count):
+		# Evenly over the arc, so that nobody in it seems to have been missed.
+		var turn := deg_to_rad(attack.arc) * ((i + randf()) / look.count - 0.5)
+		var out := way.rotated(Vector3.UP, turn)
+		var length := attack.reach * (1.0 - 0.7 * randf() * randf())
+		var spot := Terrain.lift(muzzle * Vector3(1.0, 0.0, 1.0) + out * length) + Vector3.UP * 0.1
+		var time := length / look.speed
+		var gravity := 8.0 * look.arc * length / (time * time)
+		var velocity := (spot - muzzle) / time + Vector3.UP * gravity * time * 0.5
+		var color := attack.shot_color if i % 3 != 0 else look.second_color
+		_add(Bit.CHUNK if look.is_dull else Bit.STREAK, muzzle, velocity,
+			look.width * randf_range(0.6, 1.5), look.length, gravity, 0.0, time, color)
+		if i % 3 == 1:
+			_hit(spot, out, look, attack.shot_color, time)
+
+
 ## A ray that is there at once and until the next one.
 func _beam(muzzle: Vector3, hit: Vector3, way: Vector3, attack: AttackAbility) -> void:
 	var look := _look_of(attack)

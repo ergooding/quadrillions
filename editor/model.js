@@ -26,7 +26,7 @@ void main() {
   vec3 o = c * (1.0 - vLight.x) * light + c * vLight.x * 1.15 + painted * own * 0.7 + step(0.5, glint) * step(rough, 0.8) * step(0.01, lit) * 0.34;
   gl_FragColor = vec4(pow(min(o, vec3(1.0)), vec3(1.0 / 2.2)), 1.0);
 }`;
-  const NAMES = { idle: 'Stand', walk: 'Walk', attack: 'Attack', work: 'Work', train: 'Train', research: 'Research', run: 'Run', batch: 'Goods come in', done: 'Unit comes out', launch: 'Launch', away: 'Rocket away', land: 'Land', fire: 'Shoot' };
+  const NAMES = { idle: 'Stand', walk: 'Walk', attack: 'Attack', work: 'Work', guard: 'Shield wall', jab: 'Attack from the wall', train: 'Train', research: 'Research', run: 'Run', batch: 'Goods come in', done: 'Unit comes out', launch: 'Launch', away: 'Rocket away', land: 'Land', fire: 'Shoot' };
   let T, renderer, scene, camera, root, clock, mixer, actions = {}, skins, lights, box, canvas, entity, motions = {}, meshes = [], grafts = {}, on = new Set(), motion = 'idle', paused = false, time = 0, last = 0, isVisible = false, turn = .5, tilt = .42, far = 5, reach = 5, middle, job = 0, cache = new Map();
   const view = { onPins: null, NAMES };
 
@@ -76,7 +76,7 @@ void main() {
       for (const n of ['bridge', 'mast_2', 'mast_3', 'mast_4']) if (has(n)) has(n).visible = false;
     }
     motion = poses ? 'idle' : ''; time = 0; paused = false; levels(); pose(); fit();
-    return poses ? ['idle', 'walk', 'attack', 'work'].filter(m => motions[m]) : ['', ...Object.keys(actions)];
+    return poses ? ['idle', 'walk', 'attack', 'work', 'guard', 'jab'].filter(m => motions[m]) : ['', ...Object.keys(actions)];
   };
   function clear() { if (root) scene.remove(root); mixer?.stopAllAction(); root = null; motions = {}; grafts = {}; actions = {}; mixer = null; }
   function fit() {
@@ -96,7 +96,7 @@ void main() {
   const value = (part, key) => entity.parts.find(p => p.name === part)?.values[key];
   function pose() {
     if (!root || mixer) return; const list = motions[motion] || motions.idle;
-    const long = motion === 'walk' ? (entity.stride || 1) / (value('Move', 'speed') || 1) : motion === 'attack' ? (entity.interval || 1) : motion === 'work' ? 1.4 : 4.5;
+    const long = motion === 'walk' ? (entity.stride || 1) / (value('Move', 'speed') || 1) : motion === 'attack' || motion === 'jab' ? (entity.interval || 1) : motion === 'work' ? 1.4 : 4.5;
     const now = list[Math.floor(time / long % 1 * list.length) % list.length]; view.pose = now.name;
     for (const l of Object.values(motions)) for (const o of l) o.visible = o === now;
     for (const g in grafts) for (const p in grafts[g]) grafts[g][p].visible = p === now.name && on.has('graft' + g + '/1');
