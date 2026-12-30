@@ -20,13 +20,11 @@ def mauler(p):
     chew = p.do(.55, [(0, .5), (.16, .5), (.28, 1.25), (.40, 1.25), (.46, 0, "in"), (.54, .45), (.61, .05), (.70, .5)], [(0, .55), (.80, .55), (.84, 1), (.87, .1, "in"), (.91, .8), (.94, .1, "in")])
     blob(tskin, m + V((0, .10, 0)), .19 + .05 * fed, (1.15, .8, 1), B.Rc, .08, 11)
     m += B.way(0, -.05 * fed, 0); maw(m, B.way(0, -1, -.02), .165 + .035 * min(chew, 1), 10, chew); drip(m + B.way(.05, -.07, -.13), .13, .02)
-    # A rag around its hips, a yoke of wood on its back, and a sling of canvas
-    for s in (-1, 1):
-        y = s * -.215
-        curtain(dyed if s > 0 else tarp, B.h(-.17 * s, y, .10), B.h(.17 * s, y, .10), .36, 3, .030, .03, B.Rp @ V((0, -s, 0)), .25)
-    tube(rope_, [B.h(.23 * math.cos(a), .20 * math.sin(a), .11) for a in [i * math.tau / 10 for i in range(11)]], [.028] * 11, 6)
+    # A rag at its front under a belt of chrome, a yoke of wood on its back, and a sling of gum
+    curtain(dyed, B.h(-.17, -.215, .10), B.h(.17, -.215, .10), .36, 3, .030, .03, B.Rp @ V((0, -1, 0)), .25)
+    tube(chrome, [B.h(.23 * math.cos(a), .20 * math.sin(a), .11) for a in [i * math.tau / 10 for i in range(11)]], [.028] * 11, 6)
     rod(carved, B.c(-.50, .17, .20), B.c(.50, .17, .24), .06, .05, n=8)
-    for s in (-1, 1): tube(sail, [B.c(s * .20, .20, .22), B.c(s * .27, -.06, .25), B.c(s * .22, -.25, .02), B.c(s * .14, -.26, -.14)], [.022, .030, .028, .018], 6)
+    for s in (-1, 1): tube(gum, [B.c(s * .20, .20, .22), B.c(s * .27, -.06, .25), B.c(s * .22, -.25, .02), B.c(s * .14, -.26, -.14)], [.022, .030, .028, .018], 6)
     # Its head is sunk between the shoulders, and looks ahead whatever they do
     H = turned(p.do(0, [(0, -.25), (.32, .1), (.46, 0), (.84, .2)], [(0, 0), (.08, 0), (.15, .75), (.36, .75), (.46, -.75), (.68, -.75), (.78, 0)]), p.do(.05, [(0, .30), (.32, .1), (.40, .5), (.50, .5), (.84, -.05)], [(0, .1)])); hc = B.c(0, -.20, .20); q = lambda *z: hc + H @ V(z)
     tube(grey, [B.c(0, .02, .14), hc], [.15, .11], 7); blob(tskin, hc, .135, (.9, 1.1, 1), H, .06, 11)
@@ -128,7 +126,7 @@ def spitter(p):
 
 
 def marksman(p):
-    """A gaunt shooter whose face has grown into a rifle, with some legs left over."""
+    """A gaunt shooter with a rifle for a head, so heavy that both of its hands hold it up."""
     look = p.do(0, None, [(0, 0), (.08, 0), (.18, .75), (.42, .75), (.56, -.65), (.84, -.65), (.94, 0)])
     B = body(p, .78, .36, .22, .18, .03, .035, p.do(0, [(0, .16, "in"), (.06, .20), (.20, .06), (.56, .06), (.68, 0)]) + look * .4, p.do(0, [(0, -.24, "in"), (.06, -.28), (.20, -.10), (.56, -.10), (.68, .08), (.96, .08)]),
              p.do(0, [(0, .10, "in"), (.06, .12), (.20, .02), (.68, 0)]), p.do(0, [(0, .05), (.20, 0), (.56, 0), (.68, .08), (.96, .08)], [(0, .04)]))
@@ -143,35 +141,55 @@ def marksman(p):
             k = B.c(s * (.30 + .03 * p.c), .28, .24 - .24 * j)
             tube(sallow, [B.c(s * .09, .10, .06 - .12 * j), k], [.034, .022], 5); rod(chrome, k, B.c(s * (.36 - .03 * p.c), .10, .02 - .24 * j), .018, .004, n=5)
     H = turned(look, p.do(.03, [(0, -.20, "in"), (.06, -.26), (.20, -.42), (.56, -.42), (.68, .03), (.96, .03)], [(0, .10)])); hd = B.c(0, -.06, .24); hd.x *= .6; E = H.to_euler(); q = lambda *z: hd + H @ V(z)
-    tube(sallow, [B.c(0, .02, .09), hd], [.06, .055], 7); blob(tskin, hd, .10, (.95, 1.2, .95), H, .06, 11)
-    b, m = q(0, -.36, -.03), q(0, -.80, -.03); u = (m - b).normalized()
-    greeble(q(0, .01, .075), H @ V((0, 0, 1)), .15, .22, .035, 4, 6, up=(0, 1, 0)); box(chrome, *q(0, -.25, -.08), .10, .28, .11, 0, E)
+    # The neck swells into the gun: flesh around the breech, one eye for a scope, and a mouth for a muzzle
+    b, m = q(0, -.30, 0), q(0, -.88, 0); u = (m - b).normalized()
+    tube(sallow, [B.c(0, .03, .07), B.c(0, .05, .17), q(0, .06, -.03), q(0, -.04, -.02)], [.062, .058, .075, .085], 9)
+    box(chrome, *q(0, -.12, -.085), .155, .38, .17, 0, E, topy=.92); box(night, *q(0, -.12, -.03), .165, .30, .035, 0, E); box(tint, *q(0, -.13, .075), .11, .30, .035, 0, E)
+    tube(tskin, [q(0, .11, .0), q(0, .02, -.065), q(0, -.16, -.085), q(0, -.33, -.055), q(0, -.46, -.030)], [.050, .082, .072, .052, .018], 8)
     for s in (-1, 1):
-        greeble(q(s * .05, -.25, -.025), H @ V((s, 0, 0)), .26, .10, .012, 8 + s, 4, tinted=False)
-    rod(dark, b, m, .024, n=7); rod(chrome, m - u * .30, m - u * .24, .042, n=8); rod(tint, m - u * .07, m, .040, n=8); maw(m, u, .045, 6, .5)
-    ball(eye, *q(.10, -.05, .02), .058, seg=8); ball(chrome, *q(.095, -.02, .02), .066, (.8, 1, 1), seg=8); eyes([q(-.08, -.075, .035), q(-.092, -.02, 0), q(-.075, -.09, -.015)], .02)
+        greeble(q(s * .078, -.13, .01), H @ V((s, 0, 0)), .30, .11, .012, 8 + s, 5, tinted=False)
+        tube(tskin, [q(s * .05, .06, .03), q(s * .088, -.06, -.01), q(s * .075, -.22, .02), q(s * .045, -.36, .01)], [.034, .026, .022, .008], 6)
+    rod(chrome, q(0, .07, 0), q(0, .15, 0), .072, .052, n=8); rod(night, q(0, .15, 0), q(0, .165, 0), .040, n=8)
+    rod(chrome, b + u * .02, mix(b, m, .42), .054, .046, n=9); rod(dark, mix(b, m, .40), m, .034, n=9)
+    for k in range(3): collar(mix(b, m, .10 + .13 * k), u, .062, .022)
+    rod(tint, m - u * .13, m - u * .06, .050, n=8); rod(chrome, m - u * .06, m, .042, .066, n=9); maw(m, u, .062, 7, p.do(.5, [(0, 1.2), (.10, 1.0), (.24, .4)]))
+    rod(chrome, q(0, .02, .165), q(0, -.09, .165), .050, .082, n=9); box(chrome, *q(0, -.03, .08), .05, .08, .06, 0, E); ball(eye, *q(0, -.095, .165), .070, seg=10); rod(pit, q(0, -.140, .165), q(0, -.162, .165), .028, n=7)
+
+    def clasp(o, s, r, k=.085):
+        """A hand under the gun at o, with fingers that close around it from the side s."""
+        x, z = H @ V((s, 0, 0)), H @ V((0, 0, 1)); palm = o - z * (r + k * .30)
+        blob(sallow, palm, k * .52, (1.15, 1.25, .62), H, .06, 10)
+        for i in range(3):
+            c = u * (i - 1) * k * .46; g = [palm + c + x * k * .35, o + c + x * (r + k * .24) - z * r * .35, o + c + x * (r * .75 + k * .14) + z * (r * .75 + k * .12), o + c - x * r * .10 + z * (r + k * .20)]
+            tube(sallow, g, [k * .22, k * .22, k * .19, k * .14], 7); spike(bone, g[3], g[3] - x * k * .42 - z * k * .06, k * .13)
+        g = [palm - x * k * .30 - u * k * .30, o - x * (r + k * .24) - u * k * .10, o - x * (r * .8 + k * .12) + z * r * .7]; tube(sallow, g, [k * .23, k * .22, k * .15], 7)
+        return palm - z * k * .30
+
     grab = {}
     for s in (-1, 1):
-        at = q(s * .075, -.46 if s < 0 else -.26, -.12)
-        wr = at if s < 0 else p.do(at, [(0, at), (.12, at), (.22, q(.14, -.22, .03)), (.28, q(.14, -.22, .05)), (.40, q(.18, .06, .06), "in"), (.46, q(.18, .06, .06)), (.54, q(.14, -.22, .03), "in"), (.64, at)])
-        grab[s] = arm(sallow, B.c(s * .155, 0, .06), wr, .28, .28, (s, .15, -.8), .044) + (wr,); hand(sallow, wr, *grab[s][1:3], .085, 2, .7, .2, thumb=False)
+        o = mix(b, m, .60 if s < 0 else .22); r = .036 if s < 0 else .058
+        away = s > 0 and p.act is not None and .13 < p.act < .63
+        at = clasp(o, s, r) if not away else o - H @ V((0, 0, r + .06))
+        wr = at if s < 0 else p.do(at, [(0, at), (.12, at), (.22, q(.14, -.20, .03)), (.28, q(.14, -.20, .05)), (.40, q(.19, .08, .06), "in"), (.46, q(.19, .08, .06)), (.54, q(.14, -.20, .03), "in"), (.64, at)])
+        grab[s] = arm(sallow, B.c(s * .155, 0, .06), wr, .28, .28, (s * .75, .10, -.8), .044) + (wr,); collar(wr, grab[s][1], .036, .035)
+        if away: hand(sallow, wr, *grab[s][1:3], .085, 3, .7, .2)
     if p.act is not None and .38 < p.act < .66:   # the spent shell
         u_ = (p.act - .38) / .28; o = q(.16 + .55 * u_, -.10, .10 + .55 * u_ - 1.1 * u_ * u_); rod(orange, o, o + V((math.cos(9 * u_) * .11, 0, math.sin(9 * u_) * .11)), .035, n=6)
-    slop(B.h(0, .20, .16), q(0, .10, .06), .030, -.10, False); slop(B.c(.05, .02, -.08), q(.03, -.20, -.10), .026, .10)
+    slop(B.h(0, .20, .16), q(0, .15, -.02), .030, -.10, False); slop(B.c(.05, .02, -.08), q(.05, -.10, -.09), .026, .10)
     with p.graft("1"):                        # Rifled Barrel
         rod(bright, m - u * .10, m + u * .24, .030, n=7); rod(tint, m + u * .20, m + u * .32, .055, n=8); rod(night, m + u * .315, m + u * .325, .035, n=7)
         for s in (-1, 1):
             rod(chrome, b + u * .22, b + u * .16 + V((s * .10, 0, -.22)), .014, n=5)
     with p.graft("2"):                        # Quick Hands
-        a = q(.12, -.26, -.10); rod(chrome, a, a + V((.12, 0, 0)), .10, n=9); rod(goo, a + V((.12, 0, 0)), a + V((.13, 0, 0)), .07, n=8)
+        a = q(.08, -.06, -.05); rod(chrome, a, a + V((.12, 0, 0)), .10, n=9); rod(goo, a + V((.12, 0, 0)), a + V((.13, 0, 0)), .07, n=8)
         for s in (-1, 1):
             e, w, ax, wr = grab[s]; rams(B.c(s * .155, 0, .06), e, w, wr, ax, .024, .07)
     with p.graft("3a"):                       # Piercer
         for t in (.25, .50, .75):
             collar(mix(b, m, t), u, .062, .03); rod(cyan, mix(b, m, t) - u * .035, mix(b, m, t) + u * .035, .048, n=8)
-        rod(cyan, q(0, -.12, .06), q(0, -.38, .06), .022, n=6)
+        rod(cyan, q(.045, -.02, .105), q(.045, -.28, .105), .018, n=6)
     with p.graft("3b"):                       # Marker
-        rod(chrome, q(0, -.06, .15), q(0, -.32, .15), .048, n=8); rod(red, q(0, -.315, .15), q(0, -.335, .15), .040, n=8)
+        rod(chrome, q(-.135, -.02, .09), q(-.135, -.28, .09), .044, n=8); rod(red, q(-.135, -.275, .09), q(-.135, -.295, .09), .036, n=8); box(chrome, *q(-.10, -.13, .07), .07, .06, .04, 0, E)
         rod(chrome, B.c(-.12, .12, .10), B.c(-.20, .20, .62), .014, n=5); ball(red, *B.c(-.20, .20, .64), .038, seg=7)
 
 

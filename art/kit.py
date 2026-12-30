@@ -38,12 +38,12 @@ MADE = ["steel", "enamel", "rivets", "boards", "carved", "canvas", "wool", "clay
 METAL = ("steel", "enamel", "rivets")
 # Which tile a material shows. One without a tile stays plain.
 SURFACE = {
-    "hull": "rivets", "hull2": "rivets", "dark": "rivets", "pale": "boards", "paint": "enamel", "tint": "enamel", "rust": "steel",
-    "gold": "steel", "violet": "canvas", "glass": "canvas", "bone": "clay", "flesh": "wet", "slime": "wet", "pus": "wet", "skin": "clay",
-    "suit": "canvas", "chrome": "steel", "hose": "wool",
+    "hull": "rivets", "hull2": "rivets", "dark": "rivets", "pale": "rivets", "paint": "enamel", "tint": "enamel", "rust": "steel",
+    "gold": "steel", "violet": "canvas", "glass": "steel", "bone": "clay", "flesh": "wet", "slime": "wet", "pus": "wet", "skin": "clay",
+    "suit": "canvas", "chrome": "steel", "hose": "wet",
     # cult.py
     "tskin": "clay", "hide": "clay", "pink": "clay", "greyhide": "clay", "sallow": "clay", "gum": "wet", "pit": "clay",
-    "chromium": "steel", "bright": "steel", "night": "rivets", "old": "canvas",
+    "chromium": "steel", "bright": "steel", "night": "rivets", "old": "clay",
     # what shines by itself
     "core": "slime", "fluid": "slime", "goo": "slime",
     # landscape.py and finds.py
@@ -84,14 +84,14 @@ def mat(name, color, rough=0.6, light=0.0, tinted=False, alive=False, edge=None,
 
 hull = mat("hull", (0.34, 0.36, 0.40), 0.5)
 hull2 = mat("hull2", (0.17, 0.175, 0.20), 0.5)
-pale = mat("pale", (0.52, 0.32, 0.155), 0.6, edge=1.4)
+pale = mat("pale", (0.46, 0.445, 0.41), 0.6, edge=1.4)
 paint = mat("paint", (0.80, 0.42, 0.03), 0.5, edge=1.5)
 tint = mat("tint", (1.0, 1.0, 1.0), 0.5, tinted=True, edge=1.4)
 black = mat("black", (0.02, 0.02, 0.025))
 rust = mat("rust", (0.62, 0.26, 0.10), 0.85)
 gold = mat("gold", (0.85, 0.55, 0.16), 0.35, edge=1.3)
 violet = mat("violet", (0.24, 0.05, 0.27), 0.85)
-glass = mat("glass", (0.80, 0.30, 0.06), 0.1)
+glass = mat("glass", (0.86, 0.36, 0.10), 0.1)
 bone = mat("bone", (0.80, 0.70, 0.50), 0.65)
 flesh = mat("flesh", (0.50, 0.11, 0.11), 0.3, alive=True)
 slime = mat("slime", (0.50, 0.56, 0.13), 0.08, alive=0.6)
@@ -108,10 +108,10 @@ chrome = mat("chrome", (0.80, 0.82, 0.86), 0.25, edge=1.1)
 fluid = mat("fluid", (0.40, 1.0, 0.15), light=0.9)
 amber = mat("amber", (1.0, 0.45, 0.05), light=0.8)
 hose = mat("hose", (0.13, 0.10, 0.12), 0.5)
-plank = mat("plank", (0.46, 0.27, 0.12), .8, skin="boards", edge=1.5)
-plank2 = mat("plank2", (0.27, 0.155, 0.08), .8, skin="boards", edge=1.5)
-carved = mat("carved", (0.56, 0.35, 0.17), .8, skin="carved", edge=1.4)
-carved2 = mat("carved2", (0.30, 0.17, 0.085), .8, skin="carved", edge=1.4)
+plank = mat("plank", (0.070, 0.036, 0.020), .4, skin="boards", edge=1.7)
+plank2 = mat("plank2", (0.045, 0.024, 0.015), .4, skin="boards", edge=1.7)
+carved = mat("carved", (0.088, 0.043, 0.023), .4, skin="carved", edge=1.7)
+carved2 = mat("carved2", (0.055, 0.028, 0.017), .4, skin="carved", edge=1.7)
 tarp = mat("tarp", (0.70, 0.60, 0.43), .9, skin="canvas", edge=1.2)
 sail = mat("sail", (0.72, 0.17, 0.08), .9, skin="canvas", edge=1.2)
 dyed = mat("dyed", (1.0, 1.0, 1.0), .9, tinted=True, skin="canvas", edge=1.2)

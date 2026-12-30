@@ -55,7 +55,7 @@ for r in range(rows):
     y0=r/rows; m=(Y>=y0)&(Y<y0+1/rows); d=np.minimum(Y-y0,y0+1/rows-Y); off=rng.random(); cut=np.minimum(np.abs(wrap(X-off)),np.abs(wrap(X-off-.45-.15*rng.random())))
     seed=noise(3,0,.35,1.); warp=noise(4,0,.5,2.)*.015
     ring=np.sin((Y*rows*2.2+warp*60+seed*.8)*6.28*1.3)*.5+.5; fine=noise(170,0,.03,1.)
-    side=(wrap(X-off)>0)&(wrap(X-off)<.5); b=.80+.34*rng.random()+np.where(side,.12,0)
+    side=(wrap(X-off)>0)&(wrap(X-off)<.5); b=.84+.26*rng.random()+np.where(side,.12,0)
     e=np.minimum(d,cut); H=np.clip(e/.010,0,1)**.6*.011+ring*.0011+fine*.0005
     T0=b*(1-.30*ring**2)+.07*fine
     for k in range(2):
@@ -80,18 +80,20 @@ w=weave(64,.0042,f*.0005); seam=np.exp(-(wrap(Y-.5)/.012)**2); stitch=(np.abs(np
 T['canvas']=pack(w+fold*.007+seam*.006+blur(stitch*1.,1)*.006,1,.86+.22*n01(w)+.05*noise(20)+.05*noise(3)+blur(stitch*1.,.7)*.35-.0*seam,stitch*1.)
 k=30; u=X*k; v=Y*k*1.3//1*1; vv=(Y*39)%1; uu=(X*30)%1; lean=np.abs(uu-.5)*2; kn=np.sin(np.pi*((vv+lean*.55)%1))**.7*np.sin(np.pi*uu*2%np.pi if False else np.pi*((uu*2)%1))**.5
 T['wool']=pack(kn*.0085+f*.0010+fold*.007,1,.80+.26*kn+.05*f+.05*noise(5),n01(f))
-# 7 clay: thumbs that pressed it, with their prints, and marks of a tool. mask = prints
-h=noise(7)*.0040+noise(18)*.0011; pr=np.zeros((N,N))
-for i in range(26):
-    cx,cy,a,r=*rng.random(2),rng.random()*6.28,.050+.030*rng.random(); dx=wrap(X-cx); dy=wrap(Y-cy); p=(dx*np.cos(a)+dy*np.sin(a))/r; q=(-dx*np.sin(a)+dy*np.cos(a))/(r*1.35)
-    d=np.hypot(p,q); m=np.clip(1-d**2,0,1); h-=m**1.5*.0085; h+=np.exp(-((d-1.05)/.16)**2)*.0022
-    whorl=np.sin((np.hypot(p*1.0,q*.75+.35)+.05*np.sin(3*np.arctan2(q+.3,p)))*6.28*5.0); pr=np.where(m>.12,whorl*np.clip(m*3,0,1),pr)
-for i in range(9):
-    cx,cy,a=*rng.random(2),rng.random()*6.28; dx=wrap(X-cx); dy=wrap(Y-cy); p=dx*np.cos(a)+dy*np.sin(a); q=-dx*np.sin(a)+dy*np.cos(a); h-=np.exp(-(q/.006)**2)*(np.abs(p)<.09)*.004
-T['clay']=pack(h+pr*.0011,1,1+.05*noise(5)+.05*pr+n01(h)*.12-.06,pr*.5+.5)
+# 7 clay: rolled and pressed smooth, with broad dents, a few thumbs that left their print, and
+# strokes that joined one piece to the next. mask = prints
+h=noise(4)*.0050+noise(9)*.0022; pr=np.zeros((N,N)); low=np.zeros((N,N))
+for i in range(34):
+    cx,cy,a,r=*rng.random(2),rng.random()*6.28,.034+.034*rng.random(); dx=wrap(X-cx); dy=wrap(Y-cy); p=(dx*np.cos(a)+dy*np.sin(a))/r; q=(-dx*np.sin(a)+dy*np.cos(a))/(r*1.35)
+    d=np.hypot(p,q); m=np.clip(1-d**2,0,1); h-=m**1.5*.0085; h+=np.exp(-((d-1.08)/.22)**2)*.0024; low=np.maximum(low,m**1.5)
+    if i%4==0:
+        whorl=np.sin((np.hypot(p*1.0,q*.75+.35)+.05*np.sin(3*np.arctan2(q+.3,p)))*6.28*4.0); pr=np.where(m>.12,whorl*np.clip(m*2,0,1),pr)
+for i in range(7):
+    cx,cy,a=*rng.random(2),rng.random()*6.28; dx=wrap(X-cx); dy=wrap(Y-cy); p=dx*np.cos(a)+dy*np.sin(a); q=-dx*np.sin(a)+dy*np.cos(a)+.03*np.sin(p*20); h-=np.exp(-(q/.013)**2)*np.exp(-(p/.08)**4)*.0045
+T['clay']=pack(h+pr*.0007,1,1+.04*noise(3)+.03*pr+n01(h)*.16-.02-.20*low,pr*.5+.5)
 # 8 wet clay: smeared
-sm=noise(9,0,1.,.35)
-T['wet']=pack(sm*.0055+noise(26,0,1.,.5)*.0014,1,1+.08*sm+.06*noise(4),n01(sm))
+sm=noise(6,0,1.,.45)
+T['wet']=pack(sm*.0055+noise(14,0,1.,.6)*.0012,1,1+.07*sm+.05*noise(4),n01(sm))
 # 9 bricks, 10 cut stones, 11 shingles, all of clay
 def bricks(nx,ny,g,rough,rnd,shing=False):
     h=np.zeros((N,N)); tone=np.zeros((N,N)); gp=np.zeros((N,N))

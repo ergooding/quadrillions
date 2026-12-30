@@ -99,7 +99,7 @@ A run can be saved at any time once the Town Hall has landed, and it goes on fro
 - Shots in the air, bodies and what could be undone are gone after loading.
 
 ## The look
-The game looks like a comic: light in hard steps, cool shade, strong colors and dark outlines around everything that stands on the ground. Buildings, units and locals are made of four materials that each take the light in their own way: metal that mirrors and is worn bare along its edges, wood, cloth that stirs in the wind, and clay for flesh, bone and stone. The ground itself is drawn in hard pixels. Smoke, fire and clouds are flat shapes with hard edges, and smoke stays see-through, so it doesn't hide the fight.
+The game looks like a comic: light in hard steps, cool shade, strong colors and dark outlines around everything that stands on the ground. Buildings, units and locals are made of four materials that each take the light in their own way: metal that mirrors and is worn bare along its edges, dark oiled wood, cloth that stirs in the wind, and clay for flesh, bone and stone, soft and full of thumb marks. The player's buildings are mostly metal. The ground itself is drawn in hard pixels. Smoke, fire and clouds are flat shapes with hard edges, and smoke stays see-through, so it doesn't hide the fight.
 
 ### The drone feed
 The game can look as if a drone sent it by antenna to a television of the 1980s: tape with bleeding colors, snow, echoes and torn lines, on a tube with visible lines and dark, rounded corners. Bright things glow, what moves leaves a short afterimage, the picture is a little soft, and the tube has a bowed rim with a reflection. Towards the rim its thick glass warps the picture: shapes stretch and then get squeezed together, edges get red and blue fringes, colors drift and it gets a little less sharp. The middle stays straight. At first only the world looks like that, and not the interface. A readout, which can be turned off, shows whether it records or is paused, the time, and the heading and height of the camera.
@@ -517,7 +517,7 @@ There are six physical types of damage. Every armor takes a share off each, or a
 
 | Building | Unit | What it is for |
 |---|---|---|
-| Barracks | Marksman | Stands alone behind the line and shoots far. Frail. Needs no research |
+| Barracks | Marksman | Has a gun for a head. Stands alone behind the line and shoots far. Frail. Needs no research |
 | | Breaker | Holds its ground. Its maul sweeps those in front of it and wrecks the locals' buildings. Needs Grafting |
 | | Stalker | Stands alone. The cheapest and fastest, sees far, for exploring. The base unit: it costs only money, so it can be trained before any local was killed |
 | Factory | Strider | A walker that climbs cliffs. Shoots, and sweeps what comes close. Needs Musculature |

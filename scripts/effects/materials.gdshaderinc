@@ -19,7 +19,12 @@ const float RELIEF = 1.25;
 const float MIRROR = 0.85;
 // How often a second clay looks touched again, and how far it moves then.
 const float TOUCHES = 8.0;
-const float TOUCH = 0.0035;
+const float TOUCH = 0.0045;
+// How much of the light still falls on clay in hard steps. The rest runs softly over it.
+const float CLAY_STEPS = 0.45;
+// How lumpy it is, and how much of the relief of its tile shows.
+const float LUMPS = 0.024;
+const float DENTS = 1.7;
 
 uniform sampler2DArray made : filter_linear_mipmap_anisotropic, repeat_enable;
 
@@ -67,7 +72,8 @@ void made_light(float kind, vec3 along_it, vec3 glint, vec3 normal, vec3 to_ligh
 	} else if (kind < LAST_WOOD) {
 		lit = vec3(max((ndl + 0.15) / 1.15, 0.0));
 		float along = dot(along_it, h);
-		gleam = vec3(0.30, 0.24, 0.16) * pow(max(1.0 - along * along, 0.0), 14.0) * pow(nh, 8.0);
+		// Oil lies on it: a long glint along the grain, and a small hard one.
+		gleam = vec3(0.95, 0.78, 0.56) * (0.55 * pow(max(1.0 - along * along, 0.0), 22.0) * pow(nh, 10.0) + 0.5 * pow(nh, 60.0));
 	} else if (kind < LAST_CLOTH) {
 		lit = vec3(max((ndl + 0.45) / 1.45, 0.0)) * 0.95;
 		gleam = vec3(0.16) * pow(1.0 - nv, 2.5) * max(ndl + 0.3, 0.0);
@@ -75,8 +81,15 @@ void made_light(float kind, vec3 along_it, vec3 glint, vec3 normal, vec3 to_ligh
 		// Light goes a little way into clay, and red comes back out furthest.
 		vec3 wrap = vec3(0.36, 0.32, 0.29);
 		lit = max((vec3(ndl) + wrap) / (1.0 + wrap), vec3(0.0));
-		gleam = vec3(0.17 * pow(nh, 14.0) + 0.10 * pow(nh, 60.0));
-		if (abs(kind - WET) < 0.5) { gleam = vec3(1.1 * pow(nh, 70.0) + 0.25 * pow(nh, 12.0)); }
+		// Warm hands have made it smooth and a little greasy.
+		gleam = vec3(0.20 * pow(nh, 6.0) + 0.16 * pow(nh, 26.0));
+		if (abs(kind - WET) < 0.5) { gleam = vec3(0.75 * pow(nh, 60.0) + 0.25 * pow(nh, 9.0)); }
+		if (kind < WET + 0.5) {
+			vec3 hard = vec3(in_steps(lit.r), in_steps(lit.g), in_steps(lit.b));
+			lit = mix(lit, hard, CLAY_STEPS);
+			gleam *= smoothstep(0.0, 0.2, ndl);
+			return;
+		}
 	}
 	lit = vec3(in_steps(lit.r), in_steps(lit.g), in_steps(lit.b));
 	gleam = floor(gleam * 4.0 + 0.5) / 4.0;

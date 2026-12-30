@@ -261,7 +261,7 @@ def blob(m, c, r, scale, R, lump=.1, seg=16):
 def muscle(m, a, c, r0, fat, r1, at=.38):
     """One part of a limb: thin at its joints and fat between them."""
     a, c = V(a), V(c)
-    tube(m, [a, a.lerp(c, at), a.lerp(c, .78), c], [r0, fat, (fat + r1) * .46, r1], 8)
+    tube(m, [a, a.lerp(c, at), a.lerp(c, .78), c], [r0 * 1.06, fat * 1.13, (fat + r1) * .50, r1 * 1.08], 9)
 
 
 def maw(c, out, r, teeth=9, wide=1.0, m=bone, inner=goo, up=(0, 0, 1)):
@@ -286,7 +286,7 @@ def finger(m, root, way, down, size, thick, curl=.5, tip=bone):
     a = V(root)
     k = a + (way + down * curl * .25).normalized() * size * .48
     q = k + (way + down * curl * 1.2).normalized() * size * .36
-    rod(m, a, k, thick * 1.05, thick * 1.1, n=5); rod(m, k, q, thick * 1.05, thick * .75, n=5)
+    tube(m, [a, k, q], [thick * 1.15, thick * 1.32, thick * 1.12], 7)
     spike(tip, q, q + (way * .4 + down * curl * 1.5).normalized() * size * .40, thick * .8)
 
 
@@ -298,7 +298,7 @@ def arm(m, sh, wrist, l1, l2, way, r, fore=None, cap=None, steel=True):
     u, w = (e - sh).normalized(), (wrist - e).normalized()
     ax = u.cross(w)
     ax = ax.normalized() if ax.length > 1e-3 else V((1, 0, 0))
-    ball(cap or m, *(sh + u * r * .25), r * 1.42, lump=.08, seg=11)
+    ball(cap or m, *(sh + u * r * .25), r * 1.50, lump=.08, seg=13)
     muscle(m, sh + u * r * .6, e - u * r * .35, r * .82, r * 1.18, r * .60); muscle(fore or m, e + w * r * .35, wrist, r * .62, r * 1.12, r * .50, .30)
     if steel:
         hinge(e, ax, r * .60, r * 1.9)
@@ -316,7 +316,7 @@ def hand(m, wrist, w, ax, size, n=3, curl=.6, flex=0.0, thumb=True, tip=bone, lo
     way = (w + inn * flex).normalized()
     collar(wrist, w, size * .40, size * .20)
     c = V(wrist) + way * size * .50
-    ball(m, *c, size * .46, lump=.06, seg=9)
+    ball(m, *c, size * .50, lump=.08, seg=10)
     down = inn if curl >= 0 else -inn
     for i in range(n):
         o = i - (n - 1) / 2

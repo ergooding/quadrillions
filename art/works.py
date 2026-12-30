@@ -129,7 +129,7 @@ def stone_cutter():
 
 def forestry_station():
     reset(.8)
-    bark, wood = mat("bark", (0.24, 0.14, 0.07), .9, skin="carved"), mat("heart", (0.86, 0.60, 0.30), .7, skin="carved")
+    bark, wood = mat("bark", (0.060, 0.032, 0.020), .5, skin="carved"), mat("heart", (0.36, 0.19, 0.085), .5, skin="carved")
     box(hull2, 0, 0, 0, 1.84, 1.84, .10, .03)
     for x, y in ((-.86, -.86), (.86, -.86), (.86, .86), (-.86, .86)):
         box(paint, x, y, .02, .14, .14, .14, .02)
@@ -209,7 +209,7 @@ def forestry_station():
 
 def market():
     reset(.8)
-    wood = mat("heart", (0.72, 0.46, 0.22), .8, skin="carved")
+    wood = mat("heart", (0.092, 0.046, 0.024), .4, skin="carved")
     box(hull2, 0, 0, 0, 1.84, 1.84, .10, .03)
     for x, y in ((-.86, -.86), (.86, -.86), (.86, .86), (-.86, .86)):
         box(paint, x, y, .02, .14, .14, .14, .02)
