@@ -17,8 +17,9 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ### Cancel and Back are never the same button
 - **Decided by Evan:** calling off an action and going back to the previous menu can never be the same button. Each has a button and a place of its own, whether or not the other one shows.
+- **Decided by Evan:** Esc never cancels paid work. It drops what is being placed or ordered, then goes back. Only the Cancel button takes back training, upgrades and research. This replaces that Esc does so, in the entry about the controls of Warcraft 3.
 - **Result:** in `main`. Until now they shared a place, only one of them showed, and both did whatever came next. This replaces "Demolish and Cancel in a column beside them" in "The interface makes room for the map", as far as Back goes.
-- **Unconfirmed:** that Back is a tall arrow along the left edge of the commands and Cancel stays at the bottom right. That letting go of the selection belongs to Back, so Cancel only shows while there is something to call off. That Back leaves what is being placed in the player's hand, and lets training and upgrades go on. That the command buttons are 2 units narrower, and what is selected has 30 units less room. That Esc still does both, one step at a time.
+- **Unconfirmed:** that Back is a tall arrow along the left edge of the commands and Cancel stays at the bottom right. That letting go of the selection belongs to Back, so Cancel only shows while there is something to call off. That Back leaves what is being placed in the player's hand, and lets training and upgrades go on. That the command buttons are 2 units narrower, and what is selected has 30 units less room.
 
 ### Waves are stronger the longer the player waits
 - **Decided by Evan:** the power of the first wave goes up with the time that has elapsed in the mission, and all waves are relative to the first.
@@ -1050,7 +1051,7 @@ Dragging with the middle button turns and tilts the camera again, and the wheel 
   - Right-drag still moves the camera, but only while a right click has nothing to order. Otherwise a slip of the mouse would swallow orders. (Replaced on 2026-12-28 by "Right-drag always moves the camera".)
   - The build menu keeps its three pages and stays open while nothing is selected. Warcraft 3 has one page, and only for workers.
   - Walls go on after a click without Shift; other buildings don't. Towers do too since later that day, see "Towers go on being placed until the player stops".
-  - Esc takes back training, upgrades and research, but never removes an unfinished building as it does in Warcraft 3, and X must be pressed twice, both because of "Upgrading a tower must never cost a tower".
+  - (Replaced on 2026-12-30 by "Cancel and Back are never the same button", as far as training, upgrades and research go.) Esc takes back training, upgrades and research, but never removes an unfinished building as it does in Warcraft 3, and X must be pressed twice, both because of "Upgrading a tower must never cost a tower".
 
 ### Upgrading a tower must never cost a tower
 Evan upgraded towers and they were gone. The Demolish button showed a hammer, sat right below the upgrades and worked on the first click, and Flame Towers set the wooden towers beside them on fire.

@@ -194,7 +194,7 @@ The controls are those of Warcraft 3, with its default keys. **A letter presses 
 | Click, hold and drag while placing a building | Turns its front to the cursor and places it there when the button is let go |
 | Q, E while placing a building | Turn it. For walls, these are the edge first and the circle |
 | P, U, R, Y | Train a worker, upgrade, repair, rally point |
-| Esc | One step of what Cancel and Back do: calls off what is being placed or ordered, takes back the last unit in training, the last upgrade or research of a building, or lets go of the selection. With nothing of that left, it opens the menu, and closes it again |
+| Esc | One step: drops what is being placed or ordered, goes back to the previous menu, or lets go of the selection. It never takes back training, upgrades or research; only the Cancel button does. With nothing of that left, it opens the menu, and closes it again |
 | F11 | Call the next wave early, in the mode Waves |
 | F8 or the key left of 1, Backspace | The next idle worker, the Town Hall |
 | Arrow keys, edges of the window | Move the camera |

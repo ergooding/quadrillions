@@ -1408,8 +1408,11 @@ func _build_command_panel() -> void:
 		return "Remove what is selected and get its full cost back. Click or press the key twice.")
 	_cancel_button = _add_command(CANCEL_SLOT, UiArt.icon("cancel"), "")
 	_cancel_button.pressed.connect(func() -> void: cancel_requested.emit())
-	_attach_tooltip(_cancel_button, "Cancel", "[Esc]", func() -> String:
-		return "Stop placing or giving an order, or take back the last thing this building is making.")
+	_attach_tooltip_from(_cancel_button, func() -> PackedStringArray:
+		if _placer.is_placing() or _unit_orders.is_aiming():
+			return PackedStringArray(["Cancel", "[Esc]", "Stop placing or giving an order."])
+		return PackedStringArray([
+			"Cancel", "", "Take back the last thing this building is making, and get its full cost back."]))
 	_back_button = ConsoleButton.new()
 	_back_button.icon = UiArt.icon("back")
 	_back_button.has_small_icon = true

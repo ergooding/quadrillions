@@ -1372,17 +1372,16 @@ func _on_back_requested() -> void:
 		_selection.clear()
 
 
-## Esc goes through everything that Cancel and Back do, one step at a time: what is in hand, the
-## menus, what the selected buildings are making, and the selection. With nothing of that left, the
-## menu of the game opens.
+## Esc drops what is in hand, then goes back one menu at a time, and then lets go of the selection.
+## With nothing of that left, the menu of the game opens. It never calls off what was paid for; only
+## the Cancel button does.
 func _step_back() -> void:
 	if _call_off():
 		return
 	if _hud.is_menu_open():
 		_hud.close_menu()
 	elif not _selection.all().is_empty():
-		if not _cancel_work():
-			_selection.clear()
+		_selection.clear()
 	elif not _is_over:
 		_hud.open_menu()
 
@@ -1405,7 +1404,7 @@ func _call_off() -> bool:
 
 ## Call off the last thing that the leading buildings were told to make: a unit in training,
 ## an upgrade or research. All of it is paid back. Returns false if there is nothing. It never
-## removes a building, not even an unfinished one, so that Esc can't cost one by accident.
+## removes a building, not even an unfinished one, so that Cancel can't cost one by accident.
 func _cancel_work() -> bool:
 	var buildings := _selection.leading_buildings()
 	if buildings.is_empty():
