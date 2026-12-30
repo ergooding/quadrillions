@@ -15,6 +15,18 @@ enum Branch { BALLISTICS, FLESH, SETTLEMENT, MASONRY }
 
 @export var bonuses: Array[StatBonus] = []
 
+## What the quartermaster may add when it is known: one of these, by chance. In the voice of
+## "Comms lines" in scripts/help/CLAUDE.md, and about this very technology.
+@export var remarks: PackedStringArray = []
+
+
+## What the quartermaster says when it is known.
+func announcement() -> PackedStringArray:
+	var result := PackedStringArray(["%s is known." % display_name])
+	if not remarks.is_empty():
+		result.append(remarks[randi() % remarks.size()])
+	return result
+
 
 ## The technologies that are still missing for it.
 func missing() -> Array[TechData]:

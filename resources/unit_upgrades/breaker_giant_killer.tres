@@ -16,6 +16,7 @@ script = ExtResource("unit_upgrade_data")
 id = "breaker_giant_killer"
 display_name = "Giant Killer"
 description = "Large locals are stunned for 1.5 seconds, but no more than once every few seconds."
+remarks = PackedStringArray("A Breaker can stun the large ones now, for a moment. Use the moment.", "They aim for the knee. It's the only part they can reach.")
 icon = "heavy_shot"
 hotkey = "G"
 cost = {"money": 140, "organic": 80}

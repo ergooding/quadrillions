@@ -17,6 +17,7 @@ script = ExtResource("unit_upgrade_data")
 id = "impaler_long_rail"
 display_name = "Long Rail"
 description = "A longer rail with another coil."
+remarks = PackedStringArray("The Impaler has a longer rail, with another coil.", "Keep your buttons away from it. It took all of mine.")
 icon = "far_shot"
 hotkey = "L"
 cost = {"money": 180, "stone": 40, "organic": 70}

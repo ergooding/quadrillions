@@ -13,6 +13,7 @@ script = ExtResource("tech_data")
 id = "supply_lines"
 display_name = "Supply Lines"
 description = "Unlocks the Launch Pad, which reaches the stockpile in orbit."
+remarks = PackedStringArray("You can build a Launch Pad. What goes up is safe up there.", "Orbit has sent us a form. I've sent one back.", "Don't stand under it. The last man is technically in orbit.")
 hotkey = "S"
 cost = {"money": 80, "timber": 60}
 branch = 2

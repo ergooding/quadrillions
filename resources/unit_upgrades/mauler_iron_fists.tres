@@ -14,6 +14,7 @@ script = ExtResource("unit_upgrade_data")
 id = "mauler_iron_fists"
 display_name = "Iron Fists"
 description = "Steel spikes for one fist, and longer claws for the other."
+remarks = PackedStringArray("The Maulers have a fist with spikes now. They hit harder.", "Don't let them carry the eggs.")
 icon = "heavy_shot"
 hotkey = "I"
 cost = {"money": 120, "organic": 30}

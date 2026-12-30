@@ -23,6 +23,7 @@ script = ExtResource("unit_upgrade_data")
 id = "grinder_long_snout"
 display_name = "Long Snout"
 description = "A longer barrel. It reaches a quarter further, and does its full damage further out."
+remarks = PackedStringArray("The Grinder reaches further now.", "The new barrel is a drainpipe. The roof leaks, but it was a good pipe.")
 icon = "far_shot"
 hotkey = "L"
 cost = {"money": 90, "organic": 40}

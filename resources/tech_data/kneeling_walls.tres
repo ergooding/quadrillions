@@ -8,6 +8,7 @@ script = ExtResource("tech_data")
 id = "kneeling_walls"
 display_name = "Kneeling Walls"
 description = "All walls, also those that stand, can be lowered into the ground and raised again."
+remarks = PackedStringArray("The walls can go down now, and come up again.", "Look where you're standing before you raise one.", "The Father Mason cried when they came back up.")
 hotkey = "K"
 cost = {"money": 100, "stone": 40}
 branch = 3

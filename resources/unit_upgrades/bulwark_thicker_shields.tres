@@ -7,6 +7,7 @@ script = ExtResource("unit_upgrade_data")
 id = "bulwark_thicker_shields"
 display_name = "Thicker Shields"
 description = "A second layer of plate on every shield."
+remarks = PackedStringArray("The Bulwarks have a second plate on the shield.", "They can't see over it anymore. They say that helps.")
 icon = "heart"
 hotkey = "T"
 cost = {"money": 120, "organic": 30}

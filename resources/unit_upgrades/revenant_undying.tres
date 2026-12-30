@@ -16,6 +16,7 @@ script = ExtResource("unit_upgrade_data")
 id = "revenant_undying"
 display_name = "Undying"
 description = "The first time it is killed it gets up again, with half its health."
+remarks = PackedStringArray("The Revenant gets up again the first time it's killed. Only the first.", "We'd already held the funeral. It ate the cake.")
 icon = "heart"
 hotkey = "U"
 cost = {"money": 140, "organic": 80}

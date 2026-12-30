@@ -14,6 +14,7 @@ script = ExtResource("unit_upgrade_data")
 id = "breaker_bone_plates"
 display_name = "Bone Plates"
 description = "Plates of bone take a tenth off every hit."
+remarks = PackedStringArray("The Breakers have plates of bone now. Not their own, mostly.", "It rattles when they kneel. You get used to it.")
 icon = "plate"
 hotkey = "B"
 cost = {"money": 60, "timber": 20}

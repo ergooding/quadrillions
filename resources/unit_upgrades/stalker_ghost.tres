@@ -16,6 +16,7 @@ script = ExtResource("unit_upgrade_data")
 id = "stalker_ghost"
 display_name = "Ghost"
 description = "Locals only notice it from a third as far, so that it can sneak past them."
+remarks = PackedStringArray("The locals hardly notice the Stalker anymore. Send it past them.", "I haven't seen it since Tuesday. It says it's right here.")
 icon = "eye"
 hotkey = "G"
 cost = {"money": 140, "organic": 80}

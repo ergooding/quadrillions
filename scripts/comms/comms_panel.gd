@@ -1,7 +1,8 @@
 ## CommsPanel — somebody talks to the player: a small sheet with their picture that shows one
 ## short line at a time. Lines go by on their own, and a click goes on to the next. After the last
 ## one only the picture stays, and a click on that shows what was said lately.
-## It never pauses the game. Call say from anywhere; the HUD has one as HUD.comms.
+## They chatter while the letters appear.
+## It never pauses the game. Call say or add from anywhere; the HUD has one as HUD.comms.
 class_name CommsPanel
 extends FramedPanel
 
@@ -13,20 +14,25 @@ const PICTURE_SIZE := Vector2(52.0, 44.0)
 const FOLDED_SIZE := Vector2(PICTURE_SIZE.x + 16.0, PICTURE_SIZE.y + 16.0)
 const TEXT_X: float = EDGE * 2.0 + PICTURE_SIZE.x
 const TEXT_Y: float = 30.0
-const LETTERS_PER_SECOND: float = 45.0
+const LETTERS_PER_SECOND: float = 55.0
 ## Seconds that a line stays once all of it is there: some for each line, and more per word.
 const LINE_TIME: float = 1.4
 const WORD_TIME: float = 0.25
 ## How many lines can be read again.
 const LOG_LINES: int = 6
+## How many notes can wait for their turn. The oldest goes first, as it is the most out of date.
+const MOST_WAITING: int = 3
 
 var _state: State = State.SILENT
+## Notes that wait until the one before is over: [speaker, lines].
+var _waiting: Array[Array] = []
 var _lines: PackedStringArray = []
 var _at: int = 0
 var _shown_for: float = 0.0
 ## What was said, the newest last.
 var _log: PackedStringArray = []
 
+var _voice := CommsVoice.new()
 var _picture: TextureRect = null
 var _name: Label = null
 var _text: Label = null
@@ -40,6 +46,7 @@ func _init() -> void:
 	# The player may listen while time stands still.
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false
+	add_child(_voice)
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	_picture = TextureRect.new()
 	_picture.texture_filter = UiArt.FILTER
@@ -74,7 +81,20 @@ func say(speaker: Speaker, lines: PackedStringArray) -> void:
 	_name.text = speaker.display_name
 	_lines = lines
 	visible = true
+	_voice.begin(speaker)
 	_begin(0)
+	_shown_for = -speaker.opening_time
+
+
+## Let somebody say something once whoever talks now is done. If they have to wait, there is a lot
+## going on, so only the first line is said.
+func add(speaker: Speaker, lines: PackedStringArray) -> void:
+	if is_quiet():
+		say(speaker, lines)
+		return
+	_waiting.append([speaker, lines.slice(0, 1)])
+	if _waiting.size() > MOST_WAITING:
+		_waiting.pop_front()
 
 
 ## True once everything was said.
@@ -82,10 +102,10 @@ func is_quiet() -> bool:
 	return _state != State.TALKING
 
 
-## Stop talking.
+## Stop what is being said.
 func hush() -> void:
 	if _state == State.TALKING:
-		_fold()
+		_finish()
 
 
 func _process(delta: float) -> void:
@@ -93,9 +113,11 @@ func _process(delta: float) -> void:
 	if _state != State.TALKING or ModalWindow.is_any_open():
 		return
 	_shown_for += delta
-	var letters := int(_shown_for * LETTERS_PER_SECOND)
+	var letters := maxi(int(_shown_for * LETTERS_PER_SECOND), 0)
 	var length := _text.text.length()
 	_text.visible_characters = letters if letters < length else -1
+	if _shown_for >= 0.0 and letters < length:
+		_voice.chatter(_text.text[letters], delta)
 	if _shown_for >= length / LETTERS_PER_SECOND + LINE_TIME + _text.text.split(" ").size() * WORD_TIME:
 		_go_on()
 
@@ -120,7 +142,15 @@ func _go_on() -> void:
 	if _at + 1 < _lines.size():
 		_begin(_at + 1)
 	else:
+		_finish()
+
+
+func _finish() -> void:
+	if _waiting.is_empty():
 		_fold()
+		return
+	var next: Array = _waiting.pop_front()
+	say(next[0], next[1])
 
 
 func _begin(line: int) -> void:

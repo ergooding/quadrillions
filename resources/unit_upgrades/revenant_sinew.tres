@@ -17,6 +17,7 @@ script = ExtResource("unit_upgrade_data")
 id = "revenant_sinew"
 display_name = "Sinew"
 description = "Bundles of sinew that strike faster."
+remarks = PackedStringArray("The Revenant strikes faster. It's all cord in there now.", "It plays a note when it bends. We've tuned it to the organ.")
 icon = "fast_shot"
 hotkey = "S"
 cost = {"money": 90, "organic": 40}

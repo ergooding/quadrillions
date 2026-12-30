@@ -14,6 +14,7 @@ script = ExtResource("tech_data")
 id = "steel_core"
 display_name = "Steel Core"
 description = "Walls and towers are two and a half times as strong as at first."
+remarks = PackedStringArray("There's steel inside the walls now. It isn't coming out again.", "The walls are as strong as they'll get. Now it's up to the maze.", "I had steel spoons. I'd like that noted.")
 hotkey = "S"
 cost = {"money": 200, "stone": 100}
 branch = 3

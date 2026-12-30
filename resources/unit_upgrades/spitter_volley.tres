@@ -17,6 +17,7 @@ script = ExtResource("unit_upgrade_data")
 id = "spitter_volley"
 display_name = "Volley"
 description = "A second mouth for everybody, which spits at somebody else."
+remarks = PackedStringArray("Every Spitter hits two locals at once now. It has the mouths for it.", "The mouths don't agree on grace. We wait for both.")
 icon = "fast_shot"
 hotkey = "V"
 cost = {"money": 260, "stone": 60, "organic": 130}

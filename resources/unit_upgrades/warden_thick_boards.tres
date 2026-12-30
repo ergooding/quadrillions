@@ -14,6 +14,7 @@ script = ExtResource("unit_upgrade_data")
 id = "warden_thick_boards"
 display_name = "Thick Boards"
 description = "A second layer of oiled oak takes a tenth off every hit."
+remarks = PackedStringArray("The Wardens have more oak on the shield, and it's oiled.", "The oak was a table. We eat standing.")
 icon = "plate"
 hotkey = "T"
 cost = {"money": 60, "timber": 20}

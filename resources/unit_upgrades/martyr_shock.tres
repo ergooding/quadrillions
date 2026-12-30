@@ -23,6 +23,7 @@ script = ExtResource("unit_upgrade_data")
 id = "martyr_shock"
 display_name = "Shock"
 description = "Throws everybody much further."
+remarks = PackedStringArray("The Martyr throws everybody much further now. Ours too.", "We found Brother Hask's boots. He's been asking.")
 icon = "spikes"
 hotkey = "H"
 cost = {"money": 260, "stone": 60, "organic": 130}

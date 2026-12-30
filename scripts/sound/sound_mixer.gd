@@ -33,6 +33,9 @@ const ALL: float = 16000.0
 ## How far to the side something is at most, in degrees.
 const WIDEST: float = 60.0
 
+## True during a run, while it sets the volume of everything.
+static var is_in_charge: bool = false
+
 var recipe: SoundRecipe = null
 
 var _low := AudioEffectHighPassFilter.new()
@@ -50,6 +53,7 @@ var _duck_left: float = 0.0
 
 
 func _ready() -> void:
+	is_in_charge = true
 	for entry: Array in ORDER:
 		if AudioServer.get_bus_index(entry[0]) < 0:
 			AudioServer.add_bus()
@@ -128,6 +132,7 @@ func _distance(highest: float, echo: float, size: float, later: float) -> Array:
 
 
 func _exit_tree() -> void:
+	is_in_charge = false
 	AudioServer.set_bus_volume_db(0, 0.0)
 	_set_effects(0, [])
 

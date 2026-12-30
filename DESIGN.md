@@ -117,7 +117,8 @@ The player hears the battle through the microphone of the drone that films it. I
 - **Steps** are heard of whatever is selected while it walks, everybody for themselves: boots, claws, wet feet, thin metal legs or wheels. They are dull, so that many of them don't hiss. One worker taps along, and a whole army is a cacophony. The giants (the Behemoth, the Strider and buildings that walk) are always heard: a low motor hums and a metal foot comes down, in time with their walk. When three or more walk, only the feet are heard.
 - **Music** follows the fight: calm while nothing is going on, watchful with a bass and gears once a wave is on its way, and battle with drums and guitars while many are hit or die. It lies between the machines of the game and western guitars, isn't heard through the drone's microphone, and gives way to alerts.
 - **The menu and the campaign map** share a quieter piece, with the melody of the battle taken slowly. It fades out when a run begins.
-- **While the game is paused**, all but the alerts is muffled.
+- **The quartermaster** announces each technology that is done, "Heavy Loads is known.", and adds a line that fits it. A soft signal comes first, much quieter than an alert, and then the text appears letter by letter with a chittering. It has a volume of its own in the settings.
+- **While the game is paused**, all but the alerts and the quartermaster is muffled.
 - What the fog hides isn't heard.
 
 ## Settings

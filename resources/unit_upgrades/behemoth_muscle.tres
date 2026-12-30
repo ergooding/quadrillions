@@ -14,6 +14,7 @@ script = ExtResource("unit_upgrade_data")
 id = "behemoth_muscle"
 display_name = "Muscle"
 description = "More of it, where it swings from."
+remarks = PackedStringArray("The Behemoth has a bigger arm now. The sleeve is a tent.", "It swings harder. Stand further back than you think.")
 icon = "heavy_shot"
 hotkey = "M"
 cost = {"money": 120, "organic": 30}

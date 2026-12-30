@@ -17,6 +17,7 @@ script = ExtResource("unit_upgrade_data")
 id = "mender_field_surgeon"
 display_name = "Field Surgeon"
 description = "Squads get back whom they lost much faster."
+remarks = PackedStringArray("Squads get their people back much faster with a Mender near.", "Not always the same people. Close enough.")
 icon = "heart"
 hotkey = "F"
 cost = {"money": 260, "stone": 60, "organic": 130}

@@ -10,6 +10,7 @@
 | `BattleMusic` | the music, whose layers come and go with the mood of the fight |
 | `SoundEar` | where the player listens from: how loud something is, on which side, and whether the direct feed has it |
 | `SoundMixer` | the buses, and what the drone's microphone does |
+| `CommsVoice` in [comms](../comms/CLAUDE.md) | the chatter of whoever talks to the player, on every screen |
 | `Crackle` | the snaps of its antenna |
 
 - **It only listens.** Nothing in the game may depend on it. It is null where nobody made one, so ask before you call it.

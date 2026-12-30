@@ -17,6 +17,7 @@ script = ExtResource("unit_upgrade_data")
 id = "martyr_runner"
 display_name = "Runner"
 description = "Spikes on its hoops, for grip."
+remarks = PackedStringArray("The Martyr has spikes on its hoops. It'll get there.", "It took the corner by the chapel very well. The chapel less so.")
 icon = "boots"
 hotkey = "R"
 cost = {"money": 180, "stone": 40, "organic": 70}

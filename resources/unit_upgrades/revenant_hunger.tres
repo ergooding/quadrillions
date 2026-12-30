@@ -14,6 +14,7 @@ script = ExtResource("unit_upgrade_data")
 id = "revenant_hunger"
 display_name = "Hunger"
 description = "A second mouth. Kills heal it more."
+remarks = PackedStringArray("The Revenant has a second mouth. It heals more from every kill.", "The two of them argue over the last bite.")
 icon = "flesh"
 hotkey = "H"
 cost = {"money": 60, "timber": 20}

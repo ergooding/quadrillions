@@ -23,6 +23,7 @@ script = ExtResource("unit_upgrade_data")
 id = "revenant_terror"
 display_name = "Terror"
 description = "Small locals within 3 cells run away for a while."
+remarks = PackedStringArray("Small locals run from the Revenant now. The large ones only stare.", "I've given it a bell, so we know. The bell makes it worse.")
 icon = "spikes"
 hotkey = "T"
 cost = {"money": 140, "organic": 80}

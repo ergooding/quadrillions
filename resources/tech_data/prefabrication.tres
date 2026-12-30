@@ -14,6 +14,7 @@ script = ExtResource("tech_data")
 id = "prefabrication"
 display_name = "Prefabrication"
 description = "Workers build much faster."
+remarks = PackedStringArray("The walls come in pieces now. Your workers build much faster.", "Every piece has a number on it. There are two sevens.", "Sister Dorrin ate the instructions. The workers manage without.")
 hotkey = "P"
 cost = {"money": 80, "timber": 80}
 branch = 2

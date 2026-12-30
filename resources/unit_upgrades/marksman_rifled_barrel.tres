@@ -14,6 +14,7 @@ script = ExtResource("unit_upgrade_data")
 id = "marksman_rifled_barrel"
 display_name = "Rifled Barrel"
 description = "A longer barrel with a rest."
+remarks = PackedStringArray("The Marksmen have a longer barrel, with a rest for it.", "It's hard to get through doors. They've started using windows.")
 icon = "far_shot"
 hotkey = "R"
 cost = {"money": 60, "timber": 20}

@@ -17,6 +17,7 @@ script = ExtResource("unit_upgrade_data")
 id = "lobber_loader"
 display_name = "Loader"
 description = "Two arms that put in the next sac."
+remarks = PackedStringArray("The Lobber has two more arms, just for loading.", "The new arms wave when they've nothing to do. Wave back.")
 icon = "fast_shot"
 hotkey = "L"
 cost = {"money": 180, "stone": 40, "organic": 70}

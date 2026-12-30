@@ -17,6 +17,7 @@ script = ExtResource("unit_upgrade_data")
 id = "behemoth_plating"
 display_name = "Plating"
 description = "Steel along both sides."
+remarks = PackedStringArray("We bolted steel to the Behemoth. It held still for a ham.", "The plates came off the old boiler. It still says boiler on one side.")
 icon = "plate"
 hotkey = "P"
 cost = {"money": 180, "stone": 40, "organic": 70}

@@ -23,6 +23,7 @@ script = ExtResource("unit_upgrade_data")
 id = "lure_sting"
 display_name = "Sting"
 description = "Locals within 3.5 cells are 45% slower."
+remarks = PackedStringArray("Whoever comes close to the Lure gets slower. Walk them past the towers.", "I shook its hand. I'll sign things tomorrow.")
 icon = "spikes"
 hotkey = "S"
 cost = {"money": 140, "organic": 80}

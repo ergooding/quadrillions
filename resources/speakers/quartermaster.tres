@@ -1,8 +1,22 @@
-[gd_resource type="Resource" script_class="Speaker" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="Speaker" load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/comms/speaker.gd" id="speaker"]
+[ext_resource type="AudioStream" path="res://resources/sounds/comms_open.wav" id="comms_open"]
+[ext_resource type="AudioStream" path="res://resources/sounds/chitter_1.wav" id="chitter_1"]
+[ext_resource type="AudioStream" path="res://resources/sounds/chitter_2.wav" id="chitter_2"]
+[ext_resource type="AudioStream" path="res://resources/sounds/chitter_3.wav" id="chitter_3"]
+[ext_resource type="AudioStream" path="res://resources/sounds/chitter_4.wav" id="chitter_4"]
+[ext_resource type="AudioStream" path="res://resources/sounds/chitter_5.wav" id="chitter_5"]
+[ext_resource type="AudioStream" path="res://resources/sounds/chitter_6.wav" id="chitter_6"]
+[ext_resource type="AudioStream" path="res://resources/sounds/chitter_7.wav" id="chitter_7"]
+[ext_resource type="AudioStream" path="res://resources/sounds/chitter_8.wav" id="chitter_8"]
 
 [resource]
 script = ExtResource("speaker")
 display_name = "The quartermaster"
 icon = "quartermaster"
+opening = ExtResource("comms_open")
+opening_loudness = -5.0
+opening_time = 0.4
+voice = Array[AudioStream]([ExtResource("chitter_1"), ExtResource("chitter_2"), ExtResource("chitter_3"), ExtResource("chitter_4"), ExtResource("chitter_5"), ExtResource("chitter_6"), ExtResource("chitter_7"), ExtResource("chitter_8")])
+voice_loudness = -3.0

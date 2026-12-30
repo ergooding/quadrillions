@@ -7,6 +7,7 @@ script = ExtResource("tech_data")
 id = "long_barrels"
 display_name = "Long Barrels"
 description = "Unlocks the Range upgrade of towers, up to level II."
+remarks = PackedStringArray("The barrels are longer. We had to open a window.", "The towers can reach further now. Buy them the Range upgrade.", "The barrel sticks out over the dining hall. Mind your head.")
 hotkey = "N"
 cost = {"money": 60, "timber": 30}
 branch = 0

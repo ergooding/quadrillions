@@ -13,6 +13,7 @@ script = ExtResource("tech_data")
 id = "dressed_stone"
 display_name = "Dressed Stone"
 description = "Blocks cut to fit. Walls and towers are half again as strong."
+remarks = PackedStringArray("The stones fit now. You can't get a knife between them. I lost the knife.", "Walls and towers hold half again as long.", "The masons are very proud. Say something nice about the corners.")
 hotkey = "D"
 cost = {"money": 60, "stone": 20}
 branch = 3

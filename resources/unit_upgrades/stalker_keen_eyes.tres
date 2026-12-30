@@ -17,6 +17,7 @@ script = ExtResource("unit_upgrade_data")
 id = "stalker_keen_eyes"
 display_name = "Keen Eyes"
 description = "More eyes, on stalks."
+remarks = PackedStringArray("The Stalker sees further. The new eyes are on stalks.", "It winks in a circle. I don't know where to look.")
 icon = "eye"
 hotkey = "K"
 cost = {"money": 90, "organic": 40}

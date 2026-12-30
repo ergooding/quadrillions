@@ -16,6 +16,7 @@ script = ExtResource("unit_upgrade_data")
 id = "mauler_frenzy"
 display_name = "Frenzy"
 description = "The more it is hurt, the faster it hits: up to twice as fast."
+remarks = PackedStringArray("The more a Mauler is hurt, the faster it hits. Don't mend them too early.", "They've asked us not to bandage them until after.")
 icon = "fast_shot"
 hotkey = "F"
 cost = {"money": 260, "stone": 60, "organic": 130}

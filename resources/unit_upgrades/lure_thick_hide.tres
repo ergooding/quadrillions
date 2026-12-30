@@ -7,6 +7,7 @@ script = ExtResource("unit_upgrade_data")
 id = "lure_thick_hide"
 display_name = "Thick Hide"
 description = "A coat of hide, so that it lasts until it is home."
+remarks = PackedStringArray("The Lure has a thicker coat, so it may even come home.", "The coat was somebody's. He says it suits her.")
 icon = "heart"
 hotkey = "T"
 cost = {"money": 60, "timber": 20}

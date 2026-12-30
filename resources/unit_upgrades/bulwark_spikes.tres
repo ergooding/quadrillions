@@ -16,6 +16,7 @@ script = ExtResource("unit_upgrade_data")
 id = "bulwark_spikes"
 display_name = "Spikes"
 description = "Horns on the shields. Whoever strikes them by hand takes 3 damage."
+remarks = PackedStringArray("The shields have horns on them now. Let the locals come to you.", "Two Bulwarks got stuck together. We've left them, they get on.")
 icon = "spikes"
 hotkey = "S"
 cost = {"money": 180, "stone": 40, "organic": 70}

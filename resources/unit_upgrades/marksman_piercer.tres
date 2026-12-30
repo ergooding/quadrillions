@@ -17,6 +17,7 @@ script = ExtResource("unit_upgrade_data")
 id = "marksman_piercer"
 display_name = "Piercer"
 description = "Shots go on through everybody in their line."
+remarks = PackedStringArray("A shot goes through everybody in the line now. The Marksmen wait for lines.", "Please don't queue in front of them for lunch.")
 icon = "far_shot"
 hotkey = "P"
 cost = {"money": 140, "organic": 80}

@@ -16,6 +16,7 @@ script = ExtResource("unit_upgrade_data")
 id = "behemoth_devourer"
 display_name = "Devourer"
 description = "Heals from what it kills, by a quarter of the health that had."
+remarks = PackedStringArray("The Behemoth heals from what it kills. It chews with its mouth open.", "We've cut its dinner. It brings its own.")
 icon = "flesh"
 hotkey = "D"
 cost = {"money": 260, "stone": 60, "organic": 130}

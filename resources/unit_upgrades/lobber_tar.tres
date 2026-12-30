@@ -16,6 +16,7 @@ script = ExtResource("unit_upgrade_data")
 id = "lobber_tar"
 display_name = "Tar"
 description = "Whoever is hit is half as fast for 3 seconds."
+remarks = PackedStringArray("Whoever the Lobbers hit is half as fast now. Aim in front of the towers.", "The tar is from the roof. It'll rain in.")
 icon = "boots"
 hotkey = "T"
 cost = {"money": 260, "stone": 60, "organic": 130}

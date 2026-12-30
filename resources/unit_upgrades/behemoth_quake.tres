@@ -23,6 +23,7 @@ script = ExtResource("unit_upgrade_data")
 id = "behemoth_quake"
 display_name = "Quake"
 description = "Its sweep goes all the way around."
+remarks = PackedStringArray("The Behemoth swings all the way around now. Nobody stand behind it.", "It gets a little dizzy afterwards. Let it sit down.")
 icon = "blast"
 hotkey = "Q"
 cost = {"money": 260, "stone": 60, "organic": 130}

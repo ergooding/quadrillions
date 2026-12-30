@@ -17,6 +17,7 @@ script = ExtResource("unit_upgrade_data")
 id = "strider_heavy_gun"
 display_name = "Heavy Gun"
 description = "A larger bore on its shoulder."
+remarks = PackedStringArray("The Strider has a larger gun. The leg on that side has complained.", "It leans a little when it shoots. That's normal now.")
 icon = "heavy_shot"
 hotkey = "H"
 cost = {"money": 180, "stone": 40, "organic": 70}

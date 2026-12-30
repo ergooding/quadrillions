@@ -28,6 +28,7 @@ VARIANTS = 3
 # Blows are heard over and over, and the same one again and again is a drum.
 VARIANTS_OF_BLOWS = 5
 VARIANTS_OF_CRACKLE = 12
+VARIANTS_OF_CHITTER = 8
 
 rng = np.random.default_rng(0)
 
@@ -1079,6 +1080,47 @@ def alert_fire():
 ALERTS = [alert_attack, alert_home, alert_breach, alert_lost, alert_wave, alert_fire]
 
 
+# --- Whoever talks to the player ---------------------------------------------------------------
+
+def comms_open():
+    """The quartermaster picks up the receiver: a soft click, a breath through the line, and two low
+    reeds that lean into each other. Nothing in it is sudden, because it is no alarm."""
+    out = np.zeros(int(0.62 * RATE))
+    put_once(out, noise(0.02, 300, 1800) * fade(0.02, 0.002, 0.005), 0.0, 0.10)
+    put_once(out, noise(0.4, 400, 1500) * np.sin(np.pi * seconds(0.4) / 0.4) ** 2, 0.02, 0.05)
+    for at, pitch, loudness in ((0.05, 294.0, 0.5), (0.19, 392.0, 0.6)):
+        t = seconds(0.42)
+        reed = sum(np.sin(2 * np.pi * pitch * n * t + 0.25 * np.sin(2 * np.pi * 5.0 * t)) / n ** 1.8
+                   for n in range(1, 6))
+        put_once(out, reed * fade(0.42, 0.035, 0.12), at, loudness)
+    return band(out, 180, 2400)
+
+
+def chitter():
+    """A syllable of the quartermaster: small jaws that click so fast that it nearly has a pitch, in
+    a mouth that opens or closes."""
+    length = rng.uniform(0.055, 0.075)
+    t = seconds(length)
+    out = np.zeros(len(t))
+    pitch = rng.uniform(150, 235)
+    slide = rng.uniform(-0.25, 0.3)
+    at = 0.0
+    while at < length - 0.004:
+        click = noise(0.005, 700, 4200) * fade(0.005, 0.0004, 0.0011)
+        put_once(out, click, at, rng.uniform(0.7, 1.0))
+        at += 1.0 / (pitch * (1.0 + slide * at / length)) * rng.uniform(0.93, 1.07)
+    start, end = rng.uniform(550, 1000), rng.uniform(550, 1000)
+    move = t / length
+    opened = band(out, start * 0.7, start * 1.4) * (1 - move) + band(out, end * 0.7, end * 1.4) * move
+    second = rng.uniform(1500, 2500)
+    mix = opened + band(out, second * 0.85, second * 1.15) * 0.55 + band(out, 2800, 4200) * 0.08
+    shape = np.minimum(t / 0.006, 1.0) * np.minimum((length - t) / 0.018, 1.0)
+    return band(mix * shape, 250, 4000)
+
+
+COMMS = [comms_open, chitter]
+
+
 # --- Files -------------------------------------------------------------------------------------
 
 def write(name, signal, is_loop=False):
@@ -1097,7 +1139,7 @@ def main():
     global rng
     wanted = with_kin(sys.argv[1:])
     os.makedirs(FOLDER, exist_ok=True)
-    for make in LOOPS + ONCE + ALERTS:
+    for make in LOOPS + ONCE + ALERTS + COMMS:
         name = make.__name__
         if wanted and name not in wanted:
             continue
@@ -1106,6 +1148,8 @@ def main():
             variants = VARIANTS_OF_BLOWS
         elif make is crackle:
             variants = VARIANTS_OF_CRACKLE
+        elif make is chitter:
+            variants = VARIANTS_OF_CHITTER
         for i in range(variants):
             rng = np.random.default_rng(zlib.crc32(name.encode()) + i)
             signal = make()

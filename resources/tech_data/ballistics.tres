@@ -7,6 +7,7 @@ script = ExtResource("tech_data")
 id = "ballistics"
 display_name = "Ballistics"
 description = "Takes the Damage, Speed and Range upgrades of towers to level III, and opens the second upgrade of units that shoot."
+remarks = PackedStringArray("The towers can go up to level III now. So can the noise.", "Somebody finally did the sums. It turns out we were aiming high.", "Units that shoot have their next upgrade open. Tell them gently.")
 hotkey = "B"
 cost = {"money": 80, "stone": 40}
 branch = 0

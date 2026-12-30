@@ -25,6 +25,7 @@ const DEFAULTS: Dictionary = {
 	&"sound_volume": 0.7,     ## from 0 to 1, of everything; see SoundMixer
 	&"sound_music": 0.7,      ## the same, of the music alone
 	&"sound_alerts": 1.0,     ## the same, of alerts alone
+	&"sound_comms": 0.8,      ## the same, of whoever talks to the player; see CommsVoice
 	&"sound_microphone": 0.6, ## how much the drone's microphone does to the sound
 	&"sound_crackle": 0.35,   ## from 0 to 1, like the next four; how loud, see Crackle
 	&"sound_crackle_often": 0.15,

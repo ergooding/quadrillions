@@ -10,6 +10,11 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-30
 
+### The quartermaster announces research, and has a voice
+- **Decided by Evan:** that the quartermaster appears and says "... is known" when a technology is done, and then a random line that fits it. That a sound that is less aggressive comes first, and the text then appears quickly, letter by letter, with a chittering in place of a voice, as an older space shooter did. The sounds are our own.
+- **Result:** in `main`. It takes the place of the message at the bottom. The same voice is heard in the tutorial, at the landing and in the sector.
+- **Unconfirmed:** each of the 194 lines, two or three per technology and upgrade of a unit. That the quartermaster finishes what is being said first, and then leaves the random line out if several technologies are done at once. How both sounds sound, and that they have a volume of their own in the settings, which starts at 80%.
+
 ### Two more melee units: the Warden and the Grinder
 - **Decided by Evan:** a unit between the Stalker and the Mauler that does slashing damage and can form a shield wall, a kind of mutated foot soldier with sword and shield grafted to their limbs. And one against small crowds of weak enemies that does something similar to the Scatter Tower: roughly human height but wide, with a hopper on top that it jams body parts into from a sack on its back, which grinds them up and forcefully shoots them out of the front. Their looks have more metal than wood and cloth, dark oiled wood, very little cloth, and clay that is chunkier than before.
 - **Result:** in `main`, both trained at the Barracks. The shield wall is an order (W), see "Shield wall" in `DESIGN.md`.

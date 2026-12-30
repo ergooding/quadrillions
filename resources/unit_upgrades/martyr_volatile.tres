@@ -26,6 +26,7 @@ script = ExtResource("unit_upgrade_data")
 id = "martyr_volatile"
 display_name = "Volatile"
 description = "More of what bursts."
+remarks = PackedStringArray("There's more in the Martyr now. Set it down gently.", "It sloshes. I'd rather it didn't.")
 icon = "blast"
 hotkey = "V"
 cost = {"money": 120, "organic": 30}

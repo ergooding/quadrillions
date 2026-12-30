@@ -18,6 +18,7 @@ script = ExtResource("unit_upgrade_data")
 id = "stalker_pack"
 display_name = "Pack"
 description = "20% more damage for each other Stalker within 5 cells, for up to five."
+remarks = PackedStringArray("Stalkers hit harder together. Send five or six.", "They hunt as a pack now, and they all want the same blanket.")
 icon = "spikes"
 hotkey = "P"
 cost = {"money": 140, "organic": 80}

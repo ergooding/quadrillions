@@ -8,6 +8,7 @@ script = ExtResource("tech_data")
 id = "incendiaries"
 display_name = "Incendiaries"
 description = "Unlocks the Fire upgrade of the Scatter Tower, which sets forests alight."
+remarks = PackedStringArray("The Scatter Tower can have fire now. Watch the forests.", "It's mostly lamp oil. I'm out of lamp oil.", "Please don't build near it in timber. We've had that talk before.")
 hotkey = "I"
 cost = {"money": 100, "organic": 60}
 branch = 0

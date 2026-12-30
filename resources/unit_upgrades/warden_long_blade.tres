@@ -17,6 +17,7 @@ script = ExtResource("unit_upgrade_data")
 id = "warden_long_blade"
 display_name = "Long Blade"
 description = "The sword grows by a third, and so does its damage."
+remarks = PackedStringArray("The Warden's sword is a third longer, and it hits like that.", "It doesn't fit in the rack. It leans in my doorway.")
 icon = "heavy_shot"
 hotkey = "L"
 cost = {"money": 90, "organic": 40}

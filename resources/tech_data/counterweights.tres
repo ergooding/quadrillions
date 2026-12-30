@@ -13,6 +13,7 @@ script = ExtResource("tech_data")
 id = "counterweights"
 display_name = "Counterweights"
 description = "Elevators go up and down much faster."
+remarks = PackedStringArray("The elevators are much faster. Hold on to your hat.", "The counterweights are about as heavy as a deacon. Please don't ask.", "Nobody has to sing to the elevator anymore. Some still do.")
 hotkey = "C"
 cost = {"money": 80, "stone": 40}
 branch = 3

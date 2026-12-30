@@ -17,6 +17,7 @@ script = ExtResource("unit_upgrade_data")
 id = "impaler_skewer"
 display_name = "Skewer"
 description = "The spike flies on through everybody in its line."
+remarks = PackedStringArray("The spike goes through the whole line now. Wait until they queue.", "The locals do like to stand in line.")
 icon = "far_shot"
 hotkey = "S"
 cost = {"money": 260, "stone": 60, "organic": 130}

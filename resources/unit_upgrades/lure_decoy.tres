@@ -17,6 +17,7 @@ script = ExtResource("unit_upgrade_data")
 id = "lure_decoy"
 display_name = "Decoy"
 description = "When it is hit it leaves a double behind for 8 seconds, which locals fight instead. Again after 20 seconds."
+remarks = PackedStringArray("The Lure leaves a double behind when it's hit. They fight that instead.", "The double came to dinner. We couldn't tell, so we fed both.")
 icon = "eye"
 hotkey = "D"
 cost = {"money": 140, "organic": 80}

@@ -16,6 +16,7 @@ script = ExtResource("unit_upgrade_data")
 id = "warden_barbed_rims"
 display_name = "Barbed Rims"
 description = "Hooks around the shield. Whoever strikes it by hand takes 4 damage."
+remarks = PackedStringArray("Whoever strikes a Warden's shield gets hurt now.", "Take the shield off before you hug anybody. He knows why.")
 icon = "spikes"
 hotkey = "B"
 cost = {"money": 140, "organic": 80}

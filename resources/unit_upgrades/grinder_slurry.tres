@@ -16,6 +16,7 @@ script = ExtResource("unit_upgrade_data")
 id = "grinder_slurry"
 display_name = "Slurry"
 description = "What it shoots sticks. Whoever is hit is a third slower for 2 seconds."
+remarks = PackedStringArray("What the Grinder shoots is sticky now. Whoever is hit gets slower.", "It doesn't come out of wool. I've tried vinegar.")
 icon = "boots"
 hotkey = "S"
 cost = {"money": 140, "organic": 80}

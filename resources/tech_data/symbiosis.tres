@@ -8,6 +8,7 @@ script = ExtResource("tech_data")
 id = "symbiosis"
 display_name = "Symbiosis"
 description = "Lets a Juggernaut II grow into one of its three great forms. Opens the third upgrade of every unit, one of two."
+remarks = PackedStringArray("Every unit can have its third upgrade. You only get to pick one, so think.", "The Juggernaut is ready for one of its great forms.", "It finishes my sentences now. I've started to whisper.")
 hotkey = "S"
 cost = {"money": 400, "organic": 250}
 needs_level = 3

@@ -16,6 +16,7 @@ script = ExtResource("unit_upgrade_data")
 id = "marksman_marker"
 display_name = "Marker"
 description = "Whoever is hit takes 35% more damage from everything for 5 seconds."
+remarks = PackedStringArray("Whoever a Marksman hits takes more from everybody else. So shoot together.", "The mark is red ink. It's my red ink.")
 icon = "eye"
 hotkey = "M"
 cost = {"money": 140, "organic": 80}

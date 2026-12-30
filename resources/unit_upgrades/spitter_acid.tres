@@ -15,6 +15,7 @@ script = ExtResource("unit_upgrade_data")
 id = "spitter_acid"
 display_name = "Acid"
 description = "Every hit eats away a third of the armor, until none is left."
+remarks = PackedStringArray("Every hit of a Spitter eats armor away. Let them go first.", "It went through the floor, and then through the floor below.")
 icon = "blast"
 hotkey = "A"
 cost = {"money": 260, "stone": 60, "organic": 130}

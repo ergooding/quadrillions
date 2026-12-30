@@ -14,6 +14,7 @@ script = ExtResource("unit_upgrade_data")
 id = "stalker_long_legs"
 display_name = "Long Legs"
 description = "Pistons beside its shins. It gets there sooner, and away again."
+remarks = PackedStringArray("The Stalker is faster now, there and back.", "It has to sit sideways on the stairs.")
 icon = "boots"
 hotkey = "L"
 cost = {"money": 60, "timber": 20}

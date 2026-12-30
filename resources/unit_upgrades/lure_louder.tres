@@ -17,6 +17,7 @@ script = ExtResource("unit_upgrade_data")
 id = "lure_louder"
 display_name = "Louder"
 description = "A second horn. Locals hear it from further away."
+remarks = PackedStringArray("The Lure has a second horn. They'll hear it much further away.", "It only knows the one hymn. I'm sorry.")
 icon = "rally"
 hotkey = "L"
 cost = {"money": 90, "organic": 40}

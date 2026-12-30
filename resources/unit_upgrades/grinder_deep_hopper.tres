@@ -14,6 +14,7 @@ script = ExtResource("unit_upgrade_data")
 id = "grinder_deep_hopper"
 display_name = "Deep Hopper"
 description = "More fits in, and it shoots a quarter faster."
+remarks = PackedStringArray("The Grinder holds more now, and shoots faster.", "Don't leave anything on top of the hopper. I miss that chair.")
 icon = "fast_shot"
 hotkey = "D"
 cost = {"money": 60, "timber": 20}

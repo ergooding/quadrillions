@@ -17,6 +17,7 @@ script = ExtResource("unit_upgrade_data")
 id = "martyr_seeds"
 display_name = "Seeds"
 description = "Leaves five smaller bursts behind, which go off a moment later."
+remarks = PackedStringArray("The Martyr leaves five smaller ones behind. Stay back until you've counted five.", "We counted four in the test. Watch where you step.")
 icon = "blast"
 hotkey = "S"
 cost = {"money": 260, "stone": 60, "organic": 130}

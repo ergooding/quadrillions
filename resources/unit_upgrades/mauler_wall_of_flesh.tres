@@ -10,6 +10,7 @@ script = ExtResource("unit_upgrade_data")
 id = "mauler_wall_of_flesh"
 display_name = "Wall of Flesh"
 description = "Much more of everybody."
+remarks = PackedStringArray("There's much more of every Mauler now. They hold longer.", "They sat down on the long bench. We have two short benches.")
 icon = "heart"
 hotkey = "W"
 cost = {"money": 260, "stone": 60, "organic": 130}

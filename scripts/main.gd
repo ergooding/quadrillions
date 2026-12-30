@@ -3,6 +3,7 @@
 ## NavigationRegion3D, buildings parent, HUD, and BuildingPlacer.
 extends Node3D
 
+const QUARTERMASTER: Speaker = preload("res://resources/speakers/quartermaster.tres")
 const MAP_SIZE: int = BuildGrid.GRID_SIZE
 ## Pressing a group's number again within this many milliseconds looks at it.
 const DOUBLE_PRESS_TIME: int = 400
@@ -1035,7 +1036,7 @@ func _wire_signals() -> void:
 		], UiArt.RED))
 	Progress.unit_upgraded.connect(func(_id: String) -> void: Handbook.forget())
 	_research.learned.connect(func(tech: TechData) -> void:
-		_tell("%s is known." % tech.display_name))
+		_hud.comms.add(QUARTERMASTER, tech.announcement()))
 	_orbit.delivered.connect(func(_building: Node3D, shipment: ShipmentData) -> void:
 		_tell("%d %s reached %s." % [
 			shipment.amount, Economy.display_name(shipment.resource).to_lower(),

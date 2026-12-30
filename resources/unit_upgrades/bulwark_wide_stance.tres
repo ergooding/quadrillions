@@ -17,6 +17,7 @@ script = ExtResource("unit_upgrade_data")
 id = "bulwark_wide_stance"
 display_name = "Wide Stance"
 description = "Wings on the shields. The same four close six cells."
+remarks = PackedStringArray("The same four Bulwarks close six cells now. Check your gaps.", "They need the whole corridor. Everybody else goes around by the kitchen.")
 icon = "fortification"
 hotkey = "W"
 cost = {"money": 260, "stone": 60, "organic": 130}

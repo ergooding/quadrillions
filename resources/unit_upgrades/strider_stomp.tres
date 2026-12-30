@@ -24,6 +24,7 @@ script = ExtResource("unit_upgrade_data")
 id = "strider_stomp"
 display_name = "Stomp"
 description = "Whenever it comes off a cliff, it throws the locals around it and does 42 damage."
+remarks = PackedStringArray("The Strider throws everybody around when it comes off a cliff. Aim it.", "The kitchen heard it. The kitchen has no plates now.")
 icon = "blast"
 hotkey = "S"
 cost = {"money": 260, "stone": 60, "organic": 130}

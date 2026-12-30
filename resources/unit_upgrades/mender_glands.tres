@@ -14,6 +14,7 @@ script = ExtResource("unit_upgrade_data")
 id = "mender_glands"
 display_name = "Glands"
 description = "More of what it mends with."
+remarks = PackedStringArray("The Menders have more to mend with. It comes from under the arm.", "It's warm, and it stings. That means it's working.")
 icon = "heart"
 hotkey = "G"
 cost = {"money": 120, "organic": 30}
