@@ -41,7 +41,10 @@ GOOD TO KNOW
 - This is an early version. There will be bugs, and the balance isn't done.
 - Saved games are in %APPDATA%\Quadrillions, named after what the game was called before.
   They may not work with later versions.
-- The game doesn't go online or send anything. It writes down how your fights went in
+- When it starts, the game asks GitHub whether there is a newer version. If there is, the
+  main menu offers to install it. It sends nothing about you or your games, and you can turn
+  it off in the settings.
+- The game writes down how your fights went in
   %APPDATA%\Quadrillions\telemetry. If something is slow or feels unfair, that folder helps
   to find out why, if you want to send it along.
 - To remove the game, delete its folder, and %APPDATA%\Quadrillions for the saved games.

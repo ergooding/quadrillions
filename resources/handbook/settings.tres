@@ -19,4 +19,6 @@ Sound has the volume, and that of the music and the alerts. The drone microphone
 
 Interface size makes the panels and letters smaller, so that you see more of the map.
 
+Look for updates asks GitHub for a newer version when the game starts, and the main menu tells you if there is one. Nothing is installed unless you say so.
+
 Performance shows what takes the time of every frame, or F4 does. Every run also writes it into the folder telemetry of the game, which stays on this computer."

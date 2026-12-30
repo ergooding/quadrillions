@@ -72,6 +72,8 @@ The game explains itself in a handbook of articles that link to each other, in a
 ## Main menu and debug mode
 The game opens on a menu: continue the campaign, a new campaign, a saved game, a single run of Exploration or of Waves, debug mode, the handbook, settings, or quit. A map number can be typed in for a single or a debug run. The Menu button during a run, and the end of a run, have a way back to it.
 
+**Updates**: the downloaded game looks for a newer version each time it starts. If there is one, a note beside the menu says so. One click downloads it while the player goes on, and another button opens the page with what is new. When the download is done, the game installs it and starts again by itself if the menu is open; during a run it waits, and the menu then has a button for it. Without a connection nothing is said. The settings turn it off.
+
 Debug mode is a normal run with extra buttons, for trying out defenses:
 - **Emitters** are placed on the map and send out enemies at a steady rate, from one every two seconds to 20 a second. Clicking one removes it. Nothing comes out while a building stands on it.
 - **Batches** of 10 to 2000 enemies set out at once, divided over the emitters. Without emitters they come from the local settlements of the next wave. Sent while paused, they wait until time goes on.
@@ -119,7 +121,7 @@ F10 or the menu open the settings, which pause the game. They take effect at onc
 - **Drone feed**: on or off, strength, interference (how bad the reception is), glow, afterimage, softness, glass, how much the camera wobbles, the readout, and whether it lies over the interface or only over the world. The wobble is like that of a drone: the camera leans into each movement and swings for about a second where it stops. While the ground is dragged along it stays under the cursor. Big explosions shove it away and rattle it, the more the closer they are. Without the drone feed the camera is steady.
 - **Microphone**: how tinny the battle sounds, how loud the crackle is, how often it snaps, how much more it does in a fight, how much loud sounds break up, and the hiss. While this page is open, single shots, blows and explosions are heard, to try it out.
 - **Interface size**: from 100% down to 60%, so that panels and letters take less of the window and more of the map shows.
-- **Saving, window and camera**: whether runs save themselves, full screen, whether the edges of the window move the camera, and how fast it moves.
+- **Saving, updates, window and camera**: whether runs save themselves, whether the game looks for updates, full screen, whether the edges of the window move the camera, and how fast it moves.
 - **Sound**: the volume, that of alerts, how much the drone's microphone does, and whether the direct feed is on.
 - **Performance**: whether it shows what takes the time of every frame, and whether it writes that down for every run.
 

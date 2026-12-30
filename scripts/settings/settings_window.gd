@@ -43,6 +43,7 @@ const ROWS: Array[Array] = [
 	[&"interface_size", "Interface size", "Smaller panels and letters leave more of the map open."],
 	[&"edge_panning", "Move at the edges", "The camera moves while the cursor is at an edge of the window."],
 	[&"pan_speed", "Camera speed", "For the arrow keys and the edges of the window.", 0.25, 2.5],
+	[&"check_updates", "Look for updates", "Asks GitHub for a newer version when the game starts, and tells you in the main menu."],
 	["Records"],
 	[&"show_performance", "Show performance (F4)", "What takes how much of the time of every frame."],
 	[&"record_performance", "Record performance", "Writes it into the folder telemetry of the game, for every run. It stays on this computer."],

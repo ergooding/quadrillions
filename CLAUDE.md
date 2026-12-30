@@ -50,6 +50,7 @@ This file has the rules for everything. How to apply them to units, buildings an
 | Models of buildings and units | [art](art/CLAUDE.md) |
 | Saving and loading a run, or anything new that a run keeps | [scripts/saves](scripts/saves/CLAUDE.md) |
 | Settings and the drone feed | [scripts/settings](scripts/settings/CLAUDE.md) |
+| Looking for updates and installing them | [scripts/updates](scripts/updates/CLAUDE.md) |
 | Sound | [scripts/sound](scripts/sound/CLAUDE.md) |
 | Speed, and what takes the time of a frame | [scripts/telemetry](scripts/telemetry/CLAUDE.md) |
 | Records of fights, and reading them to balance the game | [scripts/records](scripts/records/CLAUDE.md) |

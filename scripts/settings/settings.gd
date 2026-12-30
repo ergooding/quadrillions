@@ -37,6 +37,7 @@ const DEFAULTS: Dictionary = {
 	&"edge_panning": true,
 	&"pan_speed": 1.0,        ## times the speed of the camera
 	&"autosave": true,        ## every few minutes of play; see main.gd
+	&"check_updates": true,   ## see Updates
 	&"show_performance": false,
 	&"record_performance": true, ## see Telemetry
 	&"record_fights": true,   ## see FightRecorder

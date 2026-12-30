@@ -70,6 +70,10 @@ func _ready() -> void:
 	settings.size = half
 	settings.position.x += half.x + 8.0
 	_add_button(plate, "Quit", 492.0, func() -> void: get_tree().quit())
+	var update := UpdateSlip.new()
+	update.left = PLATE_SIZE.x * 0.5 + 16.0
+	update.top = PLATE_TOP
+	add_child(update)
 	HandbookWindow.welcome.call_deferred(get_tree())
 
 
