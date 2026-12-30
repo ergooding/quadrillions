@@ -12,6 +12,8 @@ signal unit_upgraded(unit_id: String)
 var building_types: Array[BuildingData] = []
 
 var _known: Dictionary = {}     # id of a technology -> TechData
+## What the faction has kept from other worlds. See bring.
+var _kept: Array[TechData] = []
 var _bonuses: Dictionary = {}   # whoever gives them, such as a TechData -> Array of StatBonus
 var _factors: Dictionary = {}   # StatBonus.Stat -> all of its factors multiplied
 var _upgrades: Dictionary = {}  # id of a type of unit -> Array of UnitUpgradeData
@@ -21,6 +23,7 @@ var _parts: Dictionary = {}     # the same -> its parts with those, once somebod
 ## Forget the current run. Called before the scene is changed.
 func reset() -> void:
 	_known.clear()
+	_kept.clear()
 	_bonuses.clear()
 	_factors.clear()
 	_upgrades.clear()
@@ -46,6 +49,30 @@ func learn(tech: TechData) -> void:
 
 func knows(id: String) -> bool:
 	return _known.has(id)
+
+
+## Know technologies from the start that the faction has kept. One that needs a level of the
+## Town Hall waits for it, so that nothing gets around that.
+func bring(techs: Array[TechData]) -> void:
+	_kept = techs.duplicate()
+	learn_kept()
+
+
+## Learn those that nothing stands in the way of any more, and return them.
+func learn_kept() -> Array[TechData]:
+	var result: Array[TechData] = []
+	for tech: TechData in _kept:
+		if not knows(tech.id) and tech.missing().is_empty() and problem(tech) == "":
+			learn(tech)
+			result.append(tech)
+	return result
+
+
+## Every technology that is known, the first one first.
+func known() -> Array[TechData]:
+	var result: Array[TechData] = []
+	result.assign(_known.values())
+	return result
 
 
 func known_count() -> int:

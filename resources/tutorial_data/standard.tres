@@ -48,7 +48,7 @@ lines = PackedStringArray("Where you point, it lands and stays.", "Near rocks an
 script = ExtResource("step_script")
 id = "homecoming"
 title = "Pick a doctrine"
-detail = "Pick a doctrine, a small bonus for the rest of the campaign. Then choose the next world. Those further in are harder, and taking The Cradle wins the campaign."
+detail = "Pick a doctrine, a small bonus for the rest of the campaign, and then a technology to keep. After that, choose the next world. Those further in are harder, and taking The Cradle wins the campaign."
 lines = PackedStringArray("It's ours. I've entered it in the ledger.", "You don't need me for the next one. I'll be downstairs.")
 
 [sub_resource type="Resource" id="look_check"]

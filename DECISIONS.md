@@ -37,6 +37,11 @@ Light units still move freely past each other. But two in a single space act lik
 - **Result:** in `main`, for the player's units.
 - **Unconfirmed:** that it is about room only, so the two keep their light armor and don't close the way for locals. That it doesn't count for locals, whose dense swarms Evan likes. That a spot is as large as a cell, that whoever stood there first stays, and that one without room at its enemy goes for another one or waits right behind. That it doesn't count for those at work or dug in.
 
+### The faction keeps one technology after every world
+- **Decided by Evan:** as a bonus at the end of a round, the player picks one technology they researched and brings it forward. It can't be used to leapfrog: everything a technology needs must have been kept before. It lasts for the campaign and no longer.
+- **Result:** in `main`. After a won expedition the sector asks for it, after the doctrine. This changes "The tech tree is fixed and starts over on every world", and is the one exception to "Nothing skips a step of the way up".
+- **Unconfirmed:** that only a won expedition gives one, defended uprisings included. That it has to have been researched on that world. That one which needs a level of the Town Hall waits for that level on every world. That upgrades of units can't be kept. That a kept technology works without the building that researches it, so Breakers can be trained without a Laboratory once Grafting is kept. That nothing is offered if nothing researched there can be kept.
+
 ### Buildings are metal, wood is dark and oiled, and clay is modeled
 - **Decided by Evan**, after seeing the four materials in the game: the Town Hall should be more metal than wood and cloth, and all buildings used wood in places where metal is more appropriate. Cloth is used sparingly. Wood is dark and oiled. Clay should look like something between what it was and the characters of the game Clayfighter. That game only says how clay looks: designs stay our own.
 - **Unconfirmed:**
@@ -305,6 +310,7 @@ The Stone Cutter and the Forestry Station can be upgraded to gather faster. The 
 - **Unconfirmed:** that a worker gathers at half the speed at level 1 and at three quarters at level 2, so one beside its deposit brings in about 21, 32 and 42 a minute. That every node is upgraded on its own, for 80 and 160 money and 15 and 25 seconds. That Deep Extraction still goes on top. That clearing dense forest is as fast as before. That nothing on the building shows its level.
 
 ### Nothing skips a step of the way up
+(Since then with one exception, see "The faction keeps one technology after every world".)
 - **Decided by Evan:** no units, upgrades or items that change the stage a game is in. "The ramp is part of the overall experience and offering shortcuts to it hurts the game." The Progenitor goes, and everything like it.
 - **Result:** in `main`. Gone are the three projects at the ends of the tech tree (The Progenitor, Orbital Lance and Planetary Charter), which could end a world early and gave a large bonus at once; the doctrine Gunboat Diplomacy, which brought Ballistics along; and the War College, which landed eight fighters with every expedition. This replaces "projects end branches of the tech tree" and the project as another way to win The Cradle in "Destroying every settlement always wins an exploration world".
 - **Unconfirmed:** that Evan's rule covers all of these and not only The Progenitor. That The Cradle is now won only by destroying every settlement, without a final assault. That saved campaigns lose a Gunboat Diplomacy or War College they have, without getting anything back, and the world gets its place for infrastructure back. That these stay, because they only make the same steps quicker or cheaper: cargo and the Orbital Dock, Exodus (one more worker), Gene Archive and Technocracy (faster research), Quickening, Levy, and what is found on the map.
@@ -1261,6 +1267,7 @@ Survive, finish a project, or export. Starting a project calls the final assault
 - **Why:** the suggestion in #18. The player picks how and when to win, and waves that keep growing make stalling pay less.
 
 ### The tech tree is fixed and starts over on every world
+(Since changed in a campaign, see "The faction keeps one technology after every world".)
 Fifteen technologies in the branches Arms, Flesh and Colony. (#17, #5)
 - **Why:** planning is the core of the game, and random picks could withhold an answer the player needs. The chance of a roguelike is in worlds, waves and doctrines instead.
 - Research happens in a Laboratory, one technology at a time in each.

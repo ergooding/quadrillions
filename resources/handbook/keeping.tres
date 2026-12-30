@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="HandbookPage" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/help/handbook_page.gd" id="handbook_page"]
+
+[resource]
+script = ExtResource("handbook_page")
+title = "Keeping technologies"
+order = 215
+text = "After every expedition you win, you keep one technology that you researched on it. For the rest of the campaign you know it from the start of every expedition, without the building that researches it.
+
+- What it needs has to be kept before. You can only keep Buttresses if you have kept Dressed Stone, for example.
+- One that needs a level of the Town Hall waits until the Town Hall has it.
+- Upgrades of units can't be kept.
+
+If you researched nothing that can be kept, you keep nothing from that world. A new campaign starts without any."

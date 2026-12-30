@@ -354,7 +354,7 @@ Each discipline has a building of its own. It works out one technology at a time
 
 - **Dressed Stone, Buttresses and Steel Core** make all walls and towers stronger, up to two and a half times.
 - **Upgrades of towers are researched once and then bought at each tower.**
-- **The tree is the same on every world**, so that it can be planned, and it starts over on every world. Nothing the faction has brings a technology or fighters along, so every world is climbed from the first step.
+- **The tree is the same on every world**, so that it can be planned, and it starts over on every world, apart from the technologies that the faction has kept (see "Campaign"). Nothing else brings a technology or fighters along.
 
 ## Government
 The Town Hall issues decrees, and higher levels bring more of them.
@@ -670,6 +670,7 @@ Between runs the player looks at a sector of thirteen worlds: four rings of thre
 - **Kinds of world**: Verdant, Highlands, Fenland and Barrens differ in their land, weather, locals and missions. Worlds in the outer ring belong to city-states, The Cradle to industrial nations, and each ring between has all three civilizations.
 - **A captured world** yields resources to the stockpile after every expedition, and has room for one piece of infrastructure: an Orbital Dock, Refinery, Gene Archive or Garrison.
 - **Doctrines**: after each capture, the player picks one of three. They last for the campaign, and most give something and take something, a few percent each. One that the player has can be offered again, up to three picks in all: each adds as much as the first, and what it takes stays the same. The offer shows what the pick would make of it.
+- **Kept technologies**: after every expedition that is won, a defended uprising included, the player keeps one technology that was researched on it. Every later expedition of the campaign knows it from the start. It can only be one whose requirements are all kept already, so the tree is climbed in its order here too. One that needs a level of the Town Hall waits for that level on every world. Upgrades of units can't be kept, and a new campaign starts with none.
 - **Orbit**: the Launch Pad sends resources from a world up to the stockpile and brings them down. What was sent up is safe, even if the world is lost. That is also how a skirmish can save up for an emergency.
 - **Uprisings**: after an expedition, the locals of a held world may rise up. The next expedition can defend it, with the whole map in view and 7 or 10 waves to hold out, for a reward. If the player goes elsewhere or fails, the world and its infrastructure are lost, but no charter. It can be captured again.
 - **Losing**: a lost expedition to a new world costs what was taken along and one of three charters. One that was left can be gone on with where it was saved, or started over as it was sent. Without charters the campaign is over. Taking the Cradle wins it.
