@@ -1,11 +1,10 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=14 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=13 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/industry_shooter.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/hordes/enemy_data.gd" id="enemy_data"]
 [ext_resource type="Script" path="res://scripts/abilities/move_ability.gd" id="move_ability"]
 [ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack_ability"]
 [ext_resource type="Script" path="res://scripts/hordes/loot_choice.gd" id="loot_choice"]
-[ext_resource type="Resource" path="res://resources/materials/flesh.tres" id="flesh"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="Resource" path="res://resources/shot_looks/rifle.tres" id="look"]
 [ext_resource type="Resource" path="res://resources/sound_data/sets/industry_people.tres" id="sound_set"]
@@ -36,7 +35,6 @@ id = "industry_shooter"
 display_name = "Machine Gunner"
 description = "Shoots at buildings and units beside the way, without stopping."
 story = "It takes one of them to shoot and ten in a factory to keep up, and the factory has a sign that says how many days nobody has been hurt. The gunner slaps every new belt twice. Verger Quill has received six hundred rounds this week, and hands in what he can cough up. We melt them down for spoons. They are very good spoons."
-material = ExtResource("flesh")
 unit_reach = 1.2
 momentum = 0.35
 spread = 3.0

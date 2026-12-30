@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=17 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=16 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/kingdom_bomber.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/hordes/enemy_data.gd" id="enemy_data"]
@@ -6,7 +6,6 @@
 [ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack_ability"]
 [ext_resource type="Script" path="res://scripts/abilities/burst_ability.gd" id="burst_ability"]
 [ext_resource type="Script" path="res://scripts/hordes/loot_choice.gd" id="loot_choice"]
-[ext_resource type="Resource" path="res://resources/materials/flesh.tres" id="flesh"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="Script" path="res://scripts/abilities/push.gd" id="push"]
 [ext_resource type="Resource" path="res://resources/sound_data/sets/kingdom_people.tres" id="sound_set"]
@@ -46,7 +45,6 @@ id = "kingdom_bomber"
 display_name = "Powder Carter"
 description = "Rolls a keg of powder up to a building. It goes up when the carter falls or arrives, and sets fire to wood."
 story = "The carters used to bring the powder for the harvest festival, and they know to the pace how far a spark flies. They whistle as they push. Sister Dorrin swallowed a keg of it, as the rite demands, and has been asked to pray outdoors and away from candles. When she hiccups, one can see that it was meant for a festival."
-material = ExtResource("flesh")
 unit_reach = 1.2
 momentum = 0.5
 spread = 3.0

@@ -1,9 +1,8 @@
-[gd_resource type="Resource" script_class="BuildingData" load_steps=16 format=3]
+[gd_resource type="Resource" script_class="BuildingData" load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="Script" path="res://scripts/abilities/extract_ability.gd" id="extract"]
-[ext_resource type="Resource" path="res://resources/materials/metal.tres" id="material"]
 
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="unit_data"]
 [ext_resource type="Resource" path="res://resources/unit_data/quarrier.tres" id="quarrier"]
@@ -31,7 +30,6 @@ radius = 10.0
 script = ExtResource("1")
 id = "stone_cutter"
 display_name = "Stone Cutter"
-material = ExtResource("material")
 description = "Comes with a Quarrier, who brings stone from rocks nearby."
 category = 0
 hotkey = "C"

@@ -1,7 +1,6 @@
-[gd_resource type="Resource" script_class="BuildingData" load_steps=10 format=3]
+[gd_resource type="Resource" script_class="BuildingData" load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="1"]
-[ext_resource type="Resource" path="res://resources/materials/rock.tres" id="material"]
 [ext_resource type="PackedScene" path="res://resources/models/wall.glb" id="model"]
 [ext_resource type="Resource" path="res://resources/building_data/tower.tres" id="tower"]
 [ext_resource type="Resource" path="res://resources/building_data/scatter_tower.tres" id="scatter_tower"]
@@ -19,7 +18,6 @@ rest_time = 15.0
 script = ExtResource("1")
 id = "wall"
 display_name = "Wall"
-material = ExtResource("material")
 description = "Holds locals back, also where two only touch at a corner. Drag for a line at any angle, or pick a circle or a part of one. Towers can be put on it."
 category = 2
 hotkey = "W"

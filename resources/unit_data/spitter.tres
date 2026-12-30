@@ -1,11 +1,10 @@
-[gd_resource type="Resource" script_class="UnitData" load_steps=24 format=3]
+[gd_resource type="Resource" script_class="UnitData" load_steps=23 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/spitter.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="Script" path="res://scripts/abilities/move_ability.gd" id="move"]
 [ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack"]
-[ext_resource type="Resource" path="res://resources/materials/flesh.tres" id="material"]
 [ext_resource type="Script" path="res://scripts/abilities/block_ability.gd" id="block"]
 [ext_resource type="Resource" path="res://resources/parts/dig_in.tres" id="dig_in"]
 [ext_resource type="Resource" path="res://resources/shot_looks/spit.tres" id="look"]
@@ -45,7 +44,6 @@ radius = 12.0
 script = ExtResource("1")
 id = "spitter"
 display_name = "Spitter"
-material = ExtResource("material")
 description = "Six potbellies full of acid. They spit acid over walls, but their line breaks quickly."
 story = "Deacon Phlume was blessed with a second stomach, and then with a third, because the first two had begun to argue. What he brings up in the God's name has gone through plate, a drawbridge and the floor of the chapel. He gargles at dawn, and we have moved the tents. Compliment the color, stand behind him, and never say soup."
 hotkey = "S"

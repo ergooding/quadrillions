@@ -1,8 +1,8 @@
 ## Substance — a material that things in the game are made of, such as wood or rock. Every
-## building, unit, enemy, kind of ground and scattered thing names one. (The name Material is
-## taken by Godot, for how surfaces are drawn.)
+## building, unit and enemy has one, which follows from its model: see MadeOf. Kinds of ground and
+## scattered things name theirs. (The name Material is taken by Godot, for how surfaces are drawn.)
 ##
-## It only holds properties. Rules ask for those rather than for a certain material, so
+## Everything that follows from a material is in its file. Rules ask for those rather than for a certain material, so
 ## that a new one works everywhere at once.
 class_name Substance
 extends Resource
@@ -10,11 +10,18 @@ extends Resource
 @export var id: String = ""
 @export var display_name: String = ""
 
+## The tiles of made.png that show it, by their names in art/kit.py. art/made_of.py goes by them.
+@export var tiles := PackedStringArray()
+## Above 0 for what bodies are made of: whoever can be alive counts as it from this share of the
+## surface on. See MadeOf.
+@export_range(0.0, 1.0) var living_from: float = 0.0
+
 ## Water and the like: it shines, and weather picks up moisture from it.
 @export var is_liquid: bool = false
 
-## What a shot sounds like that hits it, or null for nothing. See BattleSound.
+## What a shot sounds like that hits it, and a blow by hand, or null for nothing. See BattleSound.
 @export var hit: SoundKind = null
+@export var blow: SoundKind = null
 
 @export_group("Fire")
 ## How easily it catches fire, from 0 (never) to 1.

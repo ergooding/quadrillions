@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=17 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=16 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/industry_bomber.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/hordes/enemy_data.gd" id="enemy_data"]
@@ -6,7 +6,6 @@
 [ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack_ability"]
 [ext_resource type="Script" path="res://scripts/abilities/burst_ability.gd" id="burst_ability"]
 [ext_resource type="Script" path="res://scripts/hordes/loot_choice.gd" id="loot_choice"]
-[ext_resource type="Resource" path="res://resources/materials/flesh.tres" id="flesh"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="Script" path="res://scripts/abilities/push.gd" id="push"]
 [ext_resource type="Resource" path="res://resources/sound_data/sets/industry_people.tres" id="sound_set"]
@@ -47,7 +46,6 @@ id = "industry_bomber"
 display_name = "Gas Carrier"
 description = "Brings tanks of burning gas up to a building. They go up when the carrier falls or arrives, set fire to trees and whoever is near, and leave the ground burning for a while."
 story = "The gas used to light their streets, and now the streets are dark so that we may be warm. Those were Cantor Ivy's words, and then she was. The carriers do not smoke, and make no plans for the evening. The tanks are labeled in three languages, none of them ours, and Brother Cask has asked me what 'do not lick' means."
-material = ExtResource("flesh")
 unit_reach = 1.2
 momentum = 0.5
 spread = 3.0

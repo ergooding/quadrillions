@@ -156,7 +156,7 @@ Rationale:
 - `IconStudio` takes a picture of each model at the start and hands it to `UiArt.set_icon`. What has no model, and headless runs, use the painted icon from `IconArt`.
 - `PixelFont.fill` draws the letters for the pixels of the window, so that all strokes are equally thick at any size. `UiArt` fills the fonts again when the window's scale changes.
 - `BuildingActions.of` works out what a building can be told to do from its parts. The HUD draws a button for each result, and `main.gd` carries it out by its type.
-- A material is a `Substance` (`resources/materials/`), because Godot has a `Material` of its own. Kinds of ground have one too. Rules ask for a property, such as `is_liquid` or `flammability`, not for the material.
+- A material is a `Substance` (`resources/materials/`), because Godot has a `Material` of its own. Kinds of ground have one too. `EntityData.made_of()` says what a building, unit or local is made of: `MadeOf` looks it up in `made_of.tres`, which `art/made_of.py` measures from the models after every export. Rules ask for a property, such as `is_liquid` or `flammability`, not for the material.
 
 ### Waves
 - A `WaveSchedule` (`resources/wave_data/`) has the rules, and a `WavePlan` makes the waves of a run from it, the seed and the danger. A wave is always the same when it is asked for again, so the preview can show the next one. `WaveSpawner` counts the seconds until the first contact, and `set_wait` then moves all waves ahead by them, once.
@@ -268,7 +268,7 @@ billions-clone/
     native_buildings/, native_groups/
     travel/                 # ways to move
     map_data/               # starting resources, and how maps are made
-    materials/              # wood, rock and so on, with their properties
+    materials/              # wood, rock and so on, with their properties, and how much of each a model shows
     scenery/                # what is scattered over the map, and its meshes
     terrain/                # kinds of ground
     wave_data/              # rules that waves are made by

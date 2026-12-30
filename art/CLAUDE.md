@@ -19,6 +19,7 @@ Without Blender, such as in the cloud, `pip install bpy` does the same: run a sc
 | `music.py` | The music, with numpy and ffmpeg, from the sounds that `sounds.py` made: `python3 art/music.py`, and `art/menu_music.py` for the menu. Both use `music_tools.py` |
 | `icon.py` | The icon of the program: `python3 art/icon.py`, with numpy and Pillow |
 | `pack.py` | Smaller files, used by the export |
+| `made_of.py` | Measures how much of each model shows which material, which decides how it burns and sounds. `export.sh` runs it: look at what it prints |
 | `kit.py` | Materials, shapes and the export, shared by all |
 | `town_hall.py` | The Town Hall and everything it can become |
 | `works.py` | The buildings that make something: the Stone Cutter, Forestry Station, Market and Habitat |

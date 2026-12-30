@@ -1,11 +1,10 @@
-[gd_resource type="Resource" script_class="UnitData" load_steps=28 format=3]
+[gd_resource type="Resource" script_class="UnitData" load_steps=27 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/martyr.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="unit_data"]
 [ext_resource type="Script" path="res://scripts/abilities/move_ability.gd" id="move_ability"]
 [ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack_ability"]
 [ext_resource type="Script" path="res://scripts/abilities/burst_ability.gd" id="burst_ability"]
-[ext_resource type="Resource" path="res://resources/materials/flesh.tres" id="flesh"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="Script" path="res://scripts/abilities/push.gd" id="push"]
 [ext_resource type="Resource" path="res://resources/parts/dig_in.tres" id="dig_in"]
@@ -58,7 +57,6 @@ per_minute = {"money": 8}
 script = ExtResource("unit_data")
 id = "martyr"
 display_name = "Martyr"
-material = ExtResource("flesh")
 description = "A believer tied around a bomb between two hoops. It rolls at the locals and goes off among them, which throws everybody around it."
 story = "There is a waiting list, and Postulant Wick has been at the top of it since spring, owing to a misprint that he calls a miracle. The bomb was grown from his own appendix, which has turned out the more devout of the two. He hums to it, and has knitted it a hat. Kindly return the hoops afterwards, and as much of the hat as can be found."
 hotkey = "T"

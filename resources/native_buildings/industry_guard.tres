@@ -1,8 +1,7 @@
-[gd_resource type="Resource" script_class="NativeBuildingData" load_steps=11 format=3]
+[gd_resource type="Resource" script_class="NativeBuildingData" load_steps=10 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/industry_guard.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/hordes/native_building_data.gd" id="native_building_data"]
-[ext_resource type="Resource" path="res://resources/materials/rock.tres" id="rock"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="Script" path="res://scripts/abilities/guard_ability.gd" id="guard_ability"]
 [ext_resource type="Resource" path="res://resources/enemy_data/industry_soldier.tres" id="soldier"]
@@ -25,7 +24,6 @@ script = ExtResource("native_building_data")
 id = "industry_guard"
 display_name = "Drill Hall"
 description = "Fusiliers come out of it when the settlement is attacked."
-material = ExtResource("rock")
 least = 1
 frequency = 0.9
 variety = 0.0

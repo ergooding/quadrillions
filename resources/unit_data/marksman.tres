@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="UnitData" load_steps=21 format=3]
+[gd_resource type="Resource" script_class="UnitData" load_steps=20 format=3]
 
 [ext_resource type="Resource" path="res://resources/building_data/trajectory_chapel.tres" id="trajectory_chapel"]
 [ext_resource type="Resource" path="res://resources/shot_looks/rifle.tres" id="look"]
@@ -6,7 +6,6 @@
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="unit_data"]
 [ext_resource type="Script" path="res://scripts/abilities/move_ability.gd" id="move_ability"]
 [ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack_ability"]
-[ext_resource type="Resource" path="res://resources/materials/flesh.tres" id="flesh"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="Resource" path="res://resources/parts/dig_in.tres" id="dig_in"]
 [ext_resource type="Script" path="res://scripts/abilities/sight_ability.gd" id="sight_ability"]
@@ -35,7 +34,6 @@ radius = 12.0
 script = ExtResource("unit_data")
 id = "marksman"
 display_name = "Marksman"
-material = ExtResource("flesh")
 description = "Stands alone behind the line and shoots far. One shot is weak, and up close it is lost."
 story = "The God granted Verger Quill one perfect eye and took most of the face in payment, which he considers a bargain. The eye does not close, so somebody has to lay a cloth over it at night and wish it sweet dreams. He has applied for a longer barrel, a quieter hill, and a person to blink for him. The third has been approved. Volunteers should bring their own eyelids."
 hotkey = "M"

@@ -1,9 +1,8 @@
-[gd_resource type="Resource" script_class="BuildingData" load_steps=25 format=3]
+[gd_resource type="Resource" script_class="BuildingData" load_steps=24 format=3]
 
 [ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="building_data"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="PackedScene" path="res://resources/models/living_bastion.glb" id="model"]
-[ext_resource type="Resource" path="res://resources/materials/metal.tres" id="metal"]
 [ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack"]
 [ext_resource type="Resource" path="res://resources/shot_looks/cannon.tres" id="look"]
 [ext_resource type="Script" path="res://scripts/abilities/move_ability.gd" id="move"]
@@ -55,7 +54,6 @@ id = "juggernaut"
 icon = "living_bastion"
 display_name = "Living Bastion"
 description = "A fortress that heals what is around it, and lets you build there."
-material = ExtResource("metal")
 category = 1
 hotkey = "B"
 needs_tech = ExtResource("tech")

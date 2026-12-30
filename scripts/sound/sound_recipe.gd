@@ -10,8 +10,6 @@ extends Resource
 @export var explosion: SoundKind = null
 ## A native bursts, or something like that.
 @export var burst: SoundKind = null
-@export var blow_on_building: SoundKind = null
-@export var blow_on_unit: SoundKind = null
 @export var small_death: SoundKind = null
 ## For natives with at least this weight, and for the player's units.
 @export var large_death: SoundKind = null

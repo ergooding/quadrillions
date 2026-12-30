@@ -18,7 +18,7 @@ Types and numbers live here, so that a new building, unit or enemy needs little 
 | `civilizations/` | a civilization of natives | [enemies](../scripts/hordes/CLAUDE.md) |
 | `native_buildings/`, `native_groups/` | a building of the natives, a group of them that holds a territory | [enemies](../scripts/hordes/CLAUDE.md) |
 | `wave_data/` | the rules that the waves of a run are made by | [enemies](../scripts/hordes/CLAUDE.md) |
-| `materials/` | a material and its properties, see `scripts/substance.gd` | below |
+| `materials/` | a material and everything that follows from it, see `scripts/substance.gd` | below |
 | `models/` | a model, written by a script | [art](../art/CLAUDE.md) |
 | `scenery/` | a thing scattered over the map; its meshes are in `parts/` | [the map](../scripts/map/CLAUDE.md) |
 | `terrain/` | a kind of ground | [the map](../scripts/map/CLAUDE.md) |
@@ -33,7 +33,8 @@ Types and numbers live here, so that a new building, unit or enemy needs little 
 | `tutorial_data/` | what the quartermaster teaches on the first world | [the tutorial](../scripts/tutorial/CLAUDE.md) |
 | `world_types/`, `infrastructure/`, `doctrines/`, `campaign_data/` | a kind of world, something the faction can have, and the rules of a campaign | [the campaign](../scripts/campaign/CLAUDE.md) |
 
-- **Everything names one `material`**: buildings, units, enemies, scenery and kinds of ground. For a new behavior, add a property to `Substance` and ask for that.
+- **What a building, unit or local is made of follows from its model**, so don't set `material` in its file. Ask `made_of()`. Set it only to overrule the model, and write the reason into `DECISIONS.md`. Scenery and kinds of ground name theirs.
+- **Everything that follows from a material goes into its file in `materials/`.** For a new behavior, add a property to `Substance` and ask for that. A new material needs its `tiles`, how it burns, and a `hit` and a `blow`. `made_of.tres` there is written by `art/made_of.py`: never edit it.
 - **What a building, unit, enemy or scattered thing can do is its list of `abilities`.** Read [the building blocks](../scripts/abilities/CLAUDE.md) before adding or combining them.
 - **Combat numbers are in the tables in [combat](combat/README.md)**, not in the `.tres`: what has a column there is ignored in the data file. A new unit, building or native needs a row. A column is a line in `CombatTables`.
 - **Copy an existing file and edit that.** Each part is a `sub_resource` with its own script as an `ext_resource`. The list looks like `abilities = Array[ExtResource("ability")]([SubResource("MoveAbility")])`, where `ability` is `ability.gd`.

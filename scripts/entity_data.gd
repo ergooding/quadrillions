@@ -20,8 +20,10 @@ extends Resource
 ## Name of its icon in UiArt, if that isn't the id.
 @export var icon: String = ""
 
-## What it is made of.
+## Only to overrule what its model shows, with the reason beside it in DECISIONS.md. Scattered things
+## and whatever else has no model of its own name theirs here. Ask made_of, never this.
 @export var material: Substance = null
+var _made_of: Substance = null
 
 ## Letter that presses its button. It only works while that button shows, so it must
 ## differ from the others on the same page. See scripts/ui/CLAUDE.md.
@@ -66,6 +68,18 @@ var breaks_walls: bool = false
 
 ## What it can do, at most one of each kind. Empty = nothing, like a wall.
 @export var abilities: Array[Ability] = []
+
+
+## What it is made of, which its model decides. See MadeOf.
+func made_of() -> Substance:
+	if _made_of == null:
+		_made_of = material if material != null else MadeOf.of(model, _can_live())
+	return _made_of
+
+
+## True for whoever has a body, so that it counts as flesh under clothes and armor.
+func _can_live() -> bool:
+	return false
 
 
 ## The ability of a kind, or null. Each kind has an `of` that returns its own

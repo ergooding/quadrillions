@@ -99,3 +99,7 @@ func _pick_choice() -> LootChoice:
 		if roll < 0.0:
 			return choice
 	return null if loot_choices.is_empty() else loot_choices.back()
+
+
+func _can_live() -> bool:
+	return true

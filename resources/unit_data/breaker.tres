@@ -1,10 +1,9 @@
-[gd_resource type="Resource" script_class="UnitData" load_steps=20 format=3]
+[gd_resource type="Resource" script_class="UnitData" load_steps=19 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/breaker.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="unit_data"]
 [ext_resource type="Script" path="res://scripts/abilities/move_ability.gd" id="move_ability"]
 [ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack_ability"]
-[ext_resource type="Resource" path="res://resources/materials/flesh.tres" id="flesh"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="Resource" path="res://resources/parts/dig_in.tres" id="dig_in"]
 [ext_resource type="Script" path="res://scripts/abilities/sight_ability.gd" id="sight_ability"]
@@ -34,7 +33,6 @@ radius = 11.0
 script = ExtResource("unit_data")
 id = "breaker"
 display_name = "Breaker"
-material = ExtResource("flesh")
 description = "Stands alone and holds its ground. Its maul sweeps whoever is in front of it, crushes armor, and does twice the damage to the locals' buildings."
 story = "Mason-Penitent Orla built forty towers before her conversion, and has eaten thirty-eight of them. She says that the flavor is all in the mortar. The maul was cast from the bells of her own village and still rings when it lands, which her mother finds very moving, being the handle. Oil her mother once a month."
 hotkey = "B"

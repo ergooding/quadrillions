@@ -1,9 +1,8 @@
-[gd_resource type="Resource" script_class="BuildingData" load_steps=21 format=3]
+[gd_resource type="Resource" script_class="BuildingData" load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="building_data"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="PackedScene" path="res://resources/models/ravager.glb" id="model"]
-[ext_resource type="Resource" path="res://resources/materials/metal.tres" id="metal"]
 [ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack"]
 [ext_resource type="Resource" path="res://resources/shot_looks/cannon.tres" id="look"]
 [ext_resource type="Script" path="res://scripts/abilities/move_ability.gd" id="move"]
@@ -46,7 +45,6 @@ id = "juggernaut"
 icon = "ravager"
 display_name = "Ravager"
 description = "A beast on six legs that tramples the swarm."
-material = ExtResource("metal")
 category = 1
 hotkey = "V"
 needs_tech = ExtResource("tech")

@@ -1,11 +1,10 @@
-[gd_resource type="Resource" script_class="UnitData" load_steps=23 format=3]
+[gd_resource type="Resource" script_class="UnitData" load_steps=22 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/bulwark.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="Script" path="res://scripts/abilities/move_ability.gd" id="move"]
 [ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack"]
-[ext_resource type="Resource" path="res://resources/materials/flesh.tres" id="material"]
 [ext_resource type="Script" path="res://scripts/abilities/block_ability.gd" id="block"]
 [ext_resource type="Resource" path="res://resources/parts/dig_in.tres" id="dig_in"]
 [ext_resource type="Script" path="res://scripts/abilities/upkeep_ability.gd" id="upkeep"]
@@ -44,7 +43,6 @@ radius = 12.0
 script = ExtResource("1")
 id = "bulwark"
 display_name = "Bulwark"
-material = ExtResource("material")
 description = "Four shields that close up into a wall on legs. They hold more locals than anybody else, but hardly hit back."
 story = "The four Brothers Gantry took a vow never to step back, so we removed the parts of the knee that disagreed. Each carries a chapel door with some of the chapel still on it. The mouths in the doors were not our idea, but they have learned the hymns, and one of them is a rather good alto. Knock before you approach. They do love to ask who is there."
 hotkey = "B"

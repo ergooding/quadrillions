@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="BuildingData" load_steps=30 format=3]
+[gd_resource type="Resource" script_class="BuildingData" load_steps=29 format=3]
 
 [ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="building_data"]
 [ext_resource type="Script" path="res://scripts/abilities/income_ability.gd" id="income_ability"]
@@ -15,7 +15,6 @@
 [ext_resource type="Script" path="res://scripts/progress/decree_data.gd" id="decree_data"]
 [ext_resource type="Script" path="res://scripts/abilities/govern_ability.gd" id="govern_ability"]
 [ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack_ability"]
-[ext_resource type="Resource" path="res://resources/materials/metal.tres" id="metal"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="PackedScene" path="res://resources/models/citadel.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/abilities/territory_ability.gd" id="territory_ability"]
@@ -61,7 +60,6 @@ id = "town_hall"
 icon = "citadel"
 display_name = "Citadel"
 description = "The heart of your settlement. If it falls, the world is lost. This one shoots back, and takes a siege to bring down."
-material = ExtResource("metal")
 category = 0
 hotkey = "C"
 cost = {"money": 900, "stone": 700, "timber": 200}

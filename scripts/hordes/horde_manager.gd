@@ -824,7 +824,7 @@ func hit_building(building: Node3D, damage: float, types: PackedInt32Array) -> v
 	if recorder != null and left > 0.0:
 		recorder.took(attacker, data, minf(taken, left), taken >= left, building.position)
 	if sounds != null and left > 0.0:
-		sounds.building_hit(building.position)
+		sounds.building_hit(data, building.position)
 	BuildGrid.damage_building(building, taken)
 
 

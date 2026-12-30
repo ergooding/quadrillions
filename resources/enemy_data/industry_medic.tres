@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=15 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=14 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/industry_medic.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/hordes/enemy_data.gd" id="enemy_data"]
@@ -6,7 +6,6 @@
 [ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack_ability"]
 [ext_resource type="Script" path="res://scripts/abilities/mend_ability.gd" id="mend_ability"]
 [ext_resource type="Script" path="res://scripts/hordes/loot_choice.gd" id="loot_choice"]
-[ext_resource type="Resource" path="res://resources/materials/flesh.tres" id="flesh"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="Resource" path="res://resources/sound_data/sets/industry_people.tres" id="sound_set"]
 
@@ -37,7 +36,6 @@ id = "industry_medic"
 display_name = "Field Medic"
 description = "Patches up the wounded under fire. Get to this one first."
 story = "Half of them are students who have not passed their exams, with a bag, a green lamp, and a printed list of what to do first. The list says to give your name and ask where it hurts. Nobody had ever asked Lay-Brother Moss. He began with the first time he died, and by the third they had both missed supper, though only one of them had been it."
-material = ExtResource("flesh")
 unit_reach = 1.2
 momentum = 0.35
 spread = 3.0

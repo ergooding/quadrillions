@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="BuildingData" load_steps=27 format=3]
+[gd_resource type="Resource" script_class="BuildingData" load_steps=26 format=3]
 
 [ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="building_data"]
 [ext_resource type="Script" path="res://scripts/abilities/income_ability.gd" id="income_ability"]
@@ -14,7 +14,6 @@
 [ext_resource type="Resource" path="res://resources/decree_data/militia.tres" id="militia"]
 [ext_resource type="Script" path="res://scripts/progress/decree_data.gd" id="decree_data"]
 [ext_resource type="Script" path="res://scripts/abilities/govern_ability.gd" id="govern_ability"]
-[ext_resource type="Resource" path="res://resources/materials/metal.tres" id="metal"]
 [ext_resource type="Resource" path="res://resources/building_data/town_hall_2.tres" id="town_hall_2"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="PackedScene" path="res://resources/models/town_hall.glb" id="model"]
@@ -53,7 +52,6 @@ script = ExtResource("building_data")
 id = "town_hall"
 display_name = "Town Hall"
 description = "The heart of your settlement. If it falls, the world is lost."
-material = ExtResource("metal")
 category = 0
 footprint = Vector2i(3, 3)
 build_time = 10.0

@@ -1,11 +1,10 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=14 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=13 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/kingdom_shooter.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/hordes/enemy_data.gd" id="enemy_data"]
 [ext_resource type="Script" path="res://scripts/abilities/move_ability.gd" id="move_ability"]
 [ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack_ability"]
 [ext_resource type="Script" path="res://scripts/hordes/loot_choice.gd" id="loot_choice"]
-[ext_resource type="Resource" path="res://resources/materials/flesh.tres" id="flesh"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="Resource" path="res://resources/shot_looks/arrow.tres" id="look"]
 [ext_resource type="Resource" path="res://resources/sound_data/sets/kingdom_people.tres" id="sound_set"]
@@ -36,7 +35,6 @@ id = "kingdom_shooter"
 display_name = "Crossbowman"
 description = "Shoots at buildings and units beside the way, without stopping."
 story = "A crossbow takes their guild a week to make, and comes with a strap, a certificate and a small pot of wax. I wrote to the guild to praise the workmanship, and to ask how one gets Brother Hask off the chapel door. They answered with a second bolt. He now hangs level, and the draft has stopped."
-material = ExtResource("flesh")
 unit_reach = 1.2
 momentum = 0.35
 spread = 3.0

@@ -452,7 +452,7 @@ In Exploration, everything beyond what the player's buildings and units see is i
 
 ## Fire
 - **It starts** where a fire carrier bursts, or where a Scatter Tower with the Fire upgrade hits. The tower never sets fire to a building itself.
-- **It spreads** from cell to cell between trees, and would reach a building made of wood, but all of the player's are metal or rock. How well something burns depends on its material. Rock, water, metal and bare soil never burn, so a strip of open ground or a row of stone walls holds it.
+- **It spreads** from cell to cell between trees, and would reach a building made of wood, but all of the player's are metal. How well something burns depends on its material. Rock, water, metal and bare soil never burn, so a strip of open ground or a row of stone walls holds it.
 - **Wind drives it**, and strong wind carries sparks over a gap of one cell. **Rain** slows it down and puts it out.
 - **Units and locals can catch fire themselves**, by standing in a fire or by being hit by something that starts fires: locals by the fire of towers, Lobbers and the Worldbreaker, and the player's units by fire carriers. In a squad, everybody burns on their own.
 - **Whoever burns takes damage** for about 6 seconds, wherever they go, and armor doesn't help. It takes about half the health of a light local and leaves a Worker barely alive. Flames, a glow and smoke show who it is, and the panel says "On fire!". Rain puts them out sooner. They set nothing else on fire, and what is made of metal, such as a Strider, doesn't burn.
@@ -632,7 +632,7 @@ Selected units show their orders in place of the build menu. They work while pau
 ## Abilities
 - What a building or unit can do is a list of parts in its data file, such as attack, move, build, gather, income, extract, supplies, upkeep, train, armor, healing, stomping, sight, elevator and territory (which lets the player build around it). A wall only has lowering. Any building can have any mix of them, and buildings, units and enemies use the same attack.
 - Enemies have the move and attack parts. Local buildings can also send out waves (send) or guards (guard). What is scattered over the map has parts too: rocks and trees can be gathered from, solid outcrops and dense trees also block the way, and dense trees can be felled.
-- **Everything is made of one material**: wood, rock, soil, water, metal or flesh. Materials have properties, such as how easily they burn. Fire depends on them.
+- **Everything counts as one material**: metal, wood, cloth, flesh, rock, soil or water. For buildings, units and locals, that is what one sees most of. Whoever is alive is flesh, whatever they wear, and a building never is. How a thing burns and what it sounds like when it is hit follow from it.
 - The move part makes a building walk. It is not meant for the Town Hall.
 
 ## Walking buildings

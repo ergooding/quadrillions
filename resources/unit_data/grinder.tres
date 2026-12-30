@@ -1,10 +1,9 @@
-[gd_resource type="Resource" script_class="UnitData" load_steps=21 format=3]
+[gd_resource type="Resource" script_class="UnitData" load_steps=20 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/grinder.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="unit_data"]
 [ext_resource type="Script" path="res://scripts/abilities/move_ability.gd" id="move_ability"]
 [ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack_ability"]
-[ext_resource type="Resource" path="res://resources/materials/flesh.tres" id="flesh"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="Resource" path="res://resources/parts/dig_in.tres" id="dig_in"]
 [ext_resource type="Script" path="res://scripts/abilities/sight_ability.gd" id="sight_ability"]
@@ -37,7 +36,6 @@ radius = 11.0
 script = ExtResource("unit_data")
 id = "grinder"
 display_name = "Grinder"
-material = ExtResource("flesh")
 description = "Grinds body parts and blasts them over everybody in front of it. Best against small crowds of weak locals up close, and poor against armor. Holds its ground."
 story = "Almoner Hobb was the cook, and in his own opinion still is. What the infirmary cannot use goes into the sack, what is in the sack goes into the hopper, and what comes out of his front has been blessed, minced and sent through eleven polite men at four paces. He counts the fingers aloud for the ledger, and is never more than two out. Do not hang your coat near the sack. He did return the buttons."
 hotkey = "G"

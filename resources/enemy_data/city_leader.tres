@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=18 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=17 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/city_leader.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/hordes/enemy_data.gd" id="enemy_data"]
@@ -7,7 +7,6 @@
 [ext_resource type="Resource" path="res://resources/enemy_data/city_runner.tres" id="runner"]
 [ext_resource type="Script" path="res://scripts/abilities/crew_ability.gd" id="crew_ability"]
 [ext_resource type="Script" path="res://scripts/hordes/loot_choice.gd" id="loot_choice"]
-[ext_resource type="Resource" path="res://resources/materials/metal.tres" id="metal"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="Resource" path="res://resources/shot_looks/sun_beam.tres" id="look"]
 [ext_resource type="Resource" path="res://resources/sound_data/sets/city_machine.tres" id="sound_set"]
@@ -50,7 +49,6 @@ id = "city_leader"
 display_name = "Sun Mirror"
 description = "A dish of polished bronze that gathers sunlight and burns one building from far away. The longer the ray stays on it, the hotter it gets. Whoever gets close to the mirror puts an end to that. Its crew fights on when it is destroyed."
 story = "Their astronomers built it to guide ships home, and needed one evening of arithmetic to turn it on us. It takes its time. Sister Ondine testifies that the first minute is like being loved by the God, and the second like being served to Him. She is in the third jar from the left, and recommends shade."
-material = ExtResource("metal")
 unit_reach = 1.9
 momentum = 1.0
 spread = 1.0
