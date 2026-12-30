@@ -10,6 +10,20 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-30
 
+### Two more melee units: the Warden and the Grinder
+- **Decided by Evan:** a unit between the Stalker and the Mauler that does slashing damage and can form a shield wall, a kind of mutated foot soldier with sword and shield grafted to their limbs. And one against small crowds of weak enemies that does something similar to the Scatter Tower: roughly human height but wide, with a hopper on top that it jams body parts into from a sack on its back, which grinds them up and forcefully shoots them out of the front. Their looks have more metal than wood and cloth, dark oiled wood, very little cloth, and clay that is chunkier than before.
+- **Result:** in `main`, both trained at the Barracks. The shield wall is an order (W), see "Shield wall" in `DESIGN.md`.
+- **Unconfirmed:**
+  - Their names, prices, stories, upgrades and icons.
+  - The Warden is as large as a Stalker, costs 25 money and 5 timber and needs no research. It lasts much longer and does little damage. In scripts, five in a wall still held after 100 seconds against a heavy local that killed five Stalkers in 48.
+  - The shield wall: that W raises and lowers it, that each closes one cell and is fought by three at a time, 35% less damage, half speed, up to 12 side by side, and that those in it never leave their place.
+  - The Grinder is as large as a Breaker, costs 45 money and 15 organic material and needs Grafting. Its blast reaches 3.2 cells, with all of its damage up to 1.4 and 30% of it at the end. In scripts, one beats 35 of the weakest locals in 22 seconds where a Breaker takes 31, and loses to ten foot soldiers or a single heavy local. It shows no mark on the ground before it shoots.
+
+### Adding a unit is a skill
+- **Decided by Evan:** the way to a new unit is tracked while these two are made, and becomes the skill `/add-unit`: describe a unit, and it goes through it step by step.
+- **Result:** in `main`, `.claude/skills/add-unit/`.
+- **Unconfirmed:** its steps, and that it asks Evan first only if a unit needs a new system.
+
 ### Buildings are metal, wood is dark and oiled, and clay is modeled
 - **Decided by Evan**, after seeing the four materials in the game: the Town Hall should be more metal than wood and cloth, and all buildings used wood in places where metal is more appropriate. Cloth is used sparingly. Wood is dark and oiled. Clay should look like something between what it was and the characters of the game Clayfighter. That game only says how clay looks: designs stay our own.
 - **Unconfirmed:**

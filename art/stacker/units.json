@@ -383,6 +383,28 @@
   }
  },
  {
+  "id": "gun-grinder",
+  "name": "Grinder",
+  "who": "A mincer that belches bones",
+  "kind": "gun",
+  "size": 1.9,
+  "game": {
+   "shot": "grinder_close"
+  },
+  "parts": {
+   "lock": 45,
+   "crack": 20,
+   "blast": 90,
+   "boom": 70,
+   "barrel": 55,
+   "recoil": 40,
+   "casing": 0,
+   "throat": 85,
+   "echo": 25,
+   "mill": 95
+  }
+ },
+ {
   "id": "march-city",
   "name": "City-State column",
   "who": "Shields, spears and a drum",

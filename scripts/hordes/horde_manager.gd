@@ -1202,7 +1202,8 @@ func distract(from: PlayerUnit, to: PlayerUnit) -> void:
 			unit.goes_for = to
 
 
-## A sweep of somebody at a spot lands: it throws and hurts every enemy in front of them.
+## A sweep of somebody at a spot lands: it throws and hurts every enemy in front of them, less the
+## further away they are if the attack weakens.
 func sweep(
 		from: Vector3, facing: Vector3, damage: float, attack: AttackAbility,
 		count: KillCount = null) -> void:
@@ -1210,8 +1211,9 @@ func sweep(
 	if attack.push != null:
 		push(from, attack.push, facing)
 	for unit: HordeUnit in index.around(from, attack.reach):
-		if attack.is_in_sweep(from, facing, unit.spot_towards(from)):
-			damage_unit(unit, damage, unit.drawn_position() - from, attack, count)
+		var spot := unit.spot_towards(from)
+		if attack.is_in_sweep(from, facing, spot):
+			damage_unit(unit, damage * attack.share_at(from, spot), unit.drawn_position() - from, attack, count)
 
 
 ## Hurt every enemy around a spot.

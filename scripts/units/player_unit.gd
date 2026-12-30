@@ -23,7 +23,7 @@ const SAVED: Array[StringName] = [
 	&"is_under_way", &"order", &"patrol_from", &"is_off_duty", &"place", &"has_checked_way",
 	&"stand_facing", &"settle_left", &"dug_for", &"pack_left", &"work_shown", &"walked",
 	&"worked", &"braced", &"fades_in", &"decoy_left", &"has_risen", &"was_climbing",
-	&"mend_left", &"think_left", &"grudge_left", &"strikes_back",
+	&"mend_left", &"think_left", &"grudge_left", &"strikes_back", &"is_walled",
 ]
 
 ## Stats shared by every unit of this type.
@@ -100,8 +100,11 @@ var ride: Elevators.Ride = null
 ## Its members, or null if it is a single one. Then position is where the leader is, and the
 ## members have weapons of their own.
 var squad: Squad = null
-## Null if it doesn't close the way.
+## Null if it doesn't close the way, or not now.
 var block: BlockAbility = null
+## How it closes the way in a shield wall, or null if it can't form one, and whether it is in one.
+var wall: BlockAbility = null
+var is_walled: bool = false
 ## The cells it closes, or is going to once it has got there, from one end of its line to the
 ## other. Empty if it isn't to stand anywhere. BuildGrid knows whether it does already.
 var stand: Array[Vector2i] = []
@@ -170,7 +173,7 @@ func _init(p_data: UnitData) -> void:
 			close_weapon.count = count
 	if mover.can_move():
 		travel = mover.ability.travel
-	block = BlockAbility.of(data)
+	_take_block()
 	dig_in = DigInAbility.of(data)
 	notice = NoticeAbility.of(data)
 	if data.members > 1:
@@ -189,7 +192,7 @@ func refresh() -> void:
 	mover.improve(MoveAbility.of(data))
 	if mover.can_move():
 		travel = mover.ability.travel
-	block = BlockAbility.of(data)
+	_take_block()
 	dig_in = DigInAbility.of(data)
 	notice = NoticeAbility.of(data)
 	var attack := AttackAbility.of(data)
@@ -197,6 +200,26 @@ func refresh() -> void:
 		if close_weapon != null:
 			close_weapon.ability = attack.at_close
 		arm(dig_in.improved(attack) if is_dug_in() else attack)
+
+
+func _take_block() -> void:
+	block = BlockAbility.of(data)
+	wall = block if block != null and block.is_on_order else null
+	if wall != null and not is_walled:
+		block = null
+	mover.burden = wall.wall_pace if wall != null and is_walled else 1.0
+
+
+## Raise its shield to stand in a wall with others, or lower it. UnitManager gives it its place.
+func set_walled(value: bool) -> void:
+	is_walled = value
+	_take_block()
+
+
+## What it does once it is where it was sent: those who are dug in or in a shield wall never
+## leave their place by themselves.
+func order_at_rest() -> Order:
+	return Order.GUARD if camp == null and not is_walled else Order.HOLD
 
 
 ## Put it somewhere without walking there.
@@ -233,7 +256,7 @@ func width() -> int:
 
 ## How many natives of a wave come after it at a time. See Holding.
 func draws() -> int:
-	return block.holds if BuildGrid.has_stand(self) else data.draws
+	return block.holds if block != null and BuildGrid.has_stand(self) else data.draws
 
 
 ## How many times as far as others natives notice it from, and how long they go on after it.
@@ -382,6 +405,7 @@ func save(links: SaveLinks) -> Dictionary:
 ## Take on what was saved. Everybody it may name has to be there already.
 func restore(saved: Dictionary, links: SaveLinks) -> void:
 	SaveLinks.put(self, SAVED, saved)
+	_take_block()
 	keep_share()   # in case its type has another health by now
 	trainer_id = links.id_of(saved["trainer"])
 	count.kills = saved.get("kills", 0)

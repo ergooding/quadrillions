@@ -209,6 +209,38 @@ func order_turn(group: Array[PlayerUnit]) -> void:
 		_plan_stand(unit, middle, Vector2i.DOWN if is_along_x else Vector2i.RIGHT)
 
 
+## Have units form a shield wall, or go back to standing loosely. They line up shoulder to shoulder
+## across the way of the natives, in the middle of where they are, or of where they were going.
+func order_shield_wall(group: Array[PlayerUnit], up: bool) -> void:
+	var middle := Vector3.ZERO
+	var front := Vector3.ZERO
+	for unit: PlayerUnit in group:
+		middle += (unit.post if unit.is_under_way else unit.position) / group.size()
+		front += unit.mover.facing
+	if horde_manager.way_at(middle) != Vector2.ZERO or front.length() < 0.1:
+		front = Vector3.ZERO   # to where the natives come from
+	if up:
+		make_room_for(group)
+	# Who is closest to the middle gets the place there, so that they don't cross each other.
+	var order := group.duplicate()
+	order.sort_custom(func(a: PlayerUnit, b: PlayerUnit) -> bool:
+		return a.position.distance_squared_to(middle) < b.position.distance_squared_to(middle))
+	for unit: PlayerUnit in order:
+		if not up and not unit.is_walled:
+			continue
+		var goes_to := unit.post if unit.is_under_way else unit.position
+		var queued := unit.queued
+		_begin_order(unit, PlayerUnit.Order.MOVE if up or unit.is_under_way else PlayerUnit.Order.GUARD)
+		unit.queued = queued
+		unit.set_walled(up)
+		if up:
+			unit.is_under_way = true
+			_plan_stand(unit, middle, Vector2i.ZERO, front)
+		else:
+			_plan_no_stand(unit)
+			unit.post = goes_to
+
+
 ## Have units go back and forth between where they are and a spot, until their next order.
 func order_patrol(group: Array[PlayerUnit], to: Vector3) -> void:
 	for unit: PlayerUnit in group:
@@ -232,7 +264,7 @@ func order_attack(group: Array[PlayerUnit], enemy: HordeUnit) -> void:
 ## Have units drop what they are doing and guard the spot where they are.
 func order_stop(group: Array[PlayerUnit]) -> void:
 	for unit: PlayerUnit in group:
-		_begin_order(unit, PlayerUnit.Order.GUARD)
+		_begin_order(unit, unit.order_at_rest())
 		_stay(unit)
 
 
@@ -616,7 +648,7 @@ func _plan_stand(
 		return
 	if axis == Vector2i.ZERO:
 		axis = StandPlanner.axis_at(at, length, natives_go)
-	unit.stand = StandPlanner.find(at, length, axis, taken, natives_go)
+	unit.stand = StandPlanner.find(at, length, axis, taken, natives_go, unit.block.abreast)
 	unit.post = at if unit.stand.is_empty() else _middle_of(unit.stand)
 	# It looks to where they come from.
 	var across := Vector3(axis.y, 0.0, axis.x)
@@ -671,7 +703,7 @@ static func _middle_of(cells: Array[Vector2i]) -> Vector3:
 
 func _update_unit(unit: PlayerUnit, delta: float) -> void:
 	unit.pack_left = maxf(unit.pack_left - delta, 0.0)
-	if unit.block != null and unit.pack_left == 0.0 and BuildGrid.has_stand(unit) and (
+	if unit.pack_left == 0.0 and BuildGrid.has_stand(unit) and (
 		BuildGrid.stands()[unit] != unit.stand
 	):
 		BuildGrid.leave_stand(unit)
@@ -717,9 +749,7 @@ func _update_unit(unit: PlayerUnit, delta: float) -> void:
 				unit.needs_path = true
 			else:
 				unit.is_under_way = false
-				# Whoever is dug in stays there.
-				unit.order = (
-					PlayerUnit.Order.GUARD if unit.camp == null else PlayerUnit.Order.HOLD)
+				unit.order = unit.order_at_rest()
 	if unit.camp != null:
 		_dig(unit, delta)
 	if unit.block != null:
@@ -739,7 +769,11 @@ func _swing(unit: PlayerUnit, weapon: Weapon, delta: float) -> void:
 	if weapon.has_landed:
 		var before := horde_manager.felled
 		horde_manager.sweep(unit.position, weapon.aim, weapon.damage(), weapon.ability, unit.count)
-		_sound_strike(unit, weapon)
+		if weapon.ability.look != null:
+			shots.fan(_muzzle_of(unit.data, unit.position, unit.position + weapon.aim), weapon.aim,
+				weapon.ability)
+		else:
+			_sound_strike(unit, weapon)
 		_traits.feed(unit, horde_manager.felled - before)
 
 
@@ -800,6 +834,8 @@ func _settle(unit: PlayerUnit, delta: float) -> void:
 	unit.settle_left -= delta
 	if unit.settle_left <= 0.0:
 		BuildGrid.take_stand(unit, unit.stand)
+		if unit.target == null and not unit.block.is_square:
+			unit.mover.face(unit.stand_facing)
 
 
 func _think(unit: PlayerUnit) -> void:
@@ -807,7 +843,7 @@ func _think(unit: PlayerUnit) -> void:
 	if unit.prey != null and not _is_fightable(unit.prey):
 		# Its order is done.
 		unit.prey = null
-		unit.order = PlayerUnit.Order.GUARD
+		unit.order = unit.order_at_rest()
 		unit.is_under_way = false
 		unit.post = unit.position
 		if unit.block != null:
@@ -1243,8 +1279,8 @@ func _pose_of(unit: PlayerUnit, model: PoseModel, delta: float) -> int:
 		unit.worked += delta / unit.data.work_round
 		return model.pose_of("work", unit.worked)
 	if unit.weapon_shown != null and not unit.weapon_shown.is_ready():
-		return model.pose_of_attack(unit.weapon_shown, unit.place)
-	return model.pose_of_idle(unit.place)
+		return model.pose_of_attack(unit.weapon_shown, unit.place, unit.is_walled)
+	return model.pose_of_idle(unit.place, unit.is_walled)
 
 
 func _pose_of_member(

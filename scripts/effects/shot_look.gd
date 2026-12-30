@@ -17,6 +17,8 @@ extends Resource
 @export var is_dull: bool = false
 ## A ray that stays until the next hit, instead of something that flies.
 @export var is_beam: bool = false
+## What every third piece of a blast is, next to the shot_color of the attack. See Shots.fan.
+@export var second_color: Color = Color(0.9, 0.85, 0.7)
 ## How high the arc is, as a share of the distance.
 @export var arc: float = 0.0
 

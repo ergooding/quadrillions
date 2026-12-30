@@ -42,6 +42,7 @@ class Motion(Pose):
     def __init__(self, gait, walk=None, t=None, work=False):
         super().__init__(gait, walk, 0)
         self.work = None
+        self.walled = False
         if t is not None and work:
             self.work, t = t, None
         self.t = t if t is None else t * REST / AT_REST if t < AT_REST else REST + (t - AT_REST) * (1 - REST) / (1 - AT_REST)
@@ -91,9 +92,11 @@ class Motion(Pose):
         return 0.0 if self.walk is None else math.sin(self.walk * TAU)
 
 
-def person(name, build, gait, act="attack", walk=12, acts=10, stride=None, scale=1.0, idles=0):
+def person(name, build, gait, act="attack", walk=12, acts=10, stride=None, scale=1.0, idles=0, wall=None):
     """Make the model of a type: every step, every pose of a blow or of work, and "idle". With idles,
-    it plays all of the time between two blows, and idles in as many poses. See Motion.do."""
+    it plays all of the time between two blows, and idles in as many poses. See Motion.do. wall: how
+    many poses it stands and strikes in while it is in a shield wall, "guard" and "jab". The pose
+    is `walled` then."""
     only = os.environ.get("ONLY", "").split()
     if only and name not in only:
         return
@@ -106,6 +109,12 @@ def person(name, build, gait, act="attack", walk=12, acts=10, stride=None, scale
         poses[walk + i][1].act = i / acts
     for i in range(idles):
         poses[walk + acts + i][1].idle = i / idles
+    for motion, count in zip(("guard", "jab"), wall or ()):
+        for i in range(count):
+            pose = Motion(gait)
+            pose.walled = True
+            setattr(pose, "idle" if motion == "guard" else "act", i / count)
+            poses.append(("%s_%02d" % (motion, i), pose))
     for title, pose in poses:
         kit.RNG.seed(name)                    # the same lumps in every pose
         with part(title):

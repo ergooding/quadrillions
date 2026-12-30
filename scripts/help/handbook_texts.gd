@@ -223,7 +223,8 @@ static func _push_line(push: Push) -> String:
 
 static func _attack_line(attack: AttackAbility) -> String:
 	return "%s %s%s every %s seconds, at a range of %s%s%s" % [
-		"Sweeps everybody in front of it for" if attack.is_sweep() else "Damage",
+		"Blasts everybody in front of it for" if attack.is_sweep() and attack.look != null
+		else "Sweeps everybody in front of it for" if attack.is_sweep() else "Damage",
 		_number(attack.damage),
 		"" if attack.types.is_empty() else " " + ArmorAbility.describe(attack.types),
 		_number(attack.interval), _number(attack.reach),
@@ -314,7 +315,10 @@ static func _numbers(data: EntityData) -> String:
 	if data is UnitData and data.members > 1:
 		lines[0] += ", shared by %d members, who attack one by one" % data.members
 	var block := BlockAbility.of(data)
-	if block != null and data is UnitData:
+	if block != null and data is UnitData and block.is_on_order:
+		lines.append("Can form a shield wall: then it closes one cell, holds up to %d locals at a time, never leaves its place by itself, and walks at %d%% of its speed" % [
+			block.holds, roundi(block.wall_pace * 100.0)])
+	elif block != null and data is UnitData:
 		lines.append("Closes %s to locals: at once where you send it, and after %s seconds where it stops by itself" % [
 			"one cell" if block.cell_count() == 1 else "up to %d cells" % block.cell_count(),
 			_number(block.settle_time)

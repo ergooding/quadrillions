@@ -82,7 +82,7 @@ class March:
 				mover = walkers[member].mover
 			if mover != null and mover.is_walking():
 				on_way.append([
-					mover.distance_left(member.position) - rows[member] * APART, member, mover.speed])
+					mover.distance_left(member.position) - rows[member] * APART, member, mover.own_speed()])
 		on_way.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
 		var first := 0
 		var late: Dictionary = {}   # who has yet to pass others -> true

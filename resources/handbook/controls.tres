@@ -20,7 +20,7 @@ Selecting:
 Orders:
 
 - A right click moves, attacks or sends to work, on the map and on the minimap.
-- M is move, S stop, H hold, A attack and P patrol. After M, A and P, click where. T turns a unit that closes the way, and D digs in where you click. Hold Shift to give several orders in a row.
+- M is move, S stop, H hold, A attack and P patrol. After M, A and P, click where. T turns a unit that closes the way, D digs in where you click, and W has Wardens raise or lower their shield wall. Hold Shift to give several orders in a row.
 
 Buildings:
 

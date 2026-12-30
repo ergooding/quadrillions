@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SoundKind" load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scripts/sound/sound_kind.gd" id="script"]
+[ext_resource type="AudioStream" path="res://resources/sounds/grinder_1.wav" id="grinder_1"]
+[ext_resource type="AudioStream" path="res://resources/sounds/grinder_2.wav" id="grinder_2"]
+[ext_resource type="AudioStream" path="res://resources/sounds/grinder_3.wav" id="grinder_3"]
+[ext_resource type="AudioStream" path="res://resources/sounds/grinder_4.wav" id="grinder_4"]
+[ext_resource type="AudioStream" path="res://resources/sounds/grinder_5.wav" id="grinder_5"]
+[ext_resource type="AudioStream" path="res://resources/sounds/grinder_close_1.wav" id="grinder_close_1"]
+[ext_resource type="AudioStream" path="res://resources/sounds/grinder_close_2.wav" id="grinder_close_2"]
+[ext_resource type="AudioStream" path="res://resources/sounds/grinder_close_3.wav" id="grinder_close_3"]
+[ext_resource type="AudioStream" path="res://resources/sounds/grinder_close_4.wav" id="grinder_close_4"]
+[ext_resource type="AudioStream" path="res://resources/sounds/grinder_close_5.wav" id="grinder_close_5"]
+
+[resource]
+script = ExtResource("script")
+sounds = Array[AudioStream]([ExtResource("grinder_1"), ExtResource("grinder_2"), ExtResource("grinder_3"), ExtResource("grinder_4"), ExtResource("grinder_5")])
+loudness = -8.0
+weight = 0.45
+most = 4
+close = Array[AudioStream]([ExtResource("grinder_close_1"), ExtResource("grinder_close_2"), ExtResource("grinder_close_3"), ExtResource("grinder_close_4"), ExtResource("grinder_close_5")])

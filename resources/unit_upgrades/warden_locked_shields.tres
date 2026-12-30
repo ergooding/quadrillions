@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="UnitUpgradeData" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/progress/unit_upgrade_data.gd" id="unit_upgrade_data"]
+[ext_resource type="Resource" path="res://resources/tech_data/symbiosis.tres" id="symbiosis"]
+[ext_resource type="Resource" path="res://resources/unit_upgrades/warden_long_blade.tres" id="warden_long_blade"]
+[ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+[ext_resource type="Script" path="res://scripts/progress/tech_data.gd" id="tech_data"]
+[ext_resource type="Script" path="res://scripts/progress/ability_change.gd" id="ability_change"]
+
+[sub_resource type="Resource" id="Change1"]
+script = ExtResource("ability_change")
+part = "ArmorAbility"
+property = "standing"
+plus = 0.2
+
+[resource]
+script = ExtResource("unit_upgrade_data")
+id = "warden_locked_shields"
+display_name = "Locked Shields"
+description = "The rims lock into each other. In a shield wall, armor takes a fifth more off every hit."
+icon = "plate"
+hotkey = "S"
+cost = {"money": 140, "organic": 80}
+branch = 1
+research_time = 60.0
+unit = "warden"
+level = 3
+graft = "3b"
+requires = Array[ExtResource("tech_data")]([ExtResource("symbiosis"), ExtResource("warden_long_blade")])
+changes = Array[ExtResource("ability_change")]([SubResource("Change1")])

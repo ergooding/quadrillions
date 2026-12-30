@@ -1,0 +1,47 @@
+"""A few poses of a unit in twenty seconds, to look at before the slow export. Run it from art/:
+
+    python3 ../.claude/skills/add-unit/quick.py grafted.warden /tmp/warden.glb idle:0 attack:.5 guard:0+1,3b
+
+Each pose is a movement, how far it is in it from 0 to 1, and which grafts it wears. They become
+the nodes p00, p01 and on. look.tscn beside this file takes a picture of them. Needs bpy."""
+import os
+import sys
+
+sys.path.insert(0, ".")
+sys.dont_write_bytecode = True
+import cult
+import kit
+
+which, out, *poses = sys.argv[1:]
+script, name = which.split(".")
+
+
+def person(unit, build, gait, act="attack", walk=12, acts=10, stride=None, scale=1.0, idles=0, wall=None):
+    if unit != name:
+        return
+    kit.reset(.5, worn=False)
+    for i, pose in enumerate(poses):
+        moment, _, grafts = pose.partition("+")
+        motion, _, at = moment.partition(":")
+        at = float(at or 0)
+        p = cult.Motion(gait, walk=at) if motion == "walk" else cult.Motion(gait)
+        if motion in ("attack", "work", "jab"):
+            p.t = p.work = None
+            p.act = at
+        if motion in ("idle", "guard"):
+            p.idle = at
+        p.walled = motion in ("guard", "jab")
+        kit.RNG.seed(unit)
+        with kit.part("p%02d" % i):
+            build(p)
+        off = {o for graft, made in p.grafts.items() for o in made if graft not in grafts.split(",")}
+        kit.PARTS[-1].objects = [o for o in kit.PARTS[-1].objects if o not in off]
+        for o in off:
+            kit.bpy.data.objects.remove(o)
+    kit.MODELS = os.path.dirname(os.path.abspath(out))
+    kit.export(os.path.basename(out).removesuffix(".glb"), scale)
+
+
+# The script takes it from there, in place of the one that makes every pose.
+cult.person = person
+exec(compile(open(script + ".py").read(), script + ".py", "exec"))

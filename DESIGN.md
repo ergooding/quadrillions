@@ -225,6 +225,7 @@ The controls are those of Warcraft 3, with its default keys. **A letter presses 
 | I, M, D | Civic, Military and Defensive page |
 | T | Choose a tower's target; turn the line of a squad |
 | D | Dig in with the selected units |
+| W | Wardens raise or lower their shield wall |
 | L, A | Lower and raise walls |
 | X, twice | Demolish |
 | Ctrl+Z, Ctrl+Y | Undo, redo |
@@ -474,8 +475,8 @@ Everybody who fights has a size, which says how much of a Gun Tower without upgr
 | Size | Worth | The player's | The locals' |
 |---|---|---|---|
 | Small | 1/100 | | Light troops |
-| Small to medium | 1/50 | Stalker, Marksman | Foot soldiers, shooters, fire carriers, medics |
-| Medium | 1/10 | Breaker | |
+| Small to medium | 1/50 | Stalker, Marksman, Warden | Foot soldiers, shooters, fire carriers, medics |
+| Medium | 1/10 | Breaker, Grinder | |
 | Medium to large | 1/5 | Juggernaut | Heavy troops |
 | Large | 1 | Strider, Juggernaut II | War machines |
 | Large to huge | 5 | Siegebreaker, Living Bastion, Ravager | |
@@ -513,12 +514,14 @@ There are six physical types of damage. Every armor takes a share off each, or a
 - **Locals of a wave attack units that close the way** before they go around. Each such unit holds a few at a time (4 for a Breaker, 12 for a Strider), from up to 16 cells away. The others follow the path around it, which is what the route preview shows, and once one falls, the next comes. Units that don't close the way draw two at a time (`draws`), Workers included. Whoever touches a unit fights it.
 - **Every local can attack every unit and building.** Once its target is dead, out of reach, or behind walls or cliffs, it takes the nearest one that it can get to. If walls shut everybody in, it goes for the walls. Locals can't use elevators, so a ride shakes them off.
 - **Small units don't close the way** and are cheap enough to be sent ahead through the territories and lost. Larger ones do, and are an investment.
-- **The Barracks** trains Stalkers, Marksmen and Breakers and can be built from the start. **The Factory** needs Town Hall II. It trains Striders, and Juggernauts can be built once it stands.
+- **The Barracks** trains Stalkers, Marksmen, Wardens, Breakers and Grinders and can be built from the start. **The Factory** needs Town Hall II. It trains Striders, and Juggernauts can be built once it stands.
 - **The abominations** are people of the cult, rebuilt with the organic material, pneumatics and chrome:
 
 | Building | Unit | What it is for |
 |---|---|---|
 | Barracks | Marksman | Has a gun for a head. Stands alone behind the line and shoots far. Frail. Needs no research |
+| | Warden | A foot soldier with a sword and a shield grown onto its arms. Slashes, and forms a shield wall with others: see "Shield wall". Needs no research, but some timber |
+| | Grinder | Blasts ground bones at everybody right in front of it. For small crowds of weak locals, and poor against anything large. Needs Grafting |
 | | Breaker | Holds its ground. Its maul sweeps those in front of it and wrecks the locals' buildings. Needs Grafting |
 | | Stalker | Stands alone. The cheapest and fastest, sees far, for exploring. The base unit: it costs only money, so it can be trained before any local was killed |
 | Factory | Strider | A walker that climbs cliffs. Shoots, and sweeps what comes close. Needs Musculature |
@@ -533,6 +536,8 @@ Every type has three steps. The third needs Symbiosis and is a choice: only one 
 | Stalker | Speed | Sight | Pack: stronger beside other Stalkers. Ghost: locals notice it late |
 | Marksman | Range | Attack speed | Piercer: shots go on through the line. Marker: the target takes more damage from all |
 | Breaker | Armor | Damage | Wrecker: more damage to the locals' buildings. Giant Killer: stuns large locals |
+| Warden | Armor | Damage | Barbed Rims: whoever hits it is hurt. Locked Shields: far more armor in a shield wall |
+| Grinder | Attack speed | Range | Wide Mouth: a wider blast. Slurry: slows whoever is hit |
 | Lure | Health | A louder call | Decoy: leaves a double behind when hit. Sting: slows locals around it |
 | Revenant | Heals more | Attack speed | Undying: gets up again once. Terror: small locals run away |
 | Bulwark | Health | Spikes hurt attackers | Anchor: armor while it closes the way. Wide Stance: closes six cells |
@@ -559,8 +564,19 @@ Nothing makes a unit as tough as a wall: 95% of one is the most.
 - Units that are sent together take a way that all of them can take, if there is one.
 - If somebody can't get all the way, a message says so and what stops them.
 
+## Shield wall
+Wardens slip past others like any small unit. With Shield wall (W) they line up shoulder to shoulder across the way of the locals, in the middle of where they are, and raise their shields.
+
+- **Each closes the cell it stands on**, so a line of them closes a gap, and the outline and the route preview show it beforehand, also while paused. Up to 12 stand in the first rank, and more make a second one behind it.
+- **In the wall they take 35% less damage**, stab over the rim of their shields, and never leave their place by themselves. Three locals at a time fight each of them, and the others go around if there is a way.
+- **They walk at half speed** with their shields up, and line up again where they are sent.
+- **W again lowers the shields.** They step apart, and the way is open.
+- A wall of stone is still far stronger: a shield wall is for the minute until there is one, and for armies away from home.
+
 ## Sweeps
 A Behemoth, and a Strider up close, hit everything in an arc in front of them. The arc shows on the ground while they wind up, so locals that leave it in time aren't hit. Whoever is hit is thrown, heavy locals less far.
+
+**The blast of a Grinder** is a sweep too, but reaches further and comes without a warning on the ground. It hits everybody in front of it at once, hardest right at its mouth and less the further away they are, like a Scatter Tower.
 
 ## Squads
 Units are obstacles that walk, so that the player can rebuild the enemies' way at any time. A squad is one unit with several members.
@@ -602,11 +618,12 @@ Selected units show their orders in place of the build menu. They work while pau
 | Attack | A | Then click a local to go after it until it is dead, or a spot to go there and fight whatever comes near on the way |
 | Patrol | P | Then click a spot. Units go back and forth between here and there, and fight whatever comes near |
 | Turn | T | Squads only: turns the line by a quarter |
+| Shield wall | W | Wardens only: raise the shields and close the way in a line, or lower them if all have them up; see "Shield wall" |
 | Dig in | D | Then click a spot. The army goes there and forms a closed ring; see "Armies" |
 
 - **A right click** is Move, or Attack if it is on a local and any selected unit can fight. Units that can't fight then stay as they are.
 - **With Shift held**, Move, Attack and Patrol wait until a unit has done what it was told before. A worker finishes a building first. Any order without Shift drops those that wait.
-- After Attack, Move and Stop, units guard the spot where they ended up. Hold and Patrol last until the next order.
+- After Attack, Move and Stop, units guard the spot where they ended up, or hold it if they are in a shield wall. Hold and Patrol last until the next order.
 - Workers, woodcutters and quarriers told to stop or hold take no work until their next order.
 - Esc or a right click calls off an order that waits for a click.
 - **Build**: with workers selected, B opens the build menu.

@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="UnitData" load_steps=24 format=3]
+
+[ext_resource type="PackedScene" path="res://resources/models/warden.glb" id="model"]
+[ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="unit_data"]
+[ext_resource type="Script" path="res://scripts/abilities/move_ability.gd" id="move_ability"]
+[ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack_ability"]
+[ext_resource type="Resource" path="res://resources/materials/flesh.tres" id="flesh"]
+[ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+[ext_resource type="Resource" path="res://resources/parts/dig_in.tres" id="dig_in"]
+[ext_resource type="Script" path="res://scripts/abilities/sight_ability.gd" id="sight_ability"]
+[ext_resource type="Resource" path="res://resources/travel/foot.tres" id="travel"]
+[ext_resource type="Script" path="res://scripts/abilities/block_ability.gd" id="block_ability"]
+[ext_resource type="Script" path="res://scripts/abilities/armor_ability.gd" id="armor_ability"]
+[ext_resource type="Resource" path="res://resources/unit_upgrades/warden_thick_boards.tres" id="warden_thick_boards"]
+[ext_resource type="Resource" path="res://resources/unit_upgrades/warden_long_blade.tres" id="warden_long_blade"]
+[ext_resource type="Resource" path="res://resources/unit_upgrades/warden_barbed_rims.tres" id="warden_barbed_rims"]
+[ext_resource type="Resource" path="res://resources/unit_upgrades/warden_locked_shields.tres" id="warden_locked_shields"]
+[ext_resource type="Script" path="res://scripts/progress/unit_upgrade_data.gd" id="unit_upgrade_data"]
+[ext_resource type="Resource" path="res://resources/sound_data/sets/swordsman.tres" id="sound_set"]
+
+[sub_resource type="Resource" id="MoveAbility"]
+script = ExtResource("move_ability")
+travel = ExtResource("travel")
+
+[sub_resource type="Resource" id="AttackAbility"]
+script = ExtResource("attack_ability")
+
+[sub_resource type="Resource" id="SightAbility"]
+script = ExtResource("sight_ability")
+radius = 11.0
+
+[sub_resource type="Resource" id="BlockAbility"]
+script = ExtResource("block_ability")
+settle_time = 0.5
+holds = 3
+is_on_order = true
+abreast = 12
+wall_pace = 0.5
+
+[sub_resource type="Resource" id="ArmorAbility"]
+script = ExtResource("armor_ability")
+standing = 0.35
+
+[resource]
+script = ExtResource("unit_data")
+id = "warden"
+display_name = "Warden"
+material = ExtResource("flesh")
+description = "Stands between a Stalker and a Breaker. In a shield wall it closes the way shoulder to shoulder with others, and takes much less damage."
+story = "Lance-Deacon Perrin was asked which hand should become the shield, and chose the one he would miss least. The sword went on the other, so his wife now feeds him, shaves him and turns his pages at evensong. Put him beside his brothers and they lock together with a click, and have to be parted afterwards with butter. He has not scratched his nose since the spring. Offer."
+hotkey = "W"
+cost = {"money": 25, "timber": 5}
+train_time = 7.0
+population = 1
+guard_range = 9.0
+color = Color(0.86, 0.62, 0.24, 1)
+radius = 0.28
+model = ExtResource("model")
+height = 1.15
+size = 0.85
+stride = 0.733
+abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("AttackAbility"), ExtResource("dig_in"), SubResource("SightAbility"), SubResource("BlockAbility"), SubResource("ArmorAbility")])
+upgrades = Array[ExtResource("unit_upgrade_data")]([ExtResource("warden_thick_boards"), ExtResource("warden_long_blade"), ExtResource("warden_barbed_rims"), ExtResource("warden_locked_shields")])
+sound = ExtResource("sound_set")
