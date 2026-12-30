@@ -403,7 +403,8 @@
    "echo": 20,
    "mill": 90,
    "whir": 95,
-   "viscera": 90
+   "viscera": 80,
+   "slap": 100
   }
  },
  {

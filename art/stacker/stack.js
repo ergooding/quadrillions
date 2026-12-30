@@ -146,6 +146,11 @@ function whirr(r, d, pitch, bend, loud) {
   for (let i = 0; i < x.length; i++) x[i] = x[i] * 0.6 + y[i] * 0.5 + air[i] * 0.12;
   return each(filter(filter(x, 'low', 1000), 'high', 80), loud);
 }
+// A lump of wet meat hits something flat: the slap, its weight, what squeezes out, and how it peels off.
+function splat(r, k, h) {
+  return [[each(noise(r, 0.12, 380 * k, 2100), decay(0.0008, 0.011)), 0, 1.1 * h], [each(noise(r, 0.2, 75 * k, 330 * k), decay(0.002, 0.03)), 0, 1.2 * h],
+    [each(wet(r, 0.16, 260 * k, 1300, 70), decay(0.006, 0.035)), 0.006, 0.9 * h], [bubble(r, between(r, 170, 260) * k, 0.045), 0.045, 0.6 * h]];
+}
 const GUN = {
   lock: { level: 7, name: 'Mechanism', kind: 'the machine', about: 'The hammer falls, the bolt runs back and home',
     shot: (r, k, l) => [[body(r, 900 * k, 0.005, 8, 4, 3200), 0], [body(r, 520 * k, 0.012 * l, 12, 5, 2400), between(r, 0.045, 0.06) * l], [body(r, 380 * k, 0.016 * l, 14, 5, 2200), between(r, 0.1, 0.125) * l]],
@@ -178,6 +183,10 @@ const GUN = {
     load: (r, k, l) => { const d = FILL * l, out = [[each(wet(r, d, 130 * k, 900, 22), (t, p) => (0.3 + 0.9 * p * p) * Math.min((1 - p) / 0.04, 1)), 0, 0.8]];
       for (let i = 0; i < 26; i++) { const p = Math.sqrt(r()) * 0.88; out.push([bubble(r, between(r, 110, 230) * k * (1 + 1.3 * p), between(r, 0.05, 0.12)), p * d, between(r, 0.3, 0.6) * (0.6 + 0.8 * p)]); }
       for (const p of [0.1, 0.36, 0.56, 0.71, 0.82, 0.9]) out.push([PARTS.clay.land(r, 0.5 + p / 2, k * (0.8 + p * 0.5), 0.6), p * d, 0.35 + 0.6 * p]);   // each lump that is stuffed in
+      return out; } },
+  slap: { level: 5, name: 'Thrown meat', kind: 'what flies out', about: 'Lumps of ground beef that slap against a wall and bounce',
+    shot: (r, k, l) => { const out = [];
+      for (const [at, g] of [[0.05, 1], [0.12, 0.45], [0.2, 0.35]]) for (let n = 0, t = at * l * between(r, 0.9, 1.1), gap = between(r, 0.17, 0.21), h = g; n < 5 && t < 0.86; n++, t += gap, gap *= 0.68, h *= 0.74) out.push(...splat(r, k * between(r, 0.9, 1.15) * (1 + 0.12 * n), h).map(([x, late, y]) => [x, t + late, y]));
       return out; } },
   echo: { level: 1, name: 'Echo', kind: 'around it', about: 'The shot comes back from hills and walls',
     shot: (r, k, l) => { const out = [[tail(r, 1.5 * Math.sqrt(l), 90, 850, 0.05), 0.05, 0.45]]; for (const at of [0.11, 0.19, 0.31, 0.46]) out.push([each(noise(r, 0.25, 160, 1500 - at * 1900), decay(0.006, 0.028)), at * between(r, 0.9, 1.1) * Math.sqrt(l), 0.55 * Math.exp(-at * 3)]); return out; } },

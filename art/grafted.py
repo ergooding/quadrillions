@@ -160,8 +160,8 @@ def leftover(a, way, size=1.0, foot=False):
 
 
 def grinder(p):
-    """A cook as wide as a door, whose belly is a mincer. Three arms that were
-    never its own feed it from the sack on its back, and it swells until it has to let go."""
+    """A cook as wide as a door, whose belly is a mincer. Nothing is left of it but a
+    torso on legs. Three arms that were never its own feed it from the sack on its back, and it swells until it has to let go."""
     kick = p.do(0, [(0, .10), (.06, .16, "out"), (.22, 0), (.90, -.02)])
     # It leans back to reach behind, shoves with its weight, and swells before it lets go
     bow = p.do(0, [(0, -.16), (.06, -.22, "out"), (.24, 0), (.36, .02), (.46, -.10), (.56, .20, "in"), (.62, .08), (.68, .20, "in"), (.76, -.06), (.94, -.10)], [(0, 0), (.22, .02), (.38, -.06), (.70, -.06), (.78, .14, "in"), (.90, 0)])
@@ -173,17 +173,23 @@ def grinder(p):
     blob(raw, B.pel, .25, (1.35, 1.0, .75), B.Rp, .05, 12)
     # The drum of the mincer lies across its belly
     dr = B.c(0, -.03, -.10); x, y_, z = B.way(1, 0, 0), B.way(0, 1, 0), B.way(0, 0, 1); Rd = Matrix((x, y_, z)).transposed()
-    rod(chrome, dr - x * .40, dr + x * .40, .30, n=16)
-    for t in (-.40, -.20, .20, .40):
+    rod(chrome, dr - x * .36, dr + x * .36, .30, n=16)
+    for t in (-.35, -.12, .12, .35):
         rod(steel if abs(t) > .3 else night, dr + x * (t - .035), dr + x * (t + .035), .335, n=16)
     for t in (-1, 1):
-        rod(tint, dr + x * t * .435, dr + x * t * .46, .29, n=14); rod(night, dr + x * t * .45, dr + x * t * .49, .13, n=9)
+        rod(tint, dr + x * t * .385, dr + x * t * .41, .29, n=14); rod(night, dr + x * t * .40, dr + x * t * .44, .13, n=9)
     for i in range(5):                                 # a cradle of oiled oak keeps it off its legs
         a = -.95 + i * .30 - .55; o = y_ * math.cos(a) + z * math.sin(a); r_ = Matrix((x, o.cross(x), o)).transposed(); box(oiled if i % 2 else oiled2, *(dr + o * .30), .74, .15, .07, 0, r_.to_euler())
     # Its back and shoulders grow over the machine
     blob(raw, B.c(0, .16, .06), .31, (1.42, .80, .90), B.Rc, .06, 14)
     for s in (-1, 1):
-        blob(raw, B.c(s * .42, .04, .10), .20, (1.0, 1.0, .95), B.Rc, .06, 11); tube(gum, [B.c(s * .36, -.02, .14), B.c(s * .30, -.20, .10), B.c(s * .26, -.31, -.06)], [.09, .07, .025], 7)
+        # Where its own arms were, the flesh has closed, and is held together with stitches
+        c = B.c(s * .36, .03, .12); o_ = B.way(s, -.25, .10).normalized(); blob(raw, c, .215, (1.0, 1.0, .95), B.Rc, .05, 12); ball(flushed, *(c + o_ * .185), .075, lump=.12, seg=8)
+        for i in range(4):
+            a = i * TAU / 4 + .5; q = o_.cross(y_).normalized(); q = q * math.cos(a) + o_.cross(q) * math.sin(a); rod(night, c + o_ * .175 + q * .055, c + o_ * .165 + q * .125, .015, n=4)
+        # and it has grown around the drum
+        tube(raw, [dr + x * s * .235 + (y_ * math.cos(i * TAU / 10) + z * math.sin(i * TAU / 10)) * .315 for i in range(11)], [.078 + .014 * math.sin(i * TAU / 5) for i in range(11)], 7)
+        tube(gum, [B.c(s * .36, -.02, .14), B.c(s * .30, -.20, .10), B.c(s * .26, -.31, -.06)], [.09, .07, .025], 7)
     # The barrel, short and wide
     wide = p.do(1, [(0, 1.12), (.12, 1.0), (.62, 1.0), (.94, .90)]); m0 = dr - y_ * .22 - z * .02; aim = B.way(0, -1, .02); aim = V((aim.x, aim.y, .02 + aim.z * .3)).normalized(); m1 = m0 + aim * .34
     rod(night, m0, m0 + aim * .16, .20, n=12); rod(steel, m0 + aim * .10, m1, .155, .185 * wide, n=12); collar(m0 + aim * .13, aim, .215, .06); collar(m1 - aim * .02, aim, .205 * wide, .05); maw(m1 + aim * .01, aim, .15 * wide, 10, p.do(.55, [(0, 0), (.10, .1), (.3, .6), (.9, 1.0)]), m=bright, inner=gore)
@@ -208,9 +214,7 @@ def grinder(p):
     leftover(k + V((.12, .02, .24)), (.45, .15, 1), .95); leftover(k + V((.02, .08, .24)), (-.05, .5, 1), .90, True); leftover(k + V((-.17, .04, .22)), (-.7, .2, .9), .75)
     for s in (-1, 1):
         tube(night, [k + V((s * .26, -.10, .22)), B.c(s * .30, .10, .30), B.c(s * .28, -.18, .14)], [.032] * 3, 6)
-    # Its own right arm holds the drum
-    sh = B.c(-.48, .0, .10); grip = dr - x * .43 - y_ * .16 + z * .20; e, w, ax = arm(raw, sh, grip, .27, .27, (-1, .3, .1), .135, steel=False); ball(gum, *grip, .12, (1.1, 1.0, 1.0), lump=.10, seg=8)      # and has grown into it
-    # Arms of others, sewn on behind its shoulders, that take turns: two fetch, and the third rams it down
+    # Arms of others, the only ones it has, that take turns: two fetch, and the third rams it down
     mouth = o + up_ * .30; inside = k + V((0, -.02, .36)); act, busy = p.act, p.idle if p.stands else None
     def turns(late):
         """How far one is through its round, from 0 to 1, or None while it walks. Between two shots both go once."""
@@ -236,8 +240,11 @@ def grinder(p):
     c = dr - y_ * (.25 + .07 * full) + z * (.17 + .02 * full); blob(gum, c, .13 + .085 * full, (1.75, .95, .85), B.Rc, .10, 12)
     for i in range(5):                                 # lumps that press against the skin
         a = (i - 2) * .52; q = x * math.sin(a) * 1.55 - y_ * math.cos(a) * .85 + z * (.25 if i % 2 else -.15); ball(gore if i % 2 else local, *(c + q * (.115 + .085 * full)), .030 + .030 * full, lump=.1, seg=6)
-    ce = dr + x * .52; a = -spin * .667; hub = ce + (y_ * math.cos(a) + z * math.sin(a)) * .15; rod(steel, ce - x * .06, ce + x * .03, .07, n=8); rod(steel, ce + x * .02, hub + x * .02, .036, n=6); rod(oiled, hub, hub + x * .17, .042, n=7)
-    s1 = B.c(.48, .0, .10); e, w, ax = arm(raw, s1, hub + x * .10, .32, .32, (1, .5, .2), .135, fore=gum, steel=False); hand(gum, hub + x * .10, w, ax, .16, 3, .9, .1); rams(s1, e, w, hub + x * .10, ax, .036, .15)
+    # A motor turns the mincer, with a flywheel on its shaft
+    ce = dr + x * .43; a = -spin * .667; rod(steel, ce - x * .03, ce + x * .05, .225, n=14); rod(night, ce + x * .045, ce + x * .055, .175, n=12); rod(steel, ce, ce + x * .10, .065, n=8)
+    for i in range(3):
+        q = y_ * math.cos(a + i * TAU / 3) + z * math.sin(a + i * TAU / 3); rod(bright, ce + x * .062 + q * .05, ce + x * .062 + q * .20, .028, n=5)
+    mo = dr - x * .43; rod(night, mo, mo - x * .16, .17, .15, n=11); collar(mo - x * .03, x, .185, .05); collar(mo - x * .13, x, .165, .03); slop(mo - x * .10 + z * .12, B.c(-.28, .20, .16), .035, -.04, False)
     slop(B.c(.30, .20, .20), dr + x * .32 - y_ * .26, .042, .04, False); sac(B.c(.30, .36, .16), .10)
     with p.graft("1"):                                 # Deep Hopper: a second one on the first
         o2 = o + up_ * .29; funnel(chrome, o2, B.Rc, (.62, .48), (.92, .74), .20, .035); q2 = [o2 + B.Rc @ V(k_) for k_ in ((-.47, -.38, .20), (.47, -.38, .20), (.47, .38, .20), (-.47, .38, .20))]
