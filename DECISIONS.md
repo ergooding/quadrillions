@@ -15,6 +15,11 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 - **Result:** in `main` (#68). This replaces the name and the page in "Building is only possible within a radius". Its id is still `forward_base`, so saved games keep theirs.
 - **Unconfirmed:** the name, Pilgrim's Waystation. That it is the ninth building of the page, in the place where the Demolish button is while a building is selected, so that nothing else had to leave the page. The key stays K.
 
+### Blows have weight, and footsteps are dull
+- **Decided by Evan:** the melee sounds were "not good right now", and the footsteps of ground units had "too much treble". Asked for right away.
+- **Result:** in `main`. Every blow by hand is made anew: a push and a thud first, then a short clank of plate instead of clean, ringing notes, and hardly any hiss. The footsteps of all ground units end around 900 Hz, those of claws around 1,400 Hz. Changes the sounds under "Sound" in [DESIGN.md](DESIGN.md), but not which unit has which.
+- **Unconfirmed:** all of the new sounds, and that ringing and hiss are what was wrong with the old ones, because Evan didn't say. That the steps of wheels and thin metal legs count as footsteps too, and those of the giants don't.
+
 ### Releases unpack themselves
 - **Decided by Evan:** a new release, as a self-extracting archive.
 - **Result:** 0.3.0, from the commit 3dcd611. `release/build.sh` puts a part of 7-Zip in front of the archive, and this replaces the zip.

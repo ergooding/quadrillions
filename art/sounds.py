@@ -103,6 +103,36 @@ def ring_of(pitch, ratios, length, decay):
                for i, ratio in enumerate(ratios))
 
 
+def clank(pitch, length, decay, top=2200.0):
+    """Struck plate: many notes that don't fit together, so that none of them can be heard as one. A
+    few clean ones ring like a toy bell."""
+    out = np.zeros(int(length * RATE))
+    t = seconds(length)
+    for _ in range(16):
+        f = pitch * rng.uniform(1.0, 7.0) ** 1.15
+        if f < top * 1.5:
+            share = 1.0 / (1.0 + (f / top) ** 4) / (f / pitch) ** 0.5
+            out += np.sin(2 * np.pi * f * t + rng.uniform(0, 6.28)) * np.exp(
+                -t / (decay * (pitch / f) ** 0.6)) * share
+    return out / 3.0 * fade(length, 0.0008, 10.0)
+
+
+def thud(length, low, body, decay=0.05):
+    """A weight that lands on somebody: the push, the meat, and what gives way in it."""
+    out = tone(length, low * 2.6, low, 0.018) * fade(length, 0.001, decay) * 1.5
+    out += noise(length, 130, body) * fade(length, 0.0012, 0.022) * 0.7
+    for _ in range(4):
+        f = rng.uniform(220, body * 0.8)
+        put_once(out, noise(0.03, f, f * 1.8) * fade(0.03, 0.001, 0.007),
+                 rng.uniform(0.004, 0.05), rng.uniform(0.2, 0.5))
+    return out
+
+
+def swing(length, low, high):
+    """The air that something heavy pushes away."""
+    return noise(length, low, high) * np.sin(np.pi * seconds(length) / length) ** 2
+
+
 def hoof(loudness=1.0):
     out = tone(0.09, rng.uniform(230, 300), 110, 0.02) * fade(0.09, 0.001, 0.018)
     return (out + noise(0.09, 500, 1800) * fade(0.09, 0.001, 0.008) * 0.5) * loudness
@@ -366,11 +396,10 @@ def landing():
 
 
 def knock():
-    """A blow on a building."""
-    pitch = rng.uniform(140, 200)
-    out = tone(0.22, pitch, pitch * 0.7, 0.05) * fade(0.22, 0.001, 0.04) * 1.2
-    out += tone(0.22, pitch * 2.76) * fade(0.22, 0.001, 0.02) * 0.4
-    out += noise(0.22, 600, 3200) * fade(0.22, 0.001, 0.012) * 0.8
+    """A blow on a building: hollow, and it gives a little."""
+    out = thud(0.24, rng.uniform(85, 110), 900, 0.04)
+    out += tone(0.24, rng.uniform(170, 210), 150, 0.05) * fade(0.24, 0.001, 0.03) * 0.6
+    put_once(out, clank(rng.uniform(240, 320), 0.15, 0.02, 1000), 0.002, 0.35)
     return out
 
 
@@ -384,9 +413,8 @@ def knock_heavy():
 
 def clash():
     """A blow on one of the player's units: plate over meat."""
-    out = noise(0.2, 250, 1300) * fade(0.2, 0.001, 0.03) * 0.8
-    for ratio in [1.0, 1.51, 2.37]:
-        out += tone(0.2, rng.uniform(850, 950) * ratio) * fade(0.2, 0.0008, 0.035) * 0.3
+    out = thud(0.24, rng.uniform(80, 100), 1000, 0.04)
+    put_once(out, clank(rng.uniform(260, 330), 0.18, 0.035, 1500), 0.002, 0.6)
     return out
 
 
@@ -607,11 +635,14 @@ def collapse_close():
 # Blows by hand: what somebody strikes with. What it hits is heard as well.
 
 def claw():
-    """A hydraulic claw snaps shut."""
-    out = noise(0.32, 1300, 4200) * fade(0.32, 0.03, 0.025) * 0.5
-    put_once(out, ring_of(rng.uniform(520, 640), [1.0, 1.51, 2.37], 0.2, 0.04), 0.07, 1.2)
-    put_once(out, noise(0.18, 180, 1300) * fade(0.18, 0.001, 0.035), 0.075, 1.1)
-    return crush(out, 1.4)
+    """A hydraulic claw snaps shut, with somebody in it."""
+    out = np.zeros(int(0.4 * RATE))
+    put_once(out, swing(0.09, 250, 800), 0.0, 0.25)
+    put_once(out, clank(rng.uniform(210, 250), 0.22, 0.05, 1500), 0.07, 0.9)
+    put_once(out, thud(0.3, 75, 1300, 0.05), 0.075, 1.0)
+    for at in (0.1, 0.125, 0.155):
+        put_once(out, noise(0.03, 350, 1500) * fade(0.03, 0.001, 0.008), at, rng.uniform(0.3, 0.6))
+    return crush(out, 1.6)
 
 
 def claw_many():
@@ -619,9 +650,13 @@ def claw_many():
 
 
 def slash():
-    out = noise(0.2, 1800, 5200) * np.sin(np.pi * seconds(0.2) / 0.2) ** 3 * 0.7
-    put_once(out, noise(0.1, 400, 2200) * fade(0.1, 0.001, 0.02), 0.1, 0.9)
-    return out
+    """Long claws go in and are pulled through."""
+    out = np.zeros(int(0.28 * RATE))
+    put_once(out, swing(0.1, 300, 1100), 0.0, 0.3)
+    put_once(out, thud(0.2, 95, 1100, 0.03), 0.07, 0.8)
+    rip = noise(0.13, 350, 1900) * fade(0.13, 0.01, 0.035)
+    put_once(out, rip * (0.5 + 0.5 * np.sin(2 * np.pi * rng.uniform(55, 75) * seconds(0.13))), 0.08, 0.6)
+    return crush(out, 1.3)
 
 
 def slash_many():
@@ -630,41 +665,46 @@ def slash_many():
 
 def maul():
     """A weight on a pole meets armor."""
-    out = tone(0.6, 130, 48, 0.04) * fade(0.6, 0.001, 0.1) * 2.0
-    out += ring_of(rng.uniform(280, 330), [1.0, 1.51, 2.76, 3.9], 0.6, 0.15) * 0.8
-    out += noise(0.6, 300, 2600) * fade(0.6, 0.001, 0.025)
-    return crush(out, 1.5)
+    out = np.zeros(int(0.7 * RATE))
+    put_once(out, swing(0.16, 120, 600), 0.0, 0.3)
+    put_once(out, thud(0.5, 50, 1100, 0.1), 0.12, 1.2)
+    put_once(out, clank(rng.uniform(150, 175), 0.5, 0.11, 1600), 0.12, 1.0)
+    return crush(out, 1.8)
 
 
 def shield():
     """A wall of plate is pushed into somebody."""
-    out = ring_of(rng.uniform(170, 200), [1.0, 1.7, 2.4, 3.3, 4.6], 0.45, 0.1)
-    out += noise(0.45, 150, 1100) * fade(0.45, 0.002, 0.04) * 0.9
-    return crush(out, 1.4)
+    out = np.zeros(int(0.45 * RATE))
+    put_once(out, thud(0.4, 70, 900, 0.06), 0.0, 1.0)
+    put_once(out, clank(rng.uniform(120, 140), 0.4, 0.08, 1100), 0.004, 1.0)
+    return crush(out, 1.5)
 
 
 def slam():
     """A limb as large as a tree comes round and lands."""
-    out = np.zeros(int(1.1 * RATE))
-    put_once(out, noise(0.4, 120, 700) * np.sin(np.pi * seconds(0.4) / 0.4) ** 2, 0.0, 0.5)
-    put_once(out, tone(0.8, 95, 30, 0.08) * fade(0.8, 0.002, 0.2), 0.25, 2.4)
-    put_once(out, noise(0.8, 70, 900) * fade(0.8, 0.002, 0.13), 0.25, 1.0)
-    return crush(out, 1.6)
+    out = np.zeros(int(1.2 * RATE))
+    put_once(out, swing(0.4, 90, 450), 0.0, 0.6)
+    put_once(out, thud(0.9, 38, 700, 0.17), 0.27, 1.6)
+    for _ in range(12):
+        put_once(out, thud(0.12, rng.uniform(70, 120), 900, 0.02), 0.3 + abs(rng.normal(0, 0.12)),
+                 rng.uniform(0.1, 0.35))
+    return crush(out, 1.8)
 
 
 def piston():
     """The same of steel."""
     out = np.zeros(int(1.0 * RATE))
-    put_once(out, noise(0.3, 1200, 4500) * fade(0.3, 0.1, 0.05), 0.0, 0.4)
-    put_once(out, ring_of(230, [1.0, 1.51, 2.37, 3.1], 0.7, 0.17), 0.2, 1.1)
-    put_once(out, tone(0.7, 120, 38, 0.05) * fade(0.7, 0.002, 0.13), 0.2, 2.0)
-    return crush(out, 1.5)
+    put_once(out, swing(0.24, 150, 800), 0.0, 0.3)
+    put_once(out, clank(rng.uniform(115, 130), 0.7, 0.14, 1400), 0.2, 1.1)
+    put_once(out, thud(0.7, 44, 900, 0.13), 0.2, 1.4)
+    return crush(out, 1.7)
 
 
 def spear():
-    """Bronze on whatever is in the way."""
-    out = ring_of(rng.uniform(1300, 1700), [1.0, 1.48, 2.1], 0.25, 0.05) * 0.7
-    return out + noise(0.25, 700, 3200) * fade(0.25, 0.001, 0.014)
+    """A point goes in, and the bronze behind it knocks."""
+    out = thud(0.2, 105, 1200, 0.025)
+    put_once(out, clank(rng.uniform(420, 500), 0.12, 0.025, 1700), 0.004, 0.55)
+    return crush(out, 1.2)
 
 
 def spear_many():
@@ -672,9 +712,11 @@ def spear_many():
 
 
 def sword():
-    """Steel: brighter, and it scrapes."""
-    out = ring_of(rng.uniform(2300, 2900), [1.0, 1.34, 1.93], 0.3, 0.06) * 0.7
-    return out + noise(0.3, 2500, 6500) * fade(0.3, 0.02, 0.035) * 0.5
+    """A blade on armor: it bites more than it rings."""
+    out = thud(0.24, 95, 1300, 0.03)
+    put_once(out, clank(rng.uniform(520, 640), 0.18, 0.04, 2200), 0.003, 0.7)
+    put_once(out, noise(0.07, 700, 2400) * fade(0.07, 0.01, 0.018), 0.02, 0.25)
+    return crush(out, 1.2)
 
 
 def sword_many():
@@ -683,8 +725,9 @@ def sword_many():
 
 def butt():
     """The wrong end of a rifle, or a wrench."""
-    out = tone(0.18, rng.uniform(230, 290), 130, 0.03) * fade(0.18, 0.001, 0.03) * 1.3
-    return out + noise(0.18, 400, 1700) * fade(0.18, 0.001, 0.016)
+    out = thud(0.2, 115, 1000, 0.03)
+    put_once(out, clank(rng.uniform(300, 360), 0.09, 0.016, 1200), 0.002, 0.45)
+    return crush(out, 1.2)
 
 
 def butt_many():
@@ -694,39 +737,44 @@ def butt_many():
 def gears():
     """A clockwork arm: it winds, and lets go."""
     out = np.zeros(int(0.7 * RATE))
-    for i in range(5):
-        put_once(out, ring_of(2000, [1.0, 1.7], 0.03, 0.007), i * 0.028, 0.5)
-    put_once(out, ring_of(rng.uniform(380, 430), [1.0, 1.48, 2.1, 2.76], 0.5, 0.14), 0.16, 1.2)
-    put_once(out, tone(0.3, 160, 70, 0.04) * fade(0.3, 0.001, 0.07), 0.16, 1.2)
-    return crush(out, 1.3)
+    for i in range(4):
+        put_once(out, clank(520, 0.04, 0.009, 1500), i * 0.036, 0.35)
+    put_once(out, clank(rng.uniform(165, 190), 0.45, 0.1, 1600), 0.16, 1.1)
+    put_once(out, thud(0.4, 62, 1000, 0.07), 0.16, 1.1)
+    return crush(out, 1.6)
 
 
 def lance():
     """Hooves, and wood that splinters."""
     out = np.zeros(int(0.7 * RATE))
     for at, loudness in [(0.0, 0.5), (0.08, 0.6), (0.15, 0.8)]:
-        put_once(out, hoof(), at, loudness)
+        put_once(out, band(hoof(), 60, 1100), at, loudness)
+    put_once(out, thud(0.4, 60, 1000, 0.08), 0.2, 1.3)
     for _ in range(8):
-        put_once(out, noise(0.04, 900, 3500) * fade(0.04, 0.0008, 0.009),
-                 0.2 + rng.uniform(0, 0.09), rng.uniform(0.4, 1.0))
-    put_once(out, tone(0.25, 180, 70, 0.04) * fade(0.25, 0.001, 0.05), 0.2, 1.3)
-    return out
+        f = rng.uniform(450, 1100)
+        put_once(out, noise(0.04, f, f * 1.8) * fade(0.04, 0.0008, 0.009),
+                 0.2 + rng.uniform(0, 0.11), rng.uniform(0.3, 0.7))
+    return crush(out, 1.4)
 
 
 def ram():
     """A tree trunk against a gate."""
-    out = tone(0.9, 105, 44, 0.06) * fade(0.9, 0.002, 0.16) * 2.2
-    out += noise(0.9, 90, 900) * fade(0.9, 0.002, 0.06)
-    out += tone(0.9, 270, 230, 0.1) * fade(0.9, 0.001, 0.05) * 0.8
-    return crush(out, 1.6)
+    out = thud(0.9, 46, 800, 0.15) * 1.4
+    out += tone(0.9, 190, 150, 0.1) * fade(0.9, 0.001, 0.05) * 0.6
+    for _ in range(6):
+        f = rng.uniform(250, 700)
+        put_once(out, noise(0.06, f, f * 1.8) * fade(0.06, 0.001, 0.014), rng.uniform(0.01, 0.2),
+                 rng.uniform(0.2, 0.5))
+    return crush(out, 1.8)
 
 
 def steam():
     """A blow out of a boiler."""
-    out = tone(0.7, 140, 55, 0.05) * fade(0.7, 0.001, 0.09) * 1.8
-    out += ring_of(330, [1.0, 1.51, 2.76], 0.7, 0.09) * 0.7
-    put_once(out, noise(0.5, 1600, 6000) * fade(0.5, 0.03, 0.12), 0.08, 0.5)
-    return crush(out, 1.3)
+    out = np.zeros(int(0.7 * RATE))
+    put_once(out, thud(0.5, 55, 900, 0.08), 0.0, 1.3)
+    put_once(out, clank(rng.uniform(140, 160), 0.5, 0.09, 1300), 0.0, 0.9)
+    put_once(out, noise(0.4, 400, 1700) * fade(0.4, 0.04, 0.09), 0.06, 0.22)
+    return crush(out, 1.5)
 
 
 # Steps. Those of the giants are always heard, the others only of whoever is selected.
@@ -772,10 +820,10 @@ def giant_foot():
 
 def step_heavy():
     """A boot with plate on it, under far too much muscle."""
-    out = tone(0.2, rng.uniform(150, 185), 70, 0.025) * fade(0.2, 0.001, 0.035) * 1.5
-    out += noise(0.2, 250, 1400) * fade(0.2, 0.001, 0.012) * 0.6
-    put_once(out, ring_of(rng.uniform(750, 950), [1.0, 1.51, 2.37], 0.1, 0.018), 0.012, 0.4)
-    return out
+    out = tone(0.2, rng.uniform(140, 165), 62, 0.025) * fade(0.2, 0.002, 0.04) * 1.4
+    out += noise(0.2, 110, 480) * fade(0.2, 0.002, 0.02) * 0.6
+    put_once(out, clank(rng.uniform(190, 240), 0.12, 0.02, 600), 0.012, 0.35)
+    return band(out, 30, 850, 3.0)
 
 
 def step_heavy_many():
@@ -783,11 +831,11 @@ def step_heavy_many():
 
 
 def step_light():
-    """A boot, a strap and a buckle."""
-    out = tone(0.12, rng.uniform(210, 260), 120, 0.02) * fade(0.12, 0.001, 0.02)
-    out += noise(0.12, 500, 2200) * fade(0.12, 0.001, 0.01) * 0.6
-    put_once(out, noise(0.03, 2800, 5000) * fade(0.03, 0.001, 0.007), 0.045, 0.2)
-    return out
+    """A boot in the dirt."""
+    out = tone(0.14, rng.uniform(170, 210), 90, 0.022) * fade(0.14, 0.002, 0.024)
+    out += noise(0.14, 140, 620) * fade(0.14, 0.003, 0.018) * 0.7
+    put_once(out, noise(0.05, 200, 600) * fade(0.05, 0.008, 0.012), 0.05, 0.3)
+    return band(out, 40, 900, 3.0)
 
 
 def step_light_many():
@@ -796,13 +844,13 @@ def step_light_many():
 
 def step_claws():
     """Three claws, one after the other, and the pad behind them."""
-    out = np.zeros(int(0.13 * RATE))
+    out = np.zeros(int(0.14 * RATE))
     for i in range(3):
-        f = rng.uniform(1900, 3400)
-        put_once(out, noise(0.02, f, f * 1.5) * fade(0.02, 0.0006, 0.004), i * rng.uniform(0.008, 0.014),
-                 rng.uniform(0.5, 1.0))
-    put_once(out, tone(0.08, 190, 110, 0.02) * fade(0.08, 0.002, 0.018), 0.03, 0.9)
-    return out
+        f = rng.uniform(520, 950)
+        put_once(out, noise(0.025, f, f * 1.4) * fade(0.025, 0.001, 0.006),
+                 i * rng.uniform(0.009, 0.015), rng.uniform(0.5, 0.9))
+    put_once(out, tone(0.09, 165, 85, 0.02) * fade(0.09, 0.002, 0.02), 0.028, 1.0)
+    return band(out, 40, 1400, 3.0)
 
 
 def step_claws_many():
@@ -811,11 +859,11 @@ def step_claws_many():
 
 def step_wet():
     """A bare foot that sticks a little."""
-    out = noise(0.17, 250, 1300) * fade(0.17, 0.004, 0.02) * 0.7
-    out += tone(0.17, 160, 90, 0.03) * fade(0.17, 0.002, 0.025)
-    pitch = rng.uniform(260, 380)
-    put_once(out, tone(0.06, pitch, pitch * 2.1, 0.03) * fade(0.06, 0.012, 0.014), 0.06, 0.8)
-    return out
+    out = noise(0.18, 130, 620) * fade(0.18, 0.004, 0.024) * 0.7
+    out += tone(0.18, 140, 75, 0.03) * fade(0.18, 0.002, 0.03)
+    pitch = rng.uniform(170, 250)
+    put_once(out, tone(0.07, pitch, pitch * 1.9, 0.035) * fade(0.07, 0.014, 0.016), 0.06, 0.6)
+    return band(out, 40, 850, 3.0)
 
 
 def step_wet_many():
@@ -823,15 +871,15 @@ def step_wet_many():
 
 
 def step_walker():
-    """A thin metal leg with a small motor."""
-    out = np.zeros(int(0.17 * RATE))
-    t = seconds(0.07)
-    phase = np.cumsum(rng.uniform(620, 720) * (1.0 + 4.0 * t)) / RATE
-    zip_up = np.sin(2 * np.pi * phase) + 0.5 * np.sin(2 * np.pi * phase * 3)
-    put_once(out, zip_up * np.sin(np.pi * t / 0.07), 0.0, 0.3)
-    put_once(out, ring_of(rng.uniform(900, 1100), [1.0, 1.51, 2.37], 0.09, 0.016), 0.065, 0.8)
-    put_once(out, tone(0.08, 240, 140, 0.02) * fade(0.08, 0.001, 0.016), 0.065, 0.9)
-    return out
+    """A metal leg with a small motor, on soft ground."""
+    out = np.zeros(int(0.19 * RATE))
+    t = seconds(0.08)
+    phase = np.cumsum(rng.uniform(190, 220) * (1.0 + 3.0 * t)) / RATE
+    zip_up = np.sin(2 * np.pi * phase) + 0.4 * np.sin(2 * np.pi * phase * 2)
+    put_once(out, zip_up * np.sin(np.pi * t / 0.08), 0.0, 0.25)
+    put_once(out, clank(rng.uniform(250, 300), 0.1, 0.018, 750), 0.07, 0.6)
+    put_once(out, tone(0.11, 190, 90, 0.022) * fade(0.11, 0.002, 0.025), 0.07, 1.0)
+    return band(out, 40, 950, 3.0)
 
 
 def step_walker_many():
@@ -839,16 +887,16 @@ def step_walker_many():
 
 
 def step_wheel():
-    """A turn of an axle: a rattle, a tooth of the ratchet, and now and then a creak."""
+    """A turn of an axle: a rumble, and a tooth of the ratchet."""
     length = 0.42
     shape = np.sin(np.pi * seconds(length) / length)
-    out = noise(length, 90, 420) * shape * 0.5
+    out = noise(length, 70, 260) * shape * 0.6
     for i in range(3):
-        put_once(out, ring_of(rng.uniform(1100, 1350), [1.0, 1.7], 0.05, 0.009),
-                 0.05 + i * 0.12, rng.uniform(0.4, 0.8))
-    pitch = rng.uniform(330, 460)
-    out += band(tone(length, pitch, pitch * 1.25, 0.2, "saw"), 400, 1800) * shape ** 2 * 0.22
-    return out
+        put_once(out, clank(rng.uniform(260, 330), 0.06, 0.01, 750),
+                 0.05 + i * 0.12, rng.uniform(0.4, 0.7))
+    pitch = rng.uniform(150, 200)
+    out += band(tone(length, pitch, pitch * 1.2, 0.2, "saw"), 150, 550) * shape ** 2 * 0.12
+    return band(out, 40, 850, 3.0)
 
 
 def step_wheel_many():
