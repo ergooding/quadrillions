@@ -34,6 +34,8 @@ signal location_picked(world_pos: Vector3)
 ## The player gave an order on the minimap, with whether it was a right click.
 signal spot_ordered(world_pos: Vector3, is_right: bool)
 signal idle_worker_requested
+## The player wants the next wave to come now.
+signal next_wave_requested
 ## The player wants to see the policies and orders.
 signal government_requested
 
@@ -73,6 +75,7 @@ const RESOURCE_WIDTH: float = 84.0
 const SUPPLIES_WIDTH: float = 106.0
 const COUNT_WIDTH: float = 76.0
 const BAR_BUTTON: float = 30.0
+const CALL_WIDTH: float = 34.0
 ## Buttons for the units a building is training.
 ## Narrow enough for twelve in a row.
 const QUEUE_BUTTON_SIZE := Vector2(42.0, 42.0)
@@ -192,6 +195,9 @@ var _resource_labels: Dictionary = {}   # resource id -> Label
 var _drain_labels: Dictionary = {}      # resource id -> Label
 var _icon_studio: IconStudio = null
 var _wave_label: Label = null
+## Only there in a mode in which waves can be called.
+var _call_button: ConsoleButton = null
+var _wave_clock: Control = null
 ## The numbers of units, locals and kills.
 var _count_labels: Array[Label] = []
 var _town_hall_bar: Control = null
@@ -813,6 +819,8 @@ func setup(
 	_improvements = improvements
 	_unit_orders = unit_orders
 	_wave_spawner = horde_manager.get_wave_spawner()
+	if _wave_spawner.can_call:
+		_add_call_button()
 	_town_hall = town_hall
 	_take_pictures(town_hall.get_meta("building_data"))
 	_horde_manager.unit_killed.connect(func() -> void: _kill_count += 1)
@@ -1094,7 +1102,7 @@ func _add_count(row: Control, title: String, x: float) -> void:
 	_count_labels.append(number)
 
 
-## The pause button, what comes next, and below that the health of the Town Hall.
+## The pause button, what comes next with the button to call it, and below that the health of the Town Hall.
 func _build_wave_clock(row: Control) -> void:
 	var clock_area := Control.new()
 	clock_area.anchor_left = 0.5
@@ -1132,6 +1140,23 @@ func _build_wave_clock(row: Control) -> void:
 	_town_hall_bar.position = Vector2(0.0, 21.0)
 	_town_hall_bar.size = Vector2(state.size.x, 9.0)
 	state.add_child(_town_hall_bar)
+	_wave_clock = clock_area
+
+
+## Beside what comes next.
+func _add_call_button() -> void:
+	_call_button = ConsoleButton.new()
+	_call_button.icon = UiArt.icon("call_wave")
+	_call_button.has_small_icon = true
+	_call_button.position.x = 288.0 + 6.0
+	_call_button.size = Vector2(CALL_WIDTH, BAR_BUTTON)
+	_call_button.pressed.connect(func() -> void: next_wave_requested.emit())
+	_attach_tooltip(_call_button, "Call the next wave", "[F11]", func() -> String:
+		var problem := _wave_spawner.call_problem()
+		return problem if problem != "" else (
+			"It sets out now instead of in %s. It is as large as it would have been." % clock(
+				_wave_spawner.time_to_next_wave())))
+	_wave_clock.add_child(_call_button)
 
 
 ## Everything that isn't part of playing. Time stands still while it is open.
@@ -1623,6 +1648,8 @@ func refresh() -> void:
 	for i: int in range(counts.size()):
 		_count_labels[i].text = str(counts[i])
 	_wave_label.text = _wave_text()
+	if _call_button != null:
+		_call_button.dimmed = _wave_spawner.call_problem() != ""
 	_town_hall_health = 0.0
 	if is_instance_valid(_town_hall):
 		_town_hall_health = (

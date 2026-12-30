@@ -17,5 +17,15 @@ extends Resource
 ## ones that know before that keeps the others from sending waves.
 @export var warning_time: float = 300.0
 
+## Light troops that come with every wave on top of what the WaveSchedule of the world makes: so
+## many with the first, so many more with each after it, and never more than most_light_troops.
+## Like everything in a wave, they go by the danger of the world. See WavePlan.
+@export var more_light_troops: int = 0
+@export var more_light_each_wave: int = 0
+@export var most_light_troops: int = 0
+
+## The player can have the next wave come before its time, see WaveSpawner.call_next_wave.
+@export var can_call_waves: bool = false
+
 ## Reaching this wins every mission in this mode, whatever else it asks for, or null.
 @export var always_wins: MissionGoal = null

@@ -154,6 +154,7 @@ Rationale:
 
 ### Waves
 - A `WaveSchedule` (`resources/wave_data/`) has the rules, and a `WavePlan` makes the waves of a run from it, the seed and the danger. A wave is always the same when it is asked for again, so the preview can show the next one.
+- The `GameMode` adds light troops on top of the schedule (`more_light_troops` and what follows it) and says whether waves can be called (`WaveSpawner.call_next_wave`). So one kind of world has different waves in each mode.
 
 ### Progress, missions and government
 - `Progress` (autoload) knows the technologies of the run and all bonuses that apply. A system that uses a number asks `Progress.factor(stat)`, and never where a bonus comes from. `Research`, `Government`, the supplies shortage and the faction's assets only add and remove `StatBonus` lists.

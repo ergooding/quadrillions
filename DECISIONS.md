@@ -8,6 +8,15 @@ What was decided, when and why, newest first.
 
 Add an entry when a choice is made. If a later choice replaces it, add a new entry and note that on the old one, rather than rewriting it. Entries are Evan's decisions, or suggestions Evan agreed to. Details Claude picked that Evan hasn't confirmed are marked **Unconfirmed**.
 
+## 2026-12-30
+
+### Waves runs and uprisings start with a horde, and waves can be called early
+- **Decided by Evan:** way more low-level enemies in the waves of uprisings and Waves runs, right from the start, and a way to send a wave early.
+- **Result:** in `main` (#71, #72). Light troops come on top of what a wave had, so nothing else gets fewer. This replaces "the first wave stays small" in "The heavy hordes come early", and its sizes and those of "Towers are far stronger than units" for this mode. Exploration and the tutorial keep theirs.
+- **Unconfirmed:**
+  - 175 more light troops with the first wave, 125 more with each after it, and never more than 700, times the danger of the world. In a Waves run that makes about 200, 600, 1,000 and 1,300 locals in the first four, where it was 27, 300, 570 and 780. The final assault has about 3,300 instead of 2,600. In scripted fights without walls, four towers, which is what the timber at the start pays for, held the first wave, three just about, and two didn't. 16 towers just held the second, where it took about ten before.
+  - The button with two red arrows beside the countdown, and F11. That the time before the next wave then runs in full. That a wave can be called once the last of the one before has set out, so that they can overlap. That the final assault asks first. That calling early pays nothing. That Exploration doesn't have it.
+
 ## 2026-12-29
 
 ### Spear Guards clank less as they march
@@ -254,7 +263,7 @@ Towers and units have different jobs. Units fight each other for longer, on excu
   - Gun Tower 30 damage (was 5). Scatter Tower 10 (was 3.5), with a splash of 2 (was 1.6). Mortar 120 (was 20), with a splash of 2.5 (was 2). The Town Hall's own gun as a Citadel 70 (was 14).
   - Units that stand alone have about three times the health. Squads and vehicles have between 1.2 and 2.7 times as much, because walls must stay stronger. To make up for it, armor takes 2 off every hit on Bulwarks and 1 on Maulers, and Maulers do 7 damage (was 5).
   - What bursts or stomps, and walking buildings, do three times the damage, which only keeps up with the natives. Fire does about twice as much.
-  - 120 seconds before the first wave (was 60), 240 between waves (was 120) and 300 before the final assault (was 180). This replaces the times in "More time between waves". Waves grow by a third more, because the player has more time to build: about 240, 630 and 1,100 natives in the second, fourth and sixth, where it was 190, 480 and 860. This replaces the sizes in "The heavy hordes come early".
+  - 120 seconds before the first wave (was 60), 240 between waves (was 120) and 300 before the final assault (was 180). This replaces the times in "More time between waves". Waves grow by a third more, because the player has more time to build: about 240, 630 and 1,100 natives in the second, fourth and sixth, where it was 190, 480 and 860. This replaces the sizes in "The heavy hordes come early". For Waves runs and uprisings the sizes were changed again on 2026-12-30, see "Waves runs and uprisings start with a horde, and waves can be called early".
   - Guards come out of a settlement every 45 seconds (was 18), because each lasts longer.
 
 ### The load menu starts with the last quicksave and the last system save
@@ -692,6 +701,8 @@ In Exploration, natives come from specific buildings in bases out in the wild. A
 Evan asked for all open issues to be worked out and built on one branch, `issues-autonomy`, without anybody to ask, and to review the result afterwards. Evan's direction for it: a hybrid of 4X and roguelike, whose levels combine unit-based RTS and tower defense in the way of They Are Billions. Unless an entry says that Evan decided it, **everything in this section is Claude's pick and Unconfirmed**, the numbers included. [docs/ISSUE_REVIEW.md](docs/ISSUE_REVIEW.md) goes through it issue by issue. Evan had the branch merged into `main` later that day. The merge confirms none of the picks.
 
 ### The heavy hordes come early
+**Changed on 2026-12-30** for Waves runs and uprisings, by "Waves runs and uprisings start with a horde, and waves can be called early".
+
 The size, length and density that the seventh wave had are there from about the fourth, and the waves before it are as dense for their number of settlements.
 - **Why:** Evan found that wave the first one heavy and long enough for the towers to really shoot, and seeing towers churn through hordes is part of the fun. The mix of weaker natives and how densely they come were what worked.
 - **Result:** in `main`, on every kind of world.

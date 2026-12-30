@@ -162,7 +162,7 @@ Building relative to other buildings only works if the player can see the rules,
 
 ## What is on the screen
 The map gets as much of the window as possible.
-- **The top bar** has everything that counts at any time: resources, the pause button, the next wave with the health of the Town Hall below it, the number of units, locals and kills, policies, the handbook and the menu.
+- **The top bar** has everything that counts at any time: resources, the pause button, the next wave with the health of the Town Hall below it and the button to call it, the number of units, locals and kills, policies, the handbook and the menu.
 - **At the bottom** are the minimap on the left and the commands on the right. What is selected or being placed shows beside the commands, and only while there is something.
 - **On an ultrawide screen**, more than twice as wide as high, what is selected is in the middle instead, the commands stay on the right, and the minimap in its corner is larger. Panels and letters are only as large as on a screen with 1080 lines, so the rest goes to the map.
 - **The mission** is a small sheet at the top right, which F9 hides, together with the task over the map if there is one.
@@ -187,6 +187,7 @@ The controls are those of Warcraft 3, with its default keys. **A letter presses 
 | Q, E while placing a building | Turn it. For walls, these are the edge first and the circle |
 | P, U, R, Y | Train a worker, upgrade, repair, rally point |
 | Esc | One step back: calls off what is being placed or ordered, takes back the last unit in training, the last upgrade or research of a building, or lets go of the selection. With nothing of that left, it opens the menu, and closes it again |
+| F11 | Call the next wave early, in the mode Waves |
 | F8 or the key left of 1, Backspace | The next idle worker, the Town Hall |
 | Arrow keys, edges of the window | Move the camera |
 | Wheel, Page Up, Page Down | Zoom; the wheel goes towards the cursor |
@@ -349,7 +350,7 @@ The Town Hall issues decrees, and higher levels bring more of them.
 What wins a run depends on its mission. The tracker at the top right shows how far along it is.
 
 Every mission is played in one of two modes:
-- **Waves**: everything is in view from the start, and waves come on a timer.
+- **Waves**: everything is in view from the start, and waves come on a timer. They have many more light troops than in Exploration, right from the first, and the player can call the next one early.
 - **Exploration**: the map lies in fog, and nothing comes until the player finds the first settlement. Destroying every building of the locals always wins it. Missions of a campaign can offer another way, such as shipping resources.
 
 The goals:
@@ -373,7 +374,8 @@ Enemies flow to the Town Hall like water down a drain. Every cell has a height, 
 - **Seeds**: every run has a new seed, which bends the ways of each enemy type differently. The same seed and layout always give the same streams.
 - **Waves come from the main halls of the local settlements**, which are outlined in red and shown on the minimap once they are known. The first two waves come from the one nearest to the Town Hall by foot, the next two from the nearest two and so on, and the final assault from all of them. Nothing can be built on a settlement. When some of its main halls are destroyed, waves get smaller by their share, and without any left, no more waves come.
 - **Time to prepare**: 120 seconds before the first wave (in Exploration, counted from finding the first settlement), 240 before each of the next and 300 before the final assault, counted from when the last enemy of a wave has set out.
-- **What is in a wave** follows from rules rather than a list. Every wave has a strength, measured in Gun Towers (see "Sizes"), that grows with its number and with the danger of the world. Each local takes up what its size is worth, and fire carriers and medics twice that. The first is small, and from the second on they are hordes that keep the towers firing: about 240 locals, then 430, then 630 and more. They set out over 40 seconds. About half of it is light troops, by far the most numerous. The rest is divided over up to three other types, picked by the seed of the run. The files in `resources/wave_data/` have the rules for each kind of world.
+- **Calling a wave early**: in the mode Waves, the button with the red arrows beside the countdown, or F11, has the next wave set out at once. It is as large as it would have been, and the time before the one after it then runs in full. It works as soon as the last of the wave before has set out, so waves can overlap. The final assault asks first.
+- **What is in a wave** follows from rules rather than a list. Every wave has a strength, measured in Gun Towers (see "Sizes"), that grows with its number and with the danger of the world. Each local takes up what its size is worth, and fire carriers and medics twice that. In Exploration the first is small, and from the second on they are hordes that keep the towers firing: about 300 locals, then 570, then 780 and more. In the mode Waves, more light troops come on top (`resources/game_modes/waves.tres`), which makes about 200 in the first, then 600, 1,000 and 1,300. They set out over 40 seconds. About half of it is light troops, by far the most numerous. The rest is divided over up to three other types, picked by the seed of the run. The files in `resources/wave_data/` have the rules for each kind of world.
 - **Crowds spill over.** If more of a wave comes to a gap than can get through, those who would have to wait take another way in, as long as that is quicker than waiting and at most half as long again. Small and fast locals take up less room. Who goes where depends on their lane and on how large the wave is, not on who happens to stand there, so the route preview shows it.
 
 ## The locals

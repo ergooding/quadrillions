@@ -134,6 +134,8 @@ var _holding := Holding.new()
 
 ## The waves for this run. Set by main.gd before add_child.
 var wave_plan: WavePlan = null
+## Whether the player can call waves early. Set by main.gd before add_child.
+var can_call_waves: bool = false
 
 ## Set by main.gd. Knows the player's units, for enemies that hurt several at once.
 var unit_manager: UnitManager = null
@@ -243,6 +245,7 @@ func _build_spawner() -> void:
 	_spawner = WaveSpawner.new()
 	_spawner.name = "WaveSpawner"
 	_spawner.plan = wave_plan
+	_spawner.can_call = can_call_waves
 	_spawner.map = map
 	_spawner.native_buildings = native_buildings
 	_spawner.has_room = func() -> bool: return units.size() < MAX_UNITS

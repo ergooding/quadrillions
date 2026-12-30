@@ -12,6 +12,8 @@ var count: int = 0
 
 var _schedule: WaveSchedule = null
 var _civilization: Civilization = null
+## Says how many light troops come on top.
+var _mode: GameMode = null
 var _seed: int = 0
 var _danger: float = 1.0
 ## From 0 to 1, how much is left of the natives.
@@ -22,12 +24,13 @@ var _assault_at: int = -1
 
 static func create(
 		schedule: WaveSchedule, civilization: Civilization, run_seed: int, danger: float,
-		wave_count: int) -> WavePlan:
+		wave_count: int, mode: GameMode) -> WavePlan:
 	var result := WavePlan.new()
 	result._schedule = schedule
 	result._civilization = civilization
 	result._seed = run_seed
 	result._danger = danger
+	result._mode = mode
 	result.count = wave_count
 	result._assault_at = wave_count - 1
 	return result
@@ -68,7 +71,8 @@ func _make_wave(index: int) -> WaveData:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([_seed, "wave", index])
 	var assault := is_assault(index)
-	var strength := _danger * _strength * _civilization.numbers * (
+	var scale := _danger * _strength * _civilization.numbers
+	var strength := scale * (
 		_schedule.first_strength + _schedule.more_each_wave * index
 		+ _schedule.more_squared * index * index
 	)
@@ -96,7 +100,10 @@ func _make_wave(index: int) -> WaveData:
 		var option := _pick(choices, rng)
 		choices.erase(option)
 		left -= _add(result, option, roundi(special / kinds / _worth_of(option)))
-	_add(result, _schedule.plain, maxi(roundi(left / _worth_of(_schedule.plain)), 1))
+	var more := mini(
+		_mode.more_light_troops + _mode.more_light_each_wave * index, _mode.most_light_troops)
+	_add(result, _schedule.plain,
+		maxi(roundi(left / _worth_of(_schedule.plain)), 1) + roundi(more * scale))
 
 	result.spawn_rate = maxf(
 		_schedule.spawn_rate, result.total_count() / _schedule.longest_spawn

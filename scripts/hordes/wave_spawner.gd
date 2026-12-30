@@ -20,6 +20,8 @@ var map: MapData = null
 var native_buildings: NativeBuildings = null
 ## Set by HordeManager: returns whether another enemy fits on the map. The rest of a wave waits.
 var has_room: Callable = Callable()
+## Whether the player can have the next wave come before its time, if the mode says so.
+var can_call: bool = false
 ## Turn this off to hold the waves back. The time until the next one stops too.
 var enabled: bool = true
 ## True until the player has met the natives, if the mode of the run says that they wait for
@@ -41,6 +43,8 @@ var _spawn_accumulator: float = 0.0
 ## The settlements that the player has met, in that order. Waves come from the first of them,
 ## and then from the nearest first. Empty once they are destroyed before they could warn others.
 var _met: Array[Settlement] = []
+## Seconds that the wave on its way came before its time, because the player called it.
+var seconds_skipped: float = 0.0
 var _state: int = 0   # 0=waiting_first, 1=between_waves, 2=spawning, 3=done
 
 var _timer: float = 0.0
@@ -77,6 +81,32 @@ func _process(delta: float) -> void:
 			_tick_spawn(delta)
 		3:
 			pass  # All done, nothing to do
+
+
+## Why the player can't call the next wave now, or "" if they can. Waves can overlap, but each
+## has to have set out before the next is called.
+func call_problem() -> String:
+	if not can_call:
+		return "Waves can't be called here."
+	if not enabled:
+		return "The waves are turned off."
+	if is_spawning():
+		return "This wave is still setting out."
+	if is_done() or are_natives_beaten():
+		return "No more waves are coming."
+	if waits_for_contact or current_senders().is_empty():
+		return "Nobody is left to send."
+	return ""
+
+
+## Have the next wave set out now instead of when its time comes. The time before the one after
+## it runs from then on, in full.
+func call_next_wave() -> void:
+	if call_problem() != "":
+		return
+	seconds_skipped = _timer
+	_timer = 0.0
+	_begin_wave(_wave_index)
 
 
 func _begin_wave(index: int) -> void:
@@ -127,6 +157,7 @@ func _advance_to_next_wave() -> void:
 		all_waves_completed.emit()
 		return
 
+	seconds_skipped = 0.0
 	_wave_index = next_index
 	_timer = plan.wave(next_index).delay_before
 	_state = 1

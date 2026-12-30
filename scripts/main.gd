@@ -580,8 +580,9 @@ func _build_horde_manager() -> void:
 	_horde_manager.process_mode = Node.PROCESS_MODE_PAUSABLE
 	_horde_manager.wave_plan = WavePlan.create(
 		_setup.world_type.waves, _map.civilization, _map.run_seed, _setup.danger,
-		_setup.mission.wave_count()
+		_setup.mission.wave_count(), _setup.mission.mode
 	)
+	_horde_manager.can_call_waves = _setup.mission.mode.can_call_waves
 	_horde_manager.map = _map
 	_horde_manager.camera_rig = _camera_rig
 	_shots = Shots.new()
@@ -1000,6 +1001,7 @@ func _wire_signals() -> void:
 	_hud.spot_ordered.connect(_on_spot_ordered)
 	_hud.idle_worker_requested.connect(_select_idle_worker)
 	_hud.government_requested.connect(_open_government)
+	_hud.next_wave_requested.connect(_on_next_wave_requested)
 	_placer.placement_done.connect(_on_placement_done)
 	_selection.changed.connect(_on_selection_changed)
 	_placer.building_placed.connect(_on_building_placed)
@@ -1460,6 +1462,22 @@ func _on_placement_refused(reason: String) -> void:
 	_hud.show_message(reason, UiArt.RED, true)
 
 
+## Have the next wave come now. The final assault asks first, because it can end the run.
+func _on_next_wave_requested() -> void:
+	var spawner := _horde_manager.get_wave_spawner()
+	var problem := spawner.call_problem()
+	if problem != "":
+		_hud.show_message(problem, UiArt.RED, true)
+	elif spawner.is_assault():
+		ConfirmWindow.ask(
+			self, "Call the final assault?",
+			"It comes from every settlement at once, %s before its time." % HUD.clock(
+				spawner.time_to_next_wave()),
+			"Call it", "Wait", spawner.call_next_wave)
+	else:
+		spawner.call_next_wave()
+
+
 func _on_wave_started(index: int, size: int) -> void:
 	if index == 0:
 		_hud.flash("The locals have been alerted to your presence")
@@ -1572,6 +1590,8 @@ func _press_general_key(key: InputEventKey) -> bool:
 			_select_idle_worker()
 		KEY_F9:
 			_hud.toggle_tracker()
+		KEY_F11:
+			_on_next_wave_requested()
 		KEY_BACKSPACE:
 			var town_hall := BuildGrid.get_unique("town_hall")
 			if town_hall != null:

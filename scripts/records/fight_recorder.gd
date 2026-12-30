@@ -319,6 +319,7 @@ func _on_wave_started(index: int, size: int) -> void:
 	_begin_round(index + 1, size)
 	_note("wave", {
 		"nr": index + 1, "size": size, "types": types,
+		"called_early": roundi(horde_manager.get_wave_spawner().seconds_skipped),
 		"from": horde_manager.get_wave_spawner().current_senders().map(
 			func(sender: NativeBuilding) -> Array: return _cell_of(sender.position))})
 

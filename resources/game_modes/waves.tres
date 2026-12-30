@@ -7,3 +7,7 @@ script = ExtResource("game_mode")
 id = "waves"
 display_name = "Waves"
 description = "You see the whole map from the start, and the locals come in waves by themselves, stronger every time. Hold out."
+more_light_troops = 175
+more_light_each_wave = 125
+most_light_troops = 700
+can_call_waves = true
