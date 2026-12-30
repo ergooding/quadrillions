@@ -25,6 +25,11 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 - **Result:** one step on GitHub builds, tests and publishes `main`, and the download is less than half as large. "Releases" in [TECH.md](TECH.md) says how. This replaces building in the cloud and publishing from Evan's PC.
 - **Unconfirmed:** that it never publishes by itself after a push. That the unpacked game takes about 840 MB instead of 360 for the smaller download. That Defender no longer scans each release. The words in every release.
 
+### Walls are kept in groups under the numbers, like units
+- **Decided by Evan:** walls can be put into groups that share the hotkeys of unit groups, to raise and lower groups of walls for different scenarios.
+- **Result:** in `main`. The numbers took any building already, but walls that were lost and rebuilt dropped out, and a group could come back with its towers leading, where L and A do nothing.
+- **Unconfirmed:** that units and walls share the ten numbers, but not a group. That whatever of the same kind is built in the place of a lost building takes its place in the group, for all buildings that can't walk. That the type that led when the group was kept leads again. That a number only selects, and L or A does the rest.
+
 ### Selecting all walls goes by whether they are lowered
 - **Decided by Evan:** "select all" takes the state of a wall into account, lowered or raised, and only matches the same kind.
 - **Result:** in `main`. A double click or Ctrl+click on a lowered wall takes the lowered ones in view, and on a standing wall the standing ones.

@@ -50,6 +50,9 @@ var own_unit: PlayerUnit:
 var _lead: Variant = null
 ## Number -> Array of what is kept under it.
 var _groups: Dictionary = {}
+## Number -> cell -> id of the building that was kept there. One of the same kind that is built
+## there later takes the place of one that is gone. Those that can walk have no place.
+var _group_places: Dictionary = {}
 
 ## The meshes of outlines: footprint -> Mesh
 static var _outlines: Dictionary = {}
@@ -220,12 +223,18 @@ func center() -> Vector3:
 # ---------------------------------------------------------------------------
 
 ## Keep the selected units or buildings under a number, or add them to those there. Returns
-## how many it has now. Natives can't be kept.
+## how many it has now. Natives can't be kept. The one that leads comes first, so that its
+## commands show again.
 func keep_group(number: int, add: bool) -> int:
 	if building == null and own_unit == null:
 		return 0
-	var things := _joined(_group(number) if add else [], all())
+	var things := _joined(_group(number) if add else [_lead], all())
+	var places: Dictionary = _group_places.get(number, {}) if add else {}
+	for thing: Variant in things:
+		if thing is Node3D and not can_walk(thing):
+			places[BuildGrid.footprint_of(thing).position] = _id_of(thing)
 	_groups[number] = things
+	_group_places[number] = places
 	return things.size()
 
 
@@ -238,13 +247,32 @@ func select_group(number: int) -> bool:
 	return true
 
 
-## What is kept under a number and still there.
+## What is kept under a number and still there, or there again.
 func _group(number: int) -> Array:
-	return _groups.get(number, []).filter(func(thing: Variant) -> bool:
+	var result: Array = _groups.get(number, []).filter(func(thing: Variant) -> bool:
 		return (
 			is_instance_valid(thing) and _is_there(thing)
 			and not (thing is Node3D and not thing.is_inside_tree())
 		))
+	var known: Dictionary = {}
+	for thing: Variant in result:
+		known[thing] = true
+	var places: Dictionary = _group_places.get(number, {})
+	for cell: Vector2i in places:
+		var there := BuildGrid.get_building(cell)
+		if there == null:
+			there = BuildGrid.site_at(cell)
+		if (
+			there != null and not known.has(there) and _id_of(there) == places[cell]
+			and BuildGrid.footprint_of(there).position == cell
+		):
+			known[there] = true
+			result.append(there)
+	return result
+
+
+static func _id_of(building_node: Node3D) -> String:
+	return (building_node.get_meta("building_data") as BuildingData).id
 
 
 func _process(_delta: float) -> void:
@@ -501,6 +529,7 @@ static func _is_lowered(thing: Variant) -> bool:
 ## only go with natives, and units and other buildings only with buildings that can walk.
 static func _joined(first: Array, others: Array) -> Array:
 	var result: Array = []
+	var known: Dictionary = {}   # there can be hundreds of walls
 	var has_natives := false
 	var has_units := false
 	var has_fixed := false
@@ -509,11 +538,12 @@ static func _joined(first: Array, others: Array) -> Array:
 		var is_unit := thing is PlayerUnit
 		var is_fixed: bool = thing is Node3D and not can_walk(thing)
 		if (
-			result.has(thing) or (not result.is_empty() and is_native != has_natives)
+			known.has(thing) or (not result.is_empty() and is_native != has_natives)
 			or (is_unit and has_fixed) or (is_fixed and has_units)
 		):
 			continue
 		result.append(thing)
+		known[thing] = true
 		has_natives = has_natives or is_native
 		has_units = has_units or is_unit
 		has_fixed = has_fixed or is_fixed
@@ -789,9 +819,12 @@ func save(links: SaveLinks) -> Dictionary:
 	for number: int in _groups:
 		result[number] = _group(number).map(links.number_of).filter(
 			func(link: int) -> bool: return link != SaveLinks.NONE)
-	return result
+	return {"things": result, "places": _group_places}
 
 
 func restore(saved: Dictionary, links: SaveLinks) -> void:
-	for number: int in saved:
-		_groups[number] = saved[number].map(links.thing)
+	# Older ones have nothing but the things.
+	var things: Dictionary = saved.get("things", saved)
+	for number: int in things:
+		_groups[number] = things[number].map(links.thing)
+	_group_places = saved.get("places", {})

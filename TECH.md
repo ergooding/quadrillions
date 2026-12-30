@@ -148,6 +148,7 @@ Rationale:
 - `GameMenu` is the menu during a run. It steps aside for the windows it opens, and must be closed with `leave` before the scene changes, or the next one would start paused.
 - The interface size is `content_scale_factor` of the window (`Settings`), lowered further in ultrawide windows. `UiArt` draws its letters again when it changes.
 - `SelectionIcons` shows a selection of several things, from `Selection.subgroups()`. A click goes through `HUD.selection_picked` to `Selection.pick`.
+- A group under a number (`Selection.keep_group`) also remembers the cells and ids of its buildings, so that one built again in the place of a lost one belongs to it.
 - `IconStudio` takes a picture of each model at the start and hands it to `UiArt.set_icon`. What has no model, and headless runs, use the painted icon from `IconArt`.
 - `PixelFont.fill` draws the letters for the pixels of the window, so that all strokes are equally thick at any size. `UiArt` fills the fonts again when the window's scale changes.
 - `BuildingActions.of` works out what a building can be told to do from its parts. The HUD draws a button for each result, and `main.gd` carries it out by its type.
