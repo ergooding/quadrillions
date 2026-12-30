@@ -24,6 +24,12 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 - **Result:** in `main`, `.claude/skills/add-unit/`.
 - **Unconfirmed:** its steps, and that it asks Evan first only if a unit needs a new system.
 
+### Two light units fill a spot like a medium one
+Light units still move freely past each other. But two in a single space act like a unit in medium armor stands there, so no third one stands with them.
+- **Why:** they could compress too much, a huge number in a very small space. This should help with positioning in combat.
+- **Result:** in `main`, for the player's units.
+- **Unconfirmed:** that it is about room only, so the two keep their light armor and don't close the way for locals. That it doesn't count for locals, whose dense swarms Evan likes. That a spot is as large as a cell, that whoever stood there first stays, and that one without room at its enemy goes for another one or waits right behind. That it doesn't count for those at work or dug in.
+
 ### Buildings are metal, wood is dark and oiled, and clay is modeled
 - **Decided by Evan**, after seeing the four materials in the game: the Town Hall should be more metal than wood and cloth, and all buildings used wood in places where metal is more appropriate. Cloth is used sparingly. Wood is dark and oiled. Clay should look like something between what it was and the characters of the game Clayfighter. That game only says how clay looks: designs stay our own.
 - **Unconfirmed:**

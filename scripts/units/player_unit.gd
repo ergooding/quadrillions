@@ -146,6 +146,16 @@ var has_risen: bool = false
 ## True if it was on a cliff a moment ago.
 var was_climbing: bool = false
 
+## How long it has been standing, in looks of Crowding.
+var stood_for: int = 0
+## Where Crowding found room for it while it fights, or INF.
+var room_at: Vector3 = Vector3.INF
+## The enemy that it wants to get at, but there is no room beside it yet. Or null.
+var waits_for: HordeUnit = null
+## The last one like that, and seconds in which it goes for any other one first.
+var avoids: HordeUnit = null
+var avoids_left: float = 0.0
+
 ## Set when the way to the post or task must be worked out again.
 var needs_path: bool = false
 

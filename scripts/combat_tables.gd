@@ -99,7 +99,7 @@ static func apply() -> void:
 	problems.clear()
 	_sizes = _rows_of("sizes.csv", ["worth"])
 	_jobs = _rows_of("jobs.csv", ["siege_time", "damage_share", "heavier"])
-	_armors = _rows_of("armor.csv", DAMAGE_TYPES + ["closes", "holds"])
+	_armors = _rows_of("armor.csv", DAMAGE_TYPES + ["closes", "holds", "shares"])
 	for kind: String in ARMOR_TYPES:
 		if not _armors.has(kind):
 			problems.append("armor.csv: \"%s\" has no row" % kind)
@@ -285,6 +285,7 @@ static func _set_armor(data: EntityData, row: Dictionary) -> PackedStringArray:
 		data.abilities.append(armor)
 	armor.kind = kind as ArmorAbility.Kind
 	var usual: Dictionary = _armors[ARMOR_TYPES[kind]]
+	armor.shares = int(usual.get("shares", "0"))
 	var against := PackedFloat32Array()
 	for type: String in DAMAGE_TYPES:
 		var cell: String = row.get("against_" + type, "")

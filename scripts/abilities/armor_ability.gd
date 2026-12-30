@@ -16,6 +16,10 @@ const DAMAGE_NAMES: Array[String] = [
 ## Heavier bodies push lighter ones aside, and never the other way round.
 @export var kind: Kind = Kind.LIGHT
 
+## So many who stand together fill a spot like one unit of the next heavier kind, and nobody else
+## stands there. 0 if that doesn't matter for it. For the player's units, see Crowding.
+@export var shares: int = 0
+
 ## The share of each type of damage that it takes off, in the order of Damage. Less than 0 makes
 ## the damage larger.
 @export var against: PackedFloat32Array = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]

@@ -85,6 +85,7 @@ var deaths := UnitDeaths.new()
 ## Set when buildings came or went, which may be where units stand.
 var _check_stands: bool = false
 var _traits: UnitTraits = null
+var _crowding := Crowding.new()
 
 
 func _ready() -> void:
@@ -384,6 +385,7 @@ func _physics_process(delta: float) -> void:
 			_traits.tick(unit, delta)
 	_traits.update(delta)
 	at = Telemetry.lap(&"UnitManager/units", at)
+	_crowding.update(units)
 	_separate(delta)
 	at = Telemetry.lap(&"UnitManager/keeping apart", at)
 	_remove_dead()
@@ -607,6 +609,8 @@ func _begin_order(unit: PlayerUnit, order: PlayerUnit.Order) -> void:
 	unit.was_sent = true
 	unit.is_under_way = false
 	unit.is_off_duty = false
+	unit.room_at = Vector3.INF
+	unit.waits_for = null
 	unit.queued = []
 	unit.needs_path = true
 
@@ -724,6 +728,9 @@ func _update_unit(unit: PlayerUnit, delta: float) -> void:
 		pass   # it stays where it is until the blow has landed
 	elif stops_to_fight and unit.squad == null:
 		_attack(unit)
+		_go_to_room(unit, delta)
+	elif unit.room_at != Vector3.INF or unit.waits_for != null:
+		_go_to_room(unit, delta)
 	elif unit.pack_left > 0.0:
 		unit.show_work()
 	# On guard a squad gets to its place first, and fights what is beside its way.
@@ -855,6 +862,9 @@ func _think(unit: PlayerUnit) -> void:
 			unit.mover.held = 1.0
 			unit.mover.pace = INF
 	unit.grudge_left = maxf(unit.grudge_left - THINK_INTERVAL, 0.0)
+	unit.avoids_left -= THINK_INTERVAL
+	if unit.avoids_left <= 0.0:
+		unit.avoids = null
 	unit.assailant = _assailant_of(unit)
 	unit.target = _choose_target(unit)
 	if unit.target == null:
@@ -957,6 +967,8 @@ func _choose_target(unit: PlayerUnit) -> HordeUnit:
 		return unit.assailant
 
 	near_post.sort_custom(func(a: HordeUnit, b: HordeUnit) -> bool:
+		if unit.avoids != null and (a == unit.avoids) != (b == unit.avoids):
+			return b == unit.avoids
 		if a.is_building() != b.is_building():
 			return b.is_building()
 		return from.distance_squared_to(a.position) < from.distance_squared_to(b.position))
@@ -1132,9 +1144,32 @@ func _step_aside(unit: PlayerUnit, delta: float) -> void:
 		unit.squad.step_aside(step)
 
 
+## Go where Crowding found room, while it fights or waits.
+func _go_to_room(unit: PlayerUnit, delta: float) -> void:
+	if unit.room_at == Vector3.INF:
+		return
+	var next := unit.position.move_toward(unit.room_at, unit.mover.speed * unit.mover.ground_pace * delta)
+	if next.is_equal_approx(unit.room_at) or not BuildGrid.is_free(BuildGrid.world_to_cell(next)):
+		unit.room_at = Vector3.INF
+	if BuildGrid.is_free(BuildGrid.world_to_cell(next)):
+		unit.position = next
+
+
 ## Push apart units that overlap, so that a squad doesn't look like one unit.
 ## Units standing at their post stay where they are, and so do those holding theirs.
 func _separate(delta: float) -> void:
+	# Who is where, so that nobody has to look at everybody.
+	var side := 1.0
+	for unit: PlayerUnit in units:
+		if unit.squad == null:
+			side = maxf(side, unit.data.radius * 2.0)
+	var squares: Dictionary = {}   # square -> places in units
+	for i: int in range(units.size()):
+		if units[i].squad == null:
+			var square := Vector2i((Vector2(units[i].position.x, units[i].position.z) / side).floor())
+			if not squares.has(square):
+				squares[square] = PackedInt32Array()
+			squares[square].append(i)
 	for i: int in range(units.size()):
 		var unit := units[i]
 		# Squads walk in a column, and others may pass through.
@@ -1142,18 +1177,23 @@ func _separate(delta: float) -> void:
 			continue
 		if unit.target == null and not unit.mover.is_walking():
 			continue
-		if unit.order == PlayerUnit.Order.HOLD:
+		if unit.order == PlayerUnit.Order.HOLD or unit.room_at != Vector3.INF:
 			continue
 		var push := Vector3.ZERO
-		for j: int in range(units.size()):
-			if i == j or units[j].squad != null:
-				continue
-			# Heavier armor stands its ground: the lighter one makes room.
-			if ArmorAbility.kind_of(units[j].data) < ArmorAbility.kind_of(unit.data):
+		var near := PackedInt32Array()
+		var middle := Vector2i((Vector2(unit.position.x, unit.position.z) / side).floor())
+		for x: int in range(-1, 2):
+			for y: int in range(-1, 2):
+				near.append_array(squares.get(middle + Vector2i(x, y), PackedInt32Array()))
+		for j: int in near:
+			if i == j:
 				continue
 			var offset := unit.position - units[j].position
 			var room := unit.data.radius + units[j].data.radius
 			if offset.length_squared() >= room * room:
+				continue
+			# Heavier armor stands its ground: the lighter one makes room.
+			if ArmorAbility.kind_of(units[j].data) < ArmorAbility.kind_of(unit.data):
 				continue
 			if offset.length_squared() < 0.0001:
 				offset = Vector3.RIGHT.rotated(Vector3.UP, i * 2.4)
