@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SoundKind" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/sound/sound_kind.gd" id="script"]
+[ext_resource type="AudioStream" path="res://resources/sounds/stalker_death_1.wav" id="stalker_death_1"]
+[ext_resource type="AudioStream" path="res://resources/sounds/stalker_death_2.wav" id="stalker_death_2"]
+[ext_resource type="AudioStream" path="res://resources/sounds/stalker_death_3.wav" id="stalker_death_3"]
+[ext_resource type="AudioStream" path="res://resources/sounds/stalker_death_4.wav" id="stalker_death_4"]
+
+[resource]
+script = ExtResource("script")
+sounds = Array[AudioStream]([ExtResource("stalker_death_1"), ExtResource("stalker_death_2"), ExtResource("stalker_death_3"), ExtResource("stalker_death_4")])
+loudness = -9.0
+weight = 0.45
+most = 3
+makeup = 3.6

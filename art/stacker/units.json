@@ -5,17 +5,19 @@
   "who": "Yours, small and quick",
   "size": 0.7,
   "parts": {
-   "clay": 45,
-   "bone": 70,
-   "metal": 25,
-   "hose": 15,
-   "maw": 25
+   "clay": 70,
+   "metal": {
+    "amount": 65,
+    "pitch": 3
+   },
+   "hose": 20,
+   "maw": 30
   },
   "game": {
-   "step": "step_claws",
-   "strike": "slash_close",
+   "step": "stalker_step",
+   "strike": "stalker_strike_close",
    "hit": "squish_close",
-   "death": "death"
+   "death": "stalker_death"
   },
   "kind": "unit"
  },
@@ -25,17 +27,17 @@
   "who": "Yours, with a maul",
   "size": 1.3,
   "parts": {
-   "clay": 60,
-   "metal": 80,
+   "metal": 90,
+   "clay": 70,
    "piston": 45,
-   "hose": 25,
+   "hose": 20,
    "maw": 35
   },
   "game": {
-   "step": "step_heavy",
-   "strike": "maul_close",
+   "step": "breaker_step",
+   "strike": "breaker_strike_close",
    "hit": "squish_close",
-   "death": "death_heavy"
+   "death": "breaker_death"
   },
   "kind": "unit"
  },
@@ -86,18 +88,17 @@
   "who": "Yours, four legs of pistons",
   "size": 2.4,
   "parts": {
-   "metal": 65,
-   "clay": 35,
-   "servo": 60,
-   "piston": 90,
+   "metal": 80,
+   "piston": 65,
+   "clay": 40,
    "hose": 30,
-   "maw": 20
+   "maw": 30
   },
   "game": {
-   "step": "servo_step",
-   "strike": "piston_close",
+   "step": "strider_step",
+   "strike": "strider_strike_close",
    "hit": "ping_close",
-   "death": "collapse_close"
+   "death": "strider_death"
   },
   "kind": "unit"
  },

@@ -11,6 +11,7 @@
 //            unit_step, unit_strike, unit_hit, unit_death: what a unit does, stacked from its materials and
 //            moving parts, see resources/materials/CLAUDE.md
 //   count    of what a unit does: so many of them at once, for the many of a SoundKind
+//   deep     of what a unit does: how much weight is behind it, 0 to 1, for the close of a blow
 //   heard    how loud it comes out, in decibels. So a changed recipe doesn't change the balance, which is
 //            in the SoundKind and the CrowdLayer
 //   files    how many different ones, 5 if left out
@@ -57,14 +58,25 @@ function gather(make, count, spread, r) {
   const y = new Float32Array(Math.max(...all.map(([x, at]) => x.length + Math.ceil(at * RATE))));
   for (const [x, at, g] of all) { const from = Math.round(at * RATE); for (let i = 0; i < x.length; i++) y[from + i] += x[i] * g; } return y;
 }
+// The weight behind a blow: a thud without a note, and what gives way after it.
+function deepen(x, amount, long, low, r) {
+  const n = Math.ceil(0.9 * long * RATE), y = new Float32Array(Math.max(n, x.length)); y.set(x);
+  for (const [lo, hi, decay, g] of [[38, 190, 0.075, 1], [70, 420, 0.03, 0.6]]) {
+    let z = new Float32Array(n); for (let i = 0; i < n; i++) z[i] = r() * 2 - 1;
+    z = filter(filter(filter(z, 'high', lo * low), 'low', hi * low), 'low', hi * low); const peak = top(z);
+    for (let i = 0; i < n; i++) { const t = i / RATE; y[i] += z[i] / peak * g * amount * Math.min(t / 0.002, 1) * Math.exp(-t / (decay * long)); }
+  }
+  return y;
+}
 function make(name, how, i) {
   const u = UNITS[how.from]; if (!u) throw Error(name + ' is made from ' + how.from + ', which units.json does not have');
   const r = dice(hash(name) + i), without = (...ids) => ({ ...u, parts: Object.fromEntries(Object.entries(u.parts).filter(([id]) => !ids.includes(id))) });
   const step = n => filter(filter(buildStride({ ...u, id: name }, n, how.low), 'low', how.high), 'low', how.high);
   if (how.as.startsWith('unit_')) {
-    // The game plays a blow when it lands, so the swing before it is left out.
-    const from = how.as === 'unit_strike' ? Math.floor(0.57 * Math.pow(u.size, 0.38) * RATE) : 0;
-    const act = n => build(u, how.as.slice(5), n).all.slice(from);
+    // The game plays a blow when it lands, so the swing before it is left out. Of a step a little stays,
+    // because the next one comes soon.
+    const long = Math.pow(u.size, 0.38), from = Math.floor(({ unit_strike: 0.57, unit_step: 0.13 }[how.as] || 0) * long * RATE);
+    const act = n => { const x = build(u, how.as.slice(5), n).all.slice(from); return how.deep ? deepen(x, how.deep, long, Math.pow(u.size, -0.42), dice(hash(name + 'deep') + n)) : x; };
     return trim(how.count ? gather(n => act(i * 10 + n), how.count, 0.3, r) : act(i), 2.2);
   }
   switch (how.as) {

@@ -42,7 +42,7 @@ Read [sound](../../scripts/sound/CLAUDE.md) first. There are two sides, and they
 - **What happens to it**, a shot or a blow that lands on it, follows from its one main material: `hit` and `blow`. There is nothing to do for a new unit or building.
 - **What it does itself**, its step, its blow and its death, is stacked from **all** of its materials and its moving parts by `art/stacker/`.
 
-The sounds that are in the game today were mostly made by hand, before this. New units are stacked. Whether the old ones are replaced is issue [#77](https://github.com/ergooding/quadrillions/issues/77), and Evan decides after listening.
+The Stalker, the Breaker and the Strider sound like this: look at theirs for an example. New units are stacked too. The other units still have sounds made by hand, and replacing those is issue [#77](https://github.com/ergooding/quadrillions/issues/77). Evan listens before a sound that is in the game is replaced.
 
 ### The parts
 
@@ -70,14 +70,15 @@ The first four are materials, `bone` is flesh that is hard, and the rest is what
 5. **Say which files come out of it** in `art/stacker/game_sounds.json`:
 
    ```json
-   "breaker_step": {"from": "breaker", "as": "unit_step", "heard": -14, "files": 8},
-   "breaker_strike": {"from": "breaker", "as": "unit_strike", "heard": -12},
-   "breaker_strike_many": {"from": "breaker", "as": "unit_strike", "count": 6, "heard": -9},
-   "breaker_death": {"from": "breaker", "as": "unit_death", "heard": -10}
+   "breaker_step": {"from": "breaker", "as": "unit_step", "heard": -14.4, "files": 8},
+   "breaker_strike": {"from": "breaker", "as": "unit_strike", "heard": -10},
+   "breaker_strike_many": {"from": "breaker", "as": "unit_strike", "count": 6, "heard": -12},
+   "breaker_strike_close": {"from": "breaker", "as": "unit_strike", "heard": -10.4, "deep": 0.8},
+   "breaker_death": {"from": "breaker", "as": "unit_death", "heard": -9, "files": 4}
    ```
 
-   `heard` is how loud it comes out. Take it from a sound of the same kind that is in the game.
-6. **Make them**: `python3 art/sounds.py breaker_step breaker_strike breaker_strike_many breaker_death`. If one is `squeezed` by more than 3, lower its `heard`.
+   `heard` is how loud it comes out. Take it from a sound of the same kind that is in the game. If that is too loud to make without squeezing, lower it, and add the difference to the `makeup` of the `SoundKind`. `deep` is the weight behind a blow, for its `close`: 0.35 for a small unit, 0.8 for a large one.
+6. **Make them**: `python3 art/sounds.py breaker_step breaker_strike breaker_strike_many breaker_strike_close breaker_death`. If one is `squeezed` by more than 3, lower its `heard`.
 7. **Put each into a `SoundKind`** in `resources/sound_data/`, copied from one that is alike, such as `maul.tres` for a blow or `step_heavy.tres` for a step, and those into a `SoundSet`, which the unit names under `sound`. Units that are alike share one.
 8. **Listen before you add another part.** Evan can do that and change the amounts on the tab Stacker of the [unit editor](../../editor/CLAUDE.md), which knows all of `units.json` after its next update. Say what you couldn't judge.
 

@@ -1,9 +1,9 @@
 [gd_resource type="Resource" script_class="SoundSet" load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/sound/sound_set.gd" id="script"]
-[ext_resource type="Resource" path="res://resources/sound_data/piston.tres" id="strike"]
-[ext_resource type="Resource" path="res://resources/sound_data/collapse.tres" id="death"]
-[ext_resource type="Resource" path="res://resources/sound_data/servo_step.tres" id="step"]
+[ext_resource type="Resource" path="res://resources/sound_data/strider_strike.tres" id="strike"]
+[ext_resource type="Resource" path="res://resources/sound_data/strider_death.tres" id="death"]
+[ext_resource type="Resource" path="res://resources/sound_data/strider_step.tres" id="step"]
 [ext_resource type="Resource" path="res://resources/sound_data/giant_foot.tres" id="step_in_group"]
 
 [resource]

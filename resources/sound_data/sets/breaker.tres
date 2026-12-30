@@ -1,10 +1,12 @@
-[gd_resource type="Resource" script_class="SoundSet" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="SoundSet" load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/sound/sound_set.gd" id="script"]
-[ext_resource type="Resource" path="res://resources/sound_data/maul.tres" id="strike"]
-[ext_resource type="Resource" path="res://resources/sound_data/step_heavy.tres" id="step"]
+[ext_resource type="Resource" path="res://resources/sound_data/breaker_strike.tres" id="strike"]
+[ext_resource type="Resource" path="res://resources/sound_data/breaker_step.tres" id="step"]
+[ext_resource type="Resource" path="res://resources/sound_data/breaker_death.tres" id="death"]
 
 [resource]
 script = ExtResource("script")
 strike = ExtResource("strike")
 step = ExtResource("step")
+death = ExtResource("death")

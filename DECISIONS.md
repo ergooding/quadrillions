@@ -49,10 +49,15 @@ Light units still move freely past each other. But two in a single space act lik
   - That locals keep their wooden machines, only darker, and their clothes, and that the red and blue roofs of the kingdom are shingles instead of cloth.
   - That clay is lit softly while everything else keeps its hard steps, with thumb marks one can see, and that arms and fingers of the player's units are thicker.
 
+### The Stalker, the Breaker and the Strider sound like what they are made of
+- **Decided by Evan**, after comparing them with the sounds they had: the stacked steps, blows and deaths of all three are good "for now", so they replace the old ones.
+- **Result:** in `main`, as loud as what they replace. The Stalker and the Breaker have a death of their own, which was the same for both.
+- **Unconfirmed:** the amounts of their parts, and the thud that was put behind the blows in the direct feed because the stacked ones had less bass. From high up, the blows go without it. The Grinder and the Revenant shared sounds with them and keep the old ones, and three giants or more keep the foot without a motor.
+
 ### The materials have a style guide
 - **Decided by Evan:** there is a style guide, and instructions for how to bundle sounds based on materials.
 - **Result:** both are in `resources/materials/CLAUDE.md`. `art/made_of.py parts` reads from a model which materials to begin with, and `art/stacker/` can now make files for the steps, blows, hits and deaths of units.
-- **Unconfirmed:** that new units get their sounds this way from now on, while the ones in the game stay until Evan has listened (#77). How the amounts follow from the model, what each material must never look like, and that what moves, such as pistons and hoses, is still added by hand.
+- **Unconfirmed:** that new units get their sounds this way from now on, while the ones in the game stay until Evan has listened (#77; three have been replaced since). How the amounts follow from the model, what each material must never look like, and that what moves, such as pistons and hoses, is still added by hand.
 
 ### What something is made of follows from its model
 - **Decided by Evan:** everything that follows from a material is bundled, so that it isn't decided piece by piece (#81). Evan approved this design:

@@ -15,7 +15,7 @@
 [ext_resource type="Resource" path="res://resources/unit_upgrades/grinder_wide_mouth.tres" id="grinder_wide_mouth"]
 [ext_resource type="Resource" path="res://resources/unit_upgrades/grinder_slurry.tres" id="grinder_slurry"]
 [ext_resource type="Script" path="res://scripts/progress/unit_upgrade_data.gd" id="unit_upgrade_data"]
-[ext_resource type="Resource" path="res://resources/sound_data/sets/breaker.tres" id="sound_set"]
+[ext_resource type="Resource" path="res://resources/sound_data/sets/grinder.tres" id="sound_set"]
 
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move_ability")

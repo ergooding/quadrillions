@@ -17,9 +17,9 @@ SOUNDS = os.path.join(ROOT, "resources", "sounds")
 # id of the SoundKind, or of the file for what is no kind, name, who or what makes it
 GROUPS = [
     ("Blows and hits", [
-        ("claw", "Claws", "Mauler"), ("slash", "Slash", "Stalker, Revenant, Lure"),
-        ("maul", "Maul", "Breaker"), ("shield", "Shield", "Bulwark"), ("slam", "Slam", "Behemoth"),
-        ("piston", "Piston arm", "Strider"), ("spear", "Spear", "Spear Guard and other City-States people"),
+        ("claw", "Claws", "Mauler"), ("slash", "Slash", "Revenant, Lure"), ("stalker_strike", "Stalker blow", "Stalker"),
+        ("maul", "Maul", "Grinder"), ("breaker_strike", "Breaker blow", "Breaker"), ("shield", "Shield", "Bulwark"), ("slam", "Slam", "Behemoth"),
+        ("piston", "Piston arm", "Nobody now"), ("strider_strike", "Strider blow", "Strider"), ("spear", "Spear", "Spear Guard and other City-States people"),
         ("sword", "Sword", "Man-at-Arms and other Kingdoms people, Warden"),
         ("butt", "Rifle butt", "Scout and other Industry people"), ("gears", "Clockwork arm", "Bronze Automaton"),
         ("lance", "Lance", "Knight"), ("ram", "Ram", "Covered Ram"), ("steam", "Boiler arm", "Steam Walker, Steam Tank"),
@@ -36,7 +36,8 @@ GROUPS = [
         ("beam", "Sun beam", "Sun Mirror")]),
     ("Explosions and collapses", [
         ("explosion", "Explosion", "Martyr and other large blasts"), ("burst", "Small burst", "Somebody who bursts"),
-        ("landing", "Shell lands", "Mortar, Lobber"), ("collapse", "Collapse", "Buildings, the Strider")]),
+        ("landing", "Shell lands", "Mortar, Lobber"), ("collapse", "Collapse", "Buildings"), ("stalker_death", "Stalker dies", "Stalker"), ("breaker_death", "Breaker dies", "Breaker"),
+        ("strider_death", "Strider dies", "Strider")]),
     ("Deaths", [
         ("small_death", "Small death", "Whoever has none of their own"), ("large_death", "Large death", "Your units, heavy locals"),
         ("death_city", "City-States death", "Spear Guard, Archer"), ("death_kingdom", "Kingdoms death", "Man-at-Arms, Crossbowman"),
@@ -44,10 +45,10 @@ GROUPS = [
         ("death_horse", "Horse death", "Knight"), ("death_timber", "Timber death", "Covered Ram"),
         ("death_boiler", "Boiler death", "Steam Walker, Steam Tank")]),
     ("Steps", [
-        ("step_heavy", "Heavy boots", "Mauler, Breaker, Bulwark, Warden, Grinder"), ("step_light", "Light boots", "Marksman"),
-        ("step_claws", "Claws on the ground", "Stalker, Revenant, Lure"), ("step_wet", "Wet feet", "Spitter"),
+        ("step_heavy", "Heavy boots", "Mauler, Bulwark, Warden, Grinder"), ("breaker_step", "Breaker step", "Breaker"), ("step_light", "Light boots", "Marksman"),
+        ("step_claws", "Claws on the ground", "Revenant, Lure"), ("stalker_step", "Stalker step", "Stalker"), ("step_wet", "Wet feet", "Spitter"),
         ("step_walker", "Metal legs", "Worker, Woodcutter, Quarrier"), ("step_wheel", "Wheels", "Impaler, Lobber, Martyr, Mender"),
-        ("servo_step", "Servo step", "Strider"), ("servo_step_large", "Large servo step", "Behemoth"),
+        ("servo_step", "Servo step", "Nobody now"), ("strider_step", "Strider step", "Strider"), ("servo_step_large", "Large servo step", "Behemoth"),
         ("servo_step_huge", "Huge servo step", "Juggernaut and other walking buildings"), ("giant_foot", "Giant foot", "Three or more giants")]),
     ("Crowds", [
         ("march_city_few", "City-States, a few marching", "Up to a dozen of them"), ("march_city", "City-States march", "Spear Guards on their way"), ("march_kingdom_few", "Kingdoms, a few marching", "Up to a dozen of them"), ("march_kingdom", "Kingdoms march", "Knights and Men-at-Arms on their way"),
