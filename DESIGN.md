@@ -81,7 +81,9 @@ The game opens on a menu: continue the campaign, a new campaign, a saved game, a
 Debug mode is a normal run with extra buttons, for trying out defenses:
 - **Emitters** are placed on the map and send out enemies at a steady rate, from one every two seconds to 20 a second. Clicking one removes it. Nothing comes out while a building stands on it.
 - **Batches** of 10 to 3000 enemies set out at once, divided over the emitters. Without emitters they come from the local settlements of the next wave. Sent while paused, they wait until time goes on.
-- **Building is instant**: buildings, upgrades, units and research are done as soon as they are ordered, also while paused, and no workers are needed. Costs, supplies and what must be researched first stay the same. A button turns it off, for trying things at their normal speed.
+- **Building is instant**: buildings, upgrades, units and research are done as soon as they are ordered, also while paused, and no workers are needed. A button turns it off, for trying things at their normal speed.
+- **Everything is free**: nothing is taken for what is built, upgraded, trained, researched, decreed or repaired. There is no upkeep, and supplies don't limit the units. Prices are still shown. A button turns it off.
+- **All is unlocked**: nothing has to be researched, built or upgraded first. Research still has to be ordered for its bonuses, and levels of a building or unit still come one after the other. A button turns it off.
 - **Fog of war** can be turned on and off.
 - **The waves are off** until they are turned on, and the timer stands still meanwhile.
 - **The Town Hall can't fall**, and there is no victory, so a test can go on. All enemies can be cleared at once.

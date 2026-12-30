@@ -10,6 +10,12 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-30
 
+### Debug mode is free and unlocked
+Debug mode has no resource constraints and no prerequisites.
+- **Why:** Evan wants more tools there, to test things quickly, and these two would help most right away.
+- **Result:** in `main`. It replaces that costs, supplies and needed research stay as they are in debug mode.
+- **Unconfirmed:** that both are on from the start, each with a button that turns it off; that upkeep and the limit from supplies go too; that prices are still shown; that technologies are unlocked rather than known, so their bonuses only count once they are ordered; and that the levels of a building or unit still come one after the other.
+
 ### The quartermaster announces research, and has a voice
 - **Decided by Evan:** that the quartermaster appears and says "... is known" when a technology is done, and then a random line that fits it. That a sound that is less aggressive comes first, and the text then appears quickly, letter by letter, with a chittering in place of a voice, as an older space shooter did. The sounds are our own.
 - **Result:** in `main`. It takes the place of the message at the bottom. The same voice is heard in the tutorial, at the landing and in the sector.
@@ -1397,7 +1403,7 @@ The game opens on a menu. Debug mode, entered from there, lets the player place 
 In debug mode, building and upgrading buildings and units is instant.
 - **Why:** Evan's request. No reason recorded.
 - **Result:** in the game.
-- **Unconfirmed:** that research is instant too, because it holds back upgrades and units; that it also works while paused and without workers; that costs, supplies and needed research stay; and the button that turns it off.
+- **Unconfirmed:** that research is instant too, because it holds back upgrades and units; that it also works while paused and without workers; that costs, supplies and needed research stay (replaced on 2026-12-30: debug mode is free and unlocked); and the button that turns it off.
 
 ### Weather moves across the map
 Maps of clouds, rain and wind change over time in a believable way: the wind carries them, and hills and lakes shape them. For now they only change how the game looks. Clouds block light, it rains, and trees sway with the wind.

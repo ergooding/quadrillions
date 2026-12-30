@@ -1746,7 +1746,7 @@ func _refresh_drains() -> void:
 		var color := UiArt.YELLOW
 		if cost.get(type, 0) > 0:
 			text = "-%d" % cost[type]
-			color = UiArt.RED if cost[type] > Economy.amount(type) else UiArt.TEXT
+			color = UiArt.TEXT if Economy.can_afford({type: cost[type]}) else UiArt.RED
 		elif type == Economy.SUPPLIES and price != null and price.population > 0:
 			text = "+%d" % price.population
 			color = UiArt.RED if price.is_short_of(type) else UiArt.TEXT

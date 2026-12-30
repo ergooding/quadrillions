@@ -48,6 +48,13 @@ var supplies_used: int = 0
 ## True if there wasn't enough for the last upkeep. Weapon makes those who need it hit less hard.
 var is_unpaid: bool = false
 
+## True if nothing costs anything, there is no upkeep and supplies are no limit. For DebugMode.
+var is_free: bool = false:
+	set(value):
+		is_free = value
+		is_unpaid = is_unpaid and not value
+		changed.emit()
+
 var _map: MapData = null
 var _amounts: Dictionary = {}
 var _supplies_total: int = 0
@@ -79,6 +86,7 @@ func begin(map: MapData) -> void:
 ## Forget the current run. Called before the scene is reloaded.
 func reset() -> void:
 	_map = null
+	is_free = false
 	supplies_used = 0
 	_amounts.clear()
 	_supplies_total = 0
@@ -161,7 +169,7 @@ func set_supplies_used(used: int) -> void:
 
 ## How much of the population goes without supplies, from 0 to 1.
 func shortage() -> float:
-	if supplies_used == 0:
+	if supplies_used == 0 or is_free:
 		return 0.0
 	return clampf(1.0 - float(amount(SUPPLIES)) / supplies_used, 0.0, 1.0)
 
@@ -184,7 +192,7 @@ func _feel_shortage() -> void:
 
 ## True if the supplies can support this much more population.
 func can_support(population: int) -> bool:
-	return supplies_used + population <= amount(SUPPLIES)
+	return is_free or supplies_used + population <= amount(SUPPLIES)
 
 
 ## A cost, several times over.
@@ -207,7 +215,7 @@ func sum(first: Dictionary, second: Dictionary) -> Dictionary:
 func missing(cost: Dictionary) -> PackedStringArray:
 	var result := PackedStringArray()
 	for type: String in cost:
-		if _amounts.get(type, 0) < cost[type]:
+		if not is_free and _amounts.get(type, 0) < cost[type]:
 			result.append(display_name(type).to_lower())
 	return result
 
@@ -216,6 +224,8 @@ func missing(cost: Dictionary) -> PackedStringArray:
 func try_spend(cost: Dictionary) -> bool:
 	if not can_afford(cost):
 		return false
+	if is_free:
+		return true
 	for type: String in cost:
 		_amounts[type] -= cost[type]
 	changed.emit()
@@ -241,7 +251,7 @@ func describe(amounts: Dictionary) -> String:
 
 ## What all units and buildings cost to keep, per minute.
 func upkeep() -> Dictionary:
-	return sum(_unit_upkeep, _building_upkeep)
+	return {} if is_free else sum(_unit_upkeep, _building_upkeep)
 
 
 ## Say what all units cost to keep, per minute.

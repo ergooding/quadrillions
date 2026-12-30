@@ -2,7 +2,8 @@
 ## enemies, and send batches on demand. main.gd adds it if GameRun.is_debug.
 ##
 ## The waves are off until the player turns them on, and the Town Hall can't fall. Whatever the
-## player builds, upgrades, trains or researches is done at once, unless they turn that off.
+## player builds, upgrades, trains or researches is free, needs nothing first and is done at once,
+## unless they turn that off.
 class_name DebugMode
 extends Node3D
 
@@ -53,9 +54,13 @@ func _ready() -> void:
 	_panel.batch_pressed.connect(send_batch)
 	_panel.waves_pressed.connect(_toggle_waves)
 	_panel.instant_pressed.connect(_toggle_instant)
+	_panel.free_pressed.connect(func() -> void: set_free(not Economy.is_free))
+	_panel.open_pressed.connect(func() -> void: set_open(not Progress.is_open))
 	_panel.fog_pressed.connect(_toggle_fog)
 	_panel.clear_enemies_pressed.connect(horde_manager.clear_units)
 	hud.add_panel(_panel)
+	set_free(true)
+	set_open(true)
 	_update_preview()
 
 
@@ -218,6 +223,18 @@ func _toggle_instant() -> void:
 	_panel.set_instant(is_instant)
 
 
+## Whether everything is free, without upkeep or a limit from supplies.
+func set_free(on: bool) -> void:
+	Economy.is_free = on
+	_panel.set_free(on)
+
+
+## Whether everything can be had without what it normally needs first.
+func set_open(on: bool) -> void:
+	Progress.is_open = on
+	_panel.set_open(on)
+
+
 ## Repair the Town Hall after every hit, so that a test can go on.
 func _on_building_damaged(building: Node3D, _hp: float) -> void:
 	if building == BuildGrid.get_unique("town_hall"):
@@ -296,7 +313,7 @@ func click(screen_pos: Vector2) -> void:
 ## The waves and the fog save themselves.
 func save() -> Dictionary:
 	return {
-		"is_instant": is_instant,
+		"is_instant": is_instant, "is_free": Economy.is_free, "is_open": Progress.is_open,
 		"emitters": emitters.map(func(emitter: EnemyEmitter) -> Array:
 			return [SaveLinks.path_of(emitter.data), emitter.rate, emitter.cell]),
 	}
@@ -305,6 +322,8 @@ func save() -> Dictionary:
 func restore(saved: Dictionary) -> void:
 	is_instant = saved["is_instant"]
 	_panel.set_instant(is_instant)
+	set_free(saved.get("is_free", true))
+	set_open(saved.get("is_open", true))
 	_panel.set_waves(horde_manager.get_wave_spawner().enabled)
 	_panel.set_fog(vision.enabled)
 	for row: Array in saved["emitters"]:
