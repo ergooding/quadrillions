@@ -4,6 +4,10 @@
 class_name NativeBuilding
 extends HordeUnit
 
+## Natives come out at least this far inside the edge of their settlement. More than
+## FlowField.MARGIN, so that they don't start against a cliff.
+const EDGE: float = 0.3
+
 var settlement: Settlement = null
 ## Seconds until it lets out guards again.
 var guard_left: float = 0.0
@@ -37,11 +41,15 @@ func is_building() -> bool:
 	return true
 
 
-## A spot beside it where natives come out. part goes from 0 to 1 around it.
+## A spot beside it where natives come out. part goes from 0 to 1 around it. It is always on the
+## cleared ground of the settlement: a cliff, water or trees may begin right behind that, and
+## nobody gets out of those.
 func way_out(part: float) -> Vector3:
 	var send := SendAbility.of(data)
-	var out := Vector3.RIGHT.rotated(Vector3.UP, part * TAU) * send.spread
-	return position + out
+	var out := position + Vector3.RIGHT.rotated(Vector3.UP, part * TAU) * send.spread
+	var from := Vector2(settlement.area.position) + Vector2.ONE * EDGE
+	var to := Vector2(settlement.area.end) - Vector2.ONE * EDGE
+	return Vector3(clampf(out.x, from.x, to.x), 0.0, clampf(out.z, from.y, to.y))
 
 
 func save(links: SaveLinks) -> Dictionary:

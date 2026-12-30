@@ -18,10 +18,10 @@ radius = 20.0
 [resource]
 script = ExtResource("building_data")
 id = "forward_base"
-display_name = "Forward Operating Base"
+display_name = "Pilgrim's Waystation"
 description = "Lets you build around it. Place it at the edge of your building area to push outward."
 material = ExtResource("metal")
-category = 1
+category = 0
 hotkey = "K"
 cost = {"money": 120, "stone": 40, "timber": 40}
 footprint = Vector2i(2, 2)

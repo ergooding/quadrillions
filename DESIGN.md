@@ -138,9 +138,9 @@ Clouds, rain and wind move across the map. They decide how fire spreads (see "Fi
 Building relative to other buildings only works if the player can see the rules, so what is shown must come from the same code that decides what happens.
 
 - **What closes a gap**: locals fit through any gap of one cell. Buildings that touch only at a corner are closed. Walls and towers close up there with a piece of wall, and between other buildings a thin wall post is drawn to show it.
-- **The building area**: everything must be placed within 28 cells of the Town Hall, or within 18 cells of a finished **Forward Operating Base**. That is measured from the middle of the building, and all of what is placed must be inside. A Forward Operating Base must be inside too, so the area grows outward step by step.
-  - While planning, a blue line runs around the area. While placing, the ground outside is dark, on the minimap too, and what a Forward Operating Base would add, or an unfinished one will, is tinted blue.
-  - Locals go for a Forward Operating Base like for other buildings. If it is lost, what was built around it stays and keeps working, but nothing new can be placed there.
+- **The building area**: everything must be placed within 28 cells of the Town Hall, or within 18 cells of a finished **Pilgrim's Waystation**. That is measured from the middle of the building, and all of what is placed must be inside. A Pilgrim's Waystation must be inside too, so the area grows outward step by step.
+  - While planning, a blue line runs around the area. While placing, the ground outside is dark, on the minimap too, and what a Pilgrim's Waystation would add, or an unfinished one will, is tinted blue.
+  - Locals go for a Pilgrim's Waystation like for other buildings. If it is lost, what was built around it stays and keeps working, but nothing new can be placed there.
   - Units and buildings that walk can go anywhere. An extraction building must stand inside, but its workers go to deposits outside.
 - **What you see is what you build**: `BuildingPlacer.plan` lists the buildings the next click or drag will place. The preview draws it and placing builds it.
 - **Walls are drawn as shapes.** While walls are being placed, the Defensive page also has:
@@ -156,7 +156,7 @@ Building relative to other buildings only works if the player can see the rules,
 - Sealing the map is allowed. Enemies then break through the weakest point.
 - **Towers on walls**: a tower can be placed on a wall and becomes part of it, for its usual price. On a wall that stands it goes up without workers, and the wall keeps closing the way meanwhile. On an unfinished wall, workers build the tower instead. Undo takes the tower off again and leaves the wall.
 - **Undo**: Ctrl+Z takes back the last building, whole line or circle of walls or removal, also while paused, and Ctrl+Y (or Ctrl+Shift+Z) does it again. Undoing a placement gives the full cost back, as demolishing does. Undoing a removal costs what the removal returned. The building comes back as it was, damage and flag included, if it was removed less than 10 seconds of game time ago; after that, workers have to build it again. A training queue doesn't come back, because its cost was returned. Buildings the locals destroyed are skipped.
-- **Build menu**: buildings are grouped as Civic (Town Hall, extraction, later economy), Military (Barracks, Factory) and Defensive (walls and towers). `category` in a building's data file decides its page, with up to eight buildings each. It is open while nothing is selected, and B opens it while workers are. A building's own letter works on every page. A click places one building, and with Shift held more can be placed. Towers and walls go on without Shift until the player stops with a right click or Esc, or picks something else (`is_repeated` in the data file).
+- **Build menu**: buildings are grouped as Civic (Town Hall, extraction, economy, and what extends the building area), Military (Barracks, Factory) and Defensive (walls and towers). `category` in a building's data file decides its page, with up to nine buildings each. The ninth has the place of the Demolish button, which only shows while a building is selected. It is open while nothing is selected, and B opens it while workers are. A building's own letter works on every page. A click places one building, and with Shift held more can be placed. Towers and walls go on without Shift until the player stops with a right click or Esc, or picks something else (`is_repeated` in the data file).
 - **Groups act together**: an upgrade goes to every selected building of the type that leads the selection, as far as the resources last, a unit is trained where the queue is shortest, and demolishing is undone in one step.
 
 ## What is on the screen
@@ -200,7 +200,7 @@ The controls are those of Warcraft 3, with its default keys. **A letter presses 
 | Only in this game | |
 |---|---|
 | Space, Pause | Pause. In Warcraft 3 Space goes to the last alert, which is Enter here |
-| C, W, J, A, O, K, H | Stone Cutter, Wall, Juggernaut, Scatter Tower, Mortar, Forward Operating Base, Elevator |
+| C, W, J, A, O, K, H | Stone Cutter, Wall, Juggernaut, Scatter Tower, Mortar, Pilgrim's Waystation, Elevator |
 | Q, W | Train a Quarrier at the Stone Cutter, or a Woodcutter at the Forestry Station |
 | D, S, N, F | Upgrade the damage, speed, range or fire of towers |
 | N, E, P | While placing walls: line, circle, part of a circle |

@@ -53,9 +53,13 @@ const BUTTON_SIZE := Vector2(66.0, 66.0)
 const BUTTON_GAP: float = 3.0
 const COLUMNS: int = 4
 const ROWS: int = 2
-## Command slots the build menu fills. After them comes a column for taking something back.
+## Command slots for buildings, orders and actions. After them comes a column for taking something
+## back.
 const BUILD_SLOTS: int = COLUMNS * ROWS
 const DEMOLISH_SLOT: int = BUILD_SLOTS
+## A page of the build menu can use the slot of the demolish button too, which is only there while a
+## building is selected.
+const PAGE_SLOTS: int = BUILD_SLOTS + 1
 const BACK_SLOT: int = BUILD_SLOTS + 1
 const BACK_GAP: float = 8.0
 const INNER_HEIGHT: float = BUTTON_SIZE.y * ROWS + BUTTON_GAP * (ROWS - 1)
@@ -399,7 +403,7 @@ func setup_buttons(types: Array[BuildingData]) -> void:
 			return help)
 		_category_buttons[category] = button
 		var is_any_drawn := on_page.any(func(data: BuildingData) -> bool: return data.is_drawn)
-		if on_page.size() > BUILD_SLOTS - (WALL_TOOLS.size() + 1 if is_any_drawn else 0):
+		if on_page.size() > (BUILD_SLOTS - WALL_TOOLS.size() - 1 if is_any_drawn else PAGE_SLOTS):
 			push_warning("hud.gd: too many %s buildings for one page" % CATEGORIES[i][2])
 		for slot: int in range(on_page.size()):
 			_add_build_button(slot, on_page[slot])

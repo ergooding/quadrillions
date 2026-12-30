@@ -1,5 +1,5 @@
 """Buildings that make people, plans and room: the Barracks, the Factory, the Laboratory, the Chapel of
-Trajectories, the Masons' Cloister, the Forward Operating Base and the Launch Pad. What each one does
+Trajectories, the Masons' Cloister, the Pilgrim's Waystation and the Launch Pad. What each one does
 can be seen, as in works.py.
 """
 from kit import *
@@ -418,7 +418,7 @@ def masons_cloister():
           plumb=lambda t: ((0, 0, 0), (0, math.sin(t * math.tau * 5) * .16 * (1 - t), 0), 1))
 
 
-# --- forward operating base -------------------------------------------------------
+# --- pilgrim's waystation ----------------------------------------------------------
 # A mast goes up from the bunker, looks to one side and to the other, signals home, and ducks again.
 
 def forward_base():

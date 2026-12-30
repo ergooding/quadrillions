@@ -19,7 +19,8 @@ const TURN_RIGHT_KEY: Key = KEY_E
 ## what they can be upgraded to.
 const BUILDINGS: Array[String] = [
 	"habitat", "stone_cutter", "forestry_station", "market", "laboratory", "masons_cloister", "launch_pad", "elevator",
-	"barracks", "trajectory_chapel", "factory", "juggernaut", "forward_base",
+	"forward_base",
+	"barracks", "trajectory_chapel", "factory", "juggernaut",
 	"wall", "tower", "scatter_tower", "mortar",
 	"town_hall",
 ]

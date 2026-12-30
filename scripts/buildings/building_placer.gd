@@ -512,7 +512,7 @@ func _site_problem(data: BuildingData, cell: Vector2i, faces: int) -> String:
 	if problem != "":
 		return problem
 	if not build_area.covers(area):
-		return "That is outside your building area. A Forward Operating Base extends it."
+		return "That is outside your building area. A Pilgrim's Waystation extends it."
 	if carrier_at(data, cell) != null:
 		return ""
 	if not BuildGrid.can_place(cell, area.size, data):

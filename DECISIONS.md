@@ -10,6 +10,11 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-29
 
+### Forward Operating Bases are Civic, and get a new name
+- **Decided by Evan:** the Forward Operating Base is on the Civic page of the build menu, not Military, "despite the military name". It could be renamed too.
+- **Result:** in `main` (#68). This replaces the name and the page in "Building is only possible within a radius". Its id is still `forward_base`, so saved games keep theirs.
+- **Unconfirmed:** the name, Pilgrim's Waystation. That it is the ninth building of the page, in the place where the Demolish button is while a building is selected, so that nothing else had to leave the page. The key stays K.
+
 ### Releases unpack themselves
 - **Decided by Evan:** a new release, as a self-extracting archive.
 - **Result:** 0.3.0, from the commit 3dcd611. `release/build.sh` puts a part of 7-Zip in front of the archive, and this replaces the zip.
@@ -769,7 +774,7 @@ Placing a tower doesn't end placing. The player can place more until they cancel
 - **Unconfirmed:** that this is only for towers, besides walls. Other buildings still need Shift for more than one.
 
 ### Building is only possible within a radius
-It starts as a radius around the Town Hall alone. Forward Operating Bases add a radius of their own.
+It starts as a radius around the Town Hall alone. Forward Operating Bases add a radius of their own. (They are called Pilgrim's Waystations since 2026-12-29, and are Civic.)
 - **Why:** Evan's request. No reason recorded.
 - **Result:** in `main`. "The building area" in [DESIGN.md](DESIGN.md) says how it works.
 - **Unconfirmed:** 28 cells around the Town Hall, at every level of it. That covers its plateau, the ramps that lead off it and the starting deposits, about 2,000 cells to build on. 18 cells around a Forward Operating Base, which costs 120 money, 40 stone and 40 timber, has 150 health, takes 20 seconds of work and needs no research. That a Forward Operating Base must itself be within the area, so they are built outward one after another, about two to reach the nearest natives. That it only counts once it is finished. That walls, towers and extraction buildings follow the same rule. That buildings outside, after their base was lost, stay and keep working, and that undo can put them back. That units and walking buildings go anywhere. The key K, and that it has no model of its own yet.
