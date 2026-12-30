@@ -123,7 +123,7 @@ function clean(d) {
 }
 
 // --- Keeping it. The database is what Claude reads; the copy in the browser is for when it's away. ---
-const KEY = 'sound-shaper';
+let KEY = 'sound-shaper';   // and the round, so that pages don't mix
 let waiting = new Set(), saving = false;
 const say = text => $('saved').textContent = text;
 function keep(id) {
@@ -154,12 +154,19 @@ async function connect() {
 }
 
 // --- Samples ---
-function load(stem) {
-  return samples[stem] ??= fetch(stem + '.wav').then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }).then(b => {
+const wavs = {};
+function wav(name) {   // all of a group
+  return wavs[name] ??= fetch(name).then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }).then(b => {
     const v = new DataView(b); let at = 12;
     while (v.getUint32(at) !== 0x64617461) at += 8 + v.getUint32(at + 4, true);
-    const all = new Int16Array(b.slice(at + 8, at + 8 + v.getUint32(at + 4, true))), p = partOf[stem], out = [];
-    let from = 0; for (const n of p.lengths) { out.push(Float32Array.from(all.subarray(from, from + n), x => x / 32768)); from += n; }
+    return new Int16Array(b.slice(at + 8, at + 8 + v.getUint32(at + 4, true)));
+  }).catch(e => { delete wavs[name]; throw e; });
+}
+function load(stem) {
+  const p = partOf[stem];
+  return samples[stem] ??= wav(p.wav).then(all => {
+    const out = [];
+    let from = p.from; for (const n of p.lengths) { out.push(Float32Array.from(all.subarray(from, from + n), x => x / 32768)); from += n; }
     return out;
   }).catch(e => { delete samples[stem]; throw e; });
 }
@@ -199,6 +206,8 @@ function stop() {
   if (playing) { const p = playing; playing = null; p.gain.gain.setTargetAtTime(0, ctx.currentTime, .012); p.src.stop(ctx.currentTime + .08); }
   buttons();
 }
+// As SoundVoices adds it: files that are shaped can be quieter than others.
+const makeup = p => p.key === 'close' && now.group !== 'Blows by hand' ? 0 : now.makeup;
 function start() {
   if (!made) return;
   audio();
@@ -206,7 +215,7 @@ function start() {
   const x = list[i], b = ctx.createBuffer(1, x.length, RATE); b.copyToChannel(x, 0);
   const src = ctx.createBufferSource(), gain = ctx.createGain(); src.buffer = b; src.loop = p.loop;
   if (!p.loop && repeating) src.playbackRate.value = 1 + (Math.random() * 2 - 1) * now.variety;
-  gain.gain.value = Math.pow(10, ((which === 'mine' ? made.volume : 0) - 8) / 20) * (p.loop ? 1.6 : 1);
+  gain.gain.value = Math.pow(10, ((which === 'mine' ? made.volume : 0) + makeup(p) - 8) / 20) * (p.loop ? 1.6 : 1);
   src.connect(gain).connect(audio.ways[p.key === 'close' ? 'clear' : ear]);
   const old = playing;
   if (old) { old.gain.gain.setTargetAtTime(0, ctx.currentTime, .012); old.src.stop(ctx.currentTime + .08); }
@@ -376,7 +385,7 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => { if (e.key === ' ' && e.target.tagName === 'BUTTON') e.preventDefault(); });
 
 async function begin(kept) {
-  try { sounds = await (await fetch('catalog.json')).json(); } catch { $('count').textContent = 'The sounds didn’t load. Reload the page.'; return; }
+  try { const c = await (await fetch('catalog.json')).json(); sounds = c.sounds; KEY += '-' + c.round; } catch { $('count').textContent = 'The sounds didn’t load. Reload the page.'; return; }
   for (const s of sounds) { byId[s.id] = s; for (const p of s.parts) partOf[p.stem] = p; }
   let at = kept?.id; try { for (const [id, d] of Object.entries(JSON.parse(localStorage.getItem(KEY) || '{}'))) if (byId[id]) { docs[id] = clean(d); } at ??= localStorage.getItem(KEY + '-at'); } catch {}
   buildDesk(); now = null; await show(byId[at] ? at : sounds[0].id); drawList(); show(now.id); connect();

@@ -2,8 +2,10 @@
 
     python3 art/shaper/build.py <folder>
 
-It writes index.html, shape.js, catalog.json and one .wav for each set of sounds, with its versions one
-after the other. The files must not be shaped yet: move shapes.json away and run art/sounds.py first.
+It starts from the sounds as the game has them now, with all earlier rounds in them, and what Evan
+does on the page becomes the next round: see take.py. It writes index.html, shape.js, catalog.json and one
+.wav for each group of the list, and prints the files for publish_files. How to go from here to the
+game is in .claude/skills/sound-shaper/SKILL.md.
 """
 import glob
 import json
@@ -78,18 +80,21 @@ def number(text, key, usual):
     return float(found[1]) if found else usual
 
 
-def main():
-    out = sys.argv[1]
-    os.makedirs(out, exist_ok=True)
+def next_round():
+    return len(glob.glob(os.path.join(HERE, "rounds", "*.json"))) + 1
+
+
+def list_all():
+    """What is on the page: its sounds, and the sets they are made of."""
     catalog, seen, plans = [], set(), []
     for group, entries in GROUPS:
         for id, name, who in entries:
             path = os.path.join(ROOT, "resources", "sound_data", id + ".tres")
-            entry = {"id": id, "name": name, "who": who, "group": group, "parts": [], "loudness": -8.0, "variety": 0.0}
+            entry = {"id": id, "name": name, "who": who, "group": group, "parts": [], "makeup": 0.0, "variety": 0.0}
             stems = []
             if os.path.exists(path):
                 text = open(path).read()
-                entry["loudness"] = number(text, "loudness", -6.0)
+                entry["makeup"] = number(text, "makeup", 0.0)
                 entry["variety"] = number(text, "variety", 0.12)
                 for key, title in PARTS:
                     line = re.search(rf"^{key} = Array.*$", text, re.M)
@@ -107,30 +112,45 @@ def main():
         for i, (key, title, stem, files) in enumerate(stems):
             assert files, stem
             if stem in seen or (i > 0 and stem in alone):
-                print(entry["id"], "shares", stem)
                 continue
             seen.add(stem)
-            data, lengths = b"", []
+            lengths = []
             for file in files:
                 with wave.open(os.path.join(SOUNDS, file + ".wav")) as w:
                     assert (w.getframerate(), w.getnchannels(), w.getsampwidth()) == (32000, 1, 2)
                     lengths.append(w.getnframes())
-                    data += w.readframes(w.getnframes())
-            with wave.open(os.path.join(out, stem + ".wav"), "wb") as w:
-                w.setnchannels(1), w.setsampwidth(2), w.setframerate(32000)
-                w.writeframes(data)
             entry["parts"].append({
                 "key": key, "title": title, "stem": stem, "files": files, "lengths": lengths,
                 "loop": stem.startswith(LOOPS), "hits": 5 if key == "many" else 1})
         catalog.append(entry)
+    return catalog, seen
+
+
+def main():
+    out = os.path.abspath(sys.argv[1])
+    os.makedirs(out, exist_ok=True)
+    catalog, seen = list_all()
+    names = ["index.html", "shape.js", "catalog.json"]
+    for i, (group, _) in enumerate(GROUPS):
+        name, data = f"sounds_{i + 1}.wav", b""
+        for part in (part for entry in catalog if entry["group"] == group for part in entry["parts"]):
+            part["wav"], part["from"] = name, len(data) // 2
+            for file in part["files"]:
+                with wave.open(os.path.join(SOUNDS, file + ".wav")) as w:
+                    data += w.readframes(w.getnframes())
+        with wave.open(os.path.join(out, name), "wb") as w:
+            w.setnchannels(1), w.setsampwidth(2), w.setframerate(32000)
+            w.writeframes(data)
+        names.append(name)
     every = {re.sub(r"_\d+$", "", os.path.basename(p)[:-4]) for p in glob.glob(os.path.join(SOUNDS, "*.wav"))}
-    print("not on the page:", sorted(every - seen) or "nothing")
+    print("not on the page, so add them to GROUPS:", sorted(every - seen) or "nothing")
     with open(os.path.join(out, "catalog.json"), "w") as f:
-        f.write("[\n" + ",\n".join(json.dumps(e) for e in catalog) + "\n]\n")
+        f.write(f'{{"round": {next_round()}, "sounds": [\n' + ",\n".join(json.dumps(e) for e in catalog) + "\n]}\n")
     for name in ("index.html", "shape.js"):
-        if os.path.exists(os.path.join(HERE, name)):
-            shutil.copy(os.path.join(HERE, name), out)
-    print(len(catalog), "sounds,", len(seen), "sets")
+        shutil.copy(os.path.join(HERE, name), out)
+    print("round", next_round(), "with", len(catalog), "sounds in", len(seen), "sets")
+    print(json.dumps([{"as": name, "path": os.path.join(out, name)} for name in names]))
 
 
-main()
+if __name__ == "__main__":
+    main()

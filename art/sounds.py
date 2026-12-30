@@ -3,13 +3,14 @@
     python3 art/sounds.py            # all of them
     python3 art/sounds.py gun roar   # only those
 
-It needs Python and numpy, not Blender, and Node for what Evan shaped (art/shaper/shapes.json). These
+It needs Python and numpy, not Blender, and Node for what Evan shaped (art/shaper/rounds/). These
 are stand-ins, to find out how a battle should be mixed. A better sound replaces one by taking its file name. What plays when, and how loud, is in
 resources/sound_data/, and the rules are in scripts/sound/CLAUDE.md.
 
 Every sound comes out the same as long as its function does, because each has a seed of its own.
 Loops are made in a ring: whatever runs over the end goes on at the beginning, so nothing clicks.
 """
+import glob
 import json
 import os
 import struct
@@ -1234,11 +1235,12 @@ SHAPER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "shaper")
 
 
 def shapes():
-    path = os.path.join(SHAPER, "shapes.json")
-    if not os.path.exists(path):
-        return {}
-    with open(path) as file:
-        return json.load(file)
+    """All (name, shape) of all rounds."""
+    found = []
+    for path in sorted(glob.glob(os.path.join(SHAPER, "rounds", "*.json"))):
+        with open(path) as file:
+            found += json.load(file).items()
+    return found
 
 
 def with_kin(names):
@@ -1246,7 +1248,7 @@ def with_kin(names):
     names = set(names)
     while names:
         more = set(names)
-        for name, shape in shapes().items():
+        for name, shape in shapes():
             kin = {name, shape.get("base", name), shape["settings"].get("other") or name}
             if kin & more:
                 more |= kin
@@ -1258,8 +1260,8 @@ def with_kin(names):
 
 def shape_them(names):
     """What Evan changed on the page of art/shaper goes on top."""
-    known = shapes()
-    names = [name for name in names or known if name in known]
+    known = {name for name, _ in shapes()}
+    names = sorted(known & set(names or known))
     if names:
         subprocess.run(["node", os.path.join(SHAPER, "apply.js"), *names], check=True)
 

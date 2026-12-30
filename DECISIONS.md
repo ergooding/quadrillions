@@ -10,6 +10,11 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-30
 
+### New sound pages come from a skill
+- **Decided by Evan:** making a new page to tune the sounds is a skill, because they want to return to it often.
+- **Result:** in `main`, `.claude/skills/sound-shaper/`. A new page starts from the sounds as they are in the game now, and its result goes on top of the earlier rounds.
+- **Unconfirmed:** that each round gets a page of its own. That the volume set on a page counts as it is, unless Evan asks to even the sounds out.
+
 ### Point releases are published by GitHub
 - **Decided by Evan:** there has to be a faster way to publish point updates.
 - **Result:** one step on GitHub builds, tests and publishes `main`, and the download is less than half as large. "Releases" in [TECH.md](TECH.md) says how. This replaces building in the cloud and publishing from Evan's PC.
@@ -76,12 +81,12 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ### Alerts sound like weathered alarms
 - **Decided by Evan:** "Unit lost" and "Fire breaks out" as Evan shaped them, and that kind of modulation and dirt over all noises of the drone and all alerts, like an unreliable speaker and weathered alarms.
-- **Result:** in `main`, in `art/shaper/shapes.json`. Rhythms and melodies are as they were.
+- **Result:** in `main`, in `art/shaper/rounds/`. Rhythms and melodies are as they were.
 - **Unconfirmed:** how much of it the other four alerts have, and that their speaker has a loose wire on top (`loose`): the note wavers and cuts out for a moment. That the hiss and the crackle only get a little of it, because Evan found the first drone too much. That fire is 1 dB quieter than before, because Evan turned it down.
 
 ### Evan's own guns and blows
 - **Decided by Evan:** the claws, slash, maul, mortar and great gun as Evan shaped them on the page of `art/shaper/`, evened out in loudness. The Bolt Gun is the basis for all firearms, more of a crack and a boom than a kettledrum. The Scatter Gun is a more papery Bolt Gun, with two snaps on "1 &" and more shots on "3" and "4".
-- **Result:** in `main`. Evan's settings are in `art/shaper/shapes.json`. The Rifle, the Cannon, the Spike Rail and the Scatter Gun start from the shaped Bolt Gun. Four beats of the Scatter Gun are 0.7 seconds, the time between two shots of the tower, so one tower keeps the beat.
+- **Result:** in `main`. Evan's settings are in `art/shaper/rounds/`. The Rifle, the Cannon, the Spike Rail and the Scatter Gun start from the shaped Bolt Gun. Four beats of the Scatter Gun are 0.7 seconds, the time between two shots of the tower, so one tower keeps the beat.
 - **Unconfirmed:** what follows from the notes. Evan's Bolt Gun keeps its settings, but its ring at 100 Hz is mostly gone, for a short crack and a boom without a note. That the mortar and the great gun stay as Evan shaped them. That evened out means as loud as the old version of each, plus 1.5 dB for all ten, because Evan turned most of them up.
 
 ### A Mortar's shell runs out in a dense crowd
