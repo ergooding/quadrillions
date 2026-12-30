@@ -93,6 +93,12 @@ func sees(at: Vector3) -> bool:
 		(clampi(int(at.z), 0, SIZE - 1) * SIZE + clampi(int(at.x), 0, SIZE - 1)) * 2 + 1] == 0
 
 
+## Two bytes per cell for Swarm, of which the second is 0 where the player sees something now. Empty
+## if that is everywhere.
+func cells_in_sight() -> PackedByteArray:
+	return _cells if enabled else PackedByteArray()
+
+
 ## True if the player has ever seen a cell.
 func has_explored(cell: Vector2i) -> bool:
 	return not enabled or (

@@ -83,7 +83,7 @@ Rationale:
 
 ### Native buildings and territories
 - A `Settlement` has a list of `NativeBuilding`s, which `HordeManager` keeps among its units, so that towers and units hit them like natives. `NativeBuildings` does what their parts say, and `SettlementField` draws them.
-- `Territories` moves the natives with a `territory` instead of the flow. `HordeUnit.chase_left` says how long one goes on after the player. They count towards the 2000, but not as raiders (`HordeManager.raider_count`).
+- `Territories` moves the natives with a `territory` instead of the flow. `HordeUnit.chase_left` says how long one goes on after the player. They count towards the 3000, but not as raiders (`HordeManager.raider_count`).
 - 1,900 natives with fog on took 20 to 23 ms at worst per physics step on the slow cloud machine once they had set out, and up to about 90 ms in the first moments.
 
 ### Natives that leave the way for a unit
@@ -91,15 +91,19 @@ Rationale:
 
 ### Horde rendering/perf
 - Horde units are data (position, health, state) driving `MultiMeshInstance3D` transforms — not one scene-tree node per unit — to keep hundreds/thousands of units cheap.
-- `HordeManager.MAX_UNITS` is 2000. Above `MOVED_AT_ONCE` (600), enemies take turns and move by a longer step. All attackers find enemies through a grid of buckets, never by going through the list.
-- Moving enemies in threads was tried and was no faster, because GDScript threads wait for each other. So their steps are in C++ (`FlowCore`), all of a type in one call. What is left in GDScript is fighting, looking for targets and handing them to the graphics card.
+- `HordeManager.MAX_UNITS` is 3000. Above `MOVED_AT_ONCE` (600), enemies take turns and move by a longer step. All attackers find enemies through a grid of buckets, never by going through the list.
+- Moving enemies in threads was tried and was no faster, because GDScript threads wait for each other. So what all of them do in every tick is in C++. `Swarm` holds the numbers of every native (`SwarmBody`, which `HordeUnit` extends by way of `FlowBody`), and `FlowCore.move_swarm` moves all of a type in one call. `Swarm` also runs the clocks of the weapons, finds targets for natives and towers, moves the thrown and the dead (`FlightCore`), and writes the pictures for the graphics card. GDScript goes through those that something happens to: who strikes, shoots, mends, bursts or dies.
+- **A native that attacks a building** looks for a better target every 8th tick, or when it can strike, not in every tick.
+- **`max_physics_steps_per_frame` is 2** (was 8). Once a tick takes longer than 16 ms, Godot makes up for lost time with more ticks per picture, which makes the next picture later still. With 8 that ended at 3 to 6 pictures per second. With 2 the game slows down instead.
+- `PoseModel` and `AttackAbility` have twins in `swarm.cpp`, for the pose of a native and for what a weapon reaches. Change both, or natives are drawn or strike differently from what the scripts expect.
 - Only those on screen are handed to the graphics card, except while paused, when the camera may go anywhere without another step.
 - Tasks in the `WorkerThreadPool` that Godot itself has to wait for are high priority. If low-priority ones fill the pool, baking the navmesh waits for them.
 - Combat/AI logic operates on the data layer; only a lightweight logical object exists per unit, no heavy per-unit scene nodes.
 
 ### Telemetry
 - `Telemetry` (`scripts/telemetry/`) puts a `TelemetryMark` behind every system, and the time between two marks belongs to the system between them. `TelemetryView` (F4) shows it, and `telemetry/*.jsonl` has every second of the last 20 runs. How to read those is in [its rules](scripts/telemetry/CLAUDE.md).
-- `scenes/benchmark.tscn` plays the same scenes every time and prints what they cost.
+- `scenes/benchmark.tscn` plays the same scenes every time and prints what they cost. `scenes/siege.tscn` is one long fight of 3,000 natives against 50 towers.
+- On 2026-12-30, a siege by 3,000 on a gaming PC (i7-13700K, without a window) took 48.8 ms of scripts per tick before `Swarm` and 12.3 ms after, the towers 24.4 and 1.2 ms. The game ran at 36% of its speed before, and at full speed after. That was before thrown natives moved to C++ too. The graphics card took 5.4 ms per picture. Single frames of 55 to 61 ms were left.
 - On 2026-12-28, on a slow cloud machine, scripts took about 0.6 ms per frame without natives, 8 ms with 2,000 on their way, and 24 to 30 ms with 2,000 in a fight. Before the ten changes of issue #45 it was 1, 19 to 25, and 32 to 41 ms. In a fight, about 11 ms are moving and fighting and 7 ms handing them to the graphics card.
 - The picture has 1.4 to 2 million triangles and 2,400 to 2,900 draw calls, before those changes 2.7 to 3.3 million and 3,300 to 4,400. How long a real graphics card takes for it was not measured.
 - **A larger map** (`BuildGrid.GRID_SIZE`, tried with the same number of natives) barely changes the time of a frame in the scripts. What grows with its area: making a flow field, in the background, the navmesh, starting a run (4 s at 192 cells, 6 at 288, 10 at 384), and the ground in view when zoomed out. The start was measured before flow fields and the ground became much cheaper. `WeatherMaps` covers only 288 cells.
@@ -193,7 +197,7 @@ Rationale:
 ### Explosions
 - `Push` is a setting of `AttackAbility` and `BurstAbility`: how fast, how far, and how wide. With an `arc` below 360 it is a blow that sweeps to the front, for `HordeManager.push(at, push, facing)`.
 - `HordeManager.explode` throws both sides and sends `exploded`, which `main.gd` answers with an `Explosion` and by shaking the camera. Big ones also shove and rattle it (`CameraSway.blast`). Call it before dealing the damage, so that the dead fly too.
-- `Flight` moves whoever was thrown, instead of the flow or their path, until they stand again: `HordeUnit.flight`, `PlayerUnit.flight`, or `Squad.Member.flight`. It only looks at the cells when a body gets to a new one. 2000 natives took no longer per step with most of them in the air, and a blast that threw about 100 took 1 ms.
+- `Flight` (in C++, `FlightCore`) moves whoever was thrown, instead of the flow or their path, until they stand again: `HordeUnit.flight`, `PlayerUnit.flight`, or `Squad.Member.flight`. It only looks at the cells when a body gets to a new one. 2000 natives took no longer per step with most of them in the air, and a blast that threw about 100 took 1 ms.
 - `Explosion` is drawn by three shaders that work everything out from its age, the arcs of the clods included. The shapes are shared by all.
 
 ### Fire

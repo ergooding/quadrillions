@@ -23,6 +23,11 @@ window/size/viewport_height=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
+[physics]
+
+; When the game can't keep up, it slows down rather than stopping to catch up on many ticks at once.
+common/max_physics_steps_per_frame=2
+
 [rendering]
 
 renderer/rendering_method="forward_plus"

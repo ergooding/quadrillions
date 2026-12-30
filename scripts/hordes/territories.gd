@@ -71,7 +71,9 @@ func _process(_delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	for unit: HordeUnit in horde_manager.units:
+	var natives: Array[HordeUnit] = []
+	horde_manager.swarm.at_home(natives)
+	for unit: HordeUnit in natives:
 		if unit.territory == null or unit.state != HordeUnit.State.MOVING or (
 			unit.flight != null or unit.afraid_for > 0.0 or unit.stunned_for > 0.0
 		):

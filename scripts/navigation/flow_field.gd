@@ -131,69 +131,20 @@ func has_room(at: Vector3, offset: Vector3, facing: Vector3, radius: float) -> b
 	return _core.has_room(at, offset, facing, radius)
 
 
-## Move enemies along, each for as long as it has waited. Those that have a building ahead stay
-## where they are, unless goes_on, and are returned as HordeUnit -> cell of that building.
-func move(units: Array[HordeUnit], goes_on: bool = false) -> Dictionary:
-	var count := units.size()
-	var positions := PackedVector3Array()
-	var velocities := PackedVector3Array()
-	var offsets := PackedVector3Array()
-	var preferred := PackedVector3Array()
-	var facings := PackedVector3Array()
-	var numbers := PackedFloat64Array()
-	positions.resize(count)
-	velocities.resize(count)
-	offsets.resize(count)
-	preferred.resize(count)
-	facings.resize(count)
-	numbers.resize(count * FlowCore.NUMBERS_IN)
-	var j := 0
-	for i: int in range(count):
-		var unit := units[i]
-		positions[i] = unit.position
-		velocities[i] = unit.velocity
-		offsets[i] = unit.lateral_offset
-		preferred[i] = unit.preferred_offset
-		facings[i] = unit.facing
-		# In the order that FlowCore::move reads them in.
-		numbers[j] = unit.lane
-		numbers[j + 1] = unit.spill
-		numbers[j + 2] = unit.steady
-		numbers[j + 3] = unit.speed
-		numbers[j + 4] = unit.waited
-		numbers[j + 5] = unit.data.radius
-		numbers[j + 6] = unit.run
-		numbers[j + 7] = unit.heading.x
-		numbers[j + 8] = unit.heading.y
-		j += FlowCore.NUMBERS_IN
-	var moved := _core.move(
-		positions, velocities, offsets, preferred, facings, numbers, Terrain.shown_heights(),
-		HordeManager.SPREAD_SPEED, goes_on)
-	positions = moved[0]
-	velocities = moved[1]
-	offsets = moved[2]
-	facings = moved[3]
-	numbers = moved[4]
-	var ahead: PackedInt32Array = moved[5]
+## Move the enemies of a type whose turn it is, each for as long as it has waited. Those that have
+## a building ahead stay where they are, and are returned as HordeUnit -> cell of that building.
+func move(swarm: Swarm, kind: int) -> Dictionary:
+	var stopped := _core.move_swarm(
+		swarm, kind, Terrain.shown_heights(), HordeManager.SPREAD_SPEED)
 	var held: Dictionary = {}
-	j = 0
-	for i: int in range(count):
-		var unit := units[i]
-		if ahead[i] >= 0:
-			held[unit] = _cell_of(ahead[i])
-		else:
-			unit.waited = 0.0
-			unit.position = positions[i]
-			unit.velocity = velocities[i]
-			unit.lateral_offset = offsets[i]
-			unit.facing = facings[i]
-			unit.steady = numbers[j]
-			unit.walked += numbers[j + 1]
-			unit.floor_height = numbers[j + 2]
-			unit.run = numbers[j + 3]
-			unit.heading = Vector2(numbers[j + 4], numbers[j + 5])
-		j += FlowCore.NUMBERS_OUT
+	for i: int in range(0, stopped.size(), 2):
+		held[stopped[i]] = _cell_of(stopped[i + 1])
 	return held
+
+
+## Move some of them closer to the building that is ahead of them.
+func move_on(units: Array[HordeUnit]) -> void:
+	_core.move_on(units, Terrain.shown_heights(), HordeManager.SPREAD_SPEED)
 
 
 ## Let a body run from a spot until it gets to a building that it attacks from so far away, for

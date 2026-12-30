@@ -10,6 +10,14 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-30
 
+### Up to 3,000 locals at once
+- **Decided by Evan:** around 3,000 locals is where the game starts to feel right, but it got slow there. Evan chose to put the faster swarm code into the game and to raise the limit to 3,000 (was 2,000). This replaces "Up to 2000 natives at once".
+- **Why it was slow:** the scripts, not the graphics card. What every local does in every tick is now in C++.
+- **Result:** in `main`. Locals take exactly the same ways as before, and fights end the same. Big waves are denser, because more of them can be alive at once. Waves themselves are as large as they were.
+- **Unconfirmed:**
+  - When a computer can't keep up, the game runs slower for a moment. Before, it caught up on up to 8 ticks per picture, which made it stutter at 3 to 6 pictures per second. Now it is 2.
+  - Locals that attack a building look for a better target every 8th tick, or when they can strike.
+
 ### Buildings and units will be made of metal, wood, cloth and clay
 - **Decided by Evan:** everything built and everybody in the world is to be made of four materials, metal, wood, cloth and clay or putty, with more advanced shaders to give more life to the world. Of two trial versions, a comic one with outlines and a soft one like a miniature, Evan chose the comic one. Its metal should have more sheen, reflections and edge.
 - **Result:** in `main`, for all buildings, the player's units and the three civilizations. Evan liked the shinier metal and said to start building it. The comic look with its outlines stays. With 2000 locals the graphics card needs at most 0.3 ms more per frame.
@@ -1226,6 +1234,8 @@ Armor, shooting, mending, bursting and broods. (#8)
 - **Why:** the route preview must stay true, so natives do what they do on their way.
 
 ### Up to 2000 natives at once
+**Replaced on 2026-12-30** by "Up to 3,000 locals at once".
+
 More than 600 take turns moving, each with longer steps. (#9)
 - **Why:** 2000 is what a slow test machine still handled. Threads made it no faster in GDScript. More would need C# or C++.
 

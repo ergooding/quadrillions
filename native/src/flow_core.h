@@ -6,6 +6,7 @@
 // How to build it: see ../CLAUDE.md.
 #pragma once
 
+#include "swarm.h"
 #include <godot_cpp/classes/fast_noise_lite.hpp>
 #include <godot_cpp/classes/ref_counted.hpp>
 #include <godot_cpp/variant/dictionary.hpp>
@@ -20,9 +21,6 @@
 #include <vector>
 
 namespace quadrillions {
-
-using godot::Vector2;
-using godot::Vector3;
 
 // Something that is carried along. The same as FlowBody in flow_body.gd.
 struct Body {
@@ -46,11 +44,6 @@ class FlowCore : public godot::RefCounted {
 	GDCLASS(FlowCore, godot::RefCounted)
 
 public:
-	// How many numbers move takes and gives for each body, in the order in which it reads and
-	// writes them.
-	static constexpr int NUMBERS_IN = 9;
-	static constexpr int NUMBERS_OUT = 6;
-
 	void set_numbers(int size, const godot::Dictionary &numbers);
 	void set_ground(
 			const godot::PackedFloat32Array &cost, const godot::PackedFloat32Array &drag,
@@ -67,11 +60,10 @@ public:
 	Vector2 way_at(const Vector3 &at);
 	bool has_room(const Vector3 &at, const Vector3 &offset, const Vector3 &facing, double radius) const;
 
-	godot::Array move(
-			const godot::PackedVector3Array &positions, const godot::PackedVector3Array &velocities,
-			const godot::PackedVector3Array &offsets, const godot::PackedVector3Array &preferred,
-			const godot::PackedVector3Array &facings, const godot::PackedFloat64Array &numbers,
-			const godot::PackedFloat32Array &heights, double spread_speed, bool goes_on);
+	godot::Array move_swarm(
+			const godot::Ref<Swarm> &swarm, int kind, const godot::PackedFloat32Array &heights,
+			double spread_speed);
+	void move_on(const godot::Array &bodies, const godot::PackedFloat32Array &heights, double spread_speed);
 	godot::Array follow(
 			const Vector3 &start, double lane, double spill, double speed, double reach,
 			double time_step, int most_steps, double spacing);
@@ -138,7 +130,7 @@ private:
 	Vector2 down_at(const Vector2 &at, int own, const Surface &surface, bool is_tight) const;
 	void round_corner(Body &body, int own, double distance);
 	void step_out(Body &body, double delta) const;
-	double height_in(const float *heights, double x, double y) const;
+	void carry(SwarmBody &native, const float *heights, double spread_speed);
 };
 
 } // namespace quadrillions

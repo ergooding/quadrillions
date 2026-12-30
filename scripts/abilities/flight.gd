@@ -5,9 +5,9 @@
 ## It falls, bounces, slides, lies for a moment and gets up. It never gets into or over
 ## anything that closes the way, neither buildings nor cliffs: it bounces off. So nobody
 ## leaves the part of a maze they were in. It only looks at the cells beside it, so that
-## hundreds can fly at once.
+## hundreds can fly at once. The movement itself is in C++, see native/src/flight.cpp.
 class_name Flight
-extends RefCounted
+extends FlightCore
 
 ## What a saved game has of it, which is everything.
 const SAVED: Array[StringName] = [
@@ -45,38 +45,35 @@ const KNOCK_BACK: float = 1.8
 ## What is left of the turn when the body hits the ground and bounces up a little.
 const BODY_BOUNCE: float = 0.22
 
-## Along the ground, and upwards.
-var velocity: Vector3 = Vector3.ZERO
-## How high above the ground it is.
-var height: float = 0.0
-## Which way it was thrown, and how far it has turned over that way, in radians.
-var way: Vector3 = Vector3.ZERO
-var tilt: float = 0.0
+const NUMBERS: Dictionary = {
+	"gravity": GRAVITY, "bounce": BOUNCE, "skid": SKID, "off_wall": OFF_WALL,
+	"least_bounce": LEAST_BOUNCE, "friction": FRICTION, "lies": LIES, "gets_up": GETS_UP,
+	"dead_sinks": DEAD_SINKS, "sink_speed": SINK_SPEED, "body_bounce": BODY_BOUNCE,
+}
 
-## The room it keeps to whatever closes the way.
-var _margin: float = 0.25
-## True for natives, whom standing units stop as well.
-var _is_native: bool = false
-## After hitting something it goes back the way it came, so that nothing lies between where
-## it was and where it ends. For members of a squad, who walk straight back.
-var _keeps_line: bool = false
+# What FlightCore keeps:
+#
+# velocity     along the ground, and upwards
+# height       how high above the ground it is
+# way, tilt    which way it was thrown, and how far it has turned over that way, in radians
+# dead_lies    seconds that a body lies there
+# _margin      the room it keeps to whatever closes the way
+# _is_native   true for natives, whom standing units stop as well
+# _keeps_line  after hitting something it goes back the way it came, so that nothing lies between
+#              where it was and where it ends. For members of a squad, who walk straight back.
+# _rest        the turn it comes to rest at
+# _tips_from   for one who tips over with its feet on the ground: how high its middle is, or 0
 
-var _spin: float = 0.0
-## The turn it comes to rest at.
-var _rest: float = 0.0
-var _is_down: bool = false
-var _time: float = 0.0
-var _lies: float = 0.0
-## Seconds that a body lies there.
-var dead_lies: float = DEAD_LIES
-## For one who tips over with its feet on the ground: how high its middle is. Otherwise 0.
-var _tips_from: float = 0.0
+
+static func _static_init() -> void:
+	FlightCore.set_up(NUMBERS, _is_open)
 
 
 func _init(push: Vector3, margin: float, is_native: bool, keeps_line: bool = false) -> void:
 	_margin = margin
 	_is_native = is_native
 	_keeps_line = keeps_line
+	dead_lies = DEAD_LIES
 	add(push)
 
 
@@ -109,133 +106,20 @@ func add(push: Vector3) -> void:
 	_is_down = false
 
 
-func is_flying() -> bool:
-	return not _is_down
+# From FlightCore:
+#
+# is_flying      false once it is on the ground
+# is_moving      false once it lies still, at least for now
+# is_going_on    false once it stands again
+# is_body_there  false once one who died has disappeared
+# move           go on from a position for a moment. Returns the new position
+# move_dead      the same for one who died: it stays down, and sinks
 
 
-## False once it lies still, at least for now.
-func is_moving() -> bool:
-	return not _is_down or velocity != Vector3.ZERO
-
-
-## False once it stands again.
-func is_going_on() -> bool:
-	return not _is_down or _time < _lies + (GETS_UP if _rest > 0.0 else 0.0)
-
-
-## False once one who died has disappeared.
-func is_body_there() -> bool:
-	return not _is_down or _time < dead_lies + DEAD_SINKS
-
-
-## Go on from a position for a moment. Returns the new position.
-func move(from: Vector3, delta: float) -> Vector3:
-	if _is_down and velocity == Vector3.ZERO:
-		_time += delta
-		if _time > _lies:
-			tilt = _rest * maxf(1.0 - (_time - _lies) / GETS_UP, 0.0)
-		return from
-	if _is_down:
-		tilt = move_toward(tilt, _rest, 10.0 * delta)
-		velocity = velocity.move_toward(Vector3.ZERO, FRICTION * delta)
-	else:
-		velocity.y -= GRAVITY * delta
-		height += velocity.y * delta
-		tilt += _spin * delta
-		if height <= 0.0:
-			_hit_ground()
-	return _slide(from, delta)
-
-
-## The same for one who died: it stays down, and sinks.
-func move_dead(from: Vector3, delta: float) -> Vector3:
-	if _tips_from > 0.0:
-		return _tip_over(from, delta)
-	if not _is_down or velocity != Vector3.ZERO:
-		return move(from, delta)
-	_time += delta
-	tilt = move_toward(tilt, _rest, 10.0 * delta)
-	if _time > dead_lies:
-		height -= SINK_SPEED * delta
-	return from
-
-
-## Like a pole that falls: slowly at first. The body turns around its middle when it is drawn,
-## so that moves ahead, and the feet stay where they are.
-func _tip_over(from: Vector3, delta: float) -> Vector3:
-	_spin += GRAVITY / (_tips_from * 2.0) * sin(tilt) * delta
-	tilt += _spin * delta
-	if tilt >= _rest:
-		tilt = _rest
-		_spin *= -BODY_BOUNCE
-		if _spin > -0.8:
-			_tips_from = 0.0
-			_is_down = true
-			_time = 0.0
-			velocity = Vector3.ZERO
-			return from
-	velocity = velocity.move_toward(Vector3.ZERO, FRICTION * 0.4 * delta)
-	var knocked := velocity
-	velocity += way * cos(tilt) * _spin * _tips_from
-	var result := _slide(from, delta)
-	velocity = knocked
-	return result
-
-
-func _hit_ground() -> void:
-	height = 0.0
-	var fall := -velocity.y
-	velocity *= SKID
-	velocity.y = 0.0
-	if fall >= LEAST_BOUNCE:
-		velocity.y = fall * BOUNCE
-		_spin *= SKID
-		return
-	_is_down = true
-	_time = 0.0
-	_lies = LIES * randf_range(0.5, 1.5)
-	if _spin > 0.0:
-		# On its back or its front, whichever is next.
-		tilt = fposmod(tilt, TAU)
-		_rest = PI * 0.5 if tilt < PI else PI * 1.5
-	else:
-		_lies = 0.0
-
-
-## Each direction on its own, as in FlowCore::step. There is only something to look at when
-## its edge or its middle gets to another cell.
-func _slide(from: Vector3, delta: float) -> Vector3:
-	if velocity.x != 0.0:
-		var x := from.x + velocity.x * delta
-		var edge := signf(velocity.x) * _margin
-		var ahead := floori(x + edge)
-		if (ahead == floori(from.x + edge) and floori(x) == floori(from.x)) or (
-			_is_open(ahead, floori(from.z - _margin)) and _is_open(ahead, floori(from.z + _margin))
-		):
-			from.x = x
-		else:
-			velocity.x *= -OFF_WALL
-			if _keeps_line:
-				velocity.z *= -OFF_WALL
-				return from
-	if velocity.z != 0.0:
-		var z := from.z + velocity.z * delta
-		var edge := signf(velocity.z) * _margin
-		var ahead := floori(z + edge)
-		if (ahead == floori(from.z + edge) and floori(z) == floori(from.z)) or (
-			_is_open(floori(from.x - _margin), ahead) and _is_open(floori(from.x + _margin), ahead)
-		):
-			from.z = z
-		else:
-			velocity.z *= -OFF_WALL
-			if _keeps_line:
-				velocity.x *= -OFF_WALL
-	return from
-
-
-func _is_open(x: int, y: int) -> bool:
+## Whether somebody who flies can get to a cell.
+static func _is_open(x: int, y: int, is_native: bool) -> bool:
 	var cell := Vector2i(x, y)
-	return BuildGrid.is_free(cell) and not (_is_native and BuildGrid.stand_at(cell) != null)
+	return BuildGrid.is_free(cell) and not (is_native and BuildGrid.stand_at(cell) != null)
 
 
 ## For a saved game. There is none for somebody who isn't thrown.

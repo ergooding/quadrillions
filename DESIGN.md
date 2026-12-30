@@ -80,13 +80,13 @@ The game opens on a menu: continue the campaign, a new campaign, a saved game, a
 
 Debug mode is a normal run with extra buttons, for trying out defenses:
 - **Emitters** are placed on the map and send out enemies at a steady rate, from one every two seconds to 20 a second. Clicking one removes it. Nothing comes out while a building stands on it.
-- **Batches** of 10 to 2000 enemies set out at once, divided over the emitters. Without emitters they come from the local settlements of the next wave. Sent while paused, they wait until time goes on.
+- **Batches** of 10 to 3000 enemies set out at once, divided over the emitters. Without emitters they come from the local settlements of the next wave. Sent while paused, they wait until time goes on.
 - **Building is instant**: buildings, upgrades, units and research are done as soon as they are ordered, also while paused, and no workers are needed. Costs, supplies and what must be researched first stay the same. A button turns it off, for trying things at their normal speed.
 - **Fog of war** can be turned on and off.
 - **The waves are off** until they are turned on, and the timer stands still meanwhile.
 - **The Town Hall can't fall**, and there is no victory, so a test can go on. All enemies can be cleared at once.
 - The route preview shows the streams from the emitters.
-- The map holds 2000 enemies at once.
+- The map holds 3000 enemies at once.
 
 ## Saved games
 A run can be saved at any time once the Town Hall has landed, and it goes on from there as it was: everybody is where they were, with the same orders, targets, health and work in progress.
@@ -418,7 +418,8 @@ A run outside the campaign gets one by its map number. How a civilization fights
 
 - None of them leaves its way for anything, so the route preview stays true for all of them.
 - The mix differs by world: heavy troops in the Highlands, even more light troops in the Barrens, fire carriers in the Fenland.
-- Up to 2000 can be on the map at once. If there are more in a wave, the rest sets out as soon as there is room.
+- Up to 3000 can be on the map at once. If there are more in a wave, the rest sets out as soon as there is room.
+- When a computer can't keep up with a fight, the game runs slower for a moment instead of standing still between pictures.
 
 ## Local buildings
 A settlement is a group of buildings that can be destroyed. Units and towers shoot at one when no local is in reach.
