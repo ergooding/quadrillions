@@ -1,11 +1,10 @@
-[gd_resource type="Resource" script_class="UnitData" load_steps=14 format=3]
+[gd_resource type="Resource" script_class="UnitData" load_steps=13 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/woodcutter.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="Script" path="res://scripts/abilities/move_ability.gd" id="move"]
 [ext_resource type="Script" path="res://scripts/abilities/fell_ability.gd" id="fell"]
-[ext_resource type="Resource" path="res://resources/materials/flesh.tres" id="material"]
 [ext_resource type="Script" path="res://scripts/abilities/gather_ability.gd" id="gather"]
 [ext_resource type="Script" path="res://scripts/abilities/sight_ability.gd" id="sight_ability"]
 [ext_resource type="Resource" path="res://resources/travel/foot.tres" id="travel"]
@@ -36,7 +35,6 @@ radius = 8.0
 script = ExtResource("1")
 id = "woodcutter"
 display_name = "Woodcutter"
-material = ExtResource("material")
 description = "Gathers timber. Right-click a dense forest to have it cleared. Can't fight."
 story = "Brother Hask and his saw were joined in a lawful ceremony, and the saw has kept its own name. It takes its meals before he does. Every evening he picks the splinters out of its gums and then out of his, sorts them by length, and hands them in, for which this office is grateful. If he weeps at the sight of furniture, lead him past it quietly."
 hotkey = "W"

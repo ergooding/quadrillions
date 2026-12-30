@@ -66,7 +66,7 @@ func _entity(data: EntityData, group: String, path: String, people: Civilization
 		"people": people.display_name if people != null else "", "about": data.description, "story": data.story,
 		"parts": parts, "sounds": _sounds(data), "worth": data.worth,
 		"color": data.color.to_html(false), "size": data.size, "height": data.height, "stride": data.stride,
-		"made_of": data.material.display_name if data.material != null else "",
+		"made_of": data.made_of().display_name if data.made_of() != null else "",
 		"model": data.model.resource_path.get_file().get_basename() if data.model != null else ""}
 	var attack := AttackAbility.of(data)
 	if attack != null and attack.interval > 0.0:
@@ -153,14 +153,14 @@ func _sounds(data: EntityData) -> Array:
 			add.call("While selected", set.own)
 		elif MoveAbility.of(data) == null:
 			add.call("While selected", _recipe.building, false)
-		add.call("Is hit", _recipe.blow_on_building, false)
+		add.call("Is hit", data.made_of().blow, false)
 		add.call("Falls", _recipe.collapse, false)
 	elif data is UnitData:
-		add.call("Is hit", _recipe.blow_on_unit, false)
+		add.call("Is hit", data.made_of().blow, false)
 		add.call("Dies", set.death if set != null and set.death != null else _recipe.large_death, set != null and set.death != null)
 	else:
-		if data.material != null:
-			add.call("Is shot", data.material.hit, false)
+		if data.made_of() != null:
+			add.call("Is shot", data.made_of().hit, false)
 		var usual: SoundKind = _recipe.large_death if data.weight >= _recipe.large_from else _recipe.small_death
 		add.call("Dies", set.death if set != null and set.death != null else usual, set != null and set.death != null)
 	return found

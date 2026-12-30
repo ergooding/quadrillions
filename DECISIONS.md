@@ -44,6 +44,23 @@ Light units still move freely past each other. But two in a single space act lik
   - That locals keep their wooden machines, only darker, and their clothes, and that the red and blue roofs of the kingdom are shingles instead of cloth.
   - That clay is lit softly while everything else keeps its hard steps, with thumb marks one can see, and that arms and fingers of the player's units are thicker.
 
+### The materials have a style guide
+- **Decided by Evan:** there is a style guide, and instructions for how to bundle sounds based on materials.
+- **Result:** both are in `resources/materials/CLAUDE.md`. `art/made_of.py parts` reads from a model which materials to begin with, and `art/stacker/` can now make files for the steps, blows, hits and deaths of units.
+- **Unconfirmed:** that new units get their sounds this way from now on, while the ones in the game stay until Evan has listened (#77). How the amounts follow from the model, what each material must never look like, and that what moves, such as pistons and hoses, is still added by hand.
+
+### What something is made of follows from its model
+- **Decided by Evan:** everything that follows from a material is bundled, so that it isn't decided piece by piece (#81). Evan approved this design:
+  - One file per material, metal, wood, cloth, flesh and stone (`rock` in the files), has everything: which tiles show it, how it burns, and what shots and blows on it sound like.
+  - The game works out from the model what a thing is made of, by how much of its surface shows each material. A data file can overrule that.
+- **Result:** seven buildings that counted as rock are metal now: Walls, the Barracks, Mortars, Scatter Towers, the Laboratory, the Chapel of Trajectories and the Masons' Cloister. So is the watchtower of the industrial nations. Everybody else counts as before.
+- **Unconfirmed:**
+  - Units and locals count as flesh once 5% of what one sees of them is flesh, whatever they wear. Buildings never do, however much has grown over them, so that the later Juggernauts and Town Halls don't burn.
+  - Four are overruled, to keep them as they were: the kingdoms' knight and war machine and the Strider are metal, and the Courtyard House of the city-states is stone, though its plaster looks like cloth.
+  - The sounds of shots that hit stone, wood and cloth. Local buildings made no sound when they were shot. And that a blow on the Strider clanks like one on a building, because both are metal.
+  - How cloth burns: more easily than wood, and for a shorter time. Nothing counts as cloth yet.
+- Replaces what each thing is made of in "Everything is made of shared parts and materials".
+
 ### Metal is brushed and dented, with shiny spots
 - **Decided by Evan:** metal should be more brushed, with dents and occasional shiny spots.
 - **Unconfirmed:** that brushed metal only shines softly, while spots, the rims of dents and edges still mirror sharply. That locals' metal looks the same.

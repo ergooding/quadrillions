@@ -477,6 +477,79 @@ def ping_afar():
     return crush(out, 1.2)
 
 
+def chip():
+    """A shot meets a wall: a dry crack, and grit that runs down."""
+    out = weight(0.3, 160, 760, 0.01) * 0.9
+    out += noise(0.3, 900, 4200) * fade(0.3, 0.0005, 0.006) * 0.7
+    for _ in range(rng.integers(7, 12)):
+        put_once(out, noise(0.02, 700, 3600) * fade(0.02, 0.0005, 0.003), 0.012 + rng.exponential(0.05),
+                 rng.uniform(0.08, 0.32))
+    return crush(out, 1.3)
+
+
+def chip_many():
+    return gather(chip, 7, 0.32, 0.6)
+
+
+def chip_close():
+    """From right beside it: a piece breaks out, and lands."""
+    out = np.zeros(int(0.8 * RATE))
+    put_once(out, chip(), 0.0, 1.0)
+    out += weight(0.8, 45, 220, 0.05) * 1.3
+    for _ in range(4):
+        put_once(out, weight(0.1, 180, 700, 0.008), rng.uniform(0.18, 0.5), rng.uniform(0.15, 0.4))
+    return crush(out, 1.4)
+
+
+def chip_afar():
+    out = np.zeros(int(1.0 * RATE))
+    for _ in range(5):
+        at = rng.uniform(0, 0.5)
+        put_once(out, weight(0.3, 90, 460, 0.028), at, rng.uniform(0.6, 1.1))
+        put_once(out, noise(0.3, 250, 1000) * fade(0.3, 0.01, 0.06), at + 0.02, rng.uniform(0.1, 0.25))
+    return crush(out, 1.2)
+
+
+def splinter():
+    """A shot goes into a beam: a knock, and fibers that tear one after the other."""
+    out = weight(0.28, 180, 820, 0.012)
+    for f in rng.uniform(260, 1100, 5):
+        out += tone(0.28, f, f * 0.96) * fade(0.28, 0.0008, 0.012) * 0.16
+    for _ in range(rng.integers(5, 9)):
+        put_once(out, noise(0.015, 900, 3800) * fade(0.015, 0.0004, 0.0025), 0.006 + rng.exponential(0.03),
+                 rng.uniform(0.15, 0.5))
+    return crush(out, 1.3)
+
+
+def splinter_many():
+    return gather(splinter, 7, 0.32, 0.6)
+
+
+def splinter_close():
+    out = np.zeros(int(0.6 * RATE))
+    put_once(out, splinter(), 0.0, 1.0)
+    out += weight(0.6, 60, 280, 0.045) * 1.3
+    out += noise(0.6, 250, 1100) * np.abs(noise(0.6, 20, 70)) ** 1.5 * fade(0.6, 0.02, 0.07) * 0.35
+    return crush(out, 1.4)
+
+
+def splinter_afar():
+    out = np.zeros(int(0.9 * RATE))
+    for _ in range(5):
+        at = rng.uniform(0, 0.5)
+        put_once(out, weight(0.3, 130, 620, 0.018), at, rng.uniform(0.6, 1.1))
+        put_once(out, weight(0.2, 260, 900, 0.01), at + rng.uniform(0.02, 0.06), rng.uniform(0.2, 0.5))
+    return crush(out, 1.2)
+
+
+def flap():
+    """A shot goes through cloth: a dull pat, and the cloth moves."""
+    out = weight(0.3, 110, 480, 0.014) * 0.8
+    out += noise(0.3, 400, 2200) * fade(0.3, 0.002, 0.018) * 0.4
+    out += noise(0.3, 200, 1200) * np.abs(noise(0.3, 12, 35)) * fade(0.3, 0.02, 0.06) * 0.25
+    return crush(out, 1.2)
+
+
 def explosion():
     out = noise(1.6, 400, 6000) * fade(1.6, 0.001, 0.07) * 0.8
     out += noise(1.6, 90, 1200) * fade(1.6, 0.004, 0.28) * 0.8
@@ -1015,6 +1088,7 @@ def death_boiler():
 
 
 ONCE = [squish, squish_many, squish_close, squish_afar, ping, ping_many, ping_close, ping_afar,
+        chip, chip_many, chip_close, chip_afar, splinter, splinter_many, splinter_close, splinter_afar, flap,
         crackle, bow, spit, beam, landing, knock, knock_heavy, clash, clash_heavy, death,
         death_heavy, explosion, burst, collapse, switch, sling, heave, claw, claw_many, slash,
         slash_many, maul, maul_many, shield, slam, piston, spear, spear_many, sword, sword_many,
@@ -1028,6 +1102,7 @@ ONCE = [squish, squish_many, squish_close, squish_afar, ping, ping_many, ping_cl
 
 
 BLOWS = [squish, squish_many, squish_close, squish_afar, ping, ping_many, ping_close, ping_afar,
+         chip, chip_many, chip_close, chip_afar, splinter, splinter_many, splinter_close, splinter_afar, flap,
          knock, knock_heavy, clash, clash_heavy, claw, claw_many, slash, slash_many, maul,
          maul_many, shield, slam, piston, spear, spear_many, sword, sword_many, butt, butt_many,
          gears, gears_many, lance, ram, steam, steam_many, claw_close, slash_close, maul_close,

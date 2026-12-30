@@ -161,12 +161,12 @@ func try_unit(
 
 
 func _catches(data: EntityData, at: Vector3, chance: float, luck: RandomNumberGenerator) -> bool:
-	return data.material != null and data.material.flammability > 0.0 and luck.randf() < (
-		chance * data.material.flammability * (1.0 - recipe.soaked(weather.at(at))))
+	return data.made_of() != null and data.made_of().flammability > 0.0 and luck.randf() < (
+		chance * data.made_of().flammability * (1.0 - recipe.soaked(weather.at(at))))
 
 
 func _burn_time(data: EntityData, luck: RandomNumberGenerator) -> float:
-	return data.material.burn_time * luck.randf_range(0.7, 1.3)
+	return data.made_of().burn_time * luck.randf_range(0.7, 1.3)
 
 
 ## Whoever burns already burns on for longer.

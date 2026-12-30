@@ -69,3 +69,7 @@ func full_health() -> float:
 	return minf(
 		max_health * Progress.health_factor_of(self) * Progress.factor(StatBonus.Stat.UNIT_HEALTH),
 		_wall.full_health() * MOST_OF_WALL)
+
+
+func _can_live() -> bool:
+	return true

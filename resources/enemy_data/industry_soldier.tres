@@ -1,11 +1,10 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=16 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=15 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/industry_soldier.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/hordes/enemy_data.gd" id="enemy_data"]
 [ext_resource type="Script" path="res://scripts/abilities/move_ability.gd" id="move_ability"]
 [ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack_ability"]
 [ext_resource type="Script" path="res://scripts/hordes/loot_choice.gd" id="loot_choice"]
-[ext_resource type="Resource" path="res://resources/materials/flesh.tres" id="flesh"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="Resource" path="res://resources/shot_looks/rifle.tres" id="look"]
 [ext_resource type="Resource" path="res://resources/sound_data/sets/industry_people.tres" id="sound_set"]
@@ -45,7 +44,6 @@ id = "industry_soldier"
 display_name = "Fusilier"
 description = "A volunteer with a helmet, a long coat and a rifle, who shoots at what is beside the way without stopping."
 story = "They read about us in the morning paper, and stood in line by noon, with sandwiches. The coat is too long and the helmet too large, but the rifle is a marvel, and every part of it fits into every other rifle. I wept when I saw it, from all of them. Our own people do not even fit into themselves."
-material = ExtResource("flesh")
 unit_reach = 1.2
 momentum = 0.35
 spread = 4.0

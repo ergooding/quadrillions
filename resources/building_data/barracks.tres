@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="BuildingData" load_steps=17 format=3]
+[gd_resource type="Resource" script_class="BuildingData" load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="2"]
@@ -10,7 +10,6 @@
 [ext_resource type="Script" path="res://scripts/abilities/research_ability.gd" id="research"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="Script" path="res://scripts/abilities/train_ability.gd" id="train"]
-[ext_resource type="Resource" path="res://resources/materials/rock.tres" id="material"]
 [ext_resource type="Script" path="res://scripts/abilities/sight_ability.gd" id="sight_ability"]
 [ext_resource type="PackedScene" path="res://resources/models/barracks.glb" id="model"]
 
@@ -30,7 +29,6 @@ script = ExtResource("research")
 script = ExtResource("1")
 id = "barracks"
 display_name = "Barracks"
-material = ExtResource("material")
 description = "Trains individual units: cheap, quick to replace, and good for exploring."
 category = 1
 hotkey = "B"

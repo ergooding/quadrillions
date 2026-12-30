@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Substance" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/substance.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/sound_data/flap.tres" id="hit"]
+[ext_resource type="Resource" path="res://resources/sound_data/blow_on_unit.tres" id="blow"]
+
+[resource]
+script = ExtResource("1")
+id = "cloth"
+display_name = "Cloth"
+tiles = PackedStringArray("canvas", "wool")
+flammability = 0.8
+burn_time = 5.0
+heat = 0.3
+hit = ExtResource("hit")
+blow = ExtResource("blow")

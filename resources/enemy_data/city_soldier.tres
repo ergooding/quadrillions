@@ -1,11 +1,10 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=17 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=16 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/city_soldier.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/hordes/enemy_data.gd" id="enemy_data"]
 [ext_resource type="Script" path="res://scripts/abilities/move_ability.gd" id="move_ability"]
 [ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack_ability"]
 [ext_resource type="Script" path="res://scripts/hordes/loot_choice.gd" id="loot_choice"]
-[ext_resource type="Resource" path="res://resources/materials/flesh.tres" id="flesh"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="Script" path="res://scripts/abilities/shield_ability.gd" id="shield_ability"]
 [ext_resource type="Resource" path="res://resources/sound_data/sets/city_people.tres" id="sound_set"]
@@ -46,7 +45,6 @@ id = "city_soldier"
 display_name = "Spear Guard"
 description = "A citizen with a bronze shield and a long spear. Covers everybody close by, so a tight group stops most of what is shot straight at it."
 story = "These are bakers, roofers and teachers who learned to lock their shields in the square between two market days, and they are a great deal better at it than I was told. Each of them covers the neighbor to the left, which our theologians call a waste of a neighbor. I have tried their bread. In hindsight, we should have asked for the recipe first."
-material = ExtResource("flesh")
 unit_reach = 1.2
 momentum = 0.35
 spread = 4.0

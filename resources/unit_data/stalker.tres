@@ -1,10 +1,9 @@
-[gd_resource type="Resource" script_class="UnitData" load_steps=19 format=3]
+[gd_resource type="Resource" script_class="UnitData" load_steps=18 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/stalker.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="unit_data"]
 [ext_resource type="Script" path="res://scripts/abilities/move_ability.gd" id="move_ability"]
 [ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack_ability"]
-[ext_resource type="Resource" path="res://resources/materials/flesh.tres" id="flesh"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="Resource" path="res://resources/parts/dig_in.tres" id="dig_in"]
 [ext_resource type="Script" path="res://scripts/abilities/sight_ability.gd" id="sight_ability"]
@@ -31,7 +30,6 @@ radius = 18.0
 script = ExtResource("unit_data")
 id = "stalker"
 display_name = "Stalker"
-material = ExtResource("flesh")
 description = "Stands alone. Fast, frail and cheap enough to lose: send it to see what is out there."
 story = "Acolyte Nib's legs arrived a week before the rest of her, and nobody has been able to make them wait since. She has seen what lies behind every hill, and reports it faithfully, all of it in screams, which Sister Ledger takes down in shorthand. She whets her arms on each other during grace. Pass her the salt from a distance."
 hotkey = "T"

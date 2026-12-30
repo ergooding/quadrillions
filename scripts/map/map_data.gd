@@ -190,7 +190,7 @@ func take(cell: Vector2i, most: int) -> int:
 ## What a cell on the map is made of: what stands there, or else the ground.
 func material_at(cell: Vector2i) -> Substance:
 	var thing := scenery_at(cell)
-	return thing.material if thing != null else type_at(cell).material
+	return thing.made_of() if thing != null else type_at(cell).material
 
 
 ## The tint of the ground of a cell on the map, as the player sees it.

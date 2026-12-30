@@ -1,8 +1,7 @@
-[gd_resource type="Resource" script_class="NativeBuildingData" load_steps=10 format=3]
+[gd_resource type="Resource" script_class="NativeBuildingData" load_steps=9 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/kingdom_healer.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/hordes/native_building_data.gd" id="native_building_data"]
-[ext_resource type="Resource" path="res://resources/materials/rock.tres" id="rock"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="Script" path="res://scripts/abilities/mend_ability.gd" id="mend_ability"]
 [ext_resource type="Script" path="res://scripts/hordes/loot_choice.gd" id="loot_choice"]
@@ -20,7 +19,6 @@ script = ExtResource("native_building_data")
 id = "kingdom_healer"
 display_name = "Infirmary"
 description = "Clean beds, herbs and surgeons. Heals the locals and buildings around it."
-material = ExtResource("rock")
 least = 0
 frequency = 0.7
 variety = 0.0

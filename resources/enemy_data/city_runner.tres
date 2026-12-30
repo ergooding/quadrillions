@@ -1,11 +1,10 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=14 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=13 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/city_runner.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/hordes/enemy_data.gd" id="enemy_data"]
 [ext_resource type="Script" path="res://scripts/abilities/move_ability.gd" id="move_ability"]
 [ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack_ability"]
 [ext_resource type="Script" path="res://scripts/hordes/loot_choice.gd" id="loot_choice"]
-[ext_resource type="Resource" path="res://resources/materials/flesh.tres" id="flesh"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="Resource" path="res://resources/sound_data/sets/city_people.tres" id="sound_set"]
 
@@ -38,7 +37,6 @@ id = "city_runner"
 display_name = "Runner"
 description = "Carries word between the cities, and now a blade. Fast and never alone, but only in light armor."
 story = "The cities cannot agree on what month it is, but they have never lost a letter. I have read some of them for the inventory, and they mostly ask after each other's knees. The last one only said: all of us, now. The runner who carried it had been bitten in half by Oss, and was still on time."
-material = ExtResource("flesh")
 unit_reach = 1.0
 momentum = 0.15
 spread = 5.5

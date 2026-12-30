@@ -1,9 +1,8 @@
-[gd_resource type="Resource" script_class="BuildingData" load_steps=24 format=3]
+[gd_resource type="Resource" script_class="BuildingData" load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="building_data"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="PackedScene" path="res://resources/models/walking_citadel.glb" id="model"]
-[ext_resource type="Resource" path="res://resources/materials/metal.tres" id="metal"]
 [ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack"]
 [ext_resource type="Resource" path="res://resources/shot_looks/heavy_bolt.tres" id="look"]
 [ext_resource type="Script" path="res://scripts/abilities/move_ability.gd" id="move"]
@@ -54,7 +53,6 @@ id = "juggernaut"
 icon = "walking_citadel"
 display_name = "Walking Citadel"
 description = "A Citadel that got up and walks. It heals every wall around it."
-material = ExtResource("metal")
 category = 1
 needs_tech = ExtResource("tech")
 is_only_one = true

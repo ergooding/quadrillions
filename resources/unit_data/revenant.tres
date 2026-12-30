@@ -1,10 +1,9 @@
-[gd_resource type="Resource" script_class="UnitData" load_steps=22 format=3]
+[gd_resource type="Resource" script_class="UnitData" load_steps=21 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/revenant.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="unit_data"]
 [ext_resource type="Script" path="res://scripts/abilities/move_ability.gd" id="move_ability"]
 [ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack_ability"]
-[ext_resource type="Resource" path="res://resources/materials/flesh.tres" id="flesh"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="Resource" path="res://resources/parts/dig_in.tres" id="dig_in"]
 [ext_resource type="Script" path="res://scripts/abilities/sight_ability.gd" id="sight_ability"]
@@ -42,7 +41,6 @@ radius = 13.0
 script = ExtResource("unit_data")
 id = "revenant"
 display_name = "Revenant"
-material = ExtResource("flesh")
 description = "Stands alone, and hunts whatever is strongest. It heals from everything that it kills."
 story = "Lay-Brother Moss has died four times in the service, and is entitled to a pension for each. We replace what is missing with whatever lies closest, so the left hand is a stranger, and the two of them are still being polite. When he feeds he grows back, though not always the thing that he lost. This office accepts no further claims for ribs."
 hotkey = "V"

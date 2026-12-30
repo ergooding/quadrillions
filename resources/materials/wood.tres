@@ -1,11 +1,16 @@
-[gd_resource type="Resource" script_class="Substance" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="Substance" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/substance.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/sound_data/splinter.tres" id="hit"]
+[ext_resource type="Resource" path="res://resources/sound_data/blow_on_building.tres" id="blow"]
 
 [resource]
 script = ExtResource("1")
 id = "wood"
 display_name = "Wood"
+tiles = PackedStringArray("boards", "carved")
 flammability = 0.6
 burn_time = 20.0
 heat = 0.7
+hit = ExtResource("hit")
+blow = ExtResource("blow")

@@ -1,10 +1,9 @@
-[gd_resource type="Resource" script_class="BuildingData" load_steps=23 format=3]
+[gd_resource type="Resource" script_class="BuildingData" load_steps=22 format=3]
 
 [ext_resource type="Resource" path="res://resources/tech_data/musculature.tres" id="musculature"]
 [ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="building_data"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="PackedScene" path="res://resources/models/juggernaut_2.glb" id="model"]
-[ext_resource type="Resource" path="res://resources/materials/metal.tres" id="metal"]
 [ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack"]
 [ext_resource type="Resource" path="res://resources/shot_looks/cannon.tres" id="look"]
 [ext_resource type="Script" path="res://scripts/abilities/move_ability.gd" id="move"]
@@ -47,7 +46,6 @@ script = ExtResource("building_data")
 id = "juggernaut"
 display_name = "Juggernaut II"
 description = "Flesh has taken over the machine. It stomps on what comes near, and can grow in three directions."
-material = ExtResource("metal")
 category = 1
 needs_tech = ExtResource("musculature")
 upgrades = Array[ExtResource("building_data")]([ExtResource("siegebreaker"), ExtResource("living_bastion"), ExtResource("ravager")])

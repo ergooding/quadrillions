@@ -116,13 +116,13 @@ func struck(who: Object, data: EntityData, at: Vector3) -> void:
 ## An attack hurts a native. It is heard where a shot arrives, and when. A blow by hand is heard
 ## from whoever strikes, see struck.
 func native_hit(data: EnemyData, at: Vector3, way: Vector3, attack: AttackAbility) -> void:
-	if attack == null or not attack.is_ranged() or data.material == null or data.material.hit == null:
+	if attack == null or not attack.is_ranged() or data.made_of() == null or data.made_of().hit == null:
 		return
 	var look := attack.look
 	if look != null and look.is_beam:
 		return
 	var is_there := attack.is_lobbed or look == null
-	voices.hear_later(data.material.hit, at, 0.0 if is_there else way.length() / look.speed)
+	voices.hear_later(data.made_of().hit, at, 0.0 if is_there else way.length() / look.speed)
 
 
 ## A native died.
@@ -133,14 +133,23 @@ func native_died(data: EnemyData, at: Vector3) -> void:
 
 
 ## A native hit a building or a unit of the player's.
-func building_hit(at: Vector3) -> void:
-	voices.hear(recipe.blow_on_building, at)
+func building_hit(data: BuildingData, at: Vector3) -> void:
+	_hear_blow(data, at)
 	music.stir()
 
 
 func unit_hit(data: UnitData, at: Vector3, is_dead: bool) -> void:
-	voices.hear(_death_of(data, recipe.large_death) if is_dead else recipe.blow_on_unit, at)
+	if is_dead:
+		voices.hear(_death_of(data, recipe.large_death), at)
+	else:
+		_hear_blow(data, at)
 	music.stir()
+
+
+func _hear_blow(data: EntityData, at: Vector3) -> void:
+	var substance := data.made_of()
+	if substance != null and substance.blow != null:
+		voices.hear(substance.blow, at)
 
 
 static func _death_of(data: EntityData, usual: SoundKind) -> SoundKind:

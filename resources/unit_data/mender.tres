@@ -1,10 +1,9 @@
-[gd_resource type="Resource" script_class="UnitData" load_steps=24 format=3]
+[gd_resource type="Resource" script_class="UnitData" load_steps=23 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/mender.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/units/unit_data.gd" id="unit_data"]
 [ext_resource type="Script" path="res://scripts/abilities/move_ability.gd" id="move_ability"]
 [ext_resource type="Script" path="res://scripts/abilities/mend_ability.gd" id="mend_ability"]
-[ext_resource type="Resource" path="res://resources/materials/flesh.tres" id="flesh"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="Resource" path="res://resources/parts/dig_in.tres" id="dig_in"]
 [ext_resource type="Script" path="res://scripts/abilities/sight_ability.gd" id="sight_ability"]
@@ -45,7 +44,6 @@ per_minute = {"money": 12}
 script = ExtResource("unit_data")
 id = "mender"
 display_name = "Mender"
-material = ExtResource("flesh")
 description = "A field surgery on wheels. Knits the wounds of everybody around it, and puts the fallen of a squad back on their feet. Closes the way where it stands. Does not fight."
 story = "Mother Vell has returned nine hundred of the Faithful to the slaughter, several of them in the correct order. Her sutures wriggle with devotion and must be fed, so do not nap near the sewing basket. If you wake with an extra elbow, give thanks, then give it back, as Brother Anun has been looking everywhere."
 hotkey = "M"

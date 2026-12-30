@@ -1,11 +1,10 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=15 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=14 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/kingdom_soldier.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/hordes/enemy_data.gd" id="enemy_data"]
 [ext_resource type="Script" path="res://scripts/abilities/move_ability.gd" id="move_ability"]
 [ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack_ability"]
 [ext_resource type="Script" path="res://scripts/hordes/loot_choice.gd" id="loot_choice"]
-[ext_resource type="Resource" path="res://resources/materials/flesh.tres" id="flesh"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="Resource" path="res://resources/sound_data/sets/kingdom_people.tres" id="sound_set"]
 
@@ -42,7 +41,6 @@ id = "kingdom_soldier"
 display_name = "Man-at-Arms"
 description = "Mail, shield and sword, and the training to use them. Holds the line for the crown."
 story = "They train for seven years, keep their mail clean, and say good morning to their horses. Before a fight they strike the ground twice, once for those who are here and once for those who are not. We hold most of the second group, and they still knock back. It has made digestion very solemn."
-material = ExtResource("flesh")
 unit_reach = 1.2
 momentum = 0.35
 spread = 4.0

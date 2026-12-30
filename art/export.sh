@@ -6,3 +6,4 @@ for name in ${@:-abominations city defenses elevator finds grafted halls industr
 	"$BLENDER" --background --factory-startup --python-exit-code 1 --python-expr "import sys; sys.path.insert(0, '.'); sys.dont_write_bytecode = True; exec(compile(open('$name.py').read(), '$name.py', 'exec'))" 2>&1 | grep -E "^MADE|Error|error|File \"|^  " &
 done
 wait
+python made_of.py || python3 made_of.py

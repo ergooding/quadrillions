@@ -1,9 +1,8 @@
-[gd_resource type="Resource" script_class="BuildingData" load_steps=10 format=3]
+[gd_resource type="Resource" script_class="BuildingData" load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="building_data"]
 [ext_resource type="Resource" path="res://resources/tech_data/ballistics_tree.tres" id="tree"]
 [ext_resource type="Script" path="res://scripts/abilities/research_ability.gd" id="research_ability"]
-[ext_resource type="Resource" path="res://resources/materials/rock.tres" id="rock"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="Script" path="res://scripts/abilities/sight_ability.gd" id="sight_ability"]
 [ext_resource type="PackedScene" path="res://resources/models/trajectory_chapel.glb" id="model"]
@@ -23,7 +22,6 @@ script = ExtResource("building_data")
 id = "trajectory_chapel"
 display_name = "Chapel of Trajectories"
 description = "Research about guns: towers and units that shoot. Marksmen can be trained once it stands."
-material = ExtResource("rock")
 category = 1
 hotkey = "Y"
 cost = {"money": 80, "stone": 30, "timber": 30}

@@ -1,9 +1,8 @@
-[gd_resource type="Resource" script_class="BuildingData" load_steps=21 format=3]
+[gd_resource type="Resource" script_class="BuildingData" load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="building_data"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="PackedScene" path="res://resources/models/worldbreaker.glb" id="model"]
-[ext_resource type="Resource" path="res://resources/materials/metal.tres" id="metal"]
 [ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack"]
 [ext_resource type="Script" path="res://scripts/abilities/push.gd" id="push"]
 [ext_resource type="Resource" path="res://resources/shot_looks/doom_gun.tres" id="look"]
@@ -52,7 +51,6 @@ id = "juggernaut"
 icon = "worldbreaker"
 display_name = "Worldbreaker"
 description = "The gun has eaten the machine. It outranges everything on this world."
-material = ExtResource("metal")
 category = 1
 needs_tech = ExtResource("tech")
 is_only_one = true

@@ -1,4 +1,4 @@
-## Fire — burns trees and wooden buildings, and spreads between them. It starts where
+## Fire — burns trees and whatever else is made of what burns, and spreads between them. It starts where
 ## something that ignites hits or bursts; see AttackAbility and BurstAbility. Whoever stands in it
 ## or is hit by such a thing can catch fire themselves; see BurningBodies.
 ## Created by main.gd and added as a scene child (NOT an autoload).
@@ -146,14 +146,14 @@ func _try_cell(cell: Vector2i, chance: float) -> void:
 func _fuel_of(building: Node3D, cell: Vector2i) -> Substance:
 	if building != null:
 		var data: BuildingData = building.get_meta("building_data")
-		var made_of := data.material
+		var made_of := data.made_of()
 		return null if made_of == null or made_of.flammability == 0.0 or is_burning(building) else made_of
 	if _cells.has(cell):
 		return null
 	var thing := map.scenery_at(cell)
-	if thing == null or thing.material == null or thing.material.flammability == 0.0:
+	if thing == null or thing.made_of() == null or thing.made_of().flammability == 0.0:
 		return null
-	return null if map.is_settled(cell) or cell in _burnt else thing.material
+	return null if map.is_settled(cell) or cell in _burnt else thing.made_of()
 
 
 # ---------------------------------------------------------------------------
@@ -211,7 +211,7 @@ func _burn_building(building: Node3D, time: float) -> void:
 	var here := weather.at(building.position)
 	for x: int in range(area.position.x, area.end.x):
 		for y: int in range(area.position.y, area.end.y):
-			_spread(Vector2i(x, y), data.material, here, time)
+			_spread(Vector2i(x, y), data.made_of(), here, time)
 	var quench := lerpf(1.0, recipe.rain_quench, recipe.soaked(here))
 	if repairs.is_worked_on(building):
 		quench *= recipe.repair_quench

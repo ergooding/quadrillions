@@ -6,7 +6,11 @@
 //   from     the recipe in units.json
 //   as       close: all of it, for the direct feed. drone: without what its microphone can't make out,
 //            the echo and the living throat. many: several of those at once. loop: a march that closes.
-//            load: what comes before the shot. step: one step of one person of a march. steps: several of them
+//            load: what comes before the shot, up to the moment of it
+//            step: one step of one person of a march. steps: several of them
+//            unit_step, unit_strike, unit_hit, unit_death: what a unit does, stacked from its materials and
+//            moving parts, see resources/materials/CLAUDE.md
+//   count    of what a unit does: so many of them at once, for the many of a SoundKind
 //   heard    how loud it comes out, in decibels. So a changed recipe doesn't change the balance, which is
 //            in the SoundKind and the CrowdLayer
 //   files    how many different ones, 5 if left out
@@ -54,8 +58,15 @@ function gather(make, count, spread, r) {
   for (const [x, at, g] of all) { const from = Math.round(at * RATE); for (let i = 0; i < x.length; i++) y[from + i] += x[i] * g; } return y;
 }
 function make(name, how, i) {
-  const u = UNITS[how.from], r = dice(hash(name) + i), without = (...ids) => ({ ...u, parts: Object.fromEntries(Object.entries(u.parts).filter(([id]) => !ids.includes(id))) });
+  const u = UNITS[how.from]; if (!u) throw Error(name + ' is made from ' + how.from + ', which units.json does not have');
+  const r = dice(hash(name) + i), without = (...ids) => ({ ...u, parts: Object.fromEntries(Object.entries(u.parts).filter(([id]) => !ids.includes(id))) });
   const step = n => filter(filter(buildStride({ ...u, id: name }, n, how.low), 'low', how.high), 'low', how.high);
+  if (how.as.startsWith('unit_')) {
+    // The game plays a blow when it lands, so the swing before it is left out.
+    const from = how.as === 'unit_strike' ? Math.floor(0.57 * Math.pow(u.size, 0.38) * RATE) : 0;
+    const act = n => build(u, how.as.slice(5), n).all.slice(from);
+    return trim(how.count ? gather(n => act(i * 10 + n), how.count, 0.3, r) : act(i), 2.2);
+  }
   switch (how.as) {
     case 'load': { const x = build(u, 'load', i).all; let end = x.length; while (Math.abs(x[end - 1]) < 0.004) end--; return x.slice(0, end); }   // at its loudest when it ends, so it doesn't fade
     case 'close': return trim(build(u, 'shot', i).all, 2.6);

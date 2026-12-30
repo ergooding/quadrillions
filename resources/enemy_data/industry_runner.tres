@@ -1,11 +1,10 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=14 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=13 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/industry_runner.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/hordes/enemy_data.gd" id="enemy_data"]
 [ext_resource type="Script" path="res://scripts/abilities/move_ability.gd" id="move_ability"]
 [ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack_ability"]
 [ext_resource type="Script" path="res://scripts/hordes/loot_choice.gd" id="loot_choice"]
-[ext_resource type="Resource" path="res://resources/materials/flesh.tres" id="flesh"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="Resource" path="res://resources/sound_data/sets/industry_people.tres" id="sound_set"]
 
@@ -38,7 +37,6 @@ id = "industry_runner"
 display_name = "Scout"
 description = "Runs ahead with a short carbine and light armor. Fast and never alone."
 story = "Scouts run ahead, look, and run back, and what they saw is in the evening edition. I subscribe. The drawing of Deacon Phlume was accurate, if unkind about the third stomach, which has had it framed. They no longer print the pictures, because of letters from people who were eating. So were we, but nobody asks us."
-material = ExtResource("flesh")
 unit_reach = 1.0
 momentum = 0.15
 spread = 5.5

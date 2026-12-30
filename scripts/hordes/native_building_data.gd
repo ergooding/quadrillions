@@ -11,3 +11,7 @@ extends EnemyData
 @export var least: int = 0
 ## How often it is picked for the rest of a settlement, compared with other types.
 @export var frequency: float = 1.0
+
+
+func _can_live() -> bool:
+	return false

@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="SoundKind" load_steps=22 format=3]
+
+[ext_resource type="Script" path="res://scripts/sound/sound_kind.gd" id="script"]
+[ext_resource type="AudioStream" path="res://resources/sounds/chip_1.wav" id="chip_1"]
+[ext_resource type="AudioStream" path="res://resources/sounds/chip_2.wav" id="chip_2"]
+[ext_resource type="AudioStream" path="res://resources/sounds/chip_3.wav" id="chip_3"]
+[ext_resource type="AudioStream" path="res://resources/sounds/chip_4.wav" id="chip_4"]
+[ext_resource type="AudioStream" path="res://resources/sounds/chip_5.wav" id="chip_5"]
+[ext_resource type="AudioStream" path="res://resources/sounds/chip_many_1.wav" id="chip_many_1"]
+[ext_resource type="AudioStream" path="res://resources/sounds/chip_many_2.wav" id="chip_many_2"]
+[ext_resource type="AudioStream" path="res://resources/sounds/chip_many_3.wav" id="chip_many_3"]
+[ext_resource type="AudioStream" path="res://resources/sounds/chip_many_4.wav" id="chip_many_4"]
+[ext_resource type="AudioStream" path="res://resources/sounds/chip_many_5.wav" id="chip_many_5"]
+[ext_resource type="AudioStream" path="res://resources/sounds/chip_close_1.wav" id="chip_close_1"]
+[ext_resource type="AudioStream" path="res://resources/sounds/chip_close_2.wav" id="chip_close_2"]
+[ext_resource type="AudioStream" path="res://resources/sounds/chip_close_3.wav" id="chip_close_3"]
+[ext_resource type="AudioStream" path="res://resources/sounds/chip_close_4.wav" id="chip_close_4"]
+[ext_resource type="AudioStream" path="res://resources/sounds/chip_close_5.wav" id="chip_close_5"]
+[ext_resource type="AudioStream" path="res://resources/sounds/chip_afar_1.wav" id="chip_afar_1"]
+[ext_resource type="AudioStream" path="res://resources/sounds/chip_afar_2.wav" id="chip_afar_2"]
+[ext_resource type="AudioStream" path="res://resources/sounds/chip_afar_3.wav" id="chip_afar_3"]
+[ext_resource type="AudioStream" path="res://resources/sounds/chip_afar_4.wav" id="chip_afar_4"]
+[ext_resource type="AudioStream" path="res://resources/sounds/chip_afar_5.wav" id="chip_afar_5"]
+
+[resource]
+script = ExtResource("script")
+sounds = Array[AudioStream]([ExtResource("chip_1"), ExtResource("chip_2"), ExtResource("chip_3"), ExtResource("chip_4"), ExtResource("chip_5")])
+many = Array[AudioStream]([ExtResource("chip_many_1"), ExtResource("chip_many_2"), ExtResource("chip_many_3"), ExtResource("chip_many_4"), ExtResource("chip_many_5")])
+close = Array[AudioStream]([ExtResource("chip_close_1"), ExtResource("chip_close_2"), ExtResource("chip_close_3"), ExtResource("chip_close_4"), ExtResource("chip_close_5")])
+afar = Array[AudioStream]([ExtResource("chip_afar_1"), ExtResource("chip_afar_2"), ExtResource("chip_afar_3"), ExtResource("chip_afar_4"), ExtResource("chip_afar_5")])
+loudness = -9.5
+weight = 0.36
+most = 4
+variety = 0.18
+unevenness = 4.0
+many_pace = 22.0
+many_rest = 0.4
