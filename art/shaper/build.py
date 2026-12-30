@@ -53,8 +53,8 @@ GROUPS = [
         ("servo_step", "Servo step", "Strider"), ("servo_step_large", "Large servo step", "Behemoth"),
         ("servo_step_huge", "Huge servo step", "Juggernaut and other walking buildings"), ("giant_foot", "Giant foot", "Three or more giants")]),
     ("Crowds", [
-        ("march_city", "City-States march", "Spear Guards on their way"), ("march_kingdom", "Kingdoms march", "Knights and Men-at-Arms on their way"),
-        ("march_industry", "Industry march", "Fusiliers on their way"), ("swarm", "Dozens of locals", "Any large crowd"),
+        ("march_city_few", "City-States, a few marching", "Up to a dozen of them"), ("march_city", "City-States march", "Spear Guards on their way"), ("march_kingdom_few", "Kingdoms, a few marching", "Up to a dozen of them"), ("march_kingdom", "Kingdoms march", "Knights and Men-at-Arms on their way"),
+        ("march_industry_few", "Industry, a few marching", "Up to a dozen of them"), ("march_industry", "Industry march", "Fusiliers on their way"), ("swarm", "Dozens of locals", "Any large crowd"),
         ("roar", "Hundreds of locals", "Any huge crowd")]),
     ("Buildings", [
         ("own_turret", "Tower motor", "A selected tower"), ("own_works", "Works", "A selected Factory or node"),

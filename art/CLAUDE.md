@@ -13,6 +13,7 @@ Without Blender, such as in the cloud, `pip install bpy` does the same: run a sc
 |---|---|
 | `textures.py` | The textures of everything, not in Blender: `python3 art/textures.py`, with numpy and Pillow |
 | `sounds.py` | The sounds, not in Blender either: `python3 art/sounds.py`, with numpy. See [sound](../scripts/sound/CLAUDE.md) |
+| `stacker/` | Guns, marches and footsteps, stacked from what happens in them. `sounds.py` runs it. See [sound](../scripts/sound/CLAUDE.md) |
 | `shaper/` | A web page on which Evan shapes the sounds, and the scripts that put the result into the game. See [the sound-shaper skill](../.claude/skills/sound-shaper/SKILL.md) |
 | `music.py` | The music, with numpy and ffmpeg, from the sounds that `sounds.py` made: `python3 art/music.py`, and `art/menu_music.py` for the menu. Both use `music_tools.py` |
 | `icon.py` | The icon of the program: `python3 art/icon.py`, with numpy and Pillow |

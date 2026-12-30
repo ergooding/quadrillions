@@ -1,17 +1,24 @@
-[gd_resource type="Resource" script_class="SoundKind" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="SoundKind" load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://scripts/sound/sound_kind.gd" id="script"]
 [ext_resource type="AudioStream" path="res://resources/sounds/step_heavy_1.wav" id="step_heavy_1"]
 [ext_resource type="AudioStream" path="res://resources/sounds/step_heavy_2.wav" id="step_heavy_2"]
 [ext_resource type="AudioStream" path="res://resources/sounds/step_heavy_3.wav" id="step_heavy_3"]
+[ext_resource type="AudioStream" path="res://resources/sounds/step_heavy_4.wav" id="step_heavy_4"]
+[ext_resource type="AudioStream" path="res://resources/sounds/step_heavy_5.wav" id="step_heavy_5"]
+[ext_resource type="AudioStream" path="res://resources/sounds/step_heavy_6.wav" id="step_heavy_6"]
+[ext_resource type="AudioStream" path="res://resources/sounds/step_heavy_7.wav" id="step_heavy_7"]
+[ext_resource type="AudioStream" path="res://resources/sounds/step_heavy_8.wav" id="step_heavy_8"]
 [ext_resource type="AudioStream" path="res://resources/sounds/step_heavy_many_1.wav" id="step_heavy_many_1"]
 [ext_resource type="AudioStream" path="res://resources/sounds/step_heavy_many_2.wav" id="step_heavy_many_2"]
 [ext_resource type="AudioStream" path="res://resources/sounds/step_heavy_many_3.wav" id="step_heavy_many_3"]
+[ext_resource type="AudioStream" path="res://resources/sounds/step_heavy_many_4.wav" id="step_heavy_many_4"]
+[ext_resource type="AudioStream" path="res://resources/sounds/step_heavy_many_5.wav" id="step_heavy_many_5"]
 
 [resource]
 script = ExtResource("script")
-sounds = Array[AudioStream]([ExtResource("step_heavy_1"), ExtResource("step_heavy_2"), ExtResource("step_heavy_3")])
-many = Array[AudioStream]([ExtResource("step_heavy_many_1"), ExtResource("step_heavy_many_2"), ExtResource("step_heavy_many_3")])
+sounds = Array[AudioStream]([ExtResource("step_heavy_1"), ExtResource("step_heavy_2"), ExtResource("step_heavy_3"), ExtResource("step_heavy_4"), ExtResource("step_heavy_5"), ExtResource("step_heavy_6"), ExtResource("step_heavy_7"), ExtResource("step_heavy_8")])
+many = Array[AudioStream]([ExtResource("step_heavy_many_1"), ExtResource("step_heavy_many_2"), ExtResource("step_heavy_many_3"), ExtResource("step_heavy_many_4"), ExtResource("step_heavy_many_5")])
 many_from = 3
 loudness = -11.0
 weight = 0.2

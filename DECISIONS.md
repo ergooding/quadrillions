@@ -13,7 +13,17 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 ### Sounds are modeled as several things that happen
 - **Decided by Evan:** what units sound like is stacked from what they are made of, tied to the materials of the visual overhaul. It comes after that overhaul (issues #76 and #77).
 - **Why:** it makes large monstrosities easier, and lets us try many units at a time. Evan also thinks that the marches and guns were hurt by being single sourced, instead of modeling the multiple things that happen in them.
-- **Result:** not in the game. There are examples on a page outside of it, which Evan called a big step up. Their parts and amounts are **Unconfirmed**.
+- **Result:** units are not in the game. There are examples on a page outside of it, which Evan called a big step up. Their parts and amounts are **Unconfirmed**. Guns and marches are, see "Guns and marches are stacked in the game".
+
+### Guns and marches are stacked in the game
+- **Decided by Evan:** implement the gun and marching sounds of the stacker page now, without waiting for the material overhaul. What units sound like otherwise still waits for it (issue #77).
+- **Result:** in `main`. Every gun is a lock, a crack, a blast, a boom, a barrel, a recoil, a casing, a living throat and an echo, and a march is many people with their own pace, gear and breath (`art/stacker/`). A few locals and a whole column sound different. The Scatter Gun keeps Evan's rhythm of two snaps on "1 &", then "3" and "4". This replaces the shaped guns in "Evan's own guns and blows", and that all firearms start from the Bolt Gun.
+- **Unconfirmed:**
+  - The amounts, because Evan changed none on the page. Those of the Cannon and the Spike Rail, which weren't on it.
+  - On "3" and "4" the Scatter Gun is pumped by hand, instead of shooting again.
+  - Through the drone, a gun has no echo and no throat. Every gun has five versions instead of three.
+  - The footsteps of Evan's own light and heavy units are single steps out of the march of their column, without the engine and with less treble than on the page, because Evan found treble in footsteps too much.
+  - Everything is as loud as what it replaces, but the Spike Rail, the Rifle and the Great Gun differ by up to 1.4 decibels.
 
 ### The glass of the drone feed warps the picture near the edges
 - **Decided by Evan:** the barreling at the edges of the screen is nice, but needs more visual distortion there, which warps color and the perception of the geometry.
@@ -124,7 +134,7 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ### Evan's own guns and blows
 - **Decided by Evan:** the claws, slash, maul, mortar and great gun as Evan shaped them on the page of `art/shaper/`, evened out in loudness. The Bolt Gun is the basis for all firearms, more of a crack and a boom than a kettledrum. The Scatter Gun is a more papery Bolt Gun, with two snaps on "1 &" and more shots on "3" and "4".
-- **Result:** in `main`. Evan's settings are in `art/shaper/rounds/`. The Rifle, the Cannon, the Spike Rail and the Scatter Gun start from the shaped Bolt Gun. Four beats of the Scatter Gun are 0.7 seconds, the time between two shots of the tower, so one tower keeps the beat.
+- **Result:** in `main`. Evan's settings are in `art/shaper/rounds/`. The Rifle, the Cannon, the Spike Rail and the Scatter Gun start from the shaped Bolt Gun. Four beats of the Scatter Gun are 0.7 seconds, the time between two shots of the tower, so one tower keeps the beat. **Its guns were replaced** on 2026-12-30 by "Guns and marches are stacked in the game".
 - **Unconfirmed:** what follows from the notes. Evan's Bolt Gun keeps its settings, but its ring at 100 Hz is mostly gone, for a short crack and a boom without a note. That the mortar and the great gun stay as Evan shaped them. That evened out means as loud as the old version of each, plus 1.5 dB for all ten, because Evan turned most of them up.
 
 ### A Mortar's shell runs out in a dense crowd

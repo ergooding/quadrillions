@@ -1,0 +1,470 @@
+[
+ {
+  "id": "stalker",
+  "name": "Stalker",
+  "who": "Yours, small and quick",
+  "size": 0.7,
+  "parts": {
+   "clay": 45,
+   "bone": 70,
+   "metal": 25,
+   "hose": 15,
+   "maw": 25
+  },
+  "game": {
+   "step": "step_claws",
+   "strike": "slash_close",
+   "hit": "squish_close",
+   "death": "death"
+  },
+  "kind": "unit"
+ },
+ {
+  "id": "breaker",
+  "name": "Breaker",
+  "who": "Yours, with a maul",
+  "size": 1.3,
+  "parts": {
+   "clay": 60,
+   "metal": 80,
+   "piston": 45,
+   "hose": 25,
+   "maw": 35
+  },
+  "game": {
+   "step": "step_heavy",
+   "strike": "maul_close",
+   "hit": "squish_close",
+   "death": "death_heavy"
+  },
+  "kind": "unit"
+ },
+ {
+  "id": "mauler",
+  "name": "Mauler",
+  "who": "Yours, as in the new material examples",
+  "size": 1.3,
+  "parts": {
+   "clay": 85,
+   "metal": 45,
+   "wood": 35,
+   "cloth": 25,
+   "piston": 60,
+   "maw": 55
+  },
+  "kind": "unit",
+  "game": {
+   "step": "step_heavy",
+   "strike": "claw_close",
+   "hit": "squish_close",
+   "death": "death_heavy"
+  }
+ },
+ {
+  "id": "worker",
+  "name": "Worker",
+  "who": "Yours, as in the new material examples",
+  "size": 1.0,
+  "parts": {
+   "clay": 50,
+   "metal": 45,
+   "wood": 40,
+   "cloth": 35,
+   "piston": 50,
+   "hose": 40
+  },
+  "kind": "unit",
+  "game": {
+   "step": "step_walker",
+   "hit": "squish_close",
+   "death": "death_heavy"
+  }
+ },
+ {
+  "id": "strider",
+  "name": "Strider",
+  "who": "Yours, four legs of pistons",
+  "size": 2.4,
+  "parts": {
+   "metal": 65,
+   "clay": 35,
+   "servo": 60,
+   "piston": 90,
+   "hose": 30,
+   "maw": 20
+  },
+  "game": {
+   "step": "servo_step",
+   "strike": "piston_close",
+   "hit": "ping_close",
+   "death": "collapse_close"
+  },
+  "kind": "unit"
+ },
+ {
+  "id": "behemoth",
+  "name": "Behemoth",
+  "who": "Yours, a living gate",
+  "size": 3.2,
+  "parts": {
+   "clay": 100,
+   "metal": 65,
+   "bone": 45,
+   "servo": 35,
+   "piston": 30,
+   "hose": 45,
+   "maw": 75
+  },
+  "game": {
+   "step": "servo_step_large",
+   "strike": "slam_close",
+   "hit": "squish_close",
+   "death": "death_heavy"
+  },
+  "kind": "unit"
+ },
+ {
+  "id": "juggernaut",
+  "name": "Juggernaut",
+  "who": "Yours, a fortress that walks",
+  "size": 4,
+  "parts": {
+   "metal": 100,
+   "clay": 65,
+   "bone": 45,
+   "servo": 80,
+   "piston": 80,
+   "gears": 50,
+   "hose": 45,
+   "maw": 55
+  },
+  "game": {
+   "step": "servo_step_huge",
+   "hit": "ping_close",
+   "death": "collapse_close"
+  },
+  "kind": "unit"
+ },
+ {
+  "id": "soldier",
+  "name": "Kingdom soldier",
+  "who": "A local in mail",
+  "size": 0.8,
+  "parts": {
+   "metal": 50,
+   "cloth": 60,
+   "wood": 45
+  },
+  "game": {
+   "strike": "sword_close",
+   "hit": "squish_close",
+   "death": "death_kingdom"
+  },
+  "kind": "unit"
+ },
+ {
+  "id": "clockwork",
+  "name": "Clockwork giant",
+  "who": "A local machine",
+  "size": 2,
+  "parts": {
+   "gears": 100,
+   "metal": 75,
+   "servo": 20
+  },
+  "game": {
+   "strike": "gears_close",
+   "hit": "ping_close",
+   "death": "death_clockwork"
+  },
+  "kind": "unit"
+ },
+ {
+  "id": "ram",
+  "name": "Battering ram",
+  "who": "A local machine",
+  "size": 2.6,
+  "parts": {
+   "wood": 100,
+   "gears": 45,
+   "cloth": 35,
+   "metal": 40
+  },
+  "game": {
+   "strike": "ram_close",
+   "hit": "squish_close",
+   "death": "death_timber"
+  },
+  "kind": "unit"
+ },
+ {
+  "id": "leviathan",
+  "name": "Sail leviathan",
+  "who": "Made up, not in the game",
+  "size": 3.6,
+  "parts": {
+   "cloth": 90,
+   "wood": 70,
+   "clay": 75,
+   "hose": 60,
+   "maw": 70,
+   "servo": 0
+  },
+  "kind": "unit"
+ },
+ {
+  "id": "tick",
+  "name": "Bellows tick",
+  "who": "Made up, not in the game",
+  "size": 0.5,
+  "parts": {
+   "clay": 60,
+   "piston": 80,
+   "bone": 50,
+   "gears": 30
+  },
+  "kind": "unit"
+ },
+ {
+  "id": "gun-tower",
+  "name": "Gun Tower",
+  "who": "Bolt gun with a living throat",
+  "kind": "gun",
+  "size": 1.2,
+  "game": {
+   "shot": "gun_close"
+  },
+  "parts": {
+   "lock": 60,
+   "crack": 80,
+   "blast": 85,
+   "boom": 70,
+   "barrel": 55,
+   "recoil": 40,
+   "casing": 40,
+   "throat": 35,
+   "echo": 50
+  }
+ },
+ {
+  "id": "gun-rifle",
+  "name": "Marksman’s rifle",
+  "who": "Long and dry",
+  "kind": "gun",
+  "size": 0.7,
+  "game": {
+   "shot": "rifle_close"
+  },
+  "parts": {
+   "lock": 60,
+   "crack": 100,
+   "blast": 60,
+   "boom": 35,
+   "barrel": 40,
+   "recoil": 0,
+   "casing": 45,
+   "throat": 0,
+   "echo": 70
+  }
+ },
+ {
+  "id": "gun-scatter",
+  "name": "Scatter Tower",
+  "who": "Two snaps, and the pump by hand",
+  "kind": "gun",
+  "size": 1.7,
+  "game": {
+   "shot": "scatter_close"
+  },
+  "parts": {
+   "lock": 85,
+   "crack": 45,
+   "blast": 100,
+   "boom": 75,
+   "barrel": 60,
+   "recoil": 60,
+   "casing": 50,
+   "throat": 25,
+   "echo": 40
+  },
+  "rhythm": {
+   "shots": [
+    0,
+    0.0875
+   ],
+   "pump": [
+    0.35,
+    0.525
+   ]
+  }
+ },
+ {
+  "id": "gun-mortar",
+  "name": "Mortar",
+  "who": "All weight",
+  "kind": "gun",
+  "size": 3.4,
+  "game": {
+   "shot": "mortar_close"
+  },
+  "parts": {
+   "lock": 30,
+   "crack": 15,
+   "blast": 60,
+   "boom": 100,
+   "barrel": 75,
+   "recoil": 70,
+   "casing": 0,
+   "throat": 60,
+   "echo": 65
+  }
+ },
+ {
+  "id": "gun-great",
+  "name": "Great gun",
+  "who": "The Juggernaut’s",
+  "kind": "gun",
+  "size": 5,
+  "game": {
+   "shot": "great_gun_close"
+  },
+  "parts": {
+   "lock": 55,
+   "crack": 60,
+   "blast": 95,
+   "boom": 100,
+   "barrel": 90,
+   "recoil": 90,
+   "casing": 35,
+   "throat": 40,
+   "echo": 90
+  }
+ },
+ {
+  "id": "gun-cannon",
+  "name": "Cannon",
+  "who": "Heavy bolts of the Strider and the Juggernaut",
+  "kind": "gun",
+  "size": 2.6,
+  "game": {
+   "shot": "cannon_close"
+  },
+  "parts": {
+   "lock": 50,
+   "crack": 50,
+   "blast": 90,
+   "boom": 90,
+   "barrel": 70,
+   "recoil": 75,
+   "casing": 45,
+   "throat": 30,
+   "echo": 60
+  }
+ },
+ {
+  "id": "gun-rail",
+  "name": "Spike rail",
+  "who": "Throws a spike as long as a man",
+  "kind": "gun",
+  "size": 1.8,
+  "game": {
+   "shot": "rail_close"
+  },
+  "parts": {
+   "lock": 60,
+   "crack": 85,
+   "blast": 45,
+   "boom": 60,
+   "barrel": 100,
+   "recoil": 85,
+   "casing": 0,
+   "throat": 20,
+   "echo": 55
+  }
+ },
+ {
+  "id": "march-city",
+  "name": "City-State column",
+  "who": "Shields, spears and a drum",
+  "kind": "march",
+  "size": 40,
+  "game": {
+   "march": "march_city"
+  },
+  "parts": {
+   "order": 75,
+   "feet": 70,
+   "ground": 45,
+   "gear": 35,
+   "shafts": 60,
+   "cloth": 40,
+   "breath": 30,
+   "hooves": 0,
+   "engine": 0,
+   "drum": 45
+  }
+ },
+ {
+  "id": "march-kingdom",
+  "name": "Kingdom column",
+  "who": "Mail, cloaks and riders",
+  "kind": "march",
+  "size": 30,
+  "game": {
+   "march": "march_kingdom"
+  },
+  "parts": {
+   "order": 35,
+   "feet": 65,
+   "ground": 50,
+   "gear": 65,
+   "shafts": 35,
+   "cloth": 60,
+   "breath": 35,
+   "hooves": 60,
+   "engine": 0,
+   "drum": 0
+  }
+ },
+ {
+  "id": "march-industry",
+  "name": "Industry column",
+  "who": "Boots in step beside an engine",
+  "kind": "march",
+  "size": 60,
+  "game": {
+   "march": "march_industry"
+  },
+  "parts": {
+   "order": 92,
+   "feet": 95,
+   "ground": 45,
+   "gear": 30,
+   "shafts": 35,
+   "cloth": 35,
+   "breath": 20,
+   "hooves": 0,
+   "engine": 65,
+   "drum": 0
+  }
+ },
+ {
+  "id": "march-cult",
+  "name": "Your army",
+  "who": "Boots, claws and bad lungs",
+  "kind": "march",
+  "size": 25,
+  "parts": {
+   "order": 10,
+   "feet": 80,
+   "ground": 60,
+   "gear": 50,
+   "shafts": 15,
+   "cloth": 20,
+   "breath": 80,
+   "hooves": 0,
+   "engine": 35,
+   "drum": 0
+  }
+ }
+]

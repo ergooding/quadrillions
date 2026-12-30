@@ -1,23 +1,29 @@
-[gd_resource type="Resource" script_class="SoundKind" load_steps=11 format=3]
+[gd_resource type="Resource" script_class="SoundKind" load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://scripts/sound/sound_kind.gd" id="script"]
 [ext_resource type="AudioStream" path="res://resources/sounds/rifle_1.wav" id="rifle_1"]
 [ext_resource type="AudioStream" path="res://resources/sounds/rifle_2.wav" id="rifle_2"]
 [ext_resource type="AudioStream" path="res://resources/sounds/rifle_3.wav" id="rifle_3"]
+[ext_resource type="AudioStream" path="res://resources/sounds/rifle_4.wav" id="rifle_4"]
+[ext_resource type="AudioStream" path="res://resources/sounds/rifle_5.wav" id="rifle_5"]
 [ext_resource type="AudioStream" path="res://resources/sounds/rifle_many_1.wav" id="rifle_many_1"]
 [ext_resource type="AudioStream" path="res://resources/sounds/rifle_many_2.wav" id="rifle_many_2"]
 [ext_resource type="AudioStream" path="res://resources/sounds/rifle_many_3.wav" id="rifle_many_3"]
+[ext_resource type="AudioStream" path="res://resources/sounds/rifle_many_4.wav" id="rifle_many_4"]
+[ext_resource type="AudioStream" path="res://resources/sounds/rifle_many_5.wav" id="rifle_many_5"]
 [ext_resource type="AudioStream" path="res://resources/sounds/rifle_close_1.wav" id="rifle_close_1"]
 [ext_resource type="AudioStream" path="res://resources/sounds/rifle_close_2.wav" id="rifle_close_2"]
 [ext_resource type="AudioStream" path="res://resources/sounds/rifle_close_3.wav" id="rifle_close_3"]
+[ext_resource type="AudioStream" path="res://resources/sounds/rifle_close_4.wav" id="rifle_close_4"]
+[ext_resource type="AudioStream" path="res://resources/sounds/rifle_close_5.wav" id="rifle_close_5"]
 
 [resource]
 script = ExtResource("script")
-sounds = Array[AudioStream]([ExtResource("rifle_1"), ExtResource("rifle_2"), ExtResource("rifle_3")])
-many = Array[AudioStream]([ExtResource("rifle_many_1"), ExtResource("rifle_many_2"), ExtResource("rifle_many_3")])
+sounds = Array[AudioStream]([ExtResource("rifle_1"), ExtResource("rifle_2"), ExtResource("rifle_3"), ExtResource("rifle_4"), ExtResource("rifle_5")])
+many = Array[AudioStream]([ExtResource("rifle_many_1"), ExtResource("rifle_many_2"), ExtResource("rifle_many_3"), ExtResource("rifle_many_4"), ExtResource("rifle_many_5")])
 many_from = 4
 loudness = -8.5
 makeup = 1.5
 weight = 0.35
 most = 4
-close = Array[AudioStream]([ExtResource("rifle_close_1"), ExtResource("rifle_close_2"), ExtResource("rifle_close_3")])
+close = Array[AudioStream]([ExtResource("rifle_close_1"), ExtResource("rifle_close_2"), ExtResource("rifle_close_3"), ExtResource("rifle_close_4"), ExtResource("rifle_close_5")])

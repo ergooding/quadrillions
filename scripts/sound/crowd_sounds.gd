@@ -53,8 +53,8 @@ var _next: int = 0
 func fill(mixer: SoundMixer) -> void:
 	_layers = recipe.crowd_layers.duplicate()
 	var people := horde_manager.map.civilization if horde_manager.map != null else null
-	if people != null and people.march != null:
-		_layers.append(people.march)
+	if people != null:
+		_layers.append_array(people.march)
 	for i: int in range(recipe.most_crowds + 2):
 		var crowd := Crowd.new()
 		crowd.in_feed = i >= recipe.most_crowds

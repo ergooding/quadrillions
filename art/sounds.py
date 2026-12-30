@@ -3,8 +3,9 @@
     python3 art/sounds.py            # all of them
     python3 art/sounds.py gun roar   # only those
 
-It needs Python and numpy, not Blender, and Node for what Evan shaped (art/shaper/rounds/). These
-are stand-ins, to find out how a battle should be mixed. A better sound replaces one by taking its file name. What plays when, and how loud, is in
+It needs Python and numpy, not Blender, and Node for guns, marches and footsteps, which are stacked
+from what happens in them (art/stacker/), and for what Evan shaped (art/shaper/rounds/). These are
+stand-ins, to find out how a battle should be mixed. A better sound replaces one by taking its file name. What plays when, and how loud, is in
 resources/sound_data/, and the rules are in scripts/sound/CLAUDE.md.
 
 Every sound comes out the same as long as its function does, because each has a seed of its own.
@@ -164,12 +165,6 @@ def hoof(loudness=1.0):
     return (out + noise(0.09, 500, 1800) * fade(0.09, 0.001, 0.008) * 0.5) * loudness
 
 
-def gallop(into, at, rounds, loudness=1.0):
-    for i in range(rounds):
-        for later, share in [(0.0, 0.7), (0.11, 0.8), (0.21, 1.0)]:
-            put(into, hoof(share), at + i * 0.46 + later, loudness)
-
-
 MOUTHS = [
     [(520, 1.0), (1050, 0.7), (2400, 0.25)],
     [(400, 1.0), (850, 0.8), (2200, 0.2)],
@@ -181,68 +176,6 @@ MOUTHS = [
 
 def ring():
     return np.zeros(int(LOOP_SECONDS * RATE))
-
-
-def march(steps, low, high, length, loudness=1.0):
-    """Many feet that don't keep time, each a short noise in a band."""
-    out = ring()
-    for _ in range(steps):
-        f = rng.uniform(low, high)
-        put(out, noise(length, f, f * 2.2) * fade(length, 0.002, length * 0.25),
-            rng.uniform(0, LOOP_SECONDS), rng.uniform(0.3, 1.0) * loudness)
-    return out
-
-
-def small_talk(out, count, low, high, loudness=0.35):
-    for _ in range(count):
-        pitch = rng.uniform(low, high)
-        put(out, voice(rng.uniform(0.1, 0.22), pitch, pitch * 0.8, MOUTHS[rng.integers(3)]),
-            rng.uniform(0, LOOP_SECONDS), loudness)
-
-
-def march_city():
-    """Many feet on dirt, shields that knock softly now and then, and one low drum for all. Nothing in
-    it is bright or rings: that is what blows sound like."""
-    out = band(march(260, 130, 550, 0.05), 40, 700, 3.0)
-    for _ in range(14):
-        put(out, clank(rng.uniform(220, 360), 0.1, 0.014, 700),
-            rng.uniform(0, LOOP_SECONDS), rng.uniform(0.3, 0.7))
-    for i in range(14):
-        put(out, tone(0.25, 82) * fade(0.25, 0.006, 0.06), i * LOOP_SECONDS / 14,
-            0.9 if i % 2 == 0 else 0.4)
-    small_talk(out, 10, 170, 300)
-    return level(out, 0.13)
-
-
-def march_kingdom():
-    """Mail that jingles, leather, and horses among them."""
-    out = march(190, 250, 800, 0.06)
-    for _ in range(420):
-        f = rng.uniform(3200, 6000)
-        put(out, noise(0.03, f, f * 1.3) * fade(0.03, 0.001, 0.008),
-            rng.uniform(0, LOOP_SECONDS), rng.uniform(0.1, 0.45))
-    for _ in range(5):
-        gallop(out, rng.uniform(0, LOOP_SECONDS), 5, rng.uniform(0.5, 0.9))
-    small_talk(out, 10, 130, 230)
-    return level(out, 0.13)
-
-
-def march_industry():
-    """Boots in step, and engines that chug along."""
-    t = seconds(LOOP_SECONDS)
-    out = ring()
-    beats = 14
-    for i in range(beats):
-        for _ in range(9):
-            put(out, noise(0.07, 160, 900) * fade(0.07, 0.002, 0.02),
-                i * LOOP_SECONDS / beats + abs(rng.normal(0, 0.018)), rng.uniform(0.4, 0.9))
-    chugs = 44
-    for i in range(chugs):
-        put(out, noise(0.12, 90, 420) * fade(0.12, 0.004, 0.03), i * LOOP_SECONDS / chugs,
-            0.9 if i % 4 == 0 else 0.5)
-    out += np.sin(2 * np.pi * round(62 * LOOP_SECONDS) * t / LOOP_SECONDS) * 0.12
-    small_talk(out, 8, 110, 200)
-    return level(out, 0.13)
 
 
 def swarm():
@@ -377,42 +310,10 @@ def own_laboratory():
     return level(out, 0.1)
 
 
-
-LOOPS = [march_city, march_kingdom, march_industry, swarm, roar, radio, machine, own_turret, own_works,
-         own_laboratory]
+LOOPS = [swarm, roar, radio, machine, own_turret, own_works, own_laboratory]
 
 
 # --- Once --------------------------------------------------------------------------------------
-
-def gun():
-    out = noise(0.28, 700, 6500) * fade(0.28, 0.0008, 0.022) * 0.9
-    out += noise(0.28, 180, 1400) * fade(0.28, 0.001, 0.05) * 0.6
-    out += tone(0.28, rng.uniform(210, 260), 70, 0.025) * fade(0.28, 0.001, 0.045) * 1.6
-    return crush(out, 1.8)
-
-
-def gun_heavy():
-    """Several at once are one longer, lower sound, and not the same one several times."""
-    out = np.zeros(int(0.7 * RATE))
-    for _ in range(7):
-        put_once(out, gun(), rng.uniform(0, 0.09), rng.uniform(0.5, 1.0))
-    out += noise(0.7, 60, 700) * fade(0.7, 0.004, 0.13) * 0.9
-    out += tone(0.7, 130, 42, 0.06) * fade(0.7, 0.002, 0.14) * 1.8
-    return crush(out, 1.3)
-
-
-def cannon():
-    out = noise(0.8, 300, 4500) * fade(0.8, 0.001, 0.05) * 0.8
-    out += noise(0.8, 50, 600) * fade(0.8, 0.003, 0.16) * 0.8
-    out += tone(0.8, 170, 40, 0.05) * fade(0.8, 0.001, 0.15) * 2.0
-    return crush(out, 1.6)
-
-
-def mortar():
-    out = tone(0.5, 260, 75, 0.06) * fade(0.5, 0.002, 0.09) * 2.0
-    out += noise(0.5, 200, 1800) * fade(0.5, 0.004, 0.06) * 0.7
-    return crush(out, 1.4)
-
 
 def bow():
     out = tone(0.25, rng.uniform(190, 240), 150, 0.03, "saw") * fade(0.25, 0.001, 0.03) * 0.8
@@ -621,45 +522,6 @@ def gather(make, count, spread, length, drive=1.2):
     return crush(out / np.max(np.abs(out)), drive)
 
 
-def scatter():
-    """A wide mouth full of pellets, and the pump after it."""
-    out = noise(0.5, 250, 3200) * fade(0.5, 0.001, 0.06) * 1.2
-    out += tone(0.5, 150, 55, 0.03) * fade(0.5, 0.001, 0.07) * 1.4
-    out = crush(out, 1.8)
-    for at in (0.26, 0.36):
-        put_once(out, noise(0.05, 1200, 4000) * fade(0.05, 0.002, 0.012), at, 0.35)
-    return out
-
-
-def rifle():
-    """A dry crack that whips away."""
-    out = noise(0.4, 1600, 9000) * fade(0.4, 0.0004, 0.012) * 1.3
-    out += noise(0.4, 500, 2500) * fade(0.4, 0.002, 0.07) * 0.35
-    out += tone(0.4, 900, 180, 0.012) * fade(0.4, 0.0005, 0.02)
-    return crush(out, 1.6)
-
-
-def rifle_many():
-    return gather(rifle, 8, 0.28, 0.7)
-
-
-def rail():
-    """A spike as long as a man leaves its rail."""
-    out = ring_of(rng.uniform(210, 230), [1.0, 1.51, 2.37, 3.6], 0.7, 0.16) * 0.8
-    out += noise(0.7, 900, 5000) * fade(0.7, 0.001, 0.03)
-    out += tone(0.7, 1500, 300, 0.05, "saw") * fade(0.7, 0.002, 0.05) * 0.4
-    return crush(out, 1.4)
-
-
-def great_gun():
-    """The largest guns: first the blow, then the valley answers."""
-    out = noise(1.8, 200, 3500) * fade(1.8, 0.001, 0.06)
-    out += noise(1.8, 40, 420) * fade(1.8, 0.004, 0.35)
-    out += tone(1.8, 120, 27, 0.09) * fade(1.8, 0.001, 0.32) * 2.4
-    put_once(out, noise(0.9, 80, 900) * fade(0.9, 0.08, 0.2), 0.45, 0.35)
-    return crush(out, 1.8)
-
-
 def sling():
     out = noise(0.3, 500, 1700) * np.sin(np.pi * seconds(0.3) / 0.3) ** 2 * 0.7
     put_once(out, noise(0.05, 700, 2500) * fade(0.05, 0.001, 0.01), 0.16, 1.0)
@@ -694,42 +556,6 @@ def blast(length, crack, punch, boom, tail, bright=9000):
     out += noise(length, 60, 700) * fade(length, 0.03, decay) * loudness
     # On top, or the bass would flatten it.
     return crush(out - np.mean(out), 1.7) + snap * crack
-
-
-def gun_close():
-    return blast(0.6, 1.7, (1.5, rng.uniform(88, 100), 0.045), (0.6, 58, 0.08), (0.16, 0.12))
-
-
-def rifle_close():
-    return blast(0.8, 2.4, (1.1, rng.uniform(105, 120), 0.03), (0.4, 62, 0.07), (0.2, 0.18), 13000)
-
-
-def scatter_close():
-    out = blast(0.9, 1.6, (1.9, rng.uniform(70, 78), 0.07), (1.0, 48, 0.13), (0.3, 0.15), 6500)
-    for at in (0.3, 0.42):
-        put_once(out, ring_of(620, [1.0, 1.51, 2.37], 0.1, 0.018), at, 0.2)
-    return out
-
-
-def rail_close():
-    out = blast(1.2, 2.0, (1.6, 80, 0.06), (0.9, 45, 0.16), (0.2, 0.2), 11000)
-    return out + ring_of(rng.uniform(150, 165), [1.0, 1.51, 2.37, 3.6], 1.2, 0.2) * 0.25
-
-
-def cannon_close():
-    return blast(1.6, 1.5, (2.0, rng.uniform(58, 66), 0.1), (1.6, 39, 0.27), (0.4, 0.3), 7000)
-
-
-def mortar_close():
-    """A hollow thump out of a tube."""
-    out = blast(1.3, 0.6, (2.0, rng.uniform(72, 80), 0.09), (1.5, 43, 0.2), (0.25, 0.2), 4000)
-    return out + tone(1.3, 215, 180, 0.1) * fade(1.3, 0.002, 0.07) * 0.35
-
-
-def great_gun_close():
-    out = blast(2.8, 1.8, (2.2, 48, 0.16), (2.1, 31, 0.5), (0.6, 0.55), 7000)
-    put_once(out, noise(1.6, 50, 500) * fade(1.6, 0.15, 0.4), 0.5, 0.22)
-    return out
 
 
 def explosion_close():
@@ -1047,30 +873,6 @@ def giant_foot():
     return metal_foot(1.6)
 
 
-def step_heavy():
-    """A boot with plate on it, under far too much muscle."""
-    out = tone(0.2, rng.uniform(140, 165), 62, 0.025) * fade(0.2, 0.002, 0.04) * 1.4
-    out += noise(0.2, 110, 480) * fade(0.2, 0.002, 0.02) * 0.6
-    put_once(out, clank(rng.uniform(190, 240), 0.12, 0.02, 600), 0.012, 0.35)
-    return band(out, 30, 850, 3.0)
-
-
-def step_heavy_many():
-    return gather(step_heavy, 6, 0.14, 0.36)
-
-
-def step_light():
-    """A boot in the dirt."""
-    out = tone(0.14, rng.uniform(170, 210), 90, 0.022) * fade(0.14, 0.002, 0.024)
-    out += noise(0.14, 140, 620) * fade(0.14, 0.003, 0.018) * 0.7
-    put_once(out, noise(0.05, 200, 600) * fade(0.05, 0.008, 0.012), 0.05, 0.3)
-    return band(out, 40, 900, 3.0)
-
-
-def step_light_many():
-    return gather(step_light, 6, 0.12, 0.26)
-
-
 def step_claws():
     """Three claws, one after the other, and the pad behind them."""
     out = np.zeros(int(0.14 * RATE))
@@ -1211,28 +1013,25 @@ def death_boiler():
     return crush(out, 1.3)
 
 
-ONCE = [squish, squish_many, squish_close, squish_afar, ping, ping_many, ping_close, ping_afar, crackle, gun, gun_heavy, cannon, mortar, bow, spit, beam, landing, knock, knock_heavy, clash,
-        clash_heavy, death, death_heavy, explosion, burst, collapse, switch, scatter, rifle,
-        rifle_many, rail, great_gun, sling, heave, claw, claw_many, slash, slash_many, maul,
-        maul_many, shield, slam, piston,
-        spear, spear_many, sword, sword_many, butt, butt_many, gears, gears_many, lance, ram,
-        steam, steam_many, servo_step,
-        servo_step_large, servo_step_huge, giant_foot,
-        step_heavy,
-        step_heavy_many, step_light, step_light_many, step_claws, step_claws_many, step_wet,
+ONCE = [squish, squish_many, squish_close, squish_afar, ping, ping_many, ping_close, ping_afar,
+        crackle, bow, spit, beam, landing, knock, knock_heavy, clash, clash_heavy, death,
+        death_heavy, explosion, burst, collapse, switch, sling, heave, claw, claw_many, slash,
+        slash_many, maul, maul_many, shield, slam, piston, spear, spear_many, sword, sword_many,
+        butt, butt_many, gears, gears_many, lance, ram, steam, steam_many, servo_step,
+        servo_step_large, servo_step_huge, giant_foot, step_claws, step_claws_many, step_wet,
         step_wet_many, step_walker, step_walker_many, step_wheel, step_wheel_many, death_city,
-        death_kingdom, death_industry, death_clockwork, death_horse, death_timber, death_boiler, gun_close, rifle_close,
-        scatter_close, rail_close, cannon_close, mortar_close, great_gun_close, explosion_close,
-        burst_close, landing_close, collapse_close,
-        claw_close, slash_close, maul_close, shield_close, slam_close, piston_close,
-        spear_close, sword_close, butt_close, gears_close, lance_close, ram_close, steam_close]
+        death_kingdom, death_industry, death_clockwork, death_horse, death_timber, death_boiler,
+        explosion_close, burst_close, landing_close, collapse_close, claw_close, slash_close,
+        maul_close, shield_close, slam_close, piston_close, spear_close, sword_close, butt_close,
+        gears_close, lance_close, ram_close, steam_close]
 
 
-BLOWS = [squish, squish_many, squish_close, squish_afar, ping, ping_many, ping_close, ping_afar, knock, knock_heavy, clash, clash_heavy, claw, claw_many, slash, slash_many, maul, maul_many,
-         shield, slam, piston, spear, spear_many, sword, sword_many, butt, butt_many, gears,
-         gears_many, lance, ram, steam, steam_many,
-         claw_close, slash_close, maul_close, shield_close, slam_close, piston_close,
-         spear_close, sword_close, butt_close, gears_close, lance_close, ram_close, steam_close]
+BLOWS = [squish, squish_many, squish_close, squish_afar, ping, ping_many, ping_close, ping_afar,
+         knock, knock_heavy, clash, clash_heavy, claw, claw_many, slash, slash_many, maul,
+         maul_many, shield, slam, piston, spear, spear_many, sword, sword_many, butt, butt_many,
+         gears, gears_many, lance, ram, steam, steam_many, claw_close, slash_close, maul_close,
+         shield_close, slam_close, piston_close, spear_close, sword_close, butt_close, gears_close,
+         lance_close, ram_close, steam_close]
 
 
 # --- Alerts ------------------------------------------------------------------------------------
@@ -1314,9 +1113,11 @@ def main():
                 signal = signal / np.max(np.abs(signal)) * 0.9
             write(name + (f"_{i + 1}" if variants > 1 else ""), signal, make in LOOPS)
         print(name)
+    stack_them(wanted)
     shape_them(wanted)
 
 
+STACKER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "stacker")
 SHAPER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "shaper")
 
 
@@ -1342,6 +1143,15 @@ def with_kin(names):
             break
         names = more
     return sorted(names)
+
+
+def stack_them(names):
+    """Guns, marches and footsteps, built from the several things that happen in them."""
+    with open(os.path.join(STACKER, "game_sounds.json")) as file:
+        known = set(json.load(file))
+    names = sorted(known & set(names or known))
+    if names:
+        subprocess.run(["node", os.path.join(STACKER, "make.js"), *names], check=True)
 
 
 def shape_them(names):
