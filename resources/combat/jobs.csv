@@ -2,6 +2,8 @@ job,siege_time,damage_share,breaks_walls,heavier
 line,90,1,,0
 striker,60,1,,0
 tank,300,1,,0
+swarm,213,1,,0
+foot,160,1,,0
 shooter,60,1,,0
 siege,90,1,yes,0
 splash,90,0.5,,0
