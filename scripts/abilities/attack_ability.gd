@@ -65,6 +65,9 @@ const SHOT_RANGE: float = 2.0
 
 ## Seconds from the start of a sweep until it lands. The ground it will hit is marked meanwhile.
 @export var wind_up: float = 0.0
+## Until then it turns with its target. Otherwise it goes where it was aimed when it began, so that
+## whoever leaves in time isn't hit.
+@export var follows_target: bool = false
 
 ## What it fights with instead when something is close enough for that, or null. For units only.
 @export var at_close: AttackAbility = null

@@ -135,6 +135,8 @@ func _sounds(data: EntityData) -> Array:
 	var set := data.sound
 	var attack := AttackAbility.of(data)
 	if attack != null and attack.is_ranged():
+		if attack.look != null and attack.look.build_up != null:
+			add.call("Builds up", attack.look.build_up)
 		add.call("Shoots", attack.look.sound if attack.look != null and attack.look.sound != null else _recipe.shot)
 		if attack.splash > 0.0 and attack.is_lobbed:
 			add.call("Lands", _recipe.landing, false)

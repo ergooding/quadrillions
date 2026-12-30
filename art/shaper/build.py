@@ -27,7 +27,7 @@ GROUPS = [
         ("blow_on_building", "Hit on a building", "Whatever strikes it"), ("blow_on_unit", "Hit on your unit", "Whatever strikes it")]),
     ("Guns and shots", [
         ("gun", "Bolt gun", "Gun Tower, Strider"), ("scatter", "Scatter gun", "Scatter Tower"),
-        ("grinder", "Meat mill", "Grinder"),
+        ("grinder_build", "Meat mill, filling up", "Grinder"), ("grinder", "Meat mill, letting go", "Grinder"),
         ("mortar", "Mortar", "Mortar, Steam Tank"), ("cannon", "Cannon", "Juggernaut, Citadel"),
         ("great_gun", "Great gun", "Siegebreaker, Worldbreaker"), ("rail", "Spike rail", "Impaler"),
         ("rifle", "Rifle", "Marksman, Fusilier, Machine Gunner"), ("spit", "Spit", "Spitter"),

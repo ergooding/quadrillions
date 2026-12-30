@@ -577,7 +577,7 @@ Wardens slip past others like any small unit. With Shield wall (W) they line up 
 ## Sweeps
 A Behemoth, and a Strider up close, hit everything in an arc in front of them. The arc shows on the ground while they wind up, so locals that leave it in time aren't hit. Whoever is hit is thrown, heavy locals less far.
 
-**The blast of a Grinder** is a sweep too, but reaches further and comes without a warning on the ground. It hits everybody in front of it at once, hardest right at its mouth and less the further away they are, like a Scatter Tower.
+**The blast of a Grinder** is a sweep too, but reaches further and comes without a warning on the ground. It fills up for 0.9 seconds, which is seen by its swelling throat and heard as whirring and churning, turns with its target meanwhile, and then lets go of all of it. It hits everybody in front of it at once, hardest right at its mouth and less the further away they are, like a Scatter Tower.
 
 ## Squads
 Units are obstacles that walk, so that the player can rebuild the enemies' way at any time. A squad is one unit with several members.

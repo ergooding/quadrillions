@@ -725,7 +725,7 @@ func _update_unit(unit: PlayerUnit, delta: float) -> void:
 		unit, unit.target
 	)
 	if unit.is_winding_up():
-		pass   # it stays where it is until the blow has landed
+		_follow_target(unit)   # it stays where it is until the blow has landed
 	elif stops_to_fight and unit.squad == null:
 		_attack(unit)
 		_go_to_room(unit, delta)
@@ -782,6 +782,16 @@ func _swing(unit: PlayerUnit, weapon: Weapon, delta: float) -> void:
 		else:
 			_sound_strike(unit, weapon)
 		_traits.feed(unit, horde_manager.felled - before)
+
+
+## A blast that is building up stays on whom it is for, for as long as that one lives.
+func _follow_target(unit: PlayerUnit) -> void:
+	var weapon := unit.weapon_shown
+	if weapon == null or not weapon.ability.follows_target:
+		return
+	if unit.target != null and _is_fightable(unit.target):
+		unit.mover.face(unit.target.spot_towards(unit.position) - unit.position)
+		weapon.aim = unit.mover.facing
 
 
 func _sound_strike(unit: PlayerUnit, weapon: Weapon, from: Vector3 = unit.position) -> void:
@@ -1106,6 +1116,8 @@ func _attack(unit: PlayerUnit) -> void:
 		if weapon.ability.is_sweep():
 			weapon.begin_sweep(unit.mover.facing)
 			sweep_begun.emit(unit, weapon.ability, unit.mover.facing)
+			if horde_manager.sounds != null and weapon.ability.look != null:
+				horde_manager.sounds.builds_up(unit.position, weapon.ability.look)
 			return
 		var ability := BurstAbility.of(unit.data)
 		if ability != null and ability.on_contact:

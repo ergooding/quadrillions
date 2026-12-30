@@ -42,6 +42,8 @@ extends Resource
 @export_group("Sound")
 ## What each shot sounds like, or null for a plain one. See BattleSound.
 @export var sound: SoundKind = null
+## What is heard before it, from when a blast with a wind_up begins, or null.
+@export var build_up: SoundKind = null
 
 
 ## The same shots, but thicker, and with more of a flash and a hit, by this factor.

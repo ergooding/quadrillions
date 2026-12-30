@@ -13,6 +13,8 @@
   "cannon_close": {"from": "gun-cannon", "as": "close", "heard": -13},
   "mortar": {"from": "gun-mortar", "as": "drone", "heard": -7.4},
   "mortar_close": {"from": "gun-mortar", "as": "close", "heard": -10.2},
+  "grinder_build": {"from": "gun-grinder", "as": "load", "heard": -12},
+  "grinder_build_close": {"from": "gun-grinder", "as": "load", "heard": -15.5},
   "grinder": {"from": "gun-grinder", "as": "drone", "heard": -9},
   "grinder_close": {"from": "gun-grinder", "as": "close", "heard": -13.5},
   "great_gun": {"from": "gun-great", "as": "drone", "heard": -7.5},

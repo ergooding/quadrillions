@@ -385,23 +385,25 @@
  {
   "id": "gun-grinder",
   "name": "Grinder",
-  "who": "A mincer that belches bones",
+  "who": "A mincer that fills up and spits",
   "kind": "gun",
   "size": 1.9,
   "game": {
    "shot": "grinder_close"
   },
   "parts": {
-   "lock": 45,
-   "crack": 20,
-   "blast": 90,
-   "boom": 70,
-   "barrel": 55,
+   "lock": 0,
+   "crack": 0,
+   "blast": 65,
+   "boom": 100,
+   "barrel": 35,
    "recoil": 40,
    "casing": 0,
-   "throat": 85,
-   "echo": 25,
-   "mill": 95
+   "throat": 60,
+   "echo": 20,
+   "mill": 90,
+   "whir": 95,
+   "viscera": 90
   }
  },
  {

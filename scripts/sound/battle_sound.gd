@@ -94,6 +94,11 @@ func shot(at: Vector3, look: ShotLook) -> void:
 	voices.hear(look.sound if look.sound != null else recipe.shot, at)
 
 
+## A blast begins to build up, and is let go of after its wind_up.
+func builds_up(at: Vector3, look: ShotLook) -> void:
+	voices.hear(look.build_up, at)
+
+
 ## A shell comes down without an explosion.
 func landed(at: Vector3) -> void:
 	voices.hear(recipe.landing, at)

@@ -48,13 +48,15 @@ Read [scripts/sound](../../../scripts/sound/CLAUDE.md). Every sound models sever
 
 1. A `SoundSet` that exists may fit. Otherwise add one in `resources/sound_data/sets/`.
 2. A new gun or blast is a recipe in `art/stacker/units.json` and `game_sounds.json`, made with `python3 art/sounds.py <name> <name>_close`. It says if one is too loud.
-3. Add the unit to `GROUPS` in `art/shaper/build.py`, or the unit editor leaves it out.
+3. Listen for the order of things: what builds up comes before the shot, and what falls down after it. Evan found the first Grinder backwards. A `build_up` in the `ShotLook` is heard during the `wind_up`.
+4. Add the unit to `GROUPS` in `art/shaper/build.py`, or the unit editor leaves it out.
 
 ## 5. Model
 
 Read [art](../../../art/CLAUDE.md). The function for the unit goes into `art/grafted.py`, with `person` from `cult.py`.
 
 - **What Evan likes:** more metal than wood, dark oiled wood, very little cloth, chunky clay for flesh, tubes and pistons, original designs only.
+- Flesh is the color of flesh unless Evan says otherwise. What is sewn on from others has colors that clearly differ from it.
 - It has to be known from above and far away. Give it one large shape that no other unit has.
 - Every movement says what it does. For anyone who shoots, reloading fills the time between two shots.
 - A graft shows every upgrade. If one takes something off, it puts something better there.

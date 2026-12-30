@@ -1,7 +1,8 @@
-[gd_resource type="Resource" script_class="ShotLook" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="ShotLook" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/effects/shot_look.gd" id="1"]
 [ext_resource type="Resource" path="res://resources/sound_data/grinder.tres" id="sound"]
+[ext_resource type="Resource" path="res://resources/sound_data/grinder_build.tres" id="build_up"]
 
 [resource]
 script = ExtResource("1")
@@ -18,3 +19,4 @@ smoke = 3
 impact = 0.25
 sparks = 2
 sound = ExtResource("sound")
+build_up = ExtResource("build_up")

@@ -137,6 +137,15 @@ function build(unit, action, number, only) {
 // --- Guns: a shot is a mechanism, an explosion, a barrel, what flies out and the country around it. ---
 // Each returns [[samples, when], ...] for one shot. big: seconds that everything takes longer.
 const tail = (r, d, lo, hi, a) => each(noise(r, d, lo, hi), (t, p) => Math.min(t / a, 1) * Math.exp(-t / (d / 5)) * (1 - p));
+// Seconds for size 1 in which a machine fills up before it shoots. For the Grinder that is the wind_up
+// in its data file.
+const FILL = 0.674;
+// Two motors that don't quite agree, dull enough not to squeak.
+function whirr(r, d, pitch, bend, loud) {
+  const x = motor(d, pitch, bend, 0.5), y = motor(d, pitch * 1.034, bend, 0.7), air = noise(r, d, 300, 1300);
+  for (let i = 0; i < x.length; i++) x[i] = x[i] * 0.6 + y[i] * 0.5 + air[i] * 0.12;
+  return each(filter(filter(x, 'low', 1000), 'high', 80), loud);
+}
 const GUN = {
   lock: { level: 7, name: 'Mechanism', kind: 'the machine', about: 'The hammer falls, the bolt runs back and home',
     shot: (r, k, l) => [[body(r, 900 * k, 0.005, 8, 4, 3200), 0], [body(r, 520 * k, 0.012 * l, 12, 5, 2400), between(r, 0.045, 0.06) * l], [body(r, 380 * k, 0.016 * l, 14, 5, 2200), between(r, 0.1, 0.125) * l]],
@@ -157,9 +166,19 @@ const GUN = {
   throat: { level: -4, name: 'Living throat', kind: 'the machine', about: 'Flesh that gulps the next round down',
     shot: (r, k, l) => [[PARTS.clay.land(r, 0.6, k, l), 0.02, 0.5], [each(wet(r, 0.3 * l, 160 * k, 1000, 24), swell), 0.16 * l, 0.8], [bubble(r, 190 * k, 0.12 * l), 0.24 * l, 0.7]],
     load: (r, k, l) => [[each(wet(r, 0.6 * l, 160 * k, 1000, 20), swell), 0.05 * l, 0.9], [bubble(r, 160 * k, 0.16 * l), 0.35 * l, 0.8]] },
-  mill: { level: 3, name: 'Meat mill', kind: 'the machine', about: 'Teeth that grind the next load of bones',
-    shot: (r, k, l) => [[PARTS.bone.crack(r, 0.1 * l, k, l), 0.01, 0.6], [PARTS.gears.move(r, 0.55 * l, 1, k), 0.12 * l, 1], [PARTS.bone.crack(r, 0.3 * l, k * 0.8, l), 0.2 * l, 0.7], [PARTS.clay.move(r, 0.45 * l, 1, k), 0.14 * l, 0.8]],
-    load: (r, k, l) => [[PARTS.gears.move(r, 0.7 * l, 1, k), 0, 1], [PARTS.bone.crack(r, 0.5 * l, k * 0.8, l), 0.1 * l, 0.9], [PARTS.clay.move(r, 0.6 * l, 1, k), 0.05 * l, 0.8]] },
+  mill: { level: 9, name: 'Meat mill', kind: 'the machine', about: 'Teeth that crunch faster and faster, until it is let go',
+    shot: (r, k, l) => [[PARTS.bone.crack(r, 0.09 * l, k * 0.8, l), 0.004, 0.8], [PARTS.gears.move(r, 0.2 * l, 0.6, k * 0.8), 0.1 * l, 0.35]],
+    load: (r, k, l) => { const d = FILL * l, out = []; for (let t = 0.02, gap = 0.1; t < d * 0.93; t += gap * between(r, 0.7, 1.3), gap = Math.max(gap * 0.88, 0.035)) out.push([body(r, between(r, 260, 620) * k, 0.011, 9, 4, 1700), t, 0.3 + 0.4 * t / d], [PARTS.bone.crack(r, 0.05, k * 0.7, 0.8), t + 0.01, 0.2 + 0.45 * t / d]); return out; } },
+  whir: { level: 9, name: 'Whirring', kind: 'the machine', about: 'A motor that labors up to speed, and runs down after the shot',
+    shot: (r, k, l) => [[whirr(r, 0.5 * l, 118 * k, p => 1.45 - 1.05 * Math.sqrt(p), (t, p) => (1 - p) ** 1.5), 0.03, 0.7]],
+    load: (r, k, l) => [[whirr(r, FILL * l, 118 * k, p => 0.5 + 0.95 * p ** 0.7 + 0.03 * Math.sin(p * 40), (t, p) => Math.min(t / 0.08, 1) * (0.55 + 0.45 * p) * Math.min((1 - p) / 0.05, 1)), 0, 1]] },
+  viscera: { level: 3, name: 'Viscera', kind: 'what flies out', about: 'Meat that churns, swells and is spat out',
+    shot: (r, k, l) => { const out = [[each(wet(r, 0.4 * l, 170 * k, 1500, 60), decay(0.002, 0.07 * l)), 0, 1.7], [PARTS.clay.land(r, 1, k * 0.8, l), 0, 1.3], [PARTS.clay.crack(r, 0.3 * l, k, l), 0.02, 0.8]];
+      for (let i = 0; i < 9; i++) out.push([PARTS.clay.land(r, between(r, 0.3, 0.7), k * between(r, 1.1, 2), 0.5), between(r, 0.14, 0.42) * l, between(r, 0.15, 0.4)]); return out; },
+    load: (r, k, l) => { const d = FILL * l, out = [[each(wet(r, d, 130 * k, 900, 22), (t, p) => (0.3 + 0.9 * p * p) * Math.min((1 - p) / 0.04, 1)), 0, 0.8]];
+      for (let i = 0; i < 26; i++) { const p = Math.sqrt(r()) * 0.88; out.push([bubble(r, between(r, 110, 230) * k * (1 + 1.3 * p), between(r, 0.05, 0.12)), p * d, between(r, 0.3, 0.6) * (0.6 + 0.8 * p)]); }
+      for (const p of [0.1, 0.36, 0.56, 0.71, 0.82, 0.9]) out.push([PARTS.clay.land(r, 0.5 + p / 2, k * (0.8 + p * 0.5), 0.6), p * d, 0.35 + 0.6 * p]);   // each lump that is stuffed in
+      return out; } },
   echo: { level: 1, name: 'Echo', kind: 'around it', about: 'The shot comes back from hills and walls',
     shot: (r, k, l) => { const out = [[tail(r, 1.5 * Math.sqrt(l), 90, 850, 0.05), 0.05, 0.45]]; for (const at of [0.11, 0.19, 0.31, 0.46]) out.push([each(noise(r, 0.25, 160, 1500 - at * 1900), decay(0.006, 0.028)), at * between(r, 0.9, 1.1) * Math.sqrt(l), 0.55 * Math.exp(-at * 3)]); return out; } },
 };

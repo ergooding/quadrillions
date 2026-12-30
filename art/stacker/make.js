@@ -6,7 +6,7 @@
 //   from     the recipe in units.json
 //   as       close: all of it, for the direct feed. drone: without what its microphone can't make out,
 //            the echo and the living throat. many: several of those at once. loop: a march that closes.
-//            step: one step of one person of a march. steps: several of them
+//            load: what comes before the shot. step: one step of one person of a march. steps: several of them
 //   heard    how loud it comes out, in decibels. So a changed recipe doesn't change the balance, which is
 //            in the SoundKind and the CrowdLayer
 //   files    how many different ones, 5 if left out
@@ -57,6 +57,7 @@ function make(name, how, i) {
   const u = UNITS[how.from], r = dice(hash(name) + i), without = (...ids) => ({ ...u, parts: Object.fromEntries(Object.entries(u.parts).filter(([id]) => !ids.includes(id))) });
   const step = n => filter(filter(buildStride({ ...u, id: name }, n, how.low), 'low', how.high), 'low', how.high);
   switch (how.as) {
+    case 'load': { const x = build(u, 'load', i).all; let end = x.length; while (Math.abs(x[end - 1]) < 0.004) end--; return x.slice(0, end); }   // at its loudest when it ends, so it doesn't fade
     case 'close': return trim(build(u, 'shot', i).all, 2.6);
     case 'drone': return trim(build(without('echo', 'throat'), 'shot', i).all, 0.9);
     case 'many': return trim(gather(n => build(without('echo', 'throat'), 'shot', i * 10 + n).all, 6, 0.24, r), 0.9);

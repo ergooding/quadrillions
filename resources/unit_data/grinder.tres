@@ -26,6 +26,8 @@ weight = 2.0
 [sub_resource type="Resource" id="AttackAbility"]
 script = ExtResource("attack_ability")
 arc = 60.0
+wind_up = 0.9
+follows_target = true
 look = ExtResource("look")
 shot_color = Color(0.62, 0.06, 0.08, 1)
 
