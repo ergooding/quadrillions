@@ -181,7 +181,7 @@ def marksman(p):
         for s in (-1, 1):
             rod(chrome, b + u * .22, b + u * .16 + V((s * .10, 0, -.22)), .014, n=5)
     with p.graft("2"):                        # Quick Hands
-        a = q(.08, -.06, -.05); rod(chrome, a, a + V((.12, 0, 0)), .10, n=9); rod(goo, a + V((.12, 0, 0)), a + V((.13, 0, 0)), .07, n=8)
+        a, o = q(.08, -.06, -.05), H @ V((1, 0, 0)); rod(chrome, a, a + o * .12, .10, n=9); rod(goo, a + o * .12, a + o * .13, .07, n=8)
         for s in (-1, 1):
             e, w, ax, wr = grab[s]; rams(B.c(s * .155, 0, .06), e, w, wr, ax, .024, .07)
     with p.graft("3a"):                       # Piercer
@@ -229,12 +229,12 @@ def stalker(p):
             spike(chrome, ankle, ankle + V((0, .20, .04)), .035)
     with p.graft("2"):                        # Keen Eyes
         for s in (-1, 1):
-            a = q(s * .15, -.08, .22); tube(tskin, [q(s * .06, .02, .07), a], [.028, .022], 6); ball(eye, *(a + V((0, -.02, .02))), .052, seg=8); ball(pit, *(a + V((0, -.062, .02))), .02, seg=6)
+            a = q(s * .15, -.08, .22); tube(tskin, [q(s * .06, .02, .07), a], [.028, .022], 6); ball(eye, *q(s * .15, -.10, .24), .052, seg=8); ball(pit, *q(s * .15, -.142, .24), .02, seg=6)
         rod(bright, q(0, .10, .08), q(0, .18, .42), .010, n=5)
     with p.graft("3a"):                       # Pack
         for i in range(3):
             spike(bone, B.c(0, .13, .12 - .13 * i), B.c(0, .34, .18 - .13 * i), .035)
-        rod(chrome, B.c(.10, .14, .0), B.c(.10, .30, .60), .014, n=5); maw(B.c(.10, .27, .56), (0, -1, .5), .07, 6)
+        rod(chrome, B.c(.10, .14, .0), B.c(.10, .30, .60), .014, n=5); maw(B.c(.10, .27, .56), B.way(0, -1, .5), .07, 6)
     with p.graft("3b"):                       # Ghost
         for s in (-1, 1):
             sheet(night, [B.c(s * .05, .06, .24), B.c(s * .27, .10, .06), B.h(s * .24, .24, .04)], [B.c(0, .16, .16), B.c(s * .06, .20, -.10), T[2] + V((s * .10, 0, .05))], .03)
@@ -366,8 +366,8 @@ def lure(p):
             slop(B.c(s * .14, .22, .10), a, .026, .05, False)
     with p.graft("3a"):                       # Decoy
         for s in (-1, 1):
-            a = B.c(s * .24, .22, -.10); rod(chrome, a, a + V((s * .04, 0, .55)), .030, n=6); ball(cyan, *(a + V((s * .04, 0, .58))), .058, seg=8)
-        rod(cyan, B.c(-.24, .22, .05), B.c(.24, .22, .05), .018, n=5); greeble(B.c(0, .34, .0), (0, 1, 0), .20, .20, .03, 95, 4)
+            rod(chrome, B.c(s * .24, .22, -.10), B.c(s * .28, .22, .45), .030, n=6); ball(cyan, *B.c(s * .28, .22, .48), .058, seg=8)
+        rod(cyan, B.c(-.24, .22, .05), B.c(.24, .22, .05), .018, n=5); greeble(B.c(0, .34, .0), B.way(0, 1, 0), .20, .20, .03, 95, 4)
     with p.graft("3b"):                       # Sting
         t = .06 * p.s; T = [B.h(0, .08, 0), B.h(t, .34, .0), B.h(t * 2, .56, .24), B.h(t * 2, .50, .58)]
         tube(gum, T, [.07, .062, .05, .04], 7); ball(goo, *T[3], .07, seg=8); spike(goo, T[3], T[3] + V((0, -.26, .10)), .05)
@@ -407,7 +407,7 @@ def revenant(p):
             a = B.c(s * .14, .26, -.10); u = B.way(0, .1, 1).normalized(); rod(cyan, a, a + u * .32, .062, n=8); collar(a, u, .075, .05); collar(a + u * .33, u, .075, .05); slop(a + u * .36, q(s * .06, .08, .06), .024, -.05, False)
     with p.graft("3b"):                       # Terror
         for i in range(5):
-            t = (i - 2) * .5; o = H @ V((math.sin(t), .30, math.cos(t))); horn(bone, [hd + o * .10, hd + o * .28, hd + o * .44 + V((0, .10, 0))], .038)
+            t = (i - 2) * .5; o = H @ V((math.sin(t), .30, math.cos(t))); horn(bone, [hd + o * .10, hd + o * .28, hd + o * .44 + H @ V((0, .10, 0))], .038)
         for s in (-1, 1):
             horn(bone, [B.c(s * .24, .08, .20), B.c(s * .36, .20, .38), B.c(s * .32, .22, .60)], .05); ball(red, *B.c(s * .20, -.10, .16), .035, seg=7)
 
@@ -599,7 +599,7 @@ def mender(p):
                 sac((s * .50, y, z + .14), .11, cyan, (1, 1, 1.3))
             blister(B.c(s * .20, .12, .16), .07, (s, .3, .6))
     with p.graft("2"):                        # Reach
-        a = B.c(0, .22, .10); t = a + V((0, .06, .86)); rod(chrome, a, t, .040, n=7); ball(cyan, *(t + V((0, 0, .07))), .10, seg=8); collar(t, (0, 0, 1), .13, .05)
+        a, t = B.c(0, .22, .10), B.c(0, .28, .96); rod(chrome, a, t, .040, n=7); ball(cyan, *B.c(0, .28, 1.03), .10, seg=8); collar(t, B.way(0, 0, 1), .13, .05)
         for s in (-1, 1):
             tube(gum, [t, t + V((s * .34, .05, .02)), t + V((s * .58, -.04, -.40))], [.036, .032, .024], 6); ball(cyan, *(t + V((s * .58, -.04, -.44))), .06, seg=7); spike(bright, t + V((s * .58, -.04, -.46)), t + V((s * .58, -.04, -.62)), .025)
     with p.graft("3a"):                       # Field Surgeon

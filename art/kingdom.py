@@ -13,13 +13,14 @@ def helmet(h, m, brim=0.0):
 def soldier(p):
     h, b, d = person(p, iron2, iron, cloth, leather, iron)
     box(cloth, 0, -.03 + d * .5, .56 + b, .24, .36, .32, 0, top=.85); box(linen, 0, -.215 + d * .5, .62 + b, .11, .03, .11, 0, (0, T / 8, 0))
-    helmet(h, iron); box(iron, 0, h.y - .155, h.z - .06, .035, .03, .20, 0)
+    with p.on(*p.head):
+        helmet(h, iron); box(iron, 0, h.y - .155, h.z - .06, .035, .03, .20, 0)
+        feather(h + V((0, .03, .16)), h + V((0, .30, .34)), .07, cloth); feather(h + V((0, .0, .16)), h + V((0, .16, .42)), .06, cloth)
     for s in (-1, 1): ball(iron, s * .20, d, .88 + b, .10, (1, 1, .8), seg=8)
-    feather(h + V((0, .03, .16)), h + V((0, .30, .34)), .07, cloth); feather(h + V((0, .0, .16)), h + V((0, .16, .42)), .06, cloth)
     hand = p.reach((.30, .10, 1.1), (.29, -.18 + .06 * p.sway(), .70 + b + .14 * p.do(0, None, TAP)), (.12, -.46, .80)); arm(iron2, 1, hand, b, d)
     tilt = p.aim(V((.05, -.12, 1)), V((0, -1, .15)))
     rod(wood2, hand - tilt * .60, hand + tilt * .80, .02, n=6); spike(iron, hand + tilt * .78, hand + tilt * 1.08, .035)
-    e = hand + tilt * .74; mesh("axe", [e + V((.02, 0, .10)), e + V((.22, -.02, .16)), e + V((.24, -.02, -.12)), e + V((.02, 0, -.06)), e + V((.10, .025, .0))], [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4), (3, 2, 1, 0)], iron)
+    e = hand + tilt * .74; held = V((0, 0, 1)).rotation_difference(tilt); mesh("axe", [e + held @ V(q) for q in ((.02, 0, .10), (.22, -.02, .16), (.24, -.02, -.12), (.02, 0, -.06), (.10, .025, .0))], [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4), (3, 2, 1, 0)], iron)
     hand = V((-.24, -.25 + d, .66 + b)); arm(iron2, -1, hand, b, d)
     pts = [(-.19, .27), (.19, .27), (.19, -.02), (0, -.34), (-.19, -.02)]
     for k, m, o in ((1.1, iron, 0), (1.0, painted, .018)):
@@ -31,7 +32,8 @@ def soldier(p):
 
 def shooter(p):
     h, b, d = person(p, leather, leather, cloth, leather, linen)
-    helmet(h, iron, 1)
+    with p.on(*p.head):
+        helmet(h, iron, 1)
     box(cloth, 0, 0 + d * .5, .60 + b, .30, .30, .24, 0, top=.9)
     box(leather, .12, .20, .52 + b, .12, .10, .28, 0, (0, -.2, 0))
     for i in range(4): rod(wood, (.08 + i * .03, .20, .78 + b), (.08 + i * .03, .20, .92 + b), .012, n=5)
@@ -101,7 +103,8 @@ def hall():
 def runner(p):
     h, b, d = person(p, leather, leather, cloth, leather, linen, .12)
     box(cloth, 0, .0 + d * .5, .58 + b, .27, .33, .26, 0, top=.85)
-    ball(cloth2, h.x, h.y + .025, h.z + .02, .16, (1, 1.05, 1.05), seg=9, cut=-.1); tube(cloth2, [h + V((0, .10, .12)), h + V((0, .26, .10 + .03 * p.sway(0, 2))), h + V((0, .38, -.02))], [.07, .045, .01], 6)
+    with p.on(*p.head):
+        ball(cloth2, h.x, h.y + .025, h.z + .02, .16, (1, 1.05, 1.05), seg=9, cut=-.1); tube(cloth2, [h + V((0, .10, .12)), h + V((0, .26, .10 + .03 * p.sway(0, 2))), h + V((0, .38, -.02))], [.07, .045, .01], 6)
     hand = p.reach((.28, .14, 1.05), (.25, -.16 + .16 * p.sway(), .62 + b), (.10, -.52, .80)); arm(cloth2, 1, hand, b, d)
     blade(iron, leather, hand, p.aim((0, -.8, .5), (-.1, -1, .05)), .44)
     hand = V((-.22, -.28 + d * .5 - .10 * p.sway(), .66 + b)); arm(cloth2, -1, hand, b, d)
@@ -111,7 +114,8 @@ def runner(p):
 def bomber(p):
     """Pushes a barrow with kegs of powder."""
     h, b, d = person(p, leather, leather, cloth2, leather, cloth)
-    helmet(h, leather, 1)
+    with p.on(*p.head):
+        helmet(h, leather, 1)
     t = 0 if p.walk is None else -p.walk * T / 3; y = -.62 + d * 1.5
     cyl(iron2, .05, y - .24, .19, .19, .08, n=12, bevel=0, rot=(0, -math.pi / 2, 0), smooth=False)
     for i in range(3): q = V((0, math.cos(t + i * T / 6), math.sin(t + i * T / 6))) * .18; c = V((0, y - .24, .19)); [rod(wood, c - q + V((s * .05, 0, 0)), c + q + V((s * .05, 0, 0)), .02, n=4) for s in (-1, 1)]
@@ -126,7 +130,8 @@ def medic(p):
     """A surgeon in a pale gown, with a lantern that shows where to find one."""
     h, b, d = person(p, leather, leather, linen, leather, linen)
     cyl(linen, 0, .02, .10 + b, .25, .48, .14, n=10, bevel=0, smooth=False); sling(leather, b, d)
-    ball(cloth, h.x, h.y + .03, h.z + .05, .17, (1.05, 1.05, .6), seg=9); tube(cloth, [h + V((.08, .06, .12)), h + V((.19, .10, .07)), h + V((.20, .10, -.06))], [.06, .05, .02], 6)
+    with p.on(*p.head):
+        ball(cloth, h.x, h.y + .03, h.z + .05, .17, (1.05, 1.05, .6), seg=9); tube(cloth, [h + V((.08, .06, .12)), h + V((.19, .10, .07)), h + V((.20, .10, -.06))], [.06, .05, .02], 6)
     box(wood, .22, .06, .42 + b, .12, .26, .20, 0); box(iron, .22, .06, .56 + b, .13, .05, .04, 0)
     hand = p.reach((-.24, -.26, 1.0), (-.26, -.24 + .04 * p.sway(), .78 + b + p.do(0, None, [(0, 0), (.15, .22), (.80, .22)])), (-.10, -.46, .90)); arm(linen, -1, hand, b, d)
     rod(wood2, (hand.x, hand.y, .04 + b), (hand.x, hand.y, 1.56 + b), .02, n=6); rod(iron, (hand.x, hand.y, 1.55 + b), (hand.x, hand.y - .20, 1.55 + b), .015, n=5)

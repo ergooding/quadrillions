@@ -22,7 +22,8 @@ def soldier(p):
     star((0, -.175 + d * .7, .78 + b), .085, tile)
     sheet(cloth, [(-.17, .08 + d, .92 + b), (0, .11 + d, .94 + b), (.17, .08 + d, .92 + b)], [(-.24, .28 - .04 * p.sway(), .30 + b), (0, .33, .28 + b), (.24, .28 + .04 * p.sway(), .30 + b)], n=3)
     for s in (-1, 1): ball(brass, s * .18, d, .89 + b, .085, (1, 1, .8), seg=8)
-    bronze_helmet(h)
+    with p.on(*p.head):
+        bronze_helmet(h)
     hand = p.reach((.30, .16, 1.0), (.28, -.16 + .06 * p.sway(), .72 + b + .14 * p.do(0, None, TAP)), (.14, -.46, .86)); arm(linen, 1, hand, b, d)
     tilt = p.aim(V((0, -.12, 1)), V((0, -1, .1)))
     rod(wood2, hand - tilt * .60, hand + tilt * .86, .02, n=6); rod(brass, hand + tilt * .80, hand + tilt * .90, .032, n=6); spike(brass, hand + tilt * .88, hand + tilt * 1.14, .04)
@@ -35,8 +36,9 @@ def soldier(p):
 
 def shooter(p):
     h, b, d = person(p, linen, leather, cloth, tile, linen)
-    ball(tile, h.x, h.y + .02, h.z + .05, .15, (1, 1.05, .9), seg=10, cut=.0); cyl(brass, h.x, h.y + .01, h.z + .045, .158, .035, n=12, bevel=0, smooth=False); star((h.x, h.y - .16, h.z + .09), .05, brass)
-    tube(tile, [h + V((0, .13, .05)), h + V((.03, .22, -.10)), h + V((.02, .22, -.30))], [.05, .05, .03], 6)
+    with p.on(*p.head):
+        ball(tile, h.x, h.y + .02, h.z + .05, .15, (1, 1.05, .9), seg=10, cut=.0); cyl(brass, h.x, h.y + .01, h.z + .045, .158, .035, n=12, bevel=0, smooth=False); star((h.x, h.y - .16, h.z + .09), .05, brass)
+        tube(tile, [h + V((0, .13, .05)), h + V((.03, .22, -.10)), h + V((.02, .22, -.30))], [.05, .05, .03], 6)
     box(brass, .06, .20 + d, .60 + b, .12, .10, .30, 0, (0, .3, 0))
     for i in range(4): rod(wood, (-.03 + i * .03, .19 + d, .86 + b), (-.09 + i * .035, .19 + d, 1.04 + b), .012, n=5)
     hand = V((-.12, -.42, .84 + b)); arm(linen, -1, hand, b, d)
@@ -107,8 +109,9 @@ def hall():
 
 def runner(p):
     h, b, d = person(p, folk, leather, linen, tile, linen, .12)
-    cyl(cloth, h.x, h.y, h.z + .05, .145, .05, n=9, bevel=0, smooth=False)
-    for s in (-1, 1): tube(cloth, [h + V((s * .03, .13, .05)), h + V((s * .05, .22, -.08 + .03 * p.sway(0, 2))), h + V((s * .07, .28 + .04 * p.sway(0, 2), -.26))], [.03, .03, .01], 5)
+    with p.on(*p.head):
+        cyl(cloth, h.x, h.y, h.z + .05, .145, .05, n=9, bevel=0, smooth=False)
+        for s in (-1, 1): tube(cloth, [h + V((s * .03, .13, .05)), h + V((s * .05, .22, -.08 + .03 * p.sway(0, 2))), h + V((s * .07, .28 + .04 * p.sway(0, 2), -.26))], [.03, .03, .01], 5)
     hand = p.reach((.28, .14, 1.05), (.25, -.16 + .16 * p.sway(), .62 + b), (.10, -.52, .80)); arm(linen, 1, hand, b, d)
     blade(brass, leather, hand, p.aim((0, -.8, .5), (-.1, -1, .05)), .40)
     hand = V((-.22, -.28 + d * .5 - .10 * p.sway(), .66 + b)); arm(linen, -1, hand, b, d)
@@ -119,7 +122,8 @@ def bomber(p):
     """Carries a jar of burning oil in front, on a strap."""
     h, b, d = person(p, linen, leather, leather, tile, linen)
     box(leather, 0, -.01 + d * .5, .56 + b, .26, .35, .30, 0, top=.85)
-    ball(tile, h.x, h.y + .02, h.z + .04, .15, (1, 1.05, .8), seg=9, cut=.0)
+    with p.on(*p.head):
+        ball(tile, h.x, h.y + .02, h.z + .04, .15, (1, 1.05, .8), seg=9, cut=.0)
     y = -.40 + d; z = .30 + b
     sling(leather, b, d)
     ball(painted, 0, y, z + .22, .24, (1, 1, 1.05), seg=12); cyl(tile, 0, y, z + .16, .247, .05, n=12, bevel=0, smooth=False); cyl(tile, 0, y, z + .28, .235, .04, n=12, bevel=0, smooth=False)
@@ -131,7 +135,8 @@ def medic(p):
     """A physician in a long robe, with a lamp that shows where to find one."""
     h, b, d = person(p, linen, leather, linen, tile, linen)
     cyl(linen, 0, .02, .10 + b, .25, .48, .14, n=10, bevel=0, smooth=False); cyl(tile, 0, .02, .10 + b, .255, .05, .245, n=10, bevel=0, smooth=False); sling(tile, b, d)
-    cyl(tile, h.x, h.y + .02, h.z + .07, .135, .13, .155, n=10, bevel=0, smooth=False); star((0, h.y - .125, h.z + .135), .055, brass)
+    with p.on(*p.head):
+        cyl(tile, h.x, h.y + .02, h.z + .07, .135, .13, .155, n=10, bevel=0, smooth=False); star((0, h.y - .125, h.z + .135), .055, brass)
     box(leather, .20, .06, .46 + b, .10, .22, .18, 0); star((.255, .06, .55 + b), .05, brass, (1, 0, 0))
     hand = p.reach((-.24, -.26, 1.0), (-.26, -.24 + .04 * p.sway(), .74 + b + p.do(0, None, [(0, 0), (.15, .22), (.80, .22)])), (-.10, -.46, .90)); arm(linen, -1, hand, b, d)
     rod(wood2, (hand.x, hand.y, .04 + b), (hand.x, hand.y, 1.46 + b), .02, n=6); tube(brass, [(hand.x, hand.y, 1.44 + b), (hand.x, hand.y - .05, 1.60 + b), (hand.x, hand.y - .18, 1.58 + b)], [.02] * 3, 5)

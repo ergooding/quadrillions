@@ -49,6 +49,10 @@ Light units still move freely past each other. But two in a single space act lik
   - That locals keep their wooden machines, only darker, and their clothes, and that the red and blue roofs of the kingdom are shingles instead of cloth.
   - That clay is lit softly while everything else keeps its hard steps, with thumb marks one can see, and that arms and fingers of the player's units are thicker.
 
+### Gear moves with the body
+- **Decided by Evan**, who saw that the helmet of the Man-at-Arms stays behind when its head turns: animations must be in sync with the equipment.
+- **Result:** in `main`. Helmets, hoods, masks and plumes of all locals on foot turn with the head, and the blade of a halberd and the stock of a rifle with their shaft. The same was found and fixed on upgrades of the Marksman, the Stalker, the Lure, the Revenant and the Mender, and on the loincloth of the Warden. `art/slips.py` finds such cases by measuring, and the rule is in `art/CLAUDE.md`.
+
 ### The Stalker, the Breaker and the Strider sound like what they are made of
 - **Decided by Evan**, after comparing them with the sounds they had: the stacked steps, blows and deaths of all three are good "for now", so they replace the old ones.
 - **Result:** in `main`, as loud as what they replace. The Stalker and the Breaker have a death of their own, which was the same for both.

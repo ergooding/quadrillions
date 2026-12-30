@@ -5,11 +5,12 @@ from peoples import *
 def infantry(p):
     h, b, d = person(p, cloth2, iron2, cloth, leather, cloth)
     cyl(cloth, 0, .03, .20 + b, .235, .40, .15, n=9, bevel=0, smooth=False)
-    ball(iron, h.x, h.y + .015, h.z + .035, .17, (1, 1.1, 1), seg=10, cut=.1); cyl(iron, h.x, h.y - .01, h.z + .05, .225, .03, .18, n=12, bevel=0, smooth=False); box(iron, h.x, h.y + .02, h.z + .17, .03, .24, .06, 0)
-    ball(leather, h.x, h.y - .085, h.z - .04, .105, (1, 1, 1), seg=8); cyl(brass, h.x, h.y - .16, h.z - .075, .045, .11, n=8, bevel=0, rot=(math.pi / 2 + .5, 0, 0))
-    for s in (-1, 1):
-        ring(brass, (s * .068, h.y - .125, h.z + .03), (s * .2, -1, 0), .05, .035, 8); ring(eye, (s * .073, h.y - .155, h.z + .03), (s * .2, -1, 0), .036, .015, 8)
-        box(brass, s * .05, -.165 + d * .5, .66 + b, .025, .02, .025, 0)
+    with p.on(*p.head):
+        ball(iron, h.x, h.y + .015, h.z + .035, .17, (1, 1.1, 1), seg=10, cut=.1); cyl(iron, h.x, h.y - .01, h.z + .05, .225, .03, .18, n=12, bevel=0, smooth=False); box(iron, h.x, h.y + .02, h.z + .17, .03, .24, .06, 0)
+        ball(leather, h.x, h.y - .085, h.z - .04, .105, (1, 1, 1), seg=8); cyl(brass, h.x, h.y - .16, h.z - .075, .045, .11, n=8, bevel=0, rot=(math.pi / 2 + .5, 0, 0))
+        for s in (-1, 1):
+            ring(brass, (s * .068, h.y - .125, h.z + .03), (s * .2, -1, 0), .05, .035, 8); ring(eye, (s * .073, h.y - .155, h.z + .03), (s * .2, -1, 0), .036, .015, 8)
+    for s in (-1, 1): box(brass, s * .05, -.165 + d * .5, .66 + b, .025, .02, .025, 0)
     box(leather, 0, .20 + d * .5, .62 + b, .26, .14, .26, 0); rod(linen, (-.16, .22 + d * .5, .92 + b), (.16, .22 + d * .5, .92 + b), .06, n=7)
     return h, b, d
 
@@ -20,7 +21,7 @@ def soldier(p):
     if p.act is not None:                     # it works the bolt, and takes aim for a while
         low = cycle(p.act, [(0, 0), (.16, 0), (.26, 1), (.50, 1), (.66, 0)]); c = mix((.04, -.34 + .10 * max(0, p.hit), .82 + b), (.06, -.26, .70 + b), low); w = mix((0, -1, .02 + .12 * max(0, p.hit)), (-.25, -.8, .45), low).normalized()
     rod(wood, c - w * .34, c + w * .20, .036, n=6); rod(iron2, c - w * .05, c + w * .46, .02, n=6); spike(iron, c + w * .44, c + w * .78, .026)
-    box(wood, *(c - w * .36), .06, .16, .09, 0)
+    held = V((0, -1, 0)).rotation_difference(w); box(wood, *(c - w * .36 - held @ V((0, 0, .045))), .06, .16, .09, 0, held.to_euler())
     arm(cloth, 1, c - w * p.do(.16, [(0, .16), (.26, .10), (.32, .10), (.38, .34, "in"), (.44, .34), (.50, .10, "in"), (.58, .16)]) + V((0, 0, p.do(0, [(0, 0), (.24, 0), (.30, .06), (.50, .06), (.56, 0)]))), b, d, .058); arm(cloth, -1, c + w * .16, b, d, .058)
 
 
@@ -93,7 +94,8 @@ def hall():
 
 def runner(p):
     h, b, d = person(p, cloth2, leather, cloth, leather, cloth, .12)
-    cyl(cloth, h.x, h.y + .015, h.z + .06, .15, .09, .16, n=9, bevel=0, smooth=False); box(leather, h.x, h.y - .16, h.z + .06, .20, .13, .02, 0)
+    with p.on(*p.head):
+        cyl(cloth, h.x, h.y + .015, h.z + .06, .15, .09, .16, n=9, bevel=0, smooth=False); box(leather, h.x, h.y - .16, h.z + .06, .20, .13, .02, 0)
     tube(linen, [h + V((.05, .08, -.12)), h + V((.09, .28, -.08 + .05 * p.sway(0, 2))), h + V((.10, .46, -.14 - .04 * p.sway(0, 2)))], [.045, .04, .015], 5); cyl(linen, 0, h.y + .02, h.z - .17, .11, .07, n=8, bevel=0)
     sling(leather, b, d); box(leather, -.18, .08, .52 + b, .08, .16, .14, 0)
     hand = p.reach((.28, .14, 1.05), (.25, -.16 + .16 * p.sway(), .62 + b), (.10, -.52, .80)); arm(cloth, 1, hand, b, d, .055)
@@ -115,7 +117,8 @@ def medic(p):
     """In a pale coat, with a green light on the pack."""
     h, b, d = person(p, cloth2, iron2, linen, leather, linen)
     cyl(linen, 0, .03, .18 + b, .235, .42, .15, n=9, bevel=0, smooth=False); sling(cloth, b, d)
-    ball(linen, h.x, h.y + .015, h.z + .035, .17, (1, 1.1, 1), seg=10, cut=.1); cyl(linen, h.x, h.y - .01, h.z + .05, .225, .03, .18, n=12, bevel=0, smooth=False); ring(cure, (h.x, h.y - .165, h.z + .13), (0, -1, .3), .05, .03, 8)
+    with p.on(*p.head):
+        ball(linen, h.x, h.y + .015, h.z + .035, .17, (1, 1.1, 1), seg=10, cut=.1); cyl(linen, h.x, h.y - .01, h.z + .05, .225, .03, .18, n=12, bevel=0, smooth=False); ring(cure, (h.x, h.y - .165, h.z + .13), (0, -1, .3), .05, .03, 8)
     box(leather, 0, .22 + d * .5, .52 + b, .32, .17, .40, 0); ring(linen, (0, .31 + d * .5, .72 + b), (0, 1, 0), .11, .02, 10); ring(cure, (0, .325 + d * .5, .72 + b), (0, 1, 0), .08, .02, 10)
     rod(iron2, (.12, .24, .90 + b), (.12, .24, 1.36 + b), .015, n=5); ball(cure, .12, .24, 1.44 + b, .09, seg=9); cyl(iron2, .12, .24, 1.35 + b, .06, .04, n=7, bevel=0)
     hand = p.reach((-.24, -.26, 1.0), (-.24, -.24 + .06 * p.sway(), .60 + b), (-.08, -.46, .90)); arm(linen, -1, hand, b, d, .055); box(leather, hand.x, hand.y, hand.z - .22, .14, .26, .18, 0); box(linen, hand.x - .072, hand.y, hand.z - .17, .02, .10, .09, 0)

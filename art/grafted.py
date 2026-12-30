@@ -82,7 +82,7 @@ def warden(p):
     # Large, simple lumps, as if squeezed out of a fist
     blob(hide, B.pel, .18, (1.15, .95, .8), B.Rp, .05, 12); blob(tskin, B.mid, .21, (1.05, .95, 1.0), B.Rc, .05, 12); blob(tskin, B.c(0, .02, .0), .27, (1.30, .88, .86), B.Rc, .06, 14)
     collar(B.pel + V((0, 0, .09)), B.mid - B.pel, .20, .07); greeble(B.c(0, -.215, -.02), B.way(0, -1, .12), .34, .30, .05, 41, 8); greeble(B.c(0, .21, .02), B.way(0, 1, .2), .30, .30, .06, 42, 8)
-    box(sack, *(B.pel + V((0, -.17, -.24))), .17, .03, .26, 0, (.10 * p.c, 0, 0), top=1.1)          # all the cloth it has
+    box(sack, *B.h(0, -.17, -.24), .17, .03, .26, 0, (B.Rp @ turned(0, .10 * p.c)).to_euler(), top=1.1)          # all the cloth it has
     # The head: a kettle hat that has been worn for so long that it healed over
     H = turned(p.do(0, None, [(0, 0), (.15, -.55), (.70, -.55), (.85, 0)]) if not W else p.do(0, None, [(0, 0), (.10, .5), (.30, .5), (.40, 0), (.65, -.5), (.85, -.5)]), .05 + bow * .2)
     hd = B.c(0, -.10, .30); q = lambda *z: hd + H @ V(z)

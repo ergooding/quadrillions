@@ -58,6 +58,17 @@ class Pose:
         yield
         self.grafts[name] = [o for o in bpy.data.objects if o not in before]
 
+    @contextlib.contextmanager
+    def on(self, c, turn):
+        """What is made inside it, as if the part of the body at c looked straight ahead, turns with
+        that part. For what is worn or carried on it. turn is the rotation of that part."""
+        before = set(bpy.data.objects)
+        yield
+        about = Matrix.Translation(c) @ turn.to_4x4() @ Matrix.Translation(-Vector(c))
+        for o in bpy.data.objects:
+            if o not in before:
+                o.matrix_basis = about @ o.matrix_basis
+
     def foot(self, off=0.0):
         return (0.0, 0.0) if self.walk is None else step(self.walk + off, *self.gait)
 
