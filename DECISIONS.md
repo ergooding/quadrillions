@@ -10,6 +10,11 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-29
 
+### The drone feed crackles, and the player sets how much
+- **Decided by Evan:** the drone feed needs more crackle, with settings to adjust it in the game, so that Evan can find the values that become the defaults.
+- **Result:** in `main`. A page "Microphone" in the settings has the loudness of the crackle, how often it snaps, how much more it does in a fight, overdrive and hiss.
+- **Unconfirmed:** the defaults, until Evan sends values. Which five things can be set. That the crackle comes and goes, gets thicker from farther away and in a loud battle, and is faint while something is selected. That single shots, blows and explosions are heard while the page is open, because time stands still then.
+
 ### A selected unit's own blows stand out
 - **Decided by Evan:** a unit's own blows should be "very prominent when we're using their microphone". Evan likes the direction of the melee sounds otherwise. That bass was part of what was missing.
 - **Result:** in `main`. In the direct feed, the blows of whoever is selected are 11 decibels louder and those of others 6 quieter, and each hit has a deep end that nobody else's has. They are heard first, and those of others never turn them into the layered sound.

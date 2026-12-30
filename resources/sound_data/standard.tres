@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="SoundRecipe" load_steps=33 format=3]
+[gd_resource type="Resource" script_class="SoundRecipe" load_steps=45 format=3]
 
 [ext_resource type="Script" path="res://scripts/sound/sound_recipe.gd" id="sound_recipe"]
 [ext_resource type="Script" path="res://scripts/sound/crowd_layer.gd" id="crowd_layer"]
@@ -16,6 +16,18 @@
 [ext_resource type="AudioStream" path="res://resources/sounds/swarm.wav" id="swarm"]
 [ext_resource type="AudioStream" path="res://resources/sounds/roar.wav" id="roar"]
 [ext_resource type="AudioStream" path="res://resources/sounds/radio.wav" id="radio"]
+[ext_resource type="AudioStream" path="res://resources/sounds/crackle_1.wav" id="crackle_1"]
+[ext_resource type="AudioStream" path="res://resources/sounds/crackle_2.wav" id="crackle_2"]
+[ext_resource type="AudioStream" path="res://resources/sounds/crackle_3.wav" id="crackle_3"]
+[ext_resource type="AudioStream" path="res://resources/sounds/crackle_4.wav" id="crackle_4"]
+[ext_resource type="AudioStream" path="res://resources/sounds/crackle_5.wav" id="crackle_5"]
+[ext_resource type="AudioStream" path="res://resources/sounds/crackle_6.wav" id="crackle_6"]
+[ext_resource type="AudioStream" path="res://resources/sounds/crackle_7.wav" id="crackle_7"]
+[ext_resource type="AudioStream" path="res://resources/sounds/crackle_8.wav" id="crackle_8"]
+[ext_resource type="AudioStream" path="res://resources/sounds/crackle_9.wav" id="crackle_9"]
+[ext_resource type="AudioStream" path="res://resources/sounds/crackle_10.wav" id="crackle_10"]
+[ext_resource type="AudioStream" path="res://resources/sounds/crackle_11.wav" id="crackle_11"]
+[ext_resource type="AudioStream" path="res://resources/sounds/crackle_12.wav" id="crackle_12"]
 [ext_resource type="AudioStream" path="res://resources/sounds/machine.wav" id="machine"]
 [ext_resource type="AudioStream" path="res://resources/sounds/alert_attack.wav" id="alert_attack"]
 [ext_resource type="AudioStream" path="res://resources/sounds/alert_home.wav" id="alert_home"]
@@ -105,5 +117,6 @@ unit_lost = SubResource("alert_lost_signal")
 wave = SubResource("alert_wave_signal")
 fire = SubResource("alert_fire_signal")
 radio = ExtResource("radio")
+crackle = Array[AudioStream]([ExtResource("crackle_1"), ExtResource("crackle_2"), ExtResource("crackle_3"), ExtResource("crackle_4"), ExtResource("crackle_5"), ExtResource("crackle_6"), ExtResource("crackle_7"), ExtResource("crackle_8"), ExtResource("crackle_9"), ExtResource("crackle_10"), ExtResource("crackle_11"), ExtResource("crackle_12")])
 building = ExtResource("machine")
 music = ExtResource("music")

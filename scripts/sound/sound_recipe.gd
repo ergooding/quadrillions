@@ -58,10 +58,27 @@ extends Resource
 ## How much it overdrives, near and far, from 0 to 1.
 @export var drive_near: float = 0.0
 @export var drive_far: float = 0.16
-## The sound of the antenna, in decibels, near and far.
+## So much more, if the player wants all of it.
+@export var drive_more: float = 0.7
+## The hiss of the antenna, in decibels, near and far, if the player wants all of it.
 @export var radio: AudioStream = null
-@export var radio_near: float = -60.0
-@export var radio_far: float = -42.0
+@export var radio_near: float = -46.0
+@export var radio_far: float = -28.0
+## Single snaps of the antenna. See Crackle.
+@export var crackle: Array[AudioStream] = []
+@export var crackle_loudness: float = -8.0
+## How much quieter one can be than another, in decibels.
+@export var crackle_uneven: float = 22.0
+## How many in a second at most, close by, and how many times as many from far away.
+@export var crackle_most: float = 40.0
+@export var crackle_far: float = 1.8
+## How many more in a second at most while the battle is as loud as it gets.
+@export var crackle_most_in_fight: float = 45.0
+## How fast the reception gets better and worse.
+@export var crackle_drift: float = 0.8
+## The battle is as loud as it gets at the first, and doesn't count below the second, in decibels.
+@export var loud: float = -6.0
+@export var quiet: float = -34.0
 ## How much something must matter to be heard from far away. See SoundKind.weight.
 @export_range(0.0, 1.0) var needed_far: float = 0.6
 ## How many sounds at once, near and far.

@@ -10,6 +10,7 @@
 | `BattleMusic` | the music, whose layers come and go with the mood of the fight |
 | `SoundEar` | where the player listens from: how loud something is, on which side, and whether the direct feed has it |
 | `SoundMixer` | the buses, and what the drone's microphone does |
+| `Crackle` | the snaps of its antenna |
 
 - **It only listens.** Nothing in the game may depend on it. It is null where nobody made one, so ask before you call it.
 - **Thousands fight at once, so nobody has a sound of their own.** Report that something happened with `hear`, which only writes it down. What happens at the same moment in the same place becomes one sound, `many` of its `SoundKind`. Never make a player per unit.
@@ -23,7 +24,7 @@
 - **Whoever is selected is up front.** Evan wants a unit's own blows to be very prominent in its direct feed. Pass who strikes to `struck`, and set `is_blow` in the `SoundKind` of a new blow. `own_blows_louder` and `other_blows_less` in `SoundRecipe` say by how much. Its `close` version, made with `deepened`, adds the bass, and only the selected play it. The bass doesn't slide down, because that is what drummed.
 - **A blow is heard when it lands.** Call `struck` in the tick that does the damage, and put the hit at the very beginning of the sound, without a swing before it. The layered `many` of a blow is only for large fights: `many_pace` says from how many blows a second.
 - **Crowds sound like their people** by the `march` of the `Civilization`, a `CrowdLayer`.
-- **The drone itself stays in the background.** Evan found the first version, with rotors and much hiss, "a little much". Don't make up for a missing sound with more of it.
+- **The drone itself stays in the background.** Evan found the first version, with rotors and much hiss, "a little much". Don't make up for a missing sound with more of it. Crackle is the exception: Evan wants more of that, and the player sets how much on the page Microphone of the settings. It must not get a rhythm.
 - **`weight` says what survives.** It decides who gets a voice when there are too few, and what is still heard from far away: small things go first, then shots, and masses, explosions and alerts stay. Think of the player who is zoomed out before you raise one.
 - **A new alert needs a good reason.** Each has a rhythm and a melody that no other has, a `rank` for when two come at once, and a `wait`. It should mean that the player may want to do something.
 - **What the player can't see isn't heard.** `SoundVoices` asks `Vision`, and `CrowdSounds` skips whoever isn't `is_seen`. Alerts are about the player's own things.

@@ -4,7 +4,7 @@
 class_name SettingsWindow
 extends ModalWindow
 
-const WINDOW_SIZE := Vector2(620.0, 420.0)
+const WINDOW_SIZE := Vector2(680.0, 420.0)
 const ROW: float = 26.0
 const TAB_HEIGHT: float = 28.0
 ## What the size of the interface can be, in the order of clicks.
@@ -29,8 +29,14 @@ const ROWS: Array[Array] = [
 	[&"sound_volume", "Volume", "Everything there is to hear.", 0.0, 1.0],
 	[&"sound_music", "Music", "In the menu, and in a run, where it follows the fight.", 0.0, 1.0],
 	[&"sound_alerts", "Alerts", "The signals for an attack, a loss, a fire or a new wave.", 0.0, 1.0],
-	[&"sound_microphone", "Drone microphone", "How tinny the battle sounds, and how much of it gets lost as you zoom out.", 0.0, 1.0],
 	[&"sound_direct", "Direct feed", "You hear what you select from up close, and the rest of the battle only faintly."],
+	["Microphone"],
+	[&"sound_microphone", "Drone microphone", "How tinny the battle sounds, and how much of it gets lost as you zoom out.", 0.0, 1.0],
+	[&"sound_crackle", "Crackle", "How loud the snaps of the antenna are.", 0.0, 1.0],
+	[&"sound_crackle_often", "Crackle: how often", "How many snaps there are while it is quiet.", 0.0, 1.0],
+	[&"sound_crackle_fight", "Crackle: in a fight", "How many more there are when the battle is loud.", 0.0, 1.0],
+	[&"sound_overdrive", "Overdrive", "How much loud sounds break up, as in a radio that is turned up too far.", 0.0, 1.0],
+	[&"sound_hiss", "Hiss", "The steady noise behind it all.", 0.0, 1.0],
 	["Game"],
 	[&"autosave", "Autosave", "Saves the run every five minutes, and when you leave it."],
 	[&"full_screen", "Full screen", "Fill the whole screen."],
@@ -62,6 +68,11 @@ static func open(tree: SceneTree) -> void:
 
 static func is_open() -> bool:
 	return is_instance_valid(_open) and not _open.is_queued_for_deletion()
+
+
+## True while the player looks at the page of this name.
+static func is_showing(page: String) -> bool:
+	return is_open() and _open._tabs[_last_page].text == page
 
 
 func _ready() -> void:
@@ -137,6 +148,7 @@ func _add_row(row: Array, y: float) -> void:
 	control.mouse_entered.connect(func() -> void: _foot.text = row[2])
 	control.mouse_exited.connect(func() -> void: _foot.text = "")
 	_pages.back().add_child(control)
+
 
 
 func _switch(id: StringName) -> ConsoleButton:

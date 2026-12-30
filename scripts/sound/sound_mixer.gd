@@ -4,6 +4,7 @@
 ##   Music                        as it is, too
 ##   Direct                       clear and full, only heard while something is selected
 ##   Drone <- Crowds, Voices      through a small microphone that loses detail with distance
+##   Crackle                      what its antenna adds
 ##
 ## Crowds give way for a moment whenever a voice is loud. BattleSound owns it. The buses stay when
 ## a run ends, and the next one takes them over.
@@ -14,12 +15,14 @@ const ALERTS: StringName = &"Alerts"
 const MUSIC: StringName = &"Music"
 const DIRECT: StringName = &"Direct"
 const DRONE: StringName = &"Drone"
+const CRACKLE: StringName = &"Crackle"
 const CROWDS: StringName = &"Crowds"
 const VOICES: StringName = &"Voices"
 ## Each can only go to one before it. A later one is mixed first, so Voices has to come last for
 ## Crowds to hear it.
 const ORDER: Array[Array] = [
 	[ALERTS, &"Master"], [MUSIC, &"Master"], [DIRECT, &"Master"], [DRONE, &"Master"],
+	[CRACKLE, &"Master"],
 	[CROWDS, DRONE], [VOICES, DRONE],
 ]
 ## The highest that anybody hears, in hertz.
@@ -34,6 +37,9 @@ var _high := AudioEffectLowPassFilter.new()
 var _drive := AudioEffectDistortion.new()
 var _wall := AudioEffectLowPassFilter.new()   # over the direct feed and the music while the game is paused
 var _radio: AudioStreamPlayer3D = null
+var _crackle := Crackle.new()
+var _sample: AudioStreamPlayer3D = null
+var _sample_left: float = 0.0
 
 var _muffled: float = 0.0
 var _ducked: float = 0.0
@@ -92,6 +98,10 @@ func _ready() -> void:
 	_radio = make_player(DRONE)
 	_radio.stream = recipe.radio
 	_radio.play()
+	_crackle.recipe = recipe
+	_crackle.bus = CRACKLE
+	add_child(_crackle)
+	_sample = make_player(VOICES)
 
 
 func _exit_tree() -> void:
@@ -138,17 +148,47 @@ func update(ear: SoundEar, delta: float) -> void:
 	_low.cutoff_hz = _between(lowest, minf(recipe.pause_lowest, lowest), _muffled)
 	var highest := _between(ALL, _between(recipe.highest_near, recipe.highest_far, zoom), how)
 	_high.cutoff_hz = _between(highest, minf(recipe.pause_highest, highest), _muffled)
-	_drive.drive = lerpf(recipe.drive_near, recipe.drive_far, zoom) * how
-	_radio.volume_db = lerpf(recipe.radio_near, recipe.radio_far, zoom) + _db(how)
+	_drive.drive = (lerpf(recipe.drive_near, recipe.drive_far, zoom)
+		+ recipe.drive_more * Settings.amount(&"sound_overdrive")) * how
+	_radio.volume_db = (lerpf(recipe.radio_near, recipe.radio_far, zoom)
+		+ _db(how) + _db(Settings.amount(&"sound_hiss")))
+	_crackle.update(zoom, _loudness(), delta)
+	_play_samples(delta)
 	_wall.cutoff_hz = _between(ALL, recipe.pause_highest, _muffled)
 
 	var less := -recipe.pause_less * _muffled - recipe.duck * _ducked
 	AudioServer.set_bus_volume_db(_bus(DRONE), less - recipe.feed_rest * ear.feed)
+	AudioServer.set_bus_volume_db(_bus(CRACKLE), less - recipe.feed_rest * ear.feed)
 	AudioServer.set_bus_volume_db(_bus(DIRECT), less + _db(ear.feed))
 	AudioServer.set_bus_volume_db(_bus(MUSIC), _db(Settings.amount(&"sound_music"))
 		- recipe.pause_less * _muffled - recipe.music_duck * _ducked)
 	AudioServer.set_bus_volume_db(_bus(ALERTS), _db(Settings.amount(&"sound_alerts")))
 	AudioServer.set_bus_volume_db(0, _db(Settings.amount(&"sound_volume")))
+
+
+## How loud the battle is right now at the drone, from 0 to 1.
+func _loudness() -> float:
+	var peak := maxf(
+		AudioServer.get_bus_peak_volume_left_db(_bus(VOICES), 0),
+		AudioServer.get_bus_peak_volume_right_db(_bus(VOICES), 0))
+	return clampf(inverse_lerp(recipe.quiet, recipe.loud, peak), 0.0, 1.0)
+
+
+## Time stands still in the settings, so there is something to hear the microphone with.
+func _play_samples(delta: float) -> void:
+	if not SettingsWindow.is_showing("Microphone"):
+		return
+	_sample_left -= delta
+	if _sample_left > 0.0:
+		return
+	_sample_left = randf_range(0.3, 1.1)
+	var kind: SoundKind = [
+		recipe.shot, recipe.shot, recipe.blow_on_unit, recipe.blow_on_unit, recipe.burst,
+		recipe.explosion].pick_random()
+	_sample.stream = kind.sounds.pick_random()
+	_sample.volume_db = kind.loudness
+	put(_sample, randf_range(-0.7, 0.7))
+	_sample.play()
 
 
 static func _bus(id: StringName) -> int:

@@ -26,6 +26,11 @@ const DEFAULTS: Dictionary = {
 	&"sound_music": 0.7,       ## the same, of the music alone
 	&"sound_alerts": 1.0,      ## the same, of alerts alone
 	&"sound_microphone": 1.0,  ## how much the drone's microphone does to the sound
+	&"sound_crackle": 0.5,     ## from 0 to 1, like the next four; how loud, see Crackle
+	&"sound_crackle_often": 0.4,
+	&"sound_crackle_fight": 0.5, ## how much more there is while the battle is loud
+	&"sound_overdrive": 0.15,  ## how much loud sounds break up
+	&"sound_hiss": 0.2,
 	&"sound_direct": true,     ## listen to what is selected directly; see BattleSound
 	&"full_screen": false,
 	&"interface_size": 1.0,    ## of everything drawn over the world; smaller shows more of it

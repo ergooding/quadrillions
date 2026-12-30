@@ -23,6 +23,7 @@ LOOP_SECONDS = 7.0
 VARIANTS = 3
 # Blows are heard over and over, and the same one again and again is a drum.
 VARIANTS_OF_BLOWS = 5
+VARIANTS_OF_CRACKLE = 12
 
 rng = np.random.default_rng(0)
 
@@ -280,6 +281,23 @@ def radio():
         put(out, noise(0.006, 1500, 5000) * fade(0.006, 0.0005, 0.002),
             rng.uniform(0, LOOP_SECONDS), rng.uniform(1.0, 3.0))
     return level(out, 0.1)
+
+
+def crackle():
+    """One snap of a bad antenna, after a little silence that the game skips a part of. Most are a
+    click, some a short tear."""
+    out = np.zeros(int(0.12 * RATE))
+    if rng.uniform() < 0.7:
+        length = rng.uniform(0.002, 0.007)
+        snap = noise(0.012, rng.uniform(500, 1500), rng.uniform(3500, 8000)) * fade(0.012, 0.0001, length / 2)
+        put_once(out, snap, 0.016)
+        if rng.uniform() < 0.5:
+            put_once(out, snap, 0.016 + rng.uniform(0.004, 0.02), rng.uniform(0.3, 0.8))
+    else:
+        length = rng.uniform(0.025, 0.08)
+        tear = noise(length, 900, 5500) * (np.abs(noise(length, 60, 500)) > rng.uniform(0.8, 1.5))
+        put_once(out, tear * fade(length, 0.001, length / 2), 0.016)
+    return out
 
 
 def machine():
@@ -1103,7 +1121,7 @@ def death_boiler():
     return crush(out, 1.3)
 
 
-ONCE = [gun, gun_heavy, cannon, mortar, bow, spit, beam, landing, knock, knock_heavy, clash,
+ONCE = [crackle, gun, gun_heavy, cannon, mortar, bow, spit, beam, landing, knock, knock_heavy, clash,
         clash_heavy, death, death_heavy, explosion, burst, collapse, switch, scatter, rifle,
         rifle_many, rail, great_gun, sling, heave, claw, claw_many, slash, slash_many, maul,
         maul_many, shield, slam, piston,
@@ -1194,8 +1212,11 @@ def main():
         name = make.__name__
         if wanted and name not in wanted:
             continue
-        variants = VARIANTS_OF_BLOWS if make in BLOWS else (
-            VARIANTS if make in ONCE and make is not switch else 1)
+        variants = VARIANTS if make in ONCE and make is not switch else 1
+        if make in BLOWS:
+            variants = VARIANTS_OF_BLOWS
+        elif make is crackle:
+            variants = VARIANTS_OF_CRACKLE
         for i in range(variants):
             rng = np.random.default_rng(zlib.crc32(name.encode()) + i)
             signal = make()
