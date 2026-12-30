@@ -398,7 +398,7 @@ func _roof_height(point: Vector3) -> float:
 	for x: float in [-CLEARANCE, CLEARANCE]:
 		for z: float in [-CLEARANCE, CLEARANCE]:
 			var building: Node3D = BuildGrid.get_building_at_world(point + Vector3(x, 0.0, z))
-			if building != null:
+			if building != null and not BuildGrid.is_lowered(building):
 				var data: BuildingData = building.get_meta("building_data")
 				height = maxf(height, BuildingPlacer.floor_of(building) + data.height)
 	return height

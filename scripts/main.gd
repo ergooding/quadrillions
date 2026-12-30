@@ -52,6 +52,7 @@ var _improvements: Improvements = null
 var _repairs: Repairs = null
 var _powers: BuildingPowers = null
 var _elevators: Elevators = null
+var _lowering: Lowering = null
 var _research: Research = null
 var _government: Government = null
 var _orbit: Orbit = null
@@ -218,7 +219,7 @@ func _ready() -> void:
 		BuildGrid.get_unique("town_hall")
 	)
 	_hud.setup_progress(
-		_repairs, _elevators, _research, _government, _orbit, _tower_system,
+		_repairs, _elevators, _lowering, _research, _government, _orbit, _tower_system,
 		_mission if not GameRun.is_debug else null
 	)
 	_hud.setup_vision(_vision, _route_preview)
@@ -753,6 +754,15 @@ func _build_units() -> void:
 	add_child(_upgrades)
 	_placer.upgrades = _upgrades
 
+	_lowering = Lowering.new()
+	_lowering.name = "Lowering"
+	_lowering.process_mode = Node.PROCESS_MODE_PAUSABLE
+	_lowering.horde_manager = _horde_manager
+	_lowering.unit_manager = _unit_manager
+	_lowering.upgrades = _upgrades
+	add_child(_lowering)
+	_placer.lowering = _lowering
+
 	_powers = BuildingPowers.new()
 	_powers.name = "BuildingPowers"
 	_powers.process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -928,6 +938,7 @@ func _build_previews() -> void:
 	_route_preview.walking_buildings = _walking_buildings
 	_route_preview.construction = _construction
 	_route_preview.unit_manager = _unit_manager
+	_route_preview.lowering = _lowering
 	_route_preview.vision = _vision
 	add_child(_route_preview)
 
@@ -980,6 +991,7 @@ func _build_sound() -> void:
 	_sound.recipe = load("res://resources/sound_data/standard.tres") as SoundRecipe
 	_sound.horde_manager = _horde_manager
 	_sound.unit_manager = _unit_manager
+	_sound.lowering = _lowering
 	_sound.camera_rig = _camera_rig
 	_sound.vision = _vision
 	_sound.selection = _selection
@@ -1165,6 +1177,10 @@ func _on_action_requested(action: EntityData) -> void:
 				_repair()
 			CommandData.Kind.AIM:
 				_aim()
+			CommandData.Kind.LOWER:
+				_lower()
+			CommandData.Kind.RAISE:
+				_raise()
 			CommandData.Kind.GOVERN:
 				_open_government()
 			CommandData.Kind.RALLY:
@@ -1234,6 +1250,24 @@ func _repair() -> void:
 			_hud.show_message("Repairs take a worker. Train one at the Town Hall."
 				if _construction.worker_count() == 0
 				else "Repairs take a worker, and all of yours were told to stay where they are.")
+
+
+func _lower() -> void:
+	var problem := Progress.problem(BuildingActions.LOWER)
+	if problem == "" and _lowering.lower(_selection.buildings) == 0:
+		problem = "Nothing here can be lowered now."
+	if problem != "":
+		_hud.show_message(problem, UiArt.RED)
+
+
+func _raise() -> void:
+	var problem := Progress.problem(BuildingActions.RAISE)
+	if problem == "" and _lowering.raise(_selection.buildings) == 0:
+		problem = "Nothing here is lowered."
+		if not _lowering.raisable(_selection.buildings).is_empty():
+			problem = "The pumps need %d more seconds." % ceili(_lowering.rest_left())
+	if problem != "":
+		_hud.show_message(problem, UiArt.RED)
 
 
 ## Have the selected towers go for the next kind of target, whatever their upgrades.
@@ -1809,6 +1843,7 @@ func _describe_run() -> Dictionary:
 		"construction": _construction.save(links),
 		"upgrades": _upgrades.save(links),
 		"improvements": _improvements.save(links),
+		"lowering": _lowering.save(links),
 		"powers": _powers.save(links),
 		"towers": _tower_system.save(links),
 		"elevators": _elevators.save(links),
@@ -1842,6 +1877,7 @@ func _restore_run() -> void:
 	_construction.restore(_saved["construction"], _links)
 	_upgrades.restore(_saved["upgrades"], _links)
 	_improvements.restore(_saved["improvements"], _links)
+	_lowering.restore(_saved.get("lowering", {}), _links)
 	_powers.restore(_saved["powers"], _links)
 	_tower_system.restore(_saved["towers"], _links)
 	_unit_manager.restore(_saved["units"], _links)

@@ -22,6 +22,7 @@ Enemies and the player's units find their way differently, but obey the same wal
 - **The numbers of the movement are in `flow_field.gd`**, which hands them to `FlowCore`. Changing one needs no compiler.
 - The same map, seed, enemy type and buildings must always give the same streams.
 - **Standing units close cells too**, through the stands of `BuildGrid`. Whatever makes a `FlowLayout` must pass them, and the preview the planned ones.
+- **Lowered walls close nothing.** Whatever makes a `FlowLayout` for a plan must pass those that will be lowered, as `RoutePreview` does.
 - **Fields are made in the background.** Never change a `FlowGround` or `FlowLayout` that is in use. Make a changed copy, as `with_changed` does.
 - Many fields can be needed at once, one per type. Start their tasks with high priority, as the navmesh is baked in the same pool.
 - When the terrain opens (`Terrain.opened`), the navmesh, the `WayGrid`s and `FlowGround` must all follow.

@@ -47,6 +47,9 @@ const BASE_DEPTH: float = 2.0
 const SEAM: float = 0.06
 const SLAB_COLOR := Color(0.11, 0.115, 0.125)
 
+## What still shows of a building that is let into the ground, in world units.
+const LOWERED_HEIGHT: float = 0.12
+
 ## Room under the body of a building that walks.
 const LEG_ROOM: float = 0.4
 
@@ -377,6 +380,11 @@ func show_harm(share: float) -> void:
 		_smoke = DamageSmoke.new(Vector3(data.turned(facing).x, _top, data.turned(facing).y))
 		add_child(_smoke)
 	_smoke.show_harm(smoke)
+
+
+## Let it into the ground, from 0 for not at all to 1.
+func show_lowered(share: float) -> void:
+	_model.position.y = -maxf(_top - LOWERED_HEIGHT, 0.0) * smoothstep(0.0, 1.0, share)
 
 
 ## True if it is made to join up with its neighbors.

@@ -183,6 +183,7 @@ var _unit_orders: UnitOrders = null
 var _repairs: Repairs = null
 var _burning: BurningBodies = null
 var _elevators: Elevators = null
+var _lowering: Lowering = null
 var _research: Research = null
 var _government: Government = null
 var _orbit: Orbit = null
@@ -601,6 +602,8 @@ func _explain(action: EntityData) -> PackedStringArray:
 		text = "Now: the %s one. %s" % [
 			TowerSystem.AIM_NAMES[_tower_system.aim_of(_selection.building)], action.description
 		]
+	elif action == BuildingActions.RAISE and _lowering.rest_left() > 0.0:
+		text += " They need %d more seconds." % ceili(_lowering.rest_left())
 	return PackedStringArray([title, "[%s]" % key_of(action), text])
 
 
@@ -877,6 +880,7 @@ func setup(
 func setup_progress(
 		repairs: Repairs,
 		elevators: Elevators,
+		lowering: Lowering,
 		research: Research,
 		government: Government,
 		orbit: Orbit,
@@ -884,6 +888,7 @@ func setup_progress(
 		mission: Mission) -> void:
 	_repairs = repairs
 	_elevators = elevators
+	_lowering = lowering
 	_research = research
 	_government = government
 	_orbit = orbit
@@ -2048,6 +2053,10 @@ func _work_text(building: Node3D) -> String:
 			parts.append("Out of order: something is in the way at its foot or on top")
 		elif users > 0:
 			parts.append("%d waiting or on board" % users)
+	if _lowering.is_waiting(building):
+		parts.append("Comes up once nobody is on it")
+	elif BuildGrid.is_lowered(building):
+		parts.append("Lowered: everybody can pass")
 	if _repairs.is_repairing(building):
 		parts.append(_repair_text(building))
 	if _upgrades.is_upgrading(building):
@@ -2093,15 +2102,19 @@ func _show_group() -> void:
 		notes.append(Improvements.describe_levels(lead))
 	var in_training := 0
 	var upgrading := 0
+	var lowered := 0
 	for thing: Variant in alike:
 		if thing is Node3D and not BuildGrid.is_site(thing):
 			in_training += _training.queue_of(thing).size()
+			lowered += int(BuildGrid.is_lowered(thing))
 			upgrading += int(
 				_upgrades.is_upgrading(thing) or not _improvements.jobs_of(thing).is_empty())
 	if lead is Node3D and BuildGrid.is_site(lead):
 		notes.append("not finished")
 	if upgrading > 0:
 		notes.append("Upgrading %d" % upgrading)
+	if lowered > 0:
+		notes.append("%d lowered" % lowered)
 	if in_training > 0:
 		notes.append("Training %d" % in_training)
 	if notes.is_empty() and _can_kill(lead):
@@ -2451,6 +2464,12 @@ func _is_dimmed(action: EntityData) -> bool:
 			or not Economy.can_afford(Orbit.cost_of(ability, shipment))
 			or (not shipment.is_up and _orbit.amount(shipment.resource) < shipment.amount)
 		)
+	if action == BuildingActions.LOWER:
+		return Progress.problem(action) != "" or _lowering.lowerable(_selection.buildings).is_empty()
+	if action == BuildingActions.RAISE:
+		return (
+			Progress.problem(action) != "" or _lowering.rest_left() > 0.0
+			or _lowering.raisable(_selection.buildings).is_empty())
 	if action is CommandData:
 		return (
 			(action as CommandData).kind == CommandData.Kind.REPAIR

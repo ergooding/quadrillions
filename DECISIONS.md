@@ -10,6 +10,12 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-30
 
+### Walls can be lowered and raised, once that is researched
+- **Decided by Evan:** the player can research walls that can be lowered.
+- **Result:** in `main`. "Kneeling Walls" at the Masons' Cloister, then L lowers the selected walls and A raises them. `LowerAbility` and `Lowering`.
+- **Why raising has a limit:** locals take the shortest way, so whoever opens one gate and closes another can send a wave back and forth. In a test with 150 locals and two gates 58 cells apart, half of them were inside after 4 seconds if nobody did that, and after about 210 seconds if somebody kept at it. With the limit it was 38 seconds. So it helps once or twice, but can't hold a wave for good.
+- **Unconfirmed:** the name, and that it comes after Dressed Stone, for 100 money, 40 stone and 40 seconds. That it is for all walls, those that stand included, and that lowering is free. That a wall closes the way until it is all the way down, after 1.5 seconds, and again as soon as it starts to rise. That it waits to rise while somebody is on it. That once walls were raised while a wave is on its way, no others rise for 15 seconds, and twice as long after each further time, until the wave is over. That towers in walls can't be lowered. That lowered walls can't be hit, and nothing can be built on them.
+
 ### A circle goes down on the fogged map first, and then the Town Hall lands in it
 - **Decided by Evan:** the player picks a spot for a circle to go down on over a completely fogged map. When it is down, the area within it is revealed. From there the player places the "civic center" and selects which way its front faces by clicking and dragging. This replaces the look over the map in "The player chooses where the Town Hall lands", and what shows before the landing in "Fog has two levels".
 - **Result:** in `main`, for every run, Waves and debug mode included. `CircleScreen` and `LandingScreen`.

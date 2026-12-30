@@ -34,6 +34,7 @@ class Entry:
 	var progress: float = 0.0
 	## Negative if it was not finished.
 	var health: float = -1.0
+	var is_lowered: bool = false
 	var removed_at: float = 0.0
 	## For a building that trains units: its flag, and the id its units know it by.
 	var rally: Variant = null
@@ -259,6 +260,7 @@ func _on_building_removing(node: Node3D) -> void:
 	entry.progress = construction.progress_of(node)
 	entry.removed_at = _clock
 	if not BuildGrid.is_site(node):
+		entry.is_lowered = BuildGrid.is_lowered(node)
 		entry.health = BuildGrid.get_health(node)
 		if TrainAbility.of(entry.data) != null:
 			entry.rally = training.rally_of(node)
@@ -289,6 +291,9 @@ func _on_building_registered(node: Node3D, _data: BuildingData, _cell: Vector2i)
 	_returning.erase(node)
 	if entry.health > 0.0:
 		BuildGrid.restore_health(node, entry.health)
+	if entry.is_lowered:
+		BuildingLook.of(node).show_lowered(1.0)
+		BuildGrid.set_lowered([node], true)
 	if entry.rally != null:
 		unit_manager.change_trainer(entry.trainer_id, node)
 		training.set_rally(node, entry.rally)

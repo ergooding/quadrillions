@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="TechData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/progress/tech_data.gd" id="tech_data"]
+[ext_resource type="Resource" path="res://resources/tech_data/dressed_stone.tres" id="dressed_stone"]
+
+[resource]
+script = ExtResource("tech_data")
+id = "kneeling_walls"
+display_name = "Kneeling Walls"
+description = "All walls, also those that stand, can be lowered into the ground and raised again."
+hotkey = "K"
+cost = {"money": 100, "stone": 40}
+branch = 3
+research_time = 40.0
+requires = Array[ExtResource("tech_data")]([ExtResource("dressed_stone")])

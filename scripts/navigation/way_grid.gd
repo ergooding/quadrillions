@@ -13,7 +13,7 @@ const LOOK_STEP: float = 0.25
 var _travel: Travel = null
 var _grid: AStarGrid2D = AStarGrid2D.new()
 var _pace: PackedFloat32Array = PackedFloat32Array()   # of every cell, without buildings
-var _built: Dictionary = {}   # cells with a building
+var _built: Dictionary = {}   # cells that a building closes
 
 
 func _init(travel: Travel) -> void:
@@ -27,7 +27,7 @@ func _init(travel: Travel) -> void:
 	for y: int in range(size):
 		for x: int in range(size):
 			_pace[y * size + x] = travel.pace_on(Vector2i(x, y))
-	for cell: Vector2i in BuildGrid.occupied_cells():
+	for cell: Vector2i in BuildGrid.closed_cells():
 		_built[cell] = true
 	for y: int in range(_grid.region.size.y):
 		for x: int in range(_grid.region.size.x):
@@ -45,7 +45,7 @@ func open(cells: Array[Vector2i]) -> void:
 func follow_buildings() -> void:
 	var before := _built
 	_built = {}
-	for cell: Vector2i in BuildGrid.occupied_cells():
+	for cell: Vector2i in BuildGrid.closed_cells():
 		_built[cell] = true
 	for cell: Vector2i in _built:
 		if not before.has(cell):

@@ -6,12 +6,13 @@
 script = ExtResource("handbook_page")
 title = "The maze"
 order = 20
-words = PackedStringArray("maze", "route preview", "gap", "gaps")
+words = PackedStringArray("maze", "route preview", "gap", "gaps", "lowered")
 text = "There are no fixed lanes. Locals run to the Town Hall like water down a drain, around whatever you build. Every building is a part of the way they take.
 
 While you place something or are paused, arrows show the streams of the next wave, in a color for each type. This is the route preview, and the locals follow it.
 
 - Locals fit through any gap of one cell. Buildings that touch only at a corner are closed.
 - If no way is open, they break through the weakest point. The preview marks it.
+- After Kneeling Walls is researched at the Masons' Cloister, L lowers selected walls so that everybody can pass, locals too, and A raises them. A wall waits to come up until nobody is on it. After walls were raised during a wave, the pumps rest for 15 seconds, and twice as long each further time.
 - Mire slows them down, and climbing does too.
 - A crowd that is too large for a gap spills over to the next best way."

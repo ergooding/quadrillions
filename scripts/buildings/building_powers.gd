@@ -48,7 +48,7 @@ func _physics_process(delta: float) -> void:
 func _mend(building: Node3D) -> void:
 	var mend := MendAbility.of(building.get_meta("building_data"))
 	_mend_left[building] = mend.interval
-	for other: Node3D in BuildGrid.buildings_around(building.position, mend.radius):
+	for other: Node3D in BuildGrid.buildings_around(building.position, mend.radius, true):
 		BuildGrid.mend_building(other, mend.amount)
 	unit_manager.mend_around(building.position, mend)
 

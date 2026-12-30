@@ -17,6 +17,8 @@ extends Resource
 @export var large_death: SoundKind = null
 @export var large_from: float = 3.0
 @export var collapse: SoundKind = null
+## Walls go down into the ground, or come up.
+@export var lowering: SoundKind = null
 ## The feed changes over to somebody, or back.
 @export var switch: SoundKind = null
 

@@ -1,6 +1,7 @@
 ## RoutePreview — while the player plans, shows the streams the next wave will form on
 ## its way to the Town Hall, as if the planned and unfinished buildings already
-## stood, and the walking ones and the units that close the way had arrived. If there is no way
+## stood, the walking ones and the units that close the way had arrived, and walls were lowered or
+## raised as ordered. If there is no way
 ## in, it marks what enemies will break through.
 ##
 ## It lets a few bodies per enemy type run down a FlowField made for the planned
@@ -30,6 +31,7 @@ var horde_manager: HordeManager = null
 var walking_buildings: WalkingBuildings = null
 var construction: Construction = null
 var unit_manager: UnitManager = null
+var lowering: Lowering = null
 var vision: Vision = null
 
 ## The lines of all streams, and the color of each.
@@ -86,6 +88,7 @@ func _ready() -> void:
 	Progress.changed.connect(_request_refresh)
 	unit_manager.stands_planned.connect(_request_refresh)
 	walking_buildings.destinations_changed.connect(_request_refresh)
+	lowering.orders_changed.connect(_request_refresh)
 	BuildGrid.site_added.connect(
 		func(_building: Node3D, _data: BuildingData, _cell: Vector2i) -> void: _request_refresh())
 	BuildGrid.building_upgraded.connect(
@@ -180,7 +183,8 @@ func _start() -> void:
 	var stands := unit_manager.planned_stands()
 	var digging: Dictionary = {} if unit_manager.trial == null else unit_manager.trial.posts
 	var layout := FlowLayout.create(
-		walking_buildings.ordered_buildings(), plan, stands, digging)
+		walking_buildings.ordered_buildings(), plan, stands, digging,
+		lowering.planned_lowered())
 	# An army that digs in is marked as a whole.
 	var areas: Dictionary = {}   # PlayerUnit or Camp -> Rect2i
 	for unit: PlayerUnit in stands:

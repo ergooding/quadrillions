@@ -7,6 +7,7 @@
 [ext_resource type="Resource" path="res://resources/sound_data/blow_on_unit.tres" id="kind_blow_on_unit"]
 [ext_resource type="Resource" path="res://resources/sound_data/burst.tres" id="kind_burst"]
 [ext_resource type="Resource" path="res://resources/sound_data/collapse.tres" id="kind_collapse"]
+[ext_resource type="Resource" path="res://resources/sound_data/servo_step_huge.tres" id="kind_lowering"]
 [ext_resource type="Resource" path="res://resources/sound_data/explosion.tres" id="kind_explosion"]
 [ext_resource type="Resource" path="res://resources/sound_data/gun.tres" id="kind_gun"]
 [ext_resource type="Resource" path="res://resources/sound_data/landing.tres" id="kind_landing"]
@@ -108,6 +109,7 @@ blow_on_unit = ExtResource("kind_blow_on_unit")
 small_death = ExtResource("kind_small_death")
 large_death = ExtResource("kind_large_death")
 collapse = ExtResource("kind_collapse")
+lowering = ExtResource("kind_lowering")
 switch = ExtResource("kind_switch")
 crowd_layers = Array[ExtResource("crowd_layer")]([SubResource("layer_swarm"), SubResource("layer_roar")])
 attack = SubResource("alert_attack_signal")

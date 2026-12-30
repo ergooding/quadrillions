@@ -525,7 +525,7 @@ func mend_around(at: Vector3, mend: MendAbility) -> bool:
 		var standing := other.bodies().size()
 		heal(other, mend.amount * (standing + mend.for_fallen * (other.data.members - standing)))
 	if mend.buildings > 0.0:
-		for building: Node3D in BuildGrid.buildings_around(at, mend.radius):
+		for building: Node3D in BuildGrid.buildings_around(at, mend.radius, true):
 			var full: float = (building.get_meta("building_data") as BuildingData).full_health()
 			helps = helps or BuildGrid.get_health(building) < full
 			BuildGrid.mend_building(building, mend.buildings)

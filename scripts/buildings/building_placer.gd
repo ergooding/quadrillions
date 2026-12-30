@@ -65,6 +65,7 @@ var camera: Camera3D = null
 var buildings_parent: Node3D = null
 var gathering: Gathering = null
 var upgrades: Upgrades = null
+var lowering: Lowering = null
 var improvements: Improvements = null
 var build_area: BuildArea = null
 
@@ -515,6 +516,9 @@ func _site_problem(data: BuildingData, cell: Vector2i, faces: int) -> String:
 		return "That is outside your building area. A Pilgrim's Waystation extends it."
 	if carrier_at(data, cell) != null:
 		return ""
+	var below := BuildGrid.get_building(cell)
+	if below != null and _is_lowered(below):
+		return "Raise the %s first." % (below.get_meta("building_data") as BuildingData).display_name
 	if not BuildGrid.can_place(cell, area.size, data):
 		return "Can't build there."
 	var extract := ExtractAbility.of(data)
@@ -575,7 +579,9 @@ func distance_to_building(building: Node3D, screen_pos: Vector2) -> float:
 func building_box(building: Node3D) -> AABB:
 	var data: BuildingData = building.get_meta("building_data")
 	var cells := BuildGrid.size_of(building)
-	var size := Vector3(cells.x, data.height, cells.y)
+	var size := Vector3(
+		cells.x, BuildingLook.LOWERED_HEIGHT if BuildGrid.is_lowered(building) else data.height,
+		cells.y)
 	var corner := building.global_position - Vector3(size.x * 0.5, 0.0, size.z * 0.5)
 	return AABB(corner + Vector3(0.0, floor_of(building), 0.0), size)
 
@@ -617,9 +623,14 @@ func carrier_at(data: BuildingData, cell: Vector2i) -> Node3D:
 	var below := BuildGrid.get_building(cell)
 	if below == null:
 		below = BuildGrid.site_at(cell)
-	if below == null or upgrades.is_upgrading(below):
+	if below == null or upgrades.is_upgrading(below) or _is_lowered(below):
 		return null
 	return below if data in (below.get_meta("building_data") as BuildingData).can_carry else null
+
+
+## True for one that is in the ground, or goes there.
+func _is_lowered(building: Node3D) -> bool:
+	return BuildGrid.is_lowered(building) or lowering.is_sinking(building)
 
 
 ## Pay for a building and put it on top of one that can carry it. One that stands goes on
@@ -800,6 +811,7 @@ func save(links: SaveLinks) -> Array[Dictionary]:
 			"facing": BuildGrid.facing_of(building),
 			"is_site": BuildGrid.is_site(building),
 			"is_walking": is_walking,
+			"is_lowered": BuildGrid.is_lowered(building),
 			"health": BuildGrid.get_health(building),
 			"full_health": data.full_health(),
 			"levels": Improvements.save_levels(building),
@@ -811,6 +823,7 @@ func save(links: SaveLinks) -> Array[Dictionary]:
 ## Put up everything that was there. Call restore_health last of all, because what makes
 ## buildings stronger comes in between.
 func restore(saved: Array, links: SaveLinks) -> void:
+	var lowered: Array[Node3D] = []
 	for row: Dictionary in saved:
 		var data := SaveLinks.data_at(row["type"]) as BuildingData
 		var first := SaveLinks.data_at(row["first_type"]) as BuildingData
@@ -828,12 +841,17 @@ func restore(saved: Array, links: SaveLinks) -> void:
 			if row["is_walking"]:
 				BuildGrid.lift_building(building)
 				building.position = row["position"]
+			if row.get("is_lowered", false):
+				lowered.append(building)
+				BuildingLook.of(building).show_lowered(1.0)
 		if first != null:
 			_placed_cell[building] = row["placed_at"]
 		Improvements.restore_levels(building, row["levels"])
 		KillCount.of_building(building).kills = row.get("kills", 0)
 		BuildingLook.of(building).show_levels(Improvements.levels_of(building))
 		links.set_number(building, row["link"])
+	if not lowered.is_empty():
+		BuildGrid.set_lowered(lowered, true)
 
 
 static func restore_health(saved: Array, links: SaveLinks) -> void:

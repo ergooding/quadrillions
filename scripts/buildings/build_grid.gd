@@ -27,6 +27,10 @@ signal health_changed(building_node: Node3D)
 signal building_lifted(building_node: Node3D, data: BuildingData)
 signal building_settled(building_node: Node3D, data: BuildingData, cell: Vector2i)
 
+## Emitted when buildings have gone into the ground, so that everybody can pass, or have come up
+## again. They still have their cells. buildings_changed follows.
+signal buildings_lowered(buildings: Array[Node3D], are_down: bool)
+
 ## Emitted when a building that is still to be constructed is put down, and when it
 ## no longer is one, because it was finished or cancelled.
 signal site_added(building_node: Node3D, data: BuildingData, cell: Vector2i)
@@ -69,6 +73,9 @@ var _full: Dictionary = {}
 
 # Buildings that are walking, so on no cell: building_node -> true
 var _walking: Dictionary = {}
+
+# Buildings that are down in the ground: they have their cells, but let everybody pass.
+var _lowered: Dictionary = {}
 
 # Cells closed by the player's units: PlayerUnit -> Array[Vector2i], and cell -> PlayerUnit
 var _stands: Dictionary = {}
@@ -114,9 +121,16 @@ func contains(cell: Vector2i) -> bool:
 	return Rect2i(0, 0, GRID_SIZE, GRID_SIZE).has_point(cell)
 
 
-## True if a cell is on the map, on open ground, and has no building on it.
+## True if one can stand on a cell: it is on the map, on open ground, and has no building on it
+## that closes it. For whether something can be built there, see fits.
 func is_free(cell: Vector2i) -> bool:
-	return is_open_ground(cell) and not _occupied.has(cell)
+	return is_open_ground(cell) and not is_closed_by_building(cell)
+
+
+## True if a cell has a building on it that isn't lowered.
+func is_closed_by_building(cell: Vector2i) -> bool:
+	var building: Node3D = _occupied.get(cell)
+	return building != null and not _lowered.has(building)
 
 
 ## True if a cell is on the map and not on a cliff or lake.
@@ -155,7 +169,16 @@ func standing_footprints() -> Array[Rect2i]:
 	return result
 
 
-## The same, and those of the sites.
+## The same, without the ones that are lowered.
+func closing_footprints() -> Array[Rect2i]:
+	var result: Array[Rect2i] = []
+	for building: Node3D in _first_cells:
+		if not _lowered.has(building):
+			result.append(footprint_of(building))
+	return result
+
+
+## The cells of all that stand, and those of the sites.
 func footprints() -> Array[Rect2i]:
 	var result := standing_footprints()
 	for building: Node3D in _sites:
@@ -203,13 +226,13 @@ func can_place(cell: Vector2i, footprint: Vector2i, data: BuildingData) -> bool:
 	if data.unique and _unique_placed.has(data.id):
 		return false
 	return (
-		fits(cell, footprint) and not _is_walked_on(Rect2(cell, footprint))
+		fits(cell, footprint) and not is_walked_on(Rect2(cell, footprint))
 		and not is_reserved(Rect2i(cell, footprint))
 	)
 
 
 ## True if a building is walking over an area.
-func _is_walked_on(area: Rect2) -> bool:
+func is_walked_on(area: Rect2) -> bool:
 	for walking: Node3D in _walking:
 		if area.intersects(_area_of(walking)):
 			return true
@@ -334,7 +357,7 @@ func is_reserved(area: Rect2i) -> bool:
 ## True if nothing stands on a site. Only a walking building can get there.
 func is_site_clear(building: Node3D) -> bool:
 	var cell: Vector2i = _sites[building]
-	return fits(cell, size_of(building)) and not _is_walked_on(Rect2(cell, size_of(building)))
+	return fits(cell, size_of(building)) and not is_walked_on(Rect2(cell, size_of(building)))
 
 
 ## True if a footprint is on the map and all its cells are free, or taken by the
@@ -410,6 +433,26 @@ func settle_building(building: Node3D, cell: Vector2i) -> void:
 	buildings_changed.emit()
 
 
+## Let buildings into the ground, or have them come up again. Lowering decides when.
+func set_lowered(buildings: Array[Node3D], are_down: bool) -> void:
+	for building: Node3D in buildings:
+		if are_down:
+			_lowered[building] = true
+		else:
+			_lowered.erase(building)
+	buildings_lowered.emit(buildings, are_down)
+	buildings_changed.emit()
+
+
+func is_lowered(building: Node3D) -> bool:
+	return _lowered.has(building)
+
+
+## All that are lowered, as building -> true.
+func lowered_buildings() -> Dictionary:
+	return _lowered
+
+
 func is_walking(building: Node3D) -> bool:
 	return _walking.has(building)
 
@@ -428,15 +471,19 @@ func closest_spot(building: Node3D, at: Vector3) -> Vector3:
 	return Vector3(spot.x, 0.0, spot.y)
 
 
-## The buildings with any part within a distance of a spot, walking ones included.
-func buildings_around(at: Vector3, distance: float) -> Array[Node3D]:
+## The buildings with any part within a distance of a spot, walking ones included. Lowered ones
+## are out of harm's way, so they only count if asked for.
+func buildings_around(
+		at: Vector3, distance: float, with_lowered: bool = false) -> Array[Node3D]:
 	var result: Array[Node3D] = []
 	var from := world_to_cell(at - Vector3(distance, 0.0, distance))
 	var to := world_to_cell(at + Vector3(distance, 0.0, distance))
 	for x: int in range(from.x, to.x + 1):
 		for y: int in range(from.y, to.y + 1):
 			var building: Node3D = _occupied.get(Vector2i(x, y))
-			if building != null and building not in result:
+			if building != null and building not in result and (
+				with_lowered or not _lowered.has(building)
+			):
 				result.append(building)
 	for walking: Node3D in _walking:
 		result.append(walking)
@@ -444,11 +491,11 @@ func buildings_around(at: Vector3, distance: float) -> Array[Node3D]:
 		return distance_to_building(building, at) <= distance)
 
 
-## The nearest building within a distance of a spot, or null.
+## The nearest building within a distance of a spot, lowered or not, or null.
 func nearest_building(at: Vector3, distance: float) -> Node3D:
 	var nearest: Node3D = null
 	var nearest_distance := INF
-	for building: Node3D in buildings_around(at, distance):
+	for building: Node3D in buildings_around(at, distance, true):
 		var away := distance_to_building(building, at)
 		if away < nearest_distance:
 			nearest_distance = away
@@ -476,6 +523,7 @@ func _clear_cells(building_node: Node) -> void:
 func remove_building(building_node: Node, footprint: Vector2i, data: BuildingData) -> void:
 	_clear_cells(building_node)
 	_walking.erase(building_node)
+	_lowered.erase(building_node)
 	if data.unique:
 		_unique_placed.erase(data.id)
 	_health.erase(building_node)
@@ -536,9 +584,16 @@ func get_building_at_world(world_pos: Vector3) -> Node:
 	return _occupied.get(cell, null)
 
 
-## Every cell with a building on it.
+## Every cell with a building on it, lowered ones included.
 func occupied_cells() -> Array:
 	return _occupied.keys()
+
+
+## Every cell that a building closes. Whatever finds ways asks for these.
+func closed_cells() -> Array:
+	if _lowered.is_empty():
+		return _occupied.keys()
+	return _occupied.keys().filter(is_closed_by_building)
 
 
 ## The building on a cell, or null.
@@ -574,6 +629,7 @@ func reset() -> void:
 	_unique_placed.clear()
 	_health.clear()
 	_walking.clear()
+	_lowered.clear()
 	_stands.clear()
 	_stood_on.clear()
 	_sites.clear()

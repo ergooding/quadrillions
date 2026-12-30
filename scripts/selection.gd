@@ -51,6 +51,9 @@ var _lead: Variant = null
 ## Number -> Array of what is kept under it.
 var _groups: Dictionary = {}
 
+## The meshes of outlines: footprint -> Mesh
+static var _outlines: Dictionary = {}
+
 var _markers: Dictionary = {}   # selected thing -> Node3D
 var _flags: Dictionary = {}     # selected building that trains units -> Node3D
 ## The areas around a building or unit, if it is the only one selected, and the one
@@ -251,6 +254,8 @@ func _process(_delta: float) -> void:
 	if living.size() < _markers.size():
 		_select(living)
 	for thing: Variant in _markers:
+		if thing is Node3D and not BuildGrid.is_walking(thing):
+			continue   # there can be hundreds of walls, and they stay where they are
 		_markers[thing].position = _ground_position(thing)
 		if thing is PlayerUnit and thing.squad != null:
 			_mark_members(_markers[thing], thing)
@@ -729,21 +734,29 @@ static func add_ability_marks(marker: Node3D, data: EntityData, attack: AttackAb
 	return outline
 
 
-## Four bars around an area.
+## Four bars around an area. They are one mesh, because hundreds of walls can be selected.
 static func make_outline(footprint: Vector2, color: Color) -> Node3D:
-	var root := Node3D.new()
+	if not _outlines.has(footprint):
+		_outlines[footprint] = _make_outline_mesh(footprint)
+	return _make_marker(_outlines[footprint], Vector3.ZERO, color)
+
+
+static func _make_outline_mesh(footprint: Vector2) -> Mesh:
+	var tool := SurfaceTool.new()
 	var thickness := 0.12
 	var half := footprint * 0.5 + Vector2.ONE * 0.12
 	for side: float in [-1.0, 1.0]:
 		var along_x := BoxMesh.new()
 		along_x.size = Vector3(half.x * 2.0 + thickness, 0.06, thickness)
 		along_x.subdivide_width = ceili(half.x * 2.0) * 4
-		root.add_child(_make_marker(along_x, Vector3(0.0, MARKER_HEIGHT, half.y * side), color))
+		tool.append_from(
+			along_x, 0, Transform3D(Basis.IDENTITY, Vector3(0.0, MARKER_HEIGHT, half.y * side)))
 		var along_z := BoxMesh.new()
 		along_z.size = Vector3(thickness, 0.06, half.y * 2.0 + thickness)
 		along_z.subdivide_depth = ceili(half.y * 2.0) * 4
-		root.add_child(_make_marker(along_z, Vector3(half.x * side, MARKER_HEIGHT, 0.0), color))
-	return root
+		tool.append_from(
+			along_z, 0, Transform3D(Basis.IDENTITY, Vector3(half.x * side, MARKER_HEIGHT, 0.0)))
+	return tool.commit()
 
 
 static func _make_marker(mesh: Mesh, at: Vector3, color: Color) -> MeshInstance3D:

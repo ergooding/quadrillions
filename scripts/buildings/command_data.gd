@@ -9,6 +9,8 @@ enum Kind {
 	RALLY,    ## wait for a click that says where its units gather
 	WALK,     ## wait for a click that says where it walks to
 	GOVERN,   ## open the GovernmentWindow
+	LOWER,    ## go down into the ground, so that everybody can pass; see Lowering
+	RAISE,    ## come up again
 }
 
 @export var kind: Kind = Kind.REPAIR

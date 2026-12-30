@@ -53,6 +53,7 @@ A building, unit, enemy or scattered thing (rocks, trees) is what its parts make
 | `BlockAbility` | always block | `UnitManager`, while they stand | – | `Terrain` |
 | `DigInAbility` | – | `UnitManager`, for a whole army | – | – |
 | `ElevatorAbility` | `Elevators` | – | – | – |
+| `LowerAbility` | `Lowering` | – | – | – |
 | `SightAbility` | `Vision` | `Vision` | – | – |
 | `DepositAbility` | – | – | – | `Gathering` |
 | `FellableAbility` | – | – | – | `Forestry` |

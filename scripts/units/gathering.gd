@@ -530,7 +530,7 @@ func _search(resource: String, area: Rect2i, is_open: bool) -> Patch:
 	for cell: Vector2i in _claimed:
 		taken.append(_number_of(cell))
 	var occupied := PackedInt32Array()
-	for cell: Vector2i in BuildGrid.occupied_cells():
+	for cell: Vector2i in BuildGrid.closed_cells():
 		occupied.append(_number_of(cell))
 	var found := Flood.nearest(
 		SIZE, BuildGrid.closed_ground, occupied, _deposits[resource], taken, starts,

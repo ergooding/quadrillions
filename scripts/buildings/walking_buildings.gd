@@ -293,7 +293,7 @@ func _find_way(walker: Walker) -> void:
 	while at_closed >= 0:
 		closed.append(Vector2i(at_closed % size, at_closed / size))
 		at_closed = BuildGrid.closed_ground.find(1, at_closed + 1)
-	for cell: Vector2i in BuildGrid.occupied_cells():
+	for cell: Vector2i in BuildGrid.closed_cells():
 		if BuildGrid.get_building(cell) != walker.building:
 			closed.append(cell)
 	for cell: Vector2i in closed:
@@ -303,6 +303,9 @@ func _find_way(walker: Walker) -> void:
 	# Something may have been built where it is walking. Step out of that first.
 	var start := _nearest_open(grid, _cell_of(walker))
 	var cells := grid.get_id_path(start, _nearest_open(grid, walker.wanted), true)
+	# It can cross what is lowered, but not stay on it.
+	while cells.size() > 1 and not BuildGrid.fits(cells.back(), footprint, walker.building):
+		cells.pop_back()
 	var path := PackedVector3Array()
 	for cell: Vector2i in cells:
 		path.append(BuildGrid.cell_to_world_center(cell, footprint))

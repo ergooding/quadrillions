@@ -35,6 +35,7 @@ A system that acts on buildings listens to `BuildGrid` and keeps its own state p
 | `building_upgraded` | It got the data of its next level. Read anything you kept from the old data again. |
 | `building_improved` | One of its improvements went up. |
 | `building_lifted`, `building_settled` | It walks and is off the grid, then stands again. |
+| `buildings_lowered` | Walls went down and are open to everybody, or came up again. They stay registered. |
 | `building_unregistered` | It is gone, for whatever reason. Clean up here. |
 | `building_destroyed` | Enemies destroyed it. Not sent when the player demolishes it. |
 
@@ -52,7 +53,7 @@ A system that acts on buildings listens to `BuildGrid` and keeps its own state p
 - **Building is only possible in the `BuildArea`**, around buildings with a `TerritoryAbility`. Every level of such a building needs the part, or the area shrinks with the upgrade.
 - **Walls are drawn in shapes** (`is_drawn` in the data file). A shape is a function in `WallShapes` that returns its cells in order, a `BuildingPlacer.Tool`, and a line in `HUD.WALL_TOOLS`. Each cell must touch the next.
 - Gaps of one cell are open to enemies and units, and buildings that touch only at a corner are closed.
-- `BuildGrid` is the only record of which cells are taken, and of the stands of units that close the way. `is_free` doesn't count stands: a building may go there, and the unit moves aside.
+- `BuildGrid` is the only record of which cells are taken, and of the stands of units that close the way. `is_free` is true on lowered walls, where one can walk but not build; for what closes the way, ask `closed_cells` or `closing_footprints`. It doesn't count stands: a building may go there, and the unit moves aside.
 - **Undo must keep working.** If a building gets new state that should survive demolishing and undoing, add it to `BuildHistory.Entry`, as the improvements are.
 - **Commands act on the whole selection.** Go through `Selection.buildings`, or `leading_buildings()` for what only fits one type, not just `building`.
 - **Repairs need a worker** beside the building. `Repairs` keeps what is ordered and what it costs, and `Construction` sends the workers.

@@ -107,6 +107,13 @@ func _process(delta: float) -> void:
 		for x: int in range(area.position.x, area.end.x):
 			for y: int in range(area.position.y, area.end.y):
 				taken[Vector2i(x, y)] = building
+	# What is lowered fills no corner. Beside it, a wall reaches out to the edge of its own cell.
+	var closed := taken
+	if not BuildGrid.lowered_buildings().is_empty():
+		closed = {}
+		for cell: Vector2i in taken:
+			if not BuildGrid.is_lowered(taken[cell]):
+				closed[cell] = taken[cell]
 	for cell: Vector2i in taken:
 		var building: Node3D = taken[cell]
 		var look := BuildingLook.of(building)
@@ -117,10 +124,11 @@ func _process(delta: float) -> void:
 		for i: int in range(SIDES.size()):
 			var side := SIDES[i]
 			# A corner only counts if there is no way around it through a cell beside both.
-			var is_linked := side.x != 0 and side.y != 0 and (
-				taken.has(cell + Vector2i(side.x, 0)) or taken.has(cell + Vector2i(0, side.y))
+			var is_corner := side.x != 0 and side.y != 0
+			var is_linked := is_corner and (
+				closed.has(cell + Vector2i(side.x, 0)) or closed.has(cell + Vector2i(0, side.y))
 			)
-			if taken.has(cell + side) and not is_linked:
+			if (closed if is_corner else taken).has(cell + side) and not is_linked:
 				if _reaches_out(look, BuildingLook.of(taken[cell + side])):
 					sides |= 1 << i
 		if wall == null:

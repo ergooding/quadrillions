@@ -89,7 +89,7 @@ func _do_bake() -> void:
 	source.add_faces(_ground, Transform3D.IDENTITY)
 	var closed := BuildGrid.closed_ground.duplicate()
 	closed.resize(BuildGrid.GRID_SIZE * BuildGrid.GRID_SIZE)   # it may still be empty
-	for footprint: Rect2i in BuildGrid.standing_footprints():
+	for footprint: Rect2i in BuildGrid.closing_footprints():
 		var from := footprint.position
 		var to := footprint.end
 		source.add_projected_obstruction(PackedVector3Array([
@@ -106,13 +106,15 @@ func _do_bake() -> void:
 	)
 
 
-func _on_bake_finished(region: NavigationRegion3D, areas: OpenAreas) -> void:
+## The region has no type here: it may be freed by now, if the player left the run meanwhile, and
+## Godot doesn't call a function at all with something freed for a typed argument.
+func _on_bake_finished(region: Variant, areas: OpenAreas) -> void:
 	_is_baking = false
 	Telemetry.note("navmesh, in the background", _bake_started)
 	if _rebake_needed:
 		_rebake_needed = false
 		request_bake()
-	if region != nav_region or not is_instance_valid(region):
+	if not is_instance_valid(region) or region != nav_region:
 		return
 	NavigationServer3D.region_set_navigation_mesh(region.get_rid(), region.navigation_mesh)
 	# The navigation map only picks up the new mesh on a later physics frame.

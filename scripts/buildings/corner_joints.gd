@@ -26,14 +26,14 @@ func _ready() -> void:
 
 func _refresh() -> void:
 	var posts: Array[Transform3D] = []
-	for cell: Vector2i in BuildGrid.occupied_cells():
+	for cell: Vector2i in BuildGrid.closed_cells():
 		# Looking only towards +Y finds every pair once.
 		for side: int in [-1, 1]:
 			var other := cell + Vector2i(side, 1)
 			if (
-				not BuildGrid.is_occupied(other)
-				or BuildGrid.is_occupied(cell + Vector2i(side, 0))
-				or BuildGrid.is_occupied(cell + Vector2i(0, 1))
+				not BuildGrid.is_closed_by_building(other)
+				or BuildGrid.is_closed_by_building(cell + Vector2i(side, 0))
+				or BuildGrid.is_closed_by_building(cell + Vector2i(0, 1))
 				or looks.are_joined(BuildGrid.get_building(cell), BuildGrid.get_building(other))
 			):
 				continue

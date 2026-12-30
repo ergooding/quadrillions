@@ -109,6 +109,9 @@ var _needed: Dictionary = {}   # EnemyData -> true
 ## How many enemies come from where, in the wave that is on its way or else the next one.
 var _crowds: Array[Dictionary] = []
 ## True if buildings have changed since that task started.
+## Set when the player lowered something, and for fields that are made after that.
+var _way_opened: bool = false
+var _new_fields_open: bool = false
 var _walls_differ: bool = false
 
 ## Turn this off to have new fields at once, so that a scripted run always goes the same.
@@ -205,6 +208,7 @@ func _ready() -> void:
 	# Track Town Hall destruction.
 	BuildGrid.building_destroyed.connect(_on_building_destroyed)
 	BuildGrid.building_settled.connect(_on_building_settled)
+	BuildGrid.buildings_lowered.connect(_on_buildings_lowered)
 
 
 ## The camera can go anywhere while time stands still, so everybody has to be there.
@@ -401,6 +405,8 @@ func _refresh_fields() -> void:
 		return
 	_fields_outdated = false
 	_walls_differ = false
+	_new_fields_open = _way_opened
+	_way_opened = false
 	_new_types.assign(_needed.keys())
 	_new_fields = []
 	_new_fields.resize(_new_types.size())
@@ -419,6 +425,9 @@ func _refresh_fields() -> void:
 func _take_over_fields() -> void:
 	for i: int in range(_new_types.size()):
 		_fields[_new_types[i]] = _new_fields[i]
+	if _new_fields_open:
+		_leave_buildings(func(building: Node3D) -> bool:
+			return (building.get_meta("building_data") as BuildingData).target_distance < 0.0)
 
 
 ## Runs in the background, so it only touches what it is given.
@@ -516,6 +525,8 @@ func _move(moving: Array[HordeUnit], field: FlowField) -> void:
 	for u: HordeUnit in held:
 		var building := BuildGrid.get_building(held[u])
 		var stander := BuildGrid.stand_at(held[u])
+		if building != null and BuildGrid.is_lowered(building):
+			building = null
 		if building == null and stander == null:
 			u.waited = 0.0   # it fell a moment ago, and the field doesn't know yet
 		elif building == null and stander.distance_to(u.position) <= u.weapon.ability.reach:
@@ -949,6 +960,29 @@ func _on_building_destroyed(_node: Node3D, data: BuildingData) -> void:
 func _on_building_settled(node: Node3D, _data: BuildingData, _cell: Vector2i) -> void:
 	for u: HordeUnit in units:
 		if u.attack_target == node and u.state != HordeUnit.State.DEAD:
+			_stop_attacking(u)
+
+
+## Whoever was breaking through a wall that is down now goes on. The others at the walls look for
+## the way that may be open, once the fields know it.
+func _on_buildings_lowered(buildings: Array[Node3D], are_down: bool) -> void:
+	if not are_down:
+		return
+	_way_opened = true
+	var down: Dictionary = {}
+	for building: Node3D in buildings:
+		down[building] = true
+	_leave_buildings(func(building: Node3D) -> bool: return down.has(building))
+
+
+## Have those who attack some of the buildings go on their way. If there is none, it leads them
+## right back.
+func _leave_buildings(which: Callable) -> void:
+	for u: HordeUnit in units:
+		if (
+			u.state == HordeUnit.State.ATTACKING and u.unit_target == null
+			and is_instance_valid(u.attack_target) and which.call(u.attack_target)
+		):
 			_stop_attacking(u)
 
 

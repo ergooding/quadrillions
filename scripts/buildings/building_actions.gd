@@ -6,7 +6,7 @@
 ##   TechData        research it, upgrades of units (UnitUpgradeData) too
 ##   ShipmentData    launch it
 ##   CommandData     repair, choose what to shoot at, or point where to gather or walk,
-##                   or open the government
+##                   open the government, or lower and raise it
 ##   ActionPage      open a page with more of these
 ## A page has room for eight (HUD.BUILD_SLOTS), and every letter on it must be different.
 class_name BuildingActions
@@ -17,12 +17,14 @@ const AIM: CommandData = preload("res://resources/command_data/aim.tres")
 const RALLY: CommandData = preload("res://resources/command_data/rally.tres")
 const WALK: CommandData = preload("res://resources/command_data/walk.tres")
 const GOVERN: CommandData = preload("res://resources/command_data/govern.tres")
+const LOWER: CommandData = preload("res://resources/command_data/lower.tres")
+const RAISE: CommandData = preload("res://resources/command_data/raise.tres")
 
 ## Names of the branches of the tech tree, with their letter and what they are about.
 const BRANCHES: Dictionary = {
 	TechData.Branch.BALLISTICS: ["fortification", "Ballistics", "B", "Better towers, and new kinds of them."],
 	TechData.Branch.FLESH: ["flesh", "Flesh", "L", "New abominations, and better ones."],
-	TechData.Branch.MASONRY: ["dressed_stone", "Masonry", "M", "Stronger walls and towers, and faster elevators."],
+	TechData.Branch.MASONRY: ["dressed_stone", "Masonry", "M", "Stronger walls and towers, walls that can be lowered, and faster elevators."],
 	TechData.Branch.SETTLEMENT: ["settlement", "Settlement", "S", "A richer settlement, and the way to orbit."],
 }
 
@@ -117,6 +119,8 @@ static func _make(data: BuildingData) -> Array[EntityData]:
 		result.append(WALK)
 	if AttackAbility.of(data) != null:
 		result.append(AIM)
+	if LowerAbility.of(data) != null:
+		result.append_array([LOWER, RAISE])
 	result.append(REPAIR)
 	if train != null:
 		result.append(RALLY)

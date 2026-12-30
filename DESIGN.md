@@ -163,6 +163,11 @@ Building relative to other buildings only works if the player can see the rules,
 - **Route preview**: while placing or paused, arrows show the streams the next wave will form, in a color per enemy type, as if the planned and unfinished buildings stood. It moves bodies by the same code as the enemies, so it can't disagree with them. If there is no way in, it marks the building they will break through.
 - Sealing the map is allowed. Enemies then break through the weakest point.
 - **Towers on walls**: a tower can be placed on a wall and becomes part of it, for its usual price. On a wall that stands it goes up without workers, and the wall keeps closing the way meanwhile. On an unfinished wall, workers build the tower instead. Undo takes the tower off again and leaves the wall.
+- **Lowering walls**: after Kneeling Walls is researched at the Masons' Cloister, L lowers the selected walls into the ground and A raises them again, also while paused, when the route preview shows the ways as they will be. It is free.
+  - A lowered wall is open for everybody, locals too. It closes the way until it is all the way down (1.5 seconds), and again as soon as it starts to come up.
+  - It waits to come up while a local, a unit on its way or a walking building is on it. Units that just stand there step aside.
+  - Nobody attacks lowered walls, and nothing can be built on them. A tower in a wall can't be lowered.
+  - **Raising has a limit during a wave.** Once walls were raised while locals of a wave are on their way, no others can be for 15 seconds, then 30, then 60 and so on, until the wave is over or the next one starts. Walls raised within one second count as one time. Without this, a wave could be sent back and forth between two gates forever.
 - **Undo**: Ctrl+Z takes back the last building, whole line or circle of walls or removal, also while paused, and Ctrl+Y (or Ctrl+Shift+Z) does it again. Undoing a placement gives the full cost back, as demolishing does. Undoing a removal costs what the removal returned. The building comes back as it was, damage and flag included, if it was removed less than 10 seconds of game time ago; after that, workers have to build it again. A training queue doesn't come back, because its cost was returned. Buildings the locals destroyed are skipped.
 - **Build menu**: buildings are grouped as Civic (Town Hall, extraction, economy, and what extends the building area), Military (Barracks, Factory) and Defensive (walls and towers). `category` in a building's data file decides its page, with up to nine buildings each. The ninth has the place of the Demolish button, which only shows while a building is selected. It is open while nothing is selected, and B opens it while workers are. A building's own letter works on every page. A click places one building, and with Shift held more can be placed. Towers and walls go on without Shift until the player stops with a right click or Esc, or picks something else (`is_repeated` in the data file).
 - **Groups act together**: an upgrade goes to every selected building of the type that leads the selection, as far as the resources last, a unit is trained where the queue is shortest, and demolishing is undone in one step.
@@ -219,6 +224,7 @@ The controls are those of Warcraft 3, with its default keys. **A letter presses 
 | I, M, D | Civic, Military and Defensive page |
 | T | Choose a tower's target; turn the line of a squad |
 | D | Dig in with the selected units |
+| L, A | Lower and raise walls |
 | X, twice | Demolish |
 | Ctrl+Z, Ctrl+Y | Undo, redo |
 | Middle-drag | Turns and tilts the camera |
@@ -292,6 +298,7 @@ Selecting a building puts its own actions in place of the build menu. They follo
 | Laboratory, Chapel of Trajectories, Masons' Cloister | Research, repair; the Chapel also upgrades types of units that shoot |
 | Launch Pad | Send resources up or bring them down, and repair |
 | Towers | Upgrade damage, speed or range, choose a target, repair |
+| Walls | Lower and raise, once that is researched, and repair |
 | Everything else | Repair |
 
 - If there is more than fits, some buttons open a page of their own, and Back leads back.
@@ -339,7 +346,7 @@ Each discipline has a building of its own. It works out one technology at a time
 |---|---|---|
 | Chapel of Trajectories | Siegecraft (Mortar), Ballistics (level III of tower upgrades, second upgrades of units that shoot), then Rangefinding and Incendiaries (Fire for Scatter Towers). Also the upgrades of the Marksman and the Strider | Marksman |
 | Laboratory | Grafting (Breaker, second upgrades of units that fight up close), Musculature (Strider, Juggernaut II; needs Town Hall II), Symbiosis (Siegebreaker, Living Bastion and Ravager, third upgrades of units; needs Town Hall III), Apotheosis (their last forms), and Quickening | Breaker, and all larger ones |
-| Masons' Cloister | Masonry: Dressed Stone, Buttresses and Steel Core, one after the other, and Counterweights (faster elevators). Settlement: Supply Lines (Launch Pad), then Prefabrication, Deep Extraction and Commerce | Strider |
+| Masons' Cloister | Masonry: Dressed Stone, Buttresses and Steel Core, one after the other, Kneeling Walls after the first (walls that can be lowered), and Counterweights (faster elevators). Settlement: Supply Lines (Launch Pad), then Prefabrication, Deep Extraction and Commerce | Strider |
 
 - **Dressed Stone, Buttresses and Steel Core** make all walls and towers stronger, up to two and a half times.
 - **The levels of a single tower** are still bought at that tower.
@@ -602,7 +609,7 @@ Selected units show their orders in place of the build menu. They work while pau
 - **Build**: with workers selected, B opens the build menu.
 
 ## Abilities
-- What a building or unit can do is a list of parts in its data file, such as attack, move, build, gather, income, extract, supplies, upkeep, train, armor, healing, stomping, sight, elevator and territory (which lets the player build around it). A wall has none. Any building can have any mix of them, and buildings, units and enemies use the same attack.
+- What a building or unit can do is a list of parts in its data file, such as attack, move, build, gather, income, extract, supplies, upkeep, train, armor, healing, stomping, sight, elevator and territory (which lets the player build around it). A wall only has lowering. Any building can have any mix of them, and buildings, units and enemies use the same attack.
 - Enemies have the move and attack parts. Local buildings can also send out waves (send) or guards (guard). What is scattered over the map has parts too: rocks and trees can be gathered from, solid outcrops and dense trees also block the way, and dense trees can be felled.
 - **Everything is made of one material**: wood, rock, soil, water, metal or flesh. Materials have properties, such as how easily they burn. Fire depends on them.
 - The move part makes a building walk. It is not meant for the Town Hall.

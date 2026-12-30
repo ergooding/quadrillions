@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="BuildingData" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="BuildingData" load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="1"]
 [ext_resource type="Resource" path="res://resources/materials/rock.tres" id="material"]
@@ -6,6 +6,14 @@
 [ext_resource type="Resource" path="res://resources/building_data/tower.tres" id="tower"]
 [ext_resource type="Resource" path="res://resources/building_data/scatter_tower.tres" id="scatter_tower"]
 [ext_resource type="Resource" path="res://resources/building_data/mortar.tres" id="mortar"]
+[ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+[ext_resource type="Script" path="res://scripts/abilities/lower_ability.gd" id="lower_ability"]
+
+[sub_resource type="Resource" id="LowerAbility"]
+script = ExtResource("lower_ability")
+lower_time = 1.5
+raise_time = 1.0
+rest_time = 15.0
 
 [resource]
 script = ExtResource("1")
@@ -23,4 +31,5 @@ height = 1.5
 build_time = 1.5
 target_distance = -1.0
 is_drawn = true
+abilities = Array[ExtResource("ability")]([SubResource("LowerAbility")])
 can_carry = Array[ExtResource("1")]([ExtResource("tower"), ExtResource("scatter_tower"), ExtResource("mortar")])

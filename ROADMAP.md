@@ -8,7 +8,7 @@ The game can be played from the menu to the end of a campaign. Most of it was bu
 
 | Part | State |
 |---|---|
-| **The maze**: walls as lines and circles, towers, a preview of the enemies' ways, planning while paused | In, and the core of the game |
+| **The maze**: walls as lines and circles that can be lowered after a research, towers, a preview of the enemies' ways, planning while paused | In, and the core of the game |
 | **Swarms**: up to 2000 at once, three civilizations with seven roles each | In. Smooth on a gaming PC with up to 499 at once; more is only measured on a slow cloud machine ([#49](https://github.com/ergooding/quadrillions/issues/49)) |
 | **The player's side**: four kinds of units for armies in sizes up to a tower's worth, the Juggernaut up to ten towers', armies, upgrades for everything | In. Ten more kinds are set aside until each has a job |
 | **Damage and armor**: six physical types of damage, three kinds of armor | In, only tested by scripts. Elements such as ice and acid come later |

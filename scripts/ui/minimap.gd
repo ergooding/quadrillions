@@ -115,7 +115,8 @@ func _refresh_image() -> void:
 			if not node.has_meta("building_data"):
 				continue   # the placement ghost
 			_image.fill_rect(BuildGrid.footprint_at(
-				(node as Node3D).position, BuildGrid.size_of(node)), UiArt.GREEN)
+				(node as Node3D).position, BuildGrid.size_of(node)),
+				UiArt.GREEN.darkened(0.5) if BuildGrid.is_lowered(node) else UiArt.GREEN)
 	var bounds := Rect2i(Vector2i.ZERO, _image.get_size())
 	if unit_manager != null:
 		for unit: PlayerUnit in unit_manager.units:

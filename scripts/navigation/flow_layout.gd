@@ -24,10 +24,12 @@ var corners: PackedFloat32Array = PackedFloat32Array()
 
 ## The buildings that stand now, without some of them, and with planned ones. stands are the
 ## cells that units close, as PlayerUnit -> Array[Vector2i]. Those of units that dig in, or are
-## planned to as the keys of digging, are targets as well.
+## planned to as the keys of digging, are targets as well. lowered are the buildings that are let
+## into the ground, as the keys.
 static func create(
 		left_out: Array[Node3D] = [], planned: Array[PlannedBuilding] = [],
-		stands: Dictionary = BuildGrid.stands(), digging: Dictionary = {}) -> FlowLayout:
+		stands: Dictionary = BuildGrid.stands(), digging: Dictionary = {},
+		lowered: Dictionary = BuildGrid.lowered_buildings()) -> FlowLayout:
 	var result := FlowLayout.new()
 	result.walls.resize(BuildGrid.GRID_SIZE * BuildGrid.GRID_SIZE)
 	result.tight.resize(result.walls.size())
@@ -37,7 +39,9 @@ static func create(
 		var building := BuildGrid.get_building(cell)
 		if building not in left_out:
 			types[cell] = building.get_meta("building_data")
-			result._add_cell(cell, types[cell], building == town_hall)
+			# A tower beside a lowered wall is still a part of the maze, so that wall is in types.
+			if not lowered.has(building):
+				result._add_cell(cell, types[cell], building == town_hall)
 	var added: Array[Rect2i] = []
 	for plan: PlannedBuilding in planned:
 		added.append(plan.footprint())

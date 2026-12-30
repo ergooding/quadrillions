@@ -12,6 +12,7 @@ extends Node
 var recipe: SoundRecipe = null
 var horde_manager: HordeManager = null
 var unit_manager: UnitManager = null
+var lowering: Lowering = null
 var camera_rig: CameraRig = null
 var vision: Vision = null
 var selection: Selection = null
@@ -66,6 +67,9 @@ func _ready() -> void:
 		alerts.raise(recipe.unit_lost, unit.position))
 	BuildGrid.building_damaged.connect(_on_building_damaged)
 	BuildGrid.building_destroyed.connect(_on_building_destroyed)
+	lowering.moved.connect(func(buildings: Array[Node3D], _goes_down: bool) -> void:
+		if not buildings.is_empty():
+			voices.hear(recipe.lowering, buildings[buildings.size() / 2].position))
 	fire.broke_out.connect(func(at: Vector3) -> void: alerts.raise(recipe.fire, at))
 
 
