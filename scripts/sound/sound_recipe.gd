@@ -82,7 +82,7 @@ extends Resource
 @export var feed_own_less: float = 8.0
 ## The blows of whoever is selected are so much louder, and the others that are heard so much
 ## quieter, in decibels.
-@export var own_blows_louder: float = 9.0
+@export var own_blows_louder: float = 11.0
 @export var other_blows_less: float = 6.0
 ## The rest of the battle is so much quieter meanwhile, in decibels.
 @export var feed_rest: float = 15.0

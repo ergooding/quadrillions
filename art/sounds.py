@@ -826,6 +826,78 @@ def steam_many():
     return gather(steam, 4, 0.4, 1.1)
 
 
+# The same for the direct feed of whoever strikes: what the drone's microphone can't take in.
+
+def depth(length, low, decay):
+    """The deep end of a blow. Several low notes that don't fit together and don't fall, because a low
+    note that falls is a drum."""
+    t = seconds(length)
+    out = sum(np.sin(2 * np.pi * low * ratio * rng.uniform(0.92, 1.08) * t + rng.uniform(-0.5, 0.5))
+              * share for ratio, share in [(1.0, 1.0), (1.37, 0.8), (1.83, 0.6), (2.6, 0.4)])
+    out += noise(length, low, low * 4.0) * 0.5
+    return out * fade(length, 0.002, decay) / 2.0
+
+
+def deepened(make, low, decay, loudness):
+    top = make()
+    out = np.zeros(max(len(top), int(decay * 5.0 * RATE)))
+    put_once(out, top / np.max(np.abs(top)), 0.0, 1.0)
+    put_once(out, depth(len(out) / RATE, low * rng.uniform(0.88, 1.12), decay), 0.0, loudness)
+    return crush(out, 1.4)
+
+
+def claw_close():
+    return deepened(claw, 62, 0.1, 1.5)
+
+
+def slash_close():
+    return deepened(slash, 80, 0.05, 1.1)
+
+
+def maul_close():
+    return deepened(maul, 46, 0.17, 1.9)
+
+
+def shield_close():
+    return deepened(shield, 54, 0.13, 1.7)
+
+
+def slam_close():
+    return deepened(slam, 34, 0.3, 2.4)
+
+
+def piston_close():
+    return deepened(piston, 38, 0.24, 2.2)
+
+
+def spear_close():
+    return deepened(spear, 82, 0.05, 1.1)
+
+
+def sword_close():
+    return deepened(sword, 74, 0.06, 1.2)
+
+
+def butt_close():
+    return deepened(butt, 72, 0.06, 1.3)
+
+
+def gears_close():
+    return deepened(gears, 50, 0.14, 1.7)
+
+
+def lance_close():
+    return deepened(lance, 54, 0.13, 1.7)
+
+
+def ram_close():
+    return deepened(ram, 38, 0.24, 2.2)
+
+
+def steam_close():
+    return deepened(steam, 48, 0.15, 1.8)
+
+
 # Steps. Those of the giants are always heard, the others only of whoever is selected.
 
 def servo_step(size=1.0):
@@ -1043,12 +1115,16 @@ ONCE = [gun, gun_heavy, cannon, mortar, bow, spit, beam, landing, knock, knock_h
         step_wet_many, step_walker, step_walker_many, step_wheel, step_wheel_many, death_city,
         death_kingdom, death_industry, death_clockwork, death_horse, death_timber, death_boiler, gun_close, rifle_close,
         scatter_close, rail_close, cannon_close, mortar_close, great_gun_close, explosion_close,
-        burst_close, landing_close, collapse_close]
+        burst_close, landing_close, collapse_close,
+        claw_close, slash_close, maul_close, shield_close, slam_close, piston_close,
+        spear_close, sword_close, butt_close, gears_close, lance_close, ram_close, steam_close]
 
 
 BLOWS = [knock, knock_heavy, clash, clash_heavy, claw, claw_many, slash, slash_many, maul, maul_many,
          shield, slam, piston, spear, spear_many, sword, sword_many, butt, butt_many, gears,
-         gears_many, lance, ram, steam, steam_many]
+         gears_many, lance, ram, steam, steam_many,
+         claw_close, slash_close, maul_close, shield_close, slam_close, piston_close,
+         spear_close, sword_close, butt_close, gears_close, lance_close, ram_close, steam_close]
 
 
 # --- Alerts ------------------------------------------------------------------------------------

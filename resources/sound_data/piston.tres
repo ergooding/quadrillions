@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="SoundKind" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="SoundKind" load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/sound/sound_kind.gd" id="script"]
 [ext_resource type="AudioStream" path="res://resources/sounds/piston_1.wav" id="piston_1"]
@@ -6,10 +6,16 @@
 [ext_resource type="AudioStream" path="res://resources/sounds/piston_3.wav" id="piston_3"]
 [ext_resource type="AudioStream" path="res://resources/sounds/piston_4.wav" id="piston_4"]
 [ext_resource type="AudioStream" path="res://resources/sounds/piston_5.wav" id="piston_5"]
+[ext_resource type="AudioStream" path="res://resources/sounds/piston_close_1.wav" id="piston_close_1"]
+[ext_resource type="AudioStream" path="res://resources/sounds/piston_close_2.wav" id="piston_close_2"]
+[ext_resource type="AudioStream" path="res://resources/sounds/piston_close_3.wav" id="piston_close_3"]
+[ext_resource type="AudioStream" path="res://resources/sounds/piston_close_4.wav" id="piston_close_4"]
+[ext_resource type="AudioStream" path="res://resources/sounds/piston_close_5.wav" id="piston_close_5"]
 
 [resource]
 script = ExtResource("script")
 sounds = Array[AudioStream]([ExtResource("piston_1"), ExtResource("piston_2"), ExtResource("piston_3"), ExtResource("piston_4"), ExtResource("piston_5")])
+close = Array[AudioStream]([ExtResource("piston_close_1"), ExtResource("piston_close_2"), ExtResource("piston_close_3"), ExtResource("piston_close_4"), ExtResource("piston_close_5")])
 loudness = -5.0
 weight = 0.6
 most = 5

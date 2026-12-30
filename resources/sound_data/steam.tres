@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="SoundKind" load_steps=12 format=3]
+[gd_resource type="Resource" script_class="SoundKind" load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://scripts/sound/sound_kind.gd" id="script"]
 [ext_resource type="AudioStream" path="res://resources/sounds/steam_1.wav" id="steam_1"]
@@ -11,11 +11,17 @@
 [ext_resource type="AudioStream" path="res://resources/sounds/steam_many_3.wav" id="steam_many_3"]
 [ext_resource type="AudioStream" path="res://resources/sounds/steam_many_4.wav" id="steam_many_4"]
 [ext_resource type="AudioStream" path="res://resources/sounds/steam_many_5.wav" id="steam_many_5"]
+[ext_resource type="AudioStream" path="res://resources/sounds/steam_close_1.wav" id="steam_close_1"]
+[ext_resource type="AudioStream" path="res://resources/sounds/steam_close_2.wav" id="steam_close_2"]
+[ext_resource type="AudioStream" path="res://resources/sounds/steam_close_3.wav" id="steam_close_3"]
+[ext_resource type="AudioStream" path="res://resources/sounds/steam_close_4.wav" id="steam_close_4"]
+[ext_resource type="AudioStream" path="res://resources/sounds/steam_close_5.wav" id="steam_close_5"]
 
 [resource]
 script = ExtResource("script")
 sounds = Array[AudioStream]([ExtResource("steam_1"), ExtResource("steam_2"), ExtResource("steam_3"), ExtResource("steam_4"), ExtResource("steam_5")])
 many = Array[AudioStream]([ExtResource("steam_many_1"), ExtResource("steam_many_2"), ExtResource("steam_many_3"), ExtResource("steam_many_4"), ExtResource("steam_many_5")])
+close = Array[AudioStream]([ExtResource("steam_close_1"), ExtResource("steam_close_2"), ExtResource("steam_close_3"), ExtResource("steam_close_4"), ExtResource("steam_close_5")])
 loudness = -9.0
 weight = 0.4
 most = 5

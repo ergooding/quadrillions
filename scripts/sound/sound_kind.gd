@@ -16,7 +16,7 @@ extends Resource
 ## Seconds between two of many then, on average, and each time different, so that they have no beat.
 @export var many_rest: float = 0.5
 ## Instead of both in the direct feed: the full weight of it, which the drone can't take in. Guns
-## and whatever explodes have one.
+## and whatever explodes have one. For a blow, only those of whoever is selected play it.
 @export var close: Array[AudioStream] = []
 ## In decibels, close by.
 @export var loudness: float = -6.0
