@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sound shaper</title>
+<meta name="claude:search" content="A sound editor for the TerrorTopia game. Pick any of its sounds from a list grouped by who makes them, change it with sliders for tone, punch, dirt and added layers, and compare it with the original. Changes save by themselves. Dark red page with a bone-colored waveform; also a synthesizer, sound mixer or foley desk.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#2b1216;--panel:#3a1a1f;--line:#5e3036;--ink:#f3e7d6;--dim:#cdb3a6;--hot:#6fe3d2;--hotink:#0c2a27;--old:#94605f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);color-scheme:dark;font:16px/1.45 Saira,"Segoe UI",system-ui,sans-serif;display:grid;grid-template:auto minmax(0,1fr)/300px minmax(0,1fr)}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline;padding:12px 20px;border-bottom:1px solid var(--line)}
+h1{font-size:24px;font-weight:600;margin:0;line-height:1.1}
+h2{font-size:34px;font-weight:600;line-height:1.05;margin:0}
+h3{font-size:18px;font-weight:600;margin:0 0 6px}
+p{margin:0}.dim{color:var(--dim);font-size:14px}#saved{margin-left:auto}
+button,input,textarea,select{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;background:var(--panel);border:1px solid var(--line);border-radius:4px;cursor:pointer}
+button:hover{border-color:var(--dim)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:disabled{opacity:.4;cursor:default}
+#play{background:var(--hot);color:var(--hotink);border-color:var(--hot);font-weight:600;min-width:112px}
+:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+nav{overflow-y:auto;border-right:1px solid var(--line);padding:12px}
+nav h3{margin:18px 8px 4px;color:var(--dim);font-size:15px;font-weight:500}
+#find{width:100%;height:44px;padding:0 12px;background:var(--panel);border:1px solid var(--line);border-radius:4px}
+nav button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;width:100%;text-align:left;padding:6px 8px;background:none;border-color:transparent;line-height:1.25}
+nav button small{grid-column:1;color:var(--dim);font-size:13px}
+nav button b{font-weight:500;font-size:13px;color:var(--hot);grid-row:1;grid-column:2}
+nav button b.fine{color:var(--dim)}nav button b.later{color:#ffb39c}
+nav button[aria-current=true]{background:var(--panel);border-color:var(--dim)}
+main{overflow-y:auto;padding:20px clamp(16px,3vw,40px) 60px}
+main>*{max-width:1100px}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:flex;flex-wrap:wrap}.seg button{border-radius:0;margin-left:-1px}
+.seg button:first-child{border-radius:4px 0 0 4px;margin-left:0}.seg button:last-child{border-radius:0 4px 4px 0}
+canvas{display:block;width:100%;height:clamp(80px,13vh,130px);margin:10px 0;cursor:pointer;background:#1f0c0f;border-radius:4px}
+.desk{columns:2 380px;column-gap:36px;margin-top:16px}.desk>*{break-inside:avoid;padding-bottom:22px}
+.deck{position:sticky;top:-20px;z-index:2;background:var(--bg);padding:8px 0 6px;margin-top:-20px;padding-top:20px;border-bottom:1px solid var(--line)}
+.knob{display:grid;grid-template-columns:118px minmax(60px,1fr) 78px 30px 32px;gap:0 8px;align-items:center;min-height:40px}
+.knob label{font-size:15px;line-height:1.15}
+.knob.on label{color:var(--hot);font-weight:500}
+.knob input[type=number]{width:100%;height:34px;background:var(--panel);border:1px solid var(--line);border-radius:4px;text-align:right;padding:0 6px;appearance:textfield;-moz-appearance:textfield}
+.knob input::-webkit-inner-spin-button{display:none}
+.knob span{font-size:13px;color:var(--dim)}
+.knob button{min-height:32px;padding:0;visibility:hidden;font-size:17px;line-height:1}.knob.on button{visibility:visible}
+.knob select{grid-column:2/5;height:40px;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:0 8px}
+.knob.off{opacity:.45}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:34px;background:none;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--fill,var(--dim)) 0 0) no-repeat var(--from,0) 0/var(--long,0) 100%,var(--line)}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:24px;margin-top:-10px;border-radius:3px;background:var(--ink)}
+input[type=range]::-moz-range-thumb{width:14px;height:24px;border:0;border-radius:3px;background:var(--ink)}
+.knob.on input[type=range]{--fill:var(--hot)}
+#hint{min-height:22px;margin-top:8px}
+textarea{width:100%;min-height:76px;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:10px;margin-top:6px}
+.check{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}.check input{width:20px;height:20px;accent-color:var(--hot)}
+kbd{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:3px;padding:0 5px}
+@media(max-width:820px),(max-height:640px){.deck{position:static}}
+@media(max-width:820px){html,body{height:auto}body{display:block}nav{border:0;border-bottom:1px solid var(--line);max-height:250px}main{overflow:visible}#saved{margin-left:0}}
+@media(max-width:480px){.knob{grid-template-columns:92px minmax(40px,1fr) 64px 24px 28px;gap:0 5px}h2{font-size:28px}}
+</style>
+</head>
+<body>
+<header><h1>Sound shaper</h1><p class="dim" id="count">Loading the sounds…</p><p class="dim" id="saved" role="status"></p></header>
+<nav aria-label="Sounds"><input id="find" type="search" placeholder="Find a unit or a sound" aria-label="Find a unit or a sound"><div id="list"></div></nav>
+<main>
+  <div class="deck">
+  <div class="top">
+    <div><h2 id="name">&nbsp;</h2><p class="dim" id="who">&nbsp;</p></div>
+    <div class="row"><button id="undo">Undo</button><button id="redo">Redo</button><button id="reset">Reset this sound</button><button id="prev">Previous</button><button id="next">Next</button></div>
+  </div>
+  <canvas id="wave" aria-label="Waveform. Click to play."></canvas>
+  <div class="row">
+    <button id="play">Play</button>
+    <button id="repeat" aria-pressed="false">Repeat</button>
+    <div class="seg" id="which" role="group" aria-label="Compare"><button data-v="mine" aria-pressed="true">Yours</button><button data-v="old" aria-pressed="false">Original</button></div>
+    <div class="seg" id="ear" role="group" aria-label="Heard through"><button data-v="clear">Clear</button><button data-v="near">Drone, close</button><button data-v="far">Drone, far</button></div>
+  </div>
+  <div class="row" id="partrow" style="margin-top:8px"><div class="seg" id="parts" role="group" aria-label="Version"></div>
+    <label class="check"><input type="checkbox" id="linked"> <span>Sliders change all versions together</span></label></div>
+  <p class="dim" id="hint"></p>
+  </div>
+  <div class="desk" id="desk"></div>
+  <div class="desk">
+    <div><h3><label for="note">Note to Claude</label></h3><p class="dim">For anything the sliders can't do. You can leave it empty.</p><textarea id="note"></textarea></div>
+    <div><h3>Keep track</h3><div class="row"><button id="fine" aria-pressed="false">Fine as it is</button><button id="later" aria-pressed="false">Come back to it</button></div>
+      <p class="dim" style="margin-top:12px"><kbd>Space</kbd> plays, <kbd>O</kbd> switches to the original and back, <kbd>N</kbd> and <kbd>P</kbd> go to the next and previous sound, <kbd>Ctrl Z</kbd> undoes. Double-click a slider to reset it.</p>
+      <div class="row" style="margin-top:12px"><button id="copy">Copy all changes as text</button></div></div>
+  </div>
+</main>
+<script src="shape.js"></script>
+<script>
+{
+const { GROUPS, UNSET, RATE, shape, top: peak } = Shaper;
+const $ = id => document.getElementById(id);
+const VOLUME = { key: 'volume', name: 'Volume', low: -24, high: 12, unset: 0, unit: 'dB', hint: 'How loud it is in the game, compared to now' };
+const ALL = { volume: 0, ...UNSET };
+const KNOBS = Object.fromEntries([VOLUME, ...Shaper.KNOBS].map(k => [k.key, k]));
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+let sounds = [], byId = {}, docs = {}, now = null, part = 0, which = 'mine', ear = 'clear', repeating = false;
+let undo = [], redo = [], db = null, ctx = null, playing = null, timer = 0, made = null, samples = {}, ready = false;
+
+// --- What was changed ---
+const blank = () => ({ linked: true, parts: {}, mark: '', note: '' });
+const doc = id => docs[id] ??= blank();
+const slot = () => doc(now.id).linked ? 'all' : now.parts[part].key;
+const settings = (id, key) => { const d = doc(id); return d.parts[d.linked ? 'all' : key] || {}; };
+const isChanged = id => Object.entries(doc(id).parts).some(([k, p]) => (doc(id).linked ? k === 'all' : k !== 'all') && Object.keys(p).length);
+function clean(d) {
+  const out = blank(); if (!d || typeof d !== 'object') return out;
+  out.linked = d.linked !== false; out.mark = ['fine', 'later'].includes(d.mark) ? d.mark : ''; out.note = String(d.note || '');
+  out.at = +d.at || 0;
+  for (const p of ['all', 'sounds', 'many', 'close']) for (const [k, v] of Object.entries(d.parts?.[p] || {})) {
+    if (!(k in ALL)) continue;
+    const good = k === 'other' ? String(v) : Math.min(Math.max(+v || 0, KNOBS[k].low), KNOBS[k].high);
+    if (good !== ALL[k]) (out.parts[p] ??= {})[k] = good;
+  }
+  return out;
+}
+
+// --- Keeping it. The database is what Claude reads; the copy in the browser is for when it's away. ---
+const KEY = 'sound-shaper';
+let waiting = new Set(), saving = false;
+const say = text => $('saved').textContent = text;
+function keep(id) {
+  doc(id).at = Date.now();
+  try { localStorage.setItem(KEY, JSON.stringify(docs)); } catch {}
+  waiting.add(id); clearTimeout(keep.t); keep.t = setTimeout(flush, 500); say(db ? 'Saving…' : 'Kept in this browser');
+}
+async function flush() {
+  if (saving || !db || !ready) return;
+  saving = true;
+  while (waiting.size) {
+    const id = waiting.values().next().value; waiting.delete(id);
+    try { await db.doc('shapes/' + id).set(JSON.parse(JSON.stringify(doc(id)))); say('Saved'); }
+    catch { waiting.add(id); say('Couldn’t save. Trying again…'); setTimeout(flush, 5000); break; }
+  }
+  saving = false;
+}
+async function connect() {
+  try { db = await window.claude?.use?.('db') ?? null; } catch { db = null; }
+  if (!db) { say('Kept in this browser only. Use “Copy all changes as text” to send them.'); return; }
+  try {
+    const got = await db.collection('shapes').get();
+    for (const s of got.docs) { const d = clean(s.data()); if (byId[s.id] && !((docs[s.id]?.at || 0) > d.at)) docs[s.id] = d; }
+    const there = Object.fromEntries(got.docs.map(s => [s.id, +s.data().at || 0]));
+    for (const id in docs) if (docs[id].at > (there[id] || 0)) waiting.add(id);
+    ready = true; say('Saved'); flush(); drawList(); show(now.id);
+  } catch { say('Couldn’t load what was saved. Trying again…'); setTimeout(connect, 5000); }
+}
+
+// --- Samples ---
+function load(stem) {
+  return samples[stem] ??= fetch(stem + '.wav').then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }).then(b => {
+    const v = new DataView(b); let at = 12;
+    while (v.getUint32(at) !== 0x64617461) at += 8 + v.getUint32(at + 4, true);
+    const all = new Int16Array(b.slice(at + 8, at + 8 + v.getUint32(at + 4, true))), p = partOf[stem], out = [];
+    let from = 0; for (const n of p.lengths) { out.push(Float32Array.from(all.subarray(from, from + n), x => x / 32768)); from += n; }
+    return out;
+  }).catch(e => { delete samples[stem]; throw e; });
+}
+const partOf = {};
+async function make() {
+  const s = now, p = s.parts[part], S = { ...settings(s.id, p.key) }, turn = make.turn = (make.turn || 0) + 1;
+  try {
+    const from = await load(p.stem), o = S.other && byId[S.other] ? byId[S.other].parts[0] : null, mix = o ? await load(o.stem) : null;
+    if (turn !== make.turn) return;
+    const mine = from.map((x, i) => shape(x, S, { name: p.stem, number: i + 1, isLoop: p.loop, hits: p.hits, other: mix && mix[i % mix.length], otherIsLoop: o?.loop }));
+    made = { old: from, mine, volume: S.volume || 0, p };
+    draw();
+    if (playing?.loop) start();
+  } catch { $('hint').textContent = 'This sound didn’t load. Check your connection and pick it again.'; }
+}
+
+// --- Listening ---
+function audio() {
+  if (!ctx) {
+    ctx = new AudioContext();
+    const out = ctx.createDynamicsCompressor(); out.threshold.value = -3; out.ratio.value = 20; out.attack.value = .001; out.connect(ctx.destination);
+    audio.ways = { clear: out };
+    // As SoundMixer in the game does it: a narrow band, a little overdrive, and a compressor.
+    for (const [id, low, high, drive] of [['near', 130, 10000, .1], ['far', 320, 1900, .26]]) {
+      const a = ctx.createBiquadFilter(); a.type = 'highpass'; a.frequency.value = low; a.Q.value = 0;
+      const shaper = ctx.createWaveShaper(), curve = new Float32Array(2049), g = Math.pow(10, drive * 1.5);
+      for (let i = 0; i < 2049; i++) curve[i] = Math.atan((i / 1024 - 1) * g) / Math.atan(g); shaper.curve = curve;
+      const b = ctx.createBiquadFilter(), c = ctx.createBiquadFilter(); b.frequency.value = c.frequency.value = high; b.Q.value = c.Q.value = 0;
+      const press = ctx.createDynamicsCompressor(); press.threshold.value = -16; press.ratio.value = 4; press.attack.value = .004; press.release.value = .22;
+      a.connect(shaper).connect(b).connect(c).connect(press).connect(out); audio.ways[id] = a;
+    }
+  }
+  if (ctx.state === 'suspended') ctx.resume();
+}
+function stop() {
+  clearTimeout(timer); timer = 0;
+  if (playing) { const p = playing; playing = null; p.gain.gain.setTargetAtTime(0, ctx.currentTime, .012); p.src.stop(ctx.currentTime + .08); }
+  buttons();
+}
+function start() {
+  if (!made) return;
+  audio();
+  const list = made[which], p = made.p, i = start.last = list.length > 1 ? (start.last + 1 + Math.floor(Math.random() * (list.length - 1)) || 0) % list.length : 0;
+  const x = list[i], b = ctx.createBuffer(1, x.length, RATE); b.copyToChannel(x, 0);
+  const src = ctx.createBufferSource(), gain = ctx.createGain(); src.buffer = b; src.loop = p.loop;
+  if (!p.loop && repeating) src.playbackRate.value = 1 + (Math.random() * 2 - 1) * now.variety;
+  gain.gain.value = Math.pow(10, ((which === 'mine' ? made.volume : 0) - 8) / 20) * (p.loop ? 1.6 : 1);
+  src.connect(gain).connect(audio.ways[p.key === 'close' ? 'clear' : ear]);
+  const old = playing;
+  if (old) { old.gain.gain.setTargetAtTime(0, ctx.currentTime, .012); old.src.stop(ctx.currentTime + .08); }
+  const at = old?.loop && p.loop ? ((ctx.currentTime - old.at) % b.duration) : 0;
+  src.start(0, at); const me = playing = { src, gain, loop: p.loop, at: ctx.currentTime - at, i, length: b.duration };
+  src.onended = () => { if (playing === me) { playing = null; buttons(); draw(); } };
+  clearTimeout(timer); timer = 0;
+  if (repeating && !p.loop) timer = setTimeout(start, 350 + b.duration * 350 + Math.random() * 500);
+  buttons(); draw();
+}
+const toggle = () => (playing?.loop || timer) ? stop() : start();
+function buttons() {
+  $('play').textContent = playing?.loop || timer ? 'Stop' : 'Play';
+  $('repeat').setAttribute('aria-pressed', repeating); $('repeat').hidden = !!now?.parts[part].loop;
+  for (const [id, v] of [['which', which], ['ear', ear]]) for (const b of $(id).children) b.setAttribute('aria-pressed', b.dataset.v === v);
+  for (const b of $('ear').children) b.disabled = now?.parts[part].key === 'close' && b.dataset.v !== 'clear';
+  $('undo').disabled = !undo.length; $('redo').disabled = !redo.length; $('reset').disabled = !now || !isChanged(now.id);
+}
+
+// --- The picture: the original behind, yours in front, on the same scale ---
+function draw() {
+  const c = $('wave'), w = c.clientWidth, h = c.clientHeight, d = devicePixelRatio || 1; if (!w || !made) return;
+  if (c.width !== Math.round(w * d)) c.width = Math.round(w * d); if (c.height !== Math.round(h * d)) c.height = Math.round(h * d);
+  const g = c.getContext('2d'), css = getComputedStyle(document.documentElement); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
+  const i = playing ? playing.i : 0, a = made.old[i], b = made.mine[i], most = Math.max(a.length, b.length), up = Math.pow(10, made.volume / 20);
+  const bars = (x, color, share) => { g.fillStyle = color; for (let p = 0; p < w; p += 3) {
+    const from = Math.floor(p / w * most), to = Math.min(Math.floor((p + 3) / w * most), x.length); let m = 0;
+    for (let k = from; k < to; k++) { const v = Math.abs(x[k]); if (v > m) m = v; }
+    if (from < x.length) { const t = Math.max(1, Math.min(m * share, 1) * (h - 24)); g.fillRect(p, (h - t) / 2, 2, t); } } };
+  bars(a, css.getPropertyValue('--old'), which === 'old' ? 1 : 1); bars(b, css.getPropertyValue(which === 'mine' ? '--ink' : '--line'), up);
+  if (which === 'old') bars(a, css.getPropertyValue('--ink'), 1);
+  g.fillStyle = css.getPropertyValue('--dim'); g.font = '13px Saira,sans-serif'; g.textAlign = 'right'; g.fillText((most / RATE).toFixed(2) + ' s', w - 8, h - 8);
+  if (playing) { const t = (ctx.currentTime - playing.at) * playing.src.playbackRate.value, x = (t % (most / RATE)) / (most / RATE) * w;
+    g.fillStyle = css.getPropertyValue('--hot'); g.fillRect(x, 0, 2, h); cancelAnimationFrame(draw.f); draw.f = requestAnimationFrame(draw); }
+}
+new ResizeObserver(draw).observe($('wave'));
+
+// --- Sliders ---
+const toPos = (k, v) => k.log ? Math.log(v / k.low) / Math.log(k.high / k.low) * 1000 : (v - k.low) / (k.high - k.low) * 1000;
+const fromPos = (k, p) => { const v = k.log ? k.low * Math.pow(k.high / k.low, p / 1000) : k.low + p / 1000 * (k.high - k.low);
+  return k.unit === 'dB' || k.unit === 'st' ? Math.round(v * 2) / 2 : v >= 1000 ? Math.round(v / 10) * 10 : Math.round(v); };
+const rows = {};
+// What a layer is like only matters once there is some of it.
+const NEEDS = { metalpitch: 'metal', roughrate: 'rough', roomsize: 'room', thumppitch: 'thump', thumplength: 'thump', thumpdrop: 'thump', clankpitch: 'clank', clanklength: 'clank',
+  crumplebits: 'crumple', crumplepitch: 'crumple', crumplelength: 'crumple', burstcolor: 'burst', burstlength: 'burst', otherlevel: 'other', otherpitch: 'other' };
+function change(key, value, isDone) {
+  const d = doc(now.id), k = slot(), before = change.before ??= JSON.stringify(d.parts), p = d.parts[k] ??= {};
+  if (value === ALL[key]) delete p[key]; else p[key] = value;
+  if (which !== 'mine') { which = 'mine'; }
+  fill(); clearTimeout(change.t); change.t = setTimeout(make, 40);
+  if (!isDone) return;
+  change.before = null;
+  if (before !== JSON.stringify(d.parts)) { undo.push([now.id, before, d.linked]); redo = []; if (undo.length > 300) undo.shift(); if (d.mark === 'fine') d.mark = ''; keep(now.id); drawList(); }
+  clearTimeout(change.t); make().then(() => { if (!playing?.loop && !timer) start(); }); buttons();
+}
+function buildDesk() {
+  const add = (box, k) => {
+    const row = el('div', { className: 'knob' }), label = el('label', { textContent: k.name, htmlFor: 'k-' + k.key }); row.append(label);
+    const hint = () => $('hint').textContent = k.hint ? k.name + ': ' + k.hint + '.' : '';
+    row.onpointerenter = hint; row.onfocusin = hint;
+    if (k.unit === 'sound') {
+      const pick = el('select', { id: 'k-' + k.key }, el('option', { value: '', textContent: 'None' }));
+      for (const s of sounds) pick.append(el('option', { value: s.id, textContent: s.name + (s.who ? ' (' + s.who.split(',')[0] + ')' : '') }));
+      pick.onchange = () => change(k.key, pick.value, true); row.append(pick); rows[k.key] = { row, pick, k };
+    } else {
+      const range = el('input', { type: 'range', min: 0, max: 1000, step: 1, id: 'k-' + k.key });
+      const num = el('input', { type: 'number', id: 'n-' + k.key, step: k.unit === 'dB' || k.unit === 'st' ? .5 : 1 }); num.setAttribute('aria-label', k.name + ' as a number');
+      const back = el('button', { textContent: '↺', title: 'Reset ' + k.name.toLowerCase() }); back.setAttribute('aria-label', 'Reset ' + k.name.toLowerCase());
+      range.oninput = () => { let v = fromPos(k, +range.value); if (Math.abs(+range.value - toPos(k, k.unset)) < 8) v = k.unset; change(k.key, v, false); };
+      range.onchange = () => change(k.key, settings(now.id, now.parts[part].key)[k.key] ?? k.unset, true);
+      range.ondblclick = back.onclick = () => change(k.key, k.unset, true);
+      num.onchange = () => { if (num.value === '' || isNaN(+num.value)) return fill(); change(k.key, Math.min(Math.max(+num.value, k.low), k.high), true); };
+      num.onfocus = () => num.select();
+      row.append(range, num, el('span', { textContent: k.unit }), back); rows[k.key] = { row, range, num, k };
+    }
+    box.append(row);
+  };
+  for (const g of GROUPS) {
+    const box = el('section', {}, el('h3', { textContent: g.name })); box.dataset.once = g.once ? 1 : '';
+    if (g.id === 'tone') add(box, VOLUME);
+    for (const k of g.knobs) add(box, KNOBS[k[0]]);
+    $('desk').append(box);
+  }
+}
+function fill() {
+  const S = { ...ALL, ...settings(now.id, now.parts[part].key) };
+  for (const key in rows) {
+    const { row, range, num, pick, k } = rows[key], v = S[key];
+    row.classList.toggle('on', v !== ALL[key]); row.classList.toggle('off', !!NEEDS[key] && !S[NEEDS[key]]);
+    if (pick) { if (pick !== document.activeElement || pick.value !== v) pick.value = v; continue; }
+    const p = toPos(k, v), z = toPos(k, k.unset); if (document.activeElement !== range || Math.abs(+range.value - p) > 12) range.value = p;
+    range.style.setProperty('--from', 'calc(' + Math.min(p, z) / 10 + '% / (1 - ' + Math.max(Math.abs(p - z) / 1000, 0) + '))'); range.style.setProperty('--long', Math.abs(p - z) / 10 + '%');
+    if (Math.abs(p - z) >= 999) range.style.setProperty('--from', '0');
+    if (document.activeElement !== num || +num.value !== v) num.value = v;
+  }
+}
+
+// --- Getting around ---
+const shown = () => { const q = $('find').value.trim().toLowerCase(); return sounds.filter(s => !q || (s.name + ' ' + s.who + ' ' + s.group + ' ' + s.id).toLowerCase().includes(q)); };
+function drawList() {
+  const box = $('list'), at = box.parentNode.scrollTop; box.textContent = ''; let group = '';
+  const found = shown();
+  for (const s of found) {
+    if (s.group !== group) box.append(el('h3', { textContent: group = s.group }));
+    const d = doc(s.id), state = isChanged(s.id) ? ['Changed', ''] : d.mark === 'fine' ? ['Fine', 'fine'] : d.note ? ['Note', ''] : null;
+    const b = el('button', { onclick: () => { show(s.id); start.soon = true; } }, s.name);
+    if (d.mark === 'later') b.append(el('b', { textContent: 'Come back', className: 'later' })); else if (state) b.append(el('b', { textContent: state[0], className: state[1] }));
+    if (s.who) b.append(el('small', { textContent: s.who }));
+    b.dataset.id = s.id; b.setAttribute('aria-current', s === now); box.append(b);
+  }
+  if (!found.length) box.append(el('p', { className: 'dim', textContent: 'Nothing has that name. Try a unit, such as “Mauler”.', style: 'padding:12px 8px' }));
+  box.parentNode.scrollTop = at;
+  const changed = sounds.filter(s => isChanged(s.id)).length, fine = sounds.filter(s => !isChanged(s.id) && doc(s.id).mark === 'fine').length;
+  $('count').textContent = `${changed} changed, ${fine} fine, ${sounds.length - changed - fine} untouched`;
+}
+function show(id, keepPart) {
+  const other = !now || now.id !== id; if (other) { stop(); part = 0; made = null; start.last = 0; }
+  now = byId[id]; if (part >= now.parts.length) part = 0;
+  const d = doc(id), p = now.parts[part];
+  $('name').textContent = now.name; $('who').textContent = now.who || 'A signal for the player';
+  $('partrow').hidden = now.parts.length < 2; $('partrow').style.display = now.parts.length < 2 ? 'none' : '';
+  $('parts').replaceChildren(...now.parts.map((q, i) => { const b = el('button', { textContent: q.title, onclick: () => { part = i; made = null; stop(); show(id); make().then(start); } }); b.setAttribute('aria-pressed', i === part); return b; }));
+  $('linked').checked = d.linked; if (document.activeElement !== $('note')) $('note').value = d.note;
+  for (const m of ['fine', 'later']) $(m).setAttribute('aria-pressed', d.mark === m);
+  for (const s of $('desk').children) s.style.display = s.dataset.once && p.loop ? 'none' : '';
+  $('hint').textContent = p.loop ? 'This one goes on for as long as it is there, so it has no start and no layers.' : p.key === 'many' ? 'Heard in place of single ones when a lot of it happens at once.' : p.key === 'close' ? 'Heard without the drone, when a unit is selected.' : '';
+  fill(); buttons(); for (const b of $('list').querySelectorAll('button')) b.setAttribute('aria-current', b.dataset.id === id);
+  if (other) { $('list').querySelector('[aria-current=true]')?.scrollIntoView({ block: 'nearest' }); try { localStorage.setItem(KEY + '-at', id); } catch {} }
+  return make();
+}
+function go(by) { const l = shown().length ? shown() : sounds, i = l.indexOf(now); show(l[(i + by + l.length) % l.length].id).then(start); }
+function travel(from, to) {
+  const e = from.pop(); if (!e) return; const d = doc(e[0]);
+  to.push([e[0], JSON.stringify(d.parts), d.linked]); d.parts = JSON.parse(e[1]); d.linked = e[2]; keep(e[0]); drawList(); show(e[0]).then(start);
+}
+$('list').addEventListener('click', e => { if (e.target.closest('button')) make().then(start); });
+$('find').oninput = drawList;
+$('find').onkeydown = e => { if (e.key === 'Enter' && shown()[0]) show(shown()[0].id).then(start); };
+$('play').onclick = $('wave').onclick = toggle;
+$('repeat').onclick = () => { repeating = !repeating; repeating ? start() : stop(); };
+$('which').onclick = e => { if (e.target.dataset.v) { which = e.target.dataset.v; start(); } };
+$('ear').onclick = e => { if (e.target.dataset.v) { ear = e.target.dataset.v; start(); } };
+$('prev').onclick = () => go(-1); $('next').onclick = () => go(1);
+$('undo').onclick = () => travel(undo, redo); $('redo').onclick = () => travel(redo, undo);
+$('reset').onclick = () => { const d = doc(now.id); undo.push([now.id, JSON.stringify(d.parts), d.linked]); redo = []; d.parts = {}; keep(now.id); drawList(); show(now.id).then(start); };
+$('linked').onchange = () => {
+  const d = doc(now.id); undo.push([now.id, JSON.stringify(d.parts), d.linked]); redo = [];
+  if ($('linked').checked) d.parts = { all: { ...d.parts[now.parts[part].key] } };
+  else { const all = d.parts.all || {}; d.parts = Object.fromEntries(now.parts.map(p => [p.key, { ...all }])); }
+  d.linked = $('linked').checked; keep(now.id); drawList(); show(now.id);
+};
+for (const m of ['fine', 'later']) $(m).onclick = () => { const d = doc(now.id); d.mark = d.mark === m ? '' : m; keep(now.id); drawList(); show(now.id); };
+$('note').oninput = () => { doc(now.id).note = $('note').value; keep(now.id); clearTimeout(drawList.t); drawList.t = setTimeout(drawList, 400); };
+$('copy').onclick = async () => {
+  const text = JSON.stringify(Object.fromEntries(sounds.filter(s => isChanged(s.id) || doc(s.id).note || doc(s.id).mark).map(s => [s.id, doc(s.id)])), null, 1);
+  try { await navigator.clipboard.writeText(text); $('copy').textContent = 'Copied'; } catch { $('note').value = text; $('note').select(); $('copy').textContent = 'Copy it from the note'; }
+  setTimeout(() => $('copy').textContent = 'Copy all changes as text', 2500);
+};
+addEventListener('keydown', e => {
+  const typing = /^(TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.tagName === 'INPUT' && /number|search/.test(e.target.type);
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !typing) { e.preventDefault(); e.shiftKey ? travel(redo, undo) : travel(undo, redo); return; }
+  if (typing || e.ctrlKey || e.metaKey || e.altKey || !now) return;
+  if (e.key === ' ') { if (e.target.tagName === 'BUTTON') e.target.blur(); e.preventDefault(); if (!e.repeat) toggle(); }
+  else if (e.key.toLowerCase() === 'o') { which = which === 'mine' ? 'old' : 'mine'; start(); }
+  else if (e.key.toLowerCase() === 'n') go(1); else if (e.key.toLowerCase() === 'p') go(-1);
+});
+addEventListener('keyup', e => { if (e.key === ' ' && e.target.tagName === 'BUTTON') e.preventDefault(); });
+
+async function begin(kept) {
+  try { sounds = await (await fetch('catalog.json')).json(); } catch { $('count').textContent = 'The sounds didn’t load. Reload the page.'; return; }
+  for (const s of sounds) { byId[s.id] = s; for (const p of s.parts) partOf[p.stem] = p; }
+  let at = kept?.id; try { for (const [id, d] of Object.entries(JSON.parse(localStorage.getItem(KEY) || '{}'))) if (byId[id]) { docs[id] = clean(d); } at ??= localStorage.getItem(KEY + '-at'); } catch {}
+  buildDesk(); now = null; await show(byId[at] ? at : sounds[0].id); drawList(); show(now.id); connect();
+}
+window.claude?.hot?.snapshot?.(() => ({ id: now?.id }));
+window.claude?.hot?.ready ? window.claude.hot.ready(begin) : begin(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>

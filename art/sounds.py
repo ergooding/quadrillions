@@ -3,7 +3,7 @@
     python3 art/sounds.py            # all of them
     python3 art/sounds.py gun roar   # only those
 
-It needs Python and numpy, not Blender. These are stand-ins, to find out how a battle should be
+It needs Python and numpy, not Blender, and Node if there is an art/shaper/shapes.json. These are stand-ins, to find out how a battle should be
 mixed. A better sound replaces one by taking its file name. What plays when, and how loud, is in
 resources/sound_data/, and the rules are in scripts/sound/CLAUDE.md.
 
@@ -12,6 +12,7 @@ Loops are made in a ring: whatever runs over the end goes on at the beginning, s
 """
 import os
 import struct
+import subprocess
 import sys
 import zlib
 
@@ -1225,6 +1226,14 @@ def main():
                 signal = signal / np.max(np.abs(signal)) * 0.9
             write(name + (f"_{i + 1}" if variants > 1 else ""), signal, make in LOOPS)
         print(name)
+    shape_them(wanted)
+
+
+def shape_them(names):
+    """What Evan changed on the page of art/shaper goes on top."""
+    here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "shaper")
+    if os.path.exists(os.path.join(here, "shapes.json")):
+        subprocess.run(["node", os.path.join(here, "apply.js"), *names], check=True)
 
 
 main()

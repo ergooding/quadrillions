@@ -10,6 +10,11 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-30
 
+### Evan shapes the sounds in a browser
+- **Decided by Evan:** a web tool to shape the game's sounds, whose results are then put into the game in one go. It has to be easy to get around, and changes parameters rather than offering options to choose from.
+- **Result:** the page is in `main` under `art/shaper/`. It has every sound but the music, listed by who makes it, with sliders whose numbers can be typed. The game's files are made by the same code as the page, so what Evan hears there is what the game gets.
+- **Unconfirmed:** which parameters there are. That a sound's versions, single, many at once and when selected, change together until Evan splits them. That Evan's changes are kept as settings on top of what `art/sounds.py` makes. That music isn't in it.
+
 ### Waves runs and uprisings start with a horde, and waves can be called early
 - **Decided by Evan:** way more low-level enemies in the waves of uprisings and Waves runs, right from the start, and a way to send a wave early.
 - **Result:** in `main` (#71, #72). Light troops come on top of what a wave had, so nothing else gets fewer. This replaces "the first wave stays small" in "The heavy hordes come early", and its sizes and those of "Towers are far stronger than units" for this mode. Exploration and the tutorial keep theirs.
