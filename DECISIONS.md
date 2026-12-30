@@ -10,6 +10,11 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-30
 
+### Sounds are modeled as several things that happen
+- **Decided by Evan:** what units sound like is stacked from what they are made of, tied to the materials of the visual overhaul. It comes after that overhaul (issues #76 and #77).
+- **Why:** it makes large monstrosities easier, and lets us try many units at a time. Evan also thinks that the marches and guns were hurt by being single sourced, instead of modeling the multiple things that happen in them.
+- **Result:** not in the game. There are examples on a page outside of it, which Evan called a big step up. Their parts and amounts are **Unconfirmed**.
+
 ### Wet sounds have the same depth as the front line
 - **Decided by Evan:** the sounds of the front line are great, and the wet ones should get equivalent depth.
 - **Result:** in `main`. Hits are heard near, in the middle and afar side by side, each with places of its own. The squish close by is longer and deeper, and there is a low version for afar.
