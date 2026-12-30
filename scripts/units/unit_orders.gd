@@ -436,4 +436,5 @@ func _spot_at(screen_pos: Vector2) -> Variant:
 		or (is_for_workers and construction.repairs.is_damaged(clicked))
 	):
 		return Vector3(clicked.position.x, 0.0, clicked.position.z)
+	screen_pos = TubeGlass.to_picture(screen_pos)
 	return Terrain.pick(camera.project_ray_origin(screen_pos), camera.project_ray_normal(screen_pos))

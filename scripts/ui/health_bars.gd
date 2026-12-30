@@ -62,6 +62,7 @@ func _draw_bar(top: Vector3, world_width: float, fraction: float) -> void:
 	var at := camera.unproject_position(top)
 	var beside := camera.unproject_position(top + camera.global_basis.x * world_width)
 	var width := clampf(at.distance_to(beside), MIN_WIDTH, MAX_WIDTH)
+	at = TubeGlass.to_screen(at)
 	UiArt.draw_health(
 		_canvas, Rect2((at - Vector2(width * 0.5, HEIGHT + 4.0)).floor(), Vector2(width, HEIGHT)),
 		clampf(fraction, 0.0, 1.0)

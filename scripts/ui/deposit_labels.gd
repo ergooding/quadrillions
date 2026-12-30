@@ -92,8 +92,9 @@ func _draw_pointed_at() -> void:
 	if get_viewport().gui_get_hovered_control() != null:
 		return
 	var mouse := _canvas.get_local_mouse_position()
+	var aim := TubeGlass.to_picture(mouse)
 	var at: Variant = Terrain.pick(
-		camera.project_ray_origin(mouse), camera.project_ray_normal(mouse))
+		camera.project_ray_origin(aim), camera.project_ray_normal(aim))
 	if at == null:
 		return
 	var cell := BuildGrid.world_to_cell(at)
@@ -123,7 +124,7 @@ static func _color_of(resource: String) -> Color:
 
 func _draw_at(at: Vector3, lines: Array, color: Color) -> void:
 	if camera.is_position_in_frustum(at):
-		_draw_lines(camera.unproject_position(at), lines, color)
+		_draw_lines(TubeGlass.to_screen(camera.unproject_position(at)), lines, color)
 
 
 ## Lines of text on a dark plate, around a spot on the screen.

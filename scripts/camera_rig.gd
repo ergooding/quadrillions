@@ -289,6 +289,7 @@ func _zoom_in(mouse_pos: Vector2) -> void:
 	var previous := _target_distance
 	_target_distance = maxf(_target_distance * zoom_factor, zoom_min)
 
+	mouse_pos = TubeGlass.to_picture(mouse_pos)
 	var hit: Variant = Terrain.pick(
 		_camera.project_ray_origin(mouse_pos), _camera.project_ray_normal(mouse_pos)
 	)
@@ -313,6 +314,7 @@ func _drag_ground(from: Vector2, to: Vector2) -> void:
 ## real spot runs off to infinity, so from SHALLOW_ANGLE on the distance grows
 ## evenly with the angle instead. That also works above the horizon.
 func _drag_point(screen_pos: Vector2) -> Vector3:
+	screen_pos = TubeGlass.to_picture(screen_pos)
 	var origin := _camera.project_ray_origin(screen_pos)
 	var direction := _camera.project_ray_normal(screen_pos)
 	var flat := Vector3(direction.x, 0.0, direction.z)

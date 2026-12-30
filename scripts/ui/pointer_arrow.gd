@@ -66,7 +66,7 @@ func _point_at_building() -> void:
 	if camera.is_position_behind(center):
 		_draw_arrow(Vector2(view.get_center().x, view.end.y - EDGE), Vector2.DOWN)
 		return
-	var middle := camera.unproject_position(center)
+	var middle := TubeGlass.to_screen(camera.unproject_position(center))
 	if not view.has_point(middle):
 		var at := middle.clamp(view.position + Vector2(EDGE, TOP_EDGE), view.end - Vector2.ONE * EDGE)
 		var way := middle - at
@@ -75,7 +75,7 @@ func _point_at_building() -> void:
 		return
 	var frame := Rect2(middle, Vector2.ZERO)
 	for i: int in range(8):
-		frame = frame.expand(camera.unproject_position(box.get_endpoint(i)))
+		frame = frame.expand(TubeGlass.to_screen(camera.unproject_position(box.get_endpoint(i))))
 	frame = Rect2(frame.position.round(), frame.size.round()).grow(FRAME_GAP)
 	_draw_corners(frame)
 	var title: String = (_building.get_meta("building_data") as BuildingData).display_name

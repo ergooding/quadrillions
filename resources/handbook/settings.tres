@@ -9,7 +9,7 @@ order = 230
 words = PackedStringArray("settings", "drone feed")
 text = "F10 opens the settings, also from the menu. Time stands still meanwhile. Everything takes effect at once and is kept for the next time.
 
-The drone feed shows the game as if a drone sent it to an old television. F3 turns it on and off. Strength is how much of it there is, and interference is how bad the reception is. Glow, afterimage, softness and glass each add a part of the old television. Only the world looks like that, unless you turn on \"Over the interface\", which makes text harder to read.
+The drone feed shows the game as if a drone sent it to an old television. F3 turns it on and off. Strength is how much of it there is, and interference is how bad the reception is. Glow, afterimage, softness and glass each add a part of the old television, and glass also warps the picture and its colors near the edges. Only the world looks like that, unless you turn on \"Over the interface\", which makes text harder to read.
 
 Camera wobble makes the camera swing like a drone that settles, each time it has moved, and big explosions close by rattle it. At 0, or without the drone feed, it stays steady.
 

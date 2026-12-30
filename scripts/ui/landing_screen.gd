@@ -91,6 +91,7 @@ func _process(_delta: float) -> void:
 
 
 func _point_at(screen_pos: Vector2) -> void:
+	screen_pos = TubeGlass.to_picture(screen_pos)
 	var camera := camera_rig.get_camera()
 	var spot: Variant = Terrain.pick(
 		camera.project_ray_origin(screen_pos), camera.project_ray_normal(screen_pos))

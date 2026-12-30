@@ -44,7 +44,8 @@ func _draw() -> void:
 	if camera == null:
 		return
 	var is_paused := get_tree().paused
-	var at := Vector2(SIDE + 12.0, TOP + 28.0)
+	# The glass bends it, but must not push it below the bar at the top.
+	var at := TubeGlass.to_picture(Vector2(SIDE + 12.0, TOP + 28.0))
 	if is_paused:
 		draw_rect(Rect2(at + Vector2(0.0, -14.0), Vector2(5.0, 14.0)), COLOR)
 		draw_rect(Rect2(at + Vector2(9.0, -14.0), Vector2(5.0, 14.0)), COLOR)
@@ -72,7 +73,7 @@ func _write(text: String, at: Vector2) -> void:
 func _draw_corners(frame: Rect2) -> void:
 	for x: float in [0.0, 1.0]:
 		for y: float in [0.0, 1.0]:
-			var corner := frame.position + frame.size * Vector2(x, y)
+			var corner := TubeGlass.to_picture(frame.position + frame.size * Vector2(x, y))
 			var inward := Vector2(1.0 - x * 2.0, 1.0 - y * 2.0)
 			for side: Vector2 in [Vector2(CORNER, 2.0), Vector2(2.0, CORNER)]:
 				draw_rect(Rect2(corner, side * inward).abs(), Color(COLOR, 0.55))

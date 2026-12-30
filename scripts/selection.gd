@@ -436,7 +436,8 @@ func _select_in_box(area: Rect2, add: bool) -> void:
 	var enemies: Array = []
 	for thing: Variant in _all_things():
 		var center := _body_of(thing).get_center()
-		if camera.is_position_behind(center) or not area.has_point(camera.unproject_position(center)):
+		if camera.is_position_behind(center) or not area.has_point(
+				TubeGlass.to_screen(camera.unproject_position(center))):
 			continue
 		if not _is_in_view(thing):
 			continue
@@ -476,6 +477,7 @@ func _thing_at(screen_pos: Vector2) -> Variant:
 	var nearest := INF
 	if found != null:
 		nearest = placer.distance_to_building(found, screen_pos)
+	var in_picture := TubeGlass.to_picture(screen_pos)
 	for thing: Variant in _all_things():
 		if thing is Node3D:
 			continue
@@ -484,7 +486,7 @@ func _thing_at(screen_pos: Vector2) -> Variant:
 			spots = thing.bodies()
 		for spot: Vector3 in spots:
 			var distance := _distance_to_unit(
-				screen_pos, Terrain.lift(spot), thing.data.radius, thing.data.height
+				in_picture, Terrain.lift(spot), thing.data.radius, thing.data.height
 			)
 			if distance < nearest:
 				nearest = distance
@@ -584,17 +586,17 @@ func _is_in_view(thing: Variant) -> bool:
 		var corner := body.get_endpoint(i)
 		if camera.is_position_behind(corner):
 			continue
-		var at := camera.unproject_position(corner)
+		var at := TubeGlass.to_screen(camera.unproject_position(corner))
 		on_screen = Rect2(at, Vector2.ZERO) if is_first else on_screen.expand(at)
 		is_first = false
 	return not is_first and HUD.shows_map_in(on_screen, get_viewport().get_visible_rect().size)
 
 
-## Distance from the camera to a unit drawn at a screen position, or INF if it
+## Distance from the camera to a unit drawn at a place of its picture, or INF if it
 ## is somewhere else.
-func _distance_to_unit(screen_pos: Vector2, feet: Vector3, radius: float, height: float) -> float:
-	var from := camera.project_ray_origin(screen_pos)
-	var to := from + camera.project_ray_normal(screen_pos) * 400.0
+func _distance_to_unit(in_picture: Vector2, feet: Vector3, radius: float, height: float) -> float:
+	var from := camera.project_ray_origin(in_picture)
+	var to := from + camera.project_ray_normal(in_picture) * 400.0
 	var head := feet + Vector3(0.0, height, 0.0)
 	var points := Geometry3D.get_closest_points_between_segments(from, to, feet, head)
 	if points[0].distance_to(points[1]) > radius + UNIT_CLICK_MARGIN:

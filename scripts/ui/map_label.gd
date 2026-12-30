@@ -35,7 +35,7 @@ func _follow() -> void:
 	if text != shown_text:
 		text = shown_text
 	size = get_minimum_size()
-	var at := camera.unproject_position(world_position) - size * 0.5
+	var at := TubeGlass.to_screen(camera.unproject_position(world_position)) - size * 0.5
 	if keep_on_screen:
 		var window := get_viewport_rect().size
 		at.x = clampf(at.x, 8.0, window.x - size.x - 8.0)

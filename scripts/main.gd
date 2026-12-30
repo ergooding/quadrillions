@@ -1491,6 +1491,7 @@ func _on_right_clicked(screen_pos: Vector2) -> void:
 		_unit_orders.right_click(screen_pos)
 	elif _selection.building != null:
 		var camera := _camera_rig.get_camera()
+		screen_pos = TubeGlass.to_picture(screen_pos)
 		var at: Variant = Terrain.pick(
 			camera.project_ray_origin(screen_pos), camera.project_ray_normal(screen_pos)
 		)

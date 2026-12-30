@@ -265,6 +265,7 @@ func cancel_step() -> void:
 
 ## Aim at the ground under a screen position.
 func point_at(screen_pos: Vector2) -> void:
+	screen_pos = TubeGlass.to_picture(screen_pos)
 	var hit: Variant = Terrain.pick(
 		camera.project_ray_origin(screen_pos), camera.project_ray_normal(screen_pos)
 	)
@@ -547,6 +548,7 @@ func _is_over_interface() -> bool:
 ## themselves, not the ground behind them: seen from low down, the ground under
 ## the cursor can belong to a different building than the one pointed at.
 func building_at_screen(screen_pos: Vector2) -> Node3D:
+	screen_pos = TubeGlass.to_picture(screen_pos)
 	var ray_origin := camera.project_ray_origin(screen_pos)
 	var ray_dir := camera.project_ray_normal(screen_pos)
 	var found: Node3D = null
@@ -568,6 +570,7 @@ func building_at_screen(screen_pos: Vector2) -> Node3D:
 ## Distance from the camera to a building along the ray through a screen
 ## position, or INF if the ray misses it.
 func distance_to_building(building: Node3D, screen_pos: Vector2) -> float:
+	screen_pos = TubeGlass.to_picture(screen_pos)
 	var ray_origin := camera.project_ray_origin(screen_pos)
 	var hit: Variant = building_box(building).intersects_ray(
 		ray_origin, camera.project_ray_normal(screen_pos)

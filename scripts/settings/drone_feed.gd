@@ -1,7 +1,7 @@
 ## DroneFeed — shows the game as if a drone sent it by antenna to a tube television of the
 ## 1980s. A readout lies over the picture of the world, and one sheet with drone_feed.gdshader
-## over that, or over the whole interface too. It only changes how things look: nothing is
-## bent or moved for long, because clicks must land on what the player sees.
+## over that, or over the whole interface too. It only changes how things look. Clicks must land
+## on what the player sees, so TubeGlass knows how the picture is bent.
 ## For the afterimage, a small copy of the window is kept from one frame to the next.
 ## Made by Settings, which holds what the player chose.
 class_name DroneFeed
@@ -84,6 +84,11 @@ func _refresh() -> void:
 	_material.set_shader_parameter("strength", strength)
 	for part: String in ["interference", "glow", "softness", "glass"]:
 		_material.set_shader_parameter(part, Settings.amount("feed_" + part))
+	# Buttons can't be bent along, so over the interface the picture stays straight.
+	TubeGlass.amount = (
+		Settings.amount(&"feed_glass") * smoothstep(0.0, 0.12, strength)
+		if is_shown and layer == UNDER_INTERFACE else 0.0)
+	_material.set_shader_parameter("bending", TubeGlass.amount)
 	set_process(is_shown)
 	_copy.render_target_update_mode = (
 		SubViewport.UPDATE_ALWAYS if is_shown and Settings.amount(&"feed_afterimage") > 0.0

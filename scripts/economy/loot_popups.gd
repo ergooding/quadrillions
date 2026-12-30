@@ -88,7 +88,8 @@ func _process(delta: float) -> void:
 		counter.visible = camera != null and not camera.is_position_behind(counter.spot)
 		if counter.visible:
 			counter.position = (
-				camera.unproject_position(counter.spot) + Vector2.UP * counter.age * RISE_SPEED
+				TubeGlass.to_screen(camera.unproject_position(counter.spot))
+				+ Vector2.UP * counter.age * RISE_SPEED
 			).round()
 
 

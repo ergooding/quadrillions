@@ -15,6 +15,11 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 - **Why:** it makes large monstrosities easier, and lets us try many units at a time. Evan also thinks that the marches and guns were hurt by being single sourced, instead of modeling the multiple things that happen in them.
 - **Result:** not in the game. There are examples on a page outside of it, which Evan called a big step up. Their parts and amounts are **Unconfirmed**.
 
+### The glass of the drone feed warps the picture near the edges
+- **Decided by Evan:** the barreling at the edges of the screen is nice, but needs more visual distortion there, which warps color and the perception of the geometry.
+- **Result:** in `main`, as part of "Glass". This replaces that the picture isn't bent, in "The screen can look like an 80s drone feed, and there are settings". Clicks and labels are corrected for it.
+- **Unconfirmed:** how strong it is, and that the middle half stays straight. That shapes stretch and then get squeezed, edges get red and blue fringes, colors drift towards the rim and it is less sharp. That only the colors warp when the feed lies over the interface.
+
 ### Wet sounds have the same depth as the front line
 - **Decided by Evan:** the sounds of the front line are great, and the wet ones should get equivalent depth.
 - **Result:** in `main`. Hits are heard near, in the middle and afar side by side, each with places of its own. The squish close by is longer and deeper, and there is a low version for afar.
@@ -647,7 +652,7 @@ At 60% strength and 40% interference it was too strong.
 An effect of video tape, antenna and tube television lies over the screen, as if the player watched through a drone with the technology of the 1980s. It can be faded and turned off.
 - **Decided by Evan:** the effect, that it can be faded and toggled, and that the game gets some settings.
 - **Result:** in `main`. See "The drone feed" and "Settings" in `DESIGN.md`.
-- **Unconfirmed:** that it is on at first (its strength was changed later the same day, see above), and also lies over the interface. The readout with the clock, heading and height. That the picture isn't bent like a real tube, because clicks would miss. F3 for the effect, and F10 for the settings, which only paused before. Which other settings there are: full screen, moving at the edges, and camera speed.
+- **Unconfirmed:** that it is on at first (its strength was changed later the same day, see above), and also lies over the interface. The readout with the clock, heading and height. That the picture isn't bent like a real tube, because clicks would miss. (Replaced on 2026-12-30 by "The glass of the drone feed warps the picture near the edges".) F3 for the effect, and F10 for the settings, which only paused before. Which other settings there are: full screen, moving at the edges, and camera speed.
 
 ### Each civilization fights its own way
 City-states hold together, kingdoms charge and industrial nations shoot, so each asks for another defense. This replaces that all three have the same roles with the same numbers.
