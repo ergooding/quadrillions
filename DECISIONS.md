@@ -10,6 +10,11 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-30
 
+### The landing page shows progress in clips and words
+- **Decided by Evan:** new pictures for the landing page, and more detail about the progress, since what was added doesn't show well in the kind of screenshots it had.
+- **Result:** in `main`. A section with the same battle on the first day and now, clips with sound of what is new in 0.5.0, and a list of what is only noticed while playing.
+- **Unconfirmed:** what it shows and its words. That the clips play by themselves without sound while they are in view.
+
 ### Debug mode is free and unlocked
 Debug mode has no resource constraints and no prerequisites.
 - **Why:** Evan wants more tools there, to test things quickly, and these two would help most right away.

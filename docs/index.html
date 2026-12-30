@@ -52,19 +52,28 @@ header .fact{width:fit-content;background:#0e2326;padding:5px 12px 6px}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:30px}
 .three img{aspect-ratio:4/3;object-fit:cover;width:100%;border:3px solid #06100f;margin-bottom:14px}
 .three p{color:var(--soft)}
+video{display:block;width:100%;height:auto;background:#06100f}
+.then{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:24px;align-items:end;margin:30px 0 clamp(56px,8vw,110px)}
+figure{margin:0}figcaption{margin-top:10px;color:var(--soft)}figcaption b{color:var(--ink);font-weight:600}
+.row h3{font-size:clamp(30px,3.4vw,38px);margin-bottom:10px}
+.new{margin-bottom:clamp(32px,4vw,52px)}
+.unseen{border-top:3px solid #06100f;margin-top:clamp(56px,8vw,110px);padding-top:clamp(40px,5vw,64px)}
+dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px clamp(24px,5vw,72px);margin:28px 0 0}
+dt{font:400 26px/1.1 Jersey,Barlow,sans-serif;margin-bottom:5px}
+dd{margin:0;color:var(--soft);max-width:58ch}
 .take{background:var(--flesh)}
 .take a:not(.get){color:#ffe3a0}
 ol{margin:0 0 14px;padding-left:1.3em;max-width:62ch}li{margin-bottom:8px}
 .half{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,5vw,72px)}
 footer{padding:28px max(5vw,18px) 40px;color:var(--soft);font-size:15px}
 footer .in{display:flex;flex-wrap:wrap;gap:8px 26px}
-@media(max-width:800px){.row,.half,.three{grid-template-columns:minmax(0,1fr)}.flip>div{order:0}
+@media(max-width:800px){.row,.half,.three,.then,dl{grid-template-columns:minmax(0,1fr)}.flip>div{order:0}
   header{min-height:min(88svh,760px);background-position:0 0,62% 100%}}
 </style>
 </head>
 <body>
 <header>
-  <nav aria-label="Sections"><a href="#game">The game</a><a href="#locals">The locals</a><a href="#download">Download</a></nav>
+  <nav aria-label="Sections"><a href="#game">The game</a><a href="#locals">The locals</a><a href="#progress">Progress</a><a href="#download">Download</a></nav>
   <h1><img src="site/title.png" width="491" height="54" alt="TerrorTopia"></h1>
   <p class="lead">You are the monsters. Land on a world, build a maze, and hold out against the people who live there.</p>
   <div><a class="get" data-get href="https://github.com/ergooding/quadrillions/releases/download/v0.5.0/TerrorTopia-0.5.0-646ef21-windows.exe">Download for Windows</a>
@@ -77,13 +86,13 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 26px}
     <div><h2>Your walls are the maze they run through</h2>
     <p>The locals flow to your Town Hall like water, around buildings and through gaps. Walls and towers change their way, and so do your own units.</p>
     <p>Pause whenever you like. Arrows show where the next wave will run, and they shift with every wall you plan.</p></div>
-    <img class="pic" src="site/plan.webp" width="960" height="540" loading="lazy" alt="The game is paused. Orange arrows run across a grid and bend around two walls and a half circle of planned walls.">
+    <img class="pic" src="site/plan.webp" width="1280" height="720" loading="lazy" alt="The game is paused. Orange arrows run up a grid and split around a finished wall and a planned one.">
   </div>
   <div class="row flip">
     <div><h2>The fallen become your army</h2>
     <p>Whoever falls leaves organic material behind. It grows Breakers that block the way, Marksmen that shoot from far behind them, and a Juggernaut, which is a building that gets up and walks.</p>
     <p>Mine stone, fell timber, research, and choose what your government stands for.</p></div>
-    <img class="pic" src="site/walls.webp" width="1200" height="675" loading="lazy" alt="Towers fire over a wall at knights in red who are pressing in from the forest.">
+    <img class="pic" src="site/walls.webp" width="1200" height="675" loading="lazy" alt="Six units in a row in front of a wall: a gun on long legs, a mincer with borrowed arms, a brute, a shield bearer and others.">
   </div>
   <div class="row">
     <div><h2>Take a sector, world by world</h2>
@@ -97,10 +106,65 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 26px}
   <h2>They would rather keep their world</h2>
   <p>Three civilizations live out here. Each fights in its own way, and comes by the hundreds.</p>
   <div class="three">
-    <div><img src="site/city-states.webp" width="900" height="675" loading="lazy" alt="Bronze giants with round shields among rows of spearmen."><h3>City-states</h3><p>Shields stop direct shots at tight groups, and a Sun Mirror burns buildings from afar.</p></div>
-    <div><img src="site/kingdoms.webp" width="900" height="675" loading="lazy" alt="Knights in red push through a gap beside a cliff."><h3>Kingdoms</h3><p>Knights charge on straight ways, and a Covered Ram shields those behind it.</p></div>
-    <div><img src="site/industry.webp" width="900" height="675" loading="lazy" alt="Yellow machines advance on a walled base in the rain."><h3>Industrial nations</h3><p>Smaller armies that shoot from afar, shell your buildings and set the ground on fire.</p></div>
+    <div><img src="site/city-states.webp" width="900" height="675" loading="lazy" alt="Two bronze giants with round shields lead rows of small slingers toward a wall."><h3>City-states</h3><p>Shields stop direct shots at tight groups, and a Sun Mirror burns buildings from afar.</p></div>
+    <div><img src="site/kingdoms.webp" width="900" height="675" loading="lazy" alt="Knights on armored horses ride ahead of a crowd in red."><h3>Kingdoms</h3><p>Knights charge on straight ways, and a Covered Ram shields those behind it.</p></div>
+    <div><img src="site/industry.webp" width="900" height="675" loading="lazy" alt="Yellow walking machines and riflemen march on a wall."><h3>Industrial nations</h3><p>Smaller armies that shoot from afar, shell your buildings and set the ground on fire.</p></div>
   </div>
+</div></section>
+
+<section class="band" id="progress"><div class="in">
+  <h2>Eight days from boxes to this</h2>
+  <p>The first version was a field, some boxes and one resource. Both clips show the same moment: a wave runs into two walls with towers, in front of the Town Hall.</p>
+  <div class="then">
+    <figure><video class="pic" src="site/clips/then.mp4" poster="site/clips/then.webp" width="854" height="480" muted loop playsinline controls preload="none" aria-label="Red boxes run around two gray walls to a yellow box."></video><figcaption><b>22 December 2026</b>, the first version</figcaption></figure>
+    <figure><video class="pic" src="site/clips/now.mp4" poster="site/clips/now.webp" width="854" height="480" muted loop playsinline controls preload="none" aria-label="A kingdom’s army runs into metal walls and towers."></video><figcaption><b>30 December 2026</b>, version 0.5.0</figcaption></figure>
+  </div>
+
+  <div class="new"><h2>New in 0.5.0</h2>
+  <p>These clips have sound. Turn it on in the corner of each one.</p></div>
+  <div class="row">
+    <div><h3>Three thousand at once</h3>
+    <p>Up to 3,000 locals can be on the map at the same time. Each one is there by itself: it looks for a way, squeezes past the others, catches fire, and is thrown when something explodes.</p>
+    <p>A siege of that size used to slow the game to about a third of its speed. It now runs at full speed on a fast gaming PC.</p></div>
+    <video class="pic" src="site/clips/swarm.mp4" poster="site/clips/swarm.webp" width="854" height="480" muted loop playsinline controls preload="none" aria-label="Hundreds upon hundreds of locals in red pour out of the forest toward a small base."></video>
+  </div>
+  <div class="row flip">
+    <div><h3>Wardens close the way</h3>
+    <p>Sword and shield are grown onto their arms. On your order they line up shoulder to shoulder where the locals want through, and raise their shields.</p>
+    <p>In a shield wall they take a third less damage and don’t give up their place, so a gap in your maze can be shut with people.</p></div>
+    <video class="pic" src="site/clips/wardens.mp4" poster="site/clips/wardens.webp" width="854" height="480" muted loop playsinline controls preload="none" aria-label="A row of broad figures behind metal shields holds a gap between two walls against soldiers."></video>
+  </div>
+  <div class="row">
+    <div><h3>Grinders make use of the fallen</h3>
+    <p>Three arms that belonged to others feed a mincer. It fills up for a second, which you can hear, and then lets go of all of it at once.</p>
+    <p>The blast hits everybody in front, hardest right at its mouth. It clears small crowds and does little against armor.</p></div>
+    <video class="pic" src="site/clips/grinder.mp4" poster="site/clips/grinder.webp" width="854" height="480" muted loop playsinline controls preload="none" aria-label="Squat figures with a hopper on top blast the crowd in front of them."></video>
+  </div>
+  <div class="row flip">
+    <div><h3>Metal, wood, cloth and clay</h3>
+    <p>Everything built and everybody alive is made of four materials. Metal is brushed and dented and mirrors the sky, wood is dark and oiled, cloth stirs, and flesh is clay that looks shaped by hand.</p>
+    <p>What something is made of also decides how it sounds when it walks, strikes and breaks.</p></div>
+    <video class="pic" src="site/clips/materials.mp4" poster="site/clips/materials.webp" width="854" height="480" muted loop playsinline controls preload="none" aria-label="The camera passes the player’s units and buildings up close."></video>
+  </div>
+  <div class="row">
+    <div><h3>Your quartermaster speaks up</h3>
+    <p>When research is done, the quartermaster reports it, letter by letter, in a chittering voice. There are nearly 200 different remarks, and few of them are cheerful.</p>
+    <p>After every world you win, you may keep one technology for the rest of the campaign.</p></div>
+    <video class="pic" src="site/clips/research.mp4" poster="site/clips/research.webp" width="854" height="480" muted loop playsinline controls preload="none" aria-label="A small window opens in the game, in which the quartermaster announces a technology."></video>
+  </div>
+
+  <div class="unseen"><h2>What you only notice when you play</h2>
+  <dl>
+    <div><dt>Every kind of local has its own way</dt><dd>Each run bends the ways of each kind differently, and wet or stony ground slows them down. The arrows you see while planning come from the same rules, so they don’t lie.</dd></div>
+    <div><dt>Walls that kneel</dt><dd>After some research, walls sink into the ground and come up again. Let your army out, and close the maze behind it. Groups of walls get a number key, like units.</dd></div>
+    <div><dt>The locals use the time you take</dt><dd>On a new world, nobody comes until you find the first settlement. The longer that takes, the stronger every wave will be.</dd></div>
+    <div><dt>The right tool for the target</dt><dd>There are six kinds of damage and three weights of armor. A Scatter Tower shreds light troops, and a knight hardly notices it.</dd></div>
+    <div><dt>You hear what you select</dt><dd>You watch through a drone with a tinny microphone. Select a unit and you hear the battle from where it stands, with blows close by and the front as a rumble behind them.</dd></div>
+    <div><dt>Research has places</dt><dd>The Laboratory works on flesh, the Chapel of Trajectories on guns, and the Masons’ Cloister on walls and the economy. Which one you build first decides what your army becomes.</dd></div>
+    <div><dt>Weather and fire</dt><dd>Clouds drift over the map and rain where they are thick. Wind carries fire through dry forest.</dd></div>
+    <div><dt>It keeps itself up to date</dt><dd>When there is a new version, the main menu offers it. One click installs it, and your saved games stay where they are.</dd></div>
+  </dl>
+  <p style="margin-top:32px"><a href="https://github.com/ergooding/quadrillions/releases">Everything that is new in each version</a>, and <a href="https://github.com/ergooding/quadrillions/blob/main/docs/progress/README.md">the same battle filmed on every step of the way</a>.</p></div>
 </div></section>
 
 <section class="band take" id="download"><div class="in half">
@@ -120,6 +184,13 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 26px}
 <footer><div class="in"><span>TerrorTopia is made with Godot Engine.</span><a href="https://github.com/ergooding/quadrillions">Source on GitHub</a><a href="https://github.com/ergooding/quadrillions/blob/main/docs/progress/README.md">How it has changed</a></div></footer>
 
 <script>
+// Clips play while they are in view, unless the visitor's computer asks for less motion.
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const watch = new IntersectionObserver(seen => seen.forEach(({target, isIntersecting}) =>
+    isIntersecting ? target.play().catch(() => {}) : target.pause()), {threshold: 0.4});
+  document.querySelectorAll("video").forEach(video => watch.observe(video));
+}
+
 // Point the buttons at the newest release. Without an answer they keep the one written above.
 fetch("https://api.github.com/repos/ergooding/quadrillions/releases?per_page=1").then(r => r.json()).then(([release]) => {
   const file = release.assets.find(a => a.name.endsWith("-windows.exe"));
