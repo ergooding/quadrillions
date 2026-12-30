@@ -17,6 +17,14 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
   - That locals keep their wooden machines, only darker, and their clothes, and that the red and blue roofs of the kingdom are shingles instead of cloth.
   - That clay is lit softly while everything else keeps its hard steps, with thumb marks one can see, and that arms and fingers of the player's units are thicker.
 
+### Metal is brushed and dented, with shiny spots
+- **Decided by Evan:** metal should be more brushed, with dents and occasional shiny spots.
+- **Unconfirmed:** that brushed metal only shines softly, while spots, the rims of dents and edges still mirror sharply. That locals' metal looks the same.
+
+### The player's buildings don't burn
+- **Decided by Evan:** Gun Towers, Habitats, Markets and Forestry Stations no longer burn like wood, now that they look like metal. Replaces "Tower I and the Forestry Station wood" in "Everything is made of shared parts and materials".
+- **Follows from it:** none of the player's buildings burns now. Fire is a danger to forests and to whoever stands in it. Fire carriers still damage buildings when they burst.
+
 ### The Marksman has a gun for a head
 - **Decided by Evan:** the gun is its head instead of something it holds in front of its face, and its hands really hold the gun up.
 - **Unconfirmed:** its one eye is the scope, and its mouth is the muzzle. The right hand lets go to load.

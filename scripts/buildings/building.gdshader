@@ -111,6 +111,8 @@ void fragment() {
 	vec4 painted = vec4(0.0);
 	// How much of it is bare metal, which mirrors.
 	float bare = 0.0;
+	// How much of that is polished, and not just brushed.
+	float polish = 0.0;
 	vec3 smooth_normal = NORMAL;
 	made_of = layer;
 	fibre = vec3(0.0);
@@ -141,13 +143,16 @@ void fragment() {
 		color *= mix(1.0, surface.b * 2.0, 0.9);
 		if (layer < STEEL + 0.5) {
 			bare = 1.0;
+			polish = max(clamp(surface.a * 2.0 - 1.0, 0.0, 1.0), EDGES * step(0.88, UV.y));
 			color *= 0.66;
 		} else if (layer < ENAMEL + 0.5) {
 			bare = surface.a * 0.95;
 			color = mix(color * vec3(1.18, 1.32, 1.0), vec3(0.42, 0.40, 0.38), bare);
 		} else if (layer < LAST_METAL) {
-			bare = 0.90 * (1.0 - surface.a * 0.85);
-			color = mix(color, color * vec3(0.55, 0.40, 0.30), surface.a * 0.7);
+			float grime = clamp(1.0 - surface.a * 2.0, 0.0, 1.0);
+			polish = clamp(surface.a * 2.0 - 1.0, 0.0, 1.0);
+			bare = 0.90 * (1.0 - grime * 0.85);
+			color = mix(color, color * vec3(0.55, 0.40, 0.30), grime * 0.7);
 		}
 	} else if (skin_of < MADE_FROM) {
 		painted = texture(skins, vec3(tile, skin_of));
@@ -227,7 +232,7 @@ void fragment() {
 				float mirrors = 0.0;
 				vec3 facing = NORMAL;
 				if (layer < LAST_METAL) {
-					facing = normalize(mix(smooth_normal, NORMAL, layer < ENAMEL + 0.5 ? 0.30 : 0.16));
+					facing = normalize(mix(smooth_normal, NORMAL, mix(0.45, 0.20, polish)));
 					mirrors = layer < STEEL + 0.5 ? bare * (1.0 + rim * 0.5) : 0.95 * bare;
 					mirrors += layer > ENAMEL - 0.5 && layer < ENAMEL + 0.5 ? (0.13 + rim * 0.35) * (1.0 - bare) : 0.0;
 				} else if (layer < LAST_WOOD) {
@@ -245,7 +250,11 @@ void fragment() {
 					seen += vec3(0.25, 0.42, 0.25) * step(layer, LAST_METAL) * vec3(
 						sin(place.x * 2.3 + place.y * 3.1), sin(place.x * 3.4 - place.z * 2.3 + place.y * 4.6),
 						sin(place.z * 2.1 - place.y * 1.5));
-					EMISSION += around(seen) * mix(vec3(1.0), color * 1.5 + 0.07, bare) * mirrors * MIRROR * crowd;
+					vec3 mirrored = around(seen);
+					if (layer < STEEL + 0.5 || (layer > ENAMEL + 0.5 && layer < LAST_METAL)) {
+						mirrored = mix(around_brushed(seen) * BRUSHED, mirrored * 1.1 + POLISHED, polish);
+					}
+					EMISSION += mirrored * mix(vec3(1.0), color * 1.5 + 0.07, bare) * mirrors * MIRROR * crowd;
 				}
 				ALBEDO *= 1.0 - 0.72 * bare;
 			}

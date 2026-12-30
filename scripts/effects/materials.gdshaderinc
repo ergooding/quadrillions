@@ -17,6 +17,11 @@ const float PLAIN = -0.5;
 // How deep the relief of the tiles looks, and how much metal mirrors.
 const float RELIEF = 1.25;
 const float MIRROR = 0.85;
+// How strongly metal mirrors where it is only brushed, and how polished its worn edges are.
+const float BRUSHED = 0.72;
+const float EDGES = 0.75;
+// How much brighter polished spots are than what they mirror, so that they show on every side.
+const float POLISHED = 0.30;
 // How often a second clay looks touched again, and how far it moves then.
 const float TOUCHES = 8.0;
 const float TOUCH = 0.0045;
@@ -47,6 +52,14 @@ vec3 around(vec3 r) {
 	float edge = max(fwidth(lamp), 0.004);
 	vec3 c = mix(low, sky, smoothstep(-0.01, 0.02, r.y));
 	return c + vec3(1.5, 1.45, 1.3) * smoothstep(0.93 - edge, 0.93 + edge, lamp);
+}
+
+// The same for brushed metal, whose fine strokes smear what it mirrors: only a soft light band is left.
+vec3 around_brushed(vec3 r) {
+	r = normalize(r);
+	vec3 low = mix(vec3(0.16, 0.15, 0.16), vec3(0.24, 0.20, 0.16), smoothstep(0.0, -0.8, r.y));
+	vec3 sky = mix(vec3(0.92, 0.88, 0.80), vec3(0.36, 0.42, 0.52), smoothstep(0.10, 0.75, r.y));
+	return mix(low, sky, smoothstep(-0.30, 0.22, r.y));
 }
 
 // In three steps with clean edges.

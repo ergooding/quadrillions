@@ -24,16 +24,29 @@ def pack(h,depth,tone,mask):
     return Image.fromarray((a*255+.5).astype('u1'),'RGBA')
 def wrap(d): return (d+.5)%1-.5
 T={}
-# 0 polished, brushed metal: streaks along x, a few scratches
-st=noise(150,0,.04,1.); sc=np.zeros((N,N))
-for _ in range(60):
+# Metal is brushed along x, knocked in here and there, and rubbed bright in spots, most of all on
+# the rims of its dents. In alpha .5 is plain, above it polished, and below it grimy.
+brush=noise(150,0,.035,1.)*.55+noise(60,0,.03,1.)*.6+noise(22,0,.05,1.)*.35
+def dents(n,lo,hi):
+    h=np.zeros((N,N)); rim=np.zeros((N,N)); low=np.zeros((N,N))
+    for _ in range(n):
+        cx,cy,a=*rng.random(2),rng.random()*6.28; r=lo+(hi-lo)*rng.random()**2; dx=wrap(X-cx); dy=wrap(Y-cy)
+        p=(dx*np.cos(a)+dy*np.sin(a))/r; q=(-dx*np.sin(a)+dy*np.cos(a))/(r*(.55+.4*rng.random())); d=np.hypot(p,q)*(1+.12*np.sin(3*np.arctan2(q,p)+a))
+        m=np.clip(1-d*d,0,1); h-=m**1.6*r*.34; h+=np.exp(-((d-1.05)/.16)**2)*r*.05; low=np.maximum(low,m); rim=np.maximum(rim,np.exp(-((d-1.02)/.13)**2)*np.clip(.5+.8*np.sin(np.arctan2(q,p)+a*3),0,1))
+    return h,rim,low
+def spots(at): return np.clip((noise(5)+.45*noise(16)+.30*brush-at)*2.2,0,1)
+sc=np.zeros((N,N))
+for _ in range(45):
     x,y,a,l=rng.random(4); a=a*6.28; l=.03+.12*l
     for t in np.linspace(0,1,120): sc[int((y+np.sin(a)*l*t)%1*N)%N,int((x+np.cos(a)*l*t)%1*N)%N]=1
 sc=blur(sc,.8); sc/=sc.max(); dent=noise(5)
-T['steel']=pack(st*.00007+dent*.0016-sc*.0008,1,1+.03*st-.12*sc,sc*.6+.2*n01(noise(9)))
+# 0 brushed steel
+h,rim,low=dents(18,.022,.075); gl=np.maximum(spots(1.35),np.maximum(rim*.9,sc*.7))
+T['steel']=pack(brush*.00009+dent*.0010-sc*.0008+h,1,.97+.11*brush-.26*low+.12*gl,.5+.5*gl)
 # 1 enamel over metal, chipped down to it. mask = bare
 peel=noise(40); big=noise(6)+.55*noise(28)+.25*noise(90); bare=np.clip((big-2.05)*6,0,1)
-T['enamel']=pack(peel*.00014+dent*.0016-blur(bare,1)*.004,1,1+.04*noise(4)+.03*peel,bare)
+k,_,low=dents(10,.025,.080)
+T['enamel']=pack(peel*.00014+dent*.0016-blur(bare,1)*.004+k,1,1+.04*noise(4)+.03*peel-.16*low,bare)
 # 2 riveted plates. mask = grime in the seams
 def plates(rects,g=.006,riv=.055,rr=.011):
     h=np.zeros((N,N)); seam=np.zeros((N,N)); tone=np.ones((N,N))
@@ -48,7 +61,8 @@ def plates(rects,g=.006,riv=.055,rr=.011):
     return h,seam,tone
 h,s,t=plates([(0,0,.5,.34),(.5,0,.28,.34),(.78,0,.22,.6),(0,.34,.3,.4),(.3,.34,.48,.26),(.3,.6,.7,.14),(0,.74,.62,.26),(.62,.74,.38,.26)])
 ham=noise(22)
-T['rivets']=pack(h+ham*.0007+dent*.0012,1,t*(1-.35*s)+.04*st+.05*noise(12),s)
+k,rim,low=dents(20,.028,.095); flat=1-np.clip(s*2,0,1); gl=np.maximum(spots(1.45),rim*.9)*flat
+T['rivets']=pack(h+ham*.0004+dent*.0010+brush*.00009+k*flat,1,t*(1-.35*s)*(1-.28*low*flat)+.11*brush+.03*noise(12)+.08*gl,.5+.5*gl-.5*s*(1-gl))
 # 3 planks along x. mask = gaps and nails
 rows=8; h=np.zeros((N,N)); tone=np.zeros((N,N)); gap=np.zeros((N,N))
 for r in range(rows):

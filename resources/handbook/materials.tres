@@ -9,4 +9,4 @@ order = 220
 words = PackedStringArray("material", "wood")
 text = "Everything is made of something: wood, rock, soil, water, metal or flesh. That decides how well it burns.
 
-The Gun Tower and the Forestry Station are made of wood, and a Wall is made of rock. See fire."
+Your buildings are of metal or rock, and none of them burns. Trees do, and so does flesh. See fire."

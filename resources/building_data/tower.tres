@@ -3,7 +3,7 @@
 [ext_resource type="Resource" path="res://resources/improvement_data/piercing.tres" id="piercing"]
 [ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="building_data"]
 [ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack_ability"]
-[ext_resource type="Resource" path="res://resources/materials/wood.tres" id="wood"]
+[ext_resource type="Resource" path="res://resources/materials/metal.tres" id="metal"]
 [ext_resource type="Script" path="res://scripts/buildings/improvement_data.gd" id="improvement_data"]
 [ext_resource type="Resource" path="res://resources/improvement_data/damage.tres" id="damage"]
 [ext_resource type="Resource" path="res://resources/improvement_data/speed.tres" id="speed"]
@@ -28,7 +28,7 @@ script = ExtResource("building_data")
 id = "tower"
 display_name = "Gun Tower"
 description = "Hits one local at a time, and hard. Piercing bullets make it the answer to what is large or armored."
-material = ExtResource("wood")
+material = ExtResource("metal")
 category = 2
 is_repeated = true
 hotkey = "T"
