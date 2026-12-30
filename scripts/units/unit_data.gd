@@ -21,6 +21,10 @@ extends EntityData
 ## does so on its way.
 @export var guard_range: float = 8.0
 
+## Without anything else to fight, it goes after whoever hurt it, up to so many seconds after that
+## one's last hit. 0 never does.
+@export var strikes_back_for: float = 5.0
+
 ## So many natives of a wave leave their way at once to go after one that doesn't close the way.
 ## For one that does, BlockAbility.holds counts. See Holding.
 @export var draws: int = 2

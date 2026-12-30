@@ -10,6 +10,16 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-30
 
+### Beating the first settlement only buys a minute
+- **Decided by Evan:** it was too lenient that the other locals don't find the player who quickly destroys the settlement they run into. It should just delay the first round by 1 minute.
+- **Result:** in `main`. `delay_if_beaten` of a `GameMode`. This replaces that the others send nobody, in "A settlement that is found warns the others, unless it is destroyed first".
+- **Unconfirmed:** that "quickly" means before the first wave sets out, two minutes after first contact. That a settlement counts as destroyed once its main halls are gone, because otherwise one house left standing would hold the first wave back for up to 5 minutes. That all others know at once when none of the settlements that were found can send anybody, also after the first wave, but then without a delay. That only the settlement that was found first gives the minute.
+
+### Units go after whoever attacks them
+- **Decided by Evan:** a unit that is attacked and isn't actively attacking anything targets its attacker.
+- **Result:** in `main`, for every unit that can fight, also those that otherwise never leave their place (Strider, Behemoth, vehicles and squads). Then it goes back to its post.
+- **Unconfirmed:** that a unit on a Move order goes on, so that a retreat stays possible, and that Hold and digging in still keep units in their place. That it gives up 5 seconds after the attacker's last hit (`strikes_back_for`), or if the way there is more than twice as long as the straight line. That fire on the ground doesn't count as an attacker. That it goes after the first one who hurt it, and not after each new one.
+
 ### Markets can be upgraded to bring in more
 - **Decided by Evan:** Markets must be upgradeable to produce more money.
 - **Result:** in `main`, as an improvement called Trade with three levels, in the way of "Gathering starts slower and has three levels". "Every further Market brings in less" stays, and counts at every level.
@@ -406,6 +416,7 @@ The first couple of worlds have 1 to 3 native settlements, and the natives get s
 - **Unconfirmed:** 1 or 2 settlements in the outer ring, 2 or 3 in the second, 3 or 4 in the third, 4 or 5 in the fourth and 5 on The Cradle. That the outer ring has natives at 64% strength instead of 80%, and each ring adds 30 points instead of 26, so that The Cradle stays as it was. That the sector shows the number of settlements. That a single run outside the campaign still has three to five.
 
 ### A settlement that is found warns the others, unless it is destroyed first
+(Changed on 2026-12-30: destroying it only delays the first wave. See "Beating the first settlement only buys a minute".)
 In Exploration, first contact starts a second countdown. When it runs out, all settlements know about the player and waves can come from any of them. If the settlement that was found is destroyed before that, the others send nobody until the player finds one of them. This replaces that later waves come from settlements that weren't found, in the entry about first contact below.
 - **Decided by Evan:** all of that.
 - **Result:** in `main`. A loaded game also no longer forgets that the natives were found already.

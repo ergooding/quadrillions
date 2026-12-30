@@ -13,9 +13,13 @@ extends Resource
 ## No wave comes until the player has found the first settlement.
 @export var waits_for_contact: bool = false
 
-## Seconds from then until all other settlements know about the player as well. Destroying the
-## ones that know before that keeps the others from sending waves.
+## Seconds from then until all other settlements know about the player as well. They
+## know at once if none of those that the player has met can send natives any more.
 @export var warning_time: float = 300.0
+
+## Seconds that the first wave comes later if the first settlement that was met can't send
+## natives any more by then.
+@export var delay_if_beaten: float = 60.0
 
 ## Light troops that come with every wave on top of what the WaveSchedule of the world makes: so
 ## many with the first, so many more with each after it, and never more than most_light_troops.

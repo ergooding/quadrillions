@@ -23,7 +23,7 @@ const SAVED: Array[StringName] = [
 	&"is_under_way", &"order", &"patrol_from", &"is_off_duty", &"place", &"has_checked_way",
 	&"stand_facing", &"settle_left", &"dug_for", &"pack_left", &"work_shown", &"walked",
 	&"worked", &"braced", &"fades_in", &"decoy_left", &"has_risen", &"was_climbing",
-	&"mend_left", &"think_left",
+	&"mend_left", &"think_left", &"grudge_left", &"strikes_back",
 ]
 
 ## Stats shared by every unit of this type.
@@ -66,6 +66,12 @@ var place: int = 0
 
 ## The enemy it is fighting or going after, or null.
 var target: HordeUnit = null
+
+## Who hurt it, or null, and seconds until it forgets that. See UnitManager._assailant_of.
+var assailant: HordeUnit = null
+var grudge_left: float = 0.0
+## True from when it goes after that one until it has nothing to fight any more.
+var strikes_back: bool = false
 
 ## How it moves, and what it fights with. The weapon is null if it can't fight.
 var mover: Mover = null
@@ -357,6 +363,7 @@ func save(links: SaveLinks) -> Dictionary:
 	result.merge({
 		"trainer": links.number_of_id(trainer_id), "kills": count.kills,
 		"prey": links.number_of(prey), "target": links.number_of(target),
+		"assailant": links.number_of(assailant),
 		"stand": stand, "closes": BuildGrid.stands().get(self, []),
 		"mover": SaveLinks.pick(mover, [&"speed", &"pace", &"held", &"facing"]),
 		"weapon": weapon.save(links) if weapon != null else {},
@@ -380,6 +387,7 @@ func restore(saved: Dictionary, links: SaveLinks) -> void:
 	count.kills = saved.get("kills", 0)
 	prey = links.native(saved["prey"])
 	target = links.native(saved["target"])
+	assailant = links.native(saved.get("assailant", SaveLinks.NONE))
 	if order == Order.ATTACK and prey == null:
 		# It fell at the very moment that the game was saved.
 		order = Order.GUARD

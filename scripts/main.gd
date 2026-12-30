@@ -597,7 +597,8 @@ func _build_horde_manager() -> void:
 	CrowdShade.show_in(_ground_material)
 	add_child(_horde_manager)
 	if _setup.mission.mode.waits_for_contact and not GameRun.is_debug:
-		_horde_manager.get_wave_spawner().wait_for_contact(_setup.mission.mode.warning_time)
+		_horde_manager.get_wave_spawner().wait_for_contact(
+			_setup.mission.mode.warning_time, _setup.mission.mode.delay_if_beaten)
 	# Before anything shows the native buildings.
 	if _is_loading():
 		_horde_manager.bring_back(_saved["natives"], _links)
@@ -1012,6 +1013,7 @@ func _wire_signals() -> void:
 	_horde_manager.wave_started.connect(_on_wave_started)
 	_horde_manager.native_buildings.settlement_destroyed.connect(_on_settlement_destroyed)
 	_horde_manager.get_wave_spawner().others_warned.connect(_on_others_warned)
+	_horde_manager.get_wave_spawner().first_wave_delayed.connect(_on_first_wave_delayed)
 	_vision.settlement_found.connect(_on_settlement_found)
 	_horde_manager.core_destroyed.connect(_on_core_destroyed)
 	_horde_manager.unit_killed.connect(func() -> void: _stats.kills += 1)
@@ -1042,14 +1044,20 @@ func _on_settlement_found(settlement: Settlement) -> void:
 
 func _on_settlement_destroyed(settlement: Settlement) -> void:
 	_stats.destroyed[_map.settlements.find(settlement)] = _played
-	if _horde_manager.get_wave_spawner().waits_for_contact:
-		_tell("Settlement destroyed. The others were never warned.")
-	else:
-		_tell("The settlement is destroyed.")
+	_tell("The settlement is destroyed.")
 
 
 func _on_others_warned() -> void:
 	_tell("Every settlement of the locals knows about you now.", UiArt.RED)
+
+
+## Told last, because the settlement may be destroyed and the others warned at the same moment.
+func _on_first_wave_delayed(seconds: float) -> void:
+	(func() -> void:
+		var news := "Their main halls have fallen."
+		if _horde_manager.get_wave_spawner().do_all_know:
+			news += " All other settlements know about you now."
+		_tell(news + " The first wave comes %s later." % HUD.clock(seconds))).call_deferred()
 
 
 ## Back to where the run was started from.

@@ -3,11 +3,12 @@
 ##
 ## Each unit guards a post: it goes after enemies that come near the post and
 ## then walks back. The player's orders change that; see PlayerUnit.Order. Units find their way on a navmesh with the same gaps as the enemies' flow, so
-## walls stop them just the same.
+## walls stop them just the same. One that is hurt and has nothing to fight goes after whoever did
+## it, wherever that one is, unless it is on a Move or has to hold its place.
 ##
 ## A unit with a BlockAbility closes the natives' way where it stands. It is given cells as soon
 ## as it is sent somewhere (PlayerUnit.stand), and closes them a moment after it got there. It
-## doesn't leave them to chase anybody. The player's other units walk past it.
+## doesn't leave them to chase anybody but who hurt it. The player's other units walk past it.
 class_name UnitManager
 extends Node
 
@@ -105,6 +106,7 @@ func _exit_tree() -> void:
 	for unit: PlayerUnit in units:
 		unit.target = null
 		unit.prey = null
+		unit.assailant = null
 		unit.ride = null
 		unit.queued = []
 		unit.march = null
@@ -378,12 +380,32 @@ func damage(
 	unit.hp -= taken
 	unit.blow = blow if blow != null else Blow.new()
 	unit.blow.force = taken * unit.data.members / unit.max_health()
+	if unit.blow.cause != Blow.Cause.FIRE:
+		_remember_attacker(unit)
 	_traits.on_hurt(unit)
 	_count_members(unit, at)
 	if not unit.is_alive():
 		var ability := BurstAbility.of(unit.data)
 		if ability != null:
 			_go_off(unit.position, ability, unit.count)
+
+
+## Whoever hurt it first stays the one it goes after, for as long as that one goes on.
+func _remember_attacker(unit: PlayerUnit) -> void:
+	var by := instance_from_id(horde_manager.attacker_id) as HordeUnit
+	if by == null or not _is_fightable(by) or unit.weapon == null:
+		return
+	if by != unit.assailant and _assailant_of(unit) != null:
+		return
+	unit.assailant = by
+	unit.grudge_left = unit.data.strikes_back_for
+
+
+## Who hurt a unit a moment ago and can still be fought, or null.
+func _assailant_of(unit: PlayerUnit) -> HordeUnit:
+	if unit.assailant == null or unit.grudge_left <= 0.0 or not _is_fightable(unit.assailant):
+		return null
+	return unit.assailant
 
 
 ## Hurt every unit around a spot, and everybody of a squad that is in it.
@@ -547,6 +569,8 @@ func _begin_order(unit: PlayerUnit, order: PlayerUnit.Order) -> void:
 	unit.order = order
 	unit.prey = null
 	unit.target = null
+	unit.assailant = null
+	unit.strikes_back = false
 	unit.has_task = false
 	unit.was_sent = true
 	unit.is_under_way = false
@@ -671,7 +695,9 @@ func _update_unit(unit: PlayerUnit, delta: float) -> void:
 	elif unit.pack_left > 0.0:
 		unit.show_work()
 	# On guard a squad gets to its place first, and fights what is beside its way.
-	elif not stops_to_fight or unit.order in [PlayerUnit.Order.GUARD, PlayerUnit.Order.HOLD]:
+	elif not stops_to_fight or (
+		unit.order in [PlayerUnit.Order.GUARD, PlayerUnit.Order.HOLD] and not unit.strikes_back
+	):
 		if unit.squad == null or not unit.squad.is_scattered():
 			unit.position = unit.mover.walk(unit.position, delta)
 			if unit.march != null and unit.mover.is_walking() and unit.mover.lift == null:
@@ -744,7 +770,8 @@ func _dig(unit: PlayerUnit, delta: float) -> void:
 
 ## How far members leave their places to fight.
 func _leash_of(unit: PlayerUnit) -> float:
-	var is_out_to_fight := unit.is_under_way and unit.order != PlayerUnit.Order.MOVE
+	var is_out_to_fight := unit.strikes_back or (
+		unit.is_under_way and unit.order != PlayerUnit.Order.MOVE)
 	return Squad.CHARGE if is_out_to_fight else Squad.LUNGE
 
 
@@ -791,7 +818,11 @@ func _think(unit: PlayerUnit) -> void:
 		if unit.target != null and unit.distance_to(unit.target.drawn_position()) <= CHARGES_FROM:
 			unit.mover.held = 1.0
 			unit.mover.pace = INF
+	unit.grudge_left = maxf(unit.grudge_left - THINK_INTERVAL, 0.0)
+	unit.assailant = _assailant_of(unit)
 	unit.target = _choose_target(unit)
+	if unit.target == null:
+		unit.strikes_back = false
 	if unit.target == null and (was_busy or unit.needs_path):
 		var goal := unit.task_spot if unit.has_task else unit.post
 		var path := _find_way(unit, goal)
@@ -825,7 +856,8 @@ func _find_way(unit: PlayerUnit, goal: Vector3) -> PackedVector3Array:
 
 
 ## The enemy it was ordered to attack, or else the nearest one worth fighting: one it
-## can hit from here, or one near its post that it can get to. Sets the path to it.
+## can hit from here, whoever hurt it a moment ago, or one near its post that it can get to. Sets
+## the path to it.
 ## Enemies it is touching fight back, also if it can't fight itself.
 func _choose_target(unit: PlayerUnit) -> HordeUnit:
 	if unit.is_climbing():
@@ -882,24 +914,43 @@ func _choose_target(unit: PlayerUnit) -> HordeUnit:
 	):
 		return in_reach
 
+	if unit.assailant != null and not is_passing and _go_after(
+		unit, unit.assailant, maxf(unit.data.guard_range, from.distance_to(unit.assailant.position))
+	):
+		unit.strikes_back = true
+		return unit.assailant
+
 	near_post.sort_custom(func(a: HordeUnit, b: HordeUnit) -> bool:
 		if a.is_building() != b.is_building():
 			return b.is_building()
 		return from.distance_squared_to(a.position) < from.distance_squared_to(b.position))
 	for enemy: HordeUnit in near_post.slice(0, TARGETS_TRIED):
-		var goal := enemy.spot_towards(from)
-		var path := NavManager.find_path(from, goal, unit.travel)
-		if _leads_to(path, from, goal, unit):
-			unit.mover.follow(path)
-			BuildGrid.leave_stand(unit)
+		if _go_after(unit, enemy, unit.data.guard_range):
 			return enemy
 	return null
 
 
+## Set out to an enemy, if there is a way of at most twice so far. Returns false if there is none.
+func _go_after(unit: PlayerUnit, enemy: HordeUnit, how_far: float) -> bool:
+	var goal := enemy.spot_towards(unit.position)
+	var path := NavManager.find_path(unit.position, goal, unit.travel)
+	if not _leads_to(path, unit.position, goal, unit, how_far * 2.0):
+		return false
+	unit.mover.follow(path)
+	BuildGrid.leave_stand(unit)
+	return true
+
+
 ## True if a path ends close enough to hit something at a spot, without a long
 ## way around walls.
-func _leads_to(path: PackedVector3Array, from: Vector3, goal: Vector3, unit: PlayerUnit) -> bool:
-	if path.is_empty() or not unit.weapon.ability.can_reach(
+func _leads_to(
+		path: PackedVector3Array, from: Vector3, goal: Vector3, unit: PlayerUnit,
+		longest: float) -> bool:
+	if path.is_empty():
+		return false
+	var attack := unit.weapon.ability
+	# One that can't hit what is too close stops before the end.
+	if path[-1].distance_to(goal) >= attack.least_reach and not attack.can_reach(
 		path[-1], Terrain.ground_height(path[-1]), goal
 	):
 		return false
@@ -908,7 +959,7 @@ func _leads_to(path: PackedVector3Array, from: Vector3, goal: Vector3, unit: Pla
 	for point: Vector3 in path:
 		length += last.distance_to(point)
 		last = point
-	return length <= unit.data.guard_range * 2.0
+	return length <= longest
 
 
 ## Let everybody of a squad pick an enemy they can hit, not all the same one. Returns one that
@@ -1101,6 +1152,7 @@ func _remove_dead() -> void:
 			units.remove_at(i)
 			unit.target = null
 			unit.prey = null
+			unit.assailant = null
 			unit.queued = []
 			unit.march = null
 			if unit.squad != null:

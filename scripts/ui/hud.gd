@@ -1458,7 +1458,7 @@ func _refresh_tracker() -> void:
 	elif not _wave_spawner.is_done():
 		var warning := _wave_spawner.time_to_warning()
 		if warning >= 0.0:
-			lines.append("Others are warned in %s, unless you destroy those you found." % clock(warning))
+			lines.append("The others are warned in %s." % clock(warning))
 		lines.append("%s: %s" % [
 			"Now" if _wave_spawner.is_spawning() else "Next",
 			_wave_spawner.current_wave().describe()
