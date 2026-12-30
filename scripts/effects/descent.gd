@@ -16,13 +16,14 @@ var _flames: Array[Node3D] = []
 
 
 ## at is the middle of the building on flat ground, and floor the height it will stand at.
-static func start(parent: Node3D, data: BuildingData, at: Vector3, floor_height: float) -> Descent:
+static func start(
+		parent: Node3D, data: BuildingData, facing: int, at: Vector3, floor_height: float) -> Descent:
 	var result := Descent.new()
-	result._look = BuildingLook.create(data)
+	result._look = BuildingLook.create(data, facing)
 	result.add_child(result._look)
 	# The slab belongs to the ground, and would hide the flames.
 	result._look.get_node("Slab").visible = false
-	result._add_engines(data.footprint)
+	result._add_engines(data.turned(facing))
 	result.position = at + Vector3(0.0, floor_height + HEIGHT, 0.0)
 	parent.add_child(result)
 	var tween := result.create_tween()

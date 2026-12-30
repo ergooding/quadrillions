@@ -10,6 +10,11 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-30
 
+### A circle goes down on the fogged map first, and then the Town Hall lands in it
+- **Decided by Evan:** the player picks a spot for a circle to go down on over a completely fogged map. When it is down, the area within it is revealed. From there the player places the "civic center" and selects which way its front faces by clicking and dragging. This replaces the look over the map in "The player chooses where the Town Hall lands", and what shows before the landing in "Fog has two levels".
+- **Result:** in `main`, for every run, Waves and debug mode included. `CircleScreen` and `LandingScreen`.
+- **Unconfirmed:** that "civic center" means the Town Hall. That the circle has the 30 cells the landing zone had, and can go anywhere on the map where all of it fits. That a line shows the border of the map meanwhile, because mist looks the same beyond it, and that there are no clouds. That the locals settle once the circle is down, at least 75 cells from its middle, so that nobody lands beside them by bad luck, and that the same map number therefore gives the same land but not the same settlements. That a starting deposit is added if there is little stone or timber near the middle of the circle. That it can't go down where the Town Hall has fewer than 100 spots to land. That a circle that is down can't be moved. That the count of stone, timber and room leaves out what lies outside the circle. That in Waves all of the map shows after the landing, as before.
+
 ### Waves are stronger the longer the player waits
 - **Decided by Evan:** the power of the first wave goes up with the time that has elapsed in the mission, and all waves are relative to the first.
 - **Result:** in `main`. `WavePlan.set_wait`, with `free_wait` and `wait_per_wave` in the files in `resources/wave_data/`. Until now, waiting before the first contact cost nothing.
@@ -805,6 +810,7 @@ A run starts with a look over the whole map. The player picks a spot within a ce
 - **Why:** Evan wants the player to make a choice about which resources to prioritize.
 - **Result:** in `main`, for skirmishes, debug mode and expeditions.
 - **Unconfirmed:** that "command center" means the Town Hall. That the radius is 30 cells around the middle of the map, never closer than 45 cells to a native settlement, with one open cell on every side. That the screen counts the stone, timber and room in the building area and the way to the nearest natives. That the middle keeps its deposits, so it is always a safe choice, and other spots can have more of one and less of the other. That time only starts after the landing, and that a landing can't be taken back. That the same number still gives the same map, but how the natives walk also depends on the landing. How the descent looks.
+- **Status:** since 2026-12-29 a circle goes down first, on a fogged map. See "A circle goes down on the fogged map first, and then the Town Hall lands in it".
 
 ### Armies march together and can dig in
 An army is what the player selects or keeps under a number. Dig in turns it into a closed ring that the swarm goes for like for a building.

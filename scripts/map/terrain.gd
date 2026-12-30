@@ -51,6 +51,8 @@ var _planned: Dictionary = {}
 ## Footprint -> the cells whose ground it can shape. See _spread_of.
 var _spreads: Dictionary = {}
 var _outdated: bool = false
+## What made the map, until the natives have settled for good.
+var _generator: MapGenerator = null
 var _texture: ImageTexture = null
 
 
@@ -72,14 +74,16 @@ func begin(recipe: MapRecipe, civilization: Civilization = null, settlements: in
 		next_seed = randi_range(1, 999999)
 	if civilization == null:
 		civilization = Civilization.of_seed(next_seed)
-	var new_map := MapGenerator.generate(recipe, civilization, next_seed, settlements)
+	var generator := MapGenerator.begin(recipe, civilization, next_seed, settlements)
 	next_seed = 0
-	begin_on(new_map)
+	begin_on(generator.map())
+	_generator = generator
 
 
 ## Start a run on a map that is there already, such as one from a saved game.
 func begin_on(new_map: MapData) -> void:
 	map = new_map
+	_generator = null
 	BuildGrid.closed_ground = map.closed_cells()
 	_planes = {}
 	_planned = {}
@@ -91,6 +95,13 @@ func begin_on(new_map: MapData) -> void:
 		_highest = maxf(_highest, height)
 	_outdated = true
 	_draw()
+
+
+## The run starts around a cell, and the natives settle away from it. Call it right after begin,
+## before anything else reads what is on the map.
+func settle_around(cell: Vector2i) -> void:
+	_generator.settle_around(Vector2(cell) + Vector2.ONE * 0.5)
+	begin_on(map)
 
 
 ## The Town Hall is going to stand with its middle on a cell. Call it before anything is built

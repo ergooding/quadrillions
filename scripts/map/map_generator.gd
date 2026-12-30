@@ -54,6 +54,11 @@ var _steepness: PackedFloat32Array = PackedFloat32Array()
 var _wetness: PackedFloat32Array = PackedFloat32Array()
 ## Per cell: steps to the Town Hall, where there is a way.
 var _steps: PackedInt32Array = PackedInt32Array()
+## The middle of where a run starts, in cells: the middle of the map, until settle_around.
+var _start: Vector2 = Vector2.ONE * SIZE * 0.5
+## The scenery and its types before the starting deposits and everything that natives do.
+var _wild: PackedByteArray = PackedByteArray()
+var _wild_types: Array[SceneryData] = []
 var _least_settlements: int = 0
 var _most_settlements: int = 0
 
@@ -62,14 +67,43 @@ var _most_settlements: int = 0
 static func generate(
 		recipe: MapRecipe, civilization: Civilization, run_seed: int,
 		settlements: int = 0) -> MapData:
+	return begin(recipe, civilization, run_seed, settlements)._map
+
+
+## The same, but returns the generator, for settle_around.
+static func begin(
+		recipe: MapRecipe, civilization: Civilization, run_seed: int,
+		settlements: int = 0) -> MapGenerator:
 	var generator := MapGenerator.new()
 	generator._most_settlements = settlements if settlements > 0 else recipe.most_settlements
 	generator._least_settlements = settlements if settlements > 0 else recipe.least_settlements
 	for attempt: int in range(TRIES):
 		if generator._try(recipe, civilization, run_seed, attempt):
-			return generator._map
+			return generator
 	push_warning("MapGenerator: no good map for seed %d" % run_seed)
-	return generator._map
+	return generator
+
+
+## The map that was made last.
+func map() -> MapData:
+	return _map
+
+
+## Let the natives settle anew, now that it is known where on the map the run starts, so that
+## none live close to it. The land stays the same, but for the starting deposits. If there are
+## too few good spots, they take poorer ones and move closer together.
+func settle_around(start: Vector2) -> void:
+	_start = start
+	for leniency: float in [0.0, 0.5, 1.0]:
+		_map.scenery = _wild.duplicate()
+		_map.scenery_types = _wild_types.duplicate()
+		_map.settlements.clear()
+		_map.territories.clear()
+		_map.deposits.clear()
+		_inhabit(leniency)
+		if _map.settlements.size() >= _least_settlements:
+			return
+	push_warning("MapGenerator: too few settlements for seed %d" % _map.run_seed)
 
 
 ## Make a map. Returns whether it is good enough to play on.
@@ -92,20 +126,27 @@ func _try(recipe: MapRecipe, civilization: Civilization, run_seed: int, attempt:
 	var share := float(closed) / (SIZE * SIZE)
 	_make_forests()
 	_make_outcrops()
-	_find_reach()
-	_add_starting_deposit(DENSE_ROCKS, 5)
-	_add_starting_deposit(DENSE_TREES, 6)
-	# Those are in the way too.
-	_find_reach()
-	_make_settlements()
-	_make_territories()
-	_make_finds()
-	_fill_deposits()
+	_wild = _map.scenery.duplicate()
+	_wild_types = _map.scenery_types.duplicate()
+	_inhabit()
 	return (
 		share >= recipe.least_closed and share <= recipe.most_closed
 		and _map.reachable.count(1) >= recipe.least_reachable * SIZE * SIZE
 		and _map.settlements.size() >= _least_settlements
 	)
+
+
+## The layers that depend on where the run starts. leniency goes from 0 to 1, see settle_around.
+func _inhabit(leniency: float = 0.0) -> void:
+	_find_reach()
+	_add_starting_deposit(DENSE_ROCKS, 5)
+	_add_starting_deposit(DENSE_TREES, 6)
+	# Those are in the way too.
+	_find_reach()
+	_make_settlements(leniency)
+	_make_territories()
+	_make_finds()
+	_fill_deposits()
 
 
 ## Work out again what depends on where the Town Hall stands: how far it is to the
@@ -139,6 +180,10 @@ func _noise(layer: int, size: float, octaves: int) -> FastNoiseLite:
 
 static func _from_middle(x: float, y: float) -> float:
 	return Vector2(x - SIZE * 0.5, y - SIZE * 0.5).length()
+
+
+func _from_start(x: float, y: float) -> float:
+	return Vector2(x, y).distance_to(_start)
 
 
 ## Divide the map into plateaus: every corner belongs to the nearest of many spots, with
@@ -468,16 +513,17 @@ func _is_near_cliff(cell: Vector2i) -> bool:
 	return false
 
 
-## Every map must have both resources close to the Town Hall. If there is too little, a
+## Both resources must be close to where the run starts, if there is land. If there is too little, a
 ## patch with a ragged outline is added, which is in the way like any other.
 func _add_starting_deposit(kind: int, layer: int) -> void:
 	var resource := DepositAbility.of(_map.scenery_types[kind]).resource
 	var count := 0
-	var nearby := Rect2i(SIZE / 2, SIZE / 2, 1, 1).grow(ceili(_recipe.starting_distance))
+	var nearby := Rect2i(Vector2i(_start), Vector2i.ONE).grow(
+		ceili(_recipe.starting_distance)).intersection(Rect2i(0, 0, SIZE, SIZE))
 	for x: int in range(nearby.position.x, nearby.end.x):
 		for y: int in range(nearby.position.y, nearby.end.y):
 			if (
-				_from_middle(x, y) <= _recipe.starting_distance
+				_from_start(x, y) <= _recipe.starting_distance
 				and _map.resource_at(Vector2i(x, y)) == resource
 			):
 				count += 1
@@ -490,7 +536,7 @@ func _add_starting_deposit(kind: int, layer: int) -> void:
 	# Of a few random spots, take the one with the most room.
 	for i: int in range(12):
 		var way := Vector2.RIGHT.rotated(rng.randf() * TAU) * (_recipe.starting_distance - 3.0)
-		var spot := Vector2i((Vector2.ONE * SIZE * 0.5 + way).floor())
+		var spot := Vector2i((_start + way).floor())
 		var room := _free_around(spot, 5).size()
 		if room > most_room:
 			most_room = room
@@ -515,14 +561,19 @@ func _free_around(middle: Vector2i, reach: int) -> Array[Vector2i]:
 	for x: int in range(middle.x - reach, middle.x + reach + 1):
 		for y: int in range(middle.y - reach, middle.y + reach + 1):
 			var i := y * SIZE + x
-			if _map.reachable[i] == 1 and _map.scenery[i] == NOTHING:
+			if (
+				BuildGrid.contains(Vector2i(x, y))
+				and _map.reachable[i] == 1 and _map.scenery[i] == NOTHING
+			):
 				result.append(Vector2i(x, y))
 	return result
 
 
 ## Natives live where there is a lot to collect around them, or on flat land by the
 ## water. Takes the best spots that are far enough from the Town Hall and each other.
-func _make_settlements() -> void:
+func _make_settlements(leniency: float) -> void:
+	var least_worth := _recipe.least_worth * (1.0 - leniency)
+	var spacing := _recipe.settlement_spacing * (1.0 - leniency * 0.4)
 	var deposits := PackedByteArray()
 	deposits.resize(SIZE * SIZE)
 	var water := PackedByteArray()
@@ -551,7 +602,7 @@ func _make_settlements() -> void:
 		for x: int in range(SPOT_EDGE, SIZE - SPOT_EDGE - side, SPOT_STEP):
 			var area := Rect2i(x, y, side, side)
 			if (
-				_from_middle(x + side * 0.5, y + side * 0.5) < _recipe.settlement_distance
+				_from_start(x + side * 0.5, y + side * 0.5) < _recipe.settlement_distance
 				or _count(closed_sums, area) > 0
 				or _count(flat_sums, area) < side * side * 0.6
 			):
@@ -569,7 +620,7 @@ func _make_settlements() -> void:
 			spot.reason = (
 				Settlement.Reason.RESOURCES if riches >= shore else Settlement.Reason.WATER
 			)
-			if spot.worth >= _recipe.least_worth:
+			if spot.worth >= least_worth:
 				spots.append(spot)
 	spots.sort_custom(func(a: Settlement, b: Settlement) -> bool:
 		if a.worth != b.worth:
@@ -579,7 +630,7 @@ func _make_settlements() -> void:
 		if _map.settlements.size() == _most_settlements:
 			break
 		if _map.settlements.all(func(other: Settlement) -> bool:
-			return other.center().distance_to(spot.center()) >= _recipe.settlement_spacing
+			return other.center().distance_to(spot.center()) >= spacing
 		):
 			_settle(spot, closed_sums)
 	# What they cleared is open now.
@@ -773,7 +824,7 @@ func _can_live(cell: Vector2i, zone: NativeGroup.Zone) -> bool:
 		for y: int in range(cell.y - 1, cell.y + 2):
 			if _map.reachable[y * SIZE + x] == 0:
 				return false
-	var away := _from_middle(cell.x, cell.y)
+	var away := _from_start(cell.x, cell.y)
 	if away < _recipe.landing_radius:
 		return false
 	if zone != NativeGroup.Zone.SETTLEMENT:
@@ -815,7 +866,7 @@ func _make_finds() -> void:
 		var at := Vector3(cell.x + 0.5, 0.0, cell.y + 0.5)
 		if (
 			_is_bare(cell)
-			and _from_middle(cell.x, cell.y) >= _recipe.landing_radius + _recipe.find_distance
+			and _from_start(cell.x, cell.y) >= _recipe.landing_radius + _recipe.find_distance
 			and not _map.settlements.any(func(settlement: Settlement) -> bool:
 				return settlement.area.grow(8).has_point(cell))
 			and _map.territories.all(func(other: Territory) -> bool: return not other.has_spot(at))

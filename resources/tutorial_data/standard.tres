@@ -30,12 +30,19 @@ title = "Your first world"
 detail = "Take some cargo along with + if you like, and launch the expedition below. If it goes wrong here, that costs no charter."
 lines = PackedStringArray("Three charters, one Town Hall, and me. That's the lot.", "This world is small. Take it, and the others open up.")
 
+[sub_resource type="Resource" id="circle"]
+script = ExtResource("step_script")
+id = "circle"
+title = "Choose where to go down"
+detail = "Click anywhere to bring the yellow circle down. You will see what is inside it, and the Town Hall lands there."
+lines = PackedStringArray("Nobody has mapped this. I did ask.", "Point somewhere, and we'll light that much of it.")
+
 [sub_resource type="Resource" id="landing"]
 script = ExtResource("step_script")
 id = "landing"
-title = "Choose where to land"
-detail = "Click in the yellow zone, close to rocks\nand trees. You can build around it."
-lines = PackedStringArray("The Town Hall lands where you point, and then it stays.", "Near rocks and trees, please.", "Novice Tamsin is marking the spot. She's been told to move.")
+title = "Place the Town Hall"
+detail = "Click inside the circle, close to rocks and trees. You can build around it. To choose where its front looks, hold the button and drag."
+lines = PackedStringArray("Where you point, it lands and stays.", "Near rocks and trees, please.", "Novice Tamsin is marking the spot. She's been told to move.")
 
 [sub_resource type="Resource" id="homecoming"]
 script = ExtResource("step_script")
@@ -264,6 +271,7 @@ check = SubResource("conquest_check")
 script = ExtResource("data_script")
 speaker = ExtResource("quartermaster")
 departure = SubResource("departure")
+circle = SubResource("circle")
 landing = SubResource("landing")
 homecoming = SubResource("homecoming")
 steps = Array[ExtResource("step_script")]([SubResource("look"), SubResource("pause"), SubResource("stone"), SubResource("timber"), SubResource("supplies"), SubResource("towers"), SubResource("walls"), SubResource("barracks"), SubResource("scout"), SubResource("contact"), SubResource("wave"), SubResource("laboratory"), SubResource("research"), SubResource("army"), SubResource("chapel"), SubResource("marksmen"), SubResource("conquest")])

@@ -20,12 +20,13 @@ var explored: PackedByteArray = PackedByteArray()
 var vision: Vision = null
 var weather: Weather = null
 
+var _dark: ShaderMaterial = null
 var _mist: ShaderMaterial = null
 var _edge: MistEdge = null
 
 
 func _ready() -> void:
-	_add_sheet(preload("res://scripts/vision/fog.gdshader"), DARK_PRIORITY)
+	_dark = _add_sheet(preload("res://scripts/vision/fog.gdshader"), DARK_PRIORITY)
 	_mist = weather.follow(_add_sheet(preload("res://scripts/vision/mist.gdshader"), MIST_PRIORITY))
 	_edge = MistEdge.new(_mist, explored)
 	_mist.set_shader_parameter("bottom", weather.recipe.cloud_height)
@@ -42,6 +43,14 @@ func _process(delta: float) -> void:
 		_edge.follow(vision.explored_cells())
 	_edge.advance(delta)
 	_show()
+
+
+## Follow another picture from now on. The mist draws back from what is explored in it.
+func change_to(picture: Texture2D, cells: PackedByteArray) -> void:
+	texture = picture
+	_dark.set_shader_parameter("fog", picture)
+	_mist.set_shader_parameter("fog", picture)
+	_edge.follow(cells)
 
 
 func _show() -> void:

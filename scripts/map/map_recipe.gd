@@ -85,7 +85,7 @@ extends Resource
 ## Natives only settle on spots at least this good, from 0 to 1.
 @export var least_worth: float = 0.4
 @export var most_settlements: int = 5
-## Least distances in cells to the middle of the map and to each other. The first must be larger
+## Least distances in cells to the middle of the landing circle and to each other. The first must be larger
 ## than landing_radius by as much as the Town Hall sees, or a run could start beside natives.
 @export var settlement_distance: float = 75.0
 @export var settlement_spacing: float = 42.0
@@ -115,10 +115,13 @@ extends Resource
 @export var find_distance: float = 5.0
 
 @export_group("Landing")
-## The player picks a spot for the Town Hall within this distance of the middle of the map.
+## The radius of the circle that the player brings down on the map, and that the Town Hall lands
+## in.
 @export var landing_radius: float = 30.0
 ## There must be this many open cells on every side of it.
 @export var landing_room: int = 1
+## The circle can't go down where the Town Hall has fewer spots to land than this.
+@export var landing_spots: int = 100
 
 @export_group("Checks")
 ## A map with fewer settlements than this is thrown away.

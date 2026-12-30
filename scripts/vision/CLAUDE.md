@@ -9,6 +9,7 @@
 - **Unexplored land looks the same as what lies beyond the map.** Both are `sky_at` in `sky.gdshaderinc`. Don't give the mist over the map a height or a look of its own, or its edge shows.
 - **The mist may veil the outermost cells of explored land, but not units, buildings and enemies there.** `mist.gdshader` tells them from scenery by their `ROUGHNESS`, see `SCENERY` in `cel.gdshaderinc`. The dark and the mist have soft edges, but what counts as explored doesn't change.
 - The look of the mist may only depend on where one looks from and to, never on the land in it.
+- **Before the landing nothing shows at all**, in every mode. `main.gd` covers the map with a `FogLook` of its own, and `FogLook.change_to` reveals the landing circle.
 - **The first contact is the moment any cell of a settlement comes into sight.** `Vision.settlement_found` starts the waves.
 - **How far something sees** is its `SightAbility`. Everything the player owns needs one, except walls. It is a plain circle; heights don't matter.
 - The simulation never asks `Vision`: natives and towers do the same with and without fog. Fog is a setting of the `GameMode`, and debug mode can turn it on and off.

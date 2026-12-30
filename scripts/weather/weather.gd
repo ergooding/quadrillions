@@ -38,6 +38,9 @@ var sun: DirectionalLight3D = null
 ## What save returned, for a game that is loaded. Otherwise the weather starts from the seed.
 var saved: Dictionary = {}
 
+## No clouds, however high the camera is, while nothing of the map has been seen.
+var hides_clouds: bool = false
+
 var _maps: WeatherMaps = null
 var _task: int = -1
 ## How the maps were at the step that is being left behind, and at the one after it. A saved game
@@ -284,7 +287,7 @@ func _build_clouds() -> void:
 func _show_clouds() -> void:
 	var height := camera_rig.get_camera().global_position.y
 	var shown := smoothstep(CLOUDS_FROM, CLOUDS_FULL, height)
-	_clouds.visible = shown > 0.0
+	_clouds.visible = shown > 0.0 and not hides_clouds
 	_clouds_material.set_shader_parameter("shown", shown)
 
 

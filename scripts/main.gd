@@ -136,36 +136,51 @@ func _ready() -> void:
 		Terrain.begin(_setup.world_type.map_recipe, _setup.civilization, _setup.settlements)
 	at = Telemetry.note("start: map", at)
 	_map = Terrain.map
+	_build_environment()
+	_build_lighting()
+	_build_camera()
+	_build_weather()
+	at = Telemetry.note("start: weather", at)
+	_load_building_data()
+	var picks_landing := _setup.picks_landing and not _is_loading()
+	var circle := Vector2i.ZERO
+	var fog: FogLook = null
+	if picks_landing:
+		set_process(false)
+		set_process_unhandled_input(false)
+		fog = _cover_map()
+		_weather.hides_clouds = true
+		var circle_screen := _build_circle_screen()
+		circle = await circle_screen.dropped
+		at = Telemetry.now()
+		# Everything below may read what lives and lies on the map.
+		Terrain.settle_around(circle)
+		at = Telemetry.note("start: natives around the circle", at)
+		circle_screen.queue_free()
+		_weather.hides_clouds = false
 	if _has_fog() and not _is_loading():
 		for settlement: Settlement in _map.settlements:
 			settlement.is_revealed = false
 		for territory: Territory in _map.territories:
 			territory.is_known = false
-	_build_environment()
-	_build_lighting()
-	_build_camera()
 	_build_nav_region()
 	at = Telemetry.note("start: open ground for the navmesh", at)
 	_build_ground()
 	at = Telemetry.note("start: ground", at)
-	_build_weather()
-	at = Telemetry.note("start: weather", at)
 	_start_economy()
 	_build_scenery()
 	at = Telemetry.note("start: scenery", at)
-	_load_building_data()
 	# Everything from here on may ask where the Town Hall is.
 	var landing: LandingScreen = null
 	var known_before: Array[Rect2i] = []
-	if _setup.picks_landing and not _is_loading():
-		landing = _build_landing()
-		if _has_fog():
-			known_before = landing.zone.seen_from_orbit()
-			var known := Vision.picture_of(known_before, Vision.IN_SIGHT)
-			landing.add_child(_make_fog(ImageTexture.create_from_image(known), known.get_data()))
-		set_process(false)
-		set_process_unhandled_input(false)
+	var facing := 0
+	if picks_landing:
+		landing = _build_landing(circle)
+		known_before = landing.zone.revealed()
+		var known := Vision.picture_of(known_before, Vision.IN_SIGHT)
+		fog.change_to(ImageTexture.create_from_image(known), known.get_data())
 		Terrain.land_at(await landing.landed)
+		facing = landing.facing
 	at = Telemetry.now()
 	_build_buildings_parent()
 	_build_hud()
@@ -184,9 +199,10 @@ func _ready() -> void:
 	if _is_loading():
 		_restore_run()
 	else:
-		_place_town_hall_at_start()
+		_place_town_hall_at_start(facing)
 	if landing != null:
 		landing.queue_free()
+		fog.queue_free()
 		set_process(true)
 		set_process_unhandled_input(true)
 	if not _is_loading():
@@ -262,6 +278,8 @@ func _build_ground() -> void:
 	_ground_material.shader = preload("res://scripts/map/ground.gdshader")
 	_ground_material.set_shader_parameter("painted", preload("res://resources/textures/ground.png"))
 	Terrain.drape(_ground_material)
+	# Wind and rain show on the water.
+	_weather.follow(_ground_material)
 	_paint_terrain()
 	var field := GroundField.new()
 	field.name = "Ground"
@@ -325,8 +343,6 @@ func _build_weather() -> void:
 	_weather.sun = _sun
 	_weather.saved = _saved.get("weather", {})
 	add_child(_weather)
-	# Wind and rain show on the water.
-	_weather.follow(_ground_material)
 
 
 func _start_economy() -> void:
@@ -415,11 +431,35 @@ func _build_territories() -> void:
 	add_child(territories)
 
 
-## Let the player pick where the Town Hall lands.
-func _build_landing() -> LandingScreen:
+## Nobody has seen anything of the map before the landing, whatever the mode.
+func _cover_map() -> FogLook:
+	var nothing := Vision.picture_of([], Vision.IN_SIGHT)
+	var fog := _make_fog(ImageTexture.create_from_image(nothing), nothing.get_data())
+	fog.name = "LandingFog"
+	add_child(fog)
+	return fog
+
+
+## Let the player pick which part of the map to land in.
+func _build_circle_screen() -> CircleScreen:
+	var screen := CircleScreen.new()
+	screen.name = "Circle"
+	screen.map = _map
+	screen.data = _type_of("town_hall")
+	screen.camera_rig = _camera_rig
+	if _setup.tutorial() != null:
+		screen.note = _setup.tutorial().circle
+		screen.speaker = _setup.tutorial().speaker
+	screen.leave_requested.connect(_leave)
+	add_child(screen)
+	return screen
+
+
+## Let the player pick where in the circle the Town Hall lands.
+func _build_landing(circle: Vector2i) -> LandingScreen:
 	var screen := LandingScreen.new()
 	screen.name = "Landing"
-	screen.zone = LandingZone.new(_map, _type_of("town_hall"))
+	screen.zone = LandingZone.new(_map, _type_of("town_hall"), circle)
 	screen.camera_rig = _camera_rig
 	screen.ground_material = _ground_material
 	if _setup.tutorial() != null:
@@ -530,12 +570,13 @@ func _type_of(id: String) -> BuildingData:
 
 
 ## The Town Hall costs nothing and stands from the start, where it landed.
-func _place_town_hall_at_start() -> void:
+func _place_town_hall_at_start(facing: int) -> void:
 	var data := _type_of("town_hall")
-	var cell := _map.home - data.footprint / 2
-	var node := _placer.build_node(data, cell)
+	var size := data.turned(facing)
+	var cell := _map.home - size / 2
+	var node := _placer.build_node(data, cell, facing)
 	_buildings_parent.add_child(node)
-	BuildGrid.place_building(cell, data.footprint, node, data)
+	BuildGrid.place_building(cell, size, node, data)
 
 
 func _spawn_starting_units() -> void:
