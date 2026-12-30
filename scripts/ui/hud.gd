@@ -18,7 +18,10 @@ signal wall_tool_requested(tool: BuildingPlacer.Tool)
 signal from_edge_requested
 ## The player pressed one of the orders for the selected units.
 signal order_requested(command: UnitOrders.Command)
+## Call off an action. This never leaves a menu; that is back_requested.
 signal cancel_requested
+## Go back to the previous menu. This never calls off an action; that is cancel_requested.
+signal back_requested
 ## An icon of what is selected was clicked; see Selection.pick.
 signal selection_picked(things: Array, with_shift: bool)
 signal pause_requested
@@ -51,23 +54,27 @@ const WIDE_MINIMAP_SIZE: float = 300.0
 const WIDE_ASPECT: float = 2.0
 ## How far the minimap reaches into the window, up and to the right.
 const SIDE_HEIGHT: float = MINIMAP_SIZE + MARGIN * 2.0 - BEYOND
-const BUTTON_SIZE := Vector2(66.0, 66.0)
+const BUTTON_SIZE := Vector2(64.0, 66.0)
 const BUTTON_GAP: float = 3.0
 const COLUMNS: int = 4
 const ROWS: int = 2
 ## Command slots for buildings, orders and actions. After them comes a column for taking something
-## back.
+## away: demolishing, and calling off what is going on.
 const BUILD_SLOTS: int = COLUMNS * ROWS
 const DEMOLISH_SLOT: int = BUILD_SLOTS
 ## A page of the build menu can use the slot of the demolish button too, which is only there while a
 ## building is selected.
 const PAGE_SLOTS: int = BUILD_SLOTS + 1
-const BACK_SLOT: int = BUILD_SLOTS + 1
-const BACK_GAP: float = 8.0
+const CANCEL_SLOT: int = BUILD_SLOTS + 1
+const SIDE_GAP: float = 8.0
 const INNER_HEIGHT: float = BUTTON_SIZE.y * ROWS + BUTTON_GAP * (ROWS - 1)
+## Going back has a place of its own before all other commands, far from Cancel. Nothing else ever
+## uses either place, and both stay empty while there is nothing to go back to or call off.
+const BACK_SIZE := Vector2(32.0, INNER_HEIGHT)
 const CONSOLE_HEIGHT: float = INNER_HEIGHT + MARGIN * 2.0 - BEYOND
 const CARD_WIDTH: float = (
-	BUTTON_SIZE.x * (COLUMNS + 1) + BUTTON_GAP * (COLUMNS - 1) + BACK_GAP + MARGIN * 2.0 - BEYOND)
+	BACK_SIZE.x + SIDE_GAP + BUTTON_SIZE.x * (COLUMNS + 1) + BUTTON_GAP * (COLUMNS - 1) + SIDE_GAP
+	+ MARGIN * 2.0 - BEYOND)
 ## What is selected fills the space between the two in the narrowest window, and no more.
 const INFO_WIDTH: float = 1280.0 - SIDE_HEIGHT - CARD_WIDTH
 const PORTRAIT_SIZE := Vector2(100.0, INNER_HEIGHT)
@@ -747,6 +754,38 @@ func is_page_open() -> bool:
 	return are_actions_open() and not _pages.is_empty()
 
 
+## True while the command buttons are a menu that was opened from another.
+func is_menu_open() -> bool:
+	return (
+		is_page_open() or is_category_open()
+		# The orders of the units can't show while something is placed.
+		or is_build_menu_of_units() and not _placer.is_placing())
+
+
+## Go back to the menu that this one was opened from.
+func close_menu() -> void:
+	if is_page_open():
+		close_page()
+	elif is_category_open():
+		close_category()
+	else:
+		close_build_menu()
+
+
+## True if there is a selection to let go of that nothing is being done with.
+func can_let_go() -> bool:
+	return (
+		not _selection.all().is_empty() and not _placer.is_placing() and not _unit_orders.is_aiming())
+
+
+## True if a building that leads the selection is making something that can be called off.
+func _is_making() -> bool:
+	return _selection.leading_buildings().any(func(building: Node3D) -> bool:
+		return (
+			not _training.queue_of(building).is_empty() or _upgrades.is_upgrading(building)
+			or not _improvements.jobs_of(building).is_empty() or _research.is_busy(building)))
+
+
 func close_page() -> void:
 	_pages.pop_back()
 	_refresh_commands()
@@ -1367,14 +1406,19 @@ func _build_command_panel() -> void:
 	_demolish_button.pressed.connect(press_demolish)
 	_attach_tooltip(_demolish_button, "Demolish", "[%s]" % DEMOLISH_KEY, func() -> String:
 		return "Remove what is selected and get its full cost back. Click or press the key twice.")
-	_cancel_button = _add_command(BACK_SLOT, UiArt.icon("cancel"), "")
+	_cancel_button = _add_command(CANCEL_SLOT, UiArt.icon("cancel"), "")
 	_cancel_button.pressed.connect(func() -> void: cancel_requested.emit())
 	_attach_tooltip(_cancel_button, "Cancel", "[Esc]", func() -> String:
-		return "Stop placing, take back the last thing this building is making, or let go of the selection.")
-	_back_button = _add_command(BACK_SLOT, UiArt.icon("back"), "")
-	_back_button.pressed.connect(func() -> void: cancel_requested.emit())
+		return "Stop placing or giving an order, or take back the last thing this building is making.")
+	_back_button = ConsoleButton.new()
+	_back_button.icon = UiArt.icon("back")
+	_back_button.has_small_icon = true
+	_back_button.position = Vector2(MARGIN, MARGIN)
+	_back_button.size = BACK_SIZE
+	panel.add_child(_back_button)
+	_back_button.pressed.connect(func() -> void: back_requested.emit())
 	_attach_tooltip(_back_button, "Back", "[Esc]", func() -> String:
-		return "Go back one step.")
+		return "Go to the previous menu, or let go of the selection. What is going on goes on.")
 
 
 func _build_messages() -> void:
@@ -1533,9 +1577,9 @@ func _add_command(slot: int, icon: Texture2D, hotkey: String) -> ConsoleButton:
 	var at := (
 		Vector2(slot % COLUMNS, slot / COLUMNS) if slot < BUILD_SLOTS
 		else Vector2(COLUMNS, slot - BUILD_SLOTS))
-	button.position = Vector2(MARGIN, MARGIN) + at * (BUTTON_SIZE + Vector2.ONE * BUTTON_GAP)
+	button.position = Vector2(MARGIN + BACK_SIZE.x + SIDE_GAP, MARGIN) + at * (BUTTON_SIZE + Vector2.ONE * BUTTON_GAP)
 	if slot >= BUILD_SLOTS:
-		button.position.x += BACK_GAP - BUTTON_GAP
+		button.position.x += SIDE_GAP - BUTTON_GAP
 	_root.get_node("Commands").add_child(button)
 	return button
 
@@ -2327,14 +2371,8 @@ func _refresh_commands() -> void:
 	_demolish_button.visible = can_demolish()
 	if _demolish_button.active != _is_demolish_armed():
 		_demolish_button.active = _is_demolish_armed()
-	# Both sit in the last slot and go back one step; see main.gd.
-	_back_button.visible = placing == null and (
-		is_category_open() or is_build_menu_of_units() or is_page_open()
-	)
-	_cancel_button.visible = not _back_button.visible and (
-		placing != null or _selection.building != null
-		or _selection.unit != null or _selection.own_unit != null
-	)
+	_back_button.visible = is_menu_open() or can_let_go()
+	_cancel_button.visible = placing != null or _unit_orders.is_aiming() or _is_making()
 	# A button that disappears under the cursor does not report the mouse leaving.
 	if _tooltip.visible:
 		var hovered := _root.get_viewport().gui_get_hovered_control()

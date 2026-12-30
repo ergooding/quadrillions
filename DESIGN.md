@@ -171,6 +171,7 @@ Building relative to other buildings only works if the player can see the rules,
 The map gets as much of the window as possible.
 - **The top bar** has everything that counts at any time: resources, the pause button, the next wave with the health of the Town Hall below it and the button to call it, the number of units, locals and kills, policies, the handbook and the menu.
 - **At the bottom** are the minimap on the left and the commands on the right. What is selected or being placed shows beside the commands, and only while there is something.
+- **Cancel and Back** are two buttons in two places that nothing else uses. Cancel, the red cross at the bottom right, calls off what is being placed or ordered, or takes back the last thing the selected building is making. It never leaves a menu. Back, the tall arrow at the left edge of the commands, goes to the previous menu, or lets go of the selection. It never calls anything off: what is being placed stays in hand, and training goes on.
 - **On an ultrawide screen**, more than twice as wide as high, what is selected is in the middle instead, the commands stay on the right, and the minimap in its corner is larger. Panels and letters are only as large as on a screen with 1080 lines, so the rest goes to the map.
 - **The mission** is a small sheet at the top right, which F9 hides, together with the task over the map if there is one.
 - **The menu** stops time and has saved games, settings, the handbook, another map or the way out, and a list of keys. Pausing with Space opens nothing, so that it doesn't get in the way of planning.
@@ -193,7 +194,7 @@ The controls are those of Warcraft 3, with its default keys. **A letter presses 
 | Click, hold and drag while placing a building | Turns its front to the cursor and places it there when the button is let go |
 | Q, E while placing a building | Turn it. For walls, these are the edge first and the circle |
 | P, U, R, Y | Train a worker, upgrade, repair, rally point |
-| Esc | One step back: calls off what is being placed or ordered, takes back the last unit in training, the last upgrade or research of a building, or lets go of the selection. With nothing of that left, it opens the menu, and closes it again |
+| Esc | One step of what Cancel and Back do: calls off what is being placed or ordered, takes back the last unit in training, the last upgrade or research of a building, or lets go of the selection. With nothing of that left, it opens the menu, and closes it again |
 | F11 | Call the next wave early, in the mode Waves |
 | F8 or the key left of 1, Backspace | The next idle worker, the Town Hall |
 | Arrow keys, edges of the window | Move the camera |
@@ -293,7 +294,7 @@ Selecting a building puts its own actions in place of the build menu. They follo
 | Towers | Upgrade damage, speed or range, choose a target, repair |
 | Everything else | Repair |
 
-- If there is more than fits, some buttons open a page of their own, and Cancel leads back.
+- If there is more than fits, some buttons open a page of their own, and Back leads back.
 - **Damage shows.** Buildings get soot, scratches and holes as they lose health, their lights go out, and from half of their health on they smoke (walls don't). Units and locals get wounds. Repairing or healing takes it away.
 - **Repair** restores a damaged building bit by bit, for up to half of what it cost. It takes at least one worker beside the building, and more are faster. Free workers come by themselves; a right click on a damaged building sends the selected ones. It stops if resources run out.
 - **Target**: a tower shoots at the nearest local, the toughest, the weakest, or the one closest to the Town Hall. Pick off medics and war machines with it.

@@ -1008,6 +1008,7 @@ func _wire_signals() -> void:
 	_hud.from_edge_requested.connect(_on_from_edge_requested)
 	_hud.demolish_requested.connect(_on_demolish_requested)
 	_hud.cancel_requested.connect(_on_cancel_requested)
+	_hud.back_requested.connect(_on_back_requested)
 	_hud.pause_requested.connect(_toggle_pause)
 	_hud.location_picked.connect(_camera_rig.go_to)
 	_hud.restart_requested.connect(func(run_seed: int) -> void:
@@ -1357,11 +1358,38 @@ func _on_undo_requested(redo: bool) -> void:
 	_hud.show_message(result[1], UiArt.GOLD if result[0] else UiArt.RED)
 
 
-## Go back one step: the walls being drawn, the box being dragged, an order waiting for a click,
-## placing, the build menu's page, the build menu of selected workers, what the selected
-## buildings are making, and finally the selection.
-## One step back. With nothing left to step back from, the menu opens.
+## The Cancel button: call off what is going on, the last thing first. It never leaves a menu.
 func _on_cancel_requested() -> void:
+	if not _call_off():
+		_cancel_work()
+
+
+## The Back button: the previous menu, or let go of the selection. It never calls anything off.
+func _on_back_requested() -> void:
+	if _hud.is_menu_open():
+		_hud.close_menu()
+	elif _hud.can_let_go():
+		_selection.clear()
+
+
+## Esc goes through everything that Cancel and Back do, one step at a time: what is in hand, the
+## menus, what the selected buildings are making, and the selection. With nothing of that left, the
+## menu of the game opens.
+func _step_back() -> void:
+	if _call_off():
+		return
+	if _hud.is_menu_open():
+		_hud.close_menu()
+	elif not _selection.all().is_empty():
+		if not _cancel_work():
+			_selection.clear()
+	elif not _is_over:
+		_hud.open_menu()
+
+
+## Call off what waits for the next click: the box being dragged, an order, the walls being drawn
+## or placing. Returns false if there is nothing.
+func _call_off() -> bool:
 	if _selection.is_drawing_box():
 		_selection.cancel_box()
 	elif _unit_orders.is_aiming():
@@ -1370,17 +1398,9 @@ func _on_cancel_requested() -> void:
 		_debug_mode.stop_placing()
 	elif _placer.is_placing():
 		_placer.cancel_step()
-	elif _hud.is_page_open():
-		_hud.close_page()
-	elif _hud.is_category_open():
-		_hud.close_category()
-	elif _hud.is_build_menu_of_units():
-		_hud.close_build_menu()
-	elif not _selection.all().is_empty():
-		if not _cancel_work():
-			_selection.clear()
-	elif not _is_over:
-		_hud.open_menu()
+	else:
+		return false
+	return true
 
 
 ## Call off the last thing that the leading buildings were told to make: a unit in training,
@@ -1603,7 +1623,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("toggle_pause"):
 		_toggle_pause()
 	elif event.is_action_pressed("build_cancel"):
-		_on_cancel_requested()
+		_step_back()
 	elif event.is_action_pressed("debug_nav"):
 		_nav_debug_visible = not _nav_debug_visible
 		_toggle_nav_debug(_nav_debug_visible)
@@ -1737,7 +1757,7 @@ func _press_button_key(key: InputEventKey) -> void:
 			if _is_hotkey(key, data.hotkey):
 				_on_build_requested(data)
 				return
-		if not _placer.is_placing():
+		if not _placer.is_placing() or not _hud.is_category_open():
 			for category: Array in HUD.CATEGORIES:
 				if _is_hotkey(key, category[4]):
 					_hud.open_category(category[0])
