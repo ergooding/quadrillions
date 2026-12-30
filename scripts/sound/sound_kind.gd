@@ -10,6 +10,11 @@ extends Resource
 ## heavier sound, and not several of the light ones.
 @export var many: Array[AudioStream] = []
 @export var many_from: int = 4
+## For blows: how many in a second it takes for many, instead of many_from. Fewer are heard one by
+## one, each as it lands. 0 to go by many_from.
+@export var many_pace: float = 0.0
+## Seconds between two of many then, on average, and each time different, so that they have no beat.
+@export var many_rest: float = 0.5
 ## Instead of both in the direct feed: the full weight of it, which the drone can't take in. Guns
 ## and whatever explodes have one.
 @export var close: Array[AudioStream] = []
@@ -22,3 +27,5 @@ extends Resource
 @export var most: int = 4
 ## How much higher or lower each can be, as a share.
 @export var variety: float = 0.12
+## How much quieter one can be than another, in decibels.
+@export var unevenness: float = 0.0

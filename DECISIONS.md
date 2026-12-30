@@ -10,6 +10,11 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-29
 
+### Melee clanks and crushes, in time with the attacks
+- **Decided by Evan:** melee should be "more metallic clank and crush than the steady drumbeat". Blows should be "synced up to attacks ideally, with the already layered sound only happening once the enemy counts get high". This replaces the thuds in "Blows have weight, and footsteps are dull"; its footsteps stay.
+- **Result:** in `main`. Blows are plates that meet, fold and grate, without a low note that falls, which made the drum. The hit is at the very beginning of each sound, which starts as the attack lands. The layered sounds only play when a kind of blow comes many times a second.
+- **Unconfirmed:** the sounds. That "high" is counted in blows and not in enemies: 22 a second of one kind for light blows and 12 for heavy ones, from both sides. That the layered sound then takes the place of the single ones and comes at uneven times, about 0.4 seconds apart. That each blow has five versions, and each time a different pitch and loudness.
+
 ### Forward Operating Bases are Civic, and get a new name
 - **Decided by Evan:** the Forward Operating Base is on the Civic page of the build menu, not Military, "despite the military name". It could be renamed too.
 - **Result:** in `main` (#68). This replaces the name and the page in "Building is only possible within a radius". Its id is still `forward_base`, so saved games keep theirs.

@@ -1,18 +1,25 @@
-[gd_resource type="Resource" script_class="SoundKind" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="SoundKind" load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/sound/sound_kind.gd" id="script"]
 [ext_resource type="AudioStream" path="res://resources/sounds/clash_1.wav" id="clash_1"]
 [ext_resource type="AudioStream" path="res://resources/sounds/clash_2.wav" id="clash_2"]
 [ext_resource type="AudioStream" path="res://resources/sounds/clash_3.wav" id="clash_3"]
+[ext_resource type="AudioStream" path="res://resources/sounds/clash_4.wav" id="clash_4"]
+[ext_resource type="AudioStream" path="res://resources/sounds/clash_5.wav" id="clash_5"]
 [ext_resource type="AudioStream" path="res://resources/sounds/clash_heavy_1.wav" id="clash_heavy_1"]
 [ext_resource type="AudioStream" path="res://resources/sounds/clash_heavy_2.wav" id="clash_heavy_2"]
 [ext_resource type="AudioStream" path="res://resources/sounds/clash_heavy_3.wav" id="clash_heavy_3"]
+[ext_resource type="AudioStream" path="res://resources/sounds/clash_heavy_4.wav" id="clash_heavy_4"]
+[ext_resource type="AudioStream" path="res://resources/sounds/clash_heavy_5.wav" id="clash_heavy_5"]
 
 [resource]
 script = ExtResource("script")
-sounds = Array[AudioStream]([ExtResource("clash_1"), ExtResource("clash_2"), ExtResource("clash_3")])
-many = Array[AudioStream]([ExtResource("clash_heavy_1"), ExtResource("clash_heavy_2"), ExtResource("clash_heavy_3")])
+sounds = Array[AudioStream]([ExtResource("clash_1"), ExtResource("clash_2"), ExtResource("clash_3"), ExtResource("clash_4"), ExtResource("clash_5")])
+many = Array[AudioStream]([ExtResource("clash_heavy_1"), ExtResource("clash_heavy_2"), ExtResource("clash_heavy_3"), ExtResource("clash_heavy_4"), ExtResource("clash_heavy_5")])
 loudness = -16.0
 weight = 0.15
-most = 3
-many_from = 3
+most = 5
+variety = 0.16
+unevenness = 4.0
+many_pace = 22.0
+many_rest = 0.4

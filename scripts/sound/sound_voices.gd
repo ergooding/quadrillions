@@ -29,6 +29,7 @@ class Happening:
 	var in_feed: bool = false
 	var rank: float = 0.0
 	var loudness: float = 0.0
+	var is_many: bool = false
 
 
 class Voice:
@@ -45,6 +46,8 @@ var vision: Vision = null
 var _voices: Array[Voice] = []
 var _waiting: Dictionary = {}   # kind -> place -> Happening
 var _left: float = GATHERING
+var _pace: Dictionary = {}    # kind -> how many there were in about the last second
+var _rests: Dictionary = {}   # kind -> seconds until many of it may be heard again
 
 
 func fill(mixer: SoundMixer) -> void:
@@ -78,6 +81,9 @@ func hear(kind: SoundKind, at: Vector3, count: float = 1.0, is_selected: bool = 
 func update(delta: float) -> void:
 	for voice: Voice in _voices:
 		voice.rank -= AGING * delta
+	for kind: SoundKind in _pace:
+		_pace[kind] *= exp(-delta)
+		_rests[kind] = maxf(_rests.get(kind, 0.0) - delta, 0.0)
 	_left -= delta
 	if _left > 0.0:
 		return
@@ -86,7 +92,17 @@ func update(delta: float) -> void:
 		return
 	var heard: Array[Happening] = []
 	for kind: SoundKind in _waiting:
-		for happening: Happening in _waiting[kind].values():
+		var happenings: Array = _waiting[kind].values()
+		if kind.many_pace > 0.0 and not kind.many.is_empty():
+			_pace[kind] = happenings.reduce(
+				func(sum: float, happening: Happening) -> float: return sum + happening.count,
+				_pace.get(kind, 0.0))
+			if _pace[kind] >= kind.many_pace:
+				if _rests.get(kind, 0.0) > 0.0:
+					continue   # part of the many that are on
+				for happening: Happening in happenings:
+					happening.is_many = true
+		for happening: Happening in happenings:
 			if _judge(happening):
 				heard.append(happening)
 	_waiting = {}
@@ -95,6 +111,8 @@ func update(delta: float) -> void:
 		var voice := _place_for(happening)
 		if voice != null:
 			_play(voice, happening)
+			if happening.is_many:
+				_rests[happening.kind] = happening.kind.many_rest * randf_range(0.5, 1.5)
 
 
 ## Work out how loud it is and how much it matters. Returns false if it isn't heard at all.
@@ -105,7 +123,8 @@ func _judge(what: Happening) -> bool:
 	var is_own := what.is_selected and ear.subject != null
 	what.in_feed = is_own or ear.is_in_feed(what.at)
 	# Four times as many sound about twice as loud, up to a point.
-	var doublings := log(maxf(what.count, 1.0)) / log(2.0)
+	var many: float = _pace[what.kind] / what.kind.many_pace if what.is_many else 1.0
+	var doublings := log(maxf(what.count, many)) / log(2.0) if maxf(what.count, many) > 1.0 else 0.0
 	what.loudness = (
 		what.kind.loudness + ear.loss(what.at, what.in_feed, is_own) + minf(doublings * 1.5, 7.0))
 	var weight := minf(what.kind.weight + doublings * 0.07, 1.0)
@@ -147,7 +166,8 @@ func _place_for(what: Happening) -> Voice:
 
 func _play(voice: Voice, what: Happening) -> void:
 	var kind := what.kind
-	var is_many := what.count >= kind.many_from and not kind.many.is_empty()
+	var is_many := what.is_many or (
+		kind.many_pace <= 0.0 and what.count >= kind.many_from and not kind.many.is_empty())
 	voice.kind = kind
 	voice.rank = what.rank
 	voice.in_feed = what.in_feed
@@ -156,7 +176,8 @@ func _play(voice: Voice, what: Happening) -> void:
 	player.bus = SoundMixer.DIRECT if what.in_feed else SoundMixer.VOICES
 	var is_close := what.in_feed and not kind.close.is_empty()
 	player.stream = (kind.close if is_close else kind.many if is_many else kind.sounds).pick_random()
-	player.volume_db = what.loudness + (recipe.close_louder if is_close else 0.0)
+	player.volume_db = what.loudness + (recipe.close_louder if is_close else 0.0) - (
+		randf() * kind.unevenness)
 	player.pitch_scale = randf_range(1.0 - kind.variety, 1.0 + kind.variety)
 	SoundMixer.put(player, ear.side(what.at, what.in_feed))
 	player.play()
