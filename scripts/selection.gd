@@ -377,7 +377,8 @@ func _select_at(screen_pos: Vector2, add: bool) -> void:
 			_add([clicked])
 
 
-## Select everything in view that is like the thing at a screen position.
+## Select everything in view that is like the thing at a screen position. Of walls, only those
+## that are down as well, or only those that stand.
 func _select_alike_at(screen_pos: Vector2, add: bool) -> void:
 	var clicked: Variant = _thing_at(screen_pos)
 	if clicked == null:
@@ -387,7 +388,10 @@ func _select_alike_at(screen_pos: Vector2, add: bool) -> void:
 	# The one clicked comes first.
 	var found: Array = [clicked]
 	for thing: Variant in _all_things():
-		if not is_same(thing, clicked) and _are_alike(thing, clicked) and _is_in_view(thing):
+		if (
+			not is_same(thing, clicked) and _are_alike(thing, clicked)
+			and _is_lowered(thing) == _is_lowered(clicked) and _is_in_view(thing)
+		):
 			found.append(thing)
 	if add:
 		_add(found)
@@ -485,6 +489,12 @@ static func _are_alike(a: Variant, b: Variant) -> bool:
 			and Improvements.have_same_levels(a, b)
 		)
 	return not a is Node3D and not b is Node3D and a.data == b.data
+
+
+## Whether it is a wall that is down. One that still goes down stands, and one that waits to come
+## up is down, which is how they look.
+static func _is_lowered(thing: Variant) -> bool:
+	return thing is Node3D and BuildGrid.is_lowered(thing)
 
 
 ## The first things and those of the others that can be selected together with them. Natives

@@ -188,7 +188,7 @@ The controls are those of Warcraft 3, with its default keys. **A letter presses 
 |---|---|
 | Click, drag a box | Select: your units and walking buildings in the box, or else the other buildings, or else the locals |
 | Shift | Adds to the selection or takes something out |
-| Double click, Ctrl+click | Everything of that type in view. Every level of a building is a type of its own, and so is an unfinished one. Towers are only alike if all of their upgrades are at the same level |
+| Double click, Ctrl+click | Everything of that type in view. Every level of a building is a type of its own, and so is an unfinished one. Towers are only alike if all of their upgrades are at the same level, and walls if both are lowered or both stand |
 | Ctrl+number, Shift+number, number | Keep the selection as a group, add to it, select it. Twice: look there |
 | Tab, Shift+Tab | The next or previous type in a mixed selection. Its commands are the ones that show |
 | Click an icon of the selection | Its type leads. If it leads already, only that one stays selected. With Shift, it is taken out |

@@ -10,6 +10,11 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-30
 
+### Selecting all walls goes by whether they are lowered
+- **Decided by Evan:** "select all" takes the state of a wall into account, lowered or raised, and only matches the same kind.
+- **Result:** in `main`. A double click or Ctrl+click on a lowered wall takes the lowered ones in view, and on a standing wall the standing ones.
+- **Unconfirmed:** that a wall counts as it looks: one that is still going down stands, and one that waits to come up is lowered. That a box or Shift still takes both together.
+
 ### Walls can be lowered and raised, once that is researched
 - **Decided by Evan:** the player can research walls that can be lowered.
 - **Result:** in `main`. "Kneeling Walls" at the Masons' Cloister, then L lowers the selected walls and A raises them. `LowerAbility` and `Lowering`.
