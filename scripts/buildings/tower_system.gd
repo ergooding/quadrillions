@@ -73,7 +73,14 @@ func _choose_enemy(building: Node3D, attack: AttackAbility) -> HordeUnit:
 	var goal := BuildGrid.get_unique("town_hall")
 	var best: HordeUnit = null
 	var best_rank := INF
-	for enemy: HordeUnit in horde_manager.index.around(from, attack.longest_reach(height)):
+	var longest := attack.longest_reach(height)
+	best = horde_manager.swarm.best_target(from, height, PackedFloat32Array([
+		longest, attack.least_reach, attack.reach, attack.height_bonus,
+		1.0 if attack.is_ranged() else 0.0, 1.0 if attack.is_lobbed else 0.0]), aim,
+		goal.position if goal != null else from)
+	if best != null:
+		return best
+	for enemy: HordeUnit in horde_manager.index.houses(from, longest):
 		var spot := enemy.position if not enemy.is_building() else enemy.spot_towards(from)
 		var distance := from.distance_to(spot)
 		var rank := distance

@@ -2,6 +2,7 @@
 #include "flood.h"
 #include "flow_core.h"
 #include "ground_mesher.h"
+#include "swarm.h"
 
 #include <gdextension_interface.h>
 #include <godot_cpp/core/class_db.hpp>
@@ -12,6 +13,9 @@ using namespace godot;
 
 static void start(ModuleInitializationLevel level) {
 	if (level == MODULE_INITIALIZATION_LEVEL_SCENE) {
+		GDREGISTER_CLASS(quadrillions::WeaponCore);
+		GDREGISTER_CLASS(quadrillions::SwarmBody);
+		GDREGISTER_CLASS(quadrillions::Swarm);
 		GDREGISTER_CLASS(quadrillions::Flood);
 		GDREGISTER_CLASS(quadrillions::FlowCore);
 		GDREGISTER_CLASS(quadrillions::GroundMesher);

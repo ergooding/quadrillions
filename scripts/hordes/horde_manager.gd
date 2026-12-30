@@ -122,7 +122,12 @@ var _models: Dictionary = {}   # EnemyData -> PoseModel
 
 ## Finds enemies near a spot. Up to date in every physics frame before others use it.
 var index := EnemyIndex.new()
+var swarm: Swarm = index.swarm
+var _kinds: Dictionary = {}   # EnemyData -> int
+var _clock: float = 0.0
+var _looked_at: float = 0.0
 
+var _undrawn: bool = false
 var _frame: int = 0
 
 ## Whether anybody with a ShieldAbility has come, and the widest one.
@@ -186,6 +191,13 @@ var _core_dead: bool = false
 # ---------------------------------------------------------------------------
 
 func _ready() -> void:
+	swarm.set_size(BuildGrid.GRID_SIZE)
+	var cliffs := PackedByteArray()
+	cliffs.resize(BuildGrid.GRID_SIZE * BuildGrid.GRID_SIZE)
+	for i: int in range(cliffs.size()):
+		cliffs[i] = 1 if Terrain.map.type_at(
+			Vector2i(i % BuildGrid.GRID_SIZE, i / BuildGrid.GRID_SIZE)).stops_shots else 0
+	swarm.set_cliffs(cliffs)
 	native_buildings = NativeBuildings.new()
 	native_buildings.name = "NativeBuildings"
 	native_buildings.horde_manager = self
@@ -234,11 +246,19 @@ func _physics_process(delta: float) -> void:
 		_compact_dead_units()
 	_update_bodies(delta)
 	at = Telemetry.lap(&"HordeManager/the dead", at)
-	index.fill(units)
-	index.add(native_buildings.standing)
+	swarm.set_ground(Terrain.heights())
+	index.fill(native_buildings.standing)
 	at = Telemetry.lap(&"HordeManager/index", at)
-	_draw_units()
-	Telemetry.lap(&"HordeManager/drawing", at)
+	_undrawn = true
+
+
+## Once per picture, however many ticks it catches up on.
+func _process(_delta: float) -> void:
+	if _undrawn:
+		_undrawn = false
+		var at := Telemetry.now()
+		_draw_units()
+		Telemetry.lap(&"HordeManager/drawing", at)
 
 
 # ---------------------------------------------------------------------------
@@ -277,6 +297,7 @@ func spawn(data: EnemyData, spawn_pos: Vector3, territory: Territory = null) -> 
 	_get_ready_for(data)
 	var u := HordeUnit.new()
 	u.data = data
+	u.kind = _kinds[data]
 	u.position = spawn_pos
 	u.lane = randf()
 	u.spill = randf()
@@ -319,6 +340,8 @@ func _get_ready_for(data: EnemyData) -> void:
 	_models[data] = PoseModel.new(data, crowd_shade)
 	add_child(_models[data])
 	data.look_up_parts()
+	_kinds[data] = _kinds.size()
+	swarm.set_look(_kinds[data], (_models[data] as PoseModel).described())
 	if data.shields:
 		_has_shields = true
 		_widest_shield = maxf(_widest_shield, ShieldAbility.of(data).radius)
@@ -326,6 +349,7 @@ func _get_ready_for(data: EnemyData) -> void:
 
 ## Take all enemies off the map, without loot.
 func clear_units() -> void:
+	swarm.take(units)
 	for u: HordeUnit in units:
 		u.state = HordeUnit.State.DEAD
 		u.unit_target = null
@@ -445,28 +469,52 @@ static func _make_field(
 
 func _update_units(delta: float) -> void:
 	var turns := 1 + units.size() / MOVED_AT_ONCE
-	_holding.count(units, unit_manager.units, delta)
-	for i: int in range(units.size()):
-		var u := units[i]
-		if u.flight != null:
-			_fly(u, delta)
-			continue
-		if u.braced > 0.0:
-			u.braced -= delta
-		if u.is_affected:
-			var time := u.recover(delta)
-			if u.afraid_for > 0.0:
-				_run_off(u, time)
-				continue
-			if time == 0.0:
-				u.velocity = Vector3.ZERO
-				continue
-			_update_one(u, i, turns, time)
-		else:
-			_update_one(u, i, turns, delta)
-	for data: EnemyData in _moving:
-		_move(_moving[data], _fields[data])
-	_moving.clear()
+	var at := Telemetry.now()
+	swarm.take(units)
+	_holding.count(swarm, unit_manager.units, delta)
+	var has_field := PackedByteArray()
+	for data: EnemyData in _kinds:
+		has_field.append(1 if _fields.has(data) else 0)
+	var todo := swarm.step(
+		delta, _frame, turns, FRAMES_PER_LOOK, has_field, not _holding.is_empty(),
+		Terrain.shown_heights())
+	at = Telemetry.lap(&"HordeManager/m1 step", at)
+	for i: int in todo[0]:
+		_update_special(units[i], i, turns, delta)
+	at = Telemetry.lap(&"HordeManager/m2 special", at)
+	for u: HordeUnit in todo[1]:
+		if u.state == HordeUnit.State.ATTACKING and u.flight == null:
+			_update_attacking(u, 0.0)
+	at = Telemetry.lap(&"HordeManager/m3 attacking", at)
+	for u: HordeUnit in todo[2]:
+		if u.state == HordeUnit.State.MOVING and u.flight == null and not shoot(u):
+			u.weapon.cooldown = 0.25   # look again soon
+	at = Telemetry.lap(&"HordeManager/m4 shooting", at)
+	for u: HordeUnit in todo[3]:
+		_holding.send(u)
+	for data: EnemyData in _kinds:
+		if _fields.has(data):
+			_move(_kinds[data], _fields[data])
+	at = Telemetry.lap(&"HordeManager/m5 moving", at)
+
+
+func _update_special(u: HordeUnit, i: int, turns: int, delta: float) -> void:
+	if u.flight != null:
+		_fly(u, delta)
+		return
+	if u.braced > 0.0:
+		u.braced -= delta
+	if u.is_affected:
+		var time := u.recover(delta)
+		if u.afraid_for > 0.0:
+			_run_off(u, time)
+			return
+		if time == 0.0:
+			u.velocity = Vector3.ZERO
+			return
+		_update_one(u, i, turns, time)
+	else:
+		_update_one(u, i, turns, delta)
 
 
 func _update_one(u: HordeUnit, i: int, turns: int, delta: float) -> void:
@@ -480,9 +528,7 @@ func _update_one(u: HordeUnit, i: int, turns: int, delta: float) -> void:
 				_holding.send(u)
 			u.waited += delta
 			if (_frame + i) % turns == 0:
-				if not _moving.has(u.data):
-					_moving[u.data] = [] as Array[HordeUnit]
-				_moving[u.data].append(u)
+				swarm.add_mover(u)
 	elif u.state == HordeUnit.State.ATTACKING:
 		_update_attacking(u, delta)
 	if (_frame + i) % FRAMES_PER_LOOK == 0:
@@ -516,11 +562,11 @@ func _run_off(u: HordeUnit, delta: float) -> void:
 
 
 ## Move natives of one type along their way, or have them attack the building that closes it.
-func _move(moving: Array[HordeUnit], field: FlowField) -> void:
-	# Since it was their turn, others may have thrown, killed or engaged them.
-	moving = moving.filter(func(u: HordeUnit) -> bool:
-		return u.state == HordeUnit.State.MOVING and u.flight == null and u.goes_for == null)
-	var held := field.move(moving)
+func _move(kind: int, field: FlowField) -> void:
+	var stopped := field._core.move_swarm(swarm, kind, Terrain.shown_heights(), SPREAD_SPEED)
+	var held: Dictionary = {}
+	for i: int in range(0, stopped.size(), 2):
+		held[stopped[i]] = FlowField._cell_of(stopped[i + 1])
 	var closer: Array[HordeUnit] = []
 	for u: HordeUnit in held:
 		var building := BuildGrid.get_building(held[u])
@@ -879,6 +925,8 @@ func _enter_attack(u: HordeUnit, target: Node3D) -> void:
 # ---------------------------------------------------------------------------
 
 func _compact_dead_units() -> void:
+	if not swarm.has_dead():
+		return
 	var is_dead := func(u: HordeUnit) -> bool: return u.state == HordeUnit.State.DEAD
 	if units.any(is_dead):
 		for u: HordeUnit in units:
@@ -887,6 +935,7 @@ func _compact_dead_units() -> void:
 		if _bodies.size() > MOST_BODIES:
 			_bodies = _bodies.slice(-MOST_BODIES)
 		units = units.filter(func(u: HordeUnit) -> bool: return u.state != HordeUnit.State.DEAD)
+	swarm.take(units)
 
 
 # ---------------------------------------------------------------------------
@@ -898,30 +947,37 @@ func _draw_units(everywhere: bool = false) -> void:
 	var area := (
 		Rect2(0.0, 0.0, BuildGrid.GRID_SIZE, BuildGrid.GRID_SIZE).grow(OFF_SCREEN) if everywhere
 		else camera_rig.area_in_view(TALLEST, OFF_SCREEN))
+	if everywhere:
+		swarm.take(units)
+	var now := Time.get_ticks_msec() * 0.001
+	if not get_tree().paused:
+		_clock += now - _looked_at
+	_looked_at = now
+	var t := Telemetry.now()
+	swarm.look(area, vision._cells if vision.enabled else PackedByteArray(), _clock)
+	t = Telemetry.lap(&"HordeManager/d1 look", t)
 	for model: PoseModel in _models.values():
 		model.begin()
 	var shown: Array[HordeUnit] = []
-	for some: Array[HordeUnit] in [_bodies, units]:
-		for u: HordeUnit in some:
-			u.is_seen = vision.sees(u.position)
-			if u.is_seen and area.has_point(Vector2(u.position.x, u.position.z)):
-				var model: PoseModel = _models[u.data]
-				u.pose = _pose_of(u, model)
-				model.counts[u.pose] += 1
-				shown.append(u)
-	for model: PoseModel in _models.values():
-		model.make_room()
+	var thrown: Array[HordeUnit] = _bodies.duplicate()
+	swarm.thrown(thrown)
+	for u: HordeUnit in thrown:
+		u.is_seen = vision.sees(u.position)
+		if u.is_seen and area.has_point(Vector2(u.position.x, u.position.z)):
+			var model: PoseModel = _models[u.data]
+			u.pose = _pose_of(u, model)
+			model.counts[u.pose] += 1
+			shown.append(u)
+	t = Telemetry.lap(&"HordeManager/d2 fliers", t)
+	for data: EnemyData in _kinds:
+		(_models[data] as PoseModel).fill_in(swarm, _kinds[data])
+	t = Telemetry.lap(&"HordeManager/d3 fill", t)
 	for u: HordeUnit in shown:
-		if u.flight != null:
-			_put_flying(u)
-			continue
-		(_models[u.data] as PoseModel).put(
-			u.pose, u.position.x + u.lateral_offset.x + u.velocity.x * u.waited, u.floor_height,
-			u.position.z + u.lateral_offset.z + u.velocity.z * u.waited, u.facing, u.size,
-			1.0 - u.hp / u.data.max_health, u.lane
-		)
+		_put_flying(u)
+	t = Telemetry.lap(&"HordeManager/d4 put", t)
 	for model: PoseModel in _models.values():
 		model.finish()
+	Telemetry.lap(&"HordeManager/d5 finish", t)
 
 
 func _put_flying(u: HordeUnit) -> void:
@@ -1099,7 +1155,7 @@ func strike(
 		_strike_fading(unit, at, damage, attack, way, count, from)
 		unit = null
 	elif attack.splash > 0.0:
-		for other: HordeUnit in index.around(at, attack.splash):
+		for other: HordeUnit in index.within(at, attack.splash):
 			if other != unit and other.spot_towards(at).distance_to(at) <= attack.splash:
 				# What explodes knocks everybody away from it.
 				damage_unit(
@@ -1118,7 +1174,7 @@ func _strike_fading(
 		unit: HordeUnit, at: Vector3, damage: float, attack: AttackAbility, way: Vector3,
 		count: KillCount, from: Vector3) -> void:
 	var hit: Array = []   # [distance, native]
-	for other: HordeUnit in index.around(at, attack.splash):
+	for other: HordeUnit in index.within(at, attack.splash):
 		var distance := other.spot_towards(at).distance_to(at)
 		if other != unit and distance <= attack.splash:
 			hit.append([distance, other])
@@ -1214,7 +1270,7 @@ func sweep(
 func blast(
 		at: Vector3, radius: float, damage: float, types: PackedInt32Array,
 		count: KillCount = null) -> void:
-	for unit: HordeUnit in index.around(at, radius):
+	for unit: HordeUnit in index.within(at, radius):
 		if unit.spot_towards(at).distance_to(at) <= radius:
 			damage_unit(unit, damage, unit.drawn_position() - at, null, count, 0.0, types)
 
@@ -1304,7 +1360,7 @@ func damage_unit(
 ## The share of a direct shot at a native that the shields around it stop.
 func _covered(unit: HordeUnit) -> float:
 	var result := 0.0
-	for other: HordeUnit in index.around(unit.position, _widest_shield):
+	for other: HordeUnit in index.shielders(unit.position, _widest_shield):
 		if other == unit or not other.data.shields:
 			continue
 		var shield := ShieldAbility.of(other.data)
@@ -1424,6 +1480,7 @@ func bring_back(saved: Dictionary, links: SaveLinks) -> void:
 		_get_ready_for(data)
 		var u := HordeUnit.new()
 		u.data = data
+		u.kind = _kinds[data]
 		u.weapon = Weapon.new(AttackAbility.of(data))
 		u.territory = map.territory_with(row["territory"])
 		if u.territory != null:

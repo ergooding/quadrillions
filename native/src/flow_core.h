@@ -6,6 +6,7 @@
 // How to build it: see ../CLAUDE.md.
 #pragma once
 
+#include "swarm.h"
 #include <godot_cpp/classes/fast_noise_lite.hpp>
 #include <godot_cpp/classes/ref_counted.hpp>
 #include <godot_cpp/variant/dictionary.hpp>
@@ -72,6 +73,7 @@ public:
 			const godot::PackedVector3Array &offsets, const godot::PackedVector3Array &preferred,
 			const godot::PackedVector3Array &facings, const godot::PackedFloat64Array &numbers,
 			const godot::PackedFloat32Array &heights, double spread_speed, bool goes_on);
+	godot::Array move_swarm(const godot::Ref<Swarm> &swarm, int kind, const godot::PackedFloat32Array &heights, double spread_speed);
 	godot::Array follow(
 			const Vector3 &start, double lane, double spill, double speed, double reach,
 			double time_step, int most_steps, double spacing);

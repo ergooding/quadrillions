@@ -235,6 +235,47 @@ func make_room() -> void:
 	counts.fill(0)
 
 
+func described() -> Dictionary:
+	var none := Vector2i(0, 0)
+	var idle: Vector2i = _motions["idle"]
+	var walk: Vector2i = _motions.get("walk", idle)
+	var attack: Vector2i = _motions.get("attack", none)
+	return {
+		"idle": idle.x, "idles": idle.y, "walk": walk.x, "walks": walk.y, "attack": attack.x,
+		"attacks": attack.y, "fills": _fills_the_wait, "slowness": _slowness, "scale": _size,
+		"middle": _middle, "poses": _meshes.size()}
+
+
+## Put everybody of a kind that is on the ground. counts has those who fly, who come after them.
+func fill_in(swarm: Swarm, kind: int) -> void:
+	var walking := swarm.counts(kind)
+	var rooms := PackedInt32Array()
+	var everybody := 0
+	for pose: int in range(counts.size()):
+		var multimesh := _meshes[pose]
+		var count := counts[pose] + walking[pose]
+		everybody += count
+		if count > multimesh.instance_count:
+			multimesh.instance_count = count * 2 + 16
+		if multimesh.visible_instance_count != count:
+			multimesh.visible_instance_count = count
+		rooms.append(multimesh.instance_count)
+	var numbers := swarm.buffers(kind, counts, rooms)
+	for pose: int in range(counts.size()):
+		_numbers[pose] = numbers[pose]
+	var on_foot := 0
+	for count: int in walking:
+		on_foot += count
+	if _spots != null:
+		if everybody > _spots.instance_count:
+			_spots.instance_count = everybody * 2 + 16
+		_spots.visible_instance_count = everybody
+		_spot_numbers = swarm.spots(kind, _spot_size, PIXELS_PER_CELL, _spots.instance_count)
+		_spot_count = on_foot
+	counts = walking
+	numbers.clear()
+
+
 ## Upright, with +Z, the front of a model, in the direction it faces. One can be larger or
 ## smaller than others of its type. harm goes from 0 to 1, and pattern is any number that it keeps.
 func put(

@@ -64,6 +64,7 @@ void FlowCore::_bind_methods() {
 	ClassDB::bind_static_method(
 			"FlowCore", D_METHOD("ground_for", "size", "kinds", "closed", "drags", "slides", "bumps", "wander"),
 			&FlowCore::ground_for);
+	ClassDB::bind_method(D_METHOD("move_swarm", "swarm", "kind", "heights", "spread_speed"), &FlowCore::move_swarm);
 	ClassDB::bind_method(D_METHOD("heights_of", "through_buildings"), &FlowCore::heights_of);
 	ClassDB::bind_method(D_METHOD("get_detour_share"), &FlowCore::get_detour_share);
 	BIND_CONSTANT(NUMBERS_IN);
