@@ -37,7 +37,7 @@ signal exploded(position: Vector3, push: Push, color: Color)
 # ---------------------------------------------------------------------------
 
 ## Hard cap on units alive at once, across all types.
-const MAX_UNITS: int = 2000
+const MAX_UNITS: int = 4000
 
 ## Up to this many enemies are all moved in every physics frame. With more, they take turns:
 ## with twice as many each moves every other frame, and so on. In between they are drawn
