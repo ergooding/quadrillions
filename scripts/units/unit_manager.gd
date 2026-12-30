@@ -719,7 +719,7 @@ func _swing(unit: PlayerUnit, weapon: Weapon, delta: float) -> void:
 
 func _sound_strike(unit: PlayerUnit, weapon: Weapon, from: Vector3 = unit.position) -> void:
 	if horde_manager.sounds != null and not weapon.ability.is_ranged():
-		horde_manager.sounds.struck(unit.data, from)
+		horde_manager.sounds.struck(unit, unit.data, from)
 
 
 ## What it walks through breaks down, and leaves the way open for everybody.

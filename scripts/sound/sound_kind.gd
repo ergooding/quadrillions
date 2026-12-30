@@ -29,3 +29,5 @@ extends Resource
 @export var variety: float = 0.12
 ## How much quieter one can be than another, in decibels.
 @export var unevenness: float = 0.0
+## True for a blow by hand. In the direct feed, those of whoever is selected stand out.
+@export var is_blow: bool = false

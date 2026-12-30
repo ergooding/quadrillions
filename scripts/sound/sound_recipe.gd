@@ -80,6 +80,10 @@ extends Resource
 @export var feed_voices: int = 16
 ## Others who are selected lose at most so many decibels, however far they are from the leader.
 @export var feed_own_less: float = 8.0
+## The blows of whoever is selected are so much louder, and the others that are heard so much
+## quieter, in decibels.
+@export var own_blows_louder: float = 9.0
+@export var other_blows_less: float = 6.0
 ## The rest of the battle is so much quieter meanwhile, in decibels.
 @export var feed_rest: float = 15.0
 ## So many giants that walk at once are several. See SoundSet.step_in_group.

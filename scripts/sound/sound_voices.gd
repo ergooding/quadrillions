@@ -12,6 +12,8 @@ const PLACE: float = 6.0
 const MOST_NEW: int = 6
 ## What a full weight is worth against loudness, in decibels.
 const WEIGHT_WORTH: float = 24.0
+## A blow of whoever is selected comes before others by so many decibels.
+const OWN_FIRST: float = 20.0
 ## A sound that is on loses this many decibels of its rank per second, to make way for new ones.
 const AGING: float = 25.0
 ## A new one must be so much better than the one whose place it takes.
@@ -44,10 +46,11 @@ var ear: SoundEar = null
 var vision: Vision = null
 
 var _voices: Array[Voice] = []
-var _waiting: Dictionary = {}   # kind -> place -> Happening
+# Of these there are two: for others, and for those who are selected, who stay apart from them.
+var _waiting: Array[Dictionary] = [{}, {}]   # kind -> place -> Happening
 var _left: float = GATHERING
-var _pace: Dictionary = {}    # kind -> how many there were in about the last second
-var _rests: Dictionary = {}   # kind -> seconds until many of it may be heard again
+var _pace: Array[Dictionary] = [{}, {}]    # kind -> how many there were in about the last second
+var _rests: Array[Dictionary] = [{}, {}]   # kind -> seconds until many of it may be heard again
 
 
 func fill(mixer: SoundMixer) -> void:
@@ -59,60 +62,70 @@ func fill(mixer: SoundMixer) -> void:
 
 ## Something happens at a spot. count is how many of the usual it is worth. Call it as often as it
 ## happens: this only writes it down. is_selected is for what somebody selected does: the direct
-## feed has it, however far from the one that leads.
+## feed has it, however far from the one that leads, and their blows are up front.
 func hear(kind: SoundKind, at: Vector3, count: float = 1.0, is_selected: bool = false) -> void:
 	if kind == null:
 		return
-	var places: Dictionary = _waiting.get(kind, {})
+	var waiting := _waiting[int(is_selected)]
+	var places: Dictionary = waiting.get(kind, {})
 	if places.is_empty():
-		_waiting[kind] = places
+		waiting[kind] = places
 	var place := Vector2i(int(at.x / PLACE), int(at.z / PLACE))
 	var happening: Happening = places.get(place)
 	if happening == null:
 		happening = Happening.new()
 		happening.kind = kind
+		happening.is_selected = is_selected
 		places[place] = happening
 	happening.count += count
 	happening.sum += at
 	happening.times += 1
-	happening.is_selected = happening.is_selected or is_selected
 
 
 func update(delta: float) -> void:
 	for voice: Voice in _voices:
 		voice.rank -= AGING * delta
-	for kind: SoundKind in _pace:
-		_pace[kind] *= exp(-delta)
-		_rests[kind] = maxf(_rests.get(kind, 0.0) - delta, 0.0)
+	for whose: int in range(2):
+		for kind: SoundKind in _pace[whose]:
+			_pace[whose][kind] *= exp(-delta)
+			_rests[whose][kind] = maxf(_rests[whose].get(kind, 0.0) - delta, 0.0)
 	_left -= delta
 	if _left > 0.0:
 		return
 	_left = GATHERING
-	if _waiting.is_empty():
-		return
 	var heard: Array[Happening] = []
-	for kind: SoundKind in _waiting:
-		var happenings: Array = _waiting[kind].values()
-		if kind.many_pace > 0.0 and not kind.many.is_empty():
-			_pace[kind] = happenings.reduce(
-				func(sum: float, happening: Happening) -> float: return sum + happening.count,
-				_pace.get(kind, 0.0))
-			if _pace[kind] >= kind.many_pace:
-				if _rests.get(kind, 0.0) > 0.0:
-					continue   # part of the many that are on
-				for happening: Happening in happenings:
-					happening.is_many = true
-		for happening: Happening in happenings:
-			if _judge(happening):
-				heard.append(happening)
-	_waiting = {}
+	for whose: int in range(2):
+		for kind: SoundKind in _waiting[whose]:
+			_look_at(kind, _waiting[whose][kind].values(), _pace[whose], _rests[whose], heard)
+		_waiting[whose] = {}
+	if heard.is_empty():
+		return
 	heard.sort_custom(func(a: Happening, b: Happening) -> bool: return a.rank > b.rank)
 	for happening: Happening in heard.slice(0, MOST_NEW):
 		var voice := _place_for(happening)
 		if voice != null:
 			_play(voice, happening)
 			if happening.is_many:
-				_rests[happening.kind] = happening.kind.many_rest * randf_range(0.5, 1.5)
+				_rests[int(happening.is_selected)][happening.kind] = (
+					happening.kind.many_rest * randf_range(0.5, 1.5))
+
+
+## Add to heard what can be heard of one kind.
+func _look_at(
+		kind: SoundKind, happenings: Array, pace: Dictionary, rests: Dictionary,
+		heard: Array[Happening]) -> void:
+	if kind.many_pace > 0.0 and not kind.many.is_empty():
+		pace[kind] = happenings.reduce(
+			func(sum: float, happening: Happening) -> float: return sum + happening.count,
+			pace.get(kind, 0.0))
+		if pace[kind] >= kind.many_pace:
+			if rests.get(kind, 0.0) > 0.0:
+				return   # part of the many that are on
+			for happening: Happening in happenings:
+				happening.is_many = true
+	for happening: Happening in happenings:
+		if _judge(happening):
+			heard.append(happening)
 
 
 ## Work out how loud it is and how much it matters. Returns false if it isn't heard at all.
@@ -123,12 +136,17 @@ func _judge(what: Happening) -> bool:
 	var is_own := what.is_selected and ear.subject != null
 	what.in_feed = is_own or ear.is_in_feed(what.at)
 	# Four times as many sound about twice as loud, up to a point.
-	var many: float = _pace[what.kind] / what.kind.many_pace if what.is_many else 1.0
+	var many: float = (
+		_pace[int(what.is_selected)][what.kind] / what.kind.many_pace if what.is_many else 1.0)
 	var doublings := log(maxf(what.count, many)) / log(2.0) if maxf(what.count, many) > 1.0 else 0.0
 	what.loudness = (
 		what.kind.loudness + ear.loss(what.at, what.in_feed, is_own) + minf(doublings * 1.5, 7.0))
+	if what.in_feed and what.kind.is_blow:
+		what.loudness += recipe.own_blows_louder if is_own else -recipe.other_blows_less
 	var weight := minf(what.kind.weight + doublings * 0.07, 1.0)
 	what.rank = what.loudness + weight * WEIGHT_WORTH
+	if is_own and what.kind.is_blow:
+		what.rank += OWN_FIRST
 	return what.loudness > SoundEar.SILENT and (what.in_feed or weight >= ear.needed())
 
 

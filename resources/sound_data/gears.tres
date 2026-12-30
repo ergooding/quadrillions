@@ -23,3 +23,4 @@ variety = 0.16
 unevenness = 4.0
 many_pace = 12.0
 many_rest = 0.4
+is_blow = true

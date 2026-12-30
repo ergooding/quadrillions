@@ -95,10 +95,13 @@ func landed(at: Vector3) -> void:
 	voices.hear(recipe.landing, at)
 
 
-## Somebody strikes by hand. What they hit is heard as well.
-func struck(data: EntityData, at: Vector3) -> void:
-	if data.sound != null:
-		voices.hear(data.sound.strike, at)
+## Somebody strikes by hand: who is a PlayerUnit or a HordeUnit. What they hit is heard as well.
+func struck(who: Object, data: EntityData, at: Vector3) -> void:
+	if data.sound == null:
+		return
+	var is_selected := ear.subject != null and (
+		selection.own_units.has(who) if who is PlayerUnit else selection.units.has(who))
+	voices.hear(data.sound.strike, at, 1.0, is_selected)
 
 
 ## A native died.

@@ -10,6 +10,11 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-29
 
+### A selected unit's own blows stand out
+- **Decided by Evan:** a unit's own blows should be "very prominent when we're using their microphone". Evan likes the direction of the melee sounds otherwise.
+- **Result:** in `main`. In the direct feed, the blows of whoever is selected are 9 decibels louder and those of others 6 quieter. They are heard first, and those of others never turn them into the layered sound.
+- **Unconfirmed:** both numbers. That it goes for everybody who is selected and not only for the one that leads, for selected locals too, and that enough blows of a selected army of its own still become layered. That blows a unit takes are not louder.
+
 ### Melee clanks and crushes, in time with the attacks
 - **Decided by Evan:** melee should be "more metallic clank and crush than the steady drumbeat". Blows should be "synced up to attacks ideally, with the already layered sound only happening once the enemy counts get high". This replaces the thuds in "Blows have weight, and footsteps are dull"; its footsteps stay.
 - **Result:** in `main`. Blows are plates that meet, fold and grate, without a low note that falls, which made the drum. The hit is at the very beginning of each sound, which starts as the attack lands. The layered sounds only play when a kind of blow comes many times a second.
