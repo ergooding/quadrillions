@@ -100,11 +100,20 @@ static func attack_of(building: Node3D) -> AttackAbility:
 
 ## How much faster than at first the gatherers of a building work.
 static func gather_factor_of(building: Node3D) -> float:
+	return _factor_of(building, func(step: ImprovementStep) -> float: return step.gather_factor)
+
+
+## How much more than at first a building brings in by itself.
+static func income_factor_of(building: Node3D) -> float:
+	return _factor_of(building, func(step: ImprovementStep) -> float: return step.income_factor)
+
+
+static func _factor_of(building: Node3D, factor: Callable) -> float:
 	var result := 1.0
 	var levels := levels_of(building)
 	for what: ImprovementData in levels:
 		if levels[what] > 0:
-			result *= what.steps[levels[what] - 1].gather_factor
+			result *= factor.call(what.steps[levels[what] - 1])
 	return result
 
 

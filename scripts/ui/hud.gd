@@ -1772,7 +1772,9 @@ func _refresh_info() -> void:
 	var has_subject := true
 	var training := false
 	if placing != null:
-		_show_building_type(placing, _placer.get_ghost_extraction(), AttackAbility.of(placing))
+		_show_building_type(
+			placing, _placer.get_ghost_extraction(), AttackAbility.of(placing),
+			Economy.income_per_minute(placing))
 		var stats := "Health %s" % _number(placing.full_health())
 		_show_stats(stats + ("    " + _stats_label.text if _stats_label.text != "" else ""))
 		_health_bar.visible = false
@@ -1782,7 +1784,8 @@ func _refresh_info() -> void:
 		var data: BuildingData = _selection.building.get_meta("building_data")
 		_show_building_type(
 			data, _gathered_by(_selection.building),
-			Improvements.attack_of(_selection.building)
+			Improvements.attack_of(_selection.building),
+			Economy.income_per_minute(data, _selection.building)
 		)
 		if BuildGrid.is_site(_selection.building):
 			_show_site(_selection.building)
@@ -2198,8 +2201,11 @@ func _left_for(data: BuildingData) -> int:
 
 
 ## gathered is what this building's gatherers bring in a minute, or what the first one would
-## where it is being placed. attack is what it shoots with, or null.
-func _show_building_type(data: BuildingData, gathered: Dictionary, attack: AttackAbility) -> void:
+## where it is being placed. attack is what it shoots with, or null. income is what it brings in
+## a minute by itself.
+func _show_building_type(
+	data: BuildingData, gathered: Dictionary, attack: AttackAbility, income: Dictionary
+) -> void:
 	_portrait.show_type(data)
 	_name_label.text = data.display_name
 	_name_label.add_theme_color_override("font_color", UiArt.TEXT)
@@ -2216,9 +2222,8 @@ func _show_building_type(data: BuildingData, gathered: Dictionary, attack: Attac
 			_number(attack.reach)
 		])
 		stats.append("Fires every %ss" % _number(attack.interval))
-	var income := IncomeAbility.of(data)
-	if income != null:
-		stats.append("+%s every %ss" % [Economy.describe(income.amounts), _number(income.interval)])
+	if not income.is_empty():
+		stats.append("+%s a minute" % Economy.describe(income))
 	var extract := ExtractAbility.of(data)
 	if extract != null and gathered.is_empty():
 		stats.append("No free %s can be reached" % Economy.display_name(extract.resource).to_lower())

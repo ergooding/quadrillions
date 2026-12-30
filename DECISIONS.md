@@ -10,6 +10,11 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-30
 
+### Markets can be upgraded to bring in more
+- **Decided by Evan:** Markets must be upgradeable to produce more money.
+- **Result:** in `main`, as an improvement called Trade with three levels, in the way of "Gathering starts slower and has three levels". "Every further Market brings in less" stays, and counts at every level.
+- **Unconfirmed:** that a new Market brings in as much as before, 36 money a minute for the first one, and level 2 makes that 54 and level 3 makes it 72. That level 2 needs level 2 of the Town Hall and level 3 any of its three choices for level 3, so that it follows the way up. That every Market is upgraded on its own, for 120 money, 30 stone and 30 timber, then 200 money, 60 stone and 60 timber, in 20 and 30 seconds, while it goes on earning. That Commerce goes on top. The key T. That the panel now says what a building brings in a minute, with everything counted in, and not what its type does every 5 seconds. That nothing on the building shows its level.
+
 ### Alerts sound like weathered alarms
 - **Decided by Evan:** "Unit lost" and "Fire breaks out" as Evan shaped them, and that kind of modulation and dirt over all noises of the drone and all alerts, like an unreliable speaker and weathered alarms.
 - **Result:** in `main`, in `art/shaper/shapes.json`. Rhythms and melodies are as they were.

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="BuildingData" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="BuildingData" load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="building_data"]
 [ext_resource type="Script" path="res://scripts/abilities/income_ability.gd" id="income_ability"]
@@ -6,6 +6,8 @@
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="Script" path="res://scripts/abilities/sight_ability.gd" id="sight_ability"]
 [ext_resource type="PackedScene" path="res://resources/models/market.glb" id="model"]
+[ext_resource type="Script" path="res://scripts/buildings/improvement_data.gd" id="improvement_data"]
+[ext_resource type="Resource" path="res://resources/improvement_data/trade.tres" id="trade"]
 
 [sub_resource type="Resource" id="IncomeAbility"]
 script = ExtResource("income_ability")
@@ -21,7 +23,7 @@ radius = 10.0
 script = ExtResource("building_data")
 id = "market"
 display_name = "Market"
-description = "Brings in money. Every further Market brings in less than the one before."
+description = "Brings in money, and more with each upgrade. Every further Market brings in less than the one before."
 material = ExtResource("wood")
 category = 0
 hotkey = "V"
@@ -31,4 +33,5 @@ build_time = 18.0
 color = Color(0.9, 0.75, 0.35, 1)
 model = ExtResource("model")
 height = 1.2
+improvements = Array[ExtResource("improvement_data")]([ExtResource("trade")])
 abilities = Array[ExtResource("ability")]([SubResource("IncomeAbility"), SubResource("SightAbility")])

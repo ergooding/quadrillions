@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ImprovementData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/buildings/improvement_data.gd" id="improvement_data"]
+[ext_resource type="Script" path="res://scripts/buildings/improvement_step.gd" id="improvement_step"]
+
+[sub_resource type="Resource" id="Step1"]
+script = ExtResource("improvement_step")
+cost = {"money": 120, "stone": 30, "timber": 30}
+time = 20.0
+needs_level = 2
+income_factor = 1.5
+
+[sub_resource type="Resource" id="Step2"]
+script = ExtResource("improvement_step")
+cost = {"money": 200, "stone": 60, "timber": 60}
+time = 30.0
+needs_level = 3
+income_factor = 2.0
+
+[resource]
+script = ExtResource("improvement_data")
+id = "trade"
+display_name = "Trade"
+description = "For this Market only. The oldest Market brings in the most, so it gains the most too."
+hotkey = "T"
+first_level = 1
+steps = Array[ExtResource("improvement_step")]([SubResource("Step1"), SubResource("Step2")])

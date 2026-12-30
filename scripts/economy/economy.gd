@@ -279,15 +279,34 @@ func income_of(building: Node3D) -> Dictionary:
 	var producer: Producer = _producers.get(building)
 	if producer == null or producer.income == null:
 		return {}
-	var share := 1.0
+	return _income_after(producer.data, producer, Improvements.income_factor_of(building))
+
+
+## What a building brings in a minute, bonuses included. Without a building, or for one that
+## isn't finished, what the next one of the type would.
+func income_per_minute(data: BuildingData, building: Node3D = null) -> Dictionary:
+	var income := IncomeAbility.of(data)
+	if income == null:
+		return {}
+	var amounts := income_of(building) if _producers.has(building) else _income_after(data, null, 1.0)
+	for type: String in amounts:
+		amounts[type] *= Progress.factor(StatBonus.Stat.INCOME) * 60.0 / income.interval
+	return amounts
+
+
+## The income of a type behind all of its kind that are older than last, or behind all there are
+## if last is null.
+func _income_after(data: BuildingData, last: Producer, factor: float) -> Dictionary:
+	var income := IncomeAbility.of(data)
+	var share := factor
 	for other: Producer in _producers.values():
-		if other == producer:
+		if other == last:
 			break
-		if other.data.id == producer.data.id:
-			share *= producer.income.falloff
+		if other.data.id == data.id:
+			share *= income.falloff
 	var result: Dictionary = {}
-	for type: String in producer.income.amounts:
-		result[type] = producer.income.amounts[type] * share
+	for type: String in income.amounts:
+		result[type] = income.amounts[type] * share
 	return result
 
 

@@ -7,8 +7,8 @@
 - **Supplies are a limit, not a stock.** They never go in a cost and are not spent. `Training` counts the population. What a shortage does is in `MapRecipe.shortage`, and must never kill anybody.
 - **Upkeep never kills and never stays owed.** `Economy` takes what there is, and `Weapon` weakens those with an `UpkeepAbility` while `is_unpaid`.
 - **The player must not run dry.** Deposits run out, but a map must hold far more than one base gathers in a run. Extraction buildings, their gathering levels and their gatherers cost only money, and enemies can drop every resource. Keep that true when you change costs.
-- **Income must not snowball.** A building that can be repeated and brings in money needs a `falloff`.
-- Bonuses apply to amounts in fractions; what is left over is carried to the next time. Ask `Economy.income_of` for what a building really brings in.
+- **Income must not snowball.** A building that can be repeated and brings in money needs a `falloff`. Its upgrades (`income_factor` of an `ImprovementStep`) wait for levels of the Town Hall.
+- Bonuses apply to amounts in fractions; what is left over is carried to the next time. Ask `Economy.income_of` for what a building really brings in, and `income_per_minute` for what to show the player, also for one that isn't built yet.
 - **Stone and timber only come in with a unit** that carries them to a node, through `Economy.deliver`. `Gathering` does the rest. How long a batch takes depends on the level of the node: ask `Gathering.work_time_of`, not the `GatherAbility`.
 - **Every gain shows over its source.** Use `Economy.gain_from(building, amounts)` or `gain_at(spot, amounts)`, and `LootPopups` floats it up there. `Economy.add` shows nothing: it is for what a run starts with.
 - **Loot of kills** goes through `LootPopups.show_loot` instead, which adds it up. Don't show anything per kill.

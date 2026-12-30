@@ -24,6 +24,9 @@ extends Resource
 ## 2.0 makes those who gather for the building twice as fast at it. They don't walk faster.
 @export var gather_factor: float = 1.0
 
+## 2.0 makes the building bring in twice as much by itself, as its IncomeAbility says.
+@export var income_factor: float = 1.0
+
 ## Chance that a hit starts a fire, if that is more than the attack has by itself.
 @export var ignites: float = 0.0
 
@@ -42,7 +45,7 @@ func describe() -> String:
 	var parts := PackedStringArray()
 	for change: Array in [
 		[damage_factor, "damage"], [speed_factor, "firing speed"], [reach_factor, "range"],
-		[gather_factor, "gathering speed"],
+		[gather_factor, "gathering speed"], [income_factor, "income"],
 	]:
 		if change[0] != 1.0:
 			parts.append("%+d%% %s" % [roundi((change[0] - 1.0) * 100.0), change[1]])

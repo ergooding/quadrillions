@@ -30,6 +30,7 @@ The locals are civilizations at different levels of technology, none of which tr
 - **Prices** stand on the buttons and large in their tooltips, with an icon per resource, and red for what is short. While the player points at something or places it, the top bar shows what it would take under each amount. Otherwise it shows the upkeep per minute there.
 - **Upkeep**: the Strider and the Juggernaut take money every minute for as long as they live, so an army is weighed against walls, which cost nothing to keep. It is collected every 5 seconds. If there isn't enough money, nobody dies and nothing stays owed, but they do half of their damage until it is paid again. The money turns red then, and its tooltip says what upkeep takes. Units that stand alone and workers have none.
 - **Markets** bring in money, but every further one brings in a fifth less than the one before, so that income doesn't snowball.
+- **Markets have three levels**, upgraded one by one: level 2 brings in half as much again as level 1, and level 3 twice as much. Level 2 needs Town Hall level 2, and level 3 any of the three ways to level 3. A Market keeps earning meanwhile. The panel says what a Town Hall or Market brings in a minute, with its level, the Markets before it and all bonuses counted in, and while placing one, what it would. `resources/improvement_data/trade.tres` has the levels.
 - Numbers live in data files: costs and income in `resources/building_data/`, drops in `resources/enemy_data/`, starting amounts in `resources/map_data/`.
 
 ## The map
@@ -204,6 +205,7 @@ The controls are those of Warcraft 3, with its default keys. **A letter presses 
 | Space, Pause | Pause. In Warcraft 3 Space goes to the last alert, which is Enter here |
 | C, W, J, A, O, K, H | Stone Cutter, Wall, Juggernaut, Scatter Tower, Mortar, Pilgrim's Waystation, Elevator |
 | Q, W | Train a Quarrier at the Stone Cutter, or a Woodcutter at the Forestry Station |
+| T | Upgrade the trade of a Market |
 | D, S, N, F | Upgrade the damage, speed, range or fire of towers |
 | N, E, P | While placing walls: line, circle, part of a circle |
 | Q | While drawing circles: begin at the edge or at the center |
