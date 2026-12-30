@@ -37,6 +37,11 @@ var worlds: Array[World] = []
 var doctrines: Array[FactionAsset] = []
 ## The doctrines to pick one from, or none. See after_pick for what a pick would give.
 var offer: Array[FactionAsset] = []
+## The technologies that every expedition knows from the start, in the order they were kept.
+var kept: Array[TechData] = []
+## What the last expedition has researched and the faction hasn't kept yet. Empty unless there is
+## one to keep. See can_keep.
+var researched: Array[TechData] = []
 var outcome: Outcome = Outcome.NONE
 ## The world an expedition is on, or -1, and what it took along.
 var expedition: int = -1
@@ -110,6 +115,8 @@ static func from_data(data: Dictionary, at: String = PATH) -> Campaign:
 	var captured: Array = data.get("captured", [])
 	for i: int in range(mini(result.worlds.size(), captured.size())):
 		result.worlds[i].was_captured = captured[i]
+	result.kept = _techs_at(data.get("kept", []))
+	result.researched = _techs_at(data.get("researched", []))
 	result.news.assign(data.get("news", []))
 	return result
 
@@ -142,6 +149,8 @@ func to_data() -> Dictionary:
 		"uprisings": worlds.map(func(world: World) -> String:
 			return world.uprising.id if world.is_rising() else ""),
 		"captured": worlds.map(func(world: World) -> bool: return world.was_captured),
+		"kept": SaveLinks.paths_of(kept),
+		"researched": SaveLinks.paths_of(researched),
 		"news": news,
 	}
 
@@ -158,6 +167,15 @@ func _assets(ids: Array) -> Array[FactionAsset]:
 	for id: String in ids:
 		if recipe.asset(id) != null:
 			result.append(recipe.asset(id))
+	return result
+
+
+static func _techs_at(paths: Array) -> Array[TechData]:
+	var result: Array[TechData] = []
+	for path: String in paths:
+		var tech := SaveLinks.data_at(path) as TechData
+		if tech != null:   # it may have left the game since
+			result.append(tech)
 	return result
 
 
@@ -378,6 +396,8 @@ func problem(world: World) -> String:
 		return "This campaign is over."
 	if not offer.is_empty():
 		return "Pick a doctrine first."
+	if not researched.is_empty():
+		return "Keep a technology first."
 	if expedition >= 0 and worlds[expedition] != world:
 		return "An expedition is still on %s." % worlds[expedition].name
 	if world.is_held():
@@ -415,12 +435,14 @@ func launch(world: World, cargo: Dictionary) -> RunSetup:
 	setup.cargo = expedition_cargo.duplicate()
 	setup.stockpile = stock.duplicate()
 	setup.assets = assets()
+	setup.kept = kept.duplicate()
 	setup.is_expedition = true
 	return setup
 
 
-## The expedition is over. What is in orbit by then stays, also if the world is lost.
-func finish(is_won: bool, stockpile: Dictionary) -> void:
+## The expedition is over. What is in orbit by then stays, also if the world is lost. After a
+## won one, the faction can keep one of the technologies that it knew.
+func finish(is_won: bool, stockpile: Dictionary, known: Array[TechData] = []) -> void:
 	var world := worlds[expedition]
 	var was_defense := world.is_rising()
 	var reward := world.next_mission().reward
@@ -442,8 +464,10 @@ func finish(is_won: bool, stockpile: Dictionary) -> void:
 			news.append("The uprising on %s is over, and the world is still yours." % world.name)
 		if world.type == recipe.last_world:
 			outcome = Outcome.WON
-		elif is_new:
-			_offer_doctrines()
+		else:
+			if is_new:
+				_offer_doctrines()
+			_offer_techs(known)
 	elif is_lesson(world):
 		news.append("%s is lost. A first lesson costs no charter, so try again." % world.name)
 	elif not was_defense:
@@ -478,6 +502,31 @@ func pick_doctrine(doctrine: FactionAsset) -> void:
 		doctrines.append(doctrine)
 		offer.clear()
 		save()
+
+
+## What still has to be kept before a technology can be, or none.
+func missing_for(tech: TechData) -> Array[TechData]:
+	return tech.requires.filter(func(needed: TechData) -> bool: return needed not in kept)
+
+
+func can_keep(tech: TechData) -> bool:
+	return tech in researched and missing_for(tech).is_empty()
+
+
+## Know a technology from the start on every world from now on.
+func keep(tech: TechData) -> void:
+	if can_keep(tech):
+		kept.append(tech)
+		researched.clear()
+		save()
+
+
+## Upgrades of units aren't among them.
+func _offer_techs(known: Array[TechData]) -> void:
+	researched = known.filter(func(tech: TechData) -> bool:
+		return tech is not UnitUpgradeData and tech not in kept)
+	if not researched.any(can_keep):
+		researched.clear()
 
 
 ## Build infrastructure on a held world, which can have one. Returns why that is not

@@ -354,6 +354,7 @@ func _start_economy() -> void:
 		Progress.set_bonuses(asset, asset.bonuses)
 	if _is_loading():
 		Progress.restore(_saved["progress"])
+	Progress.bring(_setup.kept)
 
 
 func _build_scenery() -> void:
@@ -1363,6 +1364,8 @@ func _on_improved(building: Node3D, what: ImprovementData, level: int) -> void:
 
 
 func _on_upgraded(_building: Node3D, data: BuildingData) -> void:
+	for tech: TechData in Progress.learn_kept():
+		_hud.comms.add(QUARTERMASTER, tech.announcement())
 	if not _placer.is_placing():
 		_hud.show_message("%s is ready." % data.display_name)
 
@@ -1622,7 +1625,7 @@ func _end_run(is_won: bool) -> void:
 	_recorder.finish(is_won)
 	_freeze_for_game_over()
 	if _setup.is_expedition and Campaign.current != null:
-		Campaign.current.finish(is_won, _orbit.stockpile)
+		Campaign.current.finish(is_won, _orbit.stockpile, Progress.known())
 	_game_over_screen.show_result(is_won, _setup, _mission.current_wave(), _stats, _played)
 
 

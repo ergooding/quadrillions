@@ -28,6 +28,8 @@ var cargo: Dictionary = {}
 ## What is in orbit; see Orbit.
 var stockpile: Dictionary = {}
 var assets: Array[FactionAsset] = []
+## The technologies that the faction has kept from other worlds.
+var kept: Array[TechData] = []
 ## True if the player picks where the Town Hall lands. Otherwise it stands in the middle of the
 ## map from the start, as when main.tscn is run on its own, for tests.
 var picks_landing: bool = false
@@ -61,6 +63,7 @@ func save() -> Dictionary:
 		"mission": SaveLinks.path_of(mission),
 		"assets": SaveLinks.paths_of(assets.map(
 			func(asset: FactionAsset) -> FactionAsset: return asset.original())),
+		"kept": SaveLinks.paths_of(kept),
 		"picks": assets.map(func(asset: FactionAsset) -> int: return asset.picks),
 	})
 	return result
@@ -78,4 +81,7 @@ static func restored(saved: Dictionary) -> RunSetup:
 		var asset := SaveLinks.data_at(saved["assets"][i]) as FactionAsset
 		if asset != null:   # it may have left the game since
 			result.assets.append(asset.at_pick(picks[i] if i < picks.size() else 1))
+	for tech: TechData in SaveLinks.all_at(saved.get("kept", [])):
+		if tech != null:
+			result.kept.append(tech)
 	return result

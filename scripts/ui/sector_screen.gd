@@ -17,6 +17,8 @@ const WIDTH: float = SIDE_WIDTH + UiArt.FRAME - INSET * 2.0
 ## Where the values of facts start, behind their names.
 const VALUE_X: float = 112.0
 const NEWS_LINE: float = 26.0
+## A longer line in the slip about a doctrine or technology is wrapped.
+const HINT_WIDTH: float = 520.0
 const WORLD_RADIUS: float = 17.0
 const HELD_COLOR := Color(0.4, 0.85, 1.0)
 const RISING_COLOR := Color(1.0, 0.35, 0.25)
@@ -188,6 +190,8 @@ func _refresh() -> void:
 		_show_outcome()
 	elif not _campaign.offer.is_empty():
 		_show_offer()
+	elif not _campaign.researched.is_empty():
+		_show_researched()
 	else:
 		_show_world()
 	_map.queue_redraw()
@@ -246,15 +250,27 @@ func _draw_top() -> void:
 func _show_assets() -> void:
 	_hide_hint()
 	_clear(_assets)
+	_assets.offset_top = 6.0 - BOTTOM_HEIGHT
+	_map.offset_bottom = -BOTTOM_HEIGHT
 	_add_asset_names("Doctrines", _campaign.held_doctrines())
+	_add_asset_names("Technologies", _campaign.kept)
 	var built: Array[FactionAsset] = []
 	for world: World in _campaign.worlds:
 		if world.is_held() and world.asset != null:
 			built.append(world.asset)
 	_add_asset_names("Infrastructure", built)
+	_fit_assets.call_deferred()
 
 
-func _add_asset_names(title: String, assets: Array[FactionAsset]) -> void:
+## The map makes room if there are more names than usual.
+func _fit_assets() -> void:
+	var more := maxf(_assets.get_combined_minimum_size().y + 12.0 - BOTTOM_HEIGHT, 0.0)
+	_assets.offset_top = 6.0 - BOTTOM_HEIGHT - more
+	_map.offset_bottom = -BOTTOM_HEIGHT - more
+	_map.queue_redraw()
+
+
+func _add_asset_names(title: String, assets: Array) -> void:
 	if assets.is_empty():
 		return
 	var row := HFlowContainer.new()
@@ -263,9 +279,9 @@ func _add_asset_names(title: String, assets: Array[FactionAsset]) -> void:
 	_assets.add_child(row)
 	row.add_child(UiArt.label(title, UiArt.TEXT_DIM))
 	var counts: Dictionary = {}   # asset -> how many of it
-	for asset: FactionAsset in assets:
+	for asset: Resource in assets:
 		counts[asset] = counts.get(asset, 0) + 1
-	for asset: FactionAsset in counts:
+	for asset: Resource in counts:
 		var many := " x %d" % counts[asset] if counts[asset] > 1 else ""
 		var label := UiArt.label(asset.display_name + many, UiArt.TEXT)
 		label.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -278,24 +294,35 @@ func _add_asset_names(title: String, assets: Array[FactionAsset]) -> void:
 		row.add_child(label)
 
 
-func _show_hint(asset: FactionAsset, at: Control) -> void:
+## For a doctrine, a piece of infrastructure or a technology.
+func _show_hint(asset: Resource, at: Control) -> void:
 	_hide_hint()
 	_hint = FramedPanel.new()
 	_hint.is_slip = true
 	_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_hint)   # a wrapped line only knows its height in there
 	var y := 16.0
 	var width := 0.0
-	var lines: Array[EffectLine] = asset.effects()
+	var lines: Array[EffectLine] = []
+	if asset is TechData:
+		lines.append(EffectLine.new(asset.description, true))
+		if asset.needs_level > 0:
+			lines.append(EffectLine.new(_wait_of(asset), false))
+	else:
+		lines = asset.effects()
 	for i: int in range(-1, lines.size()):
 		var label := UiArt.label(
 			asset.display_name if i < 0 else lines[i].text,
 			UiArt.GOLD if i < 0 else lines[i].color())
 		label.position = Vector2(18.0, y)
+		var room := minf(UiArt.text_width(label.text), HINT_WIDTH)
+		if UiArt.text_width(label.text) > HINT_WIDTH:
+			label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_hint.add_child(label)
-		y += 24.0
-		width = maxf(width, UiArt.text_width(label.text))
+		label.size.x = room
+		y += maxf(label.get_minimum_size().y, 24.0)
+		width = maxf(width, room)
 	_hint.size = Vector2(width + 36.0, y + 14.0)
-	add_child(_hint)
 	_hint.position = Vector2(
 		minf(at.global_position.x, _map.size.x - _hint.size.x - 8.0),
 		at.global_position.y - _hint.size.y - 4.0)
@@ -354,6 +381,36 @@ func _show_offer() -> void:
 		_add_text(doctrine.description, UiArt.TEXT_DIM)
 	_begin_footer()
 	_end_footer()
+
+
+## One of the technologies of the last expedition is known from the start from now on.
+func _show_researched() -> void:
+	_add_title("Keep a technology")
+	_add_text("Pick one that you researched there. For the rest of this campaign you know it from the start of every expedition.", UiArt.TEXT_DIM)
+	var closed: Array[TechData] = []
+	for tech: TechData in _campaign.researched:
+		if not _campaign.can_keep(tech):
+			closed.append(tech)
+			continue
+		_next_y += 8.0
+		_add_button(tech.display_name, func() -> void:
+			_campaign.keep(tech)
+			_choose(_first_choice()))
+		_add_text(tech.description, UiArt.TEXT_DIM)
+		if tech.needs_level > 0:
+			_add_text(_wait_of(tech), UiArt.TEXT_DIM)
+	if not closed.is_empty():
+		_add_heading("Not yet")
+		for tech: TechData in closed:
+			_add_text("%s: keep %s first." % [tech.display_name, " and ".join(
+				_campaign.missing_for(tech).map(
+					func(needed: TechData) -> String: return needed.display_name))], UiArt.TEXT_DIM)
+	_begin_footer()
+	_end_footer()
+
+
+static func _wait_of(tech: TechData) -> String:
+	return "Counts once the Town Hall has level %d." % tech.needs_level
 
 
 func _show_world() -> void:
