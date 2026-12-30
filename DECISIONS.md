@@ -10,6 +10,11 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-30
 
+### Buildings and units will be made of metal, wood, cloth and clay
+- **Decided by Evan:** everything built and everybody in the world is to be made of four materials, metal, wood, cloth and clay or putty, with more advanced shaders to give more life to the world. Of two trial versions, a comic one with outlines and a soft one like a miniature, Evan chose the comic one. Its metal should have more sheen, reflections and edge.
+- **Result:** examples only, nothing is in the game yet. The rollout is [issue 78](https://github.com/ergooding/quadrillions/issues/78). The comic look with its outlines stays.
+- **Unconfirmed:** that clay stands for flesh, bone, brick and stone. How much of the player's chrome becomes wood. That metal is worn bare along its edges, and that clay moves a little as if it were touched between frames.
+
 ### The Mortar disperses crowds more than it kills
 - **Decided by Evan:** the damage of Mortars was "still too high given how effective they are at dispersing crowds".
 - **Result:** in `main`. 60 damage (was 120). How they throw a crowd, their splash and how it falls off stay as they were.
