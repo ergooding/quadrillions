@@ -49,6 +49,11 @@ Towers hit far harder and locals last longer, so waves are larger and come furth
 
 ![A kingdom charges the walls, seen past a slim top bar and a small console](clips/2026-12-29-towers-and-room-for-the-map.webp)
 
+## 2026-12-30: Metal, wood, cloth and clay
+Everything built and everybody alive is made of four materials that each take the light in their own way: metal mirrors, wood has grain, cloth stirs and clay looks shaped by hand. (`c1a2b9a`)
+
+![A kingdom charges walls of wooden plates, under towers and past a Behemoth of clay](clips/2026-12-30-four-materials.webp)
+
 ## Adding a clip
 
 Add one when the game looks or plays visibly different from the last clip, and at most one a day. Leave old clips as they are.
