@@ -2,13 +2,13 @@
 
 [ext_resource type="Script" path="res://scripts/buildings/improvement_data.gd" id="improvement_data"]
 [ext_resource type="Script" path="res://scripts/buildings/improvement_step.gd" id="improvement_step"]
-[ext_resource type="Resource" path="res://resources/tech_data/ballistics.tres" id="ballistics"]
+[ext_resource type="Resource" path="res://resources/tech_data/tungsten_cores.tres" id="tungsten_cores"]
 
 [sub_resource type="Resource" id="Step1"]
 script = ExtResource("improvement_step")
 cost = {"money": 60, "stone": 20}
 time = 10.0
-needs_tech = ExtResource("ballistics")
+needs_tech = ExtResource("tungsten_cores")
 types = PackedInt32Array(1)
 
 [resource]

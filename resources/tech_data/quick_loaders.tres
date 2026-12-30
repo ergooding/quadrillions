@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="TechData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progress/tech_data.gd" id="tech_data"]
+
+[resource]
+script = ExtResource("tech_data")
+id = "quick_loaders"
+display_name = "Quick Loaders"
+description = "Unlocks the Speed upgrade of towers, up to level II."
+hotkey = "S"
+cost = {"money": 60, "timber": 30}
+branch = 0
+research_time = 30.0

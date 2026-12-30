@@ -15,6 +15,11 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 - **Result:** in `main`, `.claude/skills/sound-shaper/`. A new page starts from the sounds as they are in the game now, and its result goes on top of the earlier rounds.
 - **Unconfirmed:** that each round gets a page of its own. That the volume set on a page counts as it is, unless Evan asks to even the sounds out.
 
+### Upgrades of towers are researched before they can be bought
+- **Decided by Evan:** the player has to research the upgrades of towers, and applying them costs something as well.
+- **Result:** in `main`. Three new technologies at the Chapel of Trajectories open Damage, Speed and Range up to level II, and Ballistics opens level III as before. Applying them already had a price at each tower, which stays: 25, 45 and 80 money for the three levels with some stone or timber, 60 money and 20 stone for Piercing, 40 money and 20 organic material for Fire. This changes "Research is split over a building for each discipline", where levels I and II needed no research.
+- **Unconfirmed:** the names Heavy Loads, Quick Loaders, Long Barrels and Tungsten Cores, and their prices: 60 money, 30 stone or timber and 30 seconds each, and 100 money, 40 stone and 45 seconds for the last. That one research opens two levels, rather than one for every level. That Piercing has a research of its own after Ballistics, while Fire keeps Incendiaries. That the prices at the tower stay as they were. That everything about towers is on one page of the Chapel (T). That towers in older saved games keep their upgrades, but need the research for the next ones.
+
 ### Point releases are published by GitHub
 - **Decided by Evan:** there has to be a faster way to publish point updates.
 - **Result:** one step on GitHub builds, tests and publishes `main`, and the download is less than half as large. "Releases" in [TECH.md](TECH.md) says how. This replaces building in the cloud and publishing from Evan's PC.

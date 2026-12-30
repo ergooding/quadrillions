@@ -6,7 +6,16 @@ extends Resource
 @export var techs: Array[TechData] = []
 
 
-## The branches it has something of. With more than one, each gets a page of its own.
+## More than this many don't fit beside what else a building can do.
+const MOST_WITHOUT_PAGE: int = 5
+
+
+## True if each branch gets a page of its own.
+func has_pages() -> bool:
+	return branches().size() > 1 or techs.size() > MOST_WITHOUT_PAGE
+
+
+## The branches it has something of.
 func branches() -> Array[TechData.Branch]:
 	var result: Array[TechData.Branch] = []
 	for tech: TechData in techs:

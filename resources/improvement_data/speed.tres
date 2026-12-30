@@ -1,19 +1,22 @@
-[gd_resource type="Resource" script_class="ImprovementData" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="ImprovementData" load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/buildings/improvement_data.gd" id="improvement_data"]
 [ext_resource type="Script" path="res://scripts/buildings/improvement_step.gd" id="improvement_step"]
 [ext_resource type="Resource" path="res://resources/tech_data/ballistics.tres" id="ballistics"]
+[ext_resource type="Resource" path="res://resources/tech_data/quick_loaders.tres" id="quick_loaders"]
 
 [sub_resource type="Resource" id="Step1"]
 script = ExtResource("improvement_step")
 cost = {"money": 25, "timber": 10}
 time = 6.0
+needs_tech = ExtResource("quick_loaders")
 speed_factor = 1.3
 
 [sub_resource type="Resource" id="Step2"]
 script = ExtResource("improvement_step")
 cost = {"money": 45, "timber": 20}
 time = 10.0
+needs_tech = ExtResource("quick_loaders")
 speed_factor = 1.6
 
 [sub_resource type="Resource" id="Step3"]

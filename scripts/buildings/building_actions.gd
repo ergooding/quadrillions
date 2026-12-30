@@ -22,7 +22,7 @@ const RAISE: CommandData = preload("res://resources/command_data/raise.tres")
 
 ## Names of the branches of the tech tree, with their letter and what they are about.
 const BRANCHES: Dictionary = {
-	TechData.Branch.BALLISTICS: ["fortification", "Ballistics", "B", "Better towers, and new kinds of them."],
+	TechData.Branch.BALLISTICS: ["fortification", "Towers", "T", "The upgrades of towers, and new kinds of them."],
 	TechData.Branch.FLESH: ["flesh", "Flesh", "L", "New abominations, and better ones."],
 	TechData.Branch.MASONRY: ["dressed_stone", "Masonry", "M", "Stronger walls and towers, walls that can be lowered, and faster elevators."],
 	TechData.Branch.SETTLEMENT: ["settlement", "Settlement", "S", "A richer settlement, and the way to orbit."],
@@ -89,13 +89,10 @@ static func _make(data: BuildingData) -> Array[EntityData]:
 				"unit_upgrades", "Unit upgrades", "U",
 				"Make a type of unit better, also those that are out there.", upgrades))
 	var research := ResearchAbility.of(data)
-	var branches: Array[TechData.Branch] = []
-	if research != null and research.tree != null:
-		branches = research.tree.branches()
-	if branches.size() == 1:
+	if research != null and research.tree != null and not research.tree.has_pages():
 		result.append_array(research.tree.techs)
-	else:
-		for branch: TechData.Branch in branches:
+	elif research != null and research.tree != null:
+		for branch: TechData.Branch in research.tree.branches():
 			var about: Array = BRANCHES[branch]
 			result.append(ActionPage.create(
 				about[0], about[1], about[2], about[3], research.tree.in_branch(branch)
