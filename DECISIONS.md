@@ -10,6 +10,13 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-30
 
+### The Mortar disperses crowds more than it kills
+- **Decided by Evan:** the damage of Mortars was "still too high given how effective they are at dispersing crowds".
+- **Result:** in `main`. 60 damage (was 120). How they throw a crowd, their splash and how it falls off stay as they were.
+- **Unconfirmed:**
+  - The number. A shell without upgrades no longer kills even the lightest local (80 health), and with the first damage upgrade it kills one. It is halved against large locals too, so Gun Towers are now clearly better at those. That the price stays.
+  - In scripted fights with a ring of walls and towers without upgrades, six Mortars alone killed 76 of 514 locals, where it was 255. Four Scatter Towers at the gap with four Mortars behind them still held 910 locals on two maps, with the Mortars making 26% of the kills instead of 32%.
+
 ### Sounds are modeled as several things that happen
 - **Decided by Evan:** what units sound like is stacked from what they are made of, tied to the materials of the visual overhaul. It comes after that overhaul (issues #76 and #77).
 - **Why:** it makes large monstrosities easier, and lets us try many units at a time. Evan also thinks that the marches and guns were hurt by being single sourced, instead of modeling the multiple things that happen in them.
@@ -138,6 +145,8 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 - **Unconfirmed:** what follows from the notes. Evan's Bolt Gun keeps its settings, but its ring at 100 Hz is mostly gone, for a short crack and a boom without a note. That the mortar and the great gun stay as Evan shaped them. That evened out means as loud as the old version of each, plus 1.5 dB for all ten, because Evan turned most of them up.
 
 ### A Mortar's shell runs out in a dense crowd
+(Its damage of 120 was **replaced** by 60 later that day, see "The Mortar disperses crowds more than it kills".)
+
 - **Decided by Evan:** the Mortar was overpowered: "two mortars and a scatter can hold off almost entire planet regardless of the number of weak enemies". Its damage falls off with how many it hits, so that in a dense patch it only gets a couple, and falls off more steeply. The splash can be wider with that.
 - **Result:** in `main`. Two settings of any attack of the player, `blast_edge` and `blast_spent` in the combat tables. Only the Mortar has them. This replaces its splash in "Towers are far stronger than units".
 - **Unconfirmed:**
