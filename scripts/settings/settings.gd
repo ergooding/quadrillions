@@ -12,34 +12,34 @@ const SMALLEST_WIDE: float = 0.75
 
 ## Everything there is, with what it is for somebody who never changed it.
 const DEFAULTS: Dictionary = {
-	&"feed_on": true,          ## see DroneFeed
-	&"feed_strength": 0.2,     ## from 0 to 1, like the next five
-	&"feed_interference": 0.15,
-	&"feed_glow": 0.35,
+	&"feed_on": true,         ## see DroneFeed
+	&"feed_strength": 0.35,   ## from 0 to 1, like the next five
+	&"feed_interference": 0.2,
+	&"feed_glow": 0.05,
 	&"feed_afterimage": 0.1,
 	&"feed_softness": 0.15,
-	&"feed_glass": 0.7,
-	&"camera_sway": 0.3,       ## from 0 to 1, only while the feed is on; see CameraSway
-	&"feed_readout": false,    ## the recording lamp, clock and heading in the picture
+	&"feed_glass": 0.5,
+	&"camera_sway": 0.2,      ## from 0 to 1, only while the feed is on; see CameraSway
+	&"feed_readout": true,    ## the recording lamp, clock and heading in the picture
 	&"feed_over_interface": false,
-	&"sound_volume": 0.7,      ## from 0 to 1, of everything; see SoundMixer
-	&"sound_music": 0.7,       ## the same, of the music alone
-	&"sound_alerts": 1.0,      ## the same, of alerts alone
-	&"sound_microphone": 1.0,  ## how much the drone's microphone does to the sound
-	&"sound_crackle": 0.5,     ## from 0 to 1, like the next four; how loud, see Crackle
-	&"sound_crackle_often": 0.4,
-	&"sound_crackle_fight": 0.5, ## how much more there is while the battle is loud
-	&"sound_overdrive": 0.15,  ## how much loud sounds break up
-	&"sound_hiss": 0.2,
-	&"sound_direct": true,     ## listen to what is selected directly; see BattleSound
+	&"sound_volume": 0.7,     ## from 0 to 1, of everything; see SoundMixer
+	&"sound_music": 0.7,      ## the same, of the music alone
+	&"sound_alerts": 1.0,     ## the same, of alerts alone
+	&"sound_microphone": 0.6, ## how much the drone's microphone does to the sound
+	&"sound_crackle": 0.35,   ## from 0 to 1, like the next four; how loud, see Crackle
+	&"sound_crackle_often": 0.15,
+	&"sound_crackle_fight": 0.1, ## how much more there is while the battle is loud
+	&"sound_overdrive": 0.7,  ## how much loud sounds break up
+	&"sound_hiss": 0.1,
+	&"sound_direct": true,    ## listen to what is selected directly; see BattleSound
 	&"full_screen": false,
-	&"interface_size": 1.0,    ## of everything drawn over the world; smaller shows more of it
+	&"interface_size": 1.0,   ## of everything drawn over the world; smaller shows more of it
 	&"edge_panning": true,
-	&"pan_speed": 1.0,         ## times the speed of the camera
-	&"autosave": true,         ## every few minutes of play; see main.gd
+	&"pan_speed": 1.0,        ## times the speed of the camera
+	&"autosave": true,        ## every few minutes of play; see main.gd
 	&"show_performance": false,
 	&"record_performance": true, ## see Telemetry
-	&"record_fights": true,      ## see FightRecorder
+	&"record_fights": true,   ## see FightRecorder
 }
 
 var _values: Dictionary = DEFAULTS.duplicate()

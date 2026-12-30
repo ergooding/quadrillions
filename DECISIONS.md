@@ -10,6 +10,11 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-30
 
+### Evan's drone settings are the defaults
+- **Decided by Evan:** what they had set for the drone, "in terms of sound and view", is what everybody starts with.
+- **Result:** in `main`. Picture: strength 35%, interference 20%, glow 5%, glass 50%, camera wobble 20%, and the readout on. Sound: microphone 60%, crackle 35%, how often 15%, in a fight 10%, overdrive 70%, hiss 10%. Afterimage and softness stay at 10% and 15%. This replaces the defaults in "The drone feed starts out fainter", "The camera settles like a drone" and "The drone feed crackles".
+- **Unconfirmed:** that the volumes of everything, the music and the alerts stay as they were, because they aren't about the drone.
+
 ### Evan shapes the sounds in a browser
 - **Decided by Evan:** a web tool to shape the game's sounds, whose results are then put into the game in one go. It has to be easy to get around, and changes parameters rather than offering options to choose from.
 - **Result:** the page is in `main` under `art/shaper/`. It has every sound but the music, listed by who makes it, with sliders whose numbers can be typed. The game's files are made by the same code as the page, so what Evan hears there is what the game gets.
@@ -32,7 +37,8 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 ### The drone feed crackles, and the player sets how much
 - **Decided by Evan:** the drone feed needs more crackle, with settings to adjust it in the game, so that Evan can find the values that become the defaults.
 - **Result:** in `main`. A page "Microphone" in the settings has the loudness of the crackle, how often it snaps, how much more it does in a fight, overdrive and hiss.
-- **Unconfirmed:** the defaults, until Evan sends values. Which five things can be set. That the crackle comes and goes, gets thicker from farther away and in a loud battle, and is faint while something is selected. That single shots, blows and explosions are heard while the page is open, because time stands still then.
+- **Status:** the defaults are Evan's since 2026-12-30, see "Evan's drone settings are the defaults".
+- **Unconfirmed:** which five things can be set. That the crackle comes and goes, gets thicker from farther away and in a loud battle, and is faint while something is selected. That single shots, blows and explosions are heard while the page is open, because time stands still then.
 
 ### A selected unit's own blows stand out
 - **Decided by Evan:** a unit's own blows should be "very prominent when we're using their microphone". Evan likes the direction of the melee sounds otherwise. That bass was part of what was missing.
@@ -506,7 +512,7 @@ Kills no longer show an icon each. A see-through counter such as "+240" with the
 - **Unconfirmed:** that there is a counter for each fight, over the place where it began, rather than one for the whole map. That gains within 10 cells or close by on screen share one. That it stays until 1.6 seconds after the last gain and then fades, at 60% opacity.
 
 ### The drone feed starts out fainter
-- **Status:** the other parts got new defaults on 2026-12-29.
+- **Status:** the other parts got new defaults on 2026-12-29, and all were replaced on 2026-12-30.
 
 At 60% strength and 40% interference it was too strong.
 - **Decided by Evan:** about 20% strength and 15% interference, where it starts to feel good. Something still felt missing.
