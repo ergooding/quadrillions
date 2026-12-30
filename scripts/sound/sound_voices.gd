@@ -10,6 +10,8 @@ const GATHERING: float = 0.06
 const PLACE: float = 6.0
 ## So many begin at most each time.
 const MOST_NEW: int = 6
+## Shots on their way at most. With so many, nobody misses one.
+const MOST_LATER: int = 200
 ## What a full weight is worth against loudness, in decibels.
 const WEIGHT_WORTH: float = 24.0
 ## A blow of whoever is selected comes before others by so many decibels.
@@ -49,6 +51,7 @@ var _voices: Array[Voice] = []
 # Of these there are two: for others, and for those who are selected, who stay apart from them.
 var _waiting: Array[Dictionary] = [{}, {}]   # kind -> place -> Happening
 var _left: float = GATHERING
+var _later: Array = []   # [seconds left, kind, where]
 var _pace: Array[Dictionary] = [{}, {}]    # kind -> how many there were in about the last second
 var _rests: Array[Dictionary] = [{}, {}]   # kind -> seconds until many of it may be heard again
 
@@ -82,7 +85,20 @@ func hear(kind: SoundKind, at: Vector3, count: float = 1.0, is_selected: bool = 
 	happening.times += 1
 
 
+## The same for something that takes some seconds to get there, such as a bullet.
+func hear_later(kind: SoundKind, at: Vector3, after: float) -> void:
+	if after < GATHERING:
+		hear(kind, at)
+	elif _later.size() < MOST_LATER:
+		_later.append([after, kind, at])
+
+
 func update(delta: float) -> void:
+	for entry: Array in _later:
+		entry[0] -= delta
+		if entry[0] <= 0.0:
+			hear(entry[1], entry[2])
+	_later = _later.filter(func(entry: Array) -> bool: return entry[0] > 0.0)
 	for voice: Voice in _voices:
 		voice.rank -= AGING * delta
 	for whose: int in range(2):
@@ -191,7 +207,7 @@ func _play(voice: Voice, what: Happening) -> void:
 	voice.in_feed = what.in_feed
 	var player := voice.player
 	player.stop()
-	player.bus = SoundMixer.DIRECT if what.in_feed else SoundMixer.VOICES
+	player.bus = ear.place(what.at) if what.in_feed else SoundMixer.VOICES
 	var is_close := what.in_feed and not kind.close.is_empty() and (
 		not kind.is_blow or what.is_selected and not is_many)
 	player.stream = (kind.close if is_close else kind.many if is_many else kind.sounds).pick_random()

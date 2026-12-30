@@ -108,6 +108,18 @@ func struck(who: Object, data: EntityData, at: Vector3) -> void:
 	voices.hear(data.sound.strike, at, 1.0, is_selected)
 
 
+## An attack hurts a native. It is heard where a shot arrives, and when. A blow by hand is heard
+## from whoever strikes, see struck.
+func native_hit(data: EnemyData, at: Vector3, way: Vector3, attack: AttackAbility) -> void:
+	if attack == null or not attack.is_ranged() or data.material == null or data.material.hit == null:
+		return
+	var look := attack.look
+	if look != null and look.is_beam:
+		return
+	var is_there := attack.is_lobbed or look == null
+	voices.hear_later(data.material.hit, at, 0.0 if is_there else way.length() / look.speed)
+
+
 ## A native died.
 func native_died(data: EnemyData, at: Vector3) -> void:
 	var usual := recipe.large_death if data.weight >= recipe.large_from else recipe.small_death

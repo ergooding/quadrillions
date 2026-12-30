@@ -207,7 +207,7 @@ function stop() {
   buttons();
 }
 // As SoundVoices adds it: files that are shaped can be quieter than others.
-const makeup = p => p.key === 'close' && now.group !== 'Blows by hand' ? 0 : now.makeup;
+const makeup = p => p.key === 'close' && !now.blow ? 0 : now.makeup;
 function start() {
   if (!made) return;
   audio();

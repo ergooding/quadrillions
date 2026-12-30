@@ -68,7 +68,7 @@ extends Resource
 @export var radio_far: float = -28.0
 ## Single snaps of the antenna. See Crackle.
 @export var crackle: Array[AudioStream] = []
-@export var crackle_loudness: float = -8.0
+@export var crackle_loudness: float = -12.0
 ## How much quieter one can be than another, in decibels.
 @export var crackle_uneven: float = 22.0
 ## How many in a second at most, close by, and how many times as many from far away.
@@ -89,14 +89,25 @@ extends Resource
 ## Everything from far away is this much quieter, in decibels.
 @export var far_less: float = 2.0
 ## Decibels that the microphone adds to all of it.
-@export var drone_gain: float = 9.0
+@export var drone_gain: float = 5.0
 
 @export_group("Direct feed")
-## What is this close to the one that was clicked, in cells, is heard clearly.
+## What is this close to the one that was clicked, in cells, is right there: clear and dry.
+@export var feed_near: float = 5.0
+## Up to here it is duller and has a little echo. This is also the crowd around the one.
 @export var feed_reach: float = 14.0
+## And up to here it rolls over from the rest of the front, with hardly more than its bass.
+@export var feed_far: float = 45.0
+## How fast it gets quieter with distance. With 2, what is far soon can't be heard.
+@export var feed_falloff: float = 1.3
+## The highest that is heard from the middle and from afar, in hertz, and how much of it is echo.
+@export var middle_highest: float = 5500.0
+@export var middle_echo: float = 0.16
+@export var afar_highest: float = 1300.0
+@export var afar_echo: float = 0.4
 ## So much louder, in decibels, is what a SoundKind has as close.
 @export var close_louder: float = 11.0
-@export var feed_voices: int = 16
+@export var feed_voices: int = 20
 ## Others who are selected lose at most so many decibels, however far they are from the leader.
 @export var feed_own_less: float = 8.0
 ## The blows of whoever is selected are so much louder, and the others that are heard so much

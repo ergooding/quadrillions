@@ -489,6 +489,60 @@ def death_heavy():
     return crush(out, 1.2)
 
 
+def squish():
+    """A shot goes into somebody: a dull slap, and then it is wet."""
+    out = weight(0.26, 120, 520, 0.016)
+    out += noise(0.26, 500, 2600) * fade(0.26, 0.0006, 0.009) * 0.5
+    # What squelches: the hole closes and opens again, at no regular time.
+    gulps = np.abs(noise(0.26, 14, 55)) ** 1.5
+    out += noise(0.26, 350, 1500) * gulps * fade(0.26, 0.014, 0.045) * 0.42
+    for _ in range(rng.integers(4, 8)):
+        low = rng.uniform(260, 620)
+        put_once(out, tone(0.045, low, low * rng.uniform(1.7, 2.6), 0.02) * fade(0.045, 0.004, 0.011),
+                 rng.uniform(0.012, 0.15), rng.uniform(0.2, 0.55))
+    return crush(out, 1.3)
+
+
+def squish_many():
+    """Many hits in a crowd are one long splatter."""
+    out = gather(squish, 9, 0.32, 0.62)
+    for _ in range(14):
+        put_once(out, noise(0.03, 700, 2600) * fade(0.03, 0.001, 0.006), rng.uniform(0.1, 0.55),
+                 rng.uniform(0.04, 0.14))
+    return out
+
+
+def squish_close():
+    """From right beside it: it goes deep into the body, and what flies off patters down."""
+    out = np.zeros(int(0.6 * RATE))
+    put_once(out, squish(), 0.0, 0.8)
+    out += weight(0.6, 45, 210, 0.05) * 1.3
+    out += noise(0.6, 240, 900) * np.abs(noise(0.6, 9, 40)) ** 1.5 * fade(0.6, 0.02, 0.08) * 0.35
+    for _ in range(9):
+        put_once(out, noise(0.025, 600, 3200) * fade(0.025, 0.0008, 0.005), 0.14 + rng.exponential(0.12),
+                 rng.uniform(0.05, 0.2))
+    return crush(out, 1.4)
+
+
+def ping():
+    """A shot meets armor: a hard, short clank."""
+    out = weight(0.24, 200, 900, 0.008) * 0.7
+    put_once(out, plate(rng.uniform(620, 980), 0.2, rng.uniform(0.018, 0.035), 3000), 0.0, 1.0)
+    put_once(out, crumple(0.12, rng.uniform(600, 900), 3, 2600), 0.008, 0.35)
+    return out
+
+
+def ping_many():
+    return gather(ping, 7, 0.3, 0.55)
+
+
+def ping_close():
+    out = np.zeros(int(0.45 * RATE))
+    put_once(out, ping(), 0.0, 1.0)
+    put_once(out, plate(rng.uniform(210, 300), 0.4, 0.05, 1500), 0.0, 0.8)
+    return crush(out + weight(0.45, 55, 260, 0.035), 1.3)
+
+
 def explosion():
     out = noise(1.6, 400, 6000) * fade(1.6, 0.001, 0.07) * 0.8
     out += noise(1.6, 90, 1200) * fade(1.6, 0.004, 0.28) * 0.8
@@ -1125,7 +1179,7 @@ def death_boiler():
     return crush(out, 1.3)
 
 
-ONCE = [crackle, gun, gun_heavy, cannon, mortar, bow, spit, beam, landing, knock, knock_heavy, clash,
+ONCE = [squish, squish_many, squish_close, ping, ping_many, ping_close, crackle, gun, gun_heavy, cannon, mortar, bow, spit, beam, landing, knock, knock_heavy, clash,
         clash_heavy, death, death_heavy, explosion, burst, collapse, switch, scatter, rifle,
         rifle_many, rail, great_gun, sling, heave, claw, claw_many, slash, slash_many, maul,
         maul_many, shield, slam, piston,
@@ -1142,7 +1196,7 @@ ONCE = [crackle, gun, gun_heavy, cannon, mortar, bow, spit, beam, landing, knock
         spear_close, sword_close, butt_close, gears_close, lance_close, ram_close, steam_close]
 
 
-BLOWS = [knock, knock_heavy, clash, clash_heavy, claw, claw_many, slash, slash_many, maul, maul_many,
+BLOWS = [squish, squish_many, squish_close, ping, ping_many, ping_close, knock, knock_heavy, clash, clash_heavy, claw, claw_many, slash, slash_many, maul, maul_many,
          shield, slam, piston, spear, spear_many, sword, sword_many, butt, butt_many, gears,
          gears_many, lance, ram, steam, steam_many,
          claw_close, slash_close, maul_close, shield_close, slam_close, piston_close,

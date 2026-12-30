@@ -13,6 +13,9 @@ extends Resource
 ## Water and the like: it shines, and weather picks up moisture from it.
 @export var is_liquid: bool = false
 
+## What a shot sounds like that hits it, or null for nothing. See BattleSound.
+@export var hit: SoundKind = null
+
 @export_group("Fire")
 ## How easily it catches fire, from 0 (never) to 1.
 @export_range(0.0, 1.0) var flammability: float = 0.0

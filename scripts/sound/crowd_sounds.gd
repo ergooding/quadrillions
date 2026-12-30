@@ -1,6 +1,6 @@
 ## CrowdSounds — the natives as a few crowds, each a sound that grows from footsteps to a roar
 ## with how many they are. None of them makes a sound of its own as it walks. While something is
-## selected, those around that are one more crowd, in the direct feed. BattleSound owns it.
+## selected, those around that are one more crowd, and those beyond another, both in the direct feed. BattleSound owns it.
 class_name CrowdSounds
 extends RefCounted
 
@@ -42,8 +42,11 @@ var horde_manager: HordeManager = null
 var _layers: Array[CrowdLayer] = []
 var _crowds: Array[Crowd] = []
 var _near: Crowd = null
+## Those too far away for that, but still in the direct feed.
+var _beyond: Crowd = null
 var _squares: Dictionary = {}
 var _around: Group = Group.new()
+var _behind: Group = Group.new()
 var _next: int = 0
 
 
@@ -52,15 +55,20 @@ func fill(mixer: SoundMixer) -> void:
 	var people := horde_manager.map.civilization if horde_manager.map != null else null
 	if people != null and people.march != null:
 		_layers.append(people.march)
-	for i: int in range(recipe.most_crowds + 1):
+	for i: int in range(recipe.most_crowds + 2):
 		var crowd := Crowd.new()
-		crowd.in_feed = i == recipe.most_crowds
+		crowd.in_feed = i >= recipe.most_crowds
+		var bus := (
+			SoundMixer.CROWDS if not crowd.in_feed
+			else SoundMixer.DIRECT if i == recipe.most_crowds else SoundMixer.AFAR)
 		for layer: CrowdLayer in _layers:
-			var player := mixer.make_player(SoundMixer.DIRECT if crowd.in_feed else SoundMixer.CROWDS)
+			var player := mixer.make_player(bus)
 			player.stream = layer.sound
 			crowd.players.append(player)
-		if crowd.in_feed:
+		if i == recipe.most_crowds:
 			_near = crowd
+		elif crowd.in_feed:
+			_beyond = crowd
 		else:
 			_crowds.append(crowd)
 
@@ -71,7 +79,9 @@ func update(delta: float) -> void:
 		_play(crowd, delta)
 	if ear.subject == null:
 		_near.next = null
+		_beyond.next = null
 	_play(_near, delta)
+	_play(_beyond, delta)
 
 
 func _count(delta: float) -> void:
@@ -96,16 +106,19 @@ func _count(delta: float) -> void:
 		if is_fighting:
 			group.fighting += share
 		if ear.is_in_feed(at):
-			_around.count += share
-			_around.sum += at * share
-			_around.fighting += share if is_fighting else 0.0
+			var group_there := _behind if ear.place(at) == SoundMixer.AFAR else _around
+			group_there.count += share
+			group_there.sum += at * share
+			group_there.fighting += share if is_fighting else 0.0
 	_next = end
 	if end >= units.size():
 		_next = 0
 		_form_crowds()
 		_near.next = _around if _around.count > 0.0 else null
+		_beyond.next = _behind if _behind.count > 0.0 else null
 		_squares = {}
 		_around = Group.new()
+		_behind = Group.new()
 
 
 ## Put squares together, beginning with the fullest one, and match the crowds to those before, so

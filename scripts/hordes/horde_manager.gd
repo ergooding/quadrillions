@@ -1277,6 +1277,8 @@ func damage_unit(
 		minf(pierced + unit.corroded, 1.0))
 	if recorder != null:
 		recorder.dealt(count, unit.data, minf(taken, unit.hp), taken >= unit.hp, unit.position)
+	if sounds != null:
+		sounds.native_hit(unit.data, unit.drawn_position(), way, attack)
 	unit.hp -= taken
 	if unit.hp <= 0.0:
 		felled += unit.data.max_health

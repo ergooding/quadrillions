@@ -21,13 +21,14 @@ SOUNDS = os.path.join(ROOT, "resources", "sounds")
 
 # id of the SoundKind, or of the file for what is no kind, name, who or what makes it
 GROUPS = [
-    ("Blows by hand", [
+    ("Blows and hits", [
         ("claw", "Claws", "Mauler"), ("slash", "Slash", "Stalker, Revenant, Lure"),
         ("maul", "Maul", "Breaker"), ("shield", "Shield", "Bulwark"), ("slam", "Slam", "Behemoth"),
         ("piston", "Piston arm", "Strider"), ("spear", "Spear", "Spear Guard and other City-States people"),
         ("sword", "Sword", "Man-at-Arms and other Kingdoms people"),
         ("butt", "Rifle butt", "Scout and other Industry people"), ("gears", "Clockwork arm", "Bronze Automaton"),
         ("lance", "Lance", "Knight"), ("ram", "Ram", "Covered Ram"), ("steam", "Boiler arm", "Steam Walker, Steam Tank"),
+        ("squish", "Shot hits flesh", "Locals who are shot"), ("ping", "Shot hits metal", "Heavy locals who are shot"),
         ("blow_on_building", "Hit on a building", "Whatever strikes it"), ("blow_on_unit", "Hit on your unit", "Whatever strikes it")]),
     ("Guns and shots", [
         ("gun", "Bolt gun", "Gun Tower, Strider"), ("scatter", "Scatter gun", "Scatter Tower"),
@@ -95,6 +96,7 @@ def list_all():
             if os.path.exists(path):
                 text = open(path).read()
                 entry["makeup"] = number(text, "makeup", 0.0)
+                entry["blow"] = "is_blow = true" in text
                 entry["variety"] = number(text, "variety", 0.12)
                 for key, title in PARTS:
                     line = re.search(rf"^{key} = Array.*$", text, re.M)

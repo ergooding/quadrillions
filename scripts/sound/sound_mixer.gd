@@ -2,7 +2,8 @@
 ##
 ##   Alerts                       as they are
 ##   Music                        as it is, too
-##   Direct                       clear and full, only heard while something is selected
+##   Direct <- Middle, Afar       clear and full, only heard while something is selected. What is
+##                                further away comes through the other two, duller and with echo
 ##   Drone <- Crowds, Voices      through a small microphone that loses detail with distance
 ##   Crackle                      what its antenna adds
 ##
@@ -14,6 +15,8 @@ extends Node3D
 const ALERTS: StringName = &"Alerts"
 const MUSIC: StringName = &"Music"
 const DIRECT: StringName = &"Direct"
+const MIDDLE: StringName = &"Middle"
+const AFAR: StringName = &"Afar"
 const DRONE: StringName = &"Drone"
 const CRACKLE: StringName = &"Crackle"
 const CROWDS: StringName = &"Crowds"
@@ -22,7 +25,7 @@ const VOICES: StringName = &"Voices"
 ## Crowds to hear it.
 const ORDER: Array[Array] = [
 	[ALERTS, &"Master"], [MUSIC, &"Master"], [DIRECT, &"Master"], [DRONE, &"Master"],
-	[CRACKLE, &"Master"],
+	[CRACKLE, &"Master"], [MIDDLE, DIRECT], [AFAR, DIRECT],
 	[CROWDS, DRONE], [VOICES, DRONE],
 ]
 ## The highest that anybody hears, in hertz.
@@ -77,6 +80,8 @@ func _ready() -> void:
 	press.attack_us = 12000.0
 	press.release_ms = 140.0
 	_set_effects(_bus(DIRECT), [press, _wall])
+	_set_effects(_bus(MIDDLE), _distance(recipe.middle_highest, recipe.middle_echo, 0.45, 18.0))
+	_set_effects(_bus(AFAR), _distance(recipe.afar_highest, recipe.afar_echo, 0.85, 55.0))
 	_set_effects(_bus(MUSIC), [_wall])
 	var give_way := AudioEffectCompressor.new()
 	give_way.sidechain = VOICES
@@ -102,6 +107,24 @@ func _ready() -> void:
 	_crackle.bus = CRACKLE
 	add_child(_crackle)
 	_sample = make_player(VOICES)
+
+
+## What the air and the ground do to a sound on its way. size is that of the space that echoes, from
+## 0 to 1, and later is when the echo begins, in milliseconds.
+func _distance(highest: float, echo: float, size: float, later: float) -> Array:
+	var air := AudioEffectLowPassFilter.new()
+	air.cutoff_hz = highest
+	air.db = AudioEffectFilter.FILTER_12DB
+	var space := AudioEffectReverb.new()
+	space.room_size = size
+	space.damping = 0.6
+	space.spread = 1.0
+	space.hipass = 0.12   # or the bass becomes mud
+	space.predelay_msec = later
+	space.predelay_feedback = 0.15
+	space.wet = echo
+	space.dry = 1.0 - echo * 0.5
+	return [air, space]
 
 
 func _exit_tree() -> void:

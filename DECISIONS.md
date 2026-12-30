@@ -10,6 +10,11 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-30
 
+### The front line is louder and deeper than the drone
+- **Decided by Evan:** it was louder through the drone than on a unit at the front line, which should have a more believable depth. Towers hitting things should squish, because all the sound came from the tower.
+- **Result:** in `main`. In scripted fights the direct feed is now 6 to 10 decibels louder than the drone. In a large one it was 1 to 3. What is near is clear, the middle is duller with some echo, and the rest of the front rumbles from up to 45 cells away. Shots are heard where they hit.
+- **Unconfirmed:** that the drone got 4 decibels quieter for it, and its crackle with it, so music and alerts stand out more there. The three distances, and how much echo they have. That hits on metal clank instead of squishing, that a hit is heard once the shot arrives, that shots of units do the same as those of towers, and that shot buildings of the locals make no sound yet.
+
 ### New sound pages come from a skill
 - **Decided by Evan:** making a new page to tune the sounds is a skill, because they want to return to it often.
 - **Result:** in `main`, `.claude/skills/sound-shaper/`. A new page starts from the sounds as they are in the game now, and its result goes on top of the earlier rounds.

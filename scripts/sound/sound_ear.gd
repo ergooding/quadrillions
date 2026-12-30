@@ -37,7 +37,15 @@ func look() -> void:
 
 ## True if the direct feed takes in what happens at a spot. The drone then doesn't.
 func is_in_feed(at: Vector3) -> bool:
-	return subject != null and _flat(at - subject_at).length() <= recipe.feed_reach
+	return subject != null and _flat(at - subject_at).length() <= recipe.feed_far
+
+
+## The bus for a spot in the direct feed: the further away, the duller it is and the more it echoes.
+func place(at: Vector3) -> StringName:
+	var away := _flat(at - subject_at).length()
+	return (
+		SoundMixer.DIRECT if away <= recipe.feed_near
+		else SoundMixer.MIDDLE if away <= recipe.feed_reach else SoundMixer.AFAR)
 
 
 ## Decibels that are lost on the way from a spot, 0 or less. Whoever is selected too is never far
@@ -45,7 +53,7 @@ func is_in_feed(at: Vector3) -> bool:
 func loss(at: Vector3, in_feed: bool, is_own: bool = false) -> float:
 	if in_feed:
 		var near := _flat(at - subject_at).length() / 5.0
-		var result := -linear_to_db(1.0 + near * near * 0.6)
+		var result := -linear_to_db(1.0 + pow(near, recipe.feed_falloff) * 0.6)
 		return maxf(result, -recipe.feed_own_less) if is_own else result
 	var away := _flat(at - _spot).length() / _half_view
 	return -linear_to_db(1.0 + away * away * 1.2) - recipe.far_less * zoom
