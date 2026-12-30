@@ -10,6 +10,11 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-29
 
+### Spear Guards clank less as they march
+- **Decided by Evan:** they seemed to make the melee noise the whole time they walk, which "does seem like a lot".
+- **Result:** in `main`. It was no blow, but the marching sound of the City-States: bright, hard steps and bronze that rang about seven times a second. Now the steps are low and dull, and shields knock softly about twice a second.
+- **Unconfirmed:** how much is left of it, and that the drum is softer too. That the mail and the horses of the Kingdoms stay.
+
 ### The drone feed crackles, and the player sets how much
 - **Decided by Evan:** the drone feed needs more crackle, with settings to adjust it in the game, so that Evan can find the values that become the defaults.
 - **Result:** in `main`. A page "Microphone" in the settings has the loudness of the crackle, how often it snaps, how much more it does in a fight, overdrive and hiss.

@@ -198,14 +198,15 @@ def small_talk(out, count, low, high, loudness=0.35):
 
 
 def march_city():
-    """Sandals, bronze against bronze, and one drum for all."""
-    out = march(260, 500, 1500, 0.05)
-    for _ in range(46):
-        put(out, ring_of(rng.uniform(1500, 2600), [1.0, 1.48, 2.1], 0.3, 0.07),
-            rng.uniform(0, LOOP_SECONDS), rng.uniform(0.1, 0.4))
+    """Many feet on dirt, shields that knock softly now and then, and one low drum for all. Nothing in
+    it is bright or rings: that is what blows sound like."""
+    out = band(march(260, 130, 550, 0.05), 40, 700, 3.0)
+    for _ in range(14):
+        put(out, clank(rng.uniform(220, 360), 0.1, 0.014, 700),
+            rng.uniform(0, LOOP_SECONDS), rng.uniform(0.3, 0.7))
     for i in range(14):
-        put(out, tone(0.25, 170, 95, 0.05) * fade(0.25, 0.002, 0.07), i * LOOP_SECONDS / 14,
-            1.6 if i % 2 == 0 else 0.8)
+        put(out, tone(0.25, 82) * fade(0.25, 0.006, 0.06), i * LOOP_SECONDS / 14,
+            0.9 if i % 2 == 0 else 0.4)
     small_talk(out, 10, 170, 300)
     return level(out, 0.13)
 

@@ -22,7 +22,7 @@
 [sub_resource type="Resource" id="march"]
 script = ExtResource("crowd_layer")
 sound = ExtResource("march_sound")
-loudness = -8.0
+loudness = -10.0
 begins = 1.0
 full = 12.0
 fades = 250.0
