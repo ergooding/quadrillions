@@ -2283,6 +2283,8 @@ func _show_building_type(
 			_number(attack.least_reach) + " to " if attack.least_reach > 0.0 else "",
 			_number(attack.reach)
 		])
+		if attack.weakens():
+			stats.append("Full damage up to %s" % _number(attack.full_reach))
 		stats.append("Fires every %ss" % _number(attack.interval))
 	if not income.is_empty():
 		stats.append("+%s a minute" % Economy.describe(income))

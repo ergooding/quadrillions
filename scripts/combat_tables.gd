@@ -25,6 +25,8 @@ static var _columns: Dictionary = {
 	"damage": [AttackAbility, "damage"],
 	"interval": [AttackAbility, "interval"],
 	"range": [AttackAbility, "reach"],
+	"full_range": [AttackAbility, "full_reach", 0.0],
+	"far_share": [AttackAbility, "far_share", 1.0],
 	"least_range": [AttackAbility, "least_reach", 0.0],
 	"blast_radius": [AttackAbility, "splash", 0.0],
 	"blast_edge": [AttackAbility, "splash_edge", 1.0],

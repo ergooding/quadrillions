@@ -127,6 +127,7 @@ static func _improve(attack: AttackAbility, levels: Dictionary) -> AttackAbility
 		result.damage *= step.damage_factor
 		result.interval /= step.speed_factor
 		result.reach *= step.reach_factor
+		result.full_reach *= step.reach_factor
 		if not step.types.is_empty():
 			result.types = step.types
 		result.ignites = maxf(result.ignites, step.ignites)

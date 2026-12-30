@@ -46,7 +46,8 @@ func _physics_process(delta: float) -> void:
 			fired.emit(building, enemy.position)
 			var look := BuildingLook.of(building)
 			weapon.attack(
-				enemy, enemy.spot_towards(building.position), horde_manager, shots, look.muzzle(), look.barrel_side())
+				enemy, enemy.spot_towards(building.position), horde_manager, shots,
+				look.muzzle(), look.barrel_side(), building.position)
 
 
 func aim_of(building: Node3D) -> Aim:

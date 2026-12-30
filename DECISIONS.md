@@ -15,6 +15,14 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 - **Result:** in `main`. Hits are heard near, in the middle and afar side by side, each with places of its own. The squish close by is longer and deeper, and there is a low version for afar.
 - **Unconfirmed:** that depth means both distance and bass, and that clanks on metal got the same.
 
+### The Scatter Tower is for close up
+- **Decided by Evan:** it needs significantly less range, because it overlaps "way too much with guns". It has to be good at stopping things in front of a Mortar and not much further. Its damage may fall off over a longer distance, but the most is "basically right in front of the tower".
+- **Result:** in `main`. Range 5 (was 6.5), all of its damage up to 2 cells away, and a fifth of it at the end. `full_range` and `far_share` in the combat tables, which any attack of the player can have. This replaces its range in "Three kinds of tower, with damage, speed and range as separate upgrades".
+- **Unconfirmed:**
+  - The three numbers. A Mortar can't hit closer than 4.5 cells, so the range ends just past that. That its damage up close stays 20, and its splash 2. That the range upgrade moves both distances out, to 7.25 and 2.9 cells at level III. That everybody in the splash is measured by their own distance from the tower. That higher ground stretches both.
+  - The second, fainter line on the ground around where it does all of its damage.
+  - In scripted fights against 514 locals with a ring of walls, on two maps, four Scatter Towers at the gap with two Mortars behind them held as before, and four Gun Towers in their place didn't. Where they don't stand at the gap they do far less: six of them on the wrong side of the ring killed 7, where it was 393.
+
 ### The front line is louder and deeper than the drone
 - **Decided by Evan:** it was louder through the drone than on a unit at the front line, which should have a more believable depth. Towers hitting things should squish, because all the sound came from the tower.
 - **Result:** in `main`. In scripted fights the direct feed is now 4 to 10 decibels louder than the drone, a large one varying by 2 or 3 from run to run. In a large one it was 1 to 3. What is near is clear, the middle is duller with some echo, and the rest of the front rumbles from up to 45 cells away. Shots are heard where they hit.

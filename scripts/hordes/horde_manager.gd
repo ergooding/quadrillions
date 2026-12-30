@@ -1085,25 +1085,29 @@ func engage_building(building: Node3D) -> void:
 ## Let an attack hit an enemy that is at a spot, and those around it if it does that.
 ## unit is null if the one that was shot at has died. TowerSystem and UnitManager do this
 ## through Weapon, and Shots when a shell lands. way is where the attack was going, for how
-## those it kills fall. count is of whoever attacks, as in damage_unit.
+## those it kills fall. count is of whoever attacks, as in damage_unit. from is where they stand,
+## for an attack that weakens with the distance, if that isn't where the shot came from.
 func strike(
 		unit: HordeUnit, at: Vector3, damage: float, attack: AttackAbility, way: Vector3,
-		count: KillCount = null) -> void:
+		count: KillCount = null, from: Vector3 = Vector3.INF) -> void:
+	if from == Vector3.INF:
+		from = at - way
 	# Before anybody is hurt, so that the dead fly too.
 	if attack.push != null:
 		explode(at, attack.push, attack.shot_color)
 	if attack.fades():
-		_strike_fading(unit, at, damage, attack, way, count)
+		_strike_fading(unit, at, damage, attack, way, count, from)
 		unit = null
 	elif attack.splash > 0.0:
 		for other: HordeUnit in index.around(at, attack.splash):
 			if other != unit and other.spot_towards(at).distance_to(at) <= attack.splash:
 				# What explodes knocks everybody away from it.
 				damage_unit(
-					other, damage, way if attack.push == null else other.drawn_position() - at, attack,
-					count)
+					other, damage * attack.share_at(from, other.spot_towards(from)),
+					way if attack.push == null else other.drawn_position() - at, attack, count)
 	if unit != null:
-		damage_unit(unit, damage, way, attack, count)
+		damage_unit(
+			unit, damage * attack.share_at(from, unit.spot_towards(from)), way, attack, count)
 	if attack.ignites > 0.0:
 		ignited.emit(at, attack.splash, attack.ignites, true)
 
@@ -1112,7 +1116,7 @@ func strike(
 ## at comes first, and then whoever is closest to the middle.
 func _strike_fading(
 		unit: HordeUnit, at: Vector3, damage: float, attack: AttackAbility, way: Vector3,
-		count: KillCount) -> void:
+		count: KillCount, from: Vector3) -> void:
 	var hit: Array = []   # [distance, native]
 	for other: HordeUnit in index.around(at, attack.splash):
 		var distance := other.spot_towards(at).distance_to(at)
@@ -1124,7 +1128,8 @@ func _strike_fading(
 	for i: int in hit.size():
 		var other: HordeUnit = hit[i][1]
 		damage_unit(
-			other, damage * attack.splash_share(hit[i][0], i),
+			other,
+			damage * attack.splash_share(hit[i][0], i) * attack.share_at(from, other.spot_towards(from)),
 			way if other == unit or attack.push == null else other.drawn_position() - at, attack,
 			count)
 

@@ -325,6 +325,9 @@ static func _numbers(data: EntityData) -> String:
 		lines.append(_attack_line(attack))
 		if attack.at_close != null:
 			lines.append("Up close: %s" % _attack_line(attack.at_close).to_lower())
+		if attack.weakens():
+			lines.append("Does all of its damage up to %s cells away, and less and less beyond, down to %d%% at the end of its range" % [
+				_number(attack.full_reach), roundi(attack.far_share * 100.0)])
 		if attack.splash > 0.0:
 			lines.append("Hits everything within %s of its target" % _number(attack.splash))
 		if attack.fades():

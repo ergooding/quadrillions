@@ -90,10 +90,11 @@ func begin_sweep(way: Vector3) -> void:
 
 
 ## Shoot at an enemy that is at a spot, or hit it by hand. A shot is drawn from the muzzle,
-## height included. side is the line that several barrels stand along.
+## height included. side is the line that several barrels stand along. from is the middle of
+## whoever shoots, for a weapon that weakens with the distance, if that isn't the muzzle.
 func attack(
 		enemy: HordeUnit, at: Vector3, horde: HordeManager, shots: Shots, muzzle: Vector3,
-		side: Vector3 = Vector3.ZERO) -> void:
+		side: Vector3 = Vector3.ZERO, from: Vector3 = Vector3.INF) -> void:
 	use()
 	if ability.is_lobbed:
 		shots.launch(enemy, muzzle, at, damage(), ability, count)
@@ -103,12 +104,12 @@ func attack(
 		shots.fire(muzzle, end, ability, side)
 		return
 	var others := horde.others_in_reach(muzzle, enemy, ability)
-	horde.strike(enemy, at, damage(), ability, at - muzzle, count)
+	horde.strike(enemy, at, damage(), ability, at - muzzle, count, from)
 	if ability.is_ranged():
 		shots.fire(muzzle, at, ability, side)
 	for other: HordeUnit in others:
 		var spot := other.spot_towards(muzzle)
-		horde.strike(other, spot, damage(), ability, spot - muzzle, count)
+		horde.strike(other, spot, damage(), ability, spot - muzzle, count, from)
 		if ability.is_ranged():
 			shots.fire(muzzle, spot, ability, side)
 

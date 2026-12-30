@@ -46,6 +46,8 @@ Distances are in cells, times in seconds. **An empty cell means that it doesn't 
 | `against_...` | What its armor takes off this type of damage, if it isn't what its kind does. Never more than 80% in all |
 | `damage_type` | `generic`, `piercing`, `explosive`, `slash`, `pierce` or `crush`, or two with a plus, such as `crush+slash`, which do half of the damage each. `close_type`, `burst_type` and `stomp_type` are the same for those |
 | `damage`, `interval`, `range` | Damage of one hit, time between two, and how far it reaches. For a squad, that is for each member |
+| `full_range` | It does all of its damage up to this close, and less and less beyond. Empty is the same everywhere. Only in `buildings.csv`, as is the next one |
+| `far_share` | The share of its damage that is left at the end of its range, from 0 to 1 |
 | `least_range` | It can't hit anything closer than this |
 | `blast_radius` | Everybody this close to what was hit takes the same damage, unless the next two say otherwise |
 | `blast_edge` | The share of the damage that is left at the edge of the blast, from 0 to 1. Empty is 1, the same everywhere. Only in `buildings.csv`, as is the next one |

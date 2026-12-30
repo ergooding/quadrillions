@@ -41,4 +41,5 @@ func improved(attack: AttackAbility) -> AttackAbility:
 		return attack
 	var result: AttackAbility = attack.duplicate()
 	result.reach *= reach_factor
+	result.full_reach *= reach_factor
 	return result

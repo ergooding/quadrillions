@@ -243,9 +243,13 @@ static func _stats_of_attack(
 			"help": "How often it attacks.",
 		}, {
 			"title": "Range", "icon": "far_shot", "value": UiArt.number(attack.reach),
-			"note": "" if attack.least_reach == 0.0 else "from %s" % UiArt.number(attack.least_reach),
+			"note": "full %s" % UiArt.number(attack.full_reach) if attack.weakens()
+			else "" if attack.least_reach == 0.0 else "from %s" % UiArt.number(attack.least_reach),
 			"gain": _gain(attack.reach, plain.reach),
-			"help": "How many cells its attacks reach. From higher ground they reach further.",
+			"help": "How many cells its attacks reach. From higher ground they reach further.%s" % (
+				" It does all of its damage up to %s cells away, and less and less beyond, down to %d%%." % [
+					UiArt.number(attack.full_reach), roundi(attack.far_share * 100.0)]
+				if attack.weakens() else ""),
 		},
 	]
 

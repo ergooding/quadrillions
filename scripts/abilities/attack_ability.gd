@@ -17,6 +17,11 @@ const SHOT_RANGE: float = 2.0
 ## reach over a wall.
 @export var reach: float = 1.1
 
+## It does all of its damage this close to whoever attacks. Further out it does less, down to
+## far_share at the end of its reach. 0 does the same everywhere. For attacks on natives only.
+@export var full_reach: float = 0.0
+@export_range(0.0, 1.0) var far_share: float = 1.0
+
 ## How much further shots reach for every unit of height the target is lower, as a
 ## share of reach. One level of the map is 2.5 high.
 @export var height_bonus: float = 0.1
@@ -112,6 +117,23 @@ func is_sweep() -> bool:
 ## The reach to ground that lies this much lower. Higher ground doesn't shorten it.
 func reach_down(drop: float) -> float:
 	return reach * (1.0 + height_bonus * maxf(drop, 0.0)) if is_ranged() else reach
+
+
+## True if it does less the further away somebody is.
+func weakens() -> bool:
+	return full_reach > 0.0 and far_share < 1.0 and full_reach < reach
+
+
+## The share of its damage that it does to somebody at a spot. Shots that reach further down a
+## slope also keep their damage for longer.
+func share_at(from: Vector3, spot: Vector3) -> float:
+	if not weakens():
+		return 1.0
+	var way := spot - from
+	way.y = 0.0
+	var stretch := reach_down(Terrain.ground_height(from) - Terrain.ground_height(spot)) / reach
+	return lerpf(1.0, far_share, clampf(
+		(way.length() / stretch - full_reach) / (reach - full_reach), 0.0, 1.0))
 
 
 ## The furthest it reaches from a height. No ground is lower than 0.

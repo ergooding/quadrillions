@@ -313,7 +313,7 @@ Three kinds, each bad at what another is good at. All are on the Defensive page 
 | Tower | Hits | Good against | Weak against |
 |---|---|---|---|
 | **Gun Tower** | one local, hard | large ones, with Piercing also armored ones | crowds, and heavy armor without Piercing |
-| **Scatter Tower** | everything close to its target, a little | crowds | armor, and it has the shortest range |
+| **Scatter Tower** | everything close to its target, all of it only right in front of the tower | crowds at a gap, or in front of a Mortar | armor, and everything that keeps its distance |
 | **Mortar** (needs Siegecraft) | the few it lands on, very hard, and those around them a little, over cliffs | large ones and loose groups far away | dense hordes, what is closer than its least range, and fast locals |
 
 - **Damage, speed and range are separate upgrades**, three levels each. Every tower gets its own, in any order, and can have all of them. Several can be worked on at once, and the tower goes on shooting. Of several selected towers, the ones with the same upgrades take the next upgrade together, and Tab goes to the others. Choosing a target is for all of them. A single tower shows a tile for each of damage, shots a second, range and fire: the number as it is now with research, how much that is over a new tower, lamps for the levels, and a bar for the one being worked on. **Each has to be researched first**, at a Chapel of Trajectories: Heavy Loads for damage, Quick Loaders for speed and Long Barrels for range. Ballistics then opens level III of all three. After that, every level is paid for at every tower.
@@ -322,6 +322,7 @@ Three kinds, each bad at what another is good at. All are on the Defensive page 
 - **Units and towers count their own kills.** The number stands among the stats of what is selected, and for several it is the sum. A squad counts as one. Deaths by fire are nobody's, and local buildings don't count.
 - **Dead locals fall away from the shot** that killed them. Light troops are too small for that and burst into a splat.
 - **Piercing** is a fourth upgrade for the Gun Tower, with one level, and needs Tungsten Cores. Its bullets then do piercing damage: far more to heavy armor, more to medium, and less to light. **Fire** is one for the Scatter Tower, with one level, and needs Incendiaries.
+- **A Scatter Tower is for close up.** It does all of its damage up to 2 cells away, and less and less beyond, down to a fifth at 5 cells, where its range ends. That is just past the least range of a Mortar. A second, fainter line on the ground shows where it does all of it. The range upgrade moves both lines out.
 - More range doesn't change a Mortar's least range.
 - **A Mortar's shell runs out.** Whom it was aimed at takes all of its damage. Everybody else in the blast takes less the further out they are, down to a quarter at the edge, and 30% less for everybody who was hit before them, from the middle outwards. In a dense crowd a shell without upgrades kills about five of the lightest locals, or two soldiers. More damage makes it go through a few more.
 - **Upgrades show on the tower**, and what is added does the job: wider barrels with a mouth around them for damage, whose shots look bigger too, arms that load it for speed, one eye on a stalk per level and longer barrels for range, and a flame at the mouth for fire.

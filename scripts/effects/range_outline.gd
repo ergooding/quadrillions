@@ -1,5 +1,6 @@
 ## RangeOutline — a line on the ground around everything an attack can hit. It bulges
-## out over lower ground, where shots reach further.
+## out over lower ground, where shots reach further. An attack that weakens with the distance gets
+## a second, fainter line inside, around where it does all of its damage.
 ##
 ## Add it to a marker that stays at y = 0 above the attacker, and call show_reach
 ## whenever the attacker or the ground may have changed.
@@ -11,8 +12,11 @@ const HALF_THICKNESS: float = 0.05
 const STEP: float = 0.5
 ## A walking attacker gets a new outline after moving this far.
 const REDRAW_DISTANCE: float = 0.25
+## How strong the line inside is, as a share of the other.
+const INNER_ALPHA: float = 0.6
 
 var _attack: AttackAbility = null
+var _inner: RangeOutline = null
 var _drawn_at: Vector3 = Vector3.INF
 var _drawn_height: float = 0.0
 
@@ -23,6 +27,13 @@ func _init(attack: AttackAbility, color: Color) -> void:
 	extra_cull_margin = 20.0
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	position.y = Selection.MARKER_HEIGHT
+	if attack.weakens():
+		var near: AttackAbility = attack.duplicate()
+		near.reach = attack.full_reach
+		near.full_reach = 0.0
+		_inner = RangeOutline.new(near, Color(color, color.a * INNER_ALPHA))
+		_inner.position.y = 0.0
+		add_child(_inner)
 
 
 ## Draw the reach from a spot at a height, over the ground as it is shown, which
@@ -33,6 +44,8 @@ func show_reach(from: Vector3, height: float, ground_changed: bool = false) -> v
 		and absf(height - _drawn_height) < 0.05
 	):
 		return
+	if _inner != null:
+		_inner.show_reach(from, height, true)
 	_drawn_at = from
 	_drawn_height = height
 	var half := ceili(_attack.longest_reach(height) / STEP) + 1
