@@ -12,3 +12,7 @@
 # Written by scons
 .sconsign.dblite
 __pycache__/
+
+# What the unit editor needs to be built
+/editor/node_modules/
+/editor/package-lock.json

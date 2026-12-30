@@ -23,6 +23,12 @@ def main():
         if start >= 0:
             doc = json.loads(line[start:])
             docs[doc["id"]] = doc["data"]
+    taken_at = os.path.join(HERE, "..", "..", "editor", "taken.json")
+    with open(taken_at) as file:
+        taken = json.load(file)
+    # What was brought in before is in the game already, and the page doesn't count it any more.
+    docs = {id: doc for id, doc in docs.items() if "linked" in doc and doc.get("at", 0) > taken["shapes"].get(id, 0)}
+    seen = {id: doc.get("at", 0) for id, doc in docs.items()}
     shapes = {}
     for id, entry in known.items():
         doc = docs.pop(id, None)
@@ -42,6 +48,9 @@ def main():
             volumes.add(volume)
         print(f"{entry['name']} ({id}):", f"volume {sorted(volumes)}" if volumes else "no change",
               f"[{doc['mark']}]" if doc.get("mark") else "", f"NOTE: {doc['note']}" if doc.get("note") else "")
+    taken["shapes"].update(seen)
+    with open(taken_at, "w") as file:
+        json.dump(taken, file, indent=1)
     if docs:
         print("not in the game any more:", ", ".join(docs))
     if not shapes:

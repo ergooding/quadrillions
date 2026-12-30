@@ -1,18 +1,13 @@
-"""Puts the page together on which Evan shapes the sounds of the game.
+"""Lists the sounds of the game for the tab Sounds of the unit editor, and packs them for it.
 
-    python3 art/shaper/build.py <folder>
-
-It starts from the sounds as the game has them now, with all earlier rounds in them, and what Evan
-does on the page becomes the next round: see take.py. It writes index.html, shape.js, catalog.json and one
-.wav for each group of the list, and prints the files for publish_files. How to go from here to the
-game is in .claude/skills/sound-shaper/SKILL.md.
+editor/build.py calls write_sounds. It starts from the sounds as the game has them now, with all earlier
+rounds in them, and what Evan does on the page becomes the next round: see take.py. How to go from
+here to the game is in .claude/skills/unit-editor/SKILL.md.
 """
 import glob
 import json
 import os
 import re
-import shutil
-import sys
 import wave
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -129,11 +124,11 @@ def list_all():
     return catalog, seen
 
 
-def main():
-    out = os.path.abspath(sys.argv[1])
-    os.makedirs(out, exist_ok=True)
+def write_sounds(out):
+    """catalog.json, and one .wav for each group of the list."""
     catalog, seen = list_all()
-    names = ["index.html", "shape.js", "catalog.json"]
+    with open(os.path.join(HERE, "..", "stacker", "game_sounds.json")) as file:
+        stacked = json.load(file)
     for i, (group, _) in enumerate(GROUPS):
         name, data = f"sounds_{i + 1}.wav", b""
         for part in (part for entry in catalog if entry["group"] == group for part in entry["parts"]):
@@ -144,16 +139,9 @@ def main():
         with wave.open(os.path.join(out, name), "wb") as w:
             w.setnchannels(1), w.setsampwidth(2), w.setframerate(32000)
             w.writeframes(data)
-        names.append(name)
+    for entry in catalog:   # the recipe in art/stacker/units.json that it comes from
+        entry["stack"] = next((stacked[p["stem"]]["from"] for p in entry["parts"] if p["stem"] in stacked), "")
     every = {re.sub(r"_\d+$", "", os.path.basename(p)[:-4]) for p in glob.glob(os.path.join(SOUNDS, "*.wav"))}
     print("not on the page, so add them to GROUPS:", sorted(every - seen) or "nothing")
     with open(os.path.join(out, "catalog.json"), "w") as f:
         f.write(f'{{"round": {next_round()}, "sounds": [\n' + ",\n".join(json.dumps(e) for e in catalog) + "\n]}\n")
-    for name in ("index.html", "shape.js"):
-        shutil.copy(os.path.join(HERE, name), out)
-    print("round", next_round(), "with", len(catalog), "sounds in", len(seen), "sets")
-    print(json.dumps([{"as": name, "path": os.path.join(out, name)} for name in names]))
-
-
-if __name__ == "__main__":
-    main()

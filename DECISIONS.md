@@ -27,6 +27,11 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 - **Why:** it makes large monstrosities easier, and lets us try many units at a time. Evan also thinks that the marches and guns were hurt by being single sourced, instead of modeling the multiple things that happen in them.
 - **Result:** units are not in the game. There are examples on a page outside of it, which Evan called a big step up. Their parts and amounts are **Unconfirmed**. Guns and marches are, see "Guns and marches are stacked in the game".
 
+### One page to look at everything and comment on it
+- **Decided by Evan:** all tools for sound on a single page that a skill opens, with tabs for the sounds and the stacks, a dropdown for each unit, building and crowd beside the whole list, and feedback that stays between uses. Then wider: a unit editor that shows a unit, its sounds, its attributes and its model, for balancing, where Evan can comment on it directly.
+- **Result:** in `main`, `editor/` and the skill `/unit-editor`. There is one page that gets updated, and this replaces that every round of shaping gets a page of its own, in the entry about the skill for the sound page.
+- **Unconfirmed:** that a number can be changed on the page as a proposal, and that a comment can sit on a spot of the model. That a comment stays open until Claude answers it on the page. That units that aren't trained any more are at the end of the list.
+
 ### Guns and marches are stacked in the game
 - **Decided by Evan:** implement the gun and marching sounds of the stacker page now, without waiting for the material overhaul. What units sound like otherwise still waits for it (issue #77).
 - **Result:** in `main`. Every gun is a lock, a crack, a blast, a boom, a barrel, a recoil, a casing, a living throat and an echo, and a march is many people with their own pace, gear and breath (`art/stacker/`). A few locals and a whole column sound different. The Scatter Gun keeps Evan's rhythm of two snaps on "1 &", then "3" and "4". This replaces the shaped guns in "Evan's own guns and blows", and that all firearms start from the Bolt Gun.
@@ -62,7 +67,7 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ### New sound pages come from a skill
 - **Decided by Evan:** making a new page to tune the sounds is a skill, because they want to return to it often.
-- **Result:** in `main`, `.claude/skills/sound-shaper/`. A new page starts from the sounds as they are in the game now, and its result goes on top of the earlier rounds.
+- **Result:** in `main`, `.claude/skills/sound-shaper/`. A new page starts from the sounds as they are in the game now, and its result goes on top of the earlier rounds. **Replaced** on 2026-12-30 by "One page to look at everything and comment on it".
 - **Unconfirmed:** that each round gets a page of its own. That the volume set on a page counts as it is, unless Evan asks to even the sounds out.
 
 ### Upgrades of towers are researched before they can be bought

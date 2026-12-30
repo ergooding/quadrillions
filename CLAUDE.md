@@ -56,6 +56,7 @@ This file has the rules for everything. How to apply them to units, buildings an
 | Records of fights, and reading them to balance the game | [scripts/records](scripts/records/CLAUDE.md) |
 | Weather | [scripts/weather](scripts/weather/CLAUDE.md) |
 | Interface, icons, keys | [scripts/ui](scripts/ui/CLAUDE.md) |
+| The unit editor, the web page where Evan comments on everything | [editor](editor/CLAUDE.md) |
 | Data files (`.tres`) | [resources](resources/CLAUDE.md) |
 
 - A rule about one area goes in that area's file. Only what applies everywhere goes here.

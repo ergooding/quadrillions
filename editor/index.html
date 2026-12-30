@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Unit editor</title>
+<meta name="claude:search" content="An editor for everything in the TerrorTopia game. Pick a unit, building or crowd to turn its 3D model, change its numbers, play its sounds and leave comments on any of it, or on a spot of the model. More tabs shape every sound with sliders and stack guns, marches and monsters from their parts. Dark red page; also a balancing sheet, model viewer or sound desk.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>Unit editor</h1>
+  <div id="tabs" role="tablist" aria-label="Tools"><button role="tab" data-tab="units">Units</button><button role="tab" data-tab="sounds">Sounds</button><button role="tab" data-tab="stack">Stacker</button><button role="tab" data-tab="feedback">Feedback<span id="open"></span></button></div>
+  <select id="pick" aria-label="Unit, building or crowd"><option value="">Pick a unit, building or crowd</option></select>
+  <p class="dim" id="saved" role="status">Loading…</p></header>
+<section id="units" role="tabpanel" aria-label="Units" hidden>
+<nav aria-label="Units, buildings and crowds"><input id="u-find" type="search" placeholder="Find a unit or building" aria-label="Find a unit or building"><div id="u-list"></div></nav>
+<main id="u-main">
+  <div class="look">
+    <div id="u-stage"><canvas tabindex="0" aria-label="The model. Drag to turn it, scroll to zoom."></canvas><div id="u-marks"></div><div class="zoom"><button id="u-nearer" aria-label="Nearer">+</button><button id="u-further" aria-label="Further away">−</button></div><p class="dim" id="u-wait" role="status"></p></div>
+    <div id="u-crowd" hidden></div>
+    <div id="u-views"><div class="row"><span class="row" id="u-motions"></span><button id="u-pause">Pause</button><button id="u-pin" aria-pressed="false">Comment on a spot</button></div>
+      <div id="u-upgrades"><p class="dim" style="margin-bottom:6px">Upgrades on the model</p><div class="row" id="u-grafts"></div></div></div>
+    <div id="u-pins"></div>
+  </div>
+  <div class="data">
+    <div class="titled"><div><h2 id="u-name">&nbsp;</h2><p class="dim" id="u-group"></p></div><div class="row"><button id="u-prev">Previous</button><button id="u-next">Next</button></div></div>
+    <p id="u-about" style="margin-top:10px"></p>
+    <div id="u-facts"></div>
+    <h3>Note to Claude</h3><div id="u-note"></div>
+    <div id="u-soundbox"><h3>Sounds</h3><div id="u-sounds"></div></div>
+    <div id="u-parts"></div>
+    <details><summary>Its story in the handbook</summary><p id="u-story"></p></details>
+  </div>
+</main>
+</section>
+<section id="sounds" role="tabpanel" aria-label="Sounds" hidden>
+<nav aria-label="Sounds"><input id="s-find" type="search" placeholder="Find a unit or a sound" aria-label="Find a unit or a sound"><div id="s-list"></div></nav>
+<main>
+  <p class="dim" id="s-count" hidden></p><div class="deck">
+  <div class="top">
+    <div><h2 id="s-name">&nbsp;</h2><p class="dim" id="s-who">&nbsp;</p></div>
+    <div class="row"><button id="s-undo">Undo</button><button id="s-redo">Redo</button><button id="s-reset">Reset this sound</button><button id="s-prev">Previous</button><button id="s-next">Next</button></div>
+  </div>
+  <canvas id="s-wave" aria-label="Waveform. Click to play."></canvas>
+  <div class="row">
+    <button id="s-play">Play</button>
+    <button id="s-repeat" aria-pressed="false">Repeat</button>
+    <div class="seg" id="s-which" role="group" aria-label="Compare"><button data-v="mine" aria-pressed="true">Yours</button><button data-v="old" aria-pressed="false">Original</button></div>
+    <div class="seg" id="s-ear" role="group" aria-label="Heard through"><button data-v="clear">Clear</button><button data-v="near">Drone, close</button><button data-v="far">Drone, far</button></div>
+  </div>
+  <div class="row" id="s-partrow" style="margin-top:8px"><div class="seg" id="s-parts" role="group" aria-label="Version"></div>
+    <label class="check"><input type="checkbox" id="s-linked"> <span>Sliders change all versions together</span></label></div>
+  <p class="dim" id="s-hint"></p>
+  </div>
+  <div class="desk" id="s-desk"></div>
+  <div class="desk">
+    <div><h3><label for="s-note">Note to Claude</label></h3><p class="dim">For anything the sliders can't do. You can leave it empty.</p><textarea id="s-note"></textarea></div>
+    <div><h3>Keep track</h3><div class="row"><button id="s-fine" aria-pressed="false">Fine as it is</button><button id="s-later" aria-pressed="false">Come back to it</button></div>
+      <p class="dim" style="margin-top:12px"><kbd>Space</kbd> plays, <kbd>O</kbd> switches to the original and back, <kbd>N</kbd> and <kbd>P</kbd> go to the next and previous sound, <kbd>Ctrl Z</kbd> undoes. Double-click a slider to reset it.</p>
+      </div>
+  </div>
+</main>
+</section>
+<section id="stack" role="tabpanel" aria-label="Stacker" hidden>
+<nav aria-label="Units"><div id="t-list"></div><button id="t-new">New one from this</button></nav>
+<main>
+  <div class="top"><div><input id="t-name" aria-label="Name of the unit" maxlength="60"><p class="dim" id="t-who"></p></div>
+    <div class="row"><button id="t-undo">Undo</button><button id="t-redo">Redo</button><button id="t-reset">Back to the example</button><button id="t-remove">Remove</button></div></div>
+  <div class="row" id="t-acts"><span class="row" id="t-one"></span><button id="t-walk" aria-pressed="false">Walk</button><button id="t-scene" aria-pressed="false">All of it</button></div>
+  <div class="row">
+    <div class="seg" id="t-many" role="group" aria-label="How many"><button data-v="1">One</button><button data-v="5">Five</button><button data-v="20">Twenty</button></div>
+    <div class="seg" id="t-ear" role="group" aria-label="Heard through"><button data-v="clear">Its own microphone</button><button data-v="near">Drone, close</button><button data-v="far">Drone, far</button></div>
+    <div class="seg" id="t-which" role="group" aria-label="Compare"><button data-v="mine">Stacked</button><button data-v="game">In the game now</button></div>
+  </div>
+  <p class="dim" id="t-hint" style="min-height:22px;margin-top:8px"></p>
+  <div class="sizer"><label for="t-size" id="t-sizename" style="font-weight:500">Size</label><input type="range" id="t-size" min="0" max="1000"><p class="dim" id="t-sizetext"></p></div>
+  <div id="t-parts"></div>
+  <h3><label for="t-note">Note to Claude</label></h3><textarea id="t-note" placeholder="What is off, or what a part should sound like instead"></textarea>
+  <div class="row" style="margin-top:10px"><p class="dim">Space plays the last thing again.</p></div>
+</main>
+</section>
+<section id="feedback" role="tabpanel" aria-label="Feedback" hidden>
+<h2>Feedback</h2><p style="margin-top:8px">All that you changed or said, on any tab. It saves by itself and stays when the page is updated. Tell Claude when to go through it.</p>
+<div id="f-list"></div>
+<div style="margin-top:26px"><button id="f-copy">Copy all of it as text</button><textarea id="f-text" aria-label="All of it as text" readonly hidden></textarea></div>
+</section>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/meshoptimizer@0.21.0/meshopt_decoder.js"></script>
+<script src="shape.js"></script>
+<script src="stack.js"></script>
+<script src="common.js"></script>
+<script src="model.js"></script>
+<script src="sounds.js"></script>
+<script src="stacker.js"></script>
+<script src="units.js"></script>
+<script>
+{
+  const hot = window.claude?.hot, begin = kept => Editor.begin(kept);
+  hot?.snapshot?.(() => ({ tab: Editor.tab, entity: Editor.entity?.id || '' }));
+  hot?.ready ? hot.ready(begin) : begin(hot?.data);
+}
+</script>
+</body>
+</html>

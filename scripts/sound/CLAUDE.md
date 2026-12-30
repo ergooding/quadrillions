@@ -33,7 +33,7 @@
 - **What the player can't see isn't heard.** `SoundVoices` asks `Vision`, and `CrowdSounds` skips whoever isn't `is_seen`. Alerts are about the player's own things.
 - **Put players on a side with `SoundMixer.put`**, and get the loudness from `SoundEar.loss`. They don't stand where things happen, because the drone hears by what is in view and not by how far away the camera is.
 - **The files are stand-ins** that [art/sounds.py](../../art/sounds.py) makes. A better one takes the same file name. A loop must close without a click, and needs its loop points in the file.
-- **Evan's own shaping goes on top**, one file in `art/shaper/rounds/` for each page that Evan worked on, and `art/sounds.py` applies them in turn. To make a new page or bring one into the game, follow [the sound-shaper skill](../../.claude/skills/sound-shaper/SKILL.md). The files come out as loud as before, less the `raised` that is also the `makeup` of the `SoundKind`, so change how loud a sound is in its data.
+- **Evan's own shaping goes on top**, one file in `art/shaper/rounds/` for each time that Evan was done in the [unit editor](../../editor/CLAUDE.md), and `art/sounds.py` applies them in turn. To bring in what Evan did there, follow [the unit-editor skill](../../.claude/skills/unit-editor/SKILL.md). The files come out as loud as before, less the `raised` that is also the `makeup` of the `SoundKind`, so change how loud a sound is in its data.
 - **A new gun is a recipe** in `units.json`, and lines in `game_sounds.json` for the drone, `close`, and `many` if a crowd of them shoots. Evan wants a crack and a boom, never a note that rings like a kettledrum, and great differences between guns.
 
 ## Testing

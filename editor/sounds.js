@@ -1,108 +1,13 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<title>Sound shaper</title>
-<meta name="claude:search" content="A sound editor for the TerrorTopia game. Pick any of its sounds from a list grouped by who makes them, change it with sliders for tone, punch, dirt and added layers, and compare it with the original. Changes save by themselves. Dark red page with a bone-colored waveform; also a synthesizer, sound mixer or foley desk.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@400;500;600&display=swap">
-<style>
-:root{--bg:#2b1216;--panel:#3a1a1f;--line:#5e3036;--ink:#f3e7d6;--dim:#cdb3a6;--hot:#6fe3d2;--hotink:#0c2a27;--old:#94605f}
-*{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);color-scheme:dark;font:16px/1.45 Saira,"Segoe UI",system-ui,sans-serif;display:grid;grid-template:auto minmax(0,1fr)/300px minmax(0,1fr)}
-header{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline;padding:12px 20px;border-bottom:1px solid var(--line)}
-h1{font-size:24px;font-weight:600;margin:0;line-height:1.1}
-h2{font-size:34px;font-weight:600;line-height:1.05;margin:0}
-h3{font-size:18px;font-weight:600;margin:0 0 6px}
-p{margin:0}.dim{color:var(--dim);font-size:14px}#saved{margin-left:auto}
-button,input,textarea,select{font:inherit;color:inherit}
-button{min-height:44px;padding:0 16px;background:var(--panel);border:1px solid var(--line);border-radius:4px;cursor:pointer}
-button:hover{border-color:var(--dim)}
-button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-button:disabled{opacity:.4;cursor:default}
-#play{background:var(--hot);color:var(--hotink);border-color:var(--hot);font-weight:600;min-width:112px}
-:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
-nav{overflow-y:auto;border-right:1px solid var(--line);padding:12px}
-nav h3{margin:18px 8px 4px;color:var(--dim);font-size:15px;font-weight:500}
-#find{width:100%;height:44px;padding:0 12px;background:var(--panel);border:1px solid var(--line);border-radius:4px}
-nav button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;width:100%;text-align:left;padding:6px 8px;background:none;border-color:transparent;line-height:1.25}
-nav button small{grid-column:1;color:var(--dim);font-size:13px}
-nav button b{font-weight:500;font-size:13px;color:var(--hot);grid-row:1;grid-column:2}
-nav button b.fine{color:var(--dim)}nav button b.later{color:#ffb39c}
-nav button[aria-current=true]{background:var(--panel);border-color:var(--dim)}
-main{overflow-y:auto;padding:20px clamp(16px,3vw,40px) 60px}
-main>*{max-width:1100px}
-.top{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.seg{display:flex;flex-wrap:wrap}.seg button{border-radius:0;margin-left:-1px}
-.seg button:first-child{border-radius:4px 0 0 4px;margin-left:0}.seg button:last-child{border-radius:0 4px 4px 0}
-canvas{display:block;width:100%;height:clamp(80px,13vh,130px);margin:10px 0;cursor:pointer;background:#1f0c0f;border-radius:4px}
-.desk{columns:2 380px;column-gap:36px;margin-top:16px}.desk>*{break-inside:avoid;padding-bottom:22px}
-.deck{position:sticky;top:-20px;z-index:2;background:var(--bg);padding:8px 0 6px;margin-top:-20px;padding-top:20px;border-bottom:1px solid var(--line)}
-.knob{display:grid;grid-template-columns:118px minmax(60px,1fr) 78px 30px 32px;gap:0 8px;align-items:center;min-height:40px}
-.knob label{font-size:15px;line-height:1.15}
-.knob.on label{color:var(--hot);font-weight:500}
-.knob input[type=number]{width:100%;height:34px;background:var(--panel);border:1px solid var(--line);border-radius:4px;text-align:right;padding:0 6px;appearance:textfield;-moz-appearance:textfield}
-.knob input::-webkit-inner-spin-button{display:none}
-.knob span{font-size:13px;color:var(--dim)}
-.knob button{min-height:32px;padding:0;visibility:hidden;font-size:17px;line-height:1}.knob.on button{visibility:visible}
-.knob select{grid-column:2/5;height:40px;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:0 8px}
-.knob.off{opacity:.45}
-input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:34px;background:none;margin:0;cursor:pointer}
-input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--fill,var(--dim)) 0 0) no-repeat var(--from,0) 0/var(--long,0) 100%,var(--line)}
-input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--line)}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:24px;margin-top:-10px;border-radius:3px;background:var(--ink)}
-input[type=range]::-moz-range-thumb{width:14px;height:24px;border:0;border-radius:3px;background:var(--ink)}
-.knob.on input[type=range]{--fill:var(--hot)}
-#hint{min-height:22px;margin-top:8px}
-textarea{width:100%;min-height:76px;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:10px;margin-top:6px}
-.check{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}.check input{width:20px;height:20px;accent-color:var(--hot)}
-kbd{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:3px;padding:0 5px}
-@media(max-width:820px),(max-height:640px){.deck{position:static}}
-@media(max-width:820px){html,body{height:auto}body{display:block}nav{border:0;border-bottom:1px solid var(--line);max-height:250px}main{overflow:visible}#saved{margin-left:0}}
-@media(max-width:480px){.knob{grid-template-columns:92px minmax(40px,1fr) 64px 24px 28px;gap:0 5px}h2{font-size:28px}}
-</style>
-</head>
-<body>
-<header><h1>Sound shaper</h1><p class="dim" id="count">Loading the sounds…</p><p class="dim" id="saved" role="status"></p></header>
-<nav aria-label="Sounds"><input id="find" type="search" placeholder="Find a unit or a sound" aria-label="Find a unit or a sound"><div id="list"></div></nav>
-<main>
-  <div class="deck">
-  <div class="top">
-    <div><h2 id="name">&nbsp;</h2><p class="dim" id="who">&nbsp;</p></div>
-    <div class="row"><button id="undo">Undo</button><button id="redo">Redo</button><button id="reset">Reset this sound</button><button id="prev">Previous</button><button id="next">Next</button></div>
-  </div>
-  <canvas id="wave" aria-label="Waveform. Click to play."></canvas>
-  <div class="row">
-    <button id="play">Play</button>
-    <button id="repeat" aria-pressed="false">Repeat</button>
-    <div class="seg" id="which" role="group" aria-label="Compare"><button data-v="mine" aria-pressed="true">Yours</button><button data-v="old" aria-pressed="false">Original</button></div>
-    <div class="seg" id="ear" role="group" aria-label="Heard through"><button data-v="clear">Clear</button><button data-v="near">Drone, close</button><button data-v="far">Drone, far</button></div>
-  </div>
-  <div class="row" id="partrow" style="margin-top:8px"><div class="seg" id="parts" role="group" aria-label="Version"></div>
-    <label class="check"><input type="checkbox" id="linked"> <span>Sliders change all versions together</span></label></div>
-  <p class="dim" id="hint"></p>
-  </div>
-  <div class="desk" id="desk"></div>
-  <div class="desk">
-    <div><h3><label for="note">Note to Claude</label></h3><p class="dim">For anything the sliders can't do. You can leave it empty.</p><textarea id="note"></textarea></div>
-    <div><h3>Keep track</h3><div class="row"><button id="fine" aria-pressed="false">Fine as it is</button><button id="later" aria-pressed="false">Come back to it</button></div>
-      <p class="dim" style="margin-top:12px"><kbd>Space</kbd> plays, <kbd>O</kbd> switches to the original and back, <kbd>N</kbd> and <kbd>P</kbd> go to the next and previous sound, <kbd>Ctrl Z</kbd> undoes. Double-click a slider to reset it.</p>
-      <div class="row" style="margin-top:12px"><button id="copy">Copy all changes as text</button></div></div>
-  </div>
-</main>
-<script src="shape.js"></script>
-<script>
+// The tab Sounds: every sound of the game, with sliders that shape it.
 {
 const { GROUPS, UNSET, RATE, shape, top: peak } = Shaper;
-const $ = id => document.getElementById(id);
+const $ = id => document.getElementById('s-' + id);
 const VOLUME = { key: 'volume', name: 'Volume', low: -24, high: 12, unset: 0, unit: 'dB', hint: 'How loud it is in the game, compared to now' };
 const ALL = { volume: 0, ...UNSET };
 const KNOBS = Object.fromEntries([VOLUME, ...Shaper.KNOBS].map(k => [k.key, k]));
-const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
-let sounds = [], byId = {}, docs = {}, now = null, part = 0, which = 'mine', ear = 'clear', repeating = false;
-let undo = [], redo = [], db = null, ctx = null, playing = null, timer = 0, made = null, samples = {}, ready = false;
+let sounds = [], byId = {}, now = null, part = 0, which = 'mine', ear = 'clear', repeating = false;
+let undo = [], redo = [], playing = null, timer = 0, made = null;
+const { el } = Editor;
 
 // --- What was changed ---
 const blank = () => ({ linked: true, parts: {}, mark: '', note: '' });
@@ -122,55 +27,12 @@ function clean(d) {
   return out;
 }
 
-// --- Keeping it. The database is what Claude reads; the copy in the browser is for when it's away. ---
-let KEY = 'sound-shaper';   // and the round, so that pages don't mix
-let waiting = new Set(), saving = false;
-const say = text => $('saved').textContent = text;
-function keep(id) {
-  doc(id).at = Date.now();
-  try { localStorage.setItem(KEY, JSON.stringify(docs)); } catch {}
-  waiting.add(id); clearTimeout(keep.t); keep.t = setTimeout(flush, 500); say(db ? 'Saving…' : 'Kept in this browser');
-}
-async function flush() {
-  if (saving || !db || !ready) return;
-  saving = true;
-  while (waiting.size) {
-    const id = waiting.values().next().value; waiting.delete(id);
-    try { await db.doc('shapes/' + id).set(JSON.parse(JSON.stringify(doc(id)))); say('Saved'); }
-    catch { waiting.add(id); say('Couldn’t save. Trying again…'); setTimeout(flush, 5000); break; }
-  }
-  saving = false;
-}
-async function connect() {
-  try { db = await window.claude?.use?.('db') ?? null; } catch { db = null; }
-  if (!db) { say('Kept in this browser only. Use “Copy all changes as text” to send them.'); return; }
-  try {
-    const got = await db.collection('shapes').get();
-    for (const s of got.docs) { const d = clean(s.data()); if (byId[s.id] && !((docs[s.id]?.at || 0) > d.at)) docs[s.id] = d; }
-    const there = Object.fromEntries(got.docs.map(s => [s.id, +s.data().at || 0]));
-    for (const id in docs) if (docs[id].at > (there[id] || 0)) waiting.add(id);
-    ready = true; say('Saved'); flush(); drawList(); show(now.id);
-  } catch { say('Couldn’t load what was saved. Trying again…'); setTimeout(connect, 5000); }
-}
+// --- Keeping it ---
+const store = Editor.store('shapes', { clean, isKnown: id => !!byId[id], loaded: () => { drawList(); if (now) show(now.id); } }), docs = store.docs;
+const keep = id => store.keep(id);
 
 // --- Samples ---
-const wavs = {};
-function wav(name) {   // all of a group
-  return wavs[name] ??= fetch(name).then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }).then(b => {
-    const v = new DataView(b); let at = 12;
-    while (v.getUint32(at) !== 0x64617461) at += 8 + v.getUint32(at + 4, true);
-    return new Int16Array(b.slice(at + 8, at + 8 + v.getUint32(at + 4, true)));
-  }).catch(e => { delete wavs[name]; throw e; });
-}
-function load(stem) {
-  const p = partOf[stem];
-  return samples[stem] ??= wav(p.wav).then(all => {
-    const out = [];
-    let from = p.from; for (const n of p.lengths) { out.push(Float32Array.from(all.subarray(from, from + n), x => x / 32768)); from += n; }
-    return out;
-  }).catch(e => { delete samples[stem]; throw e; });
-}
-const partOf = {};
+const load = Editor.load;
 async function make() {
   const s = now, p = s.parts[part], S = { ...settings(s.id, p.key) }, turn = make.turn = (make.turn || 0) + 1;
   try {
@@ -184,43 +46,26 @@ async function make() {
 }
 
 // --- Listening ---
-function audio() {
-  if (!ctx) {
-    ctx = new AudioContext();
-    const out = ctx.createDynamicsCompressor(); out.threshold.value = -3; out.ratio.value = 20; out.attack.value = .001; out.connect(ctx.destination);
-    audio.ways = { clear: out };
-    // As SoundMixer in the game does it: a narrow band, a little overdrive, and a compressor.
-    for (const [id, low, high, drive] of [['near', 130, 10000, .1], ['far', 320, 1900, .26]]) {
-      const a = ctx.createBiquadFilter(); a.type = 'highpass'; a.frequency.value = low; a.Q.value = 0;
-      const shaper = ctx.createWaveShaper(), curve = new Float32Array(2049), g = Math.pow(10, drive * 1.5);
-      for (let i = 0; i < 2049; i++) curve[i] = Math.atan((i / 1024 - 1) * g) / Math.atan(g); shaper.curve = curve;
-      const b = ctx.createBiquadFilter(), c = ctx.createBiquadFilter(); b.frequency.value = c.frequency.value = high; b.Q.value = c.Q.value = 0;
-      const press = ctx.createDynamicsCompressor(); press.threshold.value = -16; press.ratio.value = 4; press.attack.value = .004; press.release.value = .22;
-      a.connect(shaper).connect(b).connect(c).connect(press).connect(out); audio.ways[id] = a;
-    }
-  }
-  if (ctx.state === 'suspended') ctx.resume();
-}
 function stop() {
   clearTimeout(timer); timer = 0;
-  if (playing) { const p = playing; playing = null; p.gain.gain.setTargetAtTime(0, ctx.currentTime, .012); p.src.stop(ctx.currentTime + .08); }
+  if (playing) { const p = playing; playing = null; p.gain.gain.setTargetAtTime(0, Editor.audio().currentTime, .012); p.src.stop(Editor.audio().currentTime + .08); }
   buttons();
 }
 // As SoundVoices adds it: files that are shaped can be quieter than others.
 const makeup = p => (p.key === 'close' && !now.blow || p.key === 'afar') ? 0 : now.makeup;
 function start() {
   if (!made) return;
-  audio();
+  const ctx = Editor.audio();
   const list = made[which], p = made.p, i = start.last = list.length > 1 ? (start.last + 1 + Math.floor(Math.random() * (list.length - 1)) || 0) % list.length : 0;
   const x = list[i], b = ctx.createBuffer(1, x.length, RATE); b.copyToChannel(x, 0);
   const src = ctx.createBufferSource(), gain = ctx.createGain(); src.buffer = b; src.loop = p.loop;
   if (!p.loop && repeating) src.playbackRate.value = 1 + (Math.random() * 2 - 1) * now.variety;
   gain.gain.value = Math.pow(10, ((which === 'mine' ? made.volume : 0) + makeup(p) - 8) / 20) * (p.loop ? 1.6 : 1);
-  src.connect(gain).connect(audio.ways[p.key === 'close' || p.key === 'afar' ? 'clear' : ear]);
+  src.connect(gain).connect(Editor.ways[p.key === 'close' || p.key === 'afar' ? 'clear' : ear]);
   const old = playing;
-  if (old) { old.gain.gain.setTargetAtTime(0, ctx.currentTime, .012); old.src.stop(ctx.currentTime + .08); }
-  const at = old?.loop && p.loop ? ((ctx.currentTime - old.at) % b.duration) : 0;
-  src.start(0, at); const me = playing = { src, gain, loop: p.loop, at: ctx.currentTime - at, i, length: b.duration };
+  if (old) { old.gain.gain.setTargetAtTime(0, Editor.audio().currentTime, .012); old.src.stop(Editor.audio().currentTime + .08); }
+  const at = old?.loop && p.loop ? ((Editor.audio().currentTime - old.at) % b.duration) : 0;
+  src.start(0, at); const me = playing = { src, gain, loop: p.loop, at: Editor.audio().currentTime - at, i, length: b.duration };
   src.onended = () => { if (playing === me) { playing = null; buttons(); draw(); } };
   clearTimeout(timer); timer = 0;
   if (repeating && !p.loop) timer = setTimeout(start, 350 + b.duration * 350 + Math.random() * 500);
@@ -248,7 +93,7 @@ function draw() {
   bars(a, css.getPropertyValue('--old'), which === 'old' ? 1 : 1); bars(b, css.getPropertyValue(which === 'mine' ? '--ink' : '--line'), up);
   if (which === 'old') bars(a, css.getPropertyValue('--ink'), 1);
   g.fillStyle = css.getPropertyValue('--dim'); g.font = '13px Saira,sans-serif'; g.textAlign = 'right'; g.fillText((most / RATE).toFixed(2) + ' s', w - 8, h - 8);
-  if (playing) { const t = (ctx.currentTime - playing.at) * playing.src.playbackRate.value, x = (t % (most / RATE)) / (most / RATE) * w;
+  if (playing) { const t = (Editor.audio().currentTime - playing.at) * playing.src.playbackRate.value, x = (t % (most / RATE)) / (most / RATE) * w;
     g.fillStyle = css.getPropertyValue('--hot'); g.fillRect(x, 0, 2, h); cancelAnimationFrame(draw.f); draw.f = requestAnimationFrame(draw); }
 }
 new ResizeObserver(draw).observe($('wave'));
@@ -314,16 +159,21 @@ function fill() {
 }
 
 // --- Getting around ---
-const shown = () => { const q = $('find').value.trim().toLowerCase(); return sounds.filter(s => !q || (s.name + ' ' + s.who + ' ' + s.group + ' ' + s.id).toLowerCase().includes(q)); };
+const all = () => { const q = $('find').value.trim().toLowerCase(); return sounds.filter(s => !q || (s.name + ' ' + s.who + ' ' + s.group + ' ' + s.id).toLowerCase().includes(q)); };
+// What the unit in the list at the top makes, first, and all sounds below it.
+const own = () => (Editor.entity?.sounds || []).filter(o => byId[o.id]);
+const shown = () => { const first = [...new Set(own().map(o => byId[o.id]))].filter(s => all().includes(s)); return [...first, ...all().filter(s => !first.includes(s))]; };
 function drawList() {
   const box = $('list'), at = box.parentNode.scrollTop; box.textContent = ''; let group = '';
-  const found = shown();
-  for (const s of found) {
-    if (s.group !== group) box.append(el('h3', { textContent: group = s.group }));
+  const found = all(), roles = {}; for (const o of own()) roles[o.id] = roles[o.id] ? roles[o.id] + ', ' + o.role.toLowerCase() : o.role;
+  const mine = found.filter(s => roles[s.id]);
+  for (const [i, s] of [...mine, ...found].entries()) {
+    const name = i < mine.length ? Editor.entity.name : s.group;
+    if (name !== group) box.append(el('h3', { textContent: group = name, className: i < mine.length ? 'mine' : '' }));
     const d = doc(s.id), state = isChanged(s.id) ? ['Changed', ''] : d.mark === 'fine' ? ['Fine', 'fine'] : d.note ? ['Note', ''] : null;
     const b = el('button', { onclick: () => { show(s.id); start.soon = true; } }, s.name);
     if (d.mark === 'later') b.append(el('b', { textContent: 'Come back', className: 'later' })); else if (state) b.append(el('b', { textContent: state[0], className: state[1] }));
-    if (s.who) b.append(el('small', { textContent: s.who }));
+    const who = i < mine.length ? roles[s.id] : s.who; if (who) b.append(el('small', { textContent: who }));
     b.dataset.id = s.id; b.setAttribute('aria-current', s === now); box.append(b);
   }
   if (!found.length) box.append(el('p', { className: 'dim', textContent: 'Nothing has that name. Try a unit, such as “Mauler”.', style: 'padding:12px 8px' }));
@@ -343,7 +193,7 @@ function show(id, keepPart) {
   for (const s of $('desk').children) s.style.display = s.dataset.once && p.loop ? 'none' : '';
   $('hint').textContent = p.loop ? 'This one goes on for as long as it is there, so it has no start and no layers.' : p.key === 'many' ? 'Heard in place of single ones when a lot of it happens at once.' : p.key === 'close' ? 'Heard without the drone, when a unit is selected.' : p.key === 'afar' ? 'Heard when a unit is selected, for what happens far away from it. The game takes everything high out of it.' : '';
   fill(); buttons(); for (const b of $('list').querySelectorAll('button')) b.setAttribute('aria-current', b.dataset.id === id);
-  if (other) { $('list').querySelector('[aria-current=true]')?.scrollIntoView({ block: 'nearest' }); try { localStorage.setItem(KEY + '-at', id); } catch {} }
+  if (other) { $('list').querySelector('[aria-current=true]')?.scrollIntoView({ block: 'nearest' }); try { localStorage.setItem('unit-editor-sound', id); } catch {} }
   return make();
 }
 function go(by) { const l = shown().length ? shown() : sounds, i = l.indexOf(now); show(l[(i + by + l.length) % l.length].id).then(start); }
@@ -369,12 +219,8 @@ $('linked').onchange = () => {
 };
 for (const m of ['fine', 'later']) $(m).onclick = () => { const d = doc(now.id); d.mark = d.mark === m ? '' : m; keep(now.id); drawList(); show(now.id); };
 $('note').oninput = () => { doc(now.id).note = $('note').value; keep(now.id); clearTimeout(drawList.t); drawList.t = setTimeout(drawList, 400); };
-$('copy').onclick = async () => {
-  const text = JSON.stringify(Object.fromEntries(sounds.filter(s => isChanged(s.id) || doc(s.id).note || doc(s.id).mark).map(s => [s.id, doc(s.id)])), null, 1);
-  try { await navigator.clipboard.writeText(text); $('copy').textContent = 'Copied'; } catch { $('note').value = text; $('note').select(); $('copy').textContent = 'Copy it from the note'; }
-  setTimeout(() => $('copy').textContent = 'Copy all changes as text', 2500);
-};
 addEventListener('keydown', e => {
+  if (Editor.tab !== 'sounds') return;
   const typing = /^(TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.tagName === 'INPUT' && /number|search/.test(e.target.type);
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !typing) { e.preventDefault(); e.shiftKey ? travel(redo, undo) : travel(undo, redo); return; }
   if (typing || e.ctrlKey || e.metaKey || e.altKey || !now) return;
@@ -384,15 +230,13 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { if (e.key === ' ' && e.target.tagName === 'BUTTON') e.preventDefault(); });
 
-async function begin(kept) {
-  try { const c = await (await fetch('catalog.json')).json(); sounds = c.sounds; KEY += '-' + c.round; } catch { $('count').textContent = 'The sounds didn’t load. Reload the page.'; return; }
-  for (const s of sounds) { byId[s.id] = s; for (const p of s.parts) partOf[p.stem] = p; }
-  let at = kept?.id; try { for (const [id, d] of Object.entries(JSON.parse(localStorage.getItem(KEY) || '{}'))) if (byId[id]) { docs[id] = clean(d); } at ??= localStorage.getItem(KEY + '-at'); } catch {}
-  buildDesk(); now = null; await show(byId[at] ? at : sounds[0].id); drawList(); show(now.id); connect();
+Editor.tabs.sounds = {
+  begin: recall => { sounds = Editor.sounds; for (const s of sounds) byId[s.id] = s; buildDesk(); show(byId[recall('sound')] ? recall('sound') : sounds[0].id); },
+  show: id => { if (id) show(id).then(start); drawList(); $('list').querySelector('[aria-current=true]')?.scrollIntoView({ block: 'nearest' }); draw(); },
+  picked: () => { $('find').value = ''; drawList(); $('list').parentNode.scrollTop = 0; const first = own()[0]; if (first) show(first.id).then(start); },
+  leave: stop, quiet: stop,
+  // For the other tabs: play a version of a sound, as Evan has it.
+  play: (id, key) => { const was = ear; ear = 'near'; which = 'mine'; part = Math.max(byId[id].parts.findIndex(p => p.key === key), 0); const again = playing?.loop && now?.id === id; stop(); if (again) return; now = null; const keep = part; show(id); part = keep; show(id).then(start).finally(() => { ear = was; buttons(); }); },
+  changed: () => sounds.filter(s => isChanged(s.id) || doc(s.id).note).map(s => [s.id, s.name, doc(s.id).note]), doc,
+};
 }
-window.claude?.hot?.snapshot?.(() => ({ id: now?.id }));
-window.claude?.hot?.ready ? window.claude.hot.ready(begin) : begin(window.claude?.hot?.data);
-}
-</script>
-</body>
-</html>
