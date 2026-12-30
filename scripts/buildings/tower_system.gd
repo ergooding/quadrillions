@@ -12,9 +12,6 @@ enum Aim { NEAREST, TOUGHEST, WEAKEST, FIRST }
 ## The same in words, for the player.
 const AIM_NAMES: Array[String] = ["nearest", "toughest", "weakest", "closest to the Town Hall"]
 
-## Native buildings are only shot at while no other native is in reach.
-const BUILDINGS_LAST: float = 1.0e9
-
 # Injected by main.gd before add_child.
 var horde_manager: HordeManager = null
 ## Draws the shots.
@@ -71,12 +68,15 @@ func _choose_enemy(building: Node3D, attack: AttackAbility) -> HordeUnit:
 	var height := Terrain.floor_height(building)
 	var aim := aim_of(building)
 	var goal := BuildGrid.get_unique("town_hall")
-	var best: HordeUnit = null
 	var best_rank := INF
-	for enemy: HordeUnit in horde_manager.index.around(from, attack.longest_reach(height)):
-		var spot := enemy.position if not enemy.is_building() else enemy.spot_towards(from)
-		var distance := from.distance_to(spot)
-		var rank := distance
+	var best := horde_manager.index.best_target(
+		from, height, attack, aim, goal.position if goal != null else from)
+	if best != null:
+		return best
+	# Native buildings only while there is nobody else.
+	for enemy: HordeUnit in horde_manager.index.houses(from, attack.longest_reach(height)):
+		var spot := enemy.spot_towards(from)
+		var rank := from.distance_to(spot)
 		match aim:
 			Aim.TOUGHEST:
 				rank -= enemy.hp * 1000.0
@@ -85,8 +85,6 @@ func _choose_enemy(building: Node3D, attack: AttackAbility) -> HordeUnit:
 			Aim.FIRST:
 				if goal != null:
 					rank = goal.position.distance_to(enemy.position)
-		if enemy.is_building():
-			rank += BUILDINGS_LAST
 		if rank < best_rank and attack.can_reach(from, height, spot):
 			best_rank = rank
 			best = enemy

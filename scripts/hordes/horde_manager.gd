@@ -37,7 +37,7 @@ signal exploded(position: Vector3, push: Push, color: Color)
 # ---------------------------------------------------------------------------
 
 ## Hard cap on units alive at once, across all types.
-const MAX_UNITS: int = 2000
+const MAX_UNITS: int = 3000
 
 ## Up to this many enemies are all moved in every physics frame. With more, they take turns:
 ## with twice as many each moves every other frame, and so on. In between they are drawn
@@ -54,6 +54,11 @@ const OFF_SCREEN: float = 8.0
 
 ## Slower than this, in cells per second, an enemy stands.
 const STANDING_SPEED: float = 0.15
+
+## Cells along each side of a square that everybody is sorted into, and how far beside it one
+## that is hit there may be.
+const SQUARE: int = 4
+const BESIDE: float = 2.0
 
 ## How quickly units close up or spread out around buildings, in units/second.
 const SPREAD_SPEED: float = 2.0
@@ -122,15 +127,22 @@ var _models: Dictionary = {}   # EnemyData -> PoseModel
 
 ## Finds enemies near a spot. Up to date in every physics frame before others use it.
 var index := EnemyIndex.new()
+## Does for everybody what each does by itself, in C++.
+var swarm: Swarm = index.swarm
+## The number of every type that has come, in the order in which they did.
+var _kinds: Dictionary = {}   # EnemyData -> int
+## Seconds that passed in the game for those who idle, and when it looked last.
+var _clock: float = 0.0
+var _looked_at: float = 0.0
 
+## Whether something has moved since the last picture.
+var _undrawn: bool = false
 var _frame: int = 0
 
 ## Whether anybody with a ShieldAbility has come, and the widest one.
 var _has_shields: bool = false
 var _widest_shield: float = 0.0
 
-## Whose turn it is to move in this frame, by type.
-var _moving: Dictionary = {}   # EnemyData -> Array[HordeUnit]
 
 ## Who leaves the way to attack a unit.
 var _holding := Holding.new()
@@ -186,6 +198,13 @@ var _core_dead: bool = false
 # ---------------------------------------------------------------------------
 
 func _ready() -> void:
+	swarm.set_numbers(BuildGrid.GRID_SIZE, {
+		"square": SQUARE, "every": FRAMES_PER_LOOK, "beside": BESIDE,
+		"cliff_rise": AttackAbility.CLIFF_RISE, "spread_speed": SPREAD_SPEED,
+		"standing": STANDING_SPEED, "idle_time": PoseModel.IDLE_TIME,
+		"at_rest": PoseModel.AT_REST, "longest_swing": PoseModel.LONGEST_SWING,
+	})
+	swarm.set_cliffs(Terrain.cells_that_stop_shots())
 	native_buildings = NativeBuildings.new()
 	native_buildings.name = "NativeBuildings"
 	native_buildings.horde_manager = self
@@ -234,11 +253,18 @@ func _physics_process(delta: float) -> void:
 		_compact_dead_units()
 	_update_bodies(delta)
 	at = Telemetry.lap(&"HordeManager/the dead", at)
-	index.fill(units)
-	index.add(native_buildings.standing)
+	index.fill(native_buildings.standing)
 	at = Telemetry.lap(&"HordeManager/index", at)
-	_draw_units()
-	Telemetry.lap(&"HordeManager/drawing", at)
+	_undrawn = true
+
+
+## Once per picture, however many ticks it catches up on.
+func _process(_delta: float) -> void:
+	if _undrawn:
+		_undrawn = false
+		var at := Telemetry.now()
+		_draw_units()
+		Telemetry.lap(&"HordeManager/drawing", at)
 
 
 # ---------------------------------------------------------------------------
@@ -277,6 +303,7 @@ func spawn(data: EnemyData, spawn_pos: Vector3, territory: Territory = null) -> 
 	_get_ready_for(data)
 	var u := HordeUnit.new()
 	u.data = data
+	u.kind = _kinds[data]
 	u.position = spawn_pos
 	u.lane = randf()
 	u.spill = randf()
@@ -319,6 +346,8 @@ func _get_ready_for(data: EnemyData) -> void:
 	_models[data] = PoseModel.new(data, crowd_shade)
 	add_child(_models[data])
 	data.look_up_parts()
+	_kinds[data] = _kinds.size()
+	swarm.set_look(_kinds[data], (_models[data] as PoseModel).described())
 	if data.shields:
 		_has_shields = true
 		_widest_shield = maxf(_widest_shield, ShieldAbility.of(data).radius)
@@ -326,6 +355,7 @@ func _get_ready_for(data: EnemyData) -> void:
 
 ## Take all enemies off the map, without loot.
 func clear_units() -> void:
+	swarm.take(units)
 	for u: HordeUnit in units:
 		u.state = HordeUnit.State.DEAD
 		u.unit_target = null
@@ -445,28 +475,50 @@ static func _make_field(
 
 func _update_units(delta: float) -> void:
 	var turns := 1 + units.size() / MOVED_AT_ONCE
-	_holding.count(units, unit_manager.units, delta)
-	for i: int in range(units.size()):
-		var u := units[i]
-		if u.flight != null:
-			_fly(u, delta)
-			continue
-		if u.braced > 0.0:
-			u.braced -= delta
-		if u.is_affected:
-			var time := u.recover(delta)
-			if u.afraid_for > 0.0:
-				_run_off(u, time)
-				continue
-			if time == 0.0:
-				u.velocity = Vector3.ZERO
-				continue
-			_update_one(u, i, turns, time)
-		else:
-			_update_one(u, i, turns, delta)
-	for data: EnemyData in _moving:
-		_move(_moving[data], _fields[data])
-	_moving.clear()
+	swarm.take(units)
+	_holding.count(swarm, unit_manager.units, delta)
+	var has_field := PackedByteArray()
+	for data: EnemyData in _kinds:
+		has_field.append(1 if _fields.has(data) else 0)
+	var todo := swarm.step(
+		delta, _frame, turns, has_field, not _holding.is_empty(), Terrain.shown_heights())
+	for i: int in todo[0]:
+		_update_special(units[i], i, turns, delta)
+	for u: HordeUnit in todo[1]:
+		u.flight = null
+		u.braced = Flight.BRACED
+	# Whoever comes later may have been thrown or killed by those before.
+	for u: HordeUnit in todo[2]:
+		if u.state == HordeUnit.State.ATTACKING and u.flight == null:
+			_update_attacking(u)
+	for u: HordeUnit in todo[3]:
+		if u.state == HordeUnit.State.MOVING and u.flight == null:
+			_shoot_on_the_way(u)
+	for u: HordeUnit in todo[4]:
+		_holding.send(u)
+	for data: EnemyData in _kinds:
+		if _fields.has(data):
+			_move(_kinds[data], _fields[data])
+
+
+## One who is under the effect of a hit, goes for a unit or fights one, lives in a territory or
+## mends others. Swarm.step has done nothing for it.
+func _update_special(u: HordeUnit, i: int, turns: int, delta: float) -> void:
+	if u.flight != null:
+		return
+	if u.braced > 0.0:
+		u.braced -= delta
+	if u.is_affected:
+		var time := u.recover(delta)
+		if u.afraid_for > 0.0:
+			_run_off(u, time)
+			return
+		if time == 0.0:
+			u.velocity = Vector3.ZERO
+			return
+		_update_one(u, i, turns, time)
+	else:
+		_update_one(u, i, turns, delta)
 
 
 func _update_one(u: HordeUnit, i: int, turns: int, delta: float) -> void:
@@ -480,11 +532,10 @@ func _update_one(u: HordeUnit, i: int, turns: int, delta: float) -> void:
 				_holding.send(u)
 			u.waited += delta
 			if (_frame + i) % turns == 0:
-				if not _moving.has(u.data):
-					_moving[u.data] = [] as Array[HordeUnit]
-				_moving[u.data].append(u)
+				swarm.add_mover(u)
 	elif u.state == HordeUnit.State.ATTACKING:
-		_update_attacking(u, delta)
+		u.weapon.tick(delta)
+		_update_attacking(u)
 	if (_frame + i) % FRAMES_PER_LOOK == 0:
 		# Those of a wave look for themselves whenever they move.
 		if u.territory != null:
@@ -516,11 +567,8 @@ func _run_off(u: HordeUnit, delta: float) -> void:
 
 
 ## Move natives of one type along their way, or have them attack the building that closes it.
-func _move(moving: Array[HordeUnit], field: FlowField) -> void:
-	# Since it was their turn, others may have thrown, killed or engaged them.
-	moving = moving.filter(func(u: HordeUnit) -> bool:
-		return u.state == HordeUnit.State.MOVING and u.flight == null and u.goes_for == null)
-	var held := field.move(moving)
+func _move(kind: int, field: FlowField) -> void:
+	var held := field.move(swarm, kind)
 	var closer: Array[HordeUnit] = []
 	for u: HordeUnit in held:
 		var building := BuildGrid.get_building(held[u])
@@ -539,7 +587,7 @@ func _move(moving: Array[HordeUnit], field: FlowField) -> void:
 		else:
 			closer.append(u)
 	if not closer.is_empty():
-		field.move(closer, true)
+		field.move_on(closer)
 
 
 ## True if one can be drawn at its preferred offset without cutting into a building, here and a
@@ -554,25 +602,15 @@ func _has_room(u: HordeUnit) -> bool:
 # change their way for good: they go on from where they land, by the same field.
 # ---------------------------------------------------------------------------
 
-func _fly(u: HordeUnit, delta: float) -> void:
-	u.position = u.flight.move(u.position, delta)
-	_follow_flight(u, delta)
-	if not u.flight.is_going_on():
-		u.flight = null
-		u.braced = Flight.BRACED
-
-
 func _update_bodies(delta: float) -> void:
 	if _bodies.is_empty():
 		return
-	for u: HordeUnit in _bodies:
-		u.position = u.flight.move_dead(u.position, delta)
-		if u.flight.is_moving():
-			_follow_flight(u, delta)
-		if u.data.splats and not u.flight.is_flying():
-			_splat(u, u.flight.way)   # an explosion killed it, and now it hits the ground
-	_bodies = _bodies.filter(func(u: HordeUnit) -> bool:
-		return u.flight.is_body_there() and (u.flight.is_flying() or not u.data.splats))
+	var done := swarm.fly_dead(_bodies, delta, Terrain.shown_heights())
+	for u: HordeUnit in done[0]:
+		_splat(u, u.flight.way)   # an explosion killed it, and now it hits the ground
+	if done[1]:
+		_bodies = _bodies.filter(func(u: HordeUnit) -> bool:
+			return u.flight.is_body_there() and (u.flight.is_flying() or not u.data.splats))
 
 
 ## The body of one who dies on its feet. way is where it was hit towards, or nothing if
@@ -601,11 +639,6 @@ func _splat(u: HordeUnit, way: Vector3) -> void:
 	shots.spray(at, way, u.data.height * u.size, u.data.color.darkened(0.1))
 
 
-func _follow_flight(u: HordeUnit, delta: float) -> void:
-	u.lateral_offset = u.lateral_offset.move_toward(Vector3.ZERO, SPREAD_SPEED * delta)
-	u.floor_height = Terrain.height_at(u.position + u.lateral_offset)
-
-
 # ---------------------------------------------------------------------------
 # Special parts. None of them changes where an enemy goes, or the route preview would
 # be wrong.
@@ -620,8 +653,12 @@ func _use_parts(u: HordeUnit, delta: float) -> void:
 	if u.data.shoots and u.state == HordeUnit.State.MOVING:
 		u.weapon.tick(delta)
 		if u.weapon.is_ready():
-			if not shoot(u):
-				u.weapon.cooldown = 0.25   # look again soon
+			_shoot_on_the_way(u)
+
+
+func _shoot_on_the_way(u: HordeUnit) -> void:
+	if not shoot(u):
+		u.weapon.cooldown = 0.25   # look again soon
 
 
 func _mend_around(u: HordeUnit) -> void:
@@ -720,9 +757,11 @@ func _muzzle_of(u: HordeUnit, at: Vector3) -> Vector3:
 	return Vector3(from.x, u.floor_height + u.data.height * 0.75, from.z) + from.direction_to(at) * u.data.radius
 
 
-func _update_attacking(u: HordeUnit, delta: float) -> void:
+## Its weapon has ticked before. Those who attack a building come here only when they can strike,
+## and every so many frames to look at it.
+func _update_attacking(u: HordeUnit) -> void:
 	if u.unit_target != null:
-		_update_fighting(u, delta)
+		_update_fighting(u)
 		return
 
 	if u.attack_target == null or not is_instance_valid(u.attack_target):
@@ -743,7 +782,6 @@ func _update_attacking(u: HordeUnit, delta: float) -> void:
 		_stop_attacking(u)   # something moved it off
 		return
 
-	u.weapon.tick(delta)
 	if u.weapon.is_ready():
 		u.weapon.use_on(u.attack_target)
 		if _bursts_on_contact(u):
@@ -823,7 +861,7 @@ func _stop_attacking(u: HordeUnit) -> void:
 
 ## Fight one of the player's units until it is dead or out of reach, and then
 ## carry on with whatever it was doing before.
-func _update_fighting(u: HordeUnit, delta: float) -> void:
+func _update_fighting(u: HordeUnit) -> void:
 	if not u.unit_target.is_alive() or (
 		u.unit_target.distance_to(u.drawn_position()) > u.data.unit_reach * LET_GO_FACTOR
 	):
@@ -836,7 +874,6 @@ func _update_fighting(u: HordeUnit, delta: float) -> void:
 	var offset := spot - u.drawn_position()
 	if offset.length_squared() > 0.0001:
 		u.facing = offset.normalized()
-	u.weapon.tick(delta)
 	if u.weapon.is_ready():
 		u.weapon.use_on(u.unit_target)
 		if _bursts_on_contact(u):
@@ -879,6 +916,8 @@ func _enter_attack(u: HordeUnit, target: Node3D) -> void:
 # ---------------------------------------------------------------------------
 
 func _compact_dead_units() -> void:
+	if not swarm.has_dead():
+		return
 	var is_dead := func(u: HordeUnit) -> bool: return u.state == HordeUnit.State.DEAD
 	if units.any(is_dead):
 		for u: HordeUnit in units:
@@ -887,6 +926,7 @@ func _compact_dead_units() -> void:
 		if _bodies.size() > MOST_BODIES:
 			_bodies = _bodies.slice(-MOST_BODIES)
 		units = units.filter(func(u: HordeUnit) -> bool: return u.state != HordeUnit.State.DEAD)
+	swarm.take(units)
 
 
 # ---------------------------------------------------------------------------
@@ -898,51 +938,15 @@ func _draw_units(everywhere: bool = false) -> void:
 	var area := (
 		Rect2(0.0, 0.0, BuildGrid.GRID_SIZE, BuildGrid.GRID_SIZE).grow(OFF_SCREEN) if everywhere
 		else camera_rig.area_in_view(TALLEST, OFF_SCREEN))
-	for model: PoseModel in _models.values():
-		model.begin()
-	var shown: Array[HordeUnit] = []
-	for some: Array[HordeUnit] in [_bodies, units]:
-		for u: HordeUnit in some:
-			u.is_seen = vision.sees(u.position)
-			if u.is_seen and area.has_point(Vector2(u.position.x, u.position.z)):
-				var model: PoseModel = _models[u.data]
-				u.pose = _pose_of(u, model)
-				model.counts[u.pose] += 1
-				shown.append(u)
-	for model: PoseModel in _models.values():
-		model.make_room()
-	for u: HordeUnit in shown:
-		if u.flight != null:
-			_put_flying(u)
-			continue
-		(_models[u.data] as PoseModel).put(
-			u.pose, u.position.x + u.lateral_offset.x + u.velocity.x * u.waited, u.floor_height,
-			u.position.z + u.lateral_offset.z + u.velocity.z * u.waited, u.facing, u.size,
-			1.0 - u.hp / u.data.max_health, u.lane
-		)
-	for model: PoseModel in _models.values():
-		model.finish()
-
-
-func _put_flying(u: HordeUnit) -> void:
-	var at := u.drawn_position()
-	at.y = u.floor_height
-	(_models[u.data] as PoseModel).put_flying(
-		u.pose, at, u.flight, u.facing, u.size, clampf(1.0 - u.hp / u.data.max_health, 0.0, 1.0), u.lane)
-
-
-func _pose_of(u: HordeUnit, model: PoseModel) -> int:
-	if u.flight != null:
-		if not u.flight.is_flying():
-			return model.pose_of("idle", 0.0)
-		return model.pose_of("walk", Time.get_ticks_msec() * 0.001 * KICKS + u.lane * 7.0)
-	if u.state == HordeUnit.State.ATTACKING:
-		return model.pose_of_attack(u.weapon, u.lane * 7.0)
-	var speed := u.velocity.length()
-	if speed < STANDING_SPEED:
-		return model.pose_of_idle(u.lane * 7.0)
-	# Everybody is at another point of their stride.
-	return model.pose_of("walk", (u.walked + speed * u.waited) / (u.data.stride * u.size) + u.lane * 7.0)
+	if everywhere:
+		swarm.take(units)
+	var now := Time.get_ticks_msec() * 0.001
+	if not get_tree().paused:
+		_clock += now - _looked_at
+	_looked_at = now
+	swarm.look(_bodies, area, vision.cells_in_sight(), _clock, now * KICKS)
+	for data: EnemyData in _kinds:
+		(_models[data] as PoseModel).draw(swarm, _kinds[data])
 
 
 # ---------------------------------------------------------------------------
@@ -1099,7 +1103,7 @@ func strike(
 		_strike_fading(unit, at, damage, attack, way, count, from)
 		unit = null
 	elif attack.splash > 0.0:
-		for other: HordeUnit in index.around(at, attack.splash):
+		for other: HordeUnit in index.within(at, attack.splash):
 			if other != unit and other.spot_towards(at).distance_to(at) <= attack.splash:
 				# What explodes knocks everybody away from it.
 				damage_unit(
@@ -1118,7 +1122,7 @@ func _strike_fading(
 		unit: HordeUnit, at: Vector3, damage: float, attack: AttackAbility, way: Vector3,
 		count: KillCount, from: Vector3) -> void:
 	var hit: Array = []   # [distance, native]
-	for other: HordeUnit in index.around(at, attack.splash):
+	for other: HordeUnit in index.within(at, attack.splash):
 		var distance := other.spot_towards(at).distance_to(at)
 		if other != unit and distance <= attack.splash:
 			hit.append([distance, other])
@@ -1214,7 +1218,7 @@ func sweep(
 func blast(
 		at: Vector3, radius: float, damage: float, types: PackedInt32Array,
 		count: KillCount = null) -> void:
-	for unit: HordeUnit in index.around(at, radius):
+	for unit: HordeUnit in index.within(at, radius):
 		if unit.spot_towards(at).distance_to(at) <= radius:
 			damage_unit(unit, damage, unit.drawn_position() - at, null, count, 0.0, types)
 
@@ -1304,7 +1308,7 @@ func damage_unit(
 ## The share of a direct shot at a native that the shields around it stop.
 func _covered(unit: HordeUnit) -> float:
 	var result := 0.0
-	for other: HordeUnit in index.around(unit.position, _widest_shield):
+	for other: HordeUnit in index.shielders(unit.position, _widest_shield):
 		if other == unit or not other.data.shields:
 			continue
 		var shield := ShieldAbility.of(other.data)
@@ -1424,6 +1428,7 @@ func bring_back(saved: Dictionary, links: SaveLinks) -> void:
 		_get_ready_for(data)
 		var u := HordeUnit.new()
 		u.data = data
+		u.kind = _kinds[data]
 		u.weapon = Weapon.new(AttackAbility.of(data))
 		u.territory = map.territory_with(row["territory"])
 		if u.territory != null:
@@ -1442,6 +1447,6 @@ func restore(saved: Dictionary, links: SaveLinks) -> void:
 
 ## Draw everybody now, for a game that is loaded while time stands still.
 func show_all() -> void:
-	index.fill(units)
-	index.add(native_buildings.standing)
+	swarm.take(units)
+	index.fill(native_buildings.standing)
 	_draw_units(true)

@@ -22,6 +22,8 @@ const SPOT_NUMBERS: int = 8
 ## Seconds that a blow takes to come back and to swing, for something as tall as a person.
 const BACK_TIME: float = 0.16
 const SWING_TIME: float = 0.28
+## But no more than this share of the time between two blows.
+const LONGEST_SWING: float = 0.6
 ## How far through the attack poses the limb is back at rest.
 const AT_REST: float = 0.35
 ## Seconds for one round of idling.
@@ -197,7 +199,7 @@ func pose_of_attack(weapon: Weapon, who: float) -> int:
 		return pose_of_idle(who)
 	if since < BACK_TIME * _slowness:
 		return pose_of("attack", AT_REST * since / (BACK_TIME * _slowness))
-	var swing := minf(SWING_TIME * _slowness, weapon.ability.interval * 0.6)
+	var swing := minf(SWING_TIME * _slowness, weapon.ability.interval * LONGEST_SWING)
 	if weapon.cooldown < swing:
 		return pose_of("attack", lerpf(AT_REST, 0.999, 1.0 - weapon.cooldown / swing))
 	return pose_of_idle(who)
@@ -233,6 +235,47 @@ func make_room() -> void:
 			numbers.resize(multimesh.instance_count * NUMBERS)
 			_numbers[pose] = numbers
 	counts.fill(0)
+
+
+## What Swarm has to know to pick the poses of this type and to place everybody. It must do the same
+## as pose_of, pose_of_idle, pose_of_attack, put and put_flying.
+func described() -> Dictionary:
+	var idle: Vector2i = _motions["idle"]
+	var walk: Vector2i = _motions.get("walk", idle)
+	var attack: Vector2i = _motions.get("attack", idle)
+	return {
+		"idle": idle.x, "idles": idle.y, "walk": walk.x, "walks": walk.y, "attack": attack.x,
+		"attacks": attack.y, "fills": _fills_the_wait, "back": BACK_TIME * _slowness,
+		"swing": SWING_TIME * _slowness, "scale": _size, "middle": _middle, "height": _height,
+		"radius": _radius, "poses": _meshes.size(),
+	}
+
+
+## Draw all natives of this type that Swarm.look found, in place of begin to finish.
+func draw(swarm: Swarm, kind: int) -> void:
+	counts = swarm.counts(kind)
+	var rooms := PackedInt32Array()
+	for pose: int in range(counts.size()):
+		rooms.append(_make_room_in(_meshes[pose], counts[pose]))
+	var numbers := swarm.buffers(kind, rooms)
+	var everybody := 0
+	for pose: int in range(counts.size()):
+		everybody += counts[pose]
+		if counts[pose] > 0:
+			_meshes[pose].buffer = numbers[pose]
+	if _spots != null:
+		var room := _make_room_in(_spots, everybody)
+		if everybody > 0:
+			_spots.buffer = swarm.spots(kind, _spot_size, PIXELS_PER_CELL, room)
+
+
+## Returns how many there is room for now.
+static func _make_room_in(multimesh: MultiMesh, count: int) -> int:
+	if count > multimesh.instance_count:
+		# Some extra, because changing the size takes longer.
+		multimesh.instance_count = count * 2 + 16
+	multimesh.visible_instance_count = count
+	return multimesh.instance_count
 
 
 ## Upright, with +Z, the front of a model, in the direction it faces. One can be larger or

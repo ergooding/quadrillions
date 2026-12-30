@@ -18,44 +18,69 @@ const SAVED: Array[StringName] = [
 ]
 
 ## Stats shared by every unit of this type.
-var data: EnemyData = null
+var data: EnemyData = null:
+	set(value):
+		data = value
+		radius = value.radius
+		stride = value.stride
+		most_hp = value.max_health
+		is_mender = value.mends
+		is_shooter = value.shoots
+		is_shielder = value.shields
+		is_splat = value.splats
+		is_house = is_building()
 
-## Current hit-points.
-var hp: float = 10.0
-
-## Current FSM state.
-var state: State = State.MOVING
+# In SwarmBody, so that C++ can work with them for thousands at once:
+#
+# hp, state         its health, and what it does, as a State
+# braced            seconds in which it can't be thrown again
+# lateral_offset    where it is drawn relative to position, so that they don't march in single
+#                   file. It moves between preferred_offset and nothing, so that they close up to
+#                   fit between buildings
+# preferred_offset  the offset used where there is room. Set once on spawn
+# waited            seconds since it last moved, because in a large horde they take turns; see
+#                   HordeManager
+# stray_wait        seconds until it may leave the way of its wave again. See Holding
+# is_affected       under the effect of something that hit it. See HitEffect
+# is_seen           false while the player can't see it. See Vision
+# floor_height      the height it is drawn at
+# walked, pose      how far it has walked, for its steps, and the pose it is drawn in
+# size              how much larger than others of its type it is. It is only a look
+# facing            which way it faces
+# kind              the number of its type, from HordeManager
+#
+# The rest repeats what is known here, and is set along with it: data, weapon, flight,
+# unit_target, goes_for and territory.
 
 ## Building node this unit is currently attacking (null if none).
 var attack_target: Node3D = null
 
 ## The player's unit it is fighting, or null. Takes precedence over attack_target.
-var unit_target: PlayerUnit = null
+var unit_target: PlayerUnit = null:
+	set(value):
+		unit_target = value
+		is_at_unit = value != null
 
 ## What it fights with.
-var weapon: Weapon = null
+var weapon: Weapon = null:
+	set(value):
+		weapon = value
+		arm = value
 
 ## Set while an explosion throws it. It does nothing else then.
-var flight: Flight = null
-## Seconds in which it can't be thrown again.
-var braced: float = 0.0
-
-## Per-unit lateral offset so units don't march single-file.
-## This is where the unit is drawn relative to position. It moves between
-## preferred_offset and nothing, so units close up to fit between buildings.
-var lateral_offset: Vector3 = Vector3.ZERO
-
-## The offset used where there is room. Set once on spawn.
-var preferred_offset: Vector3 = Vector3.ZERO
+var flight: Flight = null:
+	set(value):
+		flight = value
+		flying = value
 
 ## The offset it is moving to. Looked up again every now and then.
 var wanted_offset: Vector3 = Vector3.ZERO
 
-## Seconds since it last moved, because in a large horde they take turns; see HordeManager.
-var waited: float = 0.0
-
 ## Where it lives, if it isn't part of a wave, or null. It only leaves to chase the player; see Territories.
-var territory: Territory = null
+var territory: Territory = null:
+	set(value):
+		territory = value
+		is_at_home = value != null
 ## Where it stands guard there, how it walks, and seconds until it looks around again.
 var post: Vector3 = Vector3.ZERO
 var mover: Mover = null
@@ -65,14 +90,13 @@ var chase_left: float = 0.0
 ## It goes no further than the edge of its territory.
 var keeps_in: bool = false
 
-## The unit that it left its wave's way for, or null, and seconds until it may do so again. See
-## Holding.
-var goes_for: PlayerUnit = null
-var stray_wait: float = 0.0
+## The unit that it left its wave's way for, or null. See Holding.
+var goes_for: PlayerUnit = null:
+	set(value):
+		goes_for = value
+		is_after = value != null
 
-## Under the effect of something that hit it. See HitEffect. Seconds left of each, how strong it
-## is, and until it can be stunned or frightened again.
-var is_affected: bool = false
+## What hits do to it, see HitEffect: seconds left of each, how strong it is, and until it can be stunned or frightened again.
 var slowed_for: float = 0.0
 var slowed_by: float = 0.0
 var marked_for: float = 0.0
@@ -84,24 +108,8 @@ var steady_for: float = 0.0
 ## The share of its armor that is gone.
 var corroded: float = 0.0
 
-## False while the player can't see it. See Vision.
-var is_seen: bool = true
-
-## The height it is drawn at.
-var floor_height: float = 0.0
-
 ## Seconds until it heals those around it again, if it does that.
 var mend_left: float = 0.0
-
-## How far it has walked, for its steps, and the pose it is drawn in.
-var walked: float = 0.0
-var pose: int = 0
-
-## How much larger than others of its type it is. It is only a look.
-var size: float = 1.0
-
-## Facing direction used for multimesh transform basis.
-var facing: Vector3 = Vector3(0.0, 0.0, 1.0)
 
 
 ## Where it is drawn on the ground.

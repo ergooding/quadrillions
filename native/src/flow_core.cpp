@@ -28,12 +28,6 @@ Vector2 moved_toward(const Vector2 &from, const Vector2 &to, double distance) {
 	return length <= distance || length < 0.00001 ? to : from + way * float(distance / length);
 }
 
-Vector3 moved_toward(const Vector3 &from, const Vector3 &to, double distance) {
-	const Vector3 way = to - from;
-	const double length = way.length();
-	return length <= distance || length < 0.00001 ? to : from + way * float(distance / length);
-}
-
 // A smooth curve from b to c that never goes above or below both.
 double curve(double a, double b, double c, double d, double part) {
 	const double before = b - a, rise = c - b, after = d - c;
@@ -43,6 +37,12 @@ double curve(double a, double b, double c, double d, double part) {
 }
 
 } // namespace
+
+Vector3 moved_toward(const Vector3 &from, const Vector3 &to, double distance) {
+	const Vector3 way = to - from;
+	const double length = way.length();
+	return length <= distance || length < 0.00001 ? to : from + way * float(distance / length);
+}
 
 void FlowCore::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("set_numbers", "size", "numbers"), &FlowCore::set_numbers);
@@ -54,20 +54,16 @@ void FlowCore::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("building_ahead", "at"), &FlowCore::building_ahead);
 	ClassDB::bind_method(D_METHOD("way_at", "at"), &FlowCore::way_at);
 	ClassDB::bind_method(D_METHOD("has_room", "at", "offset", "facing", "radius"), &FlowCore::has_room);
-	ClassDB::bind_method(
-			D_METHOD("move", "positions", "velocities", "offsets", "preferred", "facings", "numbers",
-					"heights", "spread_speed", "goes_on"),
-			&FlowCore::move);
+	ClassDB::bind_method(D_METHOD("move_on", "bodies", "heights", "spread_speed"), &FlowCore::move_on);
 	ClassDB::bind_method(
 			D_METHOD("follow", "start", "lane", "spill", "speed", "reach", "time_step", "most_steps", "spacing"),
 			&FlowCore::follow);
 	ClassDB::bind_static_method(
 			"FlowCore", D_METHOD("ground_for", "size", "kinds", "closed", "drags", "slides", "bumps", "wander"),
 			&FlowCore::ground_for);
+	ClassDB::bind_method(D_METHOD("move_swarm", "swarm", "kind", "heights", "spread_speed"), &FlowCore::move_swarm);
 	ClassDB::bind_method(D_METHOD("heights_of", "through_buildings"), &FlowCore::heights_of);
 	ClassDB::bind_method(D_METHOD("get_detour_share"), &FlowCore::get_detour_share);
-	BIND_CONSTANT(NUMBERS_IN);
-	BIND_CONSTANT(NUMBERS_OUT);
 }
 
 // ---------------------------------------------------------------------------
@@ -299,69 +295,62 @@ int FlowCore::lowest_neighbor(int i, const Surface &surface) const {
 // Moving
 // ---------------------------------------------------------------------------
 
-// Move many bodies along, each for its own time, and what is drawn of them. With goes_on they do
-// so even where a building is ahead. Otherwise those stay, and the last array says which cell it is.
-Array FlowCore::move(
-		const PackedVector3Array &positions, const PackedVector3Array &velocities,
-		const PackedVector3Array &offsets, const PackedVector3Array &preferred,
-		const PackedVector3Array &facings, const PackedFloat64Array &numbers,
-		const PackedFloat32Array &heights, double spread_speed, bool goes_on) {
-	const int count = positions.size();
-	Array result;
-	ERR_FAIL_COND_V(open == nullptr || numbers.size() != count * NUMBERS_IN || heights.size() != (size + 1) * (size + 1), result);
-	ERR_FAIL_COND_V(velocities.size() != count || offsets.size() != count || preferred.size() != count || facings.size() != count, result);
-	PackedVector3Array new_positions = positions, new_velocities = velocities;
-	PackedVector3Array new_offsets = offsets, new_facings = facings;
-	PackedFloat64Array new_numbers;
-	new_numbers.resize(count * NUMBERS_OUT);
-	PackedInt32Array ahead;
-	ahead.resize(count);
-	Vector3 *position = new_positions.ptrw(), *velocity = new_velocities.ptrw();
-	Vector3 *offset = new_offsets.ptrw(), *facing = new_facings.ptrw();
-	const Vector3 *likes = preferred.ptr();
-	const double *in = numbers.ptr();
-	double *out = new_numbers.ptrw();
-	int32_t *building = ahead.ptrw();
-	const float *ground = heights.ptr();
-	for (int n = 0; n < count; n++, in += NUMBERS_IN, out += NUMBERS_OUT) {
-		building[n] = goes_on ? -1 : building_ahead(position[n]);
-		if (building[n] >= 0) {
+// Move those of a type whose turn it is, each for as long as it has waited. Those that have a
+// building ahead stay where they are, and are returned, each with the cell of that building.
+Array FlowCore::move_swarm(const Ref<Swarm> &swarm, int kind, const PackedFloat32Array &heights, double spread_speed) {
+	Array held;
+	ERR_FAIL_COND_V(open == nullptr || heights.size() != (size + 1) * (size + 1), held);
+	for (SwarmBody *native : swarm->movers[kind]) {
+		// Since it was their turn, others may have thrown, killed or engaged them.
+		if (native->state != Swarm::MOVING || native->is_thrown() || native->is_after) {
 			continue;
 		}
-		Body body;
-		body.at = Vector2(position[n].x, position[n].z);
-		body.velocity = Vector2(velocity[n].x, velocity[n].z);
-		body.lane = in[0];
-		body.spill = in[1];
-		body.steady = in[2];
-		body.speed = in[3];
-		const double time = in[4], radius = in[5];
-		body.run = in[6];
-		body.heading = Vector2(float(in[7]), float(in[8]));
-		step(body, time);
-		const double pace = body.velocity.length();
-		position[n] = Vector3(body.at.x, 0.0f, body.at.y);
-		velocity[n] = Vector3(body.velocity.x, 0.0f, body.velocity.y);
-		if (pace > 0.1) {
-			facing[n] = velocity[n] / float(pace);
+		const int building = building_ahead(native->position);
+		if (building >= 0) {
+			held.push_back(Ref<SwarmBody>(native));
+			held.push_back(building);
+		} else {
+			carry(*native, heights.ptr(), spread_speed);
 		}
-		// They close up where there is no room beside their way, here or a little further on.
-		const bool fits_beside = has_room(position[n], likes[n], facing[n], radius);
-		offset[n] = moved_toward(offset[n], fits_beside ? likes[n] : Vector3(), spread_speed * time);
-		out[0] = body.steady;
-		out[1] = pace * time;
-		out[2] = height_in(ground, position[n].x + offset[n].x, position[n].z + offset[n].z);
-		out[3] = body.run;
-		out[4] = body.heading.x;
-		out[5] = body.heading.y;
 	}
-	result.push_back(new_positions);
-	result.push_back(new_velocities);
-	result.push_back(new_offsets);
-	result.push_back(new_facings);
-	result.push_back(new_numbers);
-	result.push_back(ahead);
-	return result;
+	return held;
+}
+
+// Move these, whatever is ahead of them.
+void FlowCore::move_on(const Array &bodies, const PackedFloat32Array &heights, double spread_speed) {
+	ERR_FAIL_COND(open == nullptr || heights.size() != (size + 1) * (size + 1));
+	for (int i = 0; i < bodies.size(); i++) {
+		carry(*Object::cast_to<SwarmBody>(bodies[i]), heights.ptr(), spread_speed);
+	}
+}
+
+void FlowCore::carry(SwarmBody &native, const float *heights, double spread_speed) {
+	const double time = native.waited;
+	Body body;
+	body.at = Vector2(native.position.x, native.position.z);
+	body.velocity = Vector2(native.velocity.x, native.velocity.z);
+	body.lane = native.lane;
+	body.spill = native.spill;
+	body.steady = native.steady;
+	body.speed = native.speed;
+	body.run = native.run;
+	body.heading = native.heading;
+	step(body, time);
+	const double pace = body.velocity.length();
+	native.position = Vector3(body.at.x, 0.0f, body.at.y);
+	native.velocity = Vector3(body.velocity.x, 0.0f, body.velocity.y);
+	if (pace > 0.1) {
+		native.facing = native.velocity / float(pace);
+	}
+	// They close up where there is no room beside their way, here or a little further on.
+	const bool fits_beside = has_room(native.position, native.preferred_offset, native.facing, native.radius);
+	native.lateral_offset = moved_toward(native.lateral_offset, fits_beside ? native.preferred_offset : Vector3(), spread_speed * time);
+	native.steady = body.steady;
+	native.walked += pace * time;
+	native.floor_height = height_in(heights, size, native.position.x + native.lateral_offset.x, native.position.z + native.lateral_offset.z);
+	native.run = body.run;
+	native.heading = body.heading;
+	native.waited = 0.0;
 }
 
 // Let one body run until it gets to a building that it attacks. Returns the points it came by, the
@@ -561,7 +550,7 @@ void FlowCore::step_out(Body &body, double delta) const {
 }
 
 // The same as Terrain._height_in: smooth curves through the corners around a spot.
-double FlowCore::height_in(const float *from, double x, double y) const {
+double height_in(const float *from, int size, double x, double y) {
 	const int row_length = size + 1;
 	x = std::clamp(x, 0.0, size - 0.001);
 	y = std::clamp(y, 0.0, size - 0.001);

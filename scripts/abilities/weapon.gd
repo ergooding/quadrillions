@@ -1,23 +1,30 @@
 ## Weapon — the attack of one building, unit or enemy during play. Whoever owns it
 ## chooses the target.
 class_name Weapon
-extends RefCounted
+extends WeaponCore
 
 ## What a saved game has of it, besides last_target.
 const SAVED: Array[StringName] = [
 	&"cooldown", &"winding", &"aim", &"force", &"haste", &"in_a_row",
 ]
 
-var ability: AttackAbility = null
+# In WeaponCore, which also has tick and is_ready:
+#
+# cooldown    seconds until it can attack again
+# winding     seconds until a sweep that has begun lands
+# has_landed  true for the one tick in which it does: then its owner calls HordeManager.sweep
+# haste       how many times as fast it is, from what its owner is going through. See UnitTraits
+# interval, wind_up  repeat what the ability says
 
-## Seconds until it can attack again.
-var cooldown: float = 0.0
+var ability: AttackAbility = null:
+	set(value):
+		ability = value
+		if value != null:
+			interval = value.interval
+			wind_up = value.wind_up
 
-## Seconds until a sweep that has begun lands, and which way it goes. has_landed is true for the
-## one tick in which it does: then its owner calls HordeManager.sweep.
-var winding: float = 0.0
+## Which way a sweep that has begun goes.
 var aim: Vector3 = Vector3.ZERO
-var has_landed: bool = false
 
 ## The bonus that counts for it: a StatBonus.Stat, or -1 for none.
 var stat: int = -1
@@ -29,10 +36,8 @@ var upkeep: UpkeepAbility = null
 var count: KillCount = null
 
 
-## How many times its damage it does and how many times as fast it is, from what its owner is
-## going through. See UnitTraits.
+## How many times its damage it does, from what its owner is going through. See UnitTraits.
 var force: float = 1.0
-var haste: float = 1.0
 
 
 ## What it hit last, as an instance id, and how many times in a row before that.
@@ -52,16 +57,6 @@ func damage() -> float:
 	if ability.builds_up > 0.0:
 		result *= minf(1.0 + ability.builds_up * in_a_row, ability.most_built_up)
 	return result * upkeep.unpaid_damage if upkeep != null and Economy.is_unpaid else result
-
-
-func tick(delta: float) -> void:
-	cooldown = maxf(cooldown - delta * haste, 0.0)
-	has_landed = winding > 0.0 and winding <= delta
-	winding = maxf(winding - delta, 0.0)
-
-
-func is_ready() -> bool:
-	return cooldown <= 0.0
 
 
 ## Seconds since the last attack, to draw it.

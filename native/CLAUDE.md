@@ -5,6 +5,8 @@ Work that has to be done for thousands of natives or for every cell of the map, 
 | Class | Does | Used by |
 |---|---|---|
 | `FlowCore` | the heights of a flow field, and every step of a native | `FlowField`, `FlowGround` |
+| `Swarm` | all natives at once: moving, targets, buckets, the thrown and the dead, their pictures | `HordeManager`, `TowerSystem`, `EnemyIndex` |
+| `SwarmBody`, `WeaponCore`, `FlightCore` | the numbers of one native, one weapon and one flight, which scripts extend | `FlowBody`, `Weapon`, `Flight` |
 | `GroundMesher` | the triangles of the ground | `GroundField` |
 | `Flood` | the nearest deposit on foot | `Gathering` |
 
@@ -14,6 +16,7 @@ Work that has to be done for thousands of natives or for every cell of the map, 
 - **Everything changes at once.** A library that lacks a method its script calls stops the game from loading.
 - **No numbers of the game here.** They are in the scripts, such as `NUMBERS` in `flow_field.gd`, and are handed over.
 - **One call for many.** Hand over packed arrays. A call per native costs more than it saves.
+- **Some rules are here and in a script:** which pose a native shows (`PoseModel`) and what a weapon reaches (`AttackAbility`). Change both together.
 - **One thread at a time for each `FlowCore`.** Even following it may still make the ways through buildings, which are left until somebody needs them. Several of them on several threads are fine. What else must hold for movement is in [navigation](../scripts/navigation/CLAUDE.md).
 - **The same on Windows and Linux.** Seeds must give the same ways everywhere, so leave `-ffp-contract=off` in, and don't use `-ffast-math`.
 - `src/` has a `.gdignore`, so Godot doesn't look into it.

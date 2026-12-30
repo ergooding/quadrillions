@@ -203,6 +203,15 @@ func is_cliff_between(from: Vector3, to: Vector3) -> bool:
 	return false
 
 
+## The same for every cell, 1 where it stops shots, for Swarm, which works out many at once.
+func cells_that_stop_shots() -> PackedByteArray:
+	var result := PackedByteArray()
+	result.resize(SIZE * SIZE)
+	for i: int in range(result.size()):
+		result[i] = 1 if map.type_at(Vector2i(i % SIZE, i / SIZE)).stops_shots else 0
+	return result
+
+
 ## The height of the highest ground.
 func highest() -> float:
 	return _highest

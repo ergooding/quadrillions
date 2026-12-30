@@ -32,7 +32,7 @@ var _time: float = 0.0
 
 
 ## Count again who holds how many. Call this in every frame before anything else.
-func count(natives: Array[HordeUnit], units: Array[PlayerUnit], delta: float) -> void:
+func count(swarm: Swarm, units: Array[PlayerUnit], delta: float) -> void:
 	_tries = TRIES
 	_looks = LOOKS
 	_time += delta
@@ -40,6 +40,8 @@ func count(natives: Array[HordeUnit], units: Array[PlayerUnit], delta: float) ->
 	for unit: PlayerUnit in units:
 		if unit.is_alive() and unit.camp == null and (unit.ride == null or not unit.ride.is_aboard):
 			_held[unit] = 0
+	var natives: Array[HordeUnit] = []
+	swarm.after_units(natives)
 	for native: HordeUnit in natives:
 		if native.goes_for != null and not _held.has(native.goes_for):
 			native.goes_for = null   # it fell, dug in or rides an elevator
