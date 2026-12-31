@@ -591,10 +591,10 @@ Nothing makes a unit as tough as a wall: 95% of one is the most.
 ## Ways to move
 | Way | Who | Mire | Cliffs | Water | Dense forest | Needs a gap of |
 |---|---|---|---|---|---|---|
-| On foot | Squads, Stalkers, all workers | Half speed | No | Up to 2 deep, at 60% speed | No | 1 cell |
-| Wheels | Lobber, Impaler, Mender, Martyr | No | No, and slow on ramps | Up to 2 deep, at 60% speed | No | 2 cells |
-| Legs | Strider | Yes | Climbs one level, slowly and without fighting | Up to 2 deep, at 60% speed | No | 2 cells |
-| Giant | Behemoth | Yes | No | Up to 2 deep, at 60% speed | Tramples a way that stays open for everybody | 3 cells |
+| On foot | Squads, Stalkers, all workers | 75% speed | No | Up to 2 deep, at 80% speed | No | 1 cell |
+| Wheels | Lobber, Impaler, Mender, Martyr | No | No, and 75% speed on ramps | Up to 2 deep, at 80% speed | No | 2 cells |
+| Legs | Strider | Yes | Climbs one level at 59% speed, without fighting | Up to 2 deep, at 80% speed | No | 2 cells |
+| Giant | Behemoth | Yes | No | Up to 2 deep, at 80% speed | Tramples a way at 65% speed that stays open for everybody | 3 cells |
 
 - **Water gets one deeper with every cell from the shore.** While planning, a pale line follows the exact shore, and a blue line runs around the darker water that is more than 2 deep. All units wade through the water between the two, but locals never follow. Those on foot do it when it is quicker than going around. They sink in and can fight there, but don't stay: whoever is sent somewhere or stopped ends on the shore.
 - **Wading shows**: rings spread from every step and add up to a wake, and drops fly up. Larger units stir up more.

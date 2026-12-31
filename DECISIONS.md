@@ -15,6 +15,14 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 - **Result:** in `main`. Muzzles, doorways, slots, the recesses of windows, mouths, vents, the Grinder's hopper and the gaps between muscles are of `hole` now, on the player's buildings, the nine units in use and the locals. Black that is no hole, such as stripes, cables and tires, still takes the light.
 - **Unconfirmed:** which black surfaces count as holes. That pupils and dark visors keep their glint, because they are wet or glass. That the set-aside units get this when they come back (#54).
 
+### Terrain slows the player's units half as much
+This changes the speeds in "All units wade through shallow water", "Giants wade through shallow water" and "Units have four ways to move".
+- **Decided by Evan:** terrain-induced movement penalties are reduced by half. (#99)
+- **Result:** in `main`, in `resources/travel/`. Water goes at 80% of the speed (was 60%), mire on foot and ramps on wheels at 75% (were 50%), cliffs at 59% on legs (was 18%) and 65% on long legs (was 30%), and trampling dense forest at 65% (was 30%).
+- **Unconfirmed:**
+  - That "by half" halves the share of the speed that is lost.
+  - That only the player's units get it, which was recommended to Evan. Mire and climbs slow the locals as before, so that the ground still shapes their streams.
+
 ### Gazers are for light armor, and Scatter Towers break armor up close
 - **Decided by Evan:** the Gazer does less damage to medium armor and above. The Scatter Tower does more, but only to those within its close range. Evan had it built with the numbers of [issue #98](https://github.com/ergooding/quadrillions/issues/98): the Gazer does 20% of its damage to medium and 10% to heavy armor (was 40% and 25%), and the Scatter Tower 1.5 times and twice its damage to them within the inner line on the ground, 2 cells without upgrades. All of it before the armor takes off its share.
 - **Result:** in `main`. `near_to_medium` and `near_to_heavy` in the combat tables, which any attack with a `full_range` can have. This replaces those shares in "The Gazer, an eyeball with miniguns in its pupil".
