@@ -10,6 +10,17 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-31
 
+### Monstrous, but everything has a function
+- **Decided by Evan:** while the units are monstrous, everything on them must appear to have a function.
+- **Result:** in `main`, for the units in use and the Mauler, upgrades included. The rule is in "Every part has a job" in `art/CLAUDE.md`.
+- **Unconfirmed:**
+  - The chrome stays angular, but its random panels became armor plates, vents and pumps.
+  - The Marksman's four thin arms hold spare shells. The Stalker has an eye at the end of its tail, to look over walls. The Warden's second head looks backwards.
+  - The Breaker's Giant Killer and the Strider's Heavy Gun have hoses from their tanks to what these drive. The pistons at the workers' hips now reach the thighs.
+  - Gone are a spike and a spare mouth from the Mauler's upgrades, a rod from the Stalker's Keen Eyes, and balls of goo at the Strider's knees.
+- **Decided by Evan:** the small hooked legs along the Stalker's tail stay, though they touch nothing: "they're a good style addition".
+- **Open:** buildings and units that are set aside were not checked.
+
 ### Damage is one number, and the interface keeps away from the edges
 - **Decided by Evan:** what does damage in several ways shows the one that is primarily used as its Damage, and the others in the tooltip of that. And the interface gets a bit of room at the edges and corners of the screen, because it felt crowded there. Then, having seen it: the top bar can be right up against the top of the window, and the sector screen of the campaign gets the same room as everything else.
 - **Result:** in `main`. Stomps, bursts, thorns, landing on somebody and the attack for up close are in the tooltip, each with how often and how far. This replaces the tiles for them in the entry about a tile per stat, and that the panels stand at the edge of the window with part of their frame beyond it.

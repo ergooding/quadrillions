@@ -34,7 +34,7 @@ def mauler(p):
     sh = B.c(.40, 0, .05); back, up = p.foot(); lean = V((.46, -.50, .43)); eat = m + V((.30, -.26, .06))
     wr = p.do(V((.46, -.46 + back, .43 + up * 1.5)), [(0, (.16, -.90, .66)), (.12, (.12, -.86, .60)), (.32, (.40, -.62, 1.02)), (.42, eat), (.50, eat), (.70, (.74, .16, 1.32)), (.84, (.72, .24, 1.38)), (.92, (.62, -.40, 1.25), "in")], [(0, lean)])
     e, w, ax = brawn(gum, sh, wr, .38, .38, (1, .7, .1), .125, B.way(1, 0, .2), cap=tskin); rams(sh, e, w, wr, ax)
-    greeble(B.c(.42, .02, .19), B.way(.5, -.05, 1), .27, .30, .05, 3, 7, up=B.way(0, 1, 0))
+    armor(B.c(.42, .02, .19), B.way(.5, -.05, 1), .27, .30, .05, up=B.way(0, 1, 0))
     inn = ax.cross(w).normalized(); inn = inn if inn.y < 0 else -inn
     h = p.do(V((0, -.10 - .9 * back, -1)), [(0, (-.15, -1, -.25)), (.12, (-.15, -1, -.30)), (.32, (-.3, -.9, .5)), (.42, (-.95, .55, -.1)), (.50, (-.95, .55, -.1)), (.70, (.35, -.5, .8)), (.84, (.35, -.4, .9)), (.92, (0, -1, .5))], [(0, (0, -.10, -1))])
     grip(wr, h, ax, p.do(1, [(0, 0), (.05, 1, "in"), (.40, 1), (.48, .1), (.70, -.35), (.92, -.35)], [(0, 1)]), 1.12)
@@ -48,7 +48,7 @@ def mauler(p):
     with p.graft("1"):                        # Iron Fists
         h = h.normalized()
         for t in (-1, 1):
-            greeble(wr + h * .16 + ax * t * .15, ax * t, .20, .20, .03, 60 + t, 3, up=h)
+            armor(wr + h * .16 + ax * t * .15, ax * t, .20, .20, .03, up=h)
             for i in (-1, 1):
                 spike(bright, wr + h * .16 + ax * t * .16 + inn * i * .06, wr + h * .30 + ax * t * .34 + inn * i * .10, .05)
         collar(mix(e2, lh, .72), w2, .10, .16); hand(tskin, lh, w2, a2, .17, 3, tip=chrome, long=1.45, **hold)
@@ -61,11 +61,11 @@ def mauler(p):
     with p.graft("3a"):                       # Frenzy
         for s in (-1, 1):
             bag = blob(red, B.c(s * .27, .34, .14), .10, (1, 1, 1.4), B.Rc, .06, 8)
-            feed(land(bag, B.way(0, 0, 1)), (q(s * .08, .09, .08), H @ V((s * .5, .8, .6))), .028, 0, red); spike(bright, B.c(s * .46, .05, .20), B.c(s * .60, .16, .46), .04)
+            feed(land(bag, B.way(0, 0, 1)), (q(s * .08, .09, .08), H @ V((s * .5, .8, .6))), .028, 0, red)   # straight into its head
     with p.graft("3b"):                       # Wall of Flesh
         for s in (-1, 1):
             blob(paunch, B.c(s * .25, -.08, -.24), .21, (.95, 1.15, 1.1), B.Rc, .10, 9); blob(tskin, B.h(s * .17, .02, -.02), .17, (1, 1.2, 1), B.Rp, .1, 8)
-        blob(paunch, B.h(0, .12, .10), .23, (1.35, .85, .8), B.Rp, .10, 10); maw(B.c(-.33, -.27, -.17), B.way(-.5, -1, .3), .085, 7)
+        blob(paunch, B.h(0, .12, .10), .23, (1.35, .85, .8), B.Rp, .10, 10)
 
 
 def spitter(p):
@@ -136,7 +136,8 @@ def marksman(p):
     for s in (-1, 1):
         for j in (0, 1):
             k = B.c(s * (.30 + .03 * p.c), .28, .24 - .24 * j)
-            tube(sallow, [B.c(s * .09, .10, .06 - .12 * j), k], [.034, .022], 5); rod(chrome, k, B.c(s * (.36 - .03 * p.c), .10, .02 - .24 * j), .018, .004, n=5)
+            tube(sallow, [B.c(s * .09, .10, .06 - .12 * j), k], [.034, .022], 5); tip = B.c(s * (.33 - .02 * p.c), .16, .10 - .24 * j)
+            rod(chrome, k, tip, .018, .012, n=5); a = (tip - k).cross(B.way(0, 1, 0)).normalized(); rod(orange, tip - a * .055, tip + a * .055, .032, n=6)   # each holds a spare shell
     H = turned(look, p.do(.03, [(0, -.20, "in"), (.06, -.26), (.20, -.42), (.56, -.42), (.68, .03), (.96, .03)], [(0, .10)])); hd = B.c(0, -.06, .24); hd.x *= .6; E = H.to_euler(); q = lambda *z: hd + H @ V(z)
     # The neck swells into the gun: flesh around the breech, one eye for a scope, and a mouth for a muzzle
     b, m = q(0, -.30, 0), q(0, -.88, 0); u = (m - b).normalized()
@@ -144,7 +145,7 @@ def marksman(p):
     box(chrome, *q(0, -.12, -.085), .155, .38, .17, 0, E, topy=.92); box(night, *q(0, -.12, -.03), .165, .30, .035, 0, E); box(tint, *q(0, -.13, .075), .11, .30, .035, 0, E)
     tube(tskin, [q(0, .11, .0), q(0, .02, -.065), q(0, -.16, -.085), q(0, -.33, -.055), q(0, -.46, -.030)], [.050, .082, .072, .052, .018], 8)
     for s in (-1, 1):
-        greeble(q(s * .078, -.13, .01), H @ V((s, 0, 0)), .30, .11, .012, 8 + s, 5, tinted=False)
+        vent(q(s * .078, -.13, .01), H @ V((s, 0, 0)), .30, .11, .012)
         tube(tskin, [q(s * .05, .06, .03), q(s * .088, -.06, -.01), q(s * .075, -.22, .02), q(s * .045, -.36, .01)], [.034, .026, .022, .008], 6)
     rod(chrome, q(0, .07, 0), q(0, .15, 0), .072, .052, n=8); rod(night, q(0, .15, 0), q(0, .165, 0), .040, n=8)
     rod(chrome, b + u * .02, mix(b, m, .42), .054, .046, n=9); rod(dark, mix(b, m, .40), m, .034, n=9)
@@ -199,13 +200,13 @@ def stalker(p):
     blob(tskin, B.pel, .12, (1.1, 1, .85), B.Rp, .05, 10); tube(tskin, [B.pel, B.mid + V((0, .03, .03)), B.ch], [.10, .075, .12], 8); blob(tskin, B.ch, .155, (1.15, .85, 1), B.Rc, .06, 12)
     ph = 0 if p.stands else p.walk * TAU
     T = [B.pel + V((.042 * i * math.sin(ph - i * .9), .06 + .12 * i, .03 + .06 * i + .020 * i * i - .03 * (i == 1))) for i in range(6)]
-    tube(gum, T, [.09, .085, .075, .062, .045, .015], 7)
+    tube(gum, T, [.09, .085, .075, .062, .045, .030], 7); ball(eye, *T[5], .050, seg=8); rod(pit, T[5] + V((0, -.030, .036)), T[5] + V((0, -.042, .050)), .022, n=6)   # it looks over walls with its tail
     for i in range(1, 5):
-        greeble(T[i] + V((0, 0, .055)), (0, -.35 - .1 * i, 1), .17 - .02 * i, .10, .022, 20 + i, 2, up=(0, 1, 0), tinted=i % 2 == 1)
+        armor(T[i] + V((0, 0, .055)), (0, -.35 - .1 * i, 1), .17 - .02 * i, .10, .022, up=(0, 1, 0), tinted=i % 2 == 1)
         for s in (-1, 1):
             g = .03 * math.sin(ph * 2 - i); k = T[i] + V((s * (.17 - .015 * i), g, .05)); rod(gum, T[i], k, .026, .02, n=5); rod(chrome, k, k + V((s * .05, g, -.15)), .017, .004, n=5)
     for i in range(3):
-        greeble(B.c(0, .125, .10 - .12 * i), B.way(0, 1, .1), .18 - .02 * i, .10, .025, 30 + i, 2)
+        armor(B.c(0, .125, .10 - .12 * i), B.way(0, 1, .1), .18 - .02 * i, .10, .025)
     H = turned(turn * .3 + look, .25 + bow * .2); hd = B.c(0, -.10, .26); q = lambda *z: hd + H @ V(z)
     tube(tskin, [B.c(0, .02, .09), hd], [.075, .065], 7); blob(tskin, hd, .105, (.95, 1.35, .9), H, .06, 11); maw(q(0, -.125, -.02), H @ V((0, -1, -.1)), .072, 9, p.key(.8, [(0, .3), (REST, .8), (.8, 1.1)]))
     box(chrome, *q(0, .02, .06), .13, .20, .05, 0, H.to_euler(), top=.6); eyes([q(s * x, y, .065) for s in (-1, 1) for x, y in ((.045, -.10), (.08, -.05))], .019)
@@ -227,7 +228,6 @@ def stalker(p):
     with p.graft("2"):                        # Keen Eyes
         for s in (-1, 1):
             a = q(s * .15, -.08, .22); tube(tskin, [q(s * .06, .02, .07), a], [.028, .022], 6); ball(eye, *q(s * .15, -.10, .24), .052, seg=8); ball(pit, *q(s * .15, -.142, .24), .02, seg=6)
-        rod(bright, q(0, .10, .08), q(0, .18, .42), .010, n=5)
     with p.graft("3a"):                       # Pack
         for i in range(3):
             spike(bone, B.c(0, .13, .12 - .13 * i), B.c(0, .34, .18 - .13 * i), .035)
@@ -288,7 +288,7 @@ def breaker(p):
     # Eyes at both ends of its head, as far apart as its shoulders are from its neck
     H = turned(turn * .3 + p.do(0, None, [(0, 0), (.06, .7), (.22, .7), (.32, -.7), (.48, -.7), (.58, 0)]), .10 + bow * .35); hd = B.c(0, -.12, .32); q = lambda *z: hd + H @ V(z)
     tube(tskin, [B.c(0, .02, .16), hd], [.13, .10], 7); tube(tskin, [q(-.25, -.02, .05), q(-.12, -.05, .03), q(0, -.03, .02), q(.12, -.05, .03), q(.25, -.02, .05)], [.055, .075, .10, .075, .055], 8)
-    greeble(q(0, -.02, .10), H @ V((0, 0, 1)), .30, .12, .025, 13, 4, up=(0, 1, 0))
+    armor(q(0, -.02, .10), H @ V((0, 0, 1)), .30, .12, .025, up=H @ V((0, 1, 0)))
     for s in (-1, 1):
         ball(eye, *q(s * .28, -.04, .05), .045, seg=8); collar(q(s * .235, -.025, .05), H @ V((s, 0, 0)), .068, .04)
     box(night, *q(0, -.125, -.03), .16, .04, .05, 0, H.to_euler())
@@ -297,7 +297,7 @@ def breaker(p):
     top = p.key(high, [(0, (0, -1.20, .30)), (.12, (0, -1.14, .20)), (REST, high), (.76, (.08, .62, 1.62)), (.89, (.04, -.52, 2.08))], idle=[(0, (.10, -.66, .26)), (.52, (.10, -.66, .26)), (.62, (.16, -.62, .42)), (.66, (.10, -.66, .26), "in")])
     w = (top - g).normalized(); arms = {}
     for s in (-1, 1):
-        wr = g + w * .11 * s + V((s * .02, .03, 0)); sh = B.c(s * .36, 0, .08); e, f, ax = arms[s] = brawn(lean, sh, wr, .38, .38, (s, .4, -.35), .118, B.way(s, 0, .2), cap=tskin, fore=tskin)
+        wr = g + w * .11 * s + V((s * .02, .03, 0)); sh = B.c(s * .36, 0, .08); e, f, ax = brawn(lean, sh, wr, .38, .38, (s, .4, -.35), .118, B.way(s, 0, .2), cap=tskin, fore=tskin); arms[s] = e, wr
         hand(tskin, wr, f, ax, .13, 3, .9, .2)
         if s > 0:
             rams(sh, e, f, wr, ax, .036, .14)
@@ -305,7 +305,7 @@ def breaker(p):
     side = w.cross(V((1, 0, 0))).normalized(); across = side.cross(w).normalized()
     hf = frame(top, side, w); chip(chrome, hf, 0, 0, -.24, .27, .27, .48)
     for t in (-1, 1):
-        greeble(top + side * .24 * t, side * t, .31, .31, .03, 14 + t, 5, up=w); chip(tint, hf, 0, 0, t * .15 - .03, .29, .29, .06)
+        armor(top + side * .24 * t, side * t, .31, .31, .03, up=w, tinted=False); chip(tint, hf, 0, 0, t * .15 - .03, .29, .29, .06)
     feed(sac(B.c(0, .29, -.20), .11), cuff(sh, e, .72, .15, B.way(0, 1, .2)), .032)
     with p.graft("1"):                        # Bone Plates
         for s in (-1, 1):
@@ -315,7 +315,7 @@ def breaker(p):
     with p.graft("2"):                        # Heavy Maul
         chip(chrome, hf, 0, 0, -.38, .36, .36, .76); chip(night, hf, 0, 0, -.08, .38, .38, .16)
         for t in (-1, 1):
-            greeble(top + side * .38 * t, side * t, .38, .38, .03, 90 + t, 6, up=w); spike(bone, top + side * t * .36, top + side * t * .60, .10)
+            armor(top + side * .38 * t, side * t, .38, .38, .03, up=w, tinted=False); spike(bone, top + side * t * .36, top + side * t * .60, .10)
     with p.graft("3a"):                       # Wrecker
         for t in (-1, 1):
             for i in range(4):
@@ -323,7 +323,7 @@ def breaker(p):
         chip(orange, hf, 0, 0, -.13, .385, .385, .05); chip(orange, hf, 0, 0, .08, .385, .385, .05)
     with p.graft("3b"):                       # Giant Killer
         for s in (-1, 1):
-            sac(B.c(s * .22, .30, -.17), .085, cyan, (1, 1, 1.5))
+            feed(sac(B.c(s * .22, .30, -.17), .085, cyan, (1, 1, 1.5)), cuff(*arms[s], .55, .10, B.way(s, .6, .3)), .026, 0, cyan)   # the charge runs down its arms into the maul
         for t in (.40, .62):
             collar(mix(g, top, t), w, .07, .04); rod(cyan, mix(g, top, t) - w * .035, mix(g, top, t) + w * .035, .055, n=8)
         for t in (-1, 1):
@@ -466,9 +466,9 @@ def strider(p):
         cyl(chrome, foot.x, foot.y, up, .18, .10, r2=.11, n=8, bevel=0)
         for t in (-.7, .7, math.pi):
             spike(night, foot + V((0, 0, -.02)), foot + V((math.sin(t) * .32, -math.cos(t) * .32, -.08)), .05)
-    box(night, 0, 0, 1.08 + b, .60, .84, .22, 0, top=.9); greeble((0, -.40, 1.20 + b), (0, -1, .35), .52, .28, .05, 21, 8); greeble((0, .40, 1.20 + b), (0, 1, .3), .52, .28, .05, 22, 8, tinted=False)
+    box(night, 0, 0, 1.08 + b, .60, .84, .22, 0, top=.9); vent((0, -.40, 1.20 + b), (0, -1, .35), .52, .28); pump((0, .40, 1.20 + b), (0, 1, .3), .52, .28)      # the engine of its legs
     for s in (-1, 1):
-        greeble((s * .30, 0, 1.20 + b), (s, 0, .3), .62, .24, .04, 23 + s, 7)
+        armor((s * .30, 0, 1.20 + b), (s, 0, .3), .62, .24, .04)
     B = body(p, 1.40, .54, .16, 0, .03, 0, turn, bow, p.key(0, [(0, -.08), (REST, 0), (.76, .05)]))
     collar(B.pel + V((0, 0, -.06)), (0, 0, 1), .25, .12); blob(paunch, B.mid, .25, (1.1, .9, 1.1), B.Rc, .08, 12); thorax(B, tskin, lean, 1.12)
     maw(B.mid + B.way(0, -.23, .03), B.way(0, -1, 0), .14, 10); drip(B.mid + B.way(.03, -.29, -.10), .20, .03)
@@ -479,7 +479,7 @@ def strider(p):
     # The gun has taken the place of its right forearm
     sh = B.c(.42, 0, .08); kick = p.key(0, [(0, .16), (.12, .08), (REST, 0), (.76, 0)]); el = V((.62, .10 + kick, 1.62 + b)); el = sh + (el - sh).normalized() * min(.42, (el - sh).length)
     g = V((0, -1, .02)); m = el + g * 1.0; bundle(tskin, sh, el, .15, 4, (1, 0, .4), mid=lean); strand(tskin, B.c(.34, 0, .14), mix(sh, el, .62) + V((.08, 0, 0)), .17, B.way(.7, 0, 1), .85, .4, .45, .3); hinge(el, (1, 0, 0), .10, .30)
-    box(chrome, el.x, el.y - .26, el.z - .13, .24, .52, .26, 0); greeble(el + V((.12, -.26, 0)), (1, 0, 0), .46, .22, .03, 26, 7); greeble(el + V((0, -.26, .13)), (0, 0, 1), .22, .46, .03, 27, 6, up=(0, 1, 0), tinted=False)
+    box(chrome, el.x, el.y - .26, el.z - .13, .24, .52, .26, 0); armor(el + V((.12, -.26, 0)), (1, 0, 0), .46, .22, .03); vent(el + V((0, -.26, .13)), (0, 0, 1), .22, .46, .03, up=(0, 1, 0), n=4)
     rod(night, el + g * .5, m, .065, n=8); collar(el + g * .72, g, .095, .06); rod(tint, m - g * .06, m + g * .12, .095, n=8); maw(m + g * .12, g, .085, 7, .6, inner=cyan)
     # And the other arm was grown for something bigger
     ls = B.c(-.44, 0, .08); lr = V((-.80, -.52 - .08 * p.s, 1.06 + b)); lh = p.key(lr, [(0, (.10, -1.16, .94)), (.14, (.42, -1.02, .86)), (REST, lr), (.76, (-1.12, .16, 1.86)), (.9, (-.86, -.76, 1.40))])
@@ -487,9 +487,9 @@ def strider(p):
     feed(sac(B.c(-.13, .36, -.26), .13), cuff(ls, e, .74, .22, B.way(0, 1, .2), .10), .045); feed(sac(B.c(.13, .36, -.26), .13), (el + V((0, 0, .13)), (0, .5, 1)), .045)
     with p.graft("1"):                        # Pistons
         for (hip, k, foot), (_, s, y) in zip(legs, four):
-            piston(k + V((s * .11, 0, .10)), mix(k, foot, .85) + V((s * .10, 0, 0)), .06); piston(hip + V((s * .06, 0, -.12)), k + V((0, 0, -.12)), .05); ball(goo, *(k + V((s * .06, 0, .13))), .075, seg=7)
+            piston(k + V((s * .11, 0, .10)), mix(k, foot, .85) + V((s * .10, 0, 0)), .06); piston(hip + V((s * .06, 0, -.12)), k + V((0, 0, -.12)), .05)
     with p.graft("2"):                        # Heavy Gun
-        rod(chrome, el + g * .52, m + g * .16, .115, n=9); rod(tint, m + g * .14, m + g * .36, .15, n=9); rod(cyan, m + g * .355, m + g * .37, .10, n=8); sac(el + V((.22, .0, -.04)), .15, cyan); collar(el + g * .80, g, .135, .06)
+        rod(chrome, el + g * .52, m + g * .16, .115, n=9); rod(tint, m + g * .14, m + g * .36, .15, n=9); rod(cyan, m + g * .355, m + g * .37, .10, n=8); collar(el + g * .80, g, .135, .06); feed(sac(el + V((.24, .02, -.04)), .14, cyan), (el + g * .80 + V((.09, 0, .09)), (1, 0, 1)), .035, 0, cyan)   # what it shoots
     with p.graft("3a"):                       # Climber
         for hip, k, foot in legs:
             for t in (-1, 0, 1):
