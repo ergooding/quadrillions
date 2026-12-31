@@ -4,7 +4,7 @@
  "files": {
   "catalog.json": "8e237d57a11036e2",
   "common.js": "0c4b985f60afde41",
-  "entities.json": "b25534abe2ed1cf8",
+  "entities.json": "03d64784913755c8",
   "index.html": "77e28cfe33b437ce",
   "model.js": "ce3707c4c07f14be",
   "shape.js": "38a3d0f2989b1c3f",
@@ -24,7 +24,7 @@
   "stacker.js": "5b86d3da05d1f8d0",
   "stacks.json": "33d9f666a6edef17",
   "style.css": "829c42c9a70094fa",
-  "units.js": "8f6e752f36874ffc",
+  "units.js": "665f5e1e4bcb229e",
   "barracks.glb": "da128aa69e051375",
   "behemoth.glb": "c615dabcf43d88db",
   "breaker.glb": "e97827360779eea3",
