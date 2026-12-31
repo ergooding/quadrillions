@@ -12,3 +12,5 @@ tiles = PackedStringArray("steel", "enamel", "rivets")
 conducts = 2.0
 hit = ExtResource("hit")
 blow = ExtResource("blow")
+chips = Color(0.55, 0.57, 0.6, 1)
+sparks = true

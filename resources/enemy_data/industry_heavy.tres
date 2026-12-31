@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="Resource" path="res://resources/sound_data/sets/industry_machine.tres" id="sound_set"]
 [ext_resource type="Resource" path="res://resources/death_looks/local_walker.tres" id="death"]
+[ext_resource type="Resource" path="res://resources/impact_looks/drill.tres" id="impact"]
 
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move_ability")
@@ -16,6 +17,7 @@ weight = 4.0
 
 [sub_resource type="Resource" id="AttackAbility"]
 script = ExtResource("attack_ability")
+impact = ExtResource("impact")
 
 [sub_resource type="Resource" id="LootChoice"]
 script = ExtResource("loot_choice")
@@ -39,6 +41,9 @@ spread = 2.0
 terrain_sensitivity = 0.4
 wander = 0.3
 radius = 0.676
+front = 1.22
+arm_length = 1.97
+arm_height = 1.22
 model = ExtResource("model")
 death = ExtResource("death")
 height = 2.79

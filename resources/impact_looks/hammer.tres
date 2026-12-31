@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ImpactLook" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/effects/impact_look.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+flash = 1.7
+rays = 9
+pieces = 14
+speed = 7.0
+spread = 0.9
+dust = 5
+jolt = 0.12

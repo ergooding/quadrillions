@@ -135,7 +135,7 @@ func attack(
 	var others := horde.others_in_reach(muzzle, enemy, ability)
 	horde.strike(enemy, at, damage(), ability, at - muzzle, count, from)
 	if ability.is_ranged():
-		shots.fire(muzzle, at, ability, side)
+		shots.fire(muzzle, at - enemy.facing * enemy.backed, ability, side)
 	for other: HordeUnit in others:
 		var spot := other.spot_towards(muzzle)
 		horde.strike(other, spot, damage(), ability, spot - muzzle, count, from)

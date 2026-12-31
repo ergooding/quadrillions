@@ -26,6 +26,22 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
   - That kills by poison count for the tower that poisoned last, but for nobody in a game that was saved and loaded in between.
 - **Not known yet:** how strong they are in a real game. That was only tested by scripts.
 
+### Blows of giants land on what they hit
+- **Decided by Evan:** "it's hard to tell what the animations for the giant enemies are actually hitting": look at where these animations aim, and consider adding something at the point of impact for certain interactions.
+- **What was wrong:** the giants stood so close that a ram, a hammer, a lance or a drill ended behind the wall or the unit it hit. Nobody turned to the building they attacked. The Sun Mirror's ray began beside the mirror.
+- **Result:** in `main`. Heavy troops and siege engines are shown at arm's length from what they attack and turn to it, and their blows, rays and shells show an impact there: a flash with rays, sparks from metal or pieces of anything else, dust, and a building that gives way a little.
+- **Unconfirmed:**
+  - Which ones have an impact: the heavy troops and siege engines of all three civilizations. Smaller locals only turn to the building they attack.
+  - How each looks: the ram is the largest and shakes the camera a little, the hammer is a round burst, the lance a narrow one, and the drill keeps throwing sparks.
+  - That standing further back is only a look, so that what they reach, and where shots at them land, stays as it was. That their first blow at a building takes half the time between two blows, because it came without a swing.
+  - That the ram hangs lower and the lance points further down, so that both hit a wall and don't pass over it.
+
+### The land beyond the map is slightly darker fog
+This replaces "unexplored should look the same as inaccessible until you hit the map edge" in "The mist is a soft cutaway that follows the view", and how dark explored land is in "Fog has two levels".
+- **Decided by Evan:** the edge of the map is slightly darker fog than the regular fog, and explored land that nobody sees right now is lighter than before. No reasons recorded.
+- **Result:** in `main`, on the map, and for explored land on the minimap too. Older saves get the lighter look as well.
+- **Unconfirmed:** that the fog beyond the map has 55% of the brightness seen from above, over 3 cells from the border, and that the difference fades towards the horizon, so that the mist still dissolves into the sky. That it holds in every mode and while the landing circle is picked. That explored land keeps about 40% of its light instead of 10%, and on the minimap 48% instead of 14%.
+
 ### Doctrines are strange rules, not percentages
 This replaces what "Policies and doctrines deepen over time" and "Policies and doctrines are small bonuses" say about doctrines. For policies both still hold.
 - **Decided by Evan:** the old doctrines were "poorly balanced and not enticing". They should "do weird specific things", such as a permanent change to one tower, rather than raise production in one place and lower it in another, because "part of the fun of a roguelike is seeing what build you end up with". And because it takes long to win some worlds, the reward for each must be significant.
@@ -548,7 +564,7 @@ Health and damage follow from a size and a job instead of being set one by one. 
 
 ### The mist is a soft cutaway that follows the view
 The edge of the known land was jagged and the map looked like a disc floating in fog, whose steps were hard to look at. This changes "Unexplored land lies in mist, under a sky".
-- **Decided by Evan:** a soft cutaway driven by the view cone. After seeing the first version, to soften it further and to lower the horizon of the sky. That there is no step in height from the map to what is beyond it: "unexplored should look the same as inaccessible until you hit the map edge". Then Evan called it close to perfect and marked what was left: far cliffs that ended abruptly, hard diamonds in the clouds, and a spot in the plain sky near the horizon. That the mist may veil the outermost few cells of explored land, because a soft edge would otherwise show land nobody has explored. That the border of the map fades the same way, although that always veils its outermost cells.
+- **Decided by Evan:** a soft cutaway driven by the view cone. After seeing the first version, to soften it further and to lower the horizon of the sky. That there is no step in height from the map to what is beyond it: "unexplored should look the same as inaccessible until you hit the map edge" (replaced since: see "The land beyond the map is slightly darker fog"). Then Evan called it close to perfect and marked what was left: far cliffs that ended abruptly, hard diamonds in the clouds, and a spot in the plain sky near the horizon. That the mist may veil the outermost few cells of explored land, because a soft edge would otherwise show land nobody has explored. That the border of the map fades the same way, although that always veils its outermost cells.
 - **Result:** in `main` ([#64](https://github.com/ergooding/quadrillions/issues/64)).
 - **Unconfirmed:** that the opening is around the middle of the view and gets narrower towards the sides of the window and from farther away. That mist covers 9 to 18 cells of ground, trees and rocks in a long, thin end, but hardly any of units and buildings, so that nobody is overlooked. That far land sinks into haze seen from low down, up to four fifths, but not seen from above, and also fades on the screen beside hidden land. That the mark in the plain sky meant the edges of its blue bands, so the blue has none now, and that the dark of rain clouds has no steps, although clouds keep their hard outlines. That the mist is smooth now, in one color far away and lighter from above, although the clouds still have hard edges. That it draws back over 0.7 seconds, also while paused. A soft edge for the dark over what is out of sight as well. That mist covers a quarter as many cells at the border of the map, doesn't rise in front of the sky there, and is only there in modes with fog.
 
@@ -1042,7 +1058,7 @@ Each unit that closes the way holds a small number of natives of a wave. Once it
 Land that was never explored is fully hidden. Explored land that is out of sight looks as unexplored land did before. This replaces "Unexplored land shows its shape under dark fog" in the entry about fog and first contact below.
 - **Why:** Evan's request. No reason recorded.
 - **Result:** in `main`, on the map and the minimap.
-- **Status:** since 2026-12-29 unexplored land is covered by mist instead of black.
+- **Status:** since 2026-12-29 unexplored land is covered by mist instead of black. Explored land is lighter since "The land beyond the map is slightly darker fog".
 - **Unconfirmed:** that the landing screen shows the land around the landing zone, as far as a building area could reach (58 cells from the middle), and hides the rest; and that this land counts as explored after the landing. That amounts of deposits only show for explored land. That the mark of an order shows over the fog.
 
 ### Natives chase the player's units

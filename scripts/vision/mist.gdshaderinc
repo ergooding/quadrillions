@@ -7,6 +7,10 @@
 // numbers suggest.
 uniform vec3 mist_color = vec3(0.105, 0.140, 0.196);
 uniform vec3 mist_from_above = vec3(0.0170, 0.0215, 0.0310);
+// The size of the map in cells. Beyond it the mist is this much darker seen from above, over so many cells.
+uniform float land_size = 192.0;
+const float BEYOND = 0.55;
+const float BEYOND_SOFT = 3.0;
 
 // Billows that the wind carries along, from 0 to 1. They must only depend on where the mist is, never on
 // the land in it.
@@ -23,5 +27,10 @@ vec3 mist_at(vec3 at, vec3 along, float away) {
 	// So are those that one only looks along, which would be stripes.
 	float plain = max(smoothstep(60.0, 260.0, away), 1.0 - smoothstep(0.0, 0.10, abs(along.y)));
 	float tone = mix(mist_billows(at), 0.5, plain);
-	return mix(mist_color, mist_from_above, smoothstep(0.0, 0.8, -along.y)) * mix(0.72, 1.28, tone);
+	vec2 outside = max(-at.xz, at.xz - land_size);
+	float beyond = smoothstep(0.0, BEYOND_SOFT, max(outside.x, outside.y));
+	// Not towards the horizon, where the mist has to join the sky.
+	beyond *= smoothstep(0.05, 0.35, -along.y);
+	return mix(mist_color, mist_from_above, smoothstep(0.0, 0.8, -along.y)) * mix(0.72, 1.28, tone)
+		* mix(1.0, BEYOND, beyond);
 }

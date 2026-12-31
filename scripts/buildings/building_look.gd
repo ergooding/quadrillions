@@ -71,6 +71,7 @@ const SCAN_REACH: float = 0.7
 const SCAN_TIME: float = 7.0
 const SCAN_SPEED: float = 1.6
 ## Seconds until a barrel is back after a shot.
+const JOLT_TIME: float = 0.35
 const KICK_TIME: float = 0.32
 
 ## How long a building still glows after the last work on it, in seconds.
@@ -97,6 +98,9 @@ var _barrels: Dictionary = {}           # node -> where it rests
 var _spinners: Array[Node3D] = []
 var _aim := Vector3.ZERO                # direction in the world, or zero
 var _kick_left: float = 0.0
+## How far a blow has pushed it, in the world, and seconds until it stands still again. See jolt.
+var _jolt := Vector3.ZERO
+var _jolt_left: float = 0.0
 var _shot: ShotLook = null
 var _shots_fired: int = 0
 ## What plays the movements of the model, or null.
@@ -701,11 +705,20 @@ func _set_line(materials: Array[ShaderMaterial], side: String, fraction: float) 
 		material.set_shader_parameter("heat", _heat)
 
 
+## A heavy blow pushes it a little, and it swings back.
+func jolt(by: Vector3) -> void:
+	if _legs != null or _model == null:
+		return
+	_jolt = by
+	_jolt_left = JOLT_TIME
+	set_process(true)
+
+
 ## Only looks with moving parts need to do something every frame.
 func _rest() -> void:
 	set_process(
 		not _turrets.is_empty() or not _spinners.is_empty() or _legs != null
-		or (_mover != null and _mover.is_playing()))
+		or (_mover != null and _mover.is_playing()) or _jolt_left > 0.0)
 
 
 func _process(delta: float) -> void:
@@ -719,6 +732,12 @@ func _process(delta: float) -> void:
 		elif _work != "" or _rounds > 0:
 			_go_on()
 		elif _own_materials.is_empty():
+			_rest()
+	if _jolt_left > 0.0:
+		_jolt_left = maxf(_jolt_left - delta, 0.0)
+		var left := _jolt_left / JOLT_TIME
+		_model.position = global_basis.inverse() * _jolt * left * left * cos((1.0 - left) * 14.0)
+		if _jolt_left == 0.0:
 			_rest()
 	_clock += delta
 	_calm += delta

@@ -29,6 +29,10 @@ extends Resource
 ## How many times as long lightning stuns it.
 @export var conducts: float = 1.0
 
+## What flies off where a heavy blow lands, and whether it throws sparks. See Shots.strike.
+@export var chips: Color = Color(0.3, 0.28, 0.26)
+@export var sparks: bool = false
+
 @export_group("Fire")
 ## How easily it catches fire, from 0 (never) to 1.
 @export_range(0.0, 1.0) var flammability: float = 0.0

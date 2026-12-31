@@ -47,9 +47,9 @@ class Torch:
 	func data() -> EntityData:
 		return native.data if native != null else unit.data
 
-	## Flat, where it stands.
+	## Flat, where one sees it.
 	func spot() -> Vector3:
-		return native.drawn_position() if native != null else (
+		return native.shown_position() if native != null else (
 			member.position if member != null else unit.position)
 
 	func flight() -> Flight:

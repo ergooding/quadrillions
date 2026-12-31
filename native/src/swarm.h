@@ -92,6 +92,11 @@ public:
 	FIELD(bool, has_no_room, false)
 	FIELD(bool, is_moving_up, false)
 	FIELD(bool, is_in_line, false)
+	// For the large ones, 0 for the rest: how far before its middle its body ends, and its blows land.
+	// backed is how far behind where it stands it is shown, so that they end at what is ahead of it.
+	FIELD(double, front, 0.0)
+	FIELD(double, arm_length, 0.0)
+	FIELD(double, backed, 0.0)
 	Vector3 place;
 	int stood = 0;
 	double in_line_for = 0.0, impatient_for = 0.0;
@@ -128,6 +133,7 @@ public:
 	godot::Ref<FlightCore> get_flying() const { return flying; }
 	bool is_thrown() const { return flying.is_valid(); }
 	Vector3 drawn() const { return Vector3(position.x + lateral_offset.x, 0.0f, position.z + lateral_offset.z); }
+	Vector3 shown() const { return drawn() - facing * float(backed); }
 protected:
 	static void _bind_methods();
 };
@@ -227,6 +233,7 @@ private:
 	bool can_hit_from(const SwarmBody &body, int cell, Vector3 &at, int &foe) const;
 	void find_room(SwarmBody &body, godot::Array &others);
 	void move_up(SwarmBody &body, double delta, const float *heights) const;
+	void stand_off(SwarmBody &body, double delta, const float *heights) const;
 	void follow_flight(SwarmBody &body, double delta, const float *heights) const;
 	int pose_of(const SwarmBody &body, const Look &look, double clock, double kicking) const;
 	void show(const godot::Ref<SwarmBody> &body, const godot::Rect2 &area, const uint8_t *sight, double clock, double kicking);

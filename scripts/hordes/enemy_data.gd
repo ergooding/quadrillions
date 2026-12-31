@@ -51,6 +51,13 @@ extends EntityData
 ## Radius of its body, and of the capsule it is without a model.
 @export var radius: float = 0.3
 
+## For the large ones, 0 for the rest, all in world units: how far before its middle its body ends
+## while it walks, and how far and how high its blows land or its shots leave it. It is drawn that far
+## away from what it attacks. Only a look, and it must fit the model. See Swarm.stand_off.
+@export var front: float = 0.0
+@export var arm_length: float = 0.0
+@export var arm_height: float = 0.0
+
 ## It bursts into a splat when it dies, where others fall over. What else can happen to it is in
 ## its DeathLook. For the smallest, who come
 ## in such numbers that their bodies would cover the ground.

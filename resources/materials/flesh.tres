@@ -16,3 +16,4 @@ burn_time = 6.0
 heat = 0.2
 hit = ExtResource("hit")
 blow = ExtResource("blow")
+chips = Color(0.62, 0.12, 0.2, 1)

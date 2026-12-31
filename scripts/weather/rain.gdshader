@@ -15,7 +15,7 @@ uniform vec3 fallen = vec3(0.0);
 uniform vec3 direction = vec3(0.0, -1.0, 0.0);
 uniform float streak = 0.6;
 uniform float map_size = 192.0;
-// Where the fog of war is: 1 is unexplored, 0.86 out of sight. See Weather.hide_rain.
+// Where the fog of war is: 1 is unexplored, 0.52 out of sight. See Weather.hide_rain.
 uniform sampler2D fog : filter_nearest, repeat_disable, hint_default_transparent;
 
 varying float strength;

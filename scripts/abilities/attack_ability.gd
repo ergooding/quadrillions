@@ -29,6 +29,9 @@ const SHOT_RANGE: float = 2.0
 ## What its shots look like, or null for a plain one.
 @export var look: ShotLook = null
 
+## What one sees where its blow lands, or null for nothing. For large ones that strike by hand.
+@export var impact: ImpactLook = null
+
 ## Color of its shots.
 @export var shot_color: Color = Color(1.0, 0.9, 0.2)
 
