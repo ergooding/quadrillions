@@ -157,6 +157,10 @@ var waits_for: HordeUnit = null
 ## The last one like that, and seconds in which it goes for any other one first.
 var avoids: HordeUnit = null
 var avoids_left: float = 0.0
+## The enemy with no room beside it that it is going past, on its way further. Or null.
+var slips_past: HordeUnit = null
+## True once it went past one. Until it gets there, it doesn't turn back for those behind it.
+var has_slipped: bool = false
 
 ## Set when the way to the post or task must be worked out again.
 var needs_path: bool = false
@@ -383,6 +387,22 @@ func arm(attack_now: AttackAbility) -> void:
 	weapon.ability = attack_now
 	if squad != null:
 		squad.arm(attack_now)
+
+
+## True if light ones run past its feet while it draws the fire: it closes the way, or has more
+## than light armor.
+func is_larger() -> bool:
+	return block != null or ArmorAbility.kind_of(data) > ArmorAbility.Kind.LIGHT
+
+
+## True on its way somewhere, if it fights those it meets.
+func advances() -> bool:
+	return is_under_way and order in [Order.ADVANCE, Order.PATROL]
+
+
+## True if somewhere is behind it on the way to its post.
+func has_behind(spot: Vector3) -> bool:
+	return (spot - position).dot(post - position) < 0.0
 
 
 ## Have it look busy for a moment. Whoever gives it work calls this while it works.

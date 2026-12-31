@@ -25,7 +25,7 @@ A weapon with two types does half of its damage in each. Fire is none of these, 
 
 The kind of armor follows from the size, and also says how firmly somebody stands:
 
-- Light: slips past others and holds nobody up.
+- Light: slips past others and holds nobody up. While larger units hold the enemy, light ones on an attack-move run on past them.
 - Medium: holds its ground, and a few locals with it. Lighter ones make room for it.
 - Heavy: a barrier. Crowds go around it.
 

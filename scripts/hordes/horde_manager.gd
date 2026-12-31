@@ -819,7 +819,8 @@ func shoot(shooter: HordeUnit) -> bool:
 	attacker = shooter.data
 	attacker_id = shooter.get_instance_id()
 	var attack := shooter.weapon.ability
-	var target := unit_manager.nearest_in_reach(attack, from, height)
+	var target := unit_manager.nearest_in_reach(
+		attack, from, height, shooter.weapon.last_target)
 	var building: Node3D = null
 	if target == null or attack.prefers_buildings:
 		building = building_in_reach(attack, from, height, shooter.weapon.last_target)

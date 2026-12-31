@@ -1,7 +1,8 @@
 ## Crowding — keeps the player's light units from standing in a heap. On the way they pass each
 ## other freely, but where they stand, a few of them (ArmorAbility.shares) fill a spot like one
 ## unit in medium armor does. Whoever comes after that looks for the nearest spot with room, from
-## where it can still hit its enemy if there is one, or else waits right behind.
+## where it can still hit its enemy if there is one, or else waits right behind. On the way
+## somewhere it slips past enemies that larger units hold instead.
 ## UnitManager has one. It says who goes where, and UnitManager moves them.
 class_name Crowding
 extends RefCounted
@@ -40,6 +41,8 @@ class Spot:
 
 
 var _spots: Dictionary = {}   # square -> Array[Spot]
+## Enemies that larger units fight.
+var _held: Dictionary = {}   # HordeUnit -> true
 var _wait: int = 0
 ## Who of those without room looks first the next time.
 var _next: int = 0
@@ -53,7 +56,10 @@ func update(units: Array[PlayerUnit]) -> void:
 	_wait = LOOKS_EVERY
 	_spots.clear()
 	var standing: Array[PlayerUnit] = []
+	_held.clear()
 	for unit: PlayerUnit in units:
+		if unit.is_alive() and unit.target != null and unit.is_larger():
+			_held[unit.target] = true
 		if not unit.is_alive() or unit.squad != null or unit.flight != null or unit.ride != null:
 			continue
 		if _gives_way(unit):
@@ -67,9 +73,7 @@ func update(units: Array[PlayerUnit]) -> void:
 			continue
 		unit.room_at = Vector3.INF
 		unit.waits_for = null
-		if not unit.mover.is_walking() and (
-			unit.block != null or ArmorAbility.kind_of(unit.data) > ArmorAbility.Kind.LIGHT
-		):
+		if not unit.mover.is_walking() and unit.is_larger():
 			_add(unit.position, true, (unit.width() - 1) * 0.5)
 	# Whoever was there first stays.
 	standing.sort_custom(func(a: PlayerUnit, b: PlayerUnit) -> bool:
@@ -214,11 +218,30 @@ func _find_room(unit: PlayerUnit) -> void:
 			behind = at
 	if enemy == null:
 		return   # there is no room anywhere near, so it stays
+	if unit.advances() and unit.prey == null and _is_held(enemy):
+		_slip_past(unit, enemy)
+		return
 	unit.waits_for = enemy
 	unit.avoids = enemy
 	unit.avoids_left = AVOIDS_FOR
 	if behind != Vector3.INF:
 		_send(unit, behind)
+
+
+## True if a larger unit fights this enemy, or the other way around.
+func _is_held(enemy: HordeUnit) -> bool:
+	return _held.has(enemy) or enemy.unit_target != null and enemy.unit_target.is_larger()
+
+
+## Larger ones keep this enemy busy, so it goes on to where it was sent.
+static func _slip_past(unit: PlayerUnit, enemy: HordeUnit) -> void:
+	unit.slips_past = enemy
+	unit.has_slipped = true
+	unit.waits_for = null
+	unit.room_at = Vector3.INF
+	unit.target = null
+	unit.strikes_back = false
+	unit.needs_path = true
 
 
 func _send(unit: PlayerUnit, at: Vector3) -> void:

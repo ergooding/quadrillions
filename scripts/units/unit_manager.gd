@@ -532,8 +532,12 @@ func _count_members(unit: PlayerUnit, at: Vector3) -> void:
 
 
 ## The nearest unit that an attack can hit from a spot at a height, or null.
-func nearest_in_reach(attack: AttackAbility, from: Vector3, height: float) -> PlayerUnit:
+## A larger one that they shoot at already keeps their fire while light ones run past it.
+func nearest_in_reach(
+	attack: AttackAbility, from: Vector3, height: float, last_target: int = 0
+) -> PlayerUnit:
 	var nearest: PlayerUnit = null
+	var kept: PlayerUnit = null
 	var nearest_distance := INF
 	for unit: PlayerUnit in units:
 		var spot := unit.nearest_spot(from)
@@ -544,7 +548,11 @@ func nearest_in_reach(attack: AttackAbility, from: Vector3, height: float) -> Pl
 		):
 			nearest_distance = distance
 			nearest = unit
-	return nearest
+		if unit.get_instance_id() == last_target and unit.is_larger() and (
+			unit.is_alive() and attack.can_reach(from, height, spot)
+		):
+			kept = unit
+	return nearest if kept == null or nearest.is_larger() else kept
 
 
 func _go_off(at: Vector3, ability: BurstAbility, count: KillCount) -> void:
@@ -635,6 +643,8 @@ func _begin_order(unit: PlayerUnit, order: PlayerUnit.Order) -> void:
 	unit.is_off_duty = false
 	unit.room_at = Vector3.INF
 	unit.waits_for = null
+	unit.slips_past = null
+	unit.has_slipped = false
 	unit.queued = []
 	unit.needs_path = true
 
@@ -948,11 +958,15 @@ func _choose_target(unit: PlayerUnit) -> HordeUnit:
 				horde_manager.engage(enemy, unit)
 		return null
 	var guard_sq := unit.data.guard_range * unit.data.guard_range
-	var is_passing := unit.is_under_way and unit.order == PlayerUnit.Order.MOVE
 	# On its way it looks around itself.
-	var advances := unit.is_under_way and unit.order in [
-		PlayerUnit.Order.ADVANCE, PlayerUnit.Order.PATROL
-	]
+	var advances := unit.advances()
+	if unit.slips_past != null and (
+		not advances or not _is_fightable(unit.slips_past)
+		or unit.has_behind(unit.slips_past.position)
+	):
+		unit.slips_past = null
+	var is_passing := unit.slips_past != null or (
+		unit.is_under_way and unit.order == PlayerUnit.Order.MOVE)
 	var middle := unit.position if advances else unit.post
 	var near_post: Array[HordeUnit] = []
 	var in_reach: HordeUnit = null
@@ -974,6 +988,8 @@ func _choose_target(unit: PlayerUnit) -> HordeUnit:
 			horde_manager.engage(enemy, unit)
 		if unit.weapon == null or is_passing or unit.prey != null:
 			continue
+		if advances and unit.has_slipped and unit.has_behind(enemy.position):
+			continue   # others have them
 		if enemy.is_building():
 			distance += BUILDINGS_LAST
 		if unit.squad == null and distance < in_reach_distance and unit.weapon.ability.can_reach(
