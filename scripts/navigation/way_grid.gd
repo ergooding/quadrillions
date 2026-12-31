@@ -55,8 +55,34 @@ func follow_buildings() -> void:
 			_set_points_with(cell)
 
 
-## The way from one spot to another, or as close as one gets.
-func find_path(from: Vector3, to: Vector3) -> PackedVector3Array:
+## The way from one spot to another, or as close as one gets, around circles with their size in y.
+func find_path(
+	from: Vector3, to: Vector3, around: PackedVector3Array = PackedVector3Array()
+) -> PackedVector3Array:
+	var closed := _close(around)
+	var path := _find(from, to)
+	for point: Vector2i in closed:
+		_grid.set_point_solid(point, false)
+	return path
+
+
+## Close the points in circles that are open. Returns them.
+func _close(circles: PackedVector3Array) -> Array[Vector2i]:
+	var result: Array[Vector2i] = []
+	for circle: Vector3 in circles:
+		var middle := _to_point(circle)
+		var reach := ceili(circle.y)
+		var box := Rect2i(Vector2i(middle.round()), Vector2i.ONE).grow(reach).intersection(_grid.region)
+		for x: int in range(box.position.x, box.end.x):
+			for y: int in range(box.position.y, box.end.y):
+				var point := Vector2i(x, y)
+				if Vector2(point).distance_to(middle) < circle.y and not _grid.is_point_solid(point):
+					_grid.set_point_solid(point, true)
+					result.append(point)
+	return result
+
+
+func _find(from: Vector3, to: Vector3) -> PackedVector3Array:
 	var start := _nearest_open(from)
 	var ids := _grid.get_id_path(start, _nearest_open(to), true)
 	var path := PackedVector3Array()
@@ -79,7 +105,6 @@ func find_path(from: Vector3, to: Vector3) -> PackedVector3Array:
 	return path
 
 
-## A spot, or the nearest one with enough room.
 ## True if something with its middle on a straight line fits everywhere along it.
 func is_open_line(from: Vector3, to: Vector3) -> bool:
 	var steps := ceili(from.distance_to(to) / LOOK_STEP)
@@ -89,6 +114,7 @@ func is_open_line(from: Vector3, to: Vector3) -> bool:
 	return true
 
 
+## A spot, or the nearest one with enough room.
 func standable(at: Vector3) -> Vector3:
 	return at if _pace_of(_to_point(at)) > 0.0 else _to_world(Vector2(_nearest_open(at)))
 

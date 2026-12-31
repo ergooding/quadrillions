@@ -10,6 +10,16 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-31
 
+### Giants are hard barriers for each other
+- **Decided by Evan:** "my giants all seem to be able to stand on top of each other without any penalty while they attack. i'd like them to be hard barriers for each other, but not light units".
+- **Result:** in `main` ([#103](https://github.com/ergooding/quadrillions/issues/103)). Giants go around those of their kind who fight or stand, and wait behind them if there is no way.
+- **Unconfirmed:**
+  - Giants are all units wider than a cell, so Lobbers, Menders, Impalers and Martyrs too, not only Behemoths and Striders. Medium units, such as Breakers, still pass them as before, and so do walking buildings.
+  - Whoever fights or stands doesn't give way to those who walk. Of two who walk the same way, the one with less left to go goes first.
+  - One that arrives and closes off the others of its type trades places with the one waiting behind it. One that can't get any closer stays where it is.
+  - Giants who walk can still squeeze into each other for a moment in a crowded gap, or two get past each other head-on in a passage after 5 seconds. Without that, a group froze in front of a gap for good.
+- **Consequence:** fewer giants reach a single enemy at a time. Of six Behemoths, about four do.
+
 ### Towers get the roles Evan gave them
 - **Decided by Evan:** what each tower is for, and that the three that missed it are changed ([issue #104](https://github.com/ergooding/quadrillions/issues/104)):
   - Gun Tower: "Low rate of fire, high damage and penetration. Ideal for single targets with high armor. Penetration makes it suitable for crowds as well, but considerably less effective than the other towers."

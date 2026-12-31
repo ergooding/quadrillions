@@ -90,10 +90,12 @@ var deaths := Deaths.new()
 var _check_stands: bool = false
 var _traits: UnitTraits = null
 var _crowding := Crowding.new()
+var _barriers := Barriers.new()
 
 
 func _ready() -> void:
 	_traits = UnitTraits.new(self, horde_manager)
+	_barriers.traded.connect(stands_planned.emit)
 	deaths.shots = shots
 	deaths.fluids = horde_manager.fluids
 	add_child(deaths)
@@ -395,6 +397,7 @@ func _physics_process(delta: float) -> void:
 	at = Telemetry.lap(&"UnitManager/units", at)
 	_crowding.update(units)
 	_separate(delta)
+	_barriers.keep_apart(units, _can_hit, delta)
 	at = Telemetry.lap(&"UnitManager/keeping apart", at)
 	_remove_dead()
 	deaths.update(delta)
@@ -932,19 +935,50 @@ func _think(unit: PlayerUnit) -> void:
 		unit.needs_path = false
 
 
+## Around the large ones who stand, if there is a way. Otherwise it waits behind them.
+func _path_for(
+	unit: PlayerUnit, goal: Vector3, travel: Travel, is_to_hit: bool = false
+) -> PackedVector3Array:
+	var path := NavManager.find_path(unit.position, goal, travel)
+	var barriers := _barriers.around(unit)
+	if path.is_empty() or barriers.is_empty():
+		return path
+	var past := NavManager.find_path(unit.position, goal, travel, barriers)
+	if past.is_empty():
+		return path
+	var further_off := Barriers.FURTHER_OFF
+	if is_to_hit:
+		further_off = maxf(
+			unit.weapon.ability.longest_reach(Terrain.ground_height(past[-1])) - further_off, further_off)
+	if past[-1].distance_to(goal) > path[-1].distance_to(goal) + further_off or (
+		_length_of(past, unit.position)
+		> _length_of(path, unit.position) * Barriers.LONGER + Barriers.LONGER_BY
+	):
+		return path
+	return past
+
+
+static func _length_of(path: PackedVector3Array, from: Vector3) -> float:
+	var result := 0.0
+	for point: Vector3 in path:
+		result += from.distance_to(point)
+		from = point
+	return result
+
+
 ## The way of a unit to a spot. Those who march together all take one that each of them can go,
 ## unless it doesn't get them there.
 func _find_way(unit: PlayerUnit, goal: Vector3) -> PackedVector3Array:
 	if unit.together != null and unit.is_under_way:
 		var spot := NavManager.standable(goal, unit.together)
-		var shared := NavManager.find_path(unit.position, spot, unit.together)
+		var shared := _path_for(unit, spot, unit.together)
 		if not shared.is_empty() and shared[-1].distance_to(spot) < ARRIVED:
 			# The last bit to its own place.
 			var own := NavManager.standable(goal, unit.travel)
 			if own != spot:
 				shared.append_array(NavManager.find_path(shared[-1], own, unit.travel))
 			return shared
-	return NavManager.find_path(unit.position, NavManager.standable(goal, unit.travel), unit.travel)
+	return _path_for(unit, NavManager.standable(goal, unit.travel), unit.travel)
 
 
 ## The enemy it was ordered to attack, or else the nearest one worth fighting: one it
@@ -1007,7 +1041,7 @@ func _choose_target(unit: PlayerUnit) -> HordeUnit:
 	var from := unit.position
 	if unit.prey != null:
 		if not _can_hit(unit, unit.prey):
-			unit.mover.follow(NavManager.find_path(from, unit.prey.spot_towards(from), unit.travel))
+			unit.mover.follow(_path_for(unit, unit.prey.spot_towards(from), unit.travel, true))
 		return unit.prey
 	if (
 		in_reach != null or not unit.mover.can_move() or unit.order == PlayerUnit.Order.HOLD
@@ -1035,7 +1069,7 @@ func _choose_target(unit: PlayerUnit) -> HordeUnit:
 ## Set out to an enemy, if there is a way of at most twice so far. Returns false if there is none.
 func _go_after(unit: PlayerUnit, enemy: HordeUnit, how_far: float) -> bool:
 	var goal := enemy.spot_towards(unit.position)
-	var path := NavManager.find_path(unit.position, goal, unit.travel)
+	var path := _path_for(unit, goal, unit.travel, true)
 	if not _leads_to(path, unit.position, goal, unit, how_far * 2.0):
 		return false
 	unit.mover.follow(path)
@@ -1056,12 +1090,7 @@ func _leads_to(
 		path[-1], Terrain.ground_height(path[-1]), goal
 	):
 		return false
-	var length := 0.0
-	var last := from
-	for point: Vector3 in path:
-		length += last.distance_to(point)
-		last = point
-	return length <= longest
+	return _length_of(path, from) <= longest
 
 
 ## Let everybody of a squad pick an enemy they can hit, not all the same one. Returns one that

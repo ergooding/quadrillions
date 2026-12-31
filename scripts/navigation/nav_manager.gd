@@ -255,9 +255,13 @@ static func _rectangle(x: int, y: int, end_x: int, end_y: int) -> PackedVector3A
 
 ## The way from one spot to another for those who travel in some way, or as close as one gets.
 ## Null travels on foot. It may lead over elevators: a stretch from one end of a Lift to the
-## other is a ride. Empty while there is no navmesh yet.
-func find_path(from: Vector3, to: Vector3, travel: Travel = null) -> PackedVector3Array:
-	var direct := _find_walk(from, to, travel)
+## other is a ride. Empty while there is no navmesh yet. around are circles that it may not enter,
+## with their size in y. Only those who are wider than a cell go around them.
+func find_path(
+	from: Vector3, to: Vector3, travel: Travel = null,
+	around: PackedVector3Array = PackedVector3Array()
+) -> PackedVector3Array:
+	var direct := _find_walk(from, to, travel, around)
 	if lifts.is_empty() or (travel != null and not travel.rides) or (direct.is_empty() and from.distance_to(to) > CLOSE):
 		return direct
 	return _with_lifts(from, to, travel, direct)
@@ -268,11 +272,13 @@ func find_path_on_foot(from: Vector3, to: Vector3) -> PackedVector3Array:
 	return _find_walk(from, to, null)
 
 
-func _find_walk(from: Vector3, to: Vector3, travel: Travel) -> PackedVector3Array:
+func _find_walk(
+	from: Vector3, to: Vector3, travel: Travel, around: PackedVector3Array = PackedVector3Array()
+) -> PackedVector3Array:
 	if nav_region == null:
 		return PackedVector3Array()
 	if travel != null and not travel.is_plain():
-		return _grid_for(travel).find_path(from, to)
+		return _grid_for(travel).find_path(from, to, around)
 	if not _wades(travel):
 		return _find_on_foot(from, to, false)
 	var wading := _find_on_foot(from, to, true)
@@ -288,12 +294,12 @@ func _find_walk(from: Vector3, to: Vector3, travel: Travel) -> PackedVector3Arra
 	if is_shallow(BuildGrid.world_to_cell(from)):
 		return wading
 	# Around the water, if that is as quick.
-	var around := _find_on_foot(from, to, false)
-	if around.is_empty() or around[-1].distance_to(wading[-1]) > CLOSE:
+	var past_water := _find_on_foot(from, to, false)
+	if past_water.is_empty() or past_water[-1].distance_to(wading[-1]) > CLOSE:
 		return wading
 	var slower: float = 1.0 / travel.pace_on(_first_in_water(from, wading)) - 1.0
-	var is_quicker := _length_of(from, wading) + in_water * slower < _length_of(from, around)
-	return wading if is_quicker else around
+	var is_quicker := _length_of(from, wading) + in_water * slower < _length_of(from, past_water)
+	return wading if is_quicker else past_water
 
 
 ## True for those on foot who can go through shallow water, where there is any.
