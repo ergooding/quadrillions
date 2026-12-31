@@ -57,6 +57,7 @@ video{display:block;width:100%;height:auto;background:#06100f}
 figure{margin:0}figcaption{margin-top:10px;color:var(--soft)}figcaption b{color:var(--ink);font-weight:600}
 .row h3{font-size:clamp(30px,3.4vw,38px);margin-bottom:10px}
 .new{margin-bottom:clamp(32px,4vw,52px)}
+.older{margin-top:clamp(72px,10vw,130px)}
 .unseen{border-top:3px solid #06100f;margin-top:clamp(56px,8vw,110px);padding-top:clamp(40px,5vw,64px)}
 dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px clamp(24px,5vw,72px);margin:28px 0 0}
 dt{font:400 26px/1.1 Jersey,Barlow,sans-serif;margin-bottom:5px}
@@ -86,7 +87,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 26px}
     <div><h2>Your walls are the maze they run through</h2>
     <p>The locals flow to your Town Hall like water, around buildings and through gaps. Walls and towers change their way, and so do your own units.</p>
     <p>Pause whenever you like. Arrows show where the next wave will run, and they shift with every wall you plan.</p></div>
-    <img class="pic" src="site/plan.webp" width="1280" height="720" loading="lazy" alt="The game is paused. Orange arrows run up a grid and split around a finished wall and a planned one.">
+    <img class="pic" src="site/plan.webp" width="1280" height="720" loading="lazy" alt="The game is paused. Orange arrows run up a grid and around a finished wall, with a second wall planned behind it and an eyeball tower between them.">
   </div>
   <div class="row flip">
     <div><h2>The fallen become your army</h2>
@@ -98,13 +99,13 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 26px}
     <div><h2>Take a sector, world by world</h2>
     <p>A campaign leads across thirteen worlds to The Cradle. Find the settlements of the locals in the mist, or hold what you took when they rise up.</p>
     <p>If you are new, the first world is a small one, where your quartermaster explains the job. Every map is generated.</p></div>
-    <img class="pic" src="site/campaign.webp" width="1280" height="700" loading="lazy" alt="The map of a sector: worlds joined by lines, and beside it what is known about the chosen one.">
+    <img class="pic" src="site/campaign.webp" width="1280" height="720" loading="lazy" alt="The map of a sector on a green screen: worlds joined by lines, and beside it what is known about the chosen one.">
   </div>
 </div></section>
 
 <section class="band who" id="locals"><div class="in">
   <h2>They would rather keep their world</h2>
-  <p>Three civilizations live out here. Each fights in its own way, and comes by the hundreds.</p>
+  <p>Three civilizations live out here. Each fights in its own way, and up to 5,000 of them can be on the map at once.</p>
   <div class="three">
     <div><img src="site/city-states.webp" width="900" height="675" loading="lazy" alt="Two bronze giants with round shields lead rows of small slingers toward a wall."><h3>City-states</h3><p>Shields stop direct shots at tight groups, and a Sun Mirror burns buildings from afar.</p></div>
     <div><img src="site/kingdoms.webp" width="900" height="675" loading="lazy" alt="Knights on armored horses ride ahead of a crowd in red."><h3>Kingdoms</h3><p>Knights charge on straight ways, and a Covered Ram shields those behind it.</p></div>
@@ -113,19 +114,43 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 26px}
 </div></section>
 
 <section class="band" id="progress"><div class="in">
-  <h2>Eight days from boxes to this</h2>
+  <h2>Nine days from boxes to this</h2>
   <p>The first version was a field, some boxes and one resource. Both clips show the same moment: a wave runs into two walls with towers, in front of the Town Hall.</p>
   <div class="then">
     <figure><video class="pic" src="site/clips/then.mp4" poster="site/clips/then.webp" width="854" height="480" muted loop playsinline controls preload="none" aria-label="Red boxes run around two gray walls to a yellow box."></video><figcaption><b>22 December 2026</b>, the first version</figcaption></figure>
-    <figure><video class="pic" src="site/clips/now.mp4" poster="site/clips/now.webp" width="854" height="480" muted loop playsinline controls preload="none" aria-label="A kingdom’s army runs into metal walls and towers."></video><figcaption><b>30 December 2026</b>, version 0.5.0</figcaption></figure>
+    <figure><video class="pic" src="site/clips/now.mp4" poster="site/clips/now.webp" width="854" height="480" muted loop playsinline controls preload="none" aria-label="A kingdom’s army runs into metal walls and towers."></video><figcaption><b>31 December 2026</b>, version 0.6.0</figcaption></figure>
   </div>
 
-  <div class="new"><h2>New in 0.5.0</h2>
+  <div class="new"><h2>New in 0.6.0</h2>
+  <p>The whole interface is an 80s computer now, with green screens and big brown keys, as in the clip above. These clips are silent.</p></div>
+  <div class="row">
+    <div><h3>Cold, lightning and poison</h3>
+    <p>After some research, every tower can carry one element. Cold slows the locals down, lightning jumps from one to the next and may stun them, and poison eats through armor.</p>
+    <p>Doctrines grow the same on the spikes of your walls, and let elements react: a burning local explodes when lightning stuns it.</p></div>
+    <video class="pic" src="site/clips/elements.mp4" poster="site/clips/elements.webp" width="854" height="480" muted loop playsinline controls preload="none" aria-label="Two towers strike a crowd with lightning, icicles and a green cloud, and then a crowd is held off by a wall with spikes."></video>
+  </div>
+  <div class="row flip">
+    <div><h3>The Gazer sees everybody</h3>
+    <p>It is an eyeball on a post, with miniguns in its pupil. It mows down crowds in light armor, and then has to blink to reload.</p>
+    <p>Each speed upgrade adds a gun, and the pupil widens with it.</p></div>
+    <video class="pic" src="site/clips/gazer.mp4" poster="site/clips/gazer.webp" width="854" height="480" muted loop playsinline controls preload="none" aria-label="Large eyeballs on a wall fire streams of bullets at a crowd, and close their steel lids in between."></video>
+  </div>
+  <div class="row">
+    <div><h3>Fights leave a mess</h3>
+    <p>Whoever is hit sprays, by an amount that fits who it is. It sticks to walls and runs down them, collects in pools, flows downhill and around your buildings, and slowly dries.</p></div>
+    <video class="pic" src="site/clips/fluids.mp4" poster="site/clips/fluids.webp" width="854" height="480" muted loop playsinline controls preload="none" aria-label="A shell explodes in a crowd in front of a base full of towers, and red pools spread between the rocks."></video>
+  </div>
+  <div class="row flip">
+    <div><h3>Your army gets its feet wet</h3>
+    <p>All of your units wade through shallow water when that is quicker than going around. The locals don’t follow, so a lake can be a way out, or a way in.</p></div>
+    <video class="pic" src="site/clips/wading.mp4" poster="site/clips/wading.webp" width="854" height="480" muted loop playsinline controls preload="none" aria-label="Units of different sizes wade through a stream, with rings and foam around them."></video>
+  </div>
+  <div class="new older"><h2>New in 0.5</h2>
   <p>These clips have sound. Turn it on in the corner of each one.</p></div>
   <div class="row">
-    <div><h3>Three thousand at once</h3>
-    <p>Up to 3,000 locals can be on the map at the same time. Each one is there by itself: it looks for a way, squeezes past the others, catches fire, and is thrown when something explodes.</p>
-    <p>A siege of that size used to slow the game to about a third of its speed. It now runs at full speed on a fast gaming PC.</p></div>
+    <div><h3>Five thousand at once</h3>
+    <p>Up to 5,000 locals can be on the map at the same time. Each one is there by itself: it looks for a way, squeezes past the others, catches fire, and is thrown when something explodes.</p>
+    <p>A siege by 3,000 used to slow the game to about a third of its speed. One by 5,000 is now less work for a PC than that was.</p></div>
     <video class="pic" src="site/clips/swarm.mp4" poster="site/clips/swarm.webp" width="854" height="480" muted loop playsinline controls preload="none" aria-label="Hundreds upon hundreds of locals in red pour out of the forest toward a small base."></video>
   </div>
   <div class="row flip">
@@ -148,7 +173,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 26px}
   </div>
   <div class="row">
     <div><h3>Your quartermaster speaks up</h3>
-    <p>When research is done, the quartermaster reports it, letter by letter, in a chittering voice. There are nearly 200 different remarks, and few of them are cheerful.</p>
+    <p>When research is done, the quartermaster reports it, letter by letter, in a chittering voice. There are more than 200 different remarks, and few of them are cheerful.</p>
     <p>After every world you win, you may keep one technology for the rest of the campaign.</p></div>
     <video class="pic" src="site/clips/research.mp4" poster="site/clips/research.webp" width="854" height="480" muted loop playsinline controls preload="none" aria-label="A small window opens in the game, in which the quartermaster announces a technology."></video>
   </div>
@@ -158,9 +183,11 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 26px}
     <div><dt>Every kind of local has its own way</dt><dd>Each run bends the ways of each kind differently, and wet or stony ground slows them down. The arrows you see while planning come from the same rules, so they don’t lie.</dd></div>
     <div><dt>Walls that kneel</dt><dd>After some research, walls sink into the ground and come up again. Let your army out, and close the maze behind it. Groups of walls get a number key, like units.</dd></div>
     <div><dt>The locals use the time you take</dt><dd>On a new world, nobody comes until you find the first settlement. The longer that takes, the stronger every wave will be.</dd></div>
-    <div><dt>The right tool for the target</dt><dd>There are six kinds of damage and three weights of armor. A Scatter Tower shreds light troops, and a knight hardly notices it.</dd></div>
+    <div><dt>The right tool for the target</dt><dd>There are six kinds of damage and three weights of armor. A Gazer mows down light troops, and a knight hardly notices it. A Scatter Tower breaks armor, but only up close.</dd></div>
     <div><dt>You hear what you select</dt><dd>You watch through a drone with a tinny microphone. Select a unit and you hear the battle from where it stands, with blows close by and the front as a rumble behind them.</dd></div>
     <div><dt>Research has places</dt><dd>The Laboratory works on flesh, the Chapel of Trajectories on guns, and the Masons’ Cloister on walls and the economy. Which one you build first decides what your army becomes.</dd></div>
+    <div><dt>Doctrines bend the rules</dt><dd>Worlds you win teach your faction strange habits. There are 28 of them, and each changes how a tower, a wall, a unit or a resource works for the rest of the campaign.</dd></div>
+    <div><dt>Water carries sound</dt><dd>Boots slosh through streams and squelch through what a fight left behind, and larger units slosh deeper.</dd></div>
     <div><dt>Weather and fire</dt><dd>Clouds drift over the map and rain where they are thick. Wind carries fire through dry forest.</dd></div>
     <div><dt>It keeps itself up to date</dt><dd>When there is a new version, the main menu offers it. One click installs it, and your saved games stay where they are.</dd></div>
   </dl>
