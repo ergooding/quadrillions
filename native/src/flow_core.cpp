@@ -11,6 +11,11 @@ using namespace godot;
 
 namespace quadrillions {
 
+// The longest line of cells in which they wait for room at a building.
+constexpr int LINE_LENGTH = 80;
+// And how many cells from it at most they press on.
+constexpr int PRESSES_WITHIN = 12;
+
 namespace {
 
 const float NEVER = std::numeric_limits<float>::infinity();
@@ -305,15 +310,52 @@ Array FlowCore::move_swarm(const Ref<Swarm> &swarm, int kind, const PackedFloat3
 		if (native->state != Swarm::MOVING || native->is_thrown() || native->is_after) {
 			continue;
 		}
-		const int building = building_ahead(native->position);
+		int building = building_ahead(native->position);
+		const bool waits = building < 0 && waits_in_line(*native, **swarm, building);
 		if (building >= 0) {
+			native->has_no_room = waits;
 			held.push_back(Ref<SwarmBody>(native));
 			held.push_back(building);
-		} else {
+		} else if (!waits) {
 			carry(*native, heights.ptr(), spread_speed);
 		}
 	}
 	return held;
+}
+
+// True if those who wait for room to attack a building fill every cell from here to there. It then
+// stands behind them, and building becomes the cell of that building if it is close enough to press
+// on. Whoever finds room anywhere on its way goes past them.
+bool FlowCore::waits_in_line(SwarmBody &native, const Swarm &swarm, int &building) {
+	const auto goes_on = [&]() {
+		native.is_in_line = false;
+		native.in_line_for = 0.0;
+		return false;
+	};
+	if (native.impatient_for > 0.0) {
+		return goes_on();
+	}
+	const int own = index_of(native.position.x, native.position.z);
+	int i = lowest_neighbor(own, surface_at(own)), found = -1;
+	for (int far = 1; far <= LINE_LENGTH; far++) {
+		if (i < 0 || !swarm.is_jammed(i)) {
+			return goes_on();
+		}
+		found = building_ahead_of(i);
+		if (found >= 0) {
+			building = far <= PRESSES_WITHIN ? found : -1;
+			break;
+		}
+		i = lowest_neighbor(i, surface_at(i));
+	}
+	native.is_in_line = true;
+	native.in_line_for += native.waited;
+	native.waited = 0.0;
+	native.velocity = Vector3();
+	if (native.in_line_for > swarm.line_patience) {
+		native.impatient_for = swarm.line_break;   // so that nobody waits for each other forever
+	}
+	return true;
 }
 
 // Move these, whatever is ahead of them.

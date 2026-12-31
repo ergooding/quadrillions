@@ -29,6 +29,9 @@ var data: EnemyData = null:
 		is_shielder = value.shields
 		is_splat = value.splats
 		is_house = is_building()
+		reach = value.unit_reach
+		var armor := ArmorAbility.of(value)
+		crowds = 1.0 / maxi(armor.shares if armor != null else 1, 1)
 
 # In SwarmBody, so that C++ can work with them for thousands at once:
 #
@@ -48,12 +51,20 @@ var data: EnemyData = null:
 # size              how much larger than others of its type it is. It is only a look
 # facing            which way it faces
 # kind              the number of its type, from HordeManager
+# crowds            the share of a cell that it fills where it stands. See Swarm.settle
+# foe_at, foe_cell  where the unit is that it fights, or a cell of the building
+# has_no_room       it waits behind others until it can get at whom it attacks
+# is_moving_up      it goes to the place that it was given, and doesn't fight yet
+# is_in_line        it stopped on its way, because those ahead of it wait for room
 #
 # The rest repeats what is known here, and is set along with it: data, weapon, flight,
 # unit_target, goes_for and territory.
 
 ## Building node this unit is currently attacking (null if none).
-var attack_target: Node3D = null
+var attack_target: Node3D = null:
+	set(value):
+		attack_target = value
+		foe_cell = -1 if value == null else BuildGrid.nearest_cell_of(value, position)
 
 ## The player's unit it is fighting, or null. Takes precedence over attack_target.
 var unit_target: PlayerUnit = null:

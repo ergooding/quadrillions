@@ -65,6 +65,23 @@ public:
 	FIELD(int, pose, 0)
 	FIELD(bool, is_seen, true)
 	FIELD(bool, is_affected, false)
+	// Room where it stands, see Swarm::settle. crowds is the share of a cell that it fills.
+	FIELD(double, crowds, 1.0)
+	FIELD(double, reach, 1.0)
+	FIELD(Vector3, foe_at, Vector3())
+	FIELD(int, foe_cell, -1)
+	FIELD(bool, has_no_room, false)
+	FIELD(bool, is_moving_up, false)
+	FIELD(bool, is_in_line, false)
+	Vector3 place;
+	int stood = 0;
+	double in_line_for = 0.0, impatient_for = 0.0;
+	bool has_to_wait() const { return has_no_room || is_moving_up; }
+	void leave_place() {
+		has_no_room = is_moving_up = is_in_line = false;
+		stood = 0;
+		in_line_for = 0.0;
+	}
 	// What it is, from its EnemyData. kind is the number of its type.
 	FIELD(int, kind, -1)
 	FIELD(double, radius, 0.3)
@@ -113,6 +130,12 @@ public:
 			bool can_draw, const godot::PackedFloat32Array &heights);
 	void add_mover(const godot::Ref<SwarmBody> &body);
 	godot::Array fly_dead(const godot::Array &dead, double delta, const godot::PackedFloat32Array &heights);
+	godot::Array settle(
+			const godot::PackedByteArray &closed_ground, const godot::PackedInt32Array &building_cells,
+			const godot::PackedInt32Array &building_ids, const godot::PackedInt32Array &stands,
+			const godot::PackedVector3Array &units_at, const godot::PackedFloat32Array &units_crowd);
+	// True if those who wait for room to attack a building fill a cell.
+	bool is_jammed(int cell) const { return cell < int(jams.size()) && jams[cell] != 0; }
 	void at_home(godot::Array into) const;
 	void after_units(godot::Array into) const;
 
@@ -135,6 +158,8 @@ public:
 
 	// Those of a type whose turn it is to move, for FlowCore.
 	std::vector<std::vector<SwarmBody *>> movers;
+	// Seconds that somebody waits in line, and then goes on whoever is there.
+	double line_patience = 8.0, line_break = 2.0;
 
 protected:
 	static void _bind_methods();
@@ -155,6 +180,13 @@ private:
 	godot::PackedByteArray cliffs;
 	std::vector<Look> looks;
 
+	// Per cell: how full it is, whether nobody can stand there, the building on it, and see is_jammed.
+	int rings = 6;
+	std::vector<float> filled;
+	std::vector<uint8_t> shut, jams;
+	std::vector<int> owner, seen;
+	int search = 0, settled = 0;
+
 	std::vector<godot::Ref<SwarmBody>> bodies;
 	// The same and native buildings, by the square they are in.
 	std::vector<godot::Ref<SwarmBody>> sorted;
@@ -165,6 +197,11 @@ private:
 	bool is_cliff_between(const Vector3 &from, const Vector3 &to) const;
 	template <class F>
 	void near(const Vector3 &at, double distance, F each) const;
+	int cell_of(const Vector3 &at) const;
+	bool is_open_line(const Vector3 &from, const Vector3 &to) const;
+	bool can_hit_from(const SwarmBody &body, int cell, Vector3 &at, int &foe) const;
+	void find_room(SwarmBody &body, godot::Array &others);
+	void move_up(SwarmBody &body, double delta, const float *heights) const;
 	void follow_flight(SwarmBody &body, double delta, const float *heights) const;
 	int pose_of(const SwarmBody &body, const Look &look, double clock, double kicking) const;
 	void show(const godot::Ref<SwarmBody> &body, const godot::Rect2 &area, const uint8_t *sight, double clock, double kicking);

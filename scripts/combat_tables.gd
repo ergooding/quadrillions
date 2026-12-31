@@ -297,6 +297,8 @@ static func _set_armor(data: EntityData, row: Dictionary) -> PackedStringArray:
 	armor.kind = kind as ArmorAbility.Kind
 	var usual: Dictionary = _armors[ARMOR_TYPES[kind]]
 	armor.shares = int(usual.get("shares", "0"))
+	if _sizes.has(row.get("size", "")) and _sizes[row["size"]].get("shares", "") != "":
+		armor.shares = int(_sizes[row["size"]]["shares"])
 	var against := PackedFloat32Array()
 	for type: String in DAMAGE_TYPES:
 		var cell: String = row.get("against_" + type, "")
