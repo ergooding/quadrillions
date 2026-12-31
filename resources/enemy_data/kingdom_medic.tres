@@ -45,6 +45,7 @@ radius = 0.196
 model = ExtResource("model")
 height = 1.0
 size = 0.68
+variety = 0.12
 stride = 0.907
 route_color = Color(0.3, 0.9, 0.6, 1)
 loot = {"organic": 8}

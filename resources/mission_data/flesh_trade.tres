@@ -7,7 +7,7 @@
 
 [sub_resource type="Resource" id="ExportGoal"]
 script = ExtResource("export_goal")
-amounts = {"organic": 250}
+amounts = {"organic": 4000}
 
 [resource]
 script = ExtResource("mission_data")

@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=13 format=3]
+
+[ext_resource type="PackedScene" path="res://resources/models/city_thrower.glb" id="model"]
+[ext_resource type="Script" path="res://scripts/hordes/enemy_data.gd" id="enemy_data"]
+[ext_resource type="Script" path="res://scripts/abilities/move_ability.gd" id="move_ability"]
+[ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack_ability"]
+[ext_resource type="Script" path="res://scripts/hordes/loot_choice.gd" id="loot_choice"]
+[ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+[ext_resource type="Resource" path="res://resources/shot_looks/discus.tres" id="look"]
+[ext_resource type="Resource" path="res://resources/sound_data/sets/city_people.tres" id="sound_set"]
+
+[sub_resource type="Resource" id="MoveAbility"]
+script = ExtResource("move_ability")
+variation = 0.25
+weight = 2.0
+
+[sub_resource type="Resource" id="AttackAbility"]
+script = ExtResource("attack_ability")
+is_lobbed = true
+air_time = 0.7
+shot_color = Color(0.62, 0.38, 0.1, 1)
+look = ExtResource("look")
+
+[sub_resource type="Resource" id="LootChoice"]
+script = ExtResource("loot_choice")
+amounts = {"stone": 10}
+weight = 5.0
+
+[sub_resource type="Resource" id="LootChoice2"]
+script = ExtResource("loot_choice")
+amounts = {"money": 8}
+weight = 2.0
+
+[resource]
+script = ExtResource("enemy_data")
+id = "city_thrower"
+display_name = "Discus Thrower"
+description = "A large athlete in bronze, who hurls heavy discs at walls, towers and units beside the way, without stopping. Takes many more shots than a foot soldier."
+story = "Their games are held every fourth summer, and the whole city closes for them, bakers included. The champions throw a bronze plate the weight of a ewe, and bow to whatever it has gone through. Brother Moss caught one with his chest, as he had seen it done, and the two halves of him have been hinged so that he can be aired. He now attends the morning service and the evening service at the same time."
+unit_reach = 1.3
+momentum = 0.5
+spread = 2.5
+terrain_sensitivity = 1.0
+wander = 0.6
+radius = 0.33
+model = ExtResource("model")
+height = 1.5
+size = 1.0
+variety = 0.14
+stride = 1.2
+route_color = Color(0.95, 0.7, 0.3, 1)
+loot = {"organic": 11}
+loot_choices = Array[ExtResource("loot_choice")]([SubResource("LootChoice"), SubResource("LootChoice2")])
+color = Color(0.95, 0.42, 0.1, 1)
+abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("AttackAbility")])
+sound = ExtResource("sound_set")

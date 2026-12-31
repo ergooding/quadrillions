@@ -67,6 +67,28 @@ def arm(m, s, hand, b, d, r=.05):
     ball(folk, *hand, .048, seg=7)
 
 
+def hulk(p, legs, boots, coat, belt, chest, sleeve):
+    """A native twice as broad as the others, for those between foot soldiers and heavy troops. The
+    left arm holds something, the right one throws: it takes the next thing from the back. Returns
+    the head, how far the body is up and leans, the throwing hand, whether there is something in it,
+    and the left hand."""
+    b = .03 * p.sway(0, 2); d = -.12 * max(0, p.hit) + .08 * max(0, -p.hit)
+    for s in (-1, 1):
+        f, up = p.foot(0 if s < 0 else .5)
+        limb(legs, (s * .15, .03, .56 + b), (s * .22, f + .02, .08 + up), .29, .29, (s * .3, -1, .1), .135, .095)
+        ball(boots, s * .22, f - .04, .06 + up, .115, (.85, 1.45, .7), seg=8)
+    cyl(coat, 0, .02, .34 + b, .30, .32, .25, n=10, bevel=0, smooth=False); cyl(belt, 0, .02, .62 + b, .262, .07, n=10, bevel=0, smooth=False)
+    tube(chest, [(0, .02, .62 + b), (0, .02 + d * .5, .86 + b), (0, d, 1.08 + b)], [.25, .34, .20], 10)
+    h = V((0, -.09 + d, 1.20 + b)); p.head = h, turned(p.do(0, None, LOOK))
+    with p.on(*p.head):
+        head(h); ball(folk, h.x, h.y - .08, h.z - .06, .085, (1.15, .9, .8), seg=8)
+    left = V((-.42, -.30 + d + .05 * p.sway(), .72 + b)); back = V((.24, .30 + d, 1.10 + b)); rest = V((.44, -.24 - .08 * p.sway(), .78 + b + .10 * p.do(0, None, TAP)))
+    hand = p.do(rest, [(0, V((.16, -.66, 1.18)), "in"), (.08, V((.10, -.62, .92))), (.24, rest), (.38, back), (.46, back), (.66, V((.48, .34, 1.40))), (.88, V((.50, .40, 1.44)))], [(0, rest)])
+    for s, at in ((-1, left), (1, hand)):
+        sh = V((s * .33, d, 1.00 + b)); ball(folk, *sh, .15, seg=9); limb(sleeve, sh, at, .31, .31, (s, .5, -.4), .115, .085, 8); ball(folk, *at, .085, seg=8)
+    return h, b, d, hand, p.act is None or p.act > .42, left
+
+
 def ring(m, c, out, r, h, n=12, r2=None):
     out = V(out)
     c = V(c)
@@ -123,6 +145,7 @@ def wheel(x, y, z, r, m, turn, w=.09):
 
 # How far a foot reaches, the share of a stride it is down, and its height
 WALK_GAIT, RUN_GAIT = (.30, .45, .11), (.34, .36, .14)
+HULK_GAIT = (.30, .50, .12)
 ROLL = (.1, .9, 0)                            # wheels say themselves how far they roll
 
 

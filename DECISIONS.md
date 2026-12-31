@@ -17,6 +17,37 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-30
 
+### Infrastructure costs more, and every shipping mission asks for more
+Follows from "Harvest asks for far more, and rockets keep going by themselves".
+- **Decided by Evan:** what a mission ships still lands in the stockpile, and infrastructure gets more expensive instead. Quarry and Flesh Trade go up as well.
+- **Result:** in `main`. Quarry asks for 4,000 stone instead of 300, and Flesh Trade for 4,000 organic material instead of 250, so all three missions take 80 launches. An Orbital Dock costs 1,300 stone (was 100), a Gene Archive 1,200 organic material (was 100), a Garrison 1,200 stone and 800 timber (was 100 and 60), and a Refinery 400 timber (was 80).
+- **Unconfirmed:** all of these numbers. One shipping mission pays for one to three pieces. The money they cost stayed the same, because missions don't bring in more of it. The Refinery went up less, because it only adds 60 to 80 resources per cycle, and even so it takes five or more cycles to earn back its price. What worlds bring in stayed as it was, at most 80 per cycle, which is little next to these prices.
+
+### A gentler step up to the locals that tear down walls
+- **Decided by Evan:** the way in size and difficulty from the weakest locals to those that tear down walls is more gradual. More locals that withstand fire and hit walls and towers come early, as a cue to strengthen the defenses. The hard part comes later, when there is more of a maze. More variety in size also looks better.
+- **Why:** they went from none to several war machines at once and weren't prepared. In the record of that game the second wave had seven Covered Rams, nothing of a size in between, and the towers killed none of them.
+- **Result:** in `main`. This changes how many war machines lead a wave, which went by its strength alone, up to twelve the first time.
+- **Unconfirmed:**
+  - A new role, the throwers: the Discus Thrower, the Quarryman and the Grenadier. They are of medium size, take 16 shots of a Gun Tower where a foot soldier takes 4 to 6, and throw at what is beside their way from up to 4 cells. One alone can't bring down a wall, two can. Their names, looks, stories and loot.
+  - Throwers are in every wave from the second on, for 12% of its strength (10% in the Barrens), and heavy troops from the third on, for 5 to 10%, also in the Barrens and the Fenland, which had none.
+  - One war machine the first time, one more each time after that, and twice as many in the final assault. The rest of their quarter goes to throwers and heavy troops, so a wave is as strong as before.
+  - Light troops and shooters are a little smaller. The others are larger, heavy troops and war machines by a tenth. Those of one type differ by up to 20% for light troops and 5% for war machines. Only the looks change.
+  - They borrow the voices of their people, and a sling for the throw.
+
+### Clear muscles beside the globs
+- **Decided by Evan:** the globby look of the units stays, with some contrast from well-defined, clear musculature, which makes designs pop. The Stalker is very successful at it. The Mauler gets it next, and what is learned from it is written down for later models.
+- **Result:** in `main`, for the Mauler and what its upgrades add. The tips are in "Muscle against globs" in `art/CLAUDE.md`.
+- **Unconfirmed:** the design. That its shoulder blades, one upper arm and its calves are raw and red, that its belly is soft and pale, and that its legs are in its color instead of grey. That the wooden beam, the sling and one of the two sacs are gone, because they hid its back. That Hide lies along the muscles, and Wall of Flesh only adds soft flesh around its waist, with one mouth instead of two. Which units follow.
+
+### Harvest asks for far more, and rockets keep going by themselves
+- **Decided by Evan:** what has to be sent to orbit to complete a Harvest mission goes up 10 to 20 times. Rockets can be scheduled to go again and again, instead of being launched by hand each time.
+- **Result:** in `main`. Harvest asks for 2,000 stone and 2,000 timber, instead of 150 of each. A Launch Pad has a third page, "Keep sending to orbit", where each resource is switched on or off.
+- **Unconfirmed:**
+  - 2,000, which is about 13 times as much. At 50 for each launch and 20 seconds, that is 80 launches and 800 money in fees: some 27 minutes with one pad, and half of that with two. The capacity, time and fee of the pad stayed as they were.
+  - That Quarry (300 stone) and Flesh Trade (250 organic material) stayed as they were, because Evan named Harvest. (Since replaced, see "Infrastructure costs more, and every shipping mission asks for more".)
+  - Resources on the schedule of one pad take turns. What can't be paid for is passed over and waits, and nothing is kept back for building. The switch is for all selected pads. Only sending up can repeat. Shipments that repeat aren't announced one by one. A pad that is demolished and put back with undo keeps its schedule.
+- **Open:** all of it still lands in the stockpile, as before. Infrastructure costs around 100 of a resource, so one Harvest now pays for all of it in a campaign. (Since settled, see the same entry.)
+
 ### Tooltips show facts, and the build menu has tabs
 Evan found the menu at the bottom right "functional but not nice to use", and the tooltips "full of LLM-flavored over-explanation instead of the clear, icon and color assisted descriptions elsewhere". The Worker's description in the panel of what is selected was "way too much information", and "not useful for anyone who has played the game even one session".
 - **Decided by Evan:** both get cleaned up. Tooltips are clear and use icons and color, and what is selected isn't explained in sentences.

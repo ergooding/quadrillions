@@ -4,7 +4,7 @@
 ##   BuildingData    upgrade to that
 ##   ImprovementData make one thing about it better
 ##   TechData        research it, upgrades of units (UnitUpgradeData) too
-##   ShipmentData    launch it
+##   ShipmentData    launch it, or keep launching it
 ##   CommandData     repair, choose what to shoot at, or point where to gather or walk,
 ##                   open the government, or lower and raise it
 ##   ActionPage      open a page with more of these
@@ -107,6 +107,10 @@ static func _make(data: BuildingData) -> Array[EntityData]:
 				"U" if is_up else "D",
 				shipments
 			))
+		result.append(ActionPage.create(
+			"orbit_repeat", "Keep sending to orbit", "K",
+			CARGO.map(func(type: String) -> ShipmentData:
+				return ShipmentData.create_repeating(type, orbit.capacity))))
 	if MoveAbility.of(data) != null:
 		result.append(WALK)
 	if AttackAbility.of(data) != null:

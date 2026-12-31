@@ -564,6 +564,8 @@ func _explain(action: EntityData) -> Tip:
 			or action is TechData and _is_researched_here(action)):
 		tip.title = "Stop: %s" % action.display_name
 		tip.text = ""
+		if action is ShipmentData and (action as ShipmentData).repeats:
+			return tip   # nothing was paid ahead
 		return tip.add_refund()
 	if action is ImprovementData:
 		_explain_improvement(tip, action)
@@ -2082,6 +2084,13 @@ func _work_text(building: Node3D) -> String:
 	if _orbit.is_busy(building):
 		var shipment := _orbit.shipment_of(building)
 		parts.append("%s: %ds left" % [shipment.display_name, ceili(_orbit.time_left(building))])
+	var schedule := _orbit.schedule_of(building)
+	if not schedule.is_empty():
+		var names := schedule.map(
+			func(type: String) -> String: return Economy.display_name(type).to_lower())
+		names.sort()   # or they would change places with every launch
+		parts.append("%s %s" % [
+			"Keeps sending" if _orbit.is_busy(building) else "Waits for", ", ".join(names)])
 	return "    ".join(parts)
 
 
@@ -2427,6 +2436,9 @@ func _is_active(action: EntityData) -> bool:
 		)
 	if action is TechData:
 		return _research.is_researching(action)
+	if action is ShipmentData and (action as ShipmentData).repeats:
+		return _orbit.all_repeat(
+			_selection.leading_buildings(), (action as ShipmentData).resource)
 	if action is ShipmentData:
 		return _orbit.shipment_of(_selection.building) == action
 	if action is CommandData and (action as CommandData).kind == CommandData.Kind.REPAIR:
@@ -2453,6 +2465,8 @@ func _is_locked(action: EntityData) -> bool:
 func _is_dimmed(action: EntityData) -> bool:
 	if _is_active(action):
 		return false
+	if action is ShipmentData and (action as ShipmentData).repeats:
+		return false   # it waits until there is enough
 	if action is ShipmentData:
 		var shipment := action as ShipmentData
 		var ability := OrbitAbility.of(_selection.building.get_meta("building_data"))

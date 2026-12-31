@@ -9,7 +9,7 @@ The numbers that decide fights, side by side. Open a table in Excel or any text 
 | [armor.csv](armor.csv) | a kind of armor, with what it takes off each type of damage, and the cells it closes |
 | [units.csv](units.csv) | a unit the player trains |
 | [buildings.csv](buildings.csv) | a building of the player, or one level of it: towers, walls, Juggernauts and the rest |
-| [natives.csv](natives.csv) | a native. The three civilizations have the same seven roles |
+| [natives.csv](natives.csv) | a native. The three civilizations have the same eight roles |
 | [native_buildings.csv](native_buildings.csv) | a building of the natives |
 
 If something is wrong in a table, a run says so in red above the console when it starts, with the row and the column. That number then doesn't count.

@@ -144,6 +144,23 @@ def medic(p):
     arm(linen, 1, V((.20, -.24 + d, .62 + b)), b, d)
 
 
+def thrower(p):
+    """An athlete with a stack of bronze discs on the back."""
+    h, b, d, hand, full, left = hulk(p, folk, brass, linen, tile, linen, folk)
+    box(cloth, 0, -.24 + d * .3, .26 + b, .24, .06, .38, 0); ring(brass, (0, -.25 + d * .3, .66 + b), (0, -1, 0), .10, .04, 10)
+    ball(brass, -.35, d, 1.05 + b, .21, (1, 1.05, .85), seg=10); star((-.40, d - .19, 1.06 + b), .11, tile, (-.5, -1, 0))
+    tube(leather, [(-.24, d - .20, 1.10 + b), (0, d * .7 - .34, .86 + b), (.24, d * .5 - .14, .66 + b)], [.035] * 3, 5)
+    with p.on(*p.head):
+        cyl(brass, h.x, h.y + .01, h.z + .05, .148, .06, n=12, bevel=0, smooth=False); star((0, h.y - .15, h.z + .10), .075, brass)
+        for s in (-1, 1): tube(leaf, [h + V((s * .13, -.05, .08)), h + V((s * .16, .06, .13)), h + V((s * .08, .15, .15))], [.02, .04, .01], 5)
+    for i in range(4 if full else 3): ring(brass if i % 2 == 0 else tile, (0, .33 + d * .5 + i * .065, .86 + b), (0, 1, .12), .27, .05, 14)
+    for s in (-1, 1):
+        f, up = p.foot(0 if s < 0 else .5); cyl(brass, s * .21, f - .01, .12 + up, .105, .17, .125, n=9, bevel=0, smooth=False)
+    if full:
+        w = p.aim(V((1, -.25, .15)), V((.2, -.3, 1))); c = hand + V((.03, -.05, -.08)); ring(brass, c, w, .25, .055, 16); ring(tile, c + w * .045, w, .12, .02, 12)
+    ring(brass, left + V((-.07, -.07, .02)), (-.6, -1, 0), .30, .05, 14); ring(painted, left + V((-.10, -.12, .02)), (-.6, -1, 0), .23, .03, 12); star(left + V((-.115, -.16, .02)), .16, brass, (-.6, -1, 0))
+
+
 def heavy(p):
     """An automaton of bronze, as tall as a wall, with a furnace for a heart."""
     b = .03 * p.sway(0, 2); d = -.12 * max(0, p.hit)
@@ -234,5 +251,5 @@ def square():
 civilization("city", {
     "runner": (runner, RUN_GAIT), "soldier": (soldier, WALK_GAIT), "shooter": (shooter, WALK_GAIT),
     "bomber": (bomber, WALK_GAIT), "medic": (medic, WALK_GAIT), "heavy": (heavy, (.26, .62, .12)),
-    "leader": (leader, ROLL),
+    "leader": (leader, ROLL), "thrower": (thrower, HULK_GAIT),
 }, [hall, tower, healer, guard, house, square])

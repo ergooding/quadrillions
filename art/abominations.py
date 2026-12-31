@@ -13,28 +13,34 @@ def mauler(p):
     fed = p.do(0, [(0, 0), (.40, 0), (.50, 1), (.66, .6), (.90, 0)])
     for s in (-1, 1):
         step_ = p.do(0, [(0, -.30), (.18, -.30), (.36, 0), (.84, 0)]) if s > 0 else 0
-        leg(p, s, B.h(s * .15, 0, -.02), .23, (.14 * s if p.stands else 0) + .02 + step_, .31, .29, .125, grey, .27, raised=p.do(0, [(0, 0), (.18, 0), (.27, .07), (.36, 0), (.84, 0), (.92, .14)]) if s > 0 else 0)
-    blob(grey, B.pel, .20, (1.15, .9, .75), B.Rp, .08, 12); collar(B.pel + V((0, 0, .09)), B.mid - B.pel, .205, .06)
-    blob(tskin, B.c(0, -.03, -.20), .25, (1.05, .95, 1.0), B.Rc, .08, 13); blob(tskin, B.c(0, .02, 0), .30, (1.35, .88, .78), B.Rc)
+        leg(p, s, B.h(s * .15, 0, -.02), .23, (.14 * s if p.stands else 0) + .02 + step_, .31, .29, .125, tskin, .27, cut=gum, raised=p.do(0, [(0, 0), (.18, 0), (.27, .07), (.36, 0), (.84, 0), (.92, .14)]) if s > 0 else 0)
+    # Its belly is one soft glob. All that works is of muscles, with dark clefts between them
+    blob(paunch, B.pel, .19, (1.15, .9, .75), B.Rp, .08, 12); collar(B.pel + V((0, 0, .09)), B.mid - B.pel, .205, .06)
+    blob(cleft, B.c(0, .02, -.02), .25, (1.30, .84, .95), B.Rc, 0, 12)
+    for s in (-1, 1):
+        for m, a, c, thick, o in ((gum, (.05, .06, .30), (.40, .04, .16), .115, (.1, .1, 1)), (gum, (.04, .20, .20), (.40, .13, .09), .115, (.1, 1, .8)),   # neck and shoulder blades
+                                  (gum, (.04, .27, .03), (.38, .18, -.03), .105, (.1, 1, .2)), (tskin, (.07, .20, -.30), (.37, .10, -.08), .14, (.7, 1, 0)),   # down its back
+                                  (tskin, (.02, -.21, .06), (.38, -.10, .08), .155, (0, -1, .5))):    # chest
+            strand(m, B.c(s * a[0], *a[1:]), B.c(s * c[0], *c[1:]), thick, B.way(s * o[0], *o[1:]), .75, .30, .56, .22, 6, 6)
+    for i in range(4):                        # the spine that they are tied to
+        q = V((0, (.12, .22, .27, .26)[i], (.27, .18, .05, -.08)[i])); strand(bone, B.c(*(q + V((0, -.02, .06)))), B.c(*(q - V((0, -.02, .06)))), .055, B.way(0, 1, .4), 1, .2, .5, .4, 6, 4)
     m = B.mid + B.way(0, -.24, .04)
     chew = p.do(.55, [(0, .5), (.16, .5), (.28, 1.25), (.40, 1.25), (.46, 0, "in"), (.54, .45), (.61, .05), (.70, .5)], [(0, .55), (.80, .55), (.84, 1), (.87, .1, "in"), (.91, .8), (.94, .1, "in")])
-    blob(tskin, m + V((0, .10, 0)), .19 + .05 * fed, (1.15, .8, 1), B.Rc, .08, 11)
+    blob(paunch, m + V((0, .10, 0)), .19 + .05 * fed, (1.25, .9, 1.05), B.Rc, .08, 13)
     m += B.way(0, -.05 * fed, 0); maw(m, B.way(0, -1, -.02), .165 + .035 * min(chew, 1), 10, chew); drip(m + B.way(.05, -.07, -.13), .13, .02)
-    # A rag at its front under a belt of chrome, a yoke of wood on its back, and a sling of gum
+    # A rag at its front under a belt of chrome
     curtain(dyed, B.h(-.17, -.215, .10), B.h(.17, -.215, .10), .36, 3, .030, .03, B.Rp @ V((0, -1, 0)), .25)
-    tube(chrome, [B.h(.23 * math.cos(a), .20 * math.sin(a), .11) for a in [i * math.tau / 10 for i in range(11)]], [.028] * 11, 6)
-    rod(carved, B.c(-.50, .17, .20), B.c(.50, .17, .24), .06, .05, n=8)
-    for s in (-1, 1): tube(gum, [B.c(s * .20, .20, .22), B.c(s * .27, -.06, .25), B.c(s * .22, -.25, .02), B.c(s * .14, -.26, -.14)], [.022, .030, .028, .018], 6)
+    tube(chrome, [B.h(.23 * math.cos(a), .20 * math.sin(a), .11) for a in [i * math.tau / 7 for i in range(8)]], [.028] * 8, 6)
     # Its head is sunk between the shoulders, and looks ahead whatever they do
     H = turned(p.do(0, [(0, -.25), (.32, .1), (.46, 0), (.84, .2)], [(0, 0), (.08, 0), (.15, .75), (.36, .75), (.46, -.75), (.68, -.75), (.78, 0)]), p.do(.05, [(0, .30), (.32, .1), (.40, .5), (.50, .5), (.84, -.05)], [(0, .1)])); hc = B.c(0, -.20, .20); q = lambda *z: hc + H @ V(z)
-    tube(grey, [B.c(0, .02, .14), hc], [.15, .11], 7); blob(tskin, hc, .135, (.9, 1.1, 1), H, .06, 11)
+    tube(tskin, [B.c(0, .02, .14), hc], [.15, .11], 7); blob(tskin, hc, .135, (.9, 1.1, 1), H, .06, 11)
     box(chrome, *q(0, -.03, .055), .25, .25, .08, 0, H.to_euler(), top=.72); box(night, *q(0, -.135, .045), .19, .05, .035, 0, H.to_euler())
     eyes([q(-.06, -.145, .03), q(0, -.155, .035), q(.06, -.145, .03)], .024)
     for i in (-1, 0, 1):
         tube(gum, [q(.06 * i, -.12, -.05), q(.07 * i, -.17, -.10), q(.08 * i, -.13, -.17)], [.03, .026, .012], 5)
     sh = B.c(.40, 0, .05); back, up = p.foot(); lean = V((.46, -.50, .43)); eat = m + V((.30, -.26, .06))
     wr = p.do(V((.46, -.46 + back, .43 + up * 1.5)), [(0, (.16, -.90, .66)), (.12, (.12, -.86, .60)), (.32, (.40, -.62, 1.02)), (.42, eat), (.50, eat), (.70, (.74, .16, 1.32)), (.84, (.72, .24, 1.38)), (.92, (.62, -.40, 1.25), "in")], [(0, lean)])
-    e, w, ax = arm(gum, sh, wr, .38, .38, (1, .7, .1), .11, cap=tskin); rams(sh, e, w, wr, ax)
+    e, w, ax = brawn(gum, sh, wr, .38, .38, (1, .7, .1), .125, B.way(1, 0, .2), cap=tskin); rams(sh, e, w, wr, ax)
     greeble(B.c(.42, .02, .19), B.way(.5, -.05, 1), .27, .30, .05, 3, 7, up=B.way(0, 1, 0))
     inn = ax.cross(w).normalized(); inn = inn if inn.y < 0 else -inn
     h = p.do(V((0, -.10 - .9 * back, -1)), [(0, (-.15, -1, -.25)), (.12, (-.15, -1, -.30)), (.32, (-.3, -.9, .5)), (.42, (-.95, .55, -.1)), (.50, (-.95, .55, -.1)), (.70, (.35, -.5, .8)), (.84, (.35, -.4, .9)), (.92, (0, -1, .5))], [(0, (0, -.10, -1))])
@@ -43,10 +49,10 @@ def mauler(p):
         blob(gum, wr + h.normalized() * .46, .14 - .07 * ease((p.act - .38) / .09), (1, 1.3, 1), B.Rc, .3, 8); drip(wr + h.normalized() * .46, .20, .03)
     ls = B.c(-.40, 0, .05); lr = hang(p, -1, ls, .10, .22, .48, .18)
     lh = p.do(lr, [(0, (-.72, .22, .80)), (.12, (-.72, .22, .80)), (.32, (-.55, -.35, .62)), (.46, (-.55, -.35, .62)), (.70, (-.30, -.72, .98)), (.84, (-.28, -.74, 1.0))], [(0, (-.50, -.30, .52))])
-    e2, w2, a2 = arm(tskin, ls, lh, .37, .37, (-1, .7, .1), .10, steel=False)
+    e2, w2, a2 = brawn(gum, ls, lh, .37, .37, (-1, .7, .1), .115, B.way(-1, 0, .2), deep, tskin, tskin, steel=False)
     hold = dict(curl=p.do(.6, [(0, .9), (.46, .9), (.70, .15)]), flex=.2 - .35 * p.s); hand(tskin, lh, w2, a2, .16, 3, **hold)
-    sac(B.c(-.13, .27, -.02), .13); sac(B.c(.13, .27, -.10), .105)
-    slop(B.c(-.11, .28, .14), B.c(.36, .12, .14), .038, -.08, False); slop(B.c(.13, .34, -.16), e + V((0, .05, 0)), .034, .13)
+    sac(B.c(0, .30, -.20), .13)
+    slop(B.c(.10, .31, -.18), e + V((0, .05, 0)), .034, .13)
     with p.graft("1"):                        # Iron Fists
         h = h.normalized()
         for t in (-1, 1):
@@ -56,19 +62,18 @@ def mauler(p):
         collar(mix(e2, lh, .72), w2, .10, .16); hand(tskin, lh, w2, a2, .17, 3, tip=chrome, long=1.45, **hold)
     with p.graft("2"):                        # Hide
         for s in (-1, 1):
-            for i in range(3):
-                blob(old, B.c(s * (.14 + .14 * i), .08 + .02 * i, .24 - .05 * i), .15, (1.05, 1.25, .5), B.Rc, .08, 8)
-        for i in range(3):
-            spike(bone, B.c(0, .20, .20 - .15 * i), B.c(0, .40, .32 - .15 * i), .05)
+            for a, c, o in (((.06, .24, .23), (.45, .16, .10), (.1, 1, .8)), ((.06, .31, .04), (.42, .21, -.04), (.1, 1, .2))):   # along the muscles, so that they still show
+                strand(old, B.c(s * a[0], *a[1:]), B.c(s * c[0], *c[1:]), .135, B.way(s * o[0], *o[1:]), .70, .30, .56, .30, 8, 6)
+        for a, c in (((.22, .20), (.42, .36)), ((.28, .06), (.50, .16)), ((.27, -.07), (.47, -.03))):
+            spike(bone, B.c(0, *a), B.c(0, *c), .06)
     with p.graft("3a"):                       # Frenzy
         for s in (-1, 1):
-            blob(red, B.c(s * .27, .25, .10), .09, (1, 1, 1.4), B.Rc, .06, 8); collar(B.c(s * .27, .25, .21), B.way(0, 0, 1), .07, .05)
-            tube(red, [B.c(s * .27, .25, .22), B.c(s * .24, .10, .36), q(s * .10, .05, .10)], [.03, .036, .026], 6); spike(bright, B.c(s * .46, .05, .20), B.c(s * .60, .16, .46), .04)
+            blob(red, B.c(s * .27, .34, .14), .10, (1, 1, 1.4), B.Rc, .06, 8); collar(B.c(s * .27, .34, .26), B.way(0, 0, 1), .07, .05)
+            tube(red, [B.c(s * .27, .34, .27), B.c(s * .24, .14, .40), q(s * .10, .05, .10)], [.03, .036, .026], 6); spike(bright, B.c(s * .46, .05, .20), B.c(s * .60, .16, .46), .04)
     with p.graft("3b"):                       # Wall of Flesh
         for s in (-1, 1):
-            blob(tskin, B.c(s * .27, -.10, -.18), .20, (.9, 1.1, 1.3), B.Rc, .10, 9); blob(tskin, B.h(s * .17, .02, -.02), .17, (1, 1.2, 1), B.Rp, .1, 8)
-            maw(B.c(s * .33, -.27, -.13), B.way(s * .5, -1, 0), .07, 6)
-        blob(tskin, B.c(0, .20, .02), .24, (1.4, .8, 1), B.Rc, .10, 10)
+            blob(paunch, B.c(s * .25, -.08, -.24), .21, (.95, 1.15, 1.1), B.Rc, .10, 9); blob(tskin, B.h(s * .17, .02, -.02), .17, (1, 1.2, 1), B.Rp, .1, 8)
+        blob(paunch, B.h(0, .12, .10), .23, (1.35, .85, .8), B.Rp, .10, 10); maw(B.c(-.33, -.27, -.17), B.way(-.5, -1, .3), .085, 7)
 
 
 def spitter(p):
