@@ -43,6 +43,9 @@ signal exploded(position: Vector3, push: Push, color: Color)
 ## Hard cap on units alive at once, across all types.
 const MAX_UNITS: int = 5000
 
+## How far in_cone looks at a time, in cells.
+const CONE_STEP: float = 1.0
+
 ## Up to this many enemies are all moved in every physics frame. With more, they take turns:
 ## with twice as many each moves every other frame, and so on. In between they are drawn
 ## further on, so that it doesn't show.
@@ -1566,6 +1569,54 @@ func pierce(
 	return Vector3(end.x, Terrain.ground_height(end) + 0.5, end.z)
 
 
+## Those that an attack from a spot can hit towards a side, within a cone of so many degrees, closest
+## first. No more than so many. It looks along the way in small steps, which is quick in a dense crowd.
+func in_cone(
+		from: Vector3, way: Vector3, cone: float, attack: AttackAbility,
+		most: int) -> Array[HordeUnit]:
+	var result: Array[HordeUnit] = []
+	var ahead := Vector3(way.x, 0.0, way.z).normalized()
+	var height := Terrain.ground_height(from)
+	var longest := attack.longest_reach(height)
+	var widest := tan(deg_to_rad(cone * 0.5))
+	var start := 0.0
+	while start < longest and ahead != Vector3.ZERO:
+		var found: Array[Array] = []
+		var middle := from + ahead * (start + CONE_STEP * 0.5)
+		for unit: HordeUnit in index.within(
+				middle, CONE_STEP + (start + CONE_STEP) * widest):
+			var out := unit.spot_towards(from) - from
+			out.y = 0.0
+			var far := out.dot(ahead)
+			if far >= start and far < start + CONE_STEP and not unit.is_building() and (
+				absf(out.cross(ahead).y) <= far * widest
+				and attack.can_reach(from, height, unit.spot_towards(from))
+			):
+				found.append([far, unit])
+		found.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+		for one: Array in found:
+			result.append(one[1])
+			if result.size() >= most:
+				return result
+		start += CONE_STEP
+	return result
+
+
+## Whom each further shot of a salvo within a cone hits besides its target: those behind and beside
+## it, and with too few of them the same again. from is the middle of whoever shoots.
+func others_in_cone(
+		from: Vector3, target: HordeUnit, attack: AttackAbility) -> Array[HordeUnit]:
+	var result: Array[HordeUnit] = []
+	if target.is_building():
+		return result
+	var hit := in_cone(from, target.spot_towards(from) - from, attack.cone, attack, attack.salvo)
+	hit.erase(target)
+	hit.append(target)
+	for i: int in range(attack.salvo - 1):
+		result.append(hit[i % hit.size()])
+	return result
+
+
 ## Whom an attack from a muzzle that hits several at once hits besides its target.
 func others_in_reach(
 		muzzle: Vector3, target: HordeUnit, attack: AttackAbility) -> Array[HordeUnit]:
@@ -1574,17 +1625,6 @@ func others_in_reach(
 		return result
 	var from := Vector3(muzzle.x, 0.0, muzzle.z)
 	var height := Terrain.ground_height(from)
-	# What fires in salvos asks many times a second. Mostly the closest few are enough for it, and only
-	# if a cliff is in the way of too many does it have to look at everybody.
-	var closest: Array[HordeUnit] = []
-	if attack.rounds > 0:
-		closest = index.closest(from, attack.longest_reach(height), attack.salvo * 4)
-	for unit: HordeUnit in closest:
-		if unit != target and not unit.is_building() and attack.can_reach(from, height, unit.spot_towards(from)):
-			result.append(unit)
-			if result.size() == attack.salvo - 1:
-				return result
-	result.clear()
 	for unit: HordeUnit in index.around(from, attack.longest_reach(height)):
 		if unit != target and attack.can_reach(from, height, unit.spot_towards(from)):
 			result.append(unit)

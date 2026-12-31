@@ -34,6 +34,7 @@ static var _columns: Dictionary = {
 	"blast_spent": [AttackAbility, "splash_spent", 0.0],
 	"throw_radius": [AttackAbility, "push:radius"],
 	"targets": [AttackAbility, "salvo", 1.0],
+	"cone": [AttackAbility, "cone", 0.0],
 	"rounds": [AttackAbility, "rounds", 0.0],
 	"reload": [AttackAbility, "reload", 0.0],
 	"to_medium": [AttackAbility, "against_medium", 1.0],
