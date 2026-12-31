@@ -203,6 +203,12 @@ func _build() -> void:
 ## Show the platform of an elevator at a height, and as much of the rest as it takes to get to
 ## a place on top of the cliff. top is seen from the middle of the building; zero is nowhere.
 func show_platform(top: Vector3, height: float) -> void:
+	while not _masts.is_empty() and top.y > MAST_HEIGHT * _masts.size() + 0.5:
+		var piece := _masts[-1].duplicate() as Node3D
+		piece.name = "mast_%d" % (_masts.size() + 1)
+		piece.position.y += MAST_HEIGHT
+		_model.add_child(piece)
+		_masts.append(piece)
 	for i: int in range(_masts.size()):
 		_masts[i].visible = i == 0 or top.y > MAST_HEIGHT * i + 0.5
 	if _platform != null:
