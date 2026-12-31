@@ -10,6 +10,11 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-31
 
+### Doctrines can be turned on and off in debug mode
+- **Decided by Evan:** debug mode gets the ability to enable and disable doctrines. Evan picked a Doctrines button that opens a list of all of them with a switch each, and "All off", working while a run goes on.
+- **Result:** in `main` ([#97](https://github.com/ergooding/quadrillions/issues/97)).
+- **Unconfirmed:** that time stands still while the list is open; that all are off at first; that a saved run keeps them; that the small modifiers aren't in the list.
+
 ### Doctrines that make two elements react
 - **Decided by Evan:** some doctrines are elemental synergies that the player can unlock, "like stunning a burning unit using electricity causes it to explode". Evan picked all four of [issue #95](https://github.com/ergooding/quadrillions/issues/95): burning and stunned by lightning explodes, poisoned and set on fire bursts into a cloud, a bolt goes on through the slowed, and the slowed shatter when an explosion kills them.
 - **Result:** in `main`, as Spark and Tallow, Foul Incense, The Long Handshake and Breaking Bread.

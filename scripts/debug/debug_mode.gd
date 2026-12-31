@@ -57,10 +57,12 @@ func _ready() -> void:
 	_panel.free_pressed.connect(func() -> void: set_free(not Economy.is_free))
 	_panel.open_pressed.connect(func() -> void: set_open(not Progress.is_open))
 	_panel.fog_pressed.connect(_toggle_fog)
+	_panel.doctrines_pressed.connect(_open_doctrines)
 	_panel.clear_enemies_pressed.connect(horde_manager.clear_units)
 	hud.add_panel(_panel)
 	set_free(true)
 	set_open(true)
+	_panel.set_doctrines(doctrines().size())
 	_update_preview()
 
 
@@ -233,6 +235,34 @@ func set_free(on: bool) -> void:
 func set_open(on: bool) -> void:
 	Progress.is_open = on
 	_panel.set_open(on)
+
+
+## The doctrines that are on.
+func doctrines() -> Array[FactionAsset]:
+	return Progress.assets.filter(func(asset: FactionAsset) -> bool: return asset in _all_doctrines())
+
+
+## Have these doctrines from now on, and no others. They are kept in the setup of the run, which is
+## saved with it and used again when it starts over.
+func set_doctrines(wanted: Array[FactionAsset]) -> void:
+	var assets := Progress.assets.filter(
+		func(asset: FactionAsset) -> bool: return not asset in _all_doctrines())
+	assets.append_array(wanted)
+	GameRun.setup.assets = assets
+	Progress.bring_assets(assets)
+	_panel.set_doctrines(wanted.size())
+
+
+func _all_doctrines() -> Array[FactionAsset]:
+	return (load(Campaign.RECIPE) as CampaignRecipe).doctrines
+
+
+func _open_doctrines() -> void:
+	var window := DoctrinesWindow.new()
+	window.doctrines = _all_doctrines()
+	window.active = doctrines()
+	window.switched.connect(set_doctrines)
+	add_child(window)
 
 
 ## Repair the Town Hall after every hit, so that a test can go on.

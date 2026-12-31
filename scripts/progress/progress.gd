@@ -7,6 +7,9 @@ extends Node
 signal changed
 ## Emitted when every unit of a type has got better.
 signal unit_upgraded(unit_id: String)
+## Emitted when the faction has other assets, so that parts of any type may differ. In a run that
+## goes on only debug mode does that. Whoever keeps a part of something that stands takes it anew.
+signal assets_changed
 
 ## Every type of building of this run, to say where something is researched. Set by main.gd.
 var building_types: Array[BuildingData] = []
@@ -186,7 +189,7 @@ func health_factor_of(data: UnitData) -> float:
 # ---------------------------------------------------------------------------
 
 ## Take on what the faction has, in place of what it had before. main.gd does this before anything
-## stands.
+## stands, and DebugMode at any time.
 func bring_assets(brought: Array[FactionAsset]) -> void:
 	for asset: FactionAsset in assets:
 		set_bonuses(asset, [])
@@ -201,6 +204,7 @@ func bring_assets(brought: Array[FactionAsset]) -> void:
 	for asset: FactionAsset in assets:
 		set_bonuses(asset, asset.bonuses)
 	changed.emit()
+	assets_changed.emit()
 
 
 ## The bonuses from one source, in place of what it gave before. None takes them away.
