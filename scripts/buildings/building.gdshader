@@ -2,7 +2,7 @@
 // COLOR = square root of the color, UV = (light, gloss), UV2 = (tinted, alive).
 // Flesh has 1 for alive, and slime a little less, so that it has no veins.
 // COLOR.a = the tile of its texture, from 100 on one of the four materials in
-// materials.gdshaderinc, or 255 for none, and CUSTOM0 = the spot on that tile. Its third number is
+// materials.gdshaderinc, 254 for a hole, or 255 for none, and CUSTOM0 = the spot on that tile. Its third number is
 // the harm from which this part has come off, or below 0 for what shows from then on.
 shader_type spatial;
 render_mode cull_disabled;
@@ -67,6 +67,8 @@ varying vec2 tile;
 varying flat float skin_of;
 // The tile of the four materials, or -1.
 varying flat float layer;
+// 1 for what is open: a muzzle, a doorway, a mouth. No light falls on it, so it doesn't look flat.
+varying flat float hollow;
 
 float grain(vec3 p) {
 	vec3 i = floor(p);
@@ -95,6 +97,7 @@ void vertex() {
 	float wave = sin(TIME * 1.7 - VERTEX.y * 5.0 + VERTEX.z * 4.0 + VERTEX.x * 2.0);
 	VERTEX += NORMAL * ripples * step(0.8, alive) * (1.0 - UV.x) * 0.030 * pow(max(wave, 0.0), 8.0);
 	layer = skin_of >= MADE_FROM && skin_of < 250.0 ? skin_of - MADE_FROM : -1.0;
+	hollow = abs(skin_of - 254.0) < 0.5 ? 1.0 : 0.0;
 	if (layer > LAST_CLOTH) {
 		// Clay is pressed by hand, and touched again for every picture, like in stop motion.
 		float frame = floor(TIME * TOUCHES);
@@ -198,7 +201,7 @@ void fragment() {
 	}
 	float shine = 1.0;
 	float ember = 0.0;
-	if (hurt.x > 0.01) {
+	if (hurt.x > 0.01 && hollow < 0.5) {
 		vec3 spot = (floor(at * hurt.z * HARM_PIXELS + 0.37) + 0.5) / HARM_PIXELS + hurt.y * 17.0;
 		// Units are small, so what is on them is finer.
 		spot *= harm > 0.0 ? 1.0 : 2.2;
@@ -301,6 +304,12 @@ void fragment() {
 					EMISSION += mirrored * mix(vec3(1.0), color * 1.5 + 0.07, bare) * mirrors * MIRROR * crowd;
 				}
 				ALBEDO *= 1.0 - 0.72 * bare;
+			}
+			if (hollow > 0.5) {
+				ALBEDO = vec3(0.0);
+				EMISSION = COLOR.rgb * COLOR.rgb * 0.25;
+				SPECULAR = 0.0;
+				ROUGHNESS = OUTLINED;
 			}
 			// What is pumped through circuits.
 			EMISSION += painted.rgb * painted.a * (0.55 + 0.45 * sin(TIME * 5.0 - (tile.x + tile.y) * 40.0));

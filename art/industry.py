@@ -58,7 +58,7 @@ def leader(p):
     with p.breaks(.44):
         box(iron, 0, -.70, .44, .66, .14, .34, 0, (-.2, 0, 0))
         for s in (-1, 1): box(window, s * .17, -.79, .64, .14, .04, .06, 0)
-    with p.breaks(-.44): box(black, 0, -.70, .46, .44, .10, .30, 0); ball(fire, 0, -.72, .60, .09, seg=7); rod(iron2, (-.2, -.77, .56), (.2, -.75, .72), .02, n=4)
+    with p.breaks(-.44): box(hole, 0, -.70, .46, .44, .10, .30, 0); ball(fire, 0, -.72, .60, .09, seg=7); rod(iron2, (-.2, -.77, .56), (.2, -.75, .72), .02, n=4)
     cyl(iron2, 0, -.24, .86, .25, .26, .23, n=8, bevel=0, smooth=False)
     with p.breaks(.84): cyl(painted, 0, -.24, .86, .33, .30, .29, n=10, bevel=0, smooth=False)
     with p.breaks(.66): cyl(iron2, 0, -.24, 1.16, .30, .04, n=10, bevel=0)
@@ -88,7 +88,7 @@ def hall():
     for x in (-.96, -.25, .45, 1.15): box(brick2, x, -.50, .08, .12, .12, 1.0, 0)
     for x, hh in ((.88, 2.45), (.46, 2.10)):
         cyl(brick, x, 1.05, 0, .19, hh, .13, n=10, bevel=0, smooth=False); cyl(brick2, x, 1.05, hh - .14, .17, .14, n=10, bevel=0); cyl(linen, x, 1.05, hh - .36, .155, .10, n=10, bevel=0); cyl(fire, x, 1.05, hh, .10, .02, n=8, bevel=0)
-    box(iron, -.25, -.62, .08, .62, .16, .62, 0); box(black, -.25, -.71, .08, .46, .03, .48, 0); box(painted, -.25, -.72, .60, .60, .04, .16, 0); box(brass, -.25, -.745, .64, .12, .02, .08, 0)
+    box(iron, -.25, -.62, .08, .62, .16, .62, 0); box(hole, -.25, -.71, .08, .46, .03, .48, 0); box(painted, -.25, -.72, .60, .60, .04, .16, 0); box(brass, -.25, -.745, .64, .12, .02, .08, 0)
     x, y = -1.12, -.90                        # a watchtower with a light
     for sx in (-1, 1):
         for sy in (-1, 1): rod(iron2, (x + sx * .20, y + sy * .20, 0), (x + sx * .13, y + sy * .13, 1.45), .028, n=5)

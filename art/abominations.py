@@ -147,7 +147,7 @@ def marksman(p):
     for s in (-1, 1):
         vent(q(s * .078, -.13, .01), H @ V((s, 0, 0)), .30, .11, .012)
         tube(tskin, [q(s * .05, .06, .03), q(s * .088, -.06, -.01), q(s * .075, -.22, .02), q(s * .045, -.36, .01)], [.034, .026, .022, .008], 6)
-    rod(chrome, q(0, .07, 0), q(0, .15, 0), .072, .052, n=8); rod(night, q(0, .15, 0), q(0, .165, 0), .040, n=8)
+    rod(chrome, q(0, .07, 0), q(0, .15, 0), .072, .052, n=8); rod(hole, q(0, .15, 0), q(0, .165, 0), .040, n=8)
     rod(chrome, b + u * .02, mix(b, m, .42), .054, .046, n=9); rod(dark, mix(b, m, .40), m, .034, n=9)
     for k in range(3): collar(mix(b, m, .10 + .13 * k), u, .062, .022)
     rod(tint, m - u * .13, m - u * .06, .050, n=8); rod(chrome, m - u * .06, m, .042, .066, n=9); maw(m, u, .062, 7, p.do(.5, [(0, 1.2), (.10, 1.0), (.24, .4)]))
@@ -175,7 +175,7 @@ def marksman(p):
         u_ = (p.act - .38) / .28; o = q(.16 + .55 * u_, -.10, .10 + .55 * u_ - 1.1 * u_ * u_); rod(orange, o, o + V((math.cos(9 * u_) * .11, 0, math.sin(9 * u_) * .11)), .035, n=6)
     feed(land(tank, B.Rp @ V((0, .5, 1))), (q(0, .16, 0), H @ V((0, 1, 0))), .028, -.06)      # from its tank into the back of the gun
     with p.graft("1"):                        # Rifled Barrel
-        rod(bright, m - u * .10, m + u * .24, .030, n=7); rod(tint, m + u * .20, m + u * .32, .055, n=8); rod(night, m + u * .315, m + u * .325, .035, n=7)
+        rod(bright, m - u * .10, m + u * .24, .030, n=7); rod(tint, m + u * .20, m + u * .32, .055, n=8); rod(hole, m + u * .315, m + u * .325, .035, n=7)
         for s in (-1, 1):
             rod(chrome, b + u * .22, b + u * .16 + V((s * .10, 0, -.22)), .014, n=5)
     with p.graft("2"):                        # Quick Hands
@@ -246,7 +246,7 @@ def bulwark(p):
         leg(p, s, B.h(s * .16, 0, -.02), .25, .20 + (.14 * s if p.stands else 0), .31, .29, .13, grey, .28)
     blob(grey, B.pel, .20, (1.2, .95, .8), B.Rp, .08, 11); collar(B.pel + V((0, 0, .09)), B.mid - B.pel, .21, .06); blob(tskin, B.mid, .235, (1.1, .95, 1), B.Rc, .08, 12); blob(tskin, B.c(0, .03, .02), .28, (1.45, .95, .82), B.Rc, .10, 13)
     for i, (x, y, z, r) in enumerate(((-.36, .02, .17, .115), (.37, .04, .17, .12), (-.18, .22, .16, .13), (.15, .24, .14, .14), (-.02, .30, -.04, .12))):
-        o, d = B.c(x, y, z), B.way(x * .9, y * .9, .45).normalized(); rod(bone, o - d * .06, o + d * r * 1.05, r * 1.1, r * .62, n=8); rod(goo if i % 2 else pit, o + d * r * 1.04, o + d * r * 1.09, r * .48, n=7)
+        o, d = B.c(x, y, z), B.way(x * .9, y * .9, .45).normalized(); rod(bone, o - d * .06, o + d * r * 1.05, r * 1.1, r * .62, n=8); rod(goo if i % 2 else hole, o + d * r * 1.04, o + d * r * 1.09, r * .48, n=7)
     H = turned(0, .05 + bow * .4); hd = B.c(0, -.17, .23); q = lambda *z: hd + H @ V(z)
     tube(grey, [B.c(0, 0, .14), hd], [.14, .10], 7); blob(tskin, hd, .12, (.9, 1.1, 1), H, .06, 10)
     box(chrome, *q(0, -.02, .03), .23, .23, .10, 0, H.to_euler(), top=.7); box(night, *q(0, -.125, .015), .18, .05, .035, 0, H.to_euler()); eyes([q(-.05, -.14, .015), q(.05, -.14, .015)], .024)

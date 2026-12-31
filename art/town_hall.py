@@ -26,7 +26,7 @@ def base():
         # Lit strips in the dark band, armor plates on the slope
         if not front:
             x, y, z = at(1.27, a, .5)
-            box(black, x, y, z, .12, .62, .22, .02, (0, 0, a))
+            box(hole, x, y, z, .12, .62, .22, .02, (0, 0, a))
             for k in (-.2, 0, .2):
                 box(glow, x + math.cos(a) * .05 - math.sin(a) * k, y + math.sin(a) * .05 + math.cos(a) * k, z + .05, .05, .14, .12, .01, (0, 0, a))
         x, y, z = at(1.16, a, 1.08)
@@ -37,7 +37,7 @@ def base():
                 box(hull2, x + math.cos(a) * .04 - math.sin(a) * k, y + math.sin(a) * .04 + math.cos(a) * k, z + .035, .3, .035, .07, 0, (0, slope, a))
         # Windows of the upper deck
         x, y, z = at(.845, a, 1.58)
-        box(black, x, y, z, .06, .52, .2, .015, (0, -.3, a)); box(cyan, x + math.cos(a) * .02, y + math.sin(a) * .02, z + .04, .06, .44, .1, .01, (0, -.3, a))
+        box(hole, x, y, z, .06, .52, .2, .015, (0, -.3, a)); box(cyan, x + math.cos(a) * .02, y + math.sin(a) * .02, z + .04, .06, .44, .1, .01, (0, -.3, a))
 
 
 # Where the roots leave the hull, and the level from which each is there. Clear of the gate, and to
@@ -230,7 +230,7 @@ def gate():
         for k in range(4): box(chrome, s * .74 + s * .03, -1.47, .35 + k * .12, .32, .10, .055, .015, (0, 0, s * .28))
         tube(hose, [(s * .74, -1.42, .84), (s * .80, -1.36, 1.02), (s * .66, -1.22, 1.04)], [.045, .055, .045], 8)
     box(paint, 0, -1.36, .93, 1.08, .42, .14, .04)
-    box(black, 0, -1.49, .14, .62, .1, .68, .02, top=.85)
+    box(hole, 0, -1.49, .14, .62, .1, .68, .02, top=.85)
     box(glow, 0, -1.535, .17, .50, .012, .54, 0)
     for x in (-1, 1):
         with part("door_l" if x < 0 else "door_r"):
@@ -309,7 +309,7 @@ def level(WHICH):
         for i in range(8):
             a = i * math.tau / 8
             x, y, _ = at(.735, a, 0)
-            box(black, x, y, z + .1, .05, .42, .15, .01, (0, 0, a)); box(glow, x + math.cos(a) * .015, y + math.sin(a) * .015, z + .13, .05, .34, .08, .01, (0, 0, a))
+            box(hole, x, y, z + .1, .05, .42, .15, .01, (0, 0, a)); box(glow, x + math.cos(a) * .015, y + math.sin(a) * .015, z + .13, .05, .34, .08, .01, (0, 0, a))
     bridge(LIFT)
     gate()
     if RANK < 4:
@@ -320,7 +320,7 @@ def level(WHICH):
     for deg in (64, 116):
         x, y, _ = at(1.36, math.radians(deg), 0)
         top = 1.0 + .22 * RANK
-        cyl(rust, x, y, .8, .15, top, .13, n=14); cyl(gold if RANK == 5 else hull2, x, y, .8 + top, .18, .1, n=14); cyl(black, x, y, .88 + top, .12, .03, n=14, bevel=0)
+        cyl(rust, x, y, .8, .15, top, .13, n=14); cyl(gold if RANK == 5 else hull2, x, y, .8 + top, .18, .1, n=14); cyl(hole, x, y, .88 + top, .12, .03, n=14, bevel=0)
     extras()
 
     # The mast and the dish rise with the hall. The Palace's fan of ribs takes their place.

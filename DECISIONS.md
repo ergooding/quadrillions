@@ -10,6 +10,11 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-31
 
+### Holes are dark, and nothing shines in them
+- **Decided by Evan:** what is meant as a hole must not have highlights. The depth needn't be modeled, but without light, glints and reflections holes no longer look flat. To be done now.
+- **Result:** in `main`. Muzzles, doorways, slots, the recesses of windows, mouths, vents, the Grinder's hopper and the gaps between muscles are of `hole` now, on the player's buildings, the nine units in use and the locals. Black that is no hole, such as stripes, cables and tires, still takes the light.
+- **Unconfirmed:** which black surfaces count as holes. That pupils and dark visors keep their glint, because they are wet or glass. That the set-aside units get this when they come back (#54).
+
 ### Gazers are for light armor, and Scatter Towers break armor up close
 - **Decided by Evan:** the Gazer does less damage to medium armor and above. The Scatter Tower does more, but only to those within its close range. Evan had it built with the numbers of [issue #98](https://github.com/ergooding/quadrillions/issues/98): the Gazer does 20% of its damage to medium and 10% to heavy armor (was 40% and 25%), and the Scatter Tower 1.5 times and twice its damage to them within the inner line on the ground, 2 cells without upgrades. All of it before the armor takes off its share.
 - **Result:** in `main`. `near_to_medium` and `near_to_heavy` in the combat tables, which any attack with a `full_range` can have. This replaces those shares in "The Gazer, an eyeball with miniguns in its pupil".

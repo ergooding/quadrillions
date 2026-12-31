@@ -39,19 +39,19 @@ def stone_cutter():
     for x, y in ((-.86, -.86), (.86, -.86), (.86, .86), (-.86, .86)):
         box(paint, x, y, .02, .14, .14, .14, .02)
     # The bed, with rollers, and its hatch at the right
-    box(hull, .08, -.02, .10, 1.10, .50, BED - .16, .04, top=.94); box(black, .10, -.02, BED - .07, 1.06, .40, .05, .01)
+    box(hull, .08, -.02, .10, 1.10, .50, BED - .16, .04, top=.94); box(hole, .10, -.02, BED - .07, 1.06, .40, .05, .01)
     for i in range(9):
         rod(chrome, (-.36 + i * .115, -.21, BED - .03), (-.36 + i * .115, .17, BED - .03), .028, n=6)
     for y in (-.26, .22):
         box(pale, .08, y, BED - .10, 1.12, .06, .12, .02)
-    box(hull, .76, -.02, .10, .30, .62, .62, .05, top=.92); box(black, .645, -.02, BED - .02, .10, .42, .30, .01); box(tint, .76, -.02, .72, .24, .50, .05, .02)
+    box(hull, .76, -.02, .10, .30, .62, .62, .05, top=.92); box(hole, .645, -.02, BED - .02, .10, .42, .30, .01); box(tint, .76, -.02, .72, .24, .50, .05, .02)
     with part("hatch", (.585, -.02, BED + .30)):
         box(paint, 0, 0, -.32, .035, .44, .32, .01)
         for i in range(3):
             box(black, -.02, -.13 + i * .13, -.20, .01, .05, .14, 0, (.5, 0, 0))
     # The power house at the back, with a chimney, and the rail of the saw
-    box(hull, .42, .66, .10, .84, .40, .52, .05, top=.9); box(tint, .42, .66, .62, .56, .24, .06, .02); box(black, .30, .452, .30, .34, .02, .16, .01); box(glow, .30, .44, .33, .28, .01, .10, 0)
-    cyl(rust, .72, .70, .60, .09, .50, .075, n=10); cyl(hull2, .72, .70, 1.10, .11, .06, n=10); cyl(black, .72, .70, 1.15, .07, .012, n=10, bevel=0)
+    box(hull, .42, .66, .10, .84, .40, .52, .05, top=.9); box(tint, .42, .66, .62, .56, .24, .06, .02); box(hole, .30, .452, .30, .34, .02, .16, .01); box(glow, .30, .44, .33, .28, .01, .10, 0)
+    cyl(rust, .72, .70, .60, .09, .50, .075, n=10); cyl(hull2, .72, .70, 1.10, .11, .06, n=10); cyl(hole, .72, .70, 1.15, .07, .012, n=10, bevel=0)
     X = SPOT.x
     for y in (-.46, .46):                         # one rail, to the side, so that the rock can be seen
         box(hull2, X + .29, y, .10, .10, .12, .78, .02)
@@ -135,7 +135,7 @@ def forestry_station():
         box(paint, x, y, .02, .14, .14, .14, .02)
     # The bed with its rollers
     Y, Z = -.20, .42
-    box(hull, 0, Y, .10, 1.74, .40, Z - .22, .04, top=.95); box(black, 0, Y, Z - .13, 1.70, .32, .05, .01)
+    box(hull, 0, Y, .10, 1.74, .40, Z - .22, .04, top=.95); box(hole, 0, Y, Z - .13, 1.70, .32, .05, .01)
     for i in range(13):
         rod(chrome, (-.80 + i * .133, Y - .17, Z - .07), (-.80 + i * .133, Y + .17, Z - .07), .03, n=6)
     # The frame that the saw runs in
@@ -151,8 +151,8 @@ def forestry_station():
                 mesh("tooth", [(-.03, y - .008, -.16 + k * .08), (-.03, y + .008, -.16 + k * .08), (-.075, y, -.13 + k * .08), (-.03, y, -.09 + k * .08)], [(0, 1, 2), (0, 2, 3), (1, 3, 2), (0, 3, 1)], chrome)
         rod(chrome, (0, 0, .38), (0, 0, .60), .04, n=8)
     # The shed of the motor at the back right, and the pile at the back left
-    box(hull, .44, .56, .10, .80, .56, .54, .05, top=.92); box(tint, .44, .56, .64, .84, .62, .07, .02, top=.86); box(black, .44, .272, .20, .30, .02, .36, .01); box(glow, .20, .268, .34, .12, .02, .14, 0)
-    cyl(rust, .72, .70, .66, .08, .42, .07, n=10); cyl(black, .72, .70, 1.07, .06, .012, n=10, bevel=0)
+    box(hull, .44, .56, .10, .80, .56, .54, .05, top=.92); box(tint, .44, .56, .64, .84, .62, .07, .02, top=.86); box(hole, .44, .272, .20, .30, .02, .36, .01); box(glow, .20, .268, .34, .12, .02, .14, 0)
+    cyl(rust, .72, .70, .66, .08, .42, .07, n=10); cyl(hole, .72, .70, 1.07, .06, .012, n=10, bevel=0)
     tube(hose, [(.16, .40, .60), (.06, .24, .90), (.02, Y + .20, 1.16)], [.03] * 3, 7)
 
     def log(x0, x1, y, z, r):
@@ -216,7 +216,7 @@ def market():
     # The stall at the back, under a striped awning
     box(hull, 0, .62, .10, 1.72, .50, .46, .04); box(pale, 0, .50, .56, 1.76, .70, .06, .02); box(hull2, 0, .84, .56, 1.60, .08, .50, .02)
     for i in range(3):
-        box(black, -.55 + i * .55, .365, .18, .42, .02, .28, .01); box(glow, -.55 + i * .55, .36, .24, .30, .02, .10, 0)
+        box(hole, -.55 + i * .55, .365, .18, .42, .02, .28, .01); box(glow, -.55 + i * .55, .36, .24, .30, .02, .10, 0)
     for x in (-.82, .82):
         rod(hull2, (x, .20, .56), (x, .20, 1.02), .03, n=7)
     for i in range(7):
@@ -225,7 +225,7 @@ def market():
     for i, x in enumerate((-.30, -.02, .24)):
         box(wood, x, .46, .62, .20, .20, .16, .02, (0, 0, .2 * i)) if i != 1 else cyl(chrome, x, .46, .62, .09, .20, n=10)
     # The spout that coins come from
-    tube(chrome, [(.60, .62, .90), (.60, .30, 1.00), (.60, .02, .96)], [.09, .085, .10], 9); cyl(black, .60, -.005, .925, .075, .012, n=10, bevel=0, rot=(1.9, 0, 0))
+    tube(chrome, [(.60, .62, .90), (.60, .30, 1.00), (.60, .02, .96)], [.09, .085, .10], 9); cyl(hole, .60, -.005, .925, .075, .012, n=10, bevel=0, rot=(1.9, 0, 0))
     # The scales
     P = Vector((0, -.12, 1.02)); W = .60
     cyl(hull2, 0, P.y, .10, .22, .10, .18, n=10); cyl(hull, 0, P.y, .20, .07, .80, .055, n=10); ball(gold, 0, P.y, 1.12, .07, seg=10)
@@ -254,7 +254,7 @@ def market():
             coin(.60 + .035 * math.sin(i * 2.1), -.12 + .035 * math.cos(i * 1.7), .56 + i * .045, .045)
     # The strongbox has a mouth, like everything that they love
     B = Vector((.60, -.62, .10))
-    box(hull, B.x, B.y, .10, .52, .42, .26, .04); box(paint, B.x, B.y, .20, .54, .44, .05, .01); box(black, B.x, B.y, .355, .42, .32, .012, 0); box(gold, B.x, B.y, .33, .34, .24, .05, .02)
+    box(hull, B.x, B.y, .10, .52, .42, .26, .04); box(paint, B.x, B.y, .20, .54, .44, .05, .01); box(hole, B.x, B.y, .355, .42, .32, .012, 0); box(gold, B.x, B.y, .33, .34, .24, .05, .02)
     for i in range(6):
         rod(chrome, (B.x - .20 + i * .08, B.y - .185, .35), (B.x - .20 + i * .08, B.y - .185, .43), .028, .004, n=5)
     with part("lid", (B.x, B.y + .20, .37)):
@@ -264,7 +264,7 @@ def market():
         for s in (-1, 1):
             ball(glow, s * .15, -.40, .08, .035, seg=8)
     # What was sold goes down a chute at the left
-    box(hull, -.60, -.64, .10, .50, .40, .14, .03); box(black, -.60, -.64, .235, .38, .28, .012, 0)
+    box(hull, -.60, -.64, .10, .50, .40, .14, .03); box(hole, -.60, -.64, .235, .38, .28, .012, 0)
     for i in range(5):
         box(paint if i % 2 == 0 else black, -.80 + i * .10, -.85, .16, .10, .012, .07, 0)
 
@@ -304,7 +304,7 @@ def habitat():
     for y in (-.62, -.22, .22, .62):
         cyl(tint, -.48, y + .04, .40, .425, .08, n=16, bevel=.01, rot=(math.pi / 2, 0, 0))
     for y in (-.42, 0, .42):
-        box(black, -.30, y, .70, .22, .22, .04, .01, (0, .62, 0)); box(glow, -.295, y, .715, .15, .15, .04, 0, (0, .62, 0)); box(black, -.66, y, .70, .22, .22, .04, .01, (0, -.62, 0)); box(glow, -.665, y, .715, .15, .15, .04, 0, (0, -.62, 0))
+        box(hole, -.30, y, .70, .22, .22, .04, .01, (0, .62, 0)); box(glow, -.295, y, .715, .15, .15, .04, 0, (0, .62, 0)); box(hole, -.66, y, .70, .22, .22, .04, .01, (0, -.62, 0)); box(glow, -.665, y, .715, .15, .15, .04, 0, (0, -.62, 0))
     cyl(hull2, -.48, -.74, .40, .30, .05, n=14, rot=(math.pi / 2, 0, 0)); cyl(paint, -.48, -.78, .38, .22, .03, n=14, rot=(math.pi / 2, 0, 0)); cyl(cyan, -.48, -.805, .42, .07, .02, n=10, bevel=0, rot=(math.pi / 2, 0, 0)); box(hull2, -.48, -.86, .06, .34, .16, .08, .02)
     # The tank of what they water with
     for x, y in ((-.66, .56), (-.30, .56), (-.66, .84), (-.30, .84)):
@@ -326,7 +326,7 @@ def habitat():
                     a = q * 1.57 + k; ball(leaf, x + math.cos(a) * .055, math.sin(a) * .055, h * (.55 + .12 * q), .062, (1, 1, .55), lump=.2, seg=7)
                 ball(fruit, x + .02, -.05, h + .02, .045, seg=8)
     # The funnel at the back, and the hose to the house
-    box(hull, X, .80, .10, .60, .22, .30, .03); box(black, X, .78, .39, .50, .16, .012, 0); tube(hose, [(X - .20, .82, .30), (.04, .84, .52), (-.20, .74, .52)], [.06] * 3, 8)
+    box(hull, X, .80, .10, .60, .22, .30, .03); box(hole, X, .78, .39, .50, .16, .012, 0); tube(hose, [(X - .20, .82, .30), (.04, .84, .52), (-.20, .74, .52)], [.06] * 3, 8)
     with part("gulp", (X - .20, .82, .32)):
         ball(fluid, 0, 0, 0, .095, seg=9)
     with part("gantry", (X, Y0, .30)):

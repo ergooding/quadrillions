@@ -42,16 +42,16 @@ def hull_tiers(gate):
     for i, a in enumerate(EIGHT):
         if i != 6:
             x, y, z = at(.715, a, .97)
-            box(black, x, y, z, .08, .38, .15, .01, (0, 0, a))
+            box(hole, x, y, z, .08, .38, .15, .01, (0, 0, a))
             for k in (-.12, 0, .12):
                 box(glow, x + math.cos(a) * .035 - math.sin(a) * k, y + math.sin(a) * .035 + math.cos(a) * k, z + .03, .03, .08, .09, 0, (0, 0, a))
         x, y, z = at(.655, a, 1.33)
         box(paint if i % 2 == 0 else tint, x, y, z, .27, .36, .05, .02, (0, .87, a))
     for s in SIDES:
-        cyl(rust, s * .40, .66, 1.2, .075, .78, .065, n=12); cyl(hull2, s * .40, .66, 1.98, .09, .06, n=12); cyl(black, s * .40, .66, 2.03, .06, .02, n=12, bevel=0)
+        cyl(rust, s * .40, .66, 1.2, .075, .78, .065, n=12); cyl(hull2, s * .40, .66, 1.98, .09, .06, n=12); cyl(hole, s * .40, .66, 2.03, .06, .02, n=12, bevel=0)
     cyl(hull2, 0, -.06, 1.56, .36, .08, .33, n=16)
     if gate:
-        box(hull, 0, -.70, .74, .74, .20, .52, .04, top=.88); box(black, 0, -.79, .78, .50, .05, .36, .01)
+        box(hull, 0, -.70, .74, .74, .20, .52, .04, top=.88); box(hole, 0, -.79, .78, .50, .05, .36, .01)
         for s in SIDES:
             box(pale, s * .115, -.81, .79, .20, .04, .33, .015); box(cyan, s * .29, -.80, .82, .03, .04, .28, 0)
         for i in range(5):
@@ -122,7 +122,7 @@ def spine(k=1.0):
 def mouth(k=1.0, shift=(0, 0, 0), tusks=1):
     """The gate has become a mouth, below too many eyes. They are cold, because it is ours."""
     with moved(k, (0, -.60, 1.0), shift):
-        box(black, 0, -.70, .80, .74, .18, .40, .02)
+        box(hole, 0, -.70, .80, .74, .18, .40, .02)
         ball(flesh, 0, -.60, .96, .30, (1.25, .7, .75), lump=.3, seg=16)
         tube(flesh, [(0, -.72, .88), (.05, -.88, .80), (.0, -.96, .66), (.08, -.97, .54)], [.10, .085, .07, .02], 9)
         for s in SIDES:
@@ -248,7 +248,7 @@ def twin(machine, k=1.0):
     for s in SIDES:
         rod(hull2, (s * .15 * k, -.18, .20), (s * .15 * k, -.88 * k, .27), .092 * k, .075 * k, n=14)
         rod(chrome, (s * .15 * k, -.36, .218), (s * .15 * k, -.46, .228), .108 * k, n=14)
-        rod(hull if machine else bone, (s * .15 * k, -.84 * k, .266), (s * .15 * k, -1.00 * k, .282), (.10 if machine else .125) * k, .10 * k, n=12); rod(black, (s * .15 * k, -1.0 * k, .282), (s * .15 * k, -1.0 * k - .005, .2825), .062 * k, n=10)
+        rod(hull if machine else bone, (s * .15 * k, -.84 * k, .266), (s * .15 * k, -1.00 * k, .282), (.10 if machine else .125) * k, .10 * k, n=12); rod(hole, (s * .15 * k, -1.0 * k, .282), (s * .15 * k, -1.0 * k - .005, .2825), .062 * k, n=10)
         if k > 1.1:
             for q in range(3):
                 rod(bone, (s * .15 * k, -.9 * k, .27), (s * .15 * k + .16 * math.cos(q * 2.1 + .5), -1.12 * k, .28 + .16 * math.sin(q * 2.1 + .5)), .045, .004, n=7)
@@ -260,7 +260,7 @@ def rotary(k=1.0):
         for q in range(3):
             a = q * math.tau / 3 + math.pi / 2
             x, z = s * .17 * k + .062 * k * math.cos(a), .24 + .062 * k * math.sin(a)
-            rod(hull2, (x, -.18, z), (x, -.98 * k, z + .05), .04 * k, .034 * k, n=9); rod(black, (x, -.98 * k, z + .05), (x, -.985 * k, z + .05), .026 * k, n=8)
+            rod(hull2, (x, -.18, z), (x, -.98 * k, z + .05), .04 * k, .034 * k, n=9); rod(hole, (x, -.98 * k, z + .05), (x, -.985 * k, z + .05), .026 * k, n=8)
         for y in (-.42, -.72):
             rod(bone if y < -.5 else chrome, (s * .17 * k, y * k, .27), (s * .17 * k, (y - .09) * k, .275), .125 * k, n=12)
 
@@ -273,7 +273,7 @@ def great_gun():
     for s in SIDES:
         rod(chrome, (s * .20, -.12, .12), (s * .17, -.95, .24), .03, n=8); rod(hull2, (s * .20, -.10, .12), (s * .185, -.52, .18), .045, n=8)
         tube(bone, [(s * .22, -.05, .10), (s * .30, -.45, .30), (s * .20, -.95, .42), (s * .13, -1.30, .46)], [.06, .06, .05, .02], 9, knob=.3)
-    rod(bone, (0, -1.36, .353), (0, -1.62, .381), .20, .17, n=14); rod(black, (0, -1.62, .381), (0, -1.626, .3816), .115, n=12)
+    rod(bone, (0, -1.36, .353), (0, -1.62, .381), .20, .17, n=14); rod(hole, (0, -1.62, .381), (0, -1.626, .3816), .115, n=12)
     tube(flesh, [(-.12, -.2, .44), (0, -.55, .50), (.08, -.85, .46), (.02, -1.1, .44)], [.06, .065, .05, .015], 9, knob=.2)
 
 

@@ -25,7 +25,7 @@ sallow = mat("sallow", (0.62, 0.58, 0.36), 0.2, alive=1.0)
 lean = mat("lean", (0.27, 0.012, 0.025), 0.1, alive=1.0)                   # raw muscle beside skin that is red or orange
 gum = mat("gum", (0.42, 0.05, 0.09), 0.1, alive=1.0)                      # hoses and raw muscle
 sinew = mat("sinew", (0.86, 0.74, 0.62), 0.3)                             # what ties a muscle to its bone
-cleft = mat("cleft", (0.10, 0.015, 0.04), 0.5)                            # what one sees between muscles
+cleft = mat("cleft", (0.10, 0.015, 0.04), 0.5, skin="hole")                            # what one sees between muscles
 FLESH = {gum: "muscle", lean: "muscle"}                                   # what every type in use wears, see person
 goo = mat("goo", (0.45, 1.0, 0.12), light=0.75, alive=True)
 eye = mat("eye", (1.0, 0.72, 0.10), light=0.95)
@@ -222,7 +222,7 @@ def armor(o, out, w, d, h=.05, up=(0, 0, 1), tinted=True):
 def vent(o, out, w, d, h=.05, up=(0, 0, 1), n=3):
     """Slats over a dark hole, where the heat of an engine or a gun gets out."""
     f = frame(o, out, up)
-    chip(chrome, f, 0, 0, -h, w, d, h * 2, .92); chip(night, f, 0, 0, h, w * .80, d * .80, .008)
+    chip(chrome, f, 0, 0, -h, w, d, h * 2, .92); chip(hole, f, 0, 0, h, w * .80, d * .80, .008)
     for i in range(n):
         chip(bright, f, 0, ((i + .5) / n - .5) * d * .76, h, w * .80, d * .30 / n, h * .7, .8)
 
@@ -485,7 +485,7 @@ def maw(c, out, r, teeth=9, wide=1.0, m=bone, inner=goo, up=(0, 0, 1)):
     """The mark of their god: a round mouth. wide goes from 0, as good as closed, to 1.2."""
     o, x, y, z, _ = frame(c, out, up)
     ring(gum, o, x, y, r, r * .24)
-    rod(pit, o - z * r * .25, o + z * r * .02, r * .95, n=10); rod(inner, o + z * r * .02, o + z * r * .05, r * .42, n=8)
+    rod(hole, o - z * r * .25, o + z * r * .02, r * .95, n=10); rod(inner, o + z * r * .02, o + z * r * .05, r * .42, n=8)
     for i in range(teeth):
         a = i * TAU / teeth
         d = x * math.cos(a) + y * math.sin(a)
