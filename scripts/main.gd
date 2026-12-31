@@ -827,6 +827,7 @@ func _build_progress() -> void:
 	_mission.data = _setup.mission
 	_mission.horde_manager = _horde_manager
 	_mission.orbit = _orbit
+	_mission.shipping = _setup.shipping
 	add_child(_mission)
 
 

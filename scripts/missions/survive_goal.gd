@@ -13,7 +13,7 @@ func status(mission: Mission) -> String:
 	return "Hold out: wave %d of %d" % [mission.current_wave(), waves]
 
 
-func brief() -> String:
+func brief(_shipping: float = 1.0) -> String:
 	return "Hold out against %d waves. The last one is an assault from every side." % waves
 
 

@@ -474,7 +474,7 @@ func _show_world() -> void:
 		_add_fact("Reward", AmountRow.of(mission.reward, "+"))
 
 	_add_heading("Mission: %s" % mission.display_name, mission.mode.display_name)
-	for brief: String in mission.briefs():
+	for brief: String in mission.briefs(_campaign.shipping_of(world)):
 		_add_text(brief)
 
 	_add_heading("Locals: %s" % world.civilization.display_name)

@@ -34,6 +34,9 @@ extends Resource
 @export var first_danger: float = 0.8
 @export var danger_per_ring: float = 0.22
 @export var danger_per_cycle: float = 0.05
+## How much of what a mission wants in orbit is asked for on a world of each ring, from the outer
+## one on. 1 is all of it. The last entry is for all rings after it.
+@export var shipping_by_ring: PackedFloat32Array = [1.0]
 ## Every lost expedition costs a charter. Without any left the campaign is lost.
 @export var charters: int = 3
 

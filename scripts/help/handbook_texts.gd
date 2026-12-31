@@ -48,6 +48,9 @@ static func create(data: Resource, types: Dictionary) -> HandbookArticle:
 		var mission := data as MissionData
 		result.summary = mission.brief()
 		result.add("Mode", "%s. %s" % [mission.mode.display_name, mission.mode.description])
+		if mission.goals.any(func(goal: MissionGoal) -> bool: return goal is ExportGoal):
+			result.add("Further out", "Worlds in the outer rings ask for less to be sent to orbit: %s of it, from the outermost ring inwards." % (
+				_shares((load(Campaign.RECIPE) as CampaignRecipe).shipping_by_ring)))
 		if not mission.reward.is_empty():
 			result.add("Reward", "%s, for the stockpile in orbit." % _amounts(mission.reward))
 		var worlds: Array = types.world_types.filter(
@@ -455,6 +458,13 @@ static func _numbers(data: EntityData) -> String:
 			orbit.capacity, _number(orbit.interval), _amounts(orbit.fee)
 		])
 	return "- " + "\n- ".join(lines)
+
+
+static func _shares(shares: PackedFloat32Array) -> String:
+	var parts := PackedStringArray()
+	for share: float in shares:
+		parts.append("%d%%" % roundi(share * 100.0))
+	return ", ".join(parts)
 
 
 static func _amounts(amounts: Dictionary) -> String:

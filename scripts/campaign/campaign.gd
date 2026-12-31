@@ -375,6 +375,11 @@ func danger_of(world: World) -> float:
 	return danger
 
 
+## How much of what its mission wants in orbit a world asks for. 1 is all of it.
+func shipping_of(world: World) -> float:
+	return recipe.shipping_by_ring[mini(world.ring, recipe.shipping_by_ring.size() - 1)]
+
+
 func cargo_limit() -> int:
 	var limit := recipe.cargo_limit
 	for asset: FactionAsset in assets():
@@ -461,6 +466,7 @@ func launch(world: World, cargo: Dictionary) -> RunSetup:
 	setup.is_lesson = is_lesson(world)
 	setup.run_seed = world.run_seed
 	setup.danger = danger_of(world)
+	setup.shipping = shipping_of(world)
 	setup.settlements = settlements_of(world)
 	setup.cargo = expedition_cargo.duplicate()
 	setup.stockpile = stock.duplicate()

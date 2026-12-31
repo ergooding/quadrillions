@@ -28,10 +28,11 @@ func brief() -> String:
 
 
 ## What wins it, a sentence for each goal, and one for the other way if there is one.
-func briefs() -> PackedStringArray:
+## `shipping` is as in RunSetup.
+func briefs(shipping: float = 1.0) -> PackedStringArray:
 	var result := PackedStringArray()
 	for goal: MissionGoal in goals:
-		result.append(goal.brief())
+		result.append(goal.brief(shipping))
 	if other_way() != null:
 		result.append("Or: %s" % other_way().brief())
 	return result

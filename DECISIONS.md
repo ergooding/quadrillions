@@ -10,6 +10,15 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-31
 
+### What missions ship ramps up through the campaign
+This changes "Infrastructure costs more, and every shipping mission asks for more" for the outer rings.
+- **Decided by Evan:** the amounts to send to orbit are better now late in the campaign, but too high early on, so they get a ramp too.
+- **Result:** in `main`, for Harvest, Quarry and Flesh Trade. The outer ring asks for a quarter of the amounts, the second for half, the third for three quarters, and the fourth for all of it. For Harvest that is 500, 1,000, 1,500 and 2,000 each of stone and timber.
+- **Unconfirmed:**
+  - The shares, and that they go by the ring of a world, as its danger and settlements do, and not by how many expeditions there were.
+  - That prices of infrastructure stay. An outer Harvest then only pays for a Refinery, and other pieces take two or more early missions.
+  - That an expedition under way when this came keeps the full amounts.
+
 ### The interface is an 80s computer
 This replaces the look in "Prices are easy to see, and the interface is finer, like Diablo 2", and "the style of Warcraft 2 and StarCraft 1" as the model for it. The layout, hard pixels and the room at the edges stay.
 - **Decided by Evan:** the interface should bring an 80s computer to mind, with big brown specialized buttons, like an office machine from a vault after the end of the world. Out of three mock-ups: the green bunker console ("B is really fun. Build it!"). The others were an amber desk terminal and a slim one in color.

@@ -15,6 +15,8 @@ const SAVED: Array[StringName] = [&"is_last_wave_beaten", &"_is_completed"]
 var data: MissionData = null
 var horde_manager: HordeManager = null
 var orbit: Orbit = null
+## As in RunSetup.
+var shipping: float = 1.0
 
 ## What the goals ask about. Once true, it stays so.
 var is_last_wave_beaten: bool = false

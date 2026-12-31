@@ -373,7 +373,7 @@ func _open() -> void:
 		"clock": Time.get_time_string_from_system().left(5),
 		"title": setup.title, "mode": setup.mission.resource_path.get_file().get_basename(),
 		"civilization": map.civilization.resource_path.get_file().get_basename(),
-		"map_number": map.run_seed, "danger": setup.danger, "debug": GameRun.is_debug,
+		"map_number": map.run_seed, "danger": setup.danger, "shipping": setup.shipping, "debug": GameRun.is_debug,
 		"version": _version(), "loaded_at": roundi(played), "result": "left", "packs": "", "rounds": [],
 	}
 	_round = {}

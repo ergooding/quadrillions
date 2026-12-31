@@ -25,7 +25,7 @@ func status(mission: Mission) -> String:
 	return result + (" (%d buildings left of those found)" % left if left > 0 else "")
 
 
-func brief() -> String:
+func brief(_shipping: float = 1.0) -> String:
 	if settlements == 0:
 		return "Find every settlement of the locals and destroy all of its buildings."
 	return "Find %s of the locals and destroy %s." % [

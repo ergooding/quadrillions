@@ -14,8 +14,8 @@ func status(_mission: Mission) -> String:
 	return ""
 
 
-## The goal in words, for before the run.
-func brief() -> String:
+## The goal in words, for before the run. `shipping` is as in RunSetup.
+func brief(_shipping: float = 1.0) -> String:
 	return ""
 
 
