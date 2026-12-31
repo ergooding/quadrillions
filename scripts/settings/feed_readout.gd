@@ -6,9 +6,9 @@ extends Control
 const COLOR := Color(0.92, 0.96, 0.90, 0.85)
 const LAMP := Color(1.0, 0.16, 0.10)
 ## The frame of the viewfinder stays clear of the panels at the sides and of the console.
-const TOP: float = 56.0
+const TOP: float = HUD.TOP_HEIGHT + 18.0
 const SIDE: float = 322.0
-const BOTTOM: float = 192.0
+const BOTTOM: float = 212.0
 const LINE: float = 24.0
 const CORNER: float = 26.0
 const FRAMES: float = 30.0
