@@ -579,6 +579,7 @@ func _place_town_hall_at_start(facing: int) -> void:
 	var node := _placer.build_node(data, cell, facing)
 	_buildings_parent.add_child(node)
 	BuildGrid.place_building(cell, size, node, data)
+	BuildingLook.of(node).dig_in()
 
 
 func _spawn_starting_units() -> void:
@@ -819,7 +820,7 @@ func _build_progress() -> void:
 	_orbit.stockpile = _setup.stockpile.duplicate()
 	add_child(_orbit)
 	_history.orbit = _orbit
-	_looks.follow(_training, _gathering, _research, _orbit)
+	_looks.follow(_training, _gathering, _research, _orbit, _upgrades)
 
 	_mission = Mission.new()
 	_mission.name = "Mission"

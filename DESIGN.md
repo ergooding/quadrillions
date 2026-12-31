@@ -38,7 +38,7 @@ Every run gets a new map of 192 by 192 cells, made from a number. The number is 
 
 - **Landing** takes two steps, in every mode:
   1. **The circle.** All of the map is under mist, and only its border shows. The player moves a circle with a radius of 30 cells over it and clicks. It comes down there, and the land inside it is revealed. It can go anywhere where all of it fits on the map, unless there is hardly any open ground in it. The locals only settle then, at least 75 cells from its middle, so that no run starts beside them.
-  2. **The Town Hall.** The player places it inside the circle, with an open cell on every side. A click lands it. Holding the button and dragging turns its front to the cursor, and letting go lands it; a right click or Esc before that gives it up. Q and E turn it too. For the spot under the cursor, the screen shows the building area and counts the stone, timber and room of it that lie in the circle, and, unless there is fog, the cells to the nearest locals. Then the Town Hall comes down from orbit, and time starts.
+  2. **The Town Hall.** The player places it inside the circle, with an open cell on every side. A click lands it. Holding the button and dragging turns its front to the cursor, and letting go lands it, which it does with roots that strike into the ground one after the other; a right click or Esc before that gives it up. Q and E turn it too. For the spot under the cursor, the screen shows the building area and counts the stone, timber and room of it that lie in the circle, and, unless there is fog, the cells to the nearest locals. Then the Town Hall comes down from orbit, and time starts.
 
   `landing_radius`, `landing_room` and `landing_spots` in the map's recipe set the limits.
 

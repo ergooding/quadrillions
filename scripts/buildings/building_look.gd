@@ -25,6 +25,9 @@
 ##   launch, away, land     once when its rocket leaves, over and over while it is gone, and once
 ##                          when it comes back
 ##   fire                   once with every shot, until the next one is loaded
+##   dig                    once, when it has landed. On the way down it is held at the beginning
+##   grow                   how far it is shows how far the level before has turned into this one
+##   grip                   once, when it has become this level
 class_name BuildingLook
 extends Node3D
 
@@ -57,6 +60,10 @@ const LEG_ROOM: float = 0.4
 ## Each piece of the mast of an elevator is this high.
 const MAST_HEIGHT: float = 2.5
 
+## Pictures a second of the movements that art/kit.py makes.
+const MOVES_PER_SECOND: float = 30.0
+## A movement goes on by this many seconds at most from one picture to the next.
+const LONGEST_STEP: float = 0.15
 const TURN_SPEED: float = 14.0      # radians per second
 ## How many rounds of its work a building does for each batch that comes in.
 const BATCH_ROUNDS: int = 2
@@ -274,6 +281,7 @@ func _make_slab() -> MeshInstance3D:
 	slab.material_override = _slab_material
 	slab.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	slab.position.y = (SLAB_HEIGHT - BASE_DEPTH) * 0.5
+	slab.visible = data.has_slab
 	return slab
 
 
@@ -521,6 +529,25 @@ func _play(motion: String, speed: float = 1.0) -> void:
 	set_process(true)
 
 
+## Stand still in a movement, this far through it. The first picture of a movement is how the
+## model rests, so it begins with the second.
+func hold(motion: String, share: float) -> void:
+	if not has_motion(motion):
+		return
+	_mover.play(motion)
+	_mover.seek(lerpf(1.0 / MOVES_PER_SECOND, _seconds_of(motion), share), true)
+	_mover.pause()
+
+
+## It has just come down, and its roots strike.
+func dig_in() -> void:
+	if not has_motion("dig"):
+		return
+	hold("dig", 0.0)
+	_mover.play()
+	set_process(true)
+
+
 func _seconds_of(motion: String) -> float:
 	return _mover.get_animation(motion).length if _mover != null and _mover.has_animation(motion) else 0.0
 
@@ -633,6 +660,7 @@ func show_change(next: BuildingData, fraction: float) -> void:
 			material.set_shader_parameter("has_lattice", 0.0)
 		_begin_work()
 	_heat = 1.0
+	_next.hold("grow", fraction)
 	_set_line(_next._own_materials, "built", fraction)
 	_set_line(_own_materials, "gone", fraction)
 	_show_scaffold(fraction)
@@ -728,7 +756,8 @@ func _process(delta: float) -> void:
 		_legs.update(delta)
 	if _mover != null:
 		if _mover.is_playing():
-			_mover.advance(delta)
+			# The first pictures of a run take long, and that is when the Town Hall digs in.
+			_mover.advance(minf(delta, LONGEST_STEP))
 		elif _work != "" or _rounds > 0:
 			_go_on()
 		elif _own_materials.is_empty():

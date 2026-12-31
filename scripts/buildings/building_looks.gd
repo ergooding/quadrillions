@@ -52,7 +52,8 @@ func _ready() -> void:
 
 
 ## Show what the player's buildings do. main.gd calls it once those who know exist.
-func follow(training: Training, gathering: Gathering, research: Research, orbit: Orbit) -> void:
+func follow(training: Training, gathering: Gathering, research: Research, orbit: Orbit,
+		upgrades: Upgrades) -> void:
 	_training = training
 	_research = research
 	_orbit = orbit
@@ -64,6 +65,8 @@ func follow(training: Training, gathering: Gathering, research: Research, orbit:
 		BuildingLook.of(building).show_once("launch"))
 	orbit.delivered.connect(func(building: Node3D, _shipment: ShipmentData) -> void:
 		BuildingLook.of(building).show_once("land"))
+	upgrades.upgraded.connect(func(building: Node3D, _data: BuildingData) -> void:
+		BuildingLook.of(building).show_once("grip"))
 
 
 func _show_work() -> void:

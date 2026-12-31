@@ -80,6 +80,9 @@ func lure() -> float:
 	return -1.0 if StallAbility.of(self) != null else target_distance
 
 
+## False if it stands right in the ground, without the dark slab that shows the cells of a building.
+@export var has_slab: bool = true
+
 ## True if only one of all that have this may exist at a time (the last forms of the Juggernaut).
 @export var is_only_one: bool = false
 

@@ -10,6 +10,15 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-31
 
+### The Town Hall roots itself into the ground
+- **Decided by Evan:** instead of being on a pad, the "civic center" aggressively roots itself into the ground, and the roots grow with each level. (#87)
+- **Result:** in `main`. The pad, the landing legs and the dark slab under the building are gone. Eight roots strike one after the other when it lands. Three more come with level II, all push further out while an upgrade is under way, and they grip once when it is done.
+- **Unconfirmed:**
+  - That "civic center" means the Town Hall at every level.
+  - The looks: plated steel cables at first, wound in flesh with spurs of bone from II on, with armor on the Citadel and gold on the Governor's Palace. That the first level still has no flesh.
+  - That thin tips reach up to three quarters of a cell past the building. One can walk and build there as before.
+  - That other buildings keep their slab.
+
 ### What missions ship ramps up through the campaign
 This changes "Infrastructure costs more, and every shipping mission asks for more" for the outer rings.
 - **Decided by Evan:** the amounts to send to orbit are better now late in the campaign, but too high early on, so they get a ramp too.

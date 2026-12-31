@@ -63,6 +63,7 @@ repair_cost = {"money": 60, "stone": 30, "timber": 30}
 repair_time = 40.0
 unique = true
 color = Color(1.0, 0.86, 0.3, 1)
+has_slab = false
 model = ExtResource("model")
 height = 3.2
 abilities = Array[ExtResource("ability")]([SubResource("IncomeAbility"), SubResource("SuppliesAbility"), SubResource("TrainAbility"), SubResource("GovernAbility"), SubResource("TerritoryAbility"), SubResource("SightAbility")])

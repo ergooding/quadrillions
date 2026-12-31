@@ -23,6 +23,7 @@ static func start(
 	result.add_child(result._look)
 	# The slab belongs to the ground, and would hide the flames.
 	result._look.get_node("Slab").visible = false
+	result._look.hold("dig", 0.0)
 	result._add_engines(data.turned(facing))
 	result.position = at + Vector3(0.0, floor_height + HEIGHT, 0.0)
 	parent.add_child(result)

@@ -2,7 +2,7 @@
 
 Every level keeps what the one before had, in the same place, and adds to it. A part may only go
 if something bigger takes its spot. Angles around the hall: ribs at -14, 14, 80 and mirrored, corner
-towers at 45 and mirrored, mast at 50, dish at 130, chimneys at 64 and 116.
+towers at 45 and mirrored, mast at 50, dish at 130, chimneys at 64 and 116, roots as in ROOTS.
 """
 from kit import *
 
@@ -11,9 +11,8 @@ SCALE = .8              # it is modeled larger than its three by three cells
 
 
 def base():
-    # Pad and an eight-sided hull in tiers
-    cyl(hull2, 0, 0, 0, 1.55, .12, 1.5, n=8, turn=E, bevel=.03)
-    cyl(hull2, 0, 0, .12, 1.2, .3, 1.2, n=8, turn=E, bevel=.02)
+    # An eight-sided hull in tiers, driven into the ground
+    cyl(hull2, 0, 0, -.10, 1.24, .52, 1.2, n=8, turn=E, bevel=.02)
     cyl(hull, 0, 0, .36, 1.3, .5, 1.42, n=8, turn=E, bevel=.05)
     for i in range(8): rod(carved, at(1.34, i * math.tau / 8 + E, .30), at(1.46, i * math.tau / 8 + E, .92), .075, .07, n=8)
     cyl(hull2, 0, 0, .86, 1.36, .09, n=8, turn=E, bevel=.02)
@@ -39,12 +38,152 @@ def base():
         # Windows of the upper deck
         x, y, z = at(.845, a, 1.58)
         box(black, x, y, z, .06, .52, .2, .015, (0, -.3, a)); box(cyan, x + math.cos(a) * .02, y + math.sin(a) * .02, z + .04, .06, .44, .1, .01, (0, -.3, a))
-        # Landing legs on the corners
-        b = a + E
-        if i in (0, 2, 4, 6, 1, 3, 5, 7) and i % 2 == 0 or i in (5, 1):
-            tube(hull2, [at(1.32, b, .75), at(1.62, b, .62), at(1.68, b, .1)], [.1, .09, .07], 10)
-            cyl(pale, *at(1.32, b, .62), .13, .28, n=10)
-            cyl(hull, *at(1.68, b, 0), .22, .1, .15, n=8)
+
+
+# Where the roots leave the hull, and the level from which each is there. Clear of the gate, and to
+# both sides of the towers on the corners.
+ROOTS = ((304, 1), (152, 1), (28, 1), (236, 1), (118, 1), (332, 1), (62, 1), (208, 1), (180, 2), (0, 2), (90, 2))
+soil = mat("soil", (0.085, 0.056, 0.035), 0.95)
+START = (1.12, .46)     # how far out and how high they leave it
+
+
+def size_of(rank, since):
+    """How large a root is at a level, from 0."""
+    return 0.0 if rank < since else (.52, .74, .92, 1.06, 1.18)[rank - 1] * (1 if since == 1 else .86)
+
+
+def clods(spots, r):
+    """Earth that was thrown up: lumps, and slabs of the crust that stand on edge."""
+    for i, (x, y, k) in enumerate(spots):
+        ball(soil, x, y, -.02, r * k * RNG.uniform(.8, 1.2), (1.25, 1, .85), (0, 0, RNG.uniform(0, 3)), lump=.5, seg=8)
+        if i % 2 == 0:
+            box(soil, x, y, .02, r * k * 1.9, r * k * 1.5, r * .55, .012, (RNG.uniform(-.7, .7), RNG.uniform(-.7, .7), RNG.uniform(0, 3)), top=.8)
+
+
+def crust(rank):
+    """The ground around the hull, torn open in the shape of a star, with cracks between its points."""
+    n, far = 44, 1.62 + .62 * size_of(rank, 1)
+    rim, v, f = [], [], []
+    for i in range(n):
+        t = i * math.tau / n
+        edge = 1.84 / max(abs(math.cos(t)), abs(math.sin(t)))
+        r = min(far * (RNG.uniform(1.0, 1.16) if i % 2 else RNG.uniform(.80, .92)), edge * (1 if i % 2 else .88))
+        rim.append(r * (.80 if 29 <= i <= 37 else 1))
+    for k, (share, z) in enumerate(((.60, .12), (.86, .10), (1.0, -.03))):
+        v += [at(r * share, i * math.tau / n, z + (RNG.uniform(-.02, .03) if k == 1 else 0)) for i, r in enumerate(rim)]
+    for k in (0, 1):
+        f += [(k * n + i, k * n + (i + 1) % n, (k + 1) * n + (i + 1) % n, (k + 1) * n + i) for i in range(n)]
+    f.append(tuple(range(n)))
+    mesh("crust", v, f, soil)
+
+
+def root(i, deg, since, rank):
+    """One root, from its socket in the hull down along the ground and into it, bent towards the
+    nearest corner, where there is room. Seen from the socket, x is outwards. It is a plated cable at
+    first, and flesh, bone and armor grow around that. Only thin runners reach beyond the cells of
+    the building."""
+    a, k = math.radians(deg), size_of(rank, since)
+    side = 1 if i % 2 else -1
+    corner = math.radians(math.floor(deg / 90) * 90 + 45)
+    b = a + (corner - a) * (.30 if deg % 90 else .16)
+    far = min(1.875 / max(abs(math.cos(b)), abs(math.sin(b))) - .10, 1.36 + .92 * k + .08 * (i % 3))
+    x, y, _ = at(START[0], a, 0)
+    e = Matrix.Rotation(-a, 3, "Z") @ (Vector(at(far, b, 0)) - Vector((x, y, 0)))
+    r = .205 * k + .01
+    q = Vector((-e.y, e.x, 0)).normalized() * side * .16 * k
+    down = lambda t, z: e * t + Vector((0, 0, z - START[1]))
+    # It leans against the hull, lies on the ground, arches up once more, and goes in.
+    path = [Vector((-.12, 0, 0)), down(.26, .40 + .16 * k), down(.52, r * .75) + q, down(.78, r * .9 + .10 * k) - q * .8, down(1, -.02), down(1.06, -.26)]
+    fat = [r * 1.35, r * 1.18, r * .95, r * .80, r * .55, r * .3]
+    last = len(path) - 1
+    rod(hull, at(.96, a, START[1]), at(1.22, a, START[1] + .05), r * 1.7 + .02, r * 1.5 + .02, n=8, bevel=.02)
+
+    def spot(t):
+        """The middle and the way of it at t, from 0 to the last point, and how thick it is."""
+        n = min(int(t), last - 1); u = t - n
+        p0, p1, p2, p3 = path[max(n - 1, 0)], path[n], path[n + 1], path[min(n + 2, last)]
+        c = lambda u: .5 * (2 * p1 + (p2 - p0) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u * u + (3 * p1 - p0 - 3 * p2 + p3) * u ** 3)
+        return c(u), (c(min(u + .02, 1)) - c(max(u - .02, 0))).normalized(), fat[n] * (1 - u) + fat[n + 1] * u
+
+    with part("root_%d" % (i + 1), (x, y, START[1]), a):
+        tube(hull2 if rank == 1 else flesh, path, [w * (.80 if rank == 1 else .84) for w in fat], 10, knob=0 if rank == 1 else .12)
+        # The plates of the cable. Later ones leave gaps, out of which it swells.
+        bands = 9 if rank == 1 else 4
+        for n in range(bands):
+            p, d, w = spot(.55 + n * 3.3 / bands)
+            m = gold if rank == 5 else (hull if n % 2 else pale) if rank < 4 else hull
+            long = .06 + .03 * k if rank < 4 else .085
+            rod(m, p - d * long, p + d * long, w * (1.10 if rank < 4 else 1.20), w * (1.02 if rank < 4 else 1.12), n=10, bevel=.015)
+            if rank == 4 and n < 3:
+                rod(paint, p + d * long * .2, p + d * long * .75, w * 1.24, w * 1.20, n=10)
+        if rank > 1:
+            # Two strands wind around it, and spurs of bone break out on top
+            for s in (0, math.pi):
+                wind = []
+                for n in range(12):
+                    p, d, w = spot(.1 + n * .39)
+                    u = d.cross(Vector((0, 0, 1))).normalized(); o = u.cross(d); t = s + n * .85 * side
+                    wind.append(p + (u * math.cos(t) + o * math.sin(t)) * w * .80)
+                tube(skin if s else flesh, wind, [r * (.46 - .022 * n) for n in range(12)], 7, steps=2)
+            for n in range(rank):
+                p, d, w = spot(1.0 + n * 2.6 / rank)
+                up = (Vector((0, 0, 1)) - d * d.z).normalized()
+                rod(bone, p + up * w * .7, p + up * (w * 1.1 + .08 + .10 * k) + d * .10, r * .40, .008, n=7)
+        # Forks: thinner ones that leave it on both sides, crawl along and end in the ground
+        forks = ((1.9, .95, 1.0), (2.5, -1.05, .75), (3.3, .75, .80), (3.6, -.50, 1.25), (3.9, .15, .95))
+        for n, (when, turn, long) in enumerate(forks if rank > 2 else forks[1:4] if rank == 2 else forks[2:4]):
+            p, d, w = spot(when)
+            way = Matrix.Rotation(turn * side, 3, "Z") @ Vector((d.x, d.y, 0)).normalized()
+            reach = (.26 + .60 * k) * long
+            end = Vector((x, y, 0)) + Matrix.Rotation(a, 3, "Z") @ (p + way * reach)
+            if end.y < -1.2 and abs(end.x) < .85:
+                continue                          # the way out of the gate stays clear
+            over = Vector((-way.y, way.x, 0)) * (.07 + .07 * k) * (1 if n % 2 else -1)
+            o = lambda t, z: Vector((p.x, p.y, -START[1])) + way * reach * t + Vector((0, 0, z))
+            tube(hull2 if rank == 1 else skin if n % 2 else flesh, [p, o(.28, .05 + .04 * k) + over, o(.58, .05) - over, o(.82, .03) + over * .5, o(1.05, -.08)],
+                 [w * .60, r * .40 + .01, r * .25 + .008, r * .12 + .008, .006], 7, steps=3)
+
+    with part("soil_%d" % (i + 1), at(far - .02, b, 0), b):
+        clods([(math.cos(t) * (.14 + .12 * k), math.sin(t) * (.17 + .15 * k), RNG.uniform(.7, 1.15)) for t in [n * math.tau / 7 + .3 for n in range(7)]], .10 + .06 * k)
+
+
+def rooted(rank):
+    """All roots of a level, and how they get there: `dig` as it lands, `grow` while the level before
+    turns into this one, and `grip` when that is done."""
+    there = [(i, deg, since) for i, (deg, since) in enumerate(ROOTS) if since <= rank]
+    for i, deg, since in there:
+        root(i, deg, since, rank)
+    with part("soil"):                            # the hull broke through the crust
+        crust(rank)
+        clods([at(1.26 + .10 * (n % 3), n * math.tau / 22, 0)[:2] + (RNG.uniform(.8, 1.2),) for n in range(22) if not 15 <= n <= 18], .17)
+    n = len(there)
+
+    def both(turns, sizes):
+        return lambda t: ((0, 0, 0), (0, turns(t), 0), sizes(t))
+
+    still = lambda t: 0
+    if rank == 1:
+        # Tucked in on the way down. One after the other rears up and strikes.
+        parts = {"soil": both(still, lambda t: cycle(t, [(0, 1), (.012, 0), (.02, 0), (.07, 1.12, "out"), (.12, 1), (.99, 1)]))}
+        for j, (i, _, _) in enumerate(there):
+            s = .06 + .075 * j
+            parts["root_%d" % (i + 1)] = both(lambda t, s=s: -cycle(t, [(0, 0), (.012, 1.0), (s, 1.0), (s + .10, 1.15, "out"), (s + .15, -.06, "in"), (s + .22, 0), (.99, 0)]),
+                                              lambda t, s=s: cycle(t, [(0, 1), (.012, .34), (s, .34), (s + .10, 1.05, "out"), (s + .15, 1), (.99, 1)]))
+            parts["soil_%d" % (i + 1)] = both(still, lambda t, s=s: cycle(t, [(0, 1), (.012, 0), (s + .145, 0), (s + .19, 1.35, "out"), (s + .27, 1), (.99, 1)]))
+        moves("dig", 2.6, **parts)
+        return
+    # Each pushes out in a spurt of its own, from the size it had
+    parts, grip = {}, {}
+    for j, (i, _, since) in enumerate(there):
+        was, s = size_of(rank - 1, since) / size_of(rank, since), .05 + .06 * j
+        parts["root_%d" % (i + 1)] = both(lambda t, s=s: -.10 * cycle(t, [(0, 0), (.006, 0), (s, 0), (s + .12, 1), (s + .24, 0), (.99, 0)]),
+                                          lambda t, s=s, was=was: cycle(t, [(0, 1), (.006, was), (s, was), (s + .20, 1.04, "out"), (s + .26, 1), (.99, 1)]))
+        parts["soil_%d" % (i + 1)] = both(still, lambda t, s=s, was=was: cycle(t, [(0, 1), (.006, was), (s, was), (s + .20, 1.15, "out"), (s + .27, 1), (.99, 1)]))
+        s = .02 + .03 * (j * 5 % n)
+        grip["root_%d" % (i + 1)] = both(lambda t, s=s: -cycle(t, [(0, 0), (s, 0), (s + .28, .34, "out"), (s + .40, -.05, "in"), (s + .55, 0), (.99, 0)]), lambda t: 1)
+        grip["soil_%d" % (i + 1)] = both(still, lambda t, s=s: cycle(t, [(0, 1), (s + .39, 1), (s + .47, 1.4, "out"), (s + .60, 1), (.99, 1)]))
+    moves("grow", 6.0, **parts)
+    moves("grip", 1.5, **grip)
 
 
 def bridge(lift):
@@ -175,6 +314,7 @@ def level(WHICH):
     gate()
     if RANK < 4:
         press()
+    rooted(RANK)
 
     # Chimneys, pipes and crates
     for deg in (64, 116):
@@ -286,7 +426,9 @@ def level(WHICH):
             cyl(gold, .38 * math.cos(b), -.95 + .38 * math.sin(b), 1.68, .02, .16, n=8, bevel=0)
 
 
+only = os.environ.get("ONLY", "").split()
 for which, name in (("1", "town_hall"), ("2", "town_hall_2"), ("3", "town_hall_3"), ("citadel", "citadel"), ("palace", "palace")):
-    reset(.6)
-    level(which)
-    export(name, SCALE)
+    if not only or name in only:
+        reset(.6)
+        level(which)
+        export(name, SCALE)
