@@ -20,13 +20,14 @@ const LINE_TIME: float = 1.4
 const WORD_TIME: float = 0.25
 ## How many lines can be read again.
 const LOG_LINES: int = 6
-## How many notes can wait for their turn. The oldest goes first, as it is the most out of date.
-const MOST_WAITING: int = 3
 
 var _state: State = State.SILENT
 ## Notes that wait until the one before is over: [speaker, lines].
 var _waiting: Array[Array] = []
+var _speaker: Speaker = null
 var _lines: PackedStringArray = []
+## True while a note from add is being said.
+var _is_news: bool = false
 var _at: int = 0
 var _shown_for: float = 0.0
 ## What was said, the newest last.
@@ -73,10 +74,18 @@ func _init() -> void:
 
 
 ## Let somebody say something, one line after the other. It takes the place of what is still being
-## said.
+## said. News that it cuts off goes on afterwards, from the line it was at.
 func say(speaker: Speaker, lines: PackedStringArray) -> void:
 	if lines.is_empty():
 		return
+	if _is_news and not is_quiet():
+		_waiting.push_front([_speaker, _lines.slice(_at)])
+	_talk(speaker, lines, false)
+
+
+func _talk(speaker: Speaker, lines: PackedStringArray, is_news: bool) -> void:
+	_speaker = speaker
+	_is_news = is_news
 	_picture.texture = UiArt.icon(speaker.icon)
 	_name.text = speaker.display_name
 	_lines = lines
@@ -86,15 +95,14 @@ func say(speaker: Speaker, lines: PackedStringArray) -> void:
 	_shown_for = -speaker.opening_time
 
 
-## Let somebody say something once whoever talks now is done. If they have to wait, there is a lot
-## going on, so only the first line is said.
+## Let somebody say something once whoever talks now is done. All of it is said, however many wait.
 func add(speaker: Speaker, lines: PackedStringArray) -> void:
-	if is_quiet():
-		say(speaker, lines)
+	if lines.is_empty():
 		return
-	_waiting.append([speaker, lines.slice(0, 1)])
-	if _waiting.size() > MOST_WAITING:
-		_waiting.pop_front()
+	if is_quiet():
+		_talk(speaker, lines, true)
+	else:
+		_waiting.append([speaker, lines])
 
 
 ## True once everything was said.
@@ -150,7 +158,7 @@ func _finish() -> void:
 		_fold()
 		return
 	var next: Array = _waiting.pop_front()
-	say(next[0], next[1])
+	_talk(next[0], next[1], true)
 
 
 func _begin(line: int) -> void:

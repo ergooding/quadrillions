@@ -131,10 +131,15 @@ Debug mode has no resource constraints and no prerequisites.
 - **Result:** in `main`. It replaces that costs, supplies and needed research stay as they are in debug mode.
 - **Unconfirmed:** that both are on from the start, each with a button that turns it off; that upkeep and the limit from supplies go too; that prices are still shown; that technologies are unlocked rather than known, so their bonuses only count once they are ordered; and that the levels of a building or unit still come one after the other.
 
+### A quip after every research
+- **Decided by Evan:** the quartermaster says a random line after everything that is researched, also if several are done at once. The more different lines there are, the better.
+- **Result:** in `main`. Announcements wait for each other and are all said in full.
+- **Unconfirmed:** the lines, eight or nine for each technology and six for each upgrade of a unit. That there is no limit to how many announcements can wait, and that one the tutorial cuts off goes on afterwards.
+
 ### The quartermaster announces research, and has a voice
 - **Decided by Evan:** that the quartermaster appears and says "... is known" when a technology is done, and then a random line that fits it. That a sound that is less aggressive comes first, and the text then appears quickly, letter by letter, with a chittering in place of a voice, as an older space shooter did. The sounds are our own.
 - **Result:** in `main`. It takes the place of the message at the bottom. The same voice is heard in the tutorial, at the landing and in the sector.
-- **Unconfirmed:** each of the 194 lines, two or three per technology and upgrade of a unit. That the quartermaster finishes what is being said first, and then leaves the random line out if several technologies are done at once. How both sounds sound, and that they have a volume of their own in the settings, which starts at 80%.
+- **Unconfirmed:** each of the lines. That the quartermaster finishes what is being said first. (How many lines there are, and what happens if several technologies are done at once: see "A quip after every research" under 2026-12-30.) How both sounds sound, and that they have a volume of their own in the settings, which starts at 80%.
 
 ### Two more melee units: the Warden and the Grinder
 - **Decided by Evan:** a unit between the Stalker and the Mauler that does slashing damage and can form a shield wall, a kind of mutated foot soldier with sword and shield grafted to their limbs. And one against small crowds of weak enemies that does something similar to the Scatter Tower: roughly human height but wide, with a hopper on top that it jams body parts into from a sack on its back, which grinds them up and forcefully shoots them out of the front. Their looks have more metal than wood and cloth, dark oiled wood, very little cloth, and clay that is chunkier than before.
