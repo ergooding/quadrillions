@@ -676,7 +676,10 @@ export("tower")
 # it for the distance, makes the neck longer with range and lets it bulge around the round, see GulletLook.
 # What matters is above the crest of a wall, which is 1.26 high and would swallow it.
 
-gullet = mat("gullet", (0.50, 0.27, 0.29), .3, alive=1.0, skin="veins")
+# Its skin is sewn together from that of several.
+gullet = mat("gullet", (0.62, 0.33, 0.20), .3, alive=1.0, skin="veins")
+HIDES = [gullet, mat("pallid", (0.76, 0.54, 0.38), .3, alive=1.0, skin="clay"), mat("umber", (0.30, 0.14, 0.08), .3, alive=1.0, skin="clay"),
+         mat("tan", (0.68, 0.43, 0.25), .3, alive=1.0, skin="clay"), mat("rose", (0.62, 0.22, 0.18), .25, alive=1.0, skin="wet")]
 eyewhite = mat("eyewhite", (0.88, 0.84, 0.70), .2, skin="clay")
 DECK = 1.14
 ROUND = .122                                      # how thick a round is, and where it lies in the chest
@@ -708,6 +711,29 @@ def straps(m, r, h, gaps, thick=.036, bulge=.16, n=5):
         for j in range(k):
             f += [(at_(0, j, 0), at_(0, j + 1, 0), at_(0, j + 1, 1), at_(0, j, 1)), (at_(n, j, 0), at_(n, j, 1), at_(n, j + 1, 1), at_(n, j + 1, 0))]
         mesh("strap", v, f, m, smooth=True)
+
+
+def staple(p, n, w):
+    """One of steel at p on a surface that faces n, across the seam along w."""
+    rod(chrome, p - w + n * .006, p + w + n * .006, .0095, n=4)
+
+
+def patches(o, spots):
+    """Give every face of a sculpt the hide of the closest of spots, (x, y, z, number of the hide), and
+    staple them together along the seams. Its other materials, such as holes, stay."""
+    me, owner, done = o.data, {}, []
+    first = len(me.materials) - 1
+    for m in HIDES[1:]: me.materials.append(m)
+    for f in me.polygons:
+        if f.material_index: continue
+        k = min(range(len(spots)), key=lambda i: (Vector(spots[i][:3]) - f.center).length); hide = spots[k][3]
+        f.material_index = first + hide if hide else 0
+        for e in f.edge_keys: owner.setdefault(e, []).append((hide, f.normal.copy()))
+    for (a, b), sides_ in owner.items():
+        if len(sides_) == 2 and sides_[0][0] != sides_[1][0]:
+            a, b = me.vertices[a].co, me.vertices[b].co; p = (a + b) / 2
+            if any((p - q).length < .058 for q in done): continue
+            n = (sides_[0][1] + sides_[1][1]).normalized(); done.append(p.copy()); staple(p, n, n.cross((b - a).normalized()) * .034)
 
 
 def hoop(m, r, z, thick, y=0.0, n=16):
@@ -746,6 +772,19 @@ with part("turret", (0, 0, DECK)):
         box(hull, s * .245, .06, .01, .07, .24, .16, .02, topy=.55); rod(tint, (s * .20, .06, .115), (s * .30, .06, .115), .062, n=12); rod(chrome, (s * .30, .06, .115), (s * .318, .06, .115), .030, n=8)
         rod(hull2, (s * .16, .37, .0), (s * .15, .32, .14), .036, n=8)              # rams that bend it, see `torso`
     box(hull2, 0, .37, .0, .42, .09, .05, .02)
+    # Flesh that has run down over the deck and hangs over the magazine, sewn together where it meets.
+    # It leaves the hatch free, and has grown a mouth around it.
+    hoop(gullet, .235, .055, .085, .05)
+    hangs = [math.radians(-37 + 254 * i / 9) for i in range(10)]
+    for i, g in enumerate(hangs):
+        c, d = math.cos(g), math.sin(g); long = (.24, .38, .20, .44, .28)[i % 5]
+        tube(HIDES[(1, 3, 4, 0, 2)[i % 5]], [(c * .21, .05 + d * .20, .08), (c * .35, .02 + d * .35, .050), (c * .46, d * .46, -.015), (c * .492, d * .492, -.03 - long * .5), (c * .488, d * .488, -.05 - long)], [.10, .108, .080, .062, .030], 14, steps=4)
+    for a, b in zip(hangs, hangs[1:]):
+        g = (a + b) / 2; c, d = math.cos(g), math.sin(g)
+        for q, z in ((.30, .125), (.39, .095)): staple(Vector((c * q, .02 + d * q, z)), Vector((c * .3, d * .3, 1)).normalized(), Vector((-d, c, 0)) * .046)
+    hoop(HIDES[4], .168, .030, .036, -.315)
+    for i in range(11):
+        g = (i + .5) * math.tau / 11; p = Vector((math.cos(g) * .166, -.315 + math.sin(g) * .166, .050)); tube(tooth, [p, p + Vector((-math.cos(g) * .010, -math.sin(g) * .010, .030)), p + Vector((-math.cos(g) * .012, -math.sin(g) * .012, .060))], [.020, .015, .003], 6, steps=1)
 with part("lean", (0, .06, .115), parent="turret"): rod(hull2, (-.20, 0, 0), (.20, 0, 0), .070, n=12)
 with part("torso", parent="lean"):
     cyl(hull2, 0, .01, .02, .205, .06, .215, n=16)
@@ -760,12 +799,16 @@ with part("torso", parent="lean"):
     ]
     mouth = [limb_([(0, -.02, .10), (0, -.02, .46)], [.150, .150]), limb_([(0, -.20, .13), (0, -.20, .44)], [.140, .140]), limb_([(0, 0, .40), (0, 0, .85)], [.118, .128])]
     furrow = limb_([(0, .270, .05), (0, .275, .50)], [.045, .045])
-    sculpt(gullet, trunk, mouth + [furrow], melt=.05, carve=.022, cell=.019, keep=.18, inside=(hole, lambda v: min(far(v) for far in mouth) < .004 and v[1] > -.135))
+    trunk = sculpt(gullet, trunk, mouth + [furrow], melt=.05, carve=.022, cell=.019, keep=.18, inside=(hole, lambda v: min(far(v) for far in mouth) < .004 and v[1] > -.135))
+    patches(trunk, [(.2, -.15, .42, 0), (-.2, -.15, .40, 1), (.22, -.05, .18, 2), (-.23, 0, .16, 4), (0, .22, .45, 3), (.12, .2, .2, 1), (-.14, .2, .24, 0), (.33, .03, .5, 3), (-.33, .03, .5, 2), (0, -.1, .62, 1), (0, .1, .03, 4)])
+    for z, q, w, m in ((.045, .255, .066, 1), (.130, .265, .054, 3)):      # rolls of fat around the hips
+        tube(HIDES[m], [(math.cos(g) * q, .03 + math.sin(g) * q * .84, z + .012 * math.sin(g * 3)) for g in [math.radians(-50 + 280 * i / 14) for i in range(15)]], [w * .4] + [w] * 13 + [w * .4], 10, steps=2)
     tube(flesh, [(math.sin(a) * .150, -.150 + .030 * abs(math.cos(a)), .285 + math.cos(a) * .205) for a in [i * math.tau / 16 for i in range(17)]], [.026] * 17, 7, steps=1)      # its lips
     for i in range(5): box(pale, 0, .262 - .014 * abs(i - 2), .06 + .095 * i, .085, .07, .066, .015, top=.7)
     for s in SIDES:
-        # steel over the stumps, with a socket that waits for something
-        ball(tint, s * .365, .03, .492, .130, (1, 1.08, 1), rot=(0, s * 1.0, 0), seg=16, cut=.15); rod(hull2, (s * .45, .03, .545), (s * .485, .03, .567), .066, n=12); rod(hole, (s * .485, .03, .567), (s * .488, .03, .569), .044, n=10)
+        # stumps that have healed badly, each with the skin of somebody else
+        ball(HIDES[2 if s > 0 else 3], s * .365, .03, .492, .128, (1, 1.05, .95), rot=(0, s * 1.0, 0), lump=.25, seg=14)
+        ball(raw, s * .445, .03, .54, .075, (.7, 1, 1), rot=(0, s * -.55, 0), seg=10); rod(bone, (s * .44, .03, .538), (s * .515, .03, .583), .036, .043, n=9); rod(raw, (s * .513, .03, .582), (s * .518, .03, .585), .022, n=8)
         rod(chrome, (s * .15, .345, .02), (s * .15, .215, .16), .022, n=7); box(hull2, s * .15, .20, .15, .06, .06, .06, .01)       # the rams
         rod(hull2, (s * .205, .035, .56), (s * .205, .035, .94), .038, n=9); rod(paint, (s * .205, .035, .90), (s * .205, .035, .935), .046, n=9)      # sleeves of what draws its neck out
     cyl(hole, 0, 0, .55, .060, .10, n=8, bevel=0)
@@ -776,7 +819,7 @@ for s, n_ in ((1, "l"), (-1, "r")):              # ribs that close behind the ro
 hose_gap = [(-math.pi / 2, .42), (math.radians(35), .20), (math.radians(145), .20)]
 for i in range(PIECES):
     with part("ring_%d" % (i + 1), (0, 0, THROAT + RING * i), parent="torso"):
-        straps(raw if i % 2 else gullet, .134 - .002 * i, RING * .92, hose_gap)
+        straps(HIDES[(0, 2, 1, 4, 3, 2)[i]], .134 - .002 * i, RING * .92, hose_gap)
 with part("lift", (0, 0, HEAD), parent="torso"):  # goes up with the head as the neck gets longer
     cyl(hole, 0, 0, -.68, .060, .70, n=8, bevel=0)
     for s in SIDES: rod(chrome, (s * .205, .035, -.72), (s * .205, .035, .02), .022, n=8); box(hull2, s * .195, .035, -.01, .07, .08, .05, .012)
@@ -784,7 +827,7 @@ with part("lift", (0, 0, HEAD), parent="torso"):  # goes up with the head as the
 with part("head", parent="lift"):
     tunnel = limb_([(0, 0, -.30), (0, -.02, .50)], [.138, .150])
     sockets = oval((.086, .272, .268), (.066, .058, .050))
-    sculpt(gullet, [
+    skull = sculpt(gullet, [
         oval((0, .285, .06), (.195, .205, .185)),                               # the skull hangs behind the throat
         oval((0, .20, .165), (.165, .13, .11)),                                 # and its face looks up
         oval((0, .02, .035), (.200, .195, .080)),
@@ -794,6 +837,7 @@ with part("head", parent="lift"):
         oval((0, .235, .272), (.034, .055, .036)),                              # nose
     ], [tunnel, sockets, oval((.016, .205, .305), (.010, .016, .014))], melt=.045, carve=.014, cell=.017, keep=.20,
         inside=(hole, lambda v: tunnel(v) < .004 and v[2] < .15))
+    patches(skull, [(.10, .40, .10, 1), (-.12, .36, .06, 3), (0, .22, .26, 0), (.18, .12, .12, 3), (-.18, .10, .12, 1), (0, .47, -.06, 2)])
     out = Vector((0, .42, .91)).normalized()
     for s in SIDES:                               # eyes that bulge with the strain
         c = Vector((s * .086, .268, .238)); ball(eyewhite, *c, .070, seg=14)
@@ -809,10 +853,10 @@ with part("barrel", parent="head"):               # the steel that holds its mou
     hoop(chrome, .152, .155, .017); hoop(hull2, .156, .12, .020)
 JAWS = {}
 for s, n_ in ((1, "l"), (-1, "r")):
-    P = Vector((s * .205, .09, .05))
+    P = Vector((s * .205, .09, .05)); hide = HIDES[1 if s > 0 else 2]
     with part("jaw_" + n_, P, parent="head"):
         J = [Vector(p) - P for p in ((s * .205, .09, .05), (s * .232, -.055, .115), (s * .170, -.185, .185), (s * .035, -.255, .215))]
-        tube(gullet, [J[0], J[1], J[2], J[3]], [.056, .058, .056, .050], 11, steps=4)
+        tube(hide, [J[0], J[1], J[2], J[3]], [.056, .058, .056, .050], 11, steps=4)
         tube(raw, [J[1] + Vector((-s * .034, .020, .010)), J[2] + Vector((-s * .022, .032, .012)), J[3] + Vector((0, .036, .010))], [.028, .034, .032], 8, steps=3)       # torn where it was split
         ball(raw, *(J[3] + Vector((-s * .020, .006, 0))), .046, (.7, 1, 1), seg=10)
         rod(chrome, J[0] - Vector((s * .02, 0, 0)), J[0] + Vector((s * .062, 0, 0)), .030, n=9)
@@ -873,7 +917,7 @@ heart((0, .345, .42), .85, [(.17, .16, .60), (-.17, .16, .60)], "torso")
 # What range adds: one more piece of neck per level, with an eye on it that looks out ahead
 for n_, s in ((1, 1), (2, -1), (3, 1)):
     with part("range_%d_ring" % n_, (0, 0, HEAD + RING * (n_ - 1)), parent="torso"):
-        straps(gullet if n_ % 2 else raw, .126, RING * .92, hose_gap); hoop(tint, .150, .004, .014)
+        straps(HIDES[n_], .126, RING * .92, hose_gap); hoop(tint, .150, .004, .014)
     with part("range_%d" % n_, (s * .13, -.04, HEAD + RING * (n_ - .55)), parent="torso"):
         g = .110 + .012 * n_; c = Vector((s * (.15 + .02 * n_), -.10, .05)); u = Vector((s * .25, -.80, .62)).normalized()
         tube(flesh, [(-s * .02, .02, 0), c * .5 + Vector((0, .02, .01)), c - u * g * .5], [.045, .036, .050], 9, knob=.2)

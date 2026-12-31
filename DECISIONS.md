@@ -10,12 +10,17 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-31
 
+### The Mortar is sewn together from several skins and spills over its deck
+- **Decided by Evan:** the Mortar needs "more flesh tones around the torso". Out of four mockups Evan picked two to be combined: Overgrown, with flesh that has run over the deck, and Patchwork, with skins of different tones stapled together. The toothed opening is "exactly what i was picturing" and stays.
+- **Result:** in `main`. Only the looks: numbers, movements and upgrades are as before. The caps of steel where the arms would be, in "The Mortar is a torso that swallows its rounds upwards", are now stumps.
+- **Unconfirmed:** the five skins and where each goes. That the neck, the head and the two halves of the jaw are patched too. Two rolls of fat around the hips, ten flaps that hang over the edge of the deck, and the stumps with bone in them. That the hatch stays free and has lips and teeth of its own.
+
 ### The Mortar is a torso that swallows its rounds upwards
 The third of the older towers to be reworked towards Evan's vision, after the Scatter Tower and the Gun Tower.
 - **Decided by Evan:** it is another humanoid, a torso with a head and no arms. It leans forward and back but not to the side, and the base does all the turning. Rounds go into a large opening at the front of the torso, from a feed in the base. The loading must be visible, but where the rounds come from needn't be. The round travels up an artificially elongated neck and out of a mouth whose jaw is split to make room for it. The head is tilted so far back that the eyes look roughly up and behind. Evan is "less picky" about the upgrades.
 - **Result:** in `main`. For this tower it replaces what "Upgrades of towers show what they do" and "The Mortar stands above a wall" say about its looks. Damage, range, pace and whom it hits are as before.
 - **Unconfirmed:**
-  - The design: ribs around the opening that close like teeth, gaps in the neck through which one sees the round, rods that draw the neck out, and steel caps where the arms would be. That it is flesh from the start.
+  - The design: ribs around the opening that close like teeth, gaps in the neck through which one sees the round, rods that draw the neck out, and steel caps where the arms would be (**replaced** by stumps, see "The Mortar is sewn together from several skins and spills over its deck"). That it is flesh from the start.
   - That the next round waits in the mouth with its nose out, so that the shot comes at once, and loading takes up to 3 seconds of the 3.2 between two shots, less with speed upgrades.
   - That it leans forward for far targets and back for close ones, about 6 degrees each way.
   - Damage: tusks, horns and sinew, and rounds with bands, then spikes, then a glowing core. Speed: a bellows on each shoulder, then a heart. Range: one more piece of neck per level, with an eye on it.
