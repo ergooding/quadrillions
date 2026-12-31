@@ -15,6 +15,15 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 - **Result:** in `main`, for the Mauler and what its upgrades add. The tips are in "Muscle against globs" in `art/CLAUDE.md`.
 - **Unconfirmed:** the design. That its shoulder blades, one upper arm and its calves are raw and red, that its belly is soft and pale, and that its legs are in its color instead of grey. That the wooden beam, the sling and one of the two sacs are gone, because they hid its back. That Hide lies along the muscles, and Wall of Flesh only adds soft flesh around its waist, with one mouth instead of two. Which units follow.
 
+### Harvest asks for far more, and rockets keep going by themselves
+- **Decided by Evan:** what has to be sent to orbit to complete a Harvest mission goes up 10 to 20 times. Rockets can be scheduled to go again and again, instead of being launched by hand each time.
+- **Result:** in `main`. Harvest asks for 2,000 stone and 2,000 timber, instead of 150 of each. A Launch Pad has a third page, "Keep sending to orbit", where each resource is switched on or off.
+- **Unconfirmed:**
+  - 2,000, which is about 13 times as much. At 50 for each launch and 20 seconds, that is 80 launches and 800 money in fees: some 27 minutes with one pad, and half of that with two. The capacity, time and fee of the pad stayed as they were.
+  - That Quarry (300 stone) and Flesh Trade (250 organic material) stayed as they were, because Evan named Harvest.
+  - Resources on the schedule of one pad take turns. What can't be paid for is passed over and waits, and nothing is kept back for building. The switch is for all selected pads. Only sending up can repeat. Shipments that repeat aren't announced one by one. A pad that is demolished and put back with undo keeps its schedule.
+- **Open:** all of it still lands in the stockpile, as before. Infrastructure costs around 100 of a resource, so one Harvest now pays for all of it in a campaign.
+
 ### Tooltips show facts, and the build menu has tabs
 Evan found the menu at the bottom right "functional but not nice to use", and the tooltips "full of LLM-flavored over-explanation instead of the clear, icon and color assisted descriptions elsewhere". The Worker's description in the panel of what is selected was "way too much information", and "not useful for anyone who has played the game even one session".
 - **Decided by Evan:** both get cleaned up. Tooltips are clear and use icons and color, and what is selected isn't explained in sentences.

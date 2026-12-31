@@ -815,6 +815,7 @@ func _build_progress() -> void:
 	_orbit.process_mode = Node.PROCESS_MODE_PAUSABLE
 	_orbit.stockpile = _setup.stockpile.duplicate()
 	add_child(_orbit)
+	_history.orbit = _orbit
 	_looks.follow(_training, _gathering, _research, _orbit)
 
 	_mission = Mission.new()
@@ -1039,6 +1040,8 @@ func _wire_signals() -> void:
 	_research.learned.connect(func(tech: TechData) -> void:
 		_hud.comms.add(QUARTERMASTER, tech.announcement()))
 	_orbit.delivered.connect(func(_building: Node3D, shipment: ShipmentData) -> void:
+		if shipment.repeats:
+			return   # or it would be told all the time
 		_tell("%d %s reached %s." % [
 			shipment.amount, Economy.display_name(shipment.resource).to_lower(),
 			"orbit" if shipment.is_up else "the settlement"
@@ -1230,6 +1233,9 @@ func _order_research(tech: TechData) -> String:
 
 
 func _order_shipment(shipment: ShipmentData) -> String:
+	if shipment.repeats:
+		_orbit.toggle_repeat(_selection.leading_buildings(), shipment.resource)
+		return ""
 	for building: Node3D in _selection.leading_buildings():
 		if not _orbit.is_busy(building):
 			return _orbit.order(building, shipment)

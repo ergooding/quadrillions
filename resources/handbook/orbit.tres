@@ -7,6 +7,6 @@ script = ExtResource("handbook_page")
 title = "Orbit"
 order = 190
 words = PackedStringArray("orbit", "stockpile")
-text = "The stockpile of the faction. A Launch Pad sends resources up from a world, for a fee, and brings them down again.
+text = "The stockpile of the faction. A Launch Pad sends resources up from a world, for a fee, and brings them down again. It can also keep sending: switch on a resource, and its rocket leaves with it again and again, for as long as there is enough. Several take turns.
 
 What is up there is safe, even if the world is lost. It pays for infrastructure and for the cargo of the next expedition. But what you send up can't defend you now."

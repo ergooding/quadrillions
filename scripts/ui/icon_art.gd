@@ -85,6 +85,7 @@ const PICTURES: Dictionary = {
 	"far_shot": "2 12 5 7 stone; 1 10 7 2 stone; 8 10 2 2 yellow!; 11 8 2 2 yellow!; 14 7 2 2 yellow!; 17 8 2 2 yellow!; 19 10 6 2 green!; 21 8 2 6 green!; 20 14 4 1 green!",
 	"government": "3 17 20 3 stone; 5 8 3 9 white; 10 8 3 9 white; 14 8 3 9 white; 19 8 3 9 white; 4 6 18 2 stone; 8 4 10 2 stone; 11 2 4 2 gold",
 	"orbit_up": "11 4 5 11 white; 12 1 3 3 red; 9 11 2 4 red; 16 11 2 4 red; 12 15 3 5 orange!; 4 5 2 9 green!; 2 7 6 2 green!; 3 6 4 1 green!",
+	"orbit_repeat": "11 6 4 8 white; 12 3 2 3 red; 9 11 2 4 red; 15 11 2 4 red; 12 14 2 3 orange!; 5 2 14 2 green!; 3 4 2 11 green!; 1 12 6 1 green!; 2 13 4 1 green!; 21 6 2 11 green!; 7 17 14 2 green!; 19 7 6 1 green!; 20 6 4 1 green!",
 	"orbit_down": "10 9 7 7 wood; 8 2 11 3 red; 6 5 3 2 red; 18 5 3 2 red; 8 7 2 2 white!; 17 7 2 2 white!; 22 6 2 9 gold!; 20 11 6 2 gold!; 21 13 4 1 gold!",
 	# The shapes to draw walls in
 	"from_center": "11 16 4 4 gold!; 12 12 2 2 lime!; 12 8 2 2 lime!; 10 7 6 1 lime!; 11 6 4 1 lime!; 12 5 2 1 lime!; 11 1 4 2 white!; 4 2 5 2 stone; 17 2 5 2 stone; 2 5 3 4 stone; 21 5 3 4 stone",
