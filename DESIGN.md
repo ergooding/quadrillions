@@ -85,6 +85,7 @@ Debug mode is a normal run with extra buttons, for trying out defenses:
 - **Everything is free**: nothing is taken for what is built, upgraded, trained, researched, decreed or repaired. There is no upkeep, and supplies don't limit the units. Prices are still shown. A button turns it off.
 - **All is unlocked**: nothing has to be researched, built or upgraded first. Research still has to be ordered for its bonuses, and levels of a building or unit still come one after the other. A button turns it off.
 - **Fog of war** can be turned on and off.
+- **Doctrines** are turned on and off one by one in a list, all of them off at first. Whatever already stands follows at once: walls grow or lose spikes, and towers and units shoot as they would with it. A saved run keeps them. Small modifiers are not in the list.
 - **The waves are off** until they are turned on, and the timer stands still meanwhile.
 - **The Town Hall can't fall**, and there is no victory, so a test can go on. All enemies can be cleared at once.
 - The route preview shows the streams from the emitters.

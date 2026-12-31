@@ -24,6 +24,10 @@ func _ready() -> void:
 		func(building: Node3D, _old_data: BuildingData, _data: BuildingData) -> void:
 			if building.has_meta(LEVELS):
 				set_levels(building, levels_of(building)))
+	Progress.assets_changed.connect(func() -> void:
+		for building: Node3D in BuildGrid.buildings_by_age():
+			if building.has_meta(LEVELS):
+				set_levels(building, levels_of(building)))
 
 
 func _process(delta: float) -> void:

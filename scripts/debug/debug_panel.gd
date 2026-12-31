@@ -10,6 +10,7 @@ signal instant_pressed
 signal free_pressed
 signal open_pressed
 signal fog_pressed
+signal doctrines_pressed
 signal clear_enemies_pressed
 
 const WIDTH: float = 284.0
@@ -31,6 +32,7 @@ var _instant_button: ConsoleButton = null
 var _free_button: ConsoleButton = null
 var _open_button: ConsoleButton = null
 var _fog_button: ConsoleButton = null
+var _doctrines_button: ConsoleButton = null
 
 
 func _ready() -> void:
@@ -66,6 +68,8 @@ func _ready() -> void:
 	set_open(true)
 	_fog_button = _add_button("", func() -> void: fog_pressed.emit())
 	set_fog(false)
+	_doctrines_button = _add_button("", func() -> void: doctrines_pressed.emit())
+	set_doctrines(0)
 	_add_button("Clear enemies", func() -> void: clear_enemies_pressed.emit())
 
 	anchor_left = 1.0
@@ -113,6 +117,11 @@ func set_open(on: bool) -> void:
 func set_fog(on: bool) -> void:
 	_fog_button.text = "Fog of war: on" if on else "Fog of war: off"
 	_fog_button.queue_redraw()
+
+
+func set_doctrines(count: int) -> void:
+	_doctrines_button.text = "Doctrines: %s" % (str(count) if count > 0 else "none")
+	_doctrines_button.queue_redraw()
 
 
 func _add_button(text: String, action: Callable) -> ConsoleButton:

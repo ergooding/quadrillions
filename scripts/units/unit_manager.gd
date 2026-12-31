@@ -103,6 +103,10 @@ func _ready() -> void:
 	Progress.changed.connect(func() -> void:
 		for unit: PlayerUnit in units:
 			unit.keep_share())
+	Progress.assets_changed.connect(func() -> void:
+		for unit: PlayerUnit in units:
+			if not unit.is_double:
+				unit.refresh())
 
 
 func _exit_tree() -> void:

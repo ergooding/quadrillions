@@ -41,6 +41,7 @@ func _ready() -> void:
 	BuildGrid.buildings_changed.connect(func() -> void: _kin_outdated = true)
 	BuildGrid.buildings_lowered.connect(
 		func(_buildings: Array[Node3D], _are_down: bool) -> void: _kin_outdated = true)
+	Progress.assets_changed.connect(_on_assets_changed)
 
 
 func _physics_process(delta: float) -> void:
@@ -249,6 +250,17 @@ func _on_building_upgraded(building: Node3D, _old_data: BuildingData, data: Buil
 func _on_building_improved(building: Node3D) -> void:
 	if _weapons.has(building):
 		_weapons[building].ability = Improvements.attack_of(building)
+
+
+func _on_assets_changed() -> void:
+	_kin_outdated = true
+	_altars.clear()
+	for building: Node3D in BuildGrid.buildings_by_age():
+		var altar := AltarAbility.of(building.get_meta("building_data"))
+		if altar != null and not BuildGrid.is_site(building):
+			_altars[building] = altar
+	for building: Node3D in _weapons:
+		_on_building_improved(building)
 
 
 func _on_building_unregistered(building: Node3D, _data: BuildingData) -> void:

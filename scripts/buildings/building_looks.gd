@@ -47,6 +47,10 @@ func _ready() -> void:
 	BuildGrid.health_changed.connect(func(building: Node3D) -> void:
 		BuildingLook.of(building).show_harm(
 			1.0 - BuildGrid.get_health(building) / BuildGrid.full_health_of(building)))
+	Progress.assets_changed.connect(func() -> void:
+		for building: Node3D in BuildGrid.buildings_by_age():
+			BuildingLook.of(building).show_spikes()
+		_outdated = true)
 	tower_system.fired.connect(func(building: Node3D, at: Vector3) -> void:
 		BuildingLook.of(building).shoot_at(at))
 	tower_system.reloading.connect(func(building: Node3D, seconds: float) -> void:

@@ -126,6 +126,7 @@ var _platform: Node3D = null
 var _bridge: Node3D = null
 var _masts: Array[Node3D] = []
 var _joints: Dictionary = {}            # which side -> the part that reaches out there
+var _plain: Dictionary = {}             # part of a wall -> its mesh without spikes
 var _wall_ends: Node3D = null           # pieces of the wall this is part of
 
 # While it goes up, or turns into its next level.
@@ -165,10 +166,10 @@ func _build() -> void:
 	if data.model != null:
 		_model = data.model.instantiate()
 		add_child(_model)
-		if joins_up() and WallSpikes.has(data):
+		if joins_up():
 			for part: String in ["post", "arm", "diagonal", "straight"]:
-				var shown := _model.get_node(part) as MeshInstance3D
-				shown.mesh = WallSpikes.on(shown.mesh, part, WallSpikes.elements_of(data))
+				_plain[part] = (_model.get_node(part) as MeshInstance3D).mesh
+			show_spikes()
 	else:
 		_build_stand_in()
 	_model.rotation.y += BuildingData.angle_of(facing)
@@ -416,6 +417,20 @@ func show_lowered(share: float) -> void:
 ## True if it is made to join up with its neighbors.
 func joins_up() -> bool:
 	return data.model != null and _model.has_node("arm")
+
+
+## Have the spikes that its type has now, or none.
+func show_spikes() -> void:
+	if _next != null:
+		_next.show_spikes()
+	var has_spikes := WallSpikes.has(data)
+	for part: String in _plain:
+		var shown := _model.get_node(part) as MeshInstance3D
+		shown.mesh = (
+			WallSpikes.on(_plain[part], part, WallSpikes.elements_of(data)) if has_spikes
+			else _plain[part])
+	for side: int in _joints:
+		_joints[side].mesh = (_model.get_node("arm" if side % 2 == 0 else "diagonal") as MeshInstance3D).mesh
 
 
 ## Reach out to its neighbors. The sides have a bit each, counterclockwise from +X: 1 for +X,

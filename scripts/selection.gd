@@ -90,6 +90,9 @@ func _ready() -> void:
 	BuildGrid.building_improved.connect(func(node: Node3D) -> void:
 		if buildings.has(node):
 			_show_range())
+	Progress.assets_changed.connect(func() -> void:
+		if _range != null:
+			_show_range())
 	Terrain.reshaped.connect(func(_area: Rect2i) -> void: _update_range(true))
 
 	# Below the interface.
