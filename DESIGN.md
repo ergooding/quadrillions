@@ -400,6 +400,7 @@ Enemies flow to the Town Hall like water down a drain. Every cell has a height, 
 - **Time to prepare**: 120 seconds before the first wave (in Exploration, counted from finding the first settlement), 240 before each of the next and 300 before the final assault, counted from when the last enemy of a wave has set out.
 - **Calling a wave early**: in the mode Waves, the button with the red arrows beside the countdown, or F11, has the next wave set out at once. It is as large as it would have been, and the time before the one after it then runs in full. It works as soon as the last of the wave before has set out, so waves can overlap. The final assault asks first.
 - **What is in a wave** follows from rules rather than a list. Every wave has a strength, measured in Gun Towers (see "Sizes"), that grows with its number and with the danger of the world. Each local takes up what its size is worth, and fire carriers and medics twice that. In Exploration the first is small if the player found the locals early, and from the second on they are hordes that keep the towers firing: about 300 locals, then 570, then 780 and more. In the mode Waves, more light troops come on top (`resources/game_modes/waves.tres`), which makes about 120 in the first, then 500, 900 and 1,200. They set out over 40 seconds. About half of it is light troops, by far the most numerous. The rest is divided over up to three other types, picked by the seed of the run. The files in `resources/wave_data/` have the rules for each kind of world.
+- **The large ones come step by step.** A few throwers are in every wave from the second on, and a few heavy troops from the third on, and both grow with the waves. War machines lead every fifth wave: one the first time, one more each time after that, and twice as many in the final assault. What they don't take up of the wave goes to throwers and heavy troops around them. A wave that is stronger because the locals waited keeps to these numbers too.
 - **Crowds spill over.** If more of a wave comes to a gap than can get through, those who would have to wait take another way in, as long as that is quicker than waiting and at most half as long again. Small and fast locals take up less room. Who goes where depends on their lane and on how large the wave is, not on who happens to stand there, so the route preview shows it.
 
 ## The locals
@@ -415,6 +416,7 @@ A run outside the campaign gets one by its map number. How a civilization fights
 |---|---|---|---|
 | Light troops | Runner, Skirmisher, Scout | The swarm: small and fast, spread wide, and most of every wave. One takes two shots of a Gun Tower or three of a Scatter Tower without upgrades, and falls to the next, but bites weakly alone | Very little money, stone or timber |
 | Foot soldiers | Spear Guard, Man-at-Arms, Fusilier | Tougher than light troops. Attack what closes their way | A little money, stone, timber or supplies |
+| Throwers | Discus Thrower, Quarryman, Grenadier | Twice as broad as a foot soldier, medium armor, ten to a tower. Hurl something heavy at walls, towers and units beside their way, without stopping. They get through where light troops fall, so they show which side is too weak | Stone or money |
 | Heavy troops | Bronze Automaton, Knight, Steam Walker | Medium armor, five to a tower. Best met with Piercing bullets, explosions and spears | A lot of stone or money |
 | Shooters | Archer, Crossbowman, Machine Gunner | Shoot at buildings and units beside their way, without stopping | Timber or money |
 | Fire carriers | Oil Bearer, Powder Carter, Gas Carrier | Burst when they die or get to a building, and set fire to what burns | Money, or more organic material |
@@ -422,6 +424,7 @@ A run outside the campaign gets one by its map number. How a civilization fights
 | War machines | Sun Mirror, Covered Ram, Steam Tank | Lead the largest armies, are a match for a tower, break a wall alone, and a crew of light troops gets out when they are destroyed | Money, and a lot of stone, timber or supplies |
 
 - None of them leaves its way for anything, so the route preview stays true for all of them.
+- **They come in all sizes**: a war machine is almost four times as large as a light local, and no two in a crowd are quite the same. That is only for the eye.
 - The mix differs by world: heavy troops in the Highlands, even more light troops in the Barrens, fire carriers in the Fenland.
 - Up to 3000 can be on the map at once. If there are more in a wave, the rest sets out as soon as there is room.
 - When a computer can't keep up with a fight, the game runs slower for a moment instead of standing still between pictures.
@@ -480,7 +483,7 @@ Everybody who fights has a size, which says how much of a Gun Tower without upgr
 |---|---|---|---|
 | Small | 1/100 | | Light troops |
 | Small to medium | 1/50 | Stalker, Marksman, Warden | Foot soldiers, shooters, fire carriers, medics |
-| Medium | 1/10 | Breaker, Grinder | |
+| Medium | 1/10 | Breaker, Grinder | Throwers |
 | Medium to large | 1/5 | Juggernaut | Heavy troops |
 | Large | 1 | Strider, Juggernaut II | War machines |
 | Large to huge | 5 | Siegebreaker, Living Bastion, Ravager | |

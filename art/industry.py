@@ -125,6 +125,22 @@ def medic(p):
     arm(linen, 1, V((.24, -.18 + d - .06 * p.sway(), .60 + b)), b, d, .055)
 
 
+def thrower(p):
+    """A grenadier behind a breastplate of boiler iron, with a crate of grenades on the back."""
+    h, b, d, hand, full, left = hulk(p, cloth2, iron2, cloth, leather, cloth, cloth)
+    ball(iron, 0, -.05 + d * .6, .86 + b, .37, (1.02, .95, 1), seg=10, cut=-.4); box(iron2, 0, -.33 + d * .4, .30 + b, .38, .05, .30, 0, top=.85)
+    ring(brass, (0, -.385 + d * .6, .92 + b), (0, -1, .1), .10, .04, 12); ring(linen, (0, -.41 + d * .6, .92 + b), (0, -1, .1), .075, .02, 10); rod(warn, (0, -.435 + d * .6, .92 + b), (.05, -.43 + d * .6, .965 + b), .012, n=4)
+    for i in range(5): a = (i - 2) * .55; rod(brass, (math.sin(a) * .34, -.05 + d * .6 - math.cos(a) * .32, 1.05 + b), (math.sin(a) * .39, -.05 + d * .6 - math.cos(a) * .37, 1.05 + b), .025, n=4)
+    for s in (-1, 1): box(painted, s * .37, d, 1.05 + b, .24, .34, .13, .02, (0, s * .35, 0))
+    with p.on(*p.head):
+        ball(iron, h.x, h.y + .015, h.z + .035, .17, (1, 1.1, 1), seg=10, cut=.1); cyl(iron, h.x, h.y - .01, h.z + .05, .235, .03, .18, n=12, bevel=0, smooth=False); box(iron, h.x, h.y - .165, h.z - .10, .24, .04, .13, 0)
+    box(wood, 0, .42 + d * .5, .56 + b, .52, .26, .34, 0); box(iron2, 0, .42 + d * .5, .68 + b, .54, .28, .05, 0)
+    for i in range(4 if full else 3): x, y = -.12 + (i % 2) * .24, .36 + (i // 2) * .13; rod(iron2, (x, y + d * .5, .88 + b), (x, y + d * .5, 1.12 + b), .08, n=6)
+    if full:
+        w = p.aim(V((.1, -.35, 1)), V((0, -1, .3))); rod(wood2, hand - w * .12, hand + w * .16, .032, n=6); rod(iron2, hand + w * .15, hand + w * .40, .10, n=9); rod(warn, hand + w * .22, hand + w * .28, .105, n=9); ball(fire, *(hand - w * .15), .035 + .01 * p.sway(0, 3), seg=6)
+    box(iron, left.x - .06, left.y - .10, left.z - .36, .40, .05, .72, .02, (0, 0, .35)); box(painted, left.x - .068, left.y - .125, left.z - .10, .30, .04, .20, 0, (0, 0, .35))
+
+
 def heavy(p):
     """A steam walker: a boiler on two legs, with a driver behind glass."""
     b = .03 * p.sway(0, 2); d = -.12 * max(0, p.hit)
@@ -222,5 +238,5 @@ def square():
 civilization("industry", {
     "runner": (runner, RUN_GAIT), "soldier": (soldier, WALK_GAIT), "shooter": (shooter, WALK_GAIT),
     "bomber": (bomber, WALK_GAIT), "medic": (medic, WALK_GAIT), "heavy": (heavy, (.26, .62, .12)),
-    "leader": (leader, ROLL),
+    "leader": (leader, ROLL), "thrower": (thrower, HULK_GAIT),
 }, [hall, tower, healer, guard, house, square])

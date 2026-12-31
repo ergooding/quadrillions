@@ -16,6 +16,17 @@ Follows from "Harvest asks for far more, and rockets keep going by themselves".
 - **Result:** in `main`. Quarry asks for 4,000 stone instead of 300, and Flesh Trade for 4,000 organic material instead of 250, so all three missions take 80 launches. An Orbital Dock costs 1,300 stone (was 100), a Gene Archive 1,200 organic material (was 100), a Garrison 1,200 stone and 800 timber (was 100 and 60), and a Refinery 400 timber (was 80).
 - **Unconfirmed:** all of these numbers. One shipping mission pays for one to three pieces. The money they cost stayed the same, because missions don't bring in more of it. The Refinery went up less, because it only adds 60 to 80 resources per cycle, and even so it takes five or more cycles to earn back its price. What worlds bring in stayed as it was, at most 80 per cycle, which is little next to these prices.
 
+### A gentler step up to the locals that tear down walls
+- **Decided by Evan:** the way in size and difficulty from the weakest locals to those that tear down walls is more gradual. More locals that withstand fire and hit walls and towers come early, as a cue to strengthen the defenses. The hard part comes later, when there is more of a maze. More variety in size also looks better.
+- **Why:** they went from none to several war machines at once and weren't prepared. In the record of that game the second wave had seven Covered Rams, nothing of a size in between, and the towers killed none of them.
+- **Result:** in `main`. This changes how many war machines lead a wave, which went by its strength alone, up to twelve the first time.
+- **Unconfirmed:**
+  - A new role, the throwers: the Discus Thrower, the Quarryman and the Grenadier. They are of medium size, take 16 shots of a Gun Tower where a foot soldier takes 4 to 6, and throw at what is beside their way from up to 4 cells. One alone can't bring down a wall, two can. Their names, looks, stories and loot.
+  - Throwers are in every wave from the second on, for 12% of its strength (10% in the Barrens), and heavy troops from the third on, for 5 to 10%, also in the Barrens and the Fenland, which had none.
+  - One war machine the first time, one more each time after that, and twice as many in the final assault. The rest of their quarter goes to throwers and heavy troops, so a wave is as strong as before.
+  - Light troops and shooters are a little smaller. The others are larger, heavy troops and war machines by a tenth. Those of one type differ by up to 20% for light troops and 5% for war machines. Only the looks change.
+  - They borrow the voices of their people, and a sling for the throw.
+
 ### Clear muscles beside the globs
 - **Decided by Evan:** the globby look of the units stays, with some contrast from well-defined, clear musculature, which makes designs pop. The Stalker is very successful at it. The Mauler gets it next, and what is learned from it is written down for later models.
 - **Result:** in `main`, for the Mauler and what its upgrades add. The tips are in "Muscle against globs" in `art/CLAUDE.md`.
