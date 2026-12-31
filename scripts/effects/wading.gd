@@ -2,7 +2,7 @@
 ## add up to a wake, drops that fly up, and a larger splash from whoever comes in. UnitManager tells it
 ## about everybody it draws in water. It is only a look, made by main.gd as a child (NOT an autoload).
 ##
-## Like Splats, rings and drops are one MultiMesh each that a shader moves by the age of each one. So
+## Rings and drops are one MultiMesh each that a shader moves by the age of each one. So
 ## one costs a line here and nothing afterwards, and the oldest gives its place to the next.
 class_name Wading
 extends Node3D

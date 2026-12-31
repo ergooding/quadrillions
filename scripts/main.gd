@@ -78,6 +78,7 @@ var _shore: Image = null
 var _sun: DirectionalLight3D = null
 var _weather: Weather = null
 var _crowd_shade: CrowdShade = null
+var _fluids: Fluids = null
 var _shots: Shots = null
 var _vision: Vision = null
 var _finds: Finds = null
@@ -640,6 +641,11 @@ func _build_horde_manager() -> void:
 	_crowd_shade = CrowdShade.new()
 	add_child(_crowd_shade)
 	_horde_manager.crowd_shade = _crowd_shade
+	_fluids = Fluids.new()
+	_fluids.map = _map
+	_fluids.camera_rig = _camera_rig
+	_fluids.horde_manager = _horde_manager
+	_horde_manager.fluids = _fluids
 	CrowdShade.show_in(_ground_material)
 	add_child(_horde_manager)
 	if _setup.mission.mode.waits_for_contact and not GameRun.is_debug:
@@ -664,6 +670,7 @@ func _build_horde_manager() -> void:
 		if not _vision.sees(at):
 			return
 		Explosion.fire(self, at, push.radius, color)
+		_fluids.burst(at, push.radius)
 		_camera_rig.shake(at, push.radius)
 		Settings.feed.blast(Terrain.lift(at), push.radius, _camera_rig.get_camera()))
 
@@ -699,6 +706,11 @@ func _build_units() -> void:
 	add_child(wading)
 	_unit_manager.wading = wading
 	add_child(_unit_manager)
+	_fluids.unit_manager = _unit_manager
+	add_child(_fluids)
+	Fluids.show_in(_ground_material)
+	_unit_manager.deaths.came_down.connect(_fluids.burst)
+	_horde_manager.deaths.came_down.connect(_fluids.burst)
 	_unit_manager.deaths.came_down.connect(_camera_rig.shake)
 	_horde_manager.deaths.came_down.connect(_camera_rig.shake)
 	_horde_manager.struck_hard.connect(_camera_rig.shake)
@@ -784,7 +796,8 @@ func _build_units() -> void:
 	add_child(_powers)
 	_powers.stomped.connect(func(building: Node3D, stomp: StompAbility) -> void:
 		BuildingLook.of(building).stomp()
-		BurstRing.fire(self, building.position, stomp.radius, stomp.color))
+		BurstRing.fire(self, building.position, stomp.radius, stomp.color)
+		_fluids.burst(building.position, stomp.radius))
 
 	_improvements = Improvements.new()
 	_improvements.name = "Improvements"

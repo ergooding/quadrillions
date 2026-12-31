@@ -8,6 +8,7 @@ Work that has to be done for thousands of natives or for every cell of the map, 
 | `Swarm` | all natives at once: moving, being slowed, stunned and poisoned, targets, buckets, the thrown and the dead, their pictures | `HordeManager`, `TowerSystem`, `EnemyIndex` |
 | `SwarmBody`, `WeaponCore`, `FlightCore` | the numbers of one native, one weapon and one flight, which scripts extend | `FlowBody`, `Weapon`, `Flight` |
 | `GroundMesher` | the triangles of the ground | `GroundField` |
+| `FluidCore` | drops that fly, and the layer of fluid on the ground and walls | `Fluids` |
 | `Flood` | the nearest deposit on foot | `Gathering` |
 
 ## Rules

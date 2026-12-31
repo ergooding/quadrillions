@@ -2,6 +2,7 @@
 #include "flight.h"
 #include "flood.h"
 #include "flow_core.h"
+#include "fluid_core.h"
 #include "ground_mesher.h"
 #include "swarm.h"
 
@@ -20,6 +21,7 @@ static void start(ModuleInitializationLevel level) {
 		GDREGISTER_CLASS(quadrillions::Swarm);
 		GDREGISTER_CLASS(quadrillions::Flood);
 		GDREGISTER_CLASS(quadrillions::FlowCore);
+		GDREGISTER_CLASS(quadrillions::FluidCore);
 		GDREGISTER_CLASS(quadrillions::GroundMesher);
 	}
 }

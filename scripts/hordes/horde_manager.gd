@@ -205,8 +205,8 @@ var shots: Shots = null:
 		shots = value
 		deaths.shots = value
 
-## The spots that the smallest leave when they die, and the player's units.
-var splats: Splats = null
+## What sprays out of whoever is hit, and lies on the ground then. Set by main.gd before add_child.
+var fluids: Fluids = null
 
 ## Where the crowd darkens the ground and each other, or null.
 var crowd_shade: CrowdShade = null
@@ -263,9 +263,7 @@ func _ready() -> void:
 	native_buildings.map = map
 	add_child(native_buildings)
 	_build_spawner()
-	splats = Splats.new()
-	add_child(splats)
-	deaths.splats = splats
+	deaths.fluids = fluids
 	deaths.take_back = _take_back
 	deaths.blew_up.connect(exploded.emit)
 	add_child(deaths)
@@ -422,7 +420,7 @@ func clear_units() -> void:
 	_compact_dead_units()
 	_bodies.clear()
 	deaths.clear()
-	splats.clear()
+	fluids.core.clear()
 	_draw_units(true)
 
 
@@ -760,11 +758,16 @@ func _take_back(u: HordeUnit) -> void:
 
 
 func _splat(u: HordeUnit, way: Vector3) -> void:
-	if not u.is_seen:
-		return
-	var at := u.drawn_position()
-	splats.add(at, way, u.data.height * u.size, u.data.color.darkened(0.05))
-	shots.spray(at, way, u.data.height * u.size, u.data.color.darkened(0.1))
+	if u.is_seen:
+		fluids.mark(u.drawn_position(), way, u.data.height * u.size, fluids.color_of(u.data))
+
+
+## All the fluid that was left in one who died of a blow.
+func _bleed_out(u: HordeUnit, blow: Blow, lost: float) -> void:
+	if u.is_seen:
+		fluids.kill(u.data, u.drawn_position(), u.data.height * u.size, blow, lost)
+	else:
+		fluids.leave(u.data, u.position, u.data.height * u.size)
 
 
 # ---------------------------------------------------------------------------
@@ -1073,7 +1076,20 @@ func hit_building(building: Node3D, damage: float, types: PackedInt32Array) -> v
 		recorder.took(attacker, data, minf(taken, left), taken >= left, building.position)
 	if sounds != null and left > 0.0:
 		sounds.building_hit(data, building.position)
+	if data.fluids > 0 and left > 0.0:
+		_bleed_building(building, data, taken, left)
 	BuildGrid.damage_building(building, taken)
+
+
+## The same for a building that has fluids, which are those that walk.
+func _bleed_building(building: Node3D, data: BuildingData, taken: float, left: float) -> void:
+	var full := BuildGrid.full_health_of(building)
+	if taken < left:
+		var out := Vector3.RIGHT.rotated(Vector3.UP, randf() * TAU)
+		fluids.hurt(data, building.position + out * data.footprint.x * 0.5, data.height, out, taken / full)
+		return
+	var blow := Blow.new(Blow.Cause.BLAST)
+	fluids.kill(data, building.position, data.height, blow, 1.0 - left / full)
 
 
 ## True if whoever attacks a wall now can bring it down: by itself, or because somebody else has hit
@@ -1659,6 +1675,9 @@ func damage_unit(
 			unit, way, taken, attack.types if attack != null else types), lost)
 	else:
 		deaths.hurt(unit)
+		if unit.is_seen and not _is_fire and way != Vector3.ZERO:
+			fluids.hurt(
+				unit.data, unit.drawn_position(), unit.data.height * unit.size, way, taken / unit.most_hp)
 
 
 ## One of the player's has killed a native, or nobody in particular has.
@@ -1784,13 +1803,17 @@ func _die(unit: HordeUnit, looted: bool, blow: Blow = null, lost: float = 0.0) -
 	if ability != null:
 		var torn := Blow.new(Blow.Cause.BLAST)
 		torn.force = 1.0
+		_bleed_out(unit, torn, lost)
 		deaths.add_native(unit, torn, lost)
 		unit.flight = null   # nothing else is left of it
 		attacker = unit.data
 		attacker_id = unit.get_instance_id()
 		_go_off(at, ability)
 	else:
-		_leave_body(unit, blow if blow != null else Blow.new(), lost)
+		if blow == null:
+			blow = Blow.new()
+		_bleed_out(unit, blow, lost)
+		_leave_body(unit, blow, lost)
 
 
 ## An enemy bursts, and hurts what the player has around it.

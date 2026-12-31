@@ -55,6 +55,7 @@ const float DEEP_SHADE = 0.45;
 #include "res://scripts/map/ground_heights.gdshaderinc"
 #include "res://scripts/weather/weather.gdshaderinc"
 #include "res://scripts/effects/crowd_shade.gdshaderinc"
+#include "res://scripts/effects/fluid.gdshaderinc"
 // How rough the light finds the ground. ROUGHNESS itself stays at 1, or Outlines would take wet ground
 // and water for models, and paint them black where they are seen from low down.
 varying float dullness;
@@ -356,6 +357,36 @@ void fragment() {
 		gloss = mix(gloss, 0.80, water);
 		// Its surface is level.
 		NORMAL = normalize(mix(NORMAL, (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz, water));
+	}
+	// What fights left. It hides less while the player is planning.
+	vec4 fluid = fluid_at(fine);
+	float ragged = 0.0022 + 0.0060 * noise(fine * 3.1 + 21.0) + 0.0020 * noise(fine * 8.0);
+	if (fluid.a > ragged) {
+		float shown_of = mix(1.0, 0.45, planning);
+		// Thin and old it is a stain. From here on it is a wet layer.
+		float layer = step(0.0085 + 0.0045 * noise(fine * 2.3 + 60.0), fluid.a);
+		float thick = stepped(clamp((fluid.a - 0.006) * 11.0, 0.0, 1.0), 6.0, grain);
+		vec3 wet = fluid_color(fluid.rgb, thick);
+		wet *= mix(1.0, 0.72, step(fluid.a, ragged * 1.5) * layer);
+		vec3 stained = ground * mix(vec3(1.0), fluid.rgb, 0.75) * 0.62 + wet * 0.18;
+		vec3 covered = mix(stained, wet, layer * mix(0.90, 0.55, is_water));
+		ground = mix(ground, covered, shown_of);
+		// It bulges at its edges and trembles a little where it is deep.
+		vec2 leans = vec2(
+			fluid_at(fine + vec2(0.14, 0.0)).a - fluid_at(fine - vec2(0.14, 0.0)).a,
+			fluid_at(fine + vec2(0.0, 0.14)).a - fluid_at(fine - vec2(0.0, 0.14)).a);
+		vec2 lumps = vec2(noise(fine * 3.4 + weather_time * 0.25), noise(fine * 3.4 + 50.0 - weather_time * 0.21)) - 0.5;
+		bump = mix(bump, vec3(-leans.x * 13.0 + lumps.x * 0.55, 0.0, -leans.y * 13.0 + lumps.y * 0.55), layer * shown_of);
+		gloss = max(gloss, layer * 0.86 * shown_of);
+		// The sky in it, in hard patches that slide as one looks around, and a bright line where it
+		// bulges towards the light.
+		vec3 seen = (INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz;
+		float sheen = noise((fine + seen.xz * 1.6) * vec2(1.5, 2.3) + lumps * 1.8 + 12.0);
+		float deep_enough = clamp((fluid.a - 0.010) * 45.0, 0.0, 1.0);
+		// Thin and curved, as in a comic: whole patches of it looked like milk.
+		float lit = step(abs(sheen - 0.66), 0.012 + 0.020 * deep_enough) * step(0.5, noise(fine * 0.9 + 31.0));
+		lit += step(0.012, dot(leans, vec2(0.6, 0.8))) * 0.3;
+		ground += (vec3(0.10) + fluid.rgb * 0.30) * min(lit, 1.0) * layer * shown_of * (0.35 + 0.65 * deep_enough);
 	}
 	NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(bump, 0.0)).xyz);
 	if (cell.x <= 0.0 || cell.y <= 0.0 || cell.x >= map_size || cell.y >= map_size) {

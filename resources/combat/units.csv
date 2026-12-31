@@ -1,20 +1,20 @@
-type,size,job,health,members,damage_type,damage,interval,range,full_range,far_share,least_range,blast_radius,throw_radius,against_buildings,close_type,close_damage,close_interval,close_range,close_throw_radius,burst_type,burst_damage,burst_radius,burst_throw_radius,heal_amount,heal_interval,heal_radius,speed,armor_type,against_generic,against_piercing,against_explosive,against_slash,against_pierce,against_crush
-worker,,,40,1,,,,,,,,,,,,,,,,,,,,,,,4.5,,,,,,,
-quarrier,,,45,1,,,,,,,,,,,,,,,,,,,,,,,4,,,,,,,
-woodcutter,,,45,1,,,,,,,,,,,,,,,,,,,,,,,4,,,,,,,
-stalker,small-medium,striker,,1,slash,,0.55,1.1,,,,,,,,,,,,,,,,,,,5.4,,,,,,,
-marksman,small-medium,shooter,,1,generic,,1,7,,,,,,,,,,,,,,,,,,,3.6,,50,25,0,-50,0,0
-warden,small-medium,line,220,1,slash,2,0.8,1.9,,,,,,,,,,,,,,,,,,,4.2,,0,,,0,,
-mender,medium-large,support,,1,,,,,,,,,,,,,,,,,,,,5,1.5,5,3,,,,,,,
-lure,small-medium,crowd shaping,130,1,slash,,1,1.1,,,,,,,,,,,,,,,,,,,4.6,,,,,,,
-breaker,medium,siege,,1,crush,,1.6,1.9,,,,,,2,,,,,,,,,,,,,3.6,,0,-25,-25,50,-50,0
-grinder,medium,splash,,1,generic,12,1.8,3.2,1.4,0.3,,,,,,,,,,,,,,,,,3.1,,,,,,,
-revenant,medium-large,striker,,1,slash,,0.8,1.4,,,,,,,,,,,,,,,,,,,4.2,,,,,,,
-martyr,medium,line,,1,crush,,1,1.7,,,,,,,,,,,,explosive,700,3.2,5.5,,,,3.8,,,,,,,
-mauler,medium,line,,8,crush+slash,,0.7,1.1,,,,,,,,,,,,,,,,,,,3.5,,,,,,,
-spitter,medium,shooter,,6,generic,,0.9,6,,,,,,,,,,,,,,,,,,,3.2,,,,,,,
-bulwark,medium,crowd shaping,,4,crush,,1.2,1.1,,,,,,,,,,,,,,,,,,,2.6,,,,,,,
-impaler,medium-large,shooter,,1,piercing,,3,10,,,,,,,,,,,,,,,,,,,2.4,,,,,,,
-lobber,medium-large,splash,,1,explosive,,2.4,9,,,2.5,1.7,,,,,,,,,,,,,,,2.6,,,,,,,
-strider,large,line,,1,generic,,0.9,7,,,,,,,crush,14,1.9,2.6,2.9,,,,,,,,2.8,,,,,,,
-behemoth,large,line,,1,crush,,2.8,3.4,,,,,3.8,,,,,,,,,,,,,,1.7,,,,,,,
+type,size,job,health,members,damage_type,damage,interval,range,full_range,far_share,least_range,blast_radius,throw_radius,against_buildings,close_type,close_damage,close_interval,close_range,close_throw_radius,burst_type,burst_damage,burst_radius,burst_throw_radius,heal_amount,heal_interval,heal_radius,speed,armor_type,against_generic,against_piercing,against_explosive,against_slash,against_pierce,against_crush,fluids
+worker,,,40,1,,,,,,,,,,,,,,,,,,,,,,,4.5,,,,,,,,1
+quarrier,,,45,1,,,,,,,,,,,,,,,,,,,,,,,4,,,,,,,,1
+woodcutter,,,45,1,,,,,,,,,,,,,,,,,,,,,,,4,,,,,,,,1
+stalker,small-medium,striker,,1,slash,,0.55,1.1,,,,,,,,,,,,,,,,,,,5.4,,,,,,,,
+marksman,small-medium,shooter,,1,generic,,1,7,,,,,,,,,,,,,,,,,,,3.6,,50,25,0,-50,0,0,
+warden,small-medium,line,220,1,slash,2,0.8,1.9,,,,,,,,,,,,,,,,,,,4.2,,0,,,0,,,
+mender,medium-large,support,,1,,,,,,,,,,,,,,,,,,,,5,1.5,5,3,,,,,,,,
+lure,small-medium,crowd shaping,130,1,slash,,1,1.1,,,,,,,,,,,,,,,,,,,4.6,,,,,,,,
+breaker,medium,siege,,1,crush,,1.6,1.9,,,,,,2,,,,,,,,,,,,,3.6,,0,-25,-25,50,-50,0,
+grinder,medium,splash,,1,generic,12,1.8,3.2,1.4,0.3,,,,,,,,,,,,,,,,,3.1,,,,,,,,
+revenant,medium-large,striker,,1,slash,,0.8,1.4,,,,,,,,,,,,,,,,,,,4.2,,,,,,,,
+martyr,medium,line,,1,crush,,1,1.7,,,,,,,,,,,,explosive,700,3.2,5.5,,,,3.8,,,,,,,,
+mauler,medium,line,,8,crush+slash,,0.7,1.1,,,,,,,,,,,,,,,,,,,3.5,,,,,,,,1
+spitter,medium,shooter,,6,generic,,0.9,6,,,,,,,,,,,,,,,,,,,3.2,,,,,,,,1
+bulwark,medium,crowd shaping,,4,crush,,1.2,1.1,,,,,,,,,,,,,,,,,,,2.6,,,,,,,,2
+impaler,medium-large,shooter,,1,piercing,,3,10,,,,,,,,,,,,,,,,,,,2.4,,,,,,,,
+lobber,medium-large,splash,,1,explosive,,2.4,9,,,2.5,1.7,,,,,,,,,,,,,,,2.6,,,,,,,,
+strider,large,line,,1,generic,,0.9,7,,,,,,,crush,14,1.9,2.6,2.9,,,,,,,,2.8,,,,,,,,
+behemoth,large,line,,1,crush,,2.8,3.4,,,,,3.8,,,,,,,,,,,,,,1.7,,,,,,,,

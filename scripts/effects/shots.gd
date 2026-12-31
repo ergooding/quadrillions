@@ -447,33 +447,6 @@ func _light_up(at: Vector3, strength: float, color: Color) -> void:
 	_next_light = (_next_light + 1) % LIGHTS
 
 
-## Drops that fly off somebody at a spot on flat ground who was hit towards a way.
-func spray(at: Vector3, way: Vector3, height: float, color: Color) -> void:
-	var from := Terrain.lift(at) + Vector3.UP * height * 0.5
-	for i: int in range(5):
-		var out := way * randf_range(0.5, 3.0) + _anywhere(1.3) + Vector3.UP * randf_range(1.5, 3.5)
-		_add(Bit.CHUNK, from, out, height * randf_range(0.14, 0.3), height * 0.08, 14.0, 0.0,
-			randf_range(0.25, 0.45), color)
-
-
-## The same for the fluid that shoots out of a unit under pressure. from has the height
-## included, and force is how fast it comes. Some of it comes as a jet.
-func gush(
-		from: Vector3, way: Vector3, drops: int, force: float, height: float, color: Color) -> void:
-	var jet := (way + _anywhere(1.0) + Vector3.UP * 0.9).normalized()
-	for i: int in range(drops):
-		var out := (jet if i % 3 != 0 else (_anywhere(1.0) + Vector3.UP * 0.6).normalized())
-		out = (out + _anywhere(0.18)) * randf_range(2.0, 4.8) * force
-		var size := sqrt(height) * randf_range(0.05, 0.13)
-		_add(Bit.CHUNK, from, out, size, size * 0.4, 12.0, randf() * 0.05, randf_range(0.35, 0.65),
-			color.lightened(0.25) if i % 4 == 0 else color)
-
-
-## One drop, from something that flies.
-func drip(from: Vector3, velocity: Vector3, size: float, color: Color) -> void:
-	_add(Bit.CHUNK, from, velocity + _anywhere(0.4), size, size * 0.3, 10.0, 0.0, 0.4, color)
-
-
 ## A puff of smoke and an ember behind something that an explosion threw.
 func trail(from: Vector3, size: float) -> void:
 	_add(Bit.SMOKE, from, _anywhere(0.3), size * 0.5, size * 1.3, -0.2, 0.0, randf_range(0.35, 0.7),

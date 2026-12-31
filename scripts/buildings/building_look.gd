@@ -295,6 +295,7 @@ static func finished_material(tint: Color, harm: int = 0, pattern: int = 0) -> S
 		material.set_shader_parameter("skins", SKINS)
 		material.set_shader_parameter("made", MADE)
 		CrowdShade.follow(material)
+		Fluids.follow(material)
 		material.set_shader_parameter("harm", float(harm) / HARM_STEPS)
 		material.set_shader_parameter("harm_pattern", float(pattern))
 		_finished[key] = material
@@ -307,6 +308,7 @@ static func moving_material(tint: Color) -> ShaderMaterial:
 		var material: ShaderMaterial = finished_material(tint).duplicate()
 		material.set_shader_parameter("ripples", 0.0)
 		CrowdShade.follow(material)
+		Fluids.follow(material)
 		_finished[tint] = material
 	return _finished[tint]
 

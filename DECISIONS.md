@@ -10,6 +10,19 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-31
 
+### Big fights are wet, with a fluid engine
+This replaces the splats of "Natives fall the way they were shot, and the smallest splat". How everybody falls stays.
+- **Decided by Evan:** things should feel wet when the player goes through tons of units, with the wetness flying around and piling up. A fluid engine in C++ does it, so that it is fast. Units have a `fluids` property that says how much they give off, 1 for a small one and up to 10 for larger ones. Spurting and spraying are encouraged. (#94)
+- **Result:** in `main`. What comes out of units and locals sprays, spurts, hits walls and runs down them, and lies in pools that flow downhill and around buildings. In the cloud it takes about half a millisecond of a tick with 5,000 locals.
+- **Unconfirmed:**
+  - The number for each size: small 1, small to medium 2, medium 4, medium to large 6, large 8, large to huge 9, huge 10. Squads have it for each member: 1 in a Mauler or Spitter squad and 2 in a Bulwark. Workers have 1.
+  - That up to 45% of it comes with hits, by the health lost, and the rest at death, and that whoever burns loses most of it as steam.
+  - The colors: those of the locals are the color of the type, mostly turned to blood red. Units keep the ones they had.
+  - That a thin film dries within about a minute and a deep pool takes many, and that rivers and lakes thin it out.
+  - That walls get splashed and whoever stands in a pool is wet up to the knees, that walking through one splashes, and that explosions throw pools up.
+  - That it fades to a stain while planning, so that the cells stay readable.
+  - That it is only a look: nobody slips or slows down in it. It isn't saved, so a loaded game starts dry.
+
 ### New towers aim at what the settings say
 - **Decided by Evan:** the settings have defaults for what towers aim at, such as Toughest for Gun Towers and Nearest for Scatter Towers. (#93) The tooltip of the target button changes with each click, without moving the cursor off and on again. (#92)
 - **Result:** in `main`. F10 has a page "Towers" with the Gun Tower, the Scatter Tower and the Mortar. Every open tooltip now follows the game, not just this one.
@@ -1285,6 +1298,8 @@ Costs must be easy to read. The interface moves up slightly in resolution, towar
 - **Unconfirmed:** the look: dark stone, bronze rods and studs, letters with small feet, and icons that are pictures of the actual models. That tooltips show upkeep and training time next to the price. Larger buttons, and a slightly taller top bar and middle panel.
 
 ### Natives fall the way they were shot, and the smallest splat
+The splats were replaced on 2026-12-31, see "Big fights are wet, with a fluid engine".
+
 A native that is killed falls over in the direction of the shot. The smallest ones burst into a splat instead.
 - **Why:** Evan's request. No reason recorded.
 - **Result:** in `main`. It is only a look.

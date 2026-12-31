@@ -95,7 +95,7 @@ var _crowding := Crowding.new()
 func _ready() -> void:
 	_traits = UnitTraits.new(self, horde_manager)
 	deaths.shots = shots
-	deaths.splats = horde_manager.splats
+	deaths.fluids = horde_manager.fluids
 	add_child(deaths)
 	NavManager.navmesh_updated.connect(_on_navmesh_updated)
 	BuildGrid.buildings_changed.connect(func() -> void: _check_stands = true)
@@ -434,6 +434,9 @@ func _take(
 	if unit.blow.cause != Blow.Cause.FIRE:
 		_remember_attacker(unit)
 	_traits.on_hurt(unit)
+	if unit.is_alive() and unit.blow.cause != Blow.Cause.FIRE:
+		horde_manager.fluids.hurt(
+			unit.data, at, unit.data.height, unit.blow.way, minf(unit.blow.force, 1.0))
 	_count_members(unit, at)
 	if not unit.is_alive():
 		var ability := BurstAbility.of(unit.data)
@@ -1300,6 +1303,7 @@ func _show_death(unit: PlayerUnit) -> void:
 	if burst != null:
 		unit.blow.force = 1.0   # it blew itself up
 	if unit.squad == null:
+		_bleed_out(unit, unit.position, unit.blow)
 		deaths.add(
 			unit.data, unit.position, unit.mover.facing, unit.pose, unit.blow, unit.flight)
 		return
@@ -1307,9 +1311,16 @@ func _show_death(unit: PlayerUnit) -> void:
 		_show_death_of(member, unit)
 
 
+## All the fluid that was left in one, or in one of a squad.
+func _bleed_out(unit: PlayerUnit, at: Vector3, blow: Blow) -> void:
+	var lost := 0.0 if unit.squad != null else clampf(1.0 - blow.force, 0.0, 1.0)
+	horde_manager.fluids.kill(unit.data, at, unit.data.height, blow, lost)
+
+
 func _show_death_of(member: Squad.Member, unit: PlayerUnit) -> void:
 	var blow := Blow.new(unit.blow.cause, unit.blow.way)
 	blow.force = unit.blow.force
+	_bleed_out(unit, member.position, blow)
 	deaths.add(unit.data, member.position, member.facing, member.pose, blow, member.flight)
 
 
