@@ -1,5 +1,5 @@
 armor_type,generic,piercing,explosive,slash,pierce,crush,closes,holds,shares
-light,-25,25,0,-25,25,25,0,0,2
+light,-25,25,0,-25,25,25,0,0,1
 medium,25,-25,-25,25,-50,0,1,4,1
 heavy,50,-50,0,50,0,-25,2,12,1
 building,50,25,-50,50,50,-25,0,0,0
