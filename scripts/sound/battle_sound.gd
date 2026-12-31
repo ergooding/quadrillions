@@ -17,6 +17,7 @@ var camera_rig: CameraRig = null
 var vision: Vision = null
 var selection: Selection = null
 var fire: Fire = null
+var fluids: Fluids = null
 
 var ear := SoundEar.new()
 var voices := SoundVoices.new()
@@ -28,7 +29,7 @@ var mixer := SoundMixer.new()
 ## What is always heard of the selected thing.
 var _own: AudioStreamPlayer3D = null
 var _switch: AudioStreamPlayer3D = null
-## Those whose steps are heard: who -> [where it was, how far it is to its next step].
+## Those whose steps are heard: who -> [where it was, how far it is to its next step, whether it was in water].
 var _walks: Dictionary = {}
 ## How many giants have walked since the last frame, and in the one before.
 var _giants: int = 0
@@ -175,7 +176,8 @@ static func _death_of(data: EntityData, usual: SoundKind) -> SoundKind:
 # ---------------------------------------------------------------------------
 
 ## Whoever is selected is heard as it walks, everybody in it, so that an army is a cacophony.
-## Giants always are. Nobody makes a noise while standing.
+## Giants always are, and so is everybody who walks through something wet. Nobody makes a noise
+## while standing.
 func _hear_steps() -> void:
 	var before := _walks
 	_walks = {}
@@ -186,40 +188,57 @@ func _hear_steps() -> void:
 		if set == null or set.step == null or unit.flight != null:
 			continue
 		var is_selected := selection.own_units.has(unit)
-		if not is_selected and not set.is_always_heard:
-			continue
+		var is_in_water := unit.depth >= Wading.LEAST_DEPTH
 		var length := set.step_length if set.step_length > 0.0 else unit.data.stride
 		if unit.squad == null:
-			_walk(unit, unit.position, set, length, is_selected, before)
+			_walk(unit, unit.position, set, length, is_selected, unit.data.radius, is_in_water, before)
 			continue
 		for member: Squad.Member in unit.squad.members:
 			if member.flight == null:
-				_walk(member, member.position, set, length, is_selected, before)
+				_walk(
+					member, member.position, set, length, is_selected, unit.data.radius, is_in_water, before)
 	for building: Node3D in BuildGrid.walking_buildings():
-		var set := (building.get_meta("building_data") as BuildingData).sound
+		var data: BuildingData = building.get_meta("building_data")
+		var set := data.sound
 		if set != null and set.step != null:
 			_walk(
 				building, building.position, set, set.step_length,
-				selection.buildings.has(building), before)
+				selection.buildings.has(building), data.footprint.x * 0.5, false, before)
 
 
 func _walk(
 		who: Object, at: Vector3, set: SoundSet, length: float, is_selected: bool,
-		before: Dictionary) -> void:
+		radius: float, is_in_water: bool, before: Dictionary) -> void:
 	var walk: Array = before.get(who, [])
 	if walk.is_empty():
 		# Nobody in a group walks in step.
-		walk = [at, randf() * length]
+		walk = [at, randf() * length, is_in_water]
 	var way := Vector2(at.x - walk[0].x, at.z - walk[0].z).length()
 	walk[0] = at
 	if set.is_always_heard and way > 0.0:
 		_giants += 1
 	walk[1] -= way
-	if walk[1] <= 0.0:
-		walk[1] = length
+	var goes_in: bool = is_in_water and not walk[2]
+	_walks[who] = walk
+	if walk[1] > 0.0 and not goes_in:
+		return
+	walk[1] = length
+	# Only now, so that nobody who fights at the edge goes in again and again.
+	walk[2] = is_in_water
+	_hear_wet(at, radius, is_in_water, goes_in, is_selected)
+	# Under water a foot makes no noise of its own, but the motor of a giant does.
+	if set.is_always_heard or is_selected and not is_in_water:
 		var is_one_of_many := set.step_in_group != null and _giants_before >= recipe.giants_from
 		voices.hear(set.step_in_group if is_one_of_many else set.step, at, 1.0, is_selected)
-	_walks[who] = walk
+
+
+## The same step, by what it goes through.
+func _hear_wet(at: Vector3, radius: float, is_in_water: bool, goes_in: bool, is_selected: bool) -> void:
+	var size := maxf(radius / recipe.wet_radius, 1.0)
+	if is_in_water:
+		voices.hear(recipe.slosh, at, size * (recipe.plunge if goes_in else 1.0), is_selected)
+	elif fluids.core.amount_at(at) >= recipe.goo_from:
+		voices.hear(recipe.goo, at, size, is_selected)
 
 
 # ---------------------------------------------------------------------------

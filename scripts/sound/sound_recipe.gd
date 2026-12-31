@@ -19,6 +19,15 @@ extends Resource
 @export var lowering: SoundKind = null
 ## The feed changes over to somebody, or back.
 @export var switch: SoundKind = null
+## Each step through water, and through what lies on the ground after a fight, see Fluids.
+@export var slosh: SoundKind = null
+@export var goo: SoundKind = null
+## It counts as one step for a body with so large a radius, and as more for a larger one.
+@export var wet_radius: float = 0.3
+## So many times as much for the step that goes into the water.
+@export var plunge: float = 3.0
+## So thick has it to lie on the ground, in cells. Fluids splash from Fluids.NUMBERS.stirred on.
+@export var goo_from: float = 0.022
 
 @export_group("Crowds")
 @export var crowd_layers: Array[CrowdLayer] = []

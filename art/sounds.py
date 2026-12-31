@@ -1030,6 +1030,66 @@ def step_wheel_many():
     return gather(step_wheel, 4, 0.15, 0.6)
 
 
+# What one walks through. In water it is heard instead of the step.
+
+def bubble(low, high, length):
+    """Air that comes up: a small note that rises. The tighter the fluid, the slower."""
+    return tone(length, low, high, length * 0.7) * fade(length, length * 0.25, length * 0.28)
+
+
+def slosh(size=1.0):
+    """A leg pushes through water: it swells, folds over behind the leg, and drips."""
+    length = 0.62 * size ** 0.35
+    t = seconds(length)
+    push = np.sin(np.pi * np.minimum(t / (length * 0.72), 1.0)) ** 1.6
+    lapping = 0.35 + np.abs(noise(length, 5, 22)) ** 1.3
+    out = noise(length, 190 / size ** 0.5, 1250 / size ** 0.4) * push * lapping * 0.5
+    # The lighter part of it comes later, where the water folds over.
+    late = np.exp(-((t - length * 0.42) / (length * 0.16)) ** 2)
+    out += noise(length, 900, 2600) * late * np.abs(noise(length, 12, 60)) * 0.32
+    out += noise(length, 60, 240 / size ** 0.4) * push * 0.28 * size ** 0.5
+    for _ in range(rng.integers(5, 9)):
+        low = rng.uniform(260, 620) / size ** 0.4
+        put_once(out, bubble(low, low * rng.uniform(1.4, 2.1), rng.uniform(0.035, 0.07)),
+                 length * rng.uniform(0.25, 0.85), rng.uniform(0.12, 0.38))
+    return crush(out, 1.1)
+
+
+def slosh_many():
+    """Several at once, or one who is large."""
+    out = gather(lambda: slosh(1.5), 4, 0.28, 1.05)
+    return out + weight(1.05, 50, 230, 0.12) * 0.9
+
+
+def goo(size=1.0):
+    """A foot goes into something thick and comes out again: a slap, a slow squelch, and a suck that
+    lets go. No spray, and hardly anything high."""
+    length = 0.66 * size ** 0.35
+    out = noise(length, 90 / size ** 0.4, 460 / size ** 0.4) * fade(length, 0.006, 0.03) * 0.55
+    # It closes around the foot in slow gulps.
+    gulps = np.abs(noise(length, 4, 17)) ** 1.8
+    out += noise(length, 150 / size ** 0.4, 820 / size ** 0.3) * gulps * fade(length, 0.07, 0.17) * 0.5
+    # Sticky: small films tear, close together.
+    pull = length * 0.5
+    for _ in range(rng.integers(12, 20)):
+        put_once(out, noise(0.014, 500, 1900) * fade(0.014, 0.001, 0.003),
+                 pull * rng.uniform(0.4, 1.15), rng.uniform(0.05, 0.16))
+    for _ in range(3):
+        low = rng.uniform(95, 190) / size ** 0.4
+        put_once(out, bubble(low, low * rng.uniform(1.8, 2.8), rng.uniform(0.09, 0.15)),
+                 length * rng.uniform(0.12, 0.45), rng.uniform(0.3, 0.55))
+    # And it lets go.
+    low = rng.uniform(130, 180) / size ** 0.4
+    put_once(out, bubble(low, low * 3.2, 0.13), pull, 0.8)
+    put_once(out, noise(0.05, 250, 1100) * fade(0.05, 0.002, 0.012), pull + 0.055, 0.4)
+    return crush(out, 1.4)
+
+
+def goo_many():
+    out = gather(lambda: goo(1.5), 4, 0.3, 1.1)
+    return out + weight(1.1, 45, 200, 0.12) * 0.9
+
+
 # Deaths: what is left of somebody falls down.
 
 def death_city():
@@ -1116,7 +1176,7 @@ ONCE = [squish, squish_many, squish_close, squish_afar, ping, ping_many, ping_cl
         slash_many, maul, maul_many, shield, slam, piston, spear, spear_many, sword, sword_many,
         butt, butt_many, gears, gears_many, lance, ram, steam, steam_many, servo_step,
         servo_step_large, servo_step_huge, giant_foot, step_claws, step_claws_many, step_wet,
-        step_wet_many, step_walker, step_walker_many, step_wheel, step_wheel_many, death_city,
+        step_wet_many, slosh, slosh_many, goo, goo_many, step_walker, step_walker_many, step_wheel, step_wheel_many, death_city,
         death_kingdom, death_industry, death_clockwork, death_horse, death_timber, death_boiler,
         explosion_close, burst_close, landing_close, collapse_close, claw_close, slash_close,
         maul_close, shield_close, slam_close, piston_close, spear_close, sword_close, butt_close,
@@ -1129,7 +1189,7 @@ BLOWS = [squish, squish_many, squish_close, squish_afar, ping, ping_many, ping_c
          maul_many, shield, slam, piston, spear, spear_many, sword, sword_many, butt, butt_many,
          gears, gears_many, lance, ram, steam, steam_many, claw_close, slash_close, maul_close,
          shield_close, slam_close, piston_close, spear_close, sword_close, butt_close, gears_close,
-         lance_close, ram_close, steam_close]
+         lance_close, ram_close, steam_close, slosh, slosh_many, goo, goo_many]
 
 
 # --- Alerts ------------------------------------------------------------------------------------
