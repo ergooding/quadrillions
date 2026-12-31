@@ -39,6 +39,8 @@ class Entry:
 	## For a building that trains units: its flag, and the id its units know it by.
 	var rally: Variant = null
 	var trainer_id: int = 0
+	## For a building that sends things to orbit: what it keeps sending.
+	var schedule: Array = []
 
 	## Its level now, or the one it comes back with.
 	func level() -> BuildingData:
@@ -68,6 +70,8 @@ var construction: Construction = null
 var training: Training = null
 var unit_manager: UnitManager = null
 var forestry: Forestry = null
+## Set right after it is made, which is later.
+var orbit: Orbit = null
 
 var _undo: Array[Step] = []
 var _redo: Array[Step] = []
@@ -262,6 +266,7 @@ func _on_building_removing(node: Node3D) -> void:
 	if not BuildGrid.is_site(node):
 		entry.is_lowered = BuildGrid.is_lowered(node)
 		entry.health = BuildGrid.get_health(node)
+		entry.schedule = orbit.schedule_of(node).duplicate()
 		if TrainAbility.of(entry.data) != null:
 			entry.rally = training.rally_of(node)
 			entry.trainer_id = node.get_instance_id()
@@ -294,6 +299,7 @@ func _on_building_registered(node: Node3D, _data: BuildingData, _cell: Vector2i)
 	if entry.is_lowered:
 		BuildingLook.of(node).show_lowered(1.0)
 		BuildGrid.set_lowered([node], true)
+	orbit.set_schedule(node, entry.schedule)
 	if entry.rally != null:
 		unit_manager.change_trainer(entry.trainer_id, node)
 		training.set_rally(node, entry.rally)

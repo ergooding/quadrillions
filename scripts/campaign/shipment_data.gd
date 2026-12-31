@@ -12,6 +12,10 @@ var resource: String = ""
 var amount: int = 0
 var is_up: bool = true
 
+## True for one that goes again and again: the action that puts it on the schedule of a building,
+## and every shipment that leaves because of that. Only what goes up can.
+var repeats: bool = false
+
 
 static func create(p_resource: String, p_amount: int, up: bool) -> ShipmentData:
 	var result := ShipmentData.new()
@@ -23,4 +27,13 @@ static func create(p_resource: String, p_amount: int, up: bool) -> ShipmentData:
 	result.display_name = "%s %d %s" % [
 		"Send up" if up else "Bring down", p_amount, Economy.display_name(p_resource).to_lower()
 	]
+	return result
+
+
+## The action that has a building send a resource up for as long as it is on its schedule.
+static func create_repeating(p_resource: String, p_amount: int) -> ShipmentData:
+	var result := create(p_resource, p_amount, true)
+	result.repeats = true
+	result.display_name = "Keep sending %d %s" % [
+		p_amount, Economy.display_name(p_resource).to_lower()]
 	return result
