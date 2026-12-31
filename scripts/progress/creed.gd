@@ -19,6 +19,11 @@ extends Resource
 @export var cold_slows: float = 0.0
 @export var stuns_longer: float = 0.0
 @export var poison_damage: float = 0.0
+## A bolt that jumps on to a local who is slowed doesn't use up one of its jumps, so many times.
+## HordeManager.leap.
+@export var slowed_jumps: float = 0.0
+## What happens when two elements meet. HordeManager.react.
+@export var reactions: Array[Reaction] = []
 
 @export_group("Ground")
 ## For every cell that a local has walked where the player can build, it takes this share more
@@ -66,6 +71,7 @@ func add(other: Creed, count: int = 1) -> void:
 	for property: Dictionary in get_script().get_script_property_list():
 		if property.type == TYPE_FLOAT:
 			set(property.name, get(property.name) + other.get(property.name) * count)
+	reactions.append_array(other.reactions)
 
 
 ## True while the money in store makes towers stronger.

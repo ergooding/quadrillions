@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="FactionAsset" format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/faction_asset.gd" id="faction_asset"]
+[ext_resource type="Script" path="res://scripts/progress/creed.gd" id="creed"]
+[ext_resource type="Script" path="res://scripts/abilities/element.gd" id="element"]
+[ext_resource type="Resource" path="res://resources/elements/cold.tres" id="cold"]
+[ext_resource type="Resource" path="res://resources/elements/lightning.tres" id="lightning"]
+
+[sub_resource type="Resource" id="Creed"]
+script = ExtResource("creed")
+slowed_jumps = 6.0
+
+[resource]
+script = ExtResource("faction_asset")
+id = "the_long_handshake"
+display_name = "The Long Handshake"
+description = "They were holding hands for warmth. All nine got the message at once, and none of them has let go."
+school = 1
+rule = "Lightning jumps on to a slowed local without using up one of its jumps, up to {0} times per bolt"
+amounts = PackedFloat32Array(6)
+creed = SubResource("Creed")
+is_about_towers = true
+elements = Array[ExtResource("element")]([ExtResource("cold"), ExtResource("lightning")])

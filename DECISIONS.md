@@ -10,6 +10,17 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-31
 
+### Doctrines that make two elements react
+- **Decided by Evan:** some doctrines are elemental synergies that the player can unlock, "like stunning a burning unit using electricity causes it to explode". Evan picked all four of [issue #95](https://github.com/ergooding/quadrillions/issues/95): burning and stunned by lightning explodes, poisoned and set on fire bursts into a cloud, a bolt goes on through the slowed, and the slowed shatter when an explosion kills them.
+- **Result:** in `main`, as Spark and Tallow, Foul Incense, The Long Handshake and Breaking Bread.
+- **Unconfirmed:**
+  - The names and texts, and that they are offered like every other doctrine, by chance after a captured world, whether or not the player uses those elements.
+  - The numbers: 60 damage within 1.6 cells, 8 health a second for 4 seconds within 2 cells, 6 more jumps, 25 damage within 1.5 cells.
+  - That an explosion uses up the fire and sets nobody else alight, and a cloud uses up the poison, so that nothing goes on forever. That clouds don't add up.
+  - That none of it hurts the player's own.
+  - That anything that slows counts, such as tar, and not only cold.
+- **Not known yet:** how strong they are in a real game. That was only tested by scripts.
+
 ### The Gazer, an eyeball with miniguns in its pupil
 This adds a fourth kind to the three towers.
 - **Decided by Evan:** a tower that kills large quantities of locals with light armor. It is an eyeball on a tower in a steel eyelid, with its sclera and some iris. In the dark of the pupil are three miniguns with six barrels each. Every speed upgrade adds one, the barrels are arranged anew inside the pupil, and the pupil gets wider and the iris narrower, which looks more excited. It fires dizzying streams of bullets for brief periods and blinks between them: a series of shutters comes down for as long as it reloads. The eyeball turns to its target, and the housing follows late, to get the pupil back into the middle of the opening.

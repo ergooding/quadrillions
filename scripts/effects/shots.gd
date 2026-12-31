@@ -269,6 +269,17 @@ func _imbued(muzzle: Vector3, at: Vector3, attack: AttackAbility, after: float) 
 				_cloud(at, maxf(element.cloud, wide), element.cloud_time, element.color, after)
 
 
+## What an element leaves around a spot on flat ground, without a shot.
+func leave(at: Vector3, wide: float, element: Element) -> void:
+	if not may_leave(at, LEFT_AGAIN):
+		return
+	var from := Terrain.lift(at) + Vector3.UP * HIT_HEIGHT
+	_freeze(from, wide, element.icicles * 2, element.color, 0.0)
+	_snow(from, wide, element.flakes * 2, element.color, 0.0)
+	if element.cloud > 0.0:
+		_cloud(from, wide, element.cloud_time, element.color, 0.0)
+
+
 ## Whoever stands beside spikes with an element, at a spot on flat ground.
 func breathe(at: Vector3, element: Element) -> void:
 	var from := Terrain.lift(at) + Vector3.UP * HIT_HEIGHT

@@ -646,6 +646,9 @@ func _add_step(tip: Tip, step: ImprovementStep) -> void:
 	if step.element != null:
 		for line: String in step.element.lines():
 			tip.add("", line, UiArt.GREEN)
+		for asset: FactionAsset in Progress.assets:
+			if step.element in asset.elements:
+				tip.add("", "Counts for %s" % asset.display_name, UiArt.GREEN)
 	tip.add_changes(step.describe(false))
 	tip.add_row(Facts.matches_of(step.types))
 

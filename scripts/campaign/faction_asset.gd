@@ -31,6 +31,8 @@ const SCHOOL_NAMES: Array[String] = ["", "Ordnance", "Masonry", "Flesh", "Ledger
 ## The types it is about, by id, besides those that it changes. Their panel names it.
 @export var is_about: PackedStringArray = []
 @export var is_about_towers: bool = false
+## The elements that it needs. The upgrades of towers to them name it.
+@export var elements: Array[Element] = []
 ## How often it can be picked.
 @export var most_picks: int = 1
 

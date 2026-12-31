@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="FactionAsset" format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/faction_asset.gd" id="faction_asset"]
+[ext_resource type="Script" path="res://scripts/progress/creed.gd" id="creed"]
+[ext_resource type="Script" path="res://scripts/abilities/element.gd" id="element"]
+[ext_resource type="Resource" path="res://resources/elements/cold.tres" id="cold"]
+[ext_resource type="Script" path="res://scripts/abilities/reaction.gd" id="reaction"]
+
+[sub_resource type="Resource" id="Reaction"]
+script = ExtResource("reaction")
+state = 2
+trigger = 2
+radius = 1.5
+damage = 25.0
+types = PackedInt32Array(4)
+leaves = ExtResource("cold")
+
+[sub_resource type="Resource" id="Creed"]
+script = ExtResource("creed")
+reactions = Array[ExtResource("reaction")]([SubResource("Reaction")])
+
+[resource]
+script = ExtResource("faction_asset")
+id = "breaking_bread"
+display_name = "Breaking Bread"
+description = "It goes further if you let it freeze first. Mind the buttons."
+school = 1
+rule = "A slowed local that an explosion kills shatters: its pieces do {0} damage to every local within {1} cells"
+amounts = PackedFloat32Array(25, 1.5)
+creed = SubResource("Creed")
+is_about_towers = true
+elements = Array[ExtResource("element")]([ExtResource("cold")])

@@ -178,6 +178,8 @@ func suffer(
 		if effect.stings > 0.0:
 			stung_by = maxf(effect.stings, stung_by if stung_for > 0.0 else 0.0)
 			stung_for = maxf(stung_for, effect.sting_time)
+			if count != null:
+				poisoned_by = count
 	if effect.stuns > 0.0:
 		if effect.stun_chance >= 1.0 or randf() < effect.stun_chance:
 			stun(effect)

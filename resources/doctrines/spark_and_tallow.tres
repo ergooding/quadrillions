@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="FactionAsset" format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/faction_asset.gd" id="faction_asset"]
+[ext_resource type="Script" path="res://scripts/progress/creed.gd" id="creed"]
+[ext_resource type="Script" path="res://scripts/abilities/element.gd" id="element"]
+[ext_resource type="Resource" path="res://resources/elements/fire.tres" id="fire"]
+[ext_resource type="Resource" path="res://resources/elements/lightning.tres" id="lightning"]
+[ext_resource type="Script" path="res://scripts/abilities/reaction.gd" id="reaction"]
+[ext_resource type="Script" path="res://scripts/abilities/push.gd" id="push"]
+
+[sub_resource type="Resource" id="Push"]
+script = ExtResource("push")
+speed = 3.0
+lift = 4.0
+radius = 1.6
+
+[sub_resource type="Resource" id="Reaction"]
+script = ExtResource("reaction")
+state = 0
+trigger = 0
+radius = 1.6
+damage = 60.0
+types = PackedInt32Array(2)
+push = SubResource("Push")
+color = Color(1, 0.6, 0.15, 1)
+
+[sub_resource type="Resource" id="Creed"]
+script = ExtResource("creed")
+reactions = Array[ExtResource("reaction")]([SubResource("Reaction")])
+
+[resource]
+script = ExtResource("faction_asset")
+id = "spark_and_tallow"
+display_name = "Spark and Tallow"
+description = "Deacon Hobb lit the altar candle and then touched the wire. He is in the window now, and the light comes through him nicely."
+school = 1
+rule = "A burning local that lightning stuns explodes: {0} damage to it and to every local within {1} cells. That puts its fire out, and sets nobody else on fire"
+amounts = PackedFloat32Array(60, 1.6)
+creed = SubResource("Creed")
+is_about_towers = true
+elements = Array[ExtResource("element")]([ExtResource("fire"), ExtResource("lightning")])

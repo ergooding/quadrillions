@@ -17,6 +17,7 @@ A building, unit, enemy or scattered thing (rocks, trees) is what its parts make
 - **Pass on the `KillCount`** of whoever attacks when something new hurts natives, or its kills are nobody's.
 - **What a hit does besides damage**, such as slowing, is a `HitEffect` in the `on_hit` of the attack. Only natives feel it so far.
 - **Fire, cold, lightning and poison are `Element`s**, files in `resources/elements/`. Name one in the `elements` of an attack or of thorns. A new one is a new file, plus an improvement and a technology if towers get it. If an effect is missing, add it to `HitEffect`. Never ask which element something has.
+- **What two elements do together is a `Reaction`**, in the `Creed` of a doctrine. A new pair is a new doctrine file with one. If a state or trigger is missing, add it to `Reaction` and tell `HordeManager.react` of it. One must not be able to set itself off again: have it use up its state, or do something that isn't its own trigger.
 - **What only one kind of thing has** goes in its own data class, such as `footprint` in `BuildingData`. What a thing can *do* is a part.
 
 ## Adding a part

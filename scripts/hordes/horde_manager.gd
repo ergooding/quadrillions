@@ -108,6 +108,11 @@ const FIRST_SWING: float = 0.5
 const BLOW_HEIGHT: float = 0.6
 
 ## How fast somebody who is dragged is lifted off the ground.
+const MOST_REACTIONS: int = 40
+## Of them, in a tick.
+const MOST_REACTIONS_SHOWN: int = 6
+## Seconds until an explosion shows again in the same place.
+const EXPLODES_AGAIN: float = 0.4
 const PULL_LIFT: float = 4.0
 
 ## No more of the dead than this fly around and lie there. The oldest go first.
@@ -137,6 +142,10 @@ var _since_tithe: int = 0
 var _is_along: bool = false
 ## What the ground around the player's buildings does to them.
 var _hard_ground: HardGround = null
+## Who is on fire. It says so itself, once it is there.
+var burning: BurningBodies = null
+## Reactions that wait for the end of the tick, each as [Reaction, where, KillCount]. See Reaction.
+var _reacting: Array[Array] = []
 ## Knows where the player can build. Set by main.gd.
 var build_area: BuildArea = null
 
@@ -304,6 +313,8 @@ func _physics_process(delta: float) -> void:
 	if not units.is_empty():
 		_update_units(delta)
 		_hard_ground.update(_frame, delta)
+	_let_react()
+	if not units.is_empty():
 		at = Telemetry.lap(&"HordeManager/moving and fighting", at)
 		_compact_dead_units()
 	_update_bodies(delta)
@@ -979,6 +990,8 @@ func _prick(
 func shock(u: HordeUnit, element: Element, count: KillCount = null) -> void:
 	var effect := element.of_near()
 	u.stun(effect)
+	if effect.is_electric and u.stunned_for > 0.0:
+		react(Reaction.Trigger.STUNNED, u, count)
 	if element.arcs:
 		var tip := _spikes_beside(u)
 		if tip != Vector3.INF:
@@ -1414,10 +1427,16 @@ func leap(
 	var touched: Array[HordeUnit] = [unit]
 	var line := PackedVector3Array([_middle_of(unit)])
 	var hurt := damage * effect.jump_share + effect.jump_damage
-	for i: int in range(effect.jumps):
+	var left := effect.jumps
+	var free := roundi(Progress.creed.slowed_jumps)
+	while left > 0:
 		var next := _next_to(from, effect.jump_reach, touched)
 		if next == null:
 			break
+		if free > 0 and next.slowed_for > 0.0:
+			free -= 1
+		else:
+			left -= 1
 		touched.append(next)
 		line.append(_middle_of(next))
 		var spot := next.drawn_position()
@@ -1425,6 +1444,63 @@ func leap(
 		affect(next, effect, from)
 		from = spot
 	shots.bolt(line, color)
+
+
+## Something is done to a native. If the faction has a Reaction for that and for what it suffers from,
+## it comes at the end of the tick, because whoever calls this may be going through a crowd.
+func react(trigger: Reaction.Trigger, unit: HordeUnit, count: KillCount = null) -> void:
+	for reaction: Reaction in Progress.creed.reactions:
+		if reaction.trigger != trigger or unit.is_building() or not _suffers(unit, reaction.state):
+			continue
+		_reacting.append([reaction, unit.drawn_position(), count])
+		if reaction.uses_up:
+			_end_state(unit, reaction.state)
+
+
+func _suffers(unit: HordeUnit, state: Reaction.State) -> bool:
+	match state:
+		Reaction.State.BURNING:
+			return burning != null and burning.is_burning(unit)
+		Reaction.State.POISONED:
+			return unit.poison_left > 0.0 or unit.stung_for > 0.0
+	return unit.slowed_for > 0.0
+
+
+func _end_state(unit: HordeUnit, state: Reaction.State) -> void:
+	match state:
+		Reaction.State.BURNING:
+			burning.put_out(unit)
+		Reaction.State.POISONED:
+			unit.poison_left = 0.0
+			unit.stung_for = 0.0
+		Reaction.State.SLOWED:
+			unit.slowed_for = 0.0
+
+
+## One can set off others, which come with the next tick, and so does what is too much for this one.
+func _let_react() -> void:
+	if _reacting.is_empty():
+		return
+	var now := _reacting.slice(0, MOST_REACTIONS)
+	_reacting = _reacting.slice(MOST_REACTIONS)
+	var shown := 0
+	for each: Array in now:
+		var reaction: Reaction = each[0]
+		var at: Vector3 = each[1]
+		# Before anybody is hurt, so that the dead fly too.
+		if reaction.push != null:
+			push(at, reaction.push)
+		if reaction.damage > 0.0:
+			blast(at, reaction.radius, reaction.damage, reaction.types, each[2])
+		if reaction.effect != null:
+			for unit: HordeUnit in index.within(at, reaction.radius):
+				affect(unit, reaction.effect, at, 0.0, each[2])
+		if shown < MOST_REACTIONS_SHOWN:
+			shown += 1
+			if reaction.push != null and shots.may_leave(at, EXPLODES_AGAIN):
+				exploded.emit(at, reaction.push, reaction.color)
+			if reaction.leaves != null:
+				shots.leave(at, reaction.radius, reaction.leaves)
 
 
 ## The native closest to a spot, apart from some, or null. Never a building.
@@ -1521,9 +1597,12 @@ func affect(
 		count: KillCount = null) -> void:
 	if unit.state == HordeUnit.State.DEAD:
 		return
+	var was_stunned := unit.stunned_for
 	unit.suffer(effect, from, dealt, count)
 	if unit.is_building():
 		return
+	if effect.is_electric and unit.stunned_for > was_stunned:
+		react(Reaction.Trigger.STUNNED, unit, count)
 	if unit.afraid_for > 0.0:
 		_forget_targets(unit)
 	if effect.pulls > 0.0 and unit.flight == null and unit.braced <= 0.0:
@@ -1681,8 +1760,10 @@ func damage_unit(
 	elif unit.hp <= 0.0:
 		_note_poison(unit)
 		_count_kill(unit, count)
-		_die(unit, true, _blow_of(
-			unit, way, taken, attack.types if attack != null else types), lost)
+		var killed_by := attack.types if attack != null else types
+		if killed_by.has(ArmorAbility.Damage.EXPLOSIVE):
+			react(Reaction.Trigger.BLASTED, unit, count)
+		_die(unit, true, _blow_of(unit, way, taken, killed_by), lost)
 	else:
 		deaths.hurt(unit)
 		if unit.is_seen and not _is_fire and way != Vector3.ZERO:
