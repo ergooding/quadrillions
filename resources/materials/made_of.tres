@@ -86,7 +86,7 @@ shares = {
 "quarrier": {"metal": 0.55, "flesh": 0.45},
 "ravager": {"flesh": 0.62, "metal": 0.38},
 "revenant": {"flesh": 0.74, "metal": 0.26},
-"scatter_tower": {"metal": 0.98, "flesh": 0.02},
+"scatter_tower": {"metal": 0.83, "flesh": 0.17},
 "scrap": {"metal": 1.00},
 "siegebreaker": {"flesh": 0.53, "metal": 0.47},
 "spitter": {"flesh": 0.78, "metal": 0.22},

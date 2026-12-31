@@ -42,7 +42,7 @@ const PICTURES: Dictionary = {
 	"vehicles": "3 8 17 7 steel; 6 4 8 5 flesh; 8 5 3 2 pink!; 14 5 9 2 dark; 4 10 3 2 sky!; 3 14 6 6 dark; 14 14 6 6 dark; 5 16 2 2 steel!; 16 16 2 2 steel!",
 	"mortar": "5 14 16 5 stone; 7 11 12 3 dark; 13 8 4 4 steel; 16 5 4 4 steel; 19 2 4 4 steel; 22 0 3 3 orange!; 3 16 2 3 wood",
 	"gazer": "9 14 8 5 stone; 5 2 16 12 steel; 3 5 20 6 steel; 7 4 12 8 white!; 5 6 16 4 white!; 9 4 8 8 lime!; 10 5 6 6 black!; 12 5 2 2 steel!; 10 8 2 2 steel!; 14 8 2 2 steel!; 5 2 16 2 dark; 3 11 3 2 gold!; 20 11 3 2 gold!",
-	"scatter_tower": "8 11 10 8 stone; 6 8 14 3 dark; 11 5 4 3 steel; 7 6 3 2 steel; 16 6 3 2 steel; 12 1 2 2 yellow!; 4 3 2 2 yellow!; 20 3 2 2 yellow!; 8 1 2 2 orange!; 16 1 2 2 orange!; 12 14 2 5 black!",
+	"scatter_tower": "7 1 10 3 sand; 5 3 14 9 sand; 4 5 16 4 sand; 6 12 12 3 sand; 7 7 3 3 black!; 14 7 3 3 black!; 8 8 1 1 sky!; 11 10 2 3 black!; 6 15 2 4 white; 9 15 1 2 white; 14 15 1 2 white; 16 15 2 4 white; 8 17 3 4 steel; 13 17 3 4 steel; 8 21 3 2 orange!; 13 21 3 2 orange!",
 	"forward_base": "3 11 15 8 steel; 3 9 15 2 dark; 8 13 5 6 black!; 4 13 3 2 sky!; 14 13 3 2 sky!; 20 2 2 17 white; 13 3 7 5 teal; 1 17 4 2 sand; 1 15 3 2 sand",
 	"citadel": "3 8 20 11 steel; 1 4 6 15 steel; 19 4 6 15 steel; 9 3 8 6 steel; 1 2 2 2 steel; 5 2 2 2 steel; 19 2 2 2 steel; 23 2 2 2 steel; 11 13 4 6 black!; 11 5 4 2 red!; 3 8 2 3 black!; 21 8 2 3 black!",
 	"palace": "2 10 22 9 pink; 4 6 4 4 gold; 18 6 4 4 gold; 9 4 8 6 white; 12 1 2 3 gold; 5 12 2 7 white; 9 12 2 7 white; 15 12 2 7 white; 19 12 2 7 white; 12 13 2 6 black!",

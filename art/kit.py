@@ -328,6 +328,96 @@ def pennant(m, x, y, z, w, h, way=1):
     return sheet(m, top, low, 0, 3, .010)
 
 
+def oval(c, r, rot=(0, 0, 0)):
+    """An ellipsoid for sculpt, by its middle and its three radii."""
+    import numpy as np
+    from mathutils import Euler
+    turn, c, r = np.array(Euler(rot).to_matrix()), np.array(c, float), np.array(r, float)
+
+    def far(p):
+        q = (p - c) @ turn
+        a, b = np.linalg.norm(q / r, axis=-1), np.linalg.norm(q / (r * r), axis=-1)
+        return a * (a - 1) / np.maximum(b, 1e-6)
+    far.around = [c - max(r), c + max(r)]
+    return far
+
+
+def limb_(points, radii):
+    """A round bar for sculpt that runs through points, with a radius for each."""
+    import numpy as np
+    P = [np.array(p, float) for p in points]
+
+    def far(p):
+        best = None
+        for a, b, ra, rb in zip(P, P[1:], radii, radii[1:]):
+            t = np.clip(((p - a) @ (b - a)) / ((b - a) @ (b - a)), 0, 1)
+            d = np.linalg.norm(p - a - t[..., None] * (b - a), axis=-1) - (ra + (rb - ra) * t)
+            best = d if best is None else np.minimum(best, d)
+        return best
+    far.around = [np.min(P, axis=0) - max(radii), np.max(P, axis=0) + max(radii)]
+    return far
+
+
+def sculpt(m, adds, cuts=(), melt=.05, carve=.02, cell=.022, keep=.3, place=None, inside=None, twins=True):
+    """One surface around all of adds, which melt into each other, with cuts taken out of it: for what
+    is grown and has hollows, such as a skull. adds and cuts are oval and limb_. twins: what is given
+    for +X is on the other side too. cell: how fine it is, and keep the share of its triangles that
+    stays. place: where a spot of it ends up. inside: (material, a function that says of a spot, before
+    place and on the side of +X, if it is of that)."""
+    import numpy as np
+    low = np.min([a.around[0] for a in adds], axis=0) - cell * 2
+    high = np.max([a.around[1] for a in adds], axis=0) + cell * 2
+    if twins: low[0] = -high[0]
+    n = np.ceil((high - low) / cell).astype(int) + 1
+    p = np.stack(np.meshgrid(*[low[i] + np.arange(n[i]) * cell for i in range(3)], indexing="ij"), -1)
+    q = p * [1, 1, 1]
+    if twins: q[..., 0] = np.abs(q[..., 0])
+    def soft(a, b, k):
+        h = np.maximum(k - np.abs(a - b), 0) / k
+        return np.minimum(a, b) - h * h * k / 4
+    d = adds[0](q)
+    for a in adds[1:]: d = soft(d, a(q), melt)
+    for c in cuts: d = -soft(-d, c(q), carve)
+    # A corner in every cell that the surface runs through, in the middle of where it crosses the edges
+    total, count = np.zeros(tuple(n - 1) + (3,)), np.zeros(tuple(n - 1))
+    full = [slice(None)] * 3
+    for axis in range(3):
+        a, b = list(full), list(full)
+        a[axis], b[axis] = slice(None, -1), slice(1, None)
+        da, db = d[tuple(a)], d[tuple(b)]
+        hit = (da < 0) != (db < 0)
+        t = np.where(hit, da / np.where(hit, da - db, 1), 0)
+        spot = p[tuple(a)].copy(); spot[..., axis] += t * cell
+        u, v = [i for i in range(3) if i != axis]
+        for su in (0, 1):
+            for sv in (0, 1):
+                s = list(full); s[u] = slice(su, n[u] - 1 + su); s[v] = slice(sv, n[v] - 1 + sv)
+                total += spot[tuple(s)] * hit[tuple(s)][..., None]; count += hit[tuple(s)]
+    used = count > 0
+    name = np.full(used.shape, -1); name[used] = np.arange(used.sum())
+    verts = total[used] / count[used][:, None]
+    faces = []
+    for axis in range(3):
+        a, b = list(full), list(full)
+        a[axis], b[axis] = slice(None, -1), slice(1, None)
+        u, v = [i for i in range(3) if i != axis]
+        for at_ in np.argwhere((d[tuple(a)] < 0) != (d[tuple(b)] < 0)):
+            f = []
+            for su, sv in ((1, 1), (0, 1), (0, 0), (1, 0)):
+                w = at_.copy(); w[u] -= su; w[v] -= sv
+                f.append(int(name[tuple(w)]))
+            faces.append(tuple(f))
+    verts = [Vector(v) for v in verts]
+    o = mesh("sculpt", [place(v) for v in verts] if place else verts, faces, m, smooth=True)
+    if inside:
+        o.data.materials.append(inside[0])
+        for f in o.data.polygons:
+            mid = np.array(sum((verts[i] for i in f.vertices), Vector()) / len(f.vertices))
+            if inside[1](mid * [-1 if twins and mid[0] < 0 else 1, 1, 1]): f.material_index = 1
+    less = o.modifiers.new("d", "DECIMATE"); less.ratio = keep
+    return o
+
+
 def string(p, q, r=0.02, sag=0.1):
     """Slime that hangs between two spots."""
     p, q = Vector(p), Vector(q)

@@ -38,6 +38,18 @@ This changes the speeds in "All units wade through shallow water", "Giants wade 
   - That "by half" halves the share of the speed that is lost.
   - That only the player's units get it, which was recommended to Evan. Mire and climbs slow the locals as before, so that the ground still shapes their streams.
 
+### The Scatter Tower is a skull with guns in its mouth
+In the vein of the Gazer. The first of the older towers to be reworked towards Evan's vision.
+- **Decided by Evan:** its top is a monstrous skull without a lower jaw, with its mouth open. The guns lie mostly inside the mouth, jump back all the way into it with every shot, and come out again before the next one. Damage adds meat and horns around the skull, speed adds autoloaders that one can see, and range still adds eyes on stalks.
+- **Result:** in `main`. For this tower it replaces what "Upgrades of towers show what they do" says about damage and speed: the mouth, the throats, the pumps with hands and the heart are gone. Only the looks: damage, range and pace are as before.
+- **Unconfirmed:**
+  - The design: the skull is thrown back by 30 degrees, clamped to steel where its jaw would hang, with four guns, two fangs, a small socket beside each eye, and a lens in one eye.
+  - That it is bone from the start, while other buildings only get bone with upgrades.
+  - Damage: a pair of horns per level (up, curled around the cheeks, and on top of the head, with one more on the nose), and more muscle each time. The guns get a thicker mouth with the first level.
+  - Speed: one autoloader per level, right, left and behind. A drum of shells turns, and an arm throws a shell into the skull while the guns are inside.
+  - Range: the first eye grows out of the empty socket. The guns don't get longer any more, or they wouldn't fit into the mouth.
+  - Fire still burns at the corners of the mouth.
+
 ### Gazers are for light armor, and Scatter Towers break armor up close
 - **Decided by Evan:** the Gazer does less damage to medium armor and above. The Scatter Tower does more, but only to those within its close range. Evan had it built with the numbers of [issue #98](https://github.com/ergooding/quadrillions/issues/98): the Gazer does 20% of its damage to medium and 10% to heavy armor (was 40% and 25%), and the Scatter Tower 1.5 times and twice its damage to them within the inner line on the ground, 2 cells without upgrades. All of it before the armor takes off its share.
 - **Result:** in `main`. `near_to_medium` and `near_to_heavy` in the combat tables, which any attack with a `full_range` can have. This replaces those shares in "The Gazer, an eyeball with miniguns in its pupil".

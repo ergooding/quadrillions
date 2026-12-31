@@ -33,7 +33,8 @@ extends Resource
 @export var smoke: int = 2
 ## How many barrels the weapon has. They take turns, unless several shots fly at once.
 @export var barrels: int = 1
-## How far they kick back, in world units, and how far the turret rocks, in degrees.
+## How far they kick back, in world units, and how far the turret rocks, in degrees. With a kick of 0,
+## the model moves its barrels in "fire".
 @export var kick: float = 0.14
 @export var rock: float = 3.0
 

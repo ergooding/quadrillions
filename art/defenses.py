@@ -4,6 +4,7 @@ A tower is a head on a neck, with one lens to look through: a machine that is wa
 something alive. What an upgrade does can be seen in what it adds, see below.
 """
 from kit import *
+from cult import strand, sinew
 
 E8 = math.pi / 8
 
@@ -303,63 +304,173 @@ moves("fire", SHOT, casing=thrown, **GRAFTS, **ARMS,
       ram=lambda t: ((0, cycle(t, [(0, 0), (.10, .16, "out"), (.52, .16), (.64, -.14, "in"), (.74, -.14), (.92, 0)]), 0), (0, 0, 0), 1))
 export("tower")
 
+# --- the Scatter Tower -------------------------------------------------------------
+# A monstrous skull without a lower jaw, thrown back on its neck so that its mouth is open. The guns
+# lie in the mouth, and jump back into it with every shot. BuildingLook leaves the barrel alone, because
+# `fire` moves it, see `kick` in resources/shot_looks/pellets.tres.
+
+old = mat("skullbone", (0.70, 0.60, 0.41), .6, skin="clay")
+tooth = mat("tooth", (0.90, 0.82, 0.62), .3, skin="clay")
+raw = mat("raw", (0.42, 0.035, 0.055), .1, alive=1.0, skin="muscle")
+horn = mat("horn", (0.115, 0.075, 0.060), .35, skin="clay")
+horn2 = mat("horn_tip", (0.56, 0.45, 0.30), .35, skin="clay")
+BACK = math.radians(30)                           # how far its head is thrown back
+HINGE = Vector((0, .16, .16))
+
+
+def S(x, y, z):
+    """A spot on the skull, as if it looked straight ahead, seen from the turret."""
+    y, z = y - HINGE.y, z - HINGE.z
+    return Vector((x, HINGE.y + y * math.cos(BACK) + z * math.sin(BACK), HINGE.z - y * math.sin(BACK) + z * math.cos(BACK)))
+
+
+def spike(m, points, radii, tip):
+    """A horn through points, with ridges, whose end is of tip."""
+    tube(m, points, radii, 9, knob=.10, steps=4)
+    a, b, q = Vector(points[-2]), Vector(points[-1]), .45
+    rod(tip, a.lerp(b, q), b + (b - a) * .15, (radii[-2] * (1 - q) + radii[-1] * q) * 1.10, .003, n=8)
+
+
+def meat(a, b, r, out, flat=.7, arch=.3):
+    """A muscle on the skull, tied to it with sinew at both ends."""
+    a, b = S(*a), S(*b)
+    strand(raw, a, b, r, S(*out) - S(0, 0, 0), flat=flat, arch=arch, n=8, rings=7)
+    for p, q in ((a, b), (b, a)): rod(sinew, p, p.lerp(q, .16), r * .34, r * .42, n=6)
+
+
+HOLES = [
+    oval((.150, -.300, .395), (.090, .130, .078), (0, .35, -.15)),               # the eyes
+    oval((.275, -.215, .425), (.042, .080, .038), (0, .3, -.6)),                 # and a small one beside each
+    limb_([(.030, -.52, .275), (.048, -.42, .345)], [.026, .034]),                # the nose
+]
+
 reset(.7)
 tower_base(.43, .95)
-neck(.58, 1.50, .30, 3)
+neck(.58, 1.46, .30, 3)
 for s in SIDES:                                   # what it spits, in tanks on both sides
     cyl(hull2, s * .36, .20, .30, .10, .07, n=12); cyl(amber, s * .36, .20, .37, .078, .30, n=12, bevel=0); cyl(hull2, s * .36, .20, .67, .10, .07, .06, n=12)
-    tube(hose, [(s * .36, .20, .73), (s * .40, .24, 1.10), (s * .20, .18, 1.46)], [.03] * 3, 7)
-with part("turret", (0, 0, 1.52)):                # a wide, flat head that is all mouth
-    cyl(hull2, 0, 0, 0, .34, .07, n=16)
-    box(hull, 0, .12, .06, .70, .48, .38, .09, top=.80); box(tint, 0, .14, .43, .42, .30, .05, .02)
-    box(pale, 0, -.16, .45, .66, .30, .08, .03, (.18, 0, 0), top=.85); box(pale, 0, -.18, .02, .60, .26, .07, .03, (-.12, 0, 0))
-    for s in SIDES:
-        box(hull2, s * .36, .06, .10, .10, .40, .28, .04, top=.8); lens(s * .20, -.30, .555, .045)
-    box(hole, 0, -.14, .10, .56, .10, .34, .01)
-with part("barrel", parent="turret"):
-    box(hull2, 0, -.2, .1, .52, .16, .34, .03)
-    for x in (-.13, .13):
-        for z in (.18, .36):
-            rod(hull2, (x, -.2, z), (x * 1.25, -.46, z + (z - .27) * .3), .085, .1); rod(tint, (x * 1.2, -.44, z + (z - .27) * .28), (x * 1.28, -.5, z + (z - .27) * .33), .115, .122)
-            rod(hole, (x * 1.27, -.49, z + (z - .27) * .33), (x * 1.28, -.505, z + (z - .27) * .33), .09)
-ARMS.clear()
+    tube(hose, [(s * .36, .20, .73), (s * .40, .24, 1.10), (s * .20, .18, 1.42)], [.03] * 3, 7)
+with part("turret", (0, 0, 1.52)):
+    # The steel it is bolted to: a turning ring, a throat behind the mouth, and a tray below the guns
+    cyl(hull2, 0, 0, -.06, .33, .08, n=16); cyl(tint, 0, 0, .02, .30, .05, .27, n=16)
+    box(hull, 0, .10, .05, .40, .46, .16, .05, top=.85)
+    box(hull2, 0, -.20, .04, .30, .30, .06, .02); box(paint, 0, -.352, .045, .26, .012, .045, 0)
+    for s in SIDES:                               # where a jaw would hang there is a clamp with a pin
+        box(hull2, s * .30, .13, .02, .08, .20, .22, .03, top=.75); rod(tint, (s * .27, .13, .23), (s * .365, .13, .23), .085, n=12); rod(chrome, (s * .36, .13, .23), (s * .385, .13, .23), .045, n=8)
+    sculpt(old, [
+        oval((0, .13, .44), (.31, .35, .27)),                                   # the brain case
+        oval((0, -.22, .30), (.215, .27, .165)),                                # the snout
+        limb_([(.05, -.27, .455), (.17, -.24, .51), (.30, -.10, .50)], [.055, .062, .045]),   # a scowling brow
+        limb_([(.17, -.34, .24), (.31, -.16, .27), (.355, .04, .30), (.28, .22, .34)], [.055, .062, .046, .05]),   # the cheekbone
+        limb_([(0, -.46, .185), (.13, -.42, .18), (.205, -.25, .18), (.215, -.04, .20)], [.05, .055, .055, .05]),    # the gums of the upper jaw
+        limb_([(0, -.20, .52), (0, .06, .72), (0, .34, .66), (0, .47, .47)], [.035, .042, .050, .04]),               # a crest
+        limb_([(.24, .22, .36), (.24, .30, .20)], [.07, .05]),                    # where the jaw was
+    ], [
+        *HOLES,
+        oval((.40, .10, .45), (.13, .15, .10)),                                  # the temples
+        limb_([(0, -.36, .02), (0, .20, .10)], [.165, .185]),                    # the mouth
+        oval((0, -.12, .13), (.165, .30, .12)),
+    ], melt=.075, carve=.022, cell=.019, keep=.17, place=lambda v: S(*v),
+        inside=(hole, lambda v: v[2] < .24 and v[0] < .185 and v[1] > -.42 or min(far(v) for far in HOLES) < .004))
+    for x, y, l, r in ((.034, -.485, .10, .026), (.100, -.462, .20, .038), (.165, -.390, .12, .030), (.200, -.305, .15, .034), (.215, -.215, .10, .029), (.222, -.130, .085, .027), (.222, -.05, .07, .025)):
+        for s in SIDES:                           # its upper teeth, two of them fangs
+            p = Vector((s * x, y, .165)); tube(tooth, [S(*(p + Vector((0, 0, .03)))), S(*(p - Vector((0, 0, l * .45)))), S(*(p + Vector((0, .05 * l / .2, -l))))], [r, r * .80, .003], 8, steps=2)
+    # A lens in one eye. The other one waits for something to grow there
+    d = (S(-.16, -.42, .42) - S(-.15, -.30, .395)).normalized(); c = S(-.150, -.335, .400)
+    rod(hull2, c - d * .05, c + d * .035, .068, n=14); rod(cyan, c + d * .03, c + d * .042, .050, n=14); rod(black, c + d * .04, c + d * .047, .021, n=10)
+    for s in SIDES:                               # hoses from its neck into the back of its head
+        a, b = Vector((s * .16, .30, .10)), S(s * .17, .40, .56); u = (b - S(0, .10, .44)).normalized()
+        rod(chrome, b - u * .04, b + u * .035, .050, n=9); rod(tint, b + u * .02, b + u * .05, .058, n=9); rod(chrome, a, a + Vector((0, .07, 0)), .05, n=9)
+        tube(hose, [a + Vector((0, .05, 0)), a + Vector((0, .20, .05)), b + u * .16, b + u * .03], [.032] * 4, 8, steps=4)
+    for x, y, z in ((.10, .02, .705), (-.13, .20, .690)):   # bolts through the bone
+        rod(chrome, S(x, y, z - .03), S(x * 1.05, y, z + .012), .024, n=7)
+OUT = .035                                        # how far up the guns point
+gun = lambda x, z, y: Vector((x * .083, y, .195 + z * .080 - (y + .2) * OUT * 3))
 BORES = [(x, z) for x in (-1, 1) for z in (-1, 1)]
-bore = lambda x, z, far: Vector((x * (.166 + far * .10), -.50 - far, .27 + z * (.117 + far * .12)))
-with part("damage_1", parent="barrel"):           # horns, so that each spits a wider load
+MOUTH = -.51                                      # how far the guns reach out. The front teeth are at -.33
+with part("barrel", parent="turret"):
     for x, z in BORES:
-        rod(hull, bore(x, z, -.10), bore(x, z, .10), .122, .138, n=12); rod(paint, bore(x, z, .07), bore(x, z, .11), .148, .154, n=12); rod(hole, bore(x, z, .10), bore(x, z, .118), .118, n=12)
-with part("damage_2", parent="barrel"):           # a mouth around all four
-    crown(lambda a, out, ahead: Vector((math.cos(a) * .42 * out, -.40 - ahead, .27 + math.sin(a) * .34 * out)), .066, 10, 1.05)
-throat("damage_3", (0, -.16, .74), .56, .150)     # and two that are all throat
-throat("damage_3_low", (0, -.24, -.14), .46, .135)
-# Pumps that fill it, each with a hand on it. The handle is down when it fires.
-PUMP = lambda t: cycle(t, [(0, 0), (.12, 0), (.46, .36), (.62, .36), (.92, 0, "in")])
-for n_, q, late in ((1, 1, 0), (2, -1, .5)):
-    x = q * .54
-    with part("speed_%d" % n_, parent="turret"):
-        box(hull2, q * .44, -.06, .02, .18, .14, .10, .02); cyl(hull, x, -.06, -.16, .105, .10, n=12); cyl(amber, x, -.06, -.06, .088, .22, n=12, bevel=0); cyl(hull, x, -.06, .16, .105, .08, n=12)
-    with part("speed_%d_rod" % n_, (x, -.06, .24), parent="turret"):
-        rod(chrome, (0, 0, -.30), (0, 0, .10), .034, n=8); rod(paint, (-.11, 0, .11), (.11, 0, .11), .042, n=8)
-    down = lambda t, late=late: PUMP((t + late) % 1)
-    # It rests as it is when it begins, so what moves it is told from there.
-    ARMS["speed_%d_rod" % n_] = lambda t, down=down: ((0, 0, down(t)), (0, 0, 0), 1)
-    arm(n_, q, (q * .46, .34, .34), lambda t, down=down: (-.02, .44 + down(t)), 21, a=.38, b=.38, k=1.2)
-heart((0, .56, .30), 1.15, [(.46, .34, .34), (-.46, .34, .34)])
-for n_, (x, y, h, r) in enumerate(((.22, .10, .22, .120), (-.22, .16, .50, .130), (.03, .28, .84, .155)), 1):
-    stalk(n_, x, y, .47, h, r)
-    with part("range_%d_tube" % n_, parent="barrel"):
-        for x_, z_ in BORES:
-            f0 = .11 * (n_ - 1)
-            rod(hull2, bore(x_, z_, f0 - .02), bore(x_, z_, f0 + .11), .098, n=10); rod(bone, bore(x_, z_, f0 + .07), bore(x_, z_, f0 + .115), .118, .112, n=10); rod(hole, bore(x_, z_, f0 + .11), bore(x_, z_, f0 + .122), .080, n=10)
-with part("fire_1", parent="turret"):             # glands that feed a flame at each corner of its mouth
+        rod(hull, gun(x, z, -.10), gun(x, z, MOUTH + .01), .056, .060, n=11); rod(tint, gun(x, z, MOUTH + .13), gun(x, z, MOUTH + .09), .071, n=11); rod(hull2, gun(x, z, MOUTH + .06), gun(x, z, MOUTH), .072, .077, n=11); rod(hole, gun(x, z, MOUTH + .004), gun(x, z, MOUTH - .003), .054, n=10)
+    box(hull2, 0, -.13, .10, .28, .07, .24, .02)
+ARMS.clear()
+
+# What damage adds: meat that grows over the bone, and a pair of horns with each level
+with part("damage_1", parent="turret"):
+    for s in SIDES:
+        meat((s * .36, -.05, .32), (s * .17, .16, .70), .085, (s, 0, .6)); meat((s * .35, .05, .33), (s * .20, .30, .66), .080, (s, .3, .5))     # what once closed its jaw
+        spike(horn, [S(s * .25, -.02, .57), S(s * .44, -.02, .66), S(s * .56, -.10, .82), S(s * .54, -.17, 1.06)], [.085, .066, .040, .006], horn2)
+with part("damage_1_guns", parent="barrel"):
+    for x, z in BORES:
+        rod(paint, gun(x, z, MOUTH + .05), gun(x, z, MOUTH - .02), .079, .083, n=11); rod(hole, gun(x, z, MOUTH - .018), gun(x, z, MOUTH - .024), .064, n=10)
+with part("damage_2", parent="turret"):
+    for s in SIDES:
+        meat((s * .20, -.38, .27), (s * .34, -.10, .31), .070, (s, -.6, .2)); meat((s * .30, .12, .28), (s * .25, .40, .48), .095, (s, .6, .1)); meat((s * .09, -.16, .56), (s * .07, .24, .74), .062, (s * .4, 0, 1))
+        # rams' horns that curl around its cheeks
+        spike(horn, [S(s * .27, .20, .60), S(s * .47, .34, .66), S(s * .62, .24, .50), S(s * .60, .02, .36), S(s * .53, -.16, .38), S(s * .56, -.28, .50)], [.105, .096, .078, .058, .036, .006], horn2)
+with part("damage_3", parent="turret"):
+    for s in SIDES:
+        meat((s * .13, .40, .60), (s * .10, .52, .22), .10, (s * .5, 1, .1)); meat((s * .30, .28, .50), (s * .24, .44, .16), .085, (s, .7, 0))
+        meat((s * .05, -.42, .33), (s * .08, -.20, .52), .045, (s * .3, -.5, 1))
+        spike(horn, [S(s * .10, .16, .70), S(s * .17, .30, .92), S(s * .27, .38, 1.10), S(s * .29, .34, 1.32)], [.085, .066, .040, .006], horn2)
+    for s, l in ((-1, .16), (1, .12)): drip(S(s * .30, -.18, .25), l, .020)
+with part("damage_3_nose", parent="turret"):      # and one on its nose
+    spike(horn, [S(0, -.40, .40), S(0, -.50, .54), S(0, -.50, .72)], [.062, .038, .005], horn2)
+
+# What speed adds: an autoloader per level, on the right, on the left and behind. A drum of shells turns on
+# by one, and an arm throws the next one into a breech in the skull while the guns are inside.
+LOADS = {}
+
+
+def shot_shell(x, y, z, k=1.0):
+    cyl(gold, x, y, z, .046 * k, .12 * k, n=7, bevel=0); cyl(paint, x, y, z + .12 * k, .046 * k, .055 * k, .016 * k, n=7, bevel=0)
+
+
+def autoloader(level, spot, turn, reach, late):
+    """Its own front, +X before it is turned, is away from the skull."""
+    name = "speed_%d" % level
+    with part(name, spot, turn=turn, parent="turret"):
+        box(hull2, -.12, 0, -.13, .34, .15, .08, .02); cyl(hull, .02, 0, -.10, .195, .07, n=14); cyl(tint, .02, 0, -.03, .20, .035, n=14)
+        for q in SIDES:                           # the frame that its arm hangs in
+            box(hull, -.215, q * .095, -.08, .07, .035, .34, .01); rod(chrome, (-.215, q * .075, .22), (-.215, q * .13, .22), .040, n=8)
+        rod(hull2, (-.215, -.10, .22), (-.215, .10, .22), .022, n=7)
+        # the breech, a funnel that leads into the skull
+        a = Vector((-.215 - reach, 0, .30)); rod(hull2, a + Vector((-.10, 0, -.06)), a + Vector((.05, 0, .04)), .075, .100, n=11); rod(hole, a + Vector((.05, 0, .04)), a + Vector((.054, 0, .043)), .078, n=11)
+    with part(name + "_drum", (.02, 0, .0), parent=name):
+        cyl(hull2, 0, 0, 0, .045, .20, n=8); cyl(chrome, 0, 0, .20, .06, .025, n=8)
+        for i in range(6):
+            shot_shell(math.cos(i * math.tau / 6) * .125, math.sin(i * math.tau / 6) * .125, .005)
+    with part(name + "_arm", (-.215, 0, .22), parent=name):   # lies over the drum while it rests
+        for q in SIDES: rod(paint, (0, q * .055, 0), (.24, q * .040, .015), .024, .020, n=7)
+        rod(chrome, (.24, -.055, .015), (.24, .055, .015), .026, n=7); rod(chrome, (.05, 0, -.01), (.20, 0, .0), .016, n=6)
+        box(hull2, .245, 0, -.02, .05, .11, .06, .01)
+    with part(name + "_load", (.245, 0, -.02), parent=name + "_arm"):
+        rod(gold, (0, 0, .02), (0, 0, -.11), .046, n=9); rod(paint, (0, 0, .02), (0, 0, .08), .046, .016, n=8)
+    LOADS[name + "_drum"] = lambda t: ((0, 0, 0), (0, 0, math.tau / 6 * cycle(t, [(0, 0), (.62, 0), (.80, 1.15, "in"), (.88, 1), (.999, 1)])), 1)
+    LOADS[name + "_arm"] = lambda t: ((0, 0, 0), (0, cycle(t, [(0, 0), (.06 + late, 0), (.12 + late, .10), (.30 + late, -2.45, "in"), (.42 + late, -2.45), (.74, 0), (.999, 0)]), 0), 1)
+    LOADS[name + "_load"] = lambda t: ((0, 0, 0), (0, 0, 0), 1 if t < .30 + late or t > .88 else 0)
+
+
+autoloader(1, (.56, .20, .03), 0, .03, 0)
+autoloader(2, (-.56, .20, .03), math.pi, .03, .05)
+autoloader(3, (0, .72, .16), math.pi / 2, .03, .10)
+
+# What range adds: an eye on a stalk per level. The first one grows out of the empty socket
+stalk(1, *S(.150, -.315, .400), .30, .105)
+stalk(2, *S(-.17, .16, .68), .42, .120)
+stalk(3, *S(.05, .34, .66), .70, .145)
+with part("fire_1", parent="turret"):             # glands below its cheeks that feed a flame at each corner of its mouth
     for q in SIDES:
-        ball(flesh, q * .36, -.22, -.06, .12, (1, 1.25, 1), lump=.25, seg=13); ball(amber, q * .40, -.31, -.07, .075, seg=10)
-        tube(flesh, [(q * .36, -.28, -.08), (q * .38, -.46, -.06), (q * .36, -.60, .0)], [.065, .048, .044], 8, knob=.2); rod(hull2, (q * .36, -.56, -.02), (q * .36, -.66, .02), .058, .066, n=9)
+        ball(flesh, q * .33, -.12, .20, .10, (1, 1.25, 1), lump=.25, seg=13); ball(amber, q * .37, -.18, .19, .065, seg=10)
+        tube(flesh, [(q * .33, -.18, .18), (q * .33, -.34, .19), (q * .30, -.46, .22)], [.060, .045, .040], 8, knob=.2); rod(hull2, (q * .305, -.42, .21), (q * .29, -.52, .24), .052, .060, n=9)
 for q, n_ in ((-1, "l"), (1, "r")):
-    with part("fire_1_" + n_, (q * .36, -.66, .02), parent="turret"):
+    with part("fire_1_" + n_, (q * .29, -.52, .24), parent="turret"):
         rod(amber, (0, .02, 0), (0, -.10, .05), .040, .075, n=8); rod(amber, (0, -.10, .05), (0, -.24, .20), .075, .004, n=8); rod(glow, (0, .0, .01), (0, -.13, .09), .034, .01, n=7)
 burst = lambda t: ((0, 0, 0), (0, 0, 0), (1 + .8 * cycle(t, [(0, 0), (.06, 1, "out"), (.45, 0), (.999, 0)]) + .15 * math.sin(t * 70) * (t > .02), 1 + 1.1 * cycle(t, [(0, 0), (.06, 1, "out"), (.45, 0), (.999, 0)]), 1 + .5 * cycle(t, [(0, 0), (.06, 1, "out"), (.45, 0), (.999, 0)])))
-moves("fire", .7, **GRAFTS, damage_3_low=swallow, fire_1_l=burst, fire_1_r=burst, **ARMS)
+# The guns jump back until nothing of them is left outside, wait for the shells, and come out again well
+# before the next shot.
+GULP = .28
+recoil = lambda t: ((0, cycle(t, [(0, 0), (.10, GULP, "out"), (.42, GULP), (.76, -.02), (.84, 0), (.999, 0)]), 0), (0, 0, 0), 1)
+moves("fire", .7, barrel=recoil, range_1=stare(0), range_2=stare(.03), range_3=stare(.06), fire_1_l=burst, fire_1_r=burst, **LOADS)
 export("scatter_tower")
 
 # Everything that matters about the mortar stands on a deck above the crest of a wall, which is 1.26

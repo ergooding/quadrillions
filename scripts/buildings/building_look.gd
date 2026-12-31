@@ -5,7 +5,8 @@
 ##
 ## Parts of a model that do something, by their name:
 ##   turret, turret_2 ...   turn towards what the building shoots at
-##   barrel                 kicks back with every shot
+##   barrel                 kicks back with every shot, unless its ShotLook has no kick and "fire"
+##                          moves it
 ##   eye, housing, shutter_1,
 ##   pupil, gun_1 ...       an eye with guns in its pupil; see EyeLook
 ##   spin                   looks around: turns, holds still, and turns on
@@ -835,8 +836,10 @@ func _process(delta: float) -> void:
 		# Back at once, and slowly forward again.
 		var back := pow(_kick_left / KICK_TIME, 2.0)
 		var along := Vector3(0.0, -0.8, -0.6) if AttackAbility.of(data).is_lobbed else Vector3.FORWARD
-		for barrel: Node3D in _barrels:
-			barrel.position = _barrels[barrel] + along * _shot.kick * back
+		# Without a kick, the model moves its barrel by itself in "fire".
+		if _shot.kick > 0.0:
+			for barrel: Node3D in _barrels:
+				barrel.position = _barrels[barrel] + along * _shot.kick * back
 		for turret: Node3D in _turrets:
 			turret.rotation.x = -deg_to_rad(_shot.rock) * back
 	if _scaffold != null:
