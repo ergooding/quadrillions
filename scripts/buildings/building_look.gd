@@ -370,7 +370,7 @@ func show_levels(levels: Dictionary) -> void:
 		if id != "":
 			part.visible = reached.get(id, 0) >= int(String(part.name).get_slice("_", 1))
 	if _eye != null:
-		_eye.show_levels(reached.get("speed", 0), reached.get("range", 0))
+		_eye.show_level(reached.get("speed", 0), not is_inside_tree())
 
 
 func _improvement_of(part: String) -> String:

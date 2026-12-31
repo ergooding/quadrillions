@@ -446,7 +446,7 @@ export("mortar")
 
 # --- the Gazer -------------------------------------------------------------------
 # An eyeball in a steel eyelid, with miniguns in its pupil. The game moves all of it, see EyeLook,
-# which also says how large the pupil is and where the guns stand. Everything is seen from the middle
+# which also says where the guns stand. Everything is seen from the middle
 # of the eye, and has to fit into what is around it: the ball, the guns drawn back into it, five
 # shutters one inside the other, and the housing.
 
@@ -461,6 +461,8 @@ sclera = mat("sclera", (0.88, 0.83, 0.70), .12, skin="veins")
 iris = mat("iris", (1.0, 1.0, 1.0), .2, light=.45, tinted=True)
 iris2 = mat("iris2", (.34, .42, .30), .2, light=.25, tinted=True)
 rim = mat("limbus", (.05, .07, .02), .2)
+pod_ = mat("pod", (.030, .026, .034), .15)
+lip = mat("pod_lip", (.105, .085, .110), .12)
 
 
 def on(r, u, e):
@@ -491,22 +493,65 @@ def lune(m, r, thick, e0, e1, wide=84, across=12, step=10):
     return o
 
 
+PUPILS = [(3, .165, .082), (4, .186, .102), (5, .212, .124), (6, .242, .150)]   # guns, how large it is, and the ring they stand in
+SOCKET = .066
+
+
 def minigun(name, letter, barrels=6):
-    """Its front is at -.095, and it is long enough to come far out."""
+    """Its front is at -.095. It stands in a socket of the pupil, so that only its front shows."""
     with part(name, (0, -PUPIL, 0), parent="eye"):
         for i in range(barrels):
             a = i * math.tau / barrels
             x, z = math.cos(a) * .040, math.sin(a) * .040
-            rod(chrome if i % 2 else hull, (x, .20, z), (x, -.095, z), .0185, n=7)
+            rod(chrome if i % 2 else hull, (x, .02, z), (x, -.095, z), .0185, n=7)
             rod(black, (x, -.095, z), (x, -.097, z), .011, n=6)
-        for y in (-.062, .03): rod(hull2, (0, y, 0), (0, y - .016, 0), .060, n=12)
-        rod(gold, (0, .20, 0), (0, -.080, 0), .020, .012, n=8)
+        rod(hull2, (0, -.030, 0), (0, -.046, 0), .061, n=12)
+        rod(gold, (0, .02, 0), (0, -.085, 0), .020, .012, n=8)
     with part("damage_1_" + letter, parent=name):   # every barrel gets a thicker mouth
-        rod(paint, (0, -.030, 0), (0, -.050, 0), .066, n=12)
+        rod(paint, (0, -.046, 0), (0, -.060, 0), .063, n=12)
         for i in range(barrels):
             a = i * math.tau / barrels
-            x, z = math.cos(a) * .041, math.sin(a) * .041
-            rod(hull2, (x, -.060, z), (x, -.112, z), .0225, .0265, n=8); rod(black, (x, -.112, z), (x, -.114, z), .019, n=7)
+            x, z = math.cos(a) * .040, math.sin(a) * .040
+            rod(gold, (x, -.070, z), (x, -.100, z), .0205, .0235, n=8); rod(black, (x, -.100, z), (x, -.102, z), .017, n=7)
+
+
+def facing(o, way):
+    """All sides of a shape look to way(middle of a side)."""
+    for p in o.data.polygons:
+        if p.normal.dot(way(p.center)) < 0: p.flip()
+    return o
+
+
+def ridges(y, inner, big, n=36):
+    """The iris, whose ridges run into the pupil."""
+    for m, odd in ((iris, 0), (iris2, 1)):
+        v, f = [], []
+        for i in range(odd, n, 2):
+            a, b, c = ((i + q) * math.tau / n for q in (-.62, 0, .62))
+            k = len(v)
+            v += [(math.cos(q) * rr, y - lift, math.sin(q) * rr) for rr, lift in ((inner, 0), (big, 0)) for q, lift in ((a, 0), (b, .003 if odd else .0015), (c, 0))]
+            f += [(k, k + 3, k + 4, k + 1), (k + 1, k + 4, k + 5, k + 2)]
+        facing(mesh("iris", v, f, m), lambda c: Vector((0, -1, 0)))
+
+
+def pod(count, size, ring):
+    """The pupil: like the head of a lotus, with a socket for each gun. Its face is .012 in front of the
+    iris, and the first gun stands on top."""
+    from mathutils.geometry import tessellate_polygon
+    front, deep = -.012, .11
+    spots = [(math.sin(i * math.tau / count) * ring, math.cos(i * math.tau / count) * ring) for i in range(count)]
+    around = lambda x, z, r, n: [Vector((x + math.cos(q * math.tau / n) * r, z + math.sin(q * math.tau / n) * r, 0)) for q in range(n)]
+    loops = [around(0, 0, size * .95, 36)] + [around(x, z, SOCKET, 14) for x, z in spots]
+    flat_ = [p for loop in loops for p in loop]
+    facing(mesh("pod", [(p.x, front, p.y) for p in flat_], [tuple(t) for t in tessellate_polygon(loops)], pod_), lambda c: Vector((0, -1, 0)))
+    tube(pod_, [(math.cos(a) * size * .95, front + .008, math.sin(a) * size * .95) for a in [q * math.tau / 28 for q in range(29)]], [.011] * 29, 8, steps=1)
+    for x, z in spots:
+        n = 14
+        rim_ = around(x, z, SOCKET, n)
+        v = [(p.x, y, p.y) for y in (front, deep) for p in rim_]
+        facing(mesh("socket", v, [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)], black), lambda c: Vector((x - c.x, 0, z - c.z)))
+        rod(black, (x, deep, z), (x, deep + .004, z), SOCKET, n=12)
+        tube(lip, [(x + math.cos(a) * (SOCKET + .002), front - .001, z + math.sin(a) * (SOCKET + .002)) for a in [q * math.tau / 16 for q in range(17)]], [.0075] * 17, 7, steps=1)
 
 
 reset(.7)
@@ -543,25 +588,17 @@ for i in range(5):                                # the innermost comes down fur
 with part("eye", parent="housing"):
     ball(sclera, 0, 0, 0, BALL, rot=(-math.pi / 2, 0, 0), seg=40, cut=-math.cos(IRIS))
     big, y = BALL * math.sin(IRIS), -BALL * math.cos(IRIS)
-    n = 36                                        # ridges that run into the pupil
-    for m, odd in ((iris, 0), (iris2, 1)):
-        v, f = [], []
-        for i in range(odd, n, 2):
-            a, b, c = ((i + q) * math.tau / n for q in (-.62, 0, .62))
-            k = len(v)
-            v += [(math.cos(q) * rr, y - lift, math.sin(q) * rr) for rr, lift in ((.10, 0), (big, 0)) for q, lift in ((a, 0), (b, .003 if odd else .0015), (c, 0))]
-            f += [(k, k + 3, k + 4, k + 1), (k + 1, k + 4, k + 5, k + 2)]
-        o = mesh("iris", v, f, m)
-        for p in o.data.polygons:                 # all of them look to the front
-            if p.normal.y > 0: p.flip()
-    rod(black, (0, y + .02, 0), (0, y + .012, 0), big, n=28)
+    rod(black, (0, y + .14, 0), (0, y + .13, 0), big * 1.05, n=20)
     tube(rim, [(math.cos(a) * big, y, math.sin(a) * big) for a in [q * math.tau / 24 for q in range(25)]], [.013] * 25, 6, steps=1)
     for i, (u, e, l) in enumerate(((58, 24, 26), (62, -14, 22), (-57, 30, 24), (-63, -8, 26), (12, 62, 20), (-20, 58, 22), (30, -52, 18), (-26, -54, 20))):
         out = Vector((u, e, 0)).normalized()      # veins that crawl towards it
         side = Vector((-out.y, out.x, 0)) * 7
         tube(flesh, [on(BALL + .001, *(Vector((u, e, 0)) + out * l * q + side * w).xy) for q, w in ((0, 0), (.35, .6), (.7, -.4), (1.1, .5))], [.003, .007, .009, .012], 5, steps=3)
-with part("pupil", (0, -PUPIL, 0), parent="eye"): # 1 wide, EyeLook makes it as large as it has to be
-    rod(rim, (0, .002, 0), (0, .0, 0), 1.09, n=36); rod(black, (0, .001, 0), (0, -.002, 0), 1, n=36)
+for count, size, ring in PUPILS:                  # one for each number of guns, with what it leaves of the iris
+    with part("iris_%d" % count, parent="eye"):
+        ridges(y, size * .90, big)
+    with part("pupil_%d" % count, (0, -PUPIL, 0), parent="eye"):
+        pod(count, size, ring)
 for name, letter in (("gun_1", "a"), ("gun_2", "b"), ("gun_3", "c"), ("speed_1_gun", "d"), ("speed_2_gun", "e"), ("speed_3_gun", "f")):
     minigun(name, letter)
 with part("damage_2", parent="housing"):          # gums and fangs instead of lashes

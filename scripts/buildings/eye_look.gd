@@ -1,11 +1,13 @@
 ## EyeLook — moves the eye of a tower that has one: the eyeball looks at the target at once, and the
 ## steel housing around it follows late, so that the pupil comes back to the middle of the open side.
-## Guns stand in the pupil, which widens as they get more. While the tower loads, shutters come down
+## Guns stand in sockets of the pupil, like the seeds of a lotus, all in one ring. With each one more the
+## eye shuts, and opens with a wider pupil and a narrower iris. While the tower loads, shutters come down
 ## over it one after the other. Looks only; BuildingLook has one if its model has these parts:
 ##
 ##   housing                turns around, and holds everything below
 ##   eye                    in the housing: turns freely, up and down too
-##   pupil                  on the eye, facing its front. It is made 1 wide, and gets its size here
+##   pupil_3 to pupil_6     on the eye, facing its front: one for each number of guns, with their sockets
+##   iris_3 to iris_6       what each of them leaves of the iris
 ##   gun_1 to gun_3,
 ##   speed_1_gun ...        on the eye: the guns, in the order that they are added. Their front is +Z
 ##   shutter_1 ...          in the housing: turn around X until they cover the eye. The last one goes
@@ -27,21 +29,21 @@ const HOUSING_HURRIES: float = 6.5
 const LOOKS_UP: float = 0.2
 const PITCH_REACH: float = 0.25
 
-## How large the pupil is, and how far from its middle the guns stand, with three guns and with each
-## one more. The sixth pushes the first into the middle.
-const PUPILS: Array[float] = [0.160, 0.184, 0.210, 0.240]
-const RINGS: Array[float] = [0.078, 0.096, 0.118, 0.146]
-const GUNS_IN_RING: int = 5
-## How much the pupil throbs while it fires.
-const THROB: float = 0.05
-## How far a gun reaches in front of where it stands, and how far all come out while they fire, and more
-## for each level of range.
+## How far from the middle of the pupil the guns stand, with three guns and with each one more. The
+## pupils in art/defenses.py have their sockets there.
+const RINGS: Array[float] = [0.082, 0.102, 0.124, 0.150]
+const FEWEST: int = 3
+## How much the pupil throbs while it fires, and how small it is when the eye opens with a new one.
+const THROB: float = 0.03
+const STARTLED: float = 0.86
+## How far a gun reaches in front of where it stands, and how deep in the pupil that is. While they
+## fire, all come forward a little, but never out of their sockets.
 const GUN_LENGTH: float = 0.095
-const COMES_OUT: float = 0.10
-const RANGE_COMES_OUT: float = 0.035
+const STANDS_IN: float = 0.108
+const COMES_OUT: float = 0.014
 const BARRELS_OUT: float = 0.040
 const SPIN_SPEED: float = 26.0
-const KICK: float = 0.025
+const KICK: float = 0.012
 
 ## Radians that each shutter goes further than the one before it, and all of them per second.
 const SHUTTER_STEP: float = 0.436
@@ -51,19 +53,21 @@ const IDLE_BLINK := Vector2(2.5, 7.0)
 const IDLE_BLINK_TIME: float = 0.6
 ## The same for looking somewhere else.
 const IDLE_LOOK := Vector2(0.5, 2.2)
+## How long it shuts for one more gun.
+const CHANGE_TIME: float = 0.9
 const FIRING_TIME: float = 0.25
 
 var _housing: Node3D = null
 var _eye: Node3D = null
-var _pupil: Node3D = null
+var _pupils: Array[Node3D] = []
+var _irises: Array[Node3D] = []
 var _guns: Array[Node3D] = []
-var _stands: Array[Vector2] = []        # where each gun is now on the pupil
 var _depth: float = 0.0                 # of the pupil, seen from the middle of the eye
 var _shutters: Array[Node3D] = []
 
-var _count: int = 3
-var _range: int = 0
-var _pupil_size: float = PUPILS[0]
+var _count: int = 0                     # of its guns, and how many it is about to have
+var _next_count: int = FEWEST
+var _pupil_size: float = 1.0
 var _grows: float = 0.0                 # how fast that changes
 var _yaw: float = 0.0                   # of the eye and the housing, as seen from the model
 var _pitch: float = 0.0
@@ -90,24 +94,40 @@ static func of(model: Node3D) -> EyeLook:
 	var result := EyeLook.new()
 	result._housing = housing
 	result._eye = housing.get_node("eye")
-	result._pupil = result._eye.get_node("pupil")
-	result._depth = result._pupil.position.z
+	for i: int in range(RINGS.size()):
+		result._pupils.append(result._eye.get_node("pupil_%d" % (FEWEST + i)))
+		result._irises.append(result._eye.get_node("iris_%d" % (FEWEST + i)))
+	result._depth = result._pupils[0].position.z
 	for name: String in ["gun_1", "gun_2", "gun_3", "speed_1_gun", "speed_2_gun", "speed_3_gun"]:
 		result._guns.append(result._eye.get_node(name))
 	while housing.has_node("shutter_%d" % (result._shutters.size() + 1)):
 		result._shutters.append(housing.get_node("shutter_%d" % (result._shutters.size() + 1)))
-	result.show_levels(0, 0)
-	result._pupil_size = PUPILS[0]
-	for i: int in range(result._guns.size()):
-		result._stands.append(result._stand_of(i))
+	result._change()
 	result._place()
 	return result
 
 
-## It has a gun more with every level of speed, and they are longer with every level of range.
-func show_levels(speed: int, far: int) -> void:
-	_count = PUPILS.size() - 1 + mini(speed, PUPILS.size() - 1)
-	_range = far
+## It has a gun more with every level of speed. at_once is for one that isn't seen changing.
+func show_level(speed: int, at_once: bool) -> void:
+	_next_count = FEWEST + mini(speed, RINGS.size() - 1)
+	if at_once or _next_count == _count:
+		_change()
+	else:
+		_show_guns()
+		_loads_for = maxf(_loads_for, CHANGE_TIME)
+
+
+func _change() -> void:
+	_count = _next_count
+	for i: int in range(RINGS.size()):
+		_pupils[i].visible = i == _count - FEWEST
+		_irises[i].visible = i == _count - FEWEST
+	_show_guns()
+
+
+func _show_guns() -> void:
+	for i: int in range(_guns.size()):
+		_guns[i].visible = i < _count
 
 
 ## Look at a spot in the world and fire there.
@@ -192,47 +212,36 @@ func _move_shutters(delta: float) -> void:
 	var most := SHUTTER_STEP * _shutters.size()
 	var is_closing := _loads_for > most / SHUTTER_SPEED
 	_closed = move_toward(_closed, most if is_closing else 0.0, SHUTTER_SPEED * delta)
+	if _next_count != _count and _closed >= most:
+		_change()
+		_pupil_size = STARTLED
 
 
 func _move_pupil(delta: float) -> void:
-	# It swings a little beyond its new size, as if it were startled.
-	var wanted := PUPILS[_count - PUPILS.size() + 1]
-	if _firing > 0.0:
-		wanted *= 1.0 + THROB * sin(_clock * 38.0)
-	elif _closed > 0.0:
-		wanted *= 0.93
-	_grows += ((wanted - _pupil_size) * 260.0 - _grows * 16.0) * minf(delta, 0.03)
-	_pupil_size += _grows * minf(delta, 0.03)
-	# The guns are inside before the first shutter reaches them.
-	var out := COMES_OUT + RANGE_COMES_OUT * _range if _firing > 0.0 and _loads_for == 0.0 else 0.0
-	_out = move_toward(_out, out, delta * (2.4 if out > _out else 3.5))
+	# It swings a little beyond its new size, as if it were startled, but waits for the shutters.
+	if _closed < SHUTTER_STEP * _shutters.size():
+		var wanted := 1.0 + (THROB * sin(_clock * 38.0) if _firing > 0.0 else 0.0)
+		var step := minf(delta, 0.03)
+		_grows += ((wanted - _pupil_size) * 260.0 - _grows * 16.0) * step
+		_pupil_size = minf(_pupil_size + _grows * step, 1.0 + THROB * 1.5)
+	_out = move_toward(_out, COMES_OUT if _firing > 0.0 and _loads_for == 0.0 else 0.0, delta * 0.3)
 	_spin += SPIN_SPEED * delta * (1.0 if _firing > 0.0 else 0.12)
-	for i: int in range(_guns.size()):
-		_stands[i] = _stands[i].lerp(_stand_of(i), minf(delta * 7.0, 1.0))
 
 
-## Where a gun belongs on the pupil.
+## Where a gun belongs on the pupil. The first is on top.
 func _stand_of(i: int) -> Vector2:
-	var ring := RINGS[_count - PUPILS.size() + 1]
-	var in_ring := _count
-	if _count > GUNS_IN_RING:
-		if i == 0:
-			return Vector2.ZERO
-		in_ring -= 1
-		i -= 1
-	if i >= in_ring:
-		return Vector2.ZERO
-	return Vector2.UP.rotated(-TAU * i / in_ring) * -ring
+	return Vector2(0.0, RINGS[_count - FEWEST] * _pupil_size).rotated(-TAU * i / _count)
 
 
 func _place() -> void:
 	_housing.rotation.y = _housing_yaw
 	_eye.rotation = Vector3(
 		-_pitch, clampf(angle_difference(_housing_yaw, _yaw), -EYE_REACH, EYE_REACH), 0.0)
-	_pupil.scale = Vector3(_pupil_size, _pupil_size, 1.0)
-	for i: int in range(_guns.size()):
+	_pupils[_count - FEWEST].scale = Vector3(_pupil_size, _pupil_size, 1.0)
+	for i: int in range(_count):
+		var stand := _stand_of(i)
 		var kick := KICK if _firing > 0.0 and (_shots + i) % 2 == 0 else 0.0
-		_guns[i].position = Vector3(_stands[i].x, _stands[i].y, _depth + _out - kick)
+		_guns[i].position = Vector3(stand.x, stand.y, _depth - STANDS_IN + _out - kick)
 		_guns[i].rotation.z = _spin * (1.0 if i % 2 == 0 else -1.0)
 	for i: int in range(_shutters.size()):
 		_shutters[i].rotation.x = minf(_closed, SHUTTER_STEP * (i + 1))

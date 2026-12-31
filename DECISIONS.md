@@ -13,9 +13,10 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 ### The Gazer, an eyeball with miniguns in its pupil
 This adds a fourth kind to the three towers.
 - **Decided by Evan:** a tower that kills large quantities of locals with light armor. It is an eyeball on a tower in a steel eyelid, with its sclera and some iris. In the dark of the pupil are three miniguns with six barrels each. Every speed upgrade adds one, the barrels are arranged anew inside the pupil, and the pupil gets wider and the iris narrower, which looks more excited. It fires dizzying streams of bullets for brief periods and blinks between them: a series of shutters comes down for as long as it reloads. The eyeball turns to its target, and the housing follows late, to get the pupil back into the middle of the opening.
+- **Decided by Evan, after the first clip:** the guns are recessed into the pupil, almost like the seeds of a lotus pod. The sixth stands in the ring with the others, not in the middle. "One barrel per speed upgrade" means one more minigun with six barrels, so there are three, four, five and six of them.
 - **Result:** in `main`.
 - **Unconfirmed:**
-  - That "one barrel per speed upgrade" means one more minigun with six barrels, so three, four, five and six of them.
+  - That the eye shuts when it gets one more gun, and opens with the wider pupil.
   - The name, the key Z, the price (90 money, 40 stone, 40 timber), and that it needs a technology of its own, Rotary Barrels, after Quick Loaders.
   - The numbers: 24 volleys in 2.4 seconds, 1.6 seconds of reloading, three locals per volley, range 7. Speed upgrades fit more volleys into the same time, and the blink stays as long.
   - That it does 40% of its damage to medium and 25% to heavy armor, before the armor counts. At the same price it kills light troops about 2.5 times as fast as Gun Towers, and is worse than them against Knights.
