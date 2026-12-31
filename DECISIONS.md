@@ -859,9 +859,9 @@ City-states hold together, kingdoms charge and industrial nations shoot, so each
 
 ### Groups arrange themselves
 Units that are sent somewhere together line up by what they do: those who fight hand to hand in front, those who shoot behind them.
-- **Decided by Evan:** that units organize themselves in sensible ways, such as melee first and ranged at the back.
+- **Decided by Evan:** that units organize themselves in sensible ways, such as melee first and ranged at the back. Wardens have shields and go first, and Grinders count as ranged and go behind them.
 - **Result:** in `main`, for Move, Attack and Patrol. See "Armies" in `DESIGN.md`.
-- **Unconfirmed:** the five rows, with those that close the way before the others of their kind, and those that can't fight last. That the front faces the natives' route after a Move, and ahead after an Attack or a Patrol. That units further back slow down, to a quarter of their speed at most, until those in front are ahead of them. That Menders and Lures now come along when the others are sent to attack a spot. Units that gather at a rally point don't arrange themselves yet.
+- **Unconfirmed:** the eight rows, with those that close the way before the others of their kind, except that Wardens stand before everybody, also when their shields are down, and those that can't fight last. That Grinders stand behind whoever fights hand to hand but ahead of those who shoot far, because their blast reaches 3.2 cells. That the front faces the natives' route after a Move, and ahead after an Attack or a Patrol. That units further back slow down, to a quarter of their speed at most, until those in front are ahead of them. That Menders and Lures now come along when the others are sent to attack a spot. Units that gather at a rally point don't arrange themselves yet.
 
 ### Scatter Towers are taller than walls
 Their barrels are above the top of a wall, and the whole tower is about as tall as a Gun Tower.
