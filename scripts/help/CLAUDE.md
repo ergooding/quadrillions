@@ -41,3 +41,13 @@ What the quartermaster says out loud, through the [comms](../comms/CLAUDE.md), i
 - **Two or three lines, up to about 80 letters each.** Each says one thing.
 - **One joke at most**, and a step without one is fine. The first line says what is going on.
 - **Plain, short sentences, as spoken.** No "X is made of Y and Z", no lists of three, no "which I call", and no clever last sentence that sums it up.
+
+What is said after a research (`remarks`) goes further, because Evan wants those quips a bit more ominous, with the puns of a horror host:
+
+> It's to die for. There's a list by the door, and you're on it.
+> Canon Bartle keeps everybody in stitches. Some have asked to be let out.
+
+- **Most are a grim pun**: a worn phrase about death, bodies or graves that turns out to be meant literally. The second sentence makes it worse.
+- **It stays the quartermaster**, who says it without noticing the pun. No cackling, no exclamation marks, no greeting the audience.
+- **Keep some that say what the research does**, and some that are only quietly wrong ("Something down there knocks at six"), so that the puns don't wear out.
+- A phrase is used for one technology only.
