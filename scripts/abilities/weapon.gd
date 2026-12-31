@@ -61,6 +61,11 @@ var shots_fired: int = 0
 ## How much of its AttackAbility.rounds is used up. 0 is full.
 var rounds_fired: int = 0
 
+## Where each of its barrels ends and how many seconds apart they go off, if they do so one after the
+## other, or empty. Only for the look. Set by its owner before attack. See ShotLook.in_turn.
+var barrels: PackedVector3Array = []
+var barrel_gap: float = 0.0
+
 const TICK: float = 1.0 / 60.0
 ## What rounding the time between two rounds to whole ticks has left over. Without it, fast ones would
 ## all be slower than they should.
@@ -180,7 +185,9 @@ func attack(
 	var others := (horde.others_in_reach(muzzle, enemy, using) if using.cone <= 0.0
 		else horde.others_in_cone(muzzle if from == Vector3.INF else from, enemy, using))
 	horde.strike(enemy, at, damage(), using, at - muzzle, count, from)
-	if using.is_ranged():
+	if using.is_ranged() and not barrels.is_empty():
+		shots.fire_in_turn(barrels, barrel_gap, at - enemy.facing * enemy.backed, using, is_heard)
+	elif using.is_ranged():
 		shots.fire(
 			muzzle, at - enemy.facing * enemy.backed, using, side, Shots.HIT_HEIGHT, is_heard)
 	elif using.impact_look() != null:

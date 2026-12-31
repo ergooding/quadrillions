@@ -38,6 +38,11 @@ This changes the speeds in "All units wade through shallow water", "Giants wade 
   - That "by half" halves the share of the speed that is lost.
   - That only the player's units get it, which was recommended to Evan. Mire and climbs slow the locals as before, so that the ground still shapes their streams.
 
+### The barrels of the Scatter Tower recoil one by one
+- **Decided by Evan:** the barrels recess independently, like a flak gun. This replaces that all of them jump back together, in "The Scatter Tower is a skull with guns in its mouth", which Evan otherwise finds mostly good.
+- **Result:** in `main`. With each shot the four go off one after the other, each with its own flash and its part of the pellets. While one comes out, the next jumps in.
+- **Unconfirmed:** the order, crosswise, and that they are 17% of the time between two shots apart. That the damage still lands at once with the first barrel, and that the sound is as before.
+
 ### The Scatter Tower is a skull with guns in its mouth
 In the vein of the Gazer. The first of the older towers to be reworked towards Evan's vision.
 - **Decided by Evan:** its top is a monstrous skull without a lower jaw, with its mouth open. The guns lie mostly inside the mouth, jump back all the way into it with every shot, and come out again before the next one. Damage adds meat and horns around the skull, speed adds autoloaders that one can see, and range still adds eyes on stalks.

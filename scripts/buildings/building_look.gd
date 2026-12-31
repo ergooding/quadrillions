@@ -6,7 +6,7 @@
 ## Parts of a model that do something, by their name:
 ##   turret, turret_2 ...   turn towards what the building shoots at
 ##   barrel                 kicks back with every shot, unless its ShotLook has no kick and "fire"
-##                          moves it
+##                          moves it. With barrel_2 and on, they can go off one after the other
 ##   eye, housing, shutter_1,
 ##   pupil, gun_1 ...       an eye with guns in its pupil; see EyeLook
 ##   spin                   looks around: turns, holds still, and turns on
@@ -113,6 +113,8 @@ var _jolt := Vector3.ZERO
 var _jolt_left: float = 0.0
 var _shot: ShotLook = null
 var _shots_fired: int = 0
+## Seconds that the movement "fire" takes for the last shot.
+var _shot_time: float = 0.0
 ## What plays the movements of the model, or null.
 var _mover: AnimationPlayer = null
 ## The movement it repeats now, or "", and how many more rounds it has for what came in.
@@ -503,8 +505,8 @@ static func _scan(share: float) -> float:
 
 
 ## Turn towards a spot on the ground and fire. It turns at once, so that the shot comes out of
-## the barrel.
-func shoot_at(target: Vector3) -> void:
+## the barrel. haste is how many times as fast as its attack says it is at the moment.
+func shoot_at(target: Vector3, haste: float = 1.0) -> void:
 	_aim = target - global_position
 	_aim.y = 0.0
 	for turret: Node3D in _turrets:
@@ -518,7 +520,9 @@ func shoot_at(target: Vector3) -> void:
 		if _mover == null or not _mover.is_playing():
 			_play("fire")
 		return
-	_play("fire", maxf(1.0, _seconds_of("fire") / Improvements.attack_of(get_parent()).interval))
+	var speed := maxf(1.0, _seconds_of("fire") * haste / Improvements.attack_of(get_parent()).interval)
+	_shot_time = _seconds_of("fire") / speed
+	_play("fire", speed)
 	if _next != null:
 		_next._aim = _aim
 
@@ -645,6 +649,12 @@ func top() -> float:
 func muzzle() -> Vector3:
 	if _barrels.is_empty():
 		return global_position + Vector3.UP * _top * 0.85 + _aim.normalized() * 0.3
+	var in_turn := barrels_in_turn()
+	if not in_turn.is_empty():
+		var middle := Vector3.ZERO
+		for end: Vector3 in in_turn:
+			middle += end / in_turn.size()
+		return middle
 	var barrel: Node3D = _barrels.keys()[0]
 	var box := (barrel as MeshInstance3D).get_aabb()
 	for part: Node in barrel.get_children():
@@ -657,6 +667,22 @@ func muzzle() -> Vector3:
 	elif _shot.count == 1 and _shot.barrels > 1:
 		end.x += box.size.x * (float(_shots_fired % _shot.barrels) / (_shot.barrels - 1) - 0.5) * 0.6
 	return (barrel.get_parent() as Node3D).global_transform * (_barrels[barrel] + end)
+
+
+## Where each barrel ends, in the world, if they go off one after the other. See ShotLook.in_turn.
+func barrels_in_turn() -> PackedVector3Array:
+	var result := PackedVector3Array()
+	if _shot.in_turn > 0.0:
+		for barrel: Node3D in _barrels:
+			var box := (barrel as MeshInstance3D).get_aabb()
+			result.append((barrel.get_parent() as Node3D).global_transform * (
+				_barrels[barrel] + Vector3(box.get_center().x, box.get_center().y, box.end.z)))
+	return result
+
+
+## How many seconds apart they do.
+func barrel_gap() -> float:
+	return _shot.in_turn * _shot_time
 
 
 ## The same for each of the shots of a salvo.

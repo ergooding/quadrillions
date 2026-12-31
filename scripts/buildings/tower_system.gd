@@ -78,6 +78,8 @@ func _physics_process(delta: float) -> void:
 				weapon.rest()
 			weapon.used_at = _time
 			var muzzles := look.muzzles(weapon.ability.salvo)
+			weapon.barrels = look.barrels_in_turn()
+			weapon.barrel_gap = look.barrel_gap()
 			weapon.attack(
 				enemy, enemy.spot_towards(building.position), horde_manager, shots,
 				muzzles[0], look.barrel_side(), building.position, muzzles)

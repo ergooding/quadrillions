@@ -52,7 +52,7 @@ func _ready() -> void:
 			BuildingLook.of(building).show_spikes()
 		_outdated = true)
 	tower_system.fired.connect(func(building: Node3D, at: Vector3) -> void:
-		BuildingLook.of(building).shoot_at(at))
+		BuildingLook.of(building).shoot_at(at, tower_system.haste_of(building)))
 	tower_system.reloading.connect(func(building: Node3D, seconds: float) -> void:
 		BuildingLook.of(building).reload(seconds))
 

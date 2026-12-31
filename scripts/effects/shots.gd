@@ -243,9 +243,40 @@ func fire(
 			_hit(to, way, look, color, time)
 	_imbued(muzzle, hit, attack, time)
 	if attack.ignites > 0.0:
-		for i: int in range(5):
-			_add(Bit.FLASH, hit + _anywhere(attack.splash * 0.6), Vector3.UP * randf_range(0.5, 1.5),
-				0.7, 0.2, 0.0, time + randf() * 0.1, 0.35, Color(1.0, 0.4, 0.08))
+		_ignite(hit, attack, time)
+
+
+## The same for one whose barrels go off one after the other, gap seconds apart. See ShotLook.in_turn.
+## What it does is done at once, with the first of them.
+func fire_in_turn(
+		muzzles: PackedVector3Array, gap: float, at: Vector3, attack: AttackAbility,
+		is_heard: bool = true) -> void:
+	var look := _look_of(attack)
+	if sounds != null and is_heard:
+		sounds.shot(muzzles[0], look)
+	var hit := Terrain.lift(at) + Vector3.UP * HIT_HEIGHT
+	for barrel: int in range(muzzles.size()):
+		var muzzle := muzzles[barrel]
+		var way := muzzle.direction_to(hit)
+		var after := gap * barrel
+		_flash(muzzle, way, look, attack.shot_color, after)
+		var time := muzzle.distance_to(hit) / look.speed
+		for i: int in range(barrel, look.count, muzzles.size()):
+			var to := hit + _anywhere(look.scatter) * Vector3(1.0, 0.0, 1.0)
+			_add(Bit.STREAK, muzzle, (to - muzzle) / time, look.width, look.length, 0.0, after, time,
+				attack.shot_color)
+			if i < muzzles.size():
+				_hit(to, way, look, attack.shot_color, after + time)
+	_imbued(muzzles[0], hit, attack, muzzles[0].distance_to(hit) / look.speed)
+	if attack.ignites > 0.0:
+		_ignite(hit, attack, muzzles[0].distance_to(hit) / look.speed)
+
+
+## Flames where a shot sets things on fire.
+func _ignite(hit: Vector3, attack: AttackAbility, time: float) -> void:
+	for i: int in range(5):
+		_add(Bit.FLASH, hit + _anywhere(attack.splash * 0.6), Vector3.UP * randf_range(0.5, 1.5),
+			0.7, 0.2, 0.0, time + randf() * 0.1, 0.35, Color(1.0, 0.4, 0.08))
 
 
 ## Whatever fires in salvos begins to load. BuildingLook shows it.
@@ -424,21 +455,22 @@ func launch(
 # What it is made of
 # ---------------------------------------------------------------------------
 
-func _flash(muzzle: Vector3, way: Vector3, look: ShotLook, color: Color) -> void:
+## after is in how many seconds it goes off. Only one that does at once lights up what is around it.
+func _flash(muzzle: Vector3, way: Vector3, look: ShotLook, color: Color, after: float = 0.0) -> void:
 	if look.flash > 0.0:
 		_add(Bit.FLASH, muzzle + way * look.flash * 0.25, way * 2.0, look.flash, look.flash * 0.5,
-			0.0, 0.0, 0.13, color)
+			0.0, after, 0.13, color)
 		# Tongues of fire, longest straight ahead.
 		for i: int in range(5):
 			var out := (way + _anywhere(0.45)).normalized() if i > 0 else way
 			var reach := look.flash * (2.4 if i == 0 else randf_range(1.0, 1.8))
-			_add(Bit.STREAK, muzzle, out * reach / 0.05, look.flash * 0.22, reach, 0.0, 0.0,
+			_add(Bit.STREAK, muzzle, out * reach / 0.05, look.flash * 0.22, reach, 0.0, after,
 				randf_range(0.05, 0.08), color)
-		if look.light > 0.0:
+		if look.light > 0.0 and after == 0.0:
 			_light_up(muzzle + way * 0.3, look.light, color)
 	for i: int in range(look.smoke):
 		_add(Bit.SMOKE, muzzle + way * 0.1, way * randf_range(1.0, 4.0) * look.flash + _anywhere(0.4),
-			look.flash * 0.3, look.flash * randf_range(0.8, 1.3), -0.6, 0.02, randf_range(0.5, 0.9), SMOKE)
+			look.flash * 0.3, look.flash * randf_range(0.8, 1.3), -0.6, after + 0.02, randf_range(0.5, 0.9), SMOKE)
 
 
 ## way is where the shot flew. after is how long it takes to get there.

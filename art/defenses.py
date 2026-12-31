@@ -306,7 +306,7 @@ export("tower")
 
 # --- the Scatter Tower -------------------------------------------------------------
 # A monstrous skull without a lower jaw, thrown back on its neck so that its mouth is open. The guns
-# lie in the mouth, and jump back into it with every shot. BuildingLook leaves the barrel alone, because
+# lie in the mouth, and jump back into it one after the other with every shot. BuildingLook leaves the barrel alone, because
 # `fire` moves it, see `kick` in resources/shot_looks/pellets.tres.
 
 old = mat("skullbone", (0.70, 0.60, 0.41), .6, skin="clay")
@@ -386,12 +386,11 @@ with part("turret", (0, 0, 1.52)):
         rod(chrome, S(x, y, z - .03), S(x * 1.05, y, z + .012), .024, n=7)
 OUT = .035                                        # how far up the guns point
 gun = lambda x, z, y: Vector((x * .083, y, .195 + z * .080 - (y + .2) * OUT * 3))
-BORES = [(x, z) for x in (-1, 1) for z in (-1, 1)]
 MOUTH = -.51                                      # how far the guns reach out. The front teeth are at -.33
-with part("barrel", parent="turret"):
-    for x, z in BORES:
+GUNS = dict(zip(("barrel", "barrel_2", "barrel_3", "barrel_4"), ((-1, 1), (1, -1), (1, 1), (-1, -1))))   # in the order they fire
+for name, (x, z) in GUNS.items():
+    with part(name, parent="turret"):
         rod(hull, gun(x, z, -.10), gun(x, z, MOUTH + .01), .056, .060, n=11); rod(tint, gun(x, z, MOUTH + .13), gun(x, z, MOUTH + .09), .071, n=11); rod(hull2, gun(x, z, MOUTH + .06), gun(x, z, MOUTH), .072, .077, n=11); rod(hole, gun(x, z, MOUTH + .004), gun(x, z, MOUTH - .003), .054, n=10)
-    box(hull2, 0, -.13, .10, .28, .07, .24, .02)
 ARMS.clear()
 
 # What damage adds: meat that grows over the bone, and a pair of horns with each level
@@ -399,8 +398,8 @@ with part("damage_1", parent="turret"):
     for s in SIDES:
         meat((s * .36, -.05, .32), (s * .17, .16, .70), .085, (s, 0, .6)); meat((s * .35, .05, .33), (s * .20, .30, .66), .080, (s, .3, .5))     # what once closed its jaw
         spike(horn, [S(s * .25, -.02, .57), S(s * .44, -.02, .66), S(s * .56, -.10, .82), S(s * .54, -.17, 1.06)], [.085, .066, .040, .006], horn2)
-with part("damage_1_guns", parent="barrel"):
-    for x, z in BORES:
+for i, (name, (x, z)) in enumerate(GUNS.items()):
+    with part("damage_1_guns_%d" % (i + 1), parent=name):
         rod(paint, gun(x, z, MOUTH + .05), gun(x, z, MOUTH - .02), .079, .083, n=11); rod(hole, gun(x, z, MOUTH - .018), gun(x, z, MOUTH - .024), .064, n=10)
 with part("damage_2", parent="turret"):
     for s in SIDES:
@@ -466,11 +465,16 @@ for q, n_ in ((-1, "l"), (1, "r")):
     with part("fire_1_" + n_, (q * .29, -.52, .24), parent="turret"):
         rod(amber, (0, .02, 0), (0, -.10, .05), .040, .075, n=8); rod(amber, (0, -.10, .05), (0, -.24, .20), .075, .004, n=8); rod(glow, (0, .0, .01), (0, -.13, .09), .034, .01, n=7)
 burst = lambda t: ((0, 0, 0), (0, 0, 0), (1 + .8 * cycle(t, [(0, 0), (.06, 1, "out"), (.45, 0), (.999, 0)]) + .15 * math.sin(t * 70) * (t > .02), 1 + 1.1 * cycle(t, [(0, 0), (.06, 1, "out"), (.45, 0), (.999, 0)]), 1 + .5 * cycle(t, [(0, 0), (.06, 1, "out"), (.45, 0), (.999, 0)])))
-# The guns jump back until nothing of them is left outside, wait for the shells, and come out again well
-# before the next shot.
+# One after the other the guns jump back until nothing of them is left outside, wait, and come out again,
+# like those of a flak gun. The last one is out again before the next shot. TURN is `in_turn` in
+# resources/shot_looks/pellets.tres, so that each flashes as it jumps.
+TURN = .17
 GULP = .28
-recoil = lambda t: ((0, cycle(t, [(0, 0), (.10, GULP, "out"), (.42, GULP), (.76, -.02), (.84, 0), (.999, 0)]), 0), (0, 0, 0), 1)
-moves("fire", .7, barrel=recoil, range_1=stare(0), range_2=stare(.03), range_3=stare(.06), fire_1_l=burst, fire_1_r=burst, **LOADS)
+def recoil(i):
+    return lambda t: ((0, cycle(max(0, t - TURN * i), [(0, 0), (.05, GULP, "out"), (.20, GULP), (.42, -.02), (.47, 0), (.999, 0)]), 0), (0, 0, 0), 1)
+
+
+moves("fire", .7, **{name: recoil(i) for i, name in enumerate(GUNS)}, range_1=stare(0), range_2=stare(.03), range_3=stare(.06), fire_1_l=burst, fire_1_r=burst, **LOADS)
 export("scatter_tower")
 
 # Everything that matters about the mortar stands on a deck above the crest of a wall, which is 1.26
