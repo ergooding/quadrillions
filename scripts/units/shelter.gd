@@ -130,14 +130,20 @@ static func snap(at: Vector3) -> Vector3:
 
 ## True if there is something closed on both sides of a cell, close together.
 static func is_gap(cell: Vector2i) -> bool:
-	return _is_narrow(cell, Vector2i.RIGHT) or _is_narrow(cell, Vector2i.DOWN)
+	return width_at(cell, GAP_WIDTH) <= GAP_WIDTH
 
 
-static func _is_narrow(cell: Vector2i, axis: Vector2i) -> bool:
+## How many cells it is from one closed side to the other where that is shortest, or one more than
+## most.
+static func width_at(cell: Vector2i, most: int) -> int:
+	return mini(_width_along(cell, Vector2i.RIGHT, most), _width_along(cell, Vector2i.DOWN, most))
+
+
+static func _width_along(cell: Vector2i, axis: Vector2i, most: int) -> int:
 	var wide := 1
 	for way: Vector2i in [axis, -axis]:
 		var next := cell + way
-		while wide <= GAP_WIDTH and BuildGrid.is_free(next):
+		while wide <= most and BuildGrid.is_free(next):
 			wide += 1
 			next += way
-	return wide <= GAP_WIDTH
+	return wide

@@ -89,6 +89,31 @@ func distance_left(from: Vector3) -> float:
 	return result
 
 
+## The same, but to another spot than where its path ends, such as where its whole group goes.
+func distance_left_to(from: Vector3, to: Vector3) -> float:
+	var result := 0.0
+	for i: int in range(_next, _path.size() - 1):
+		result += from.distance_to(_path[i])
+		from = _path[i]
+	return result + from.distance_to(to)
+
+
+## Spots on its path, so far apart, up to so far ahead.
+func spots_ahead(from: Vector3, far: float, step: float) -> PackedVector3Array:
+	var result := PackedVector3Array()
+	var gone := step   # up to the next spot
+	for i: int in range(_next, _path.size()):
+		var length := from.distance_to(_path[i])
+		while gone <= length and result.size() * step < far:
+			result.append(from.lerp(_path[i], gone / length))
+			gone += step
+		if result.size() * step >= far:
+			break
+		gone -= length
+		from = _path[i]
+	return result
+
+
 func is_walking() -> bool:
 	return _next < _path.size() or lift != null
 

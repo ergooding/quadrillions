@@ -87,11 +87,11 @@ func update(bodies: Array[Body], late: Dictionary) -> void:
 
 
 ## Let one of them choose where to go now. Each does so when it looks around, so that a big
-## group doesn't do it all in one frame.
-func choose(member: Variant) -> void:
+## group doesn't do it all in one frame. In a passage there is no room to step aside.
+func choose(member: Variant, in_passage: bool = false) -> void:
 	var body: Body = _bodies.get(member)
 	_asides.erase(member)
-	if body == null or body.left <= ARRIVES:
+	if body == null or in_passage or body.left <= ARRIVES:
 		return
 	var side := 0.0
 	if passing.has(member):

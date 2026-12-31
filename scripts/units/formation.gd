@@ -40,12 +40,15 @@ class March:
 	const LOST: float = 16.0
 	## Physics frames between two looks at where everybody is.
 	const LOOKS_EVERY: int = 10
+	## Who goes somewhere this far from where the others go on average goes there by itself.
+	const ELSEWHERE: float = 20.0
 
 	var rows: Dictionary = {}      # PlayerUnit or walking building -> Row
 	var walkers: Dictionary = {}   # building among them -> WalkingBuildings.Walker
 	## What ground all of them can cross, or null if they all travel alike.
 	var together: Travel = null
 	var passing: Passing = Passing.new()
+	var queueing: Queueing = Queueing.new()
 
 	var _looked_at: int = -LOOKS_EVERY
 	var _ahead: Dictionary = {}    # who is on the way -> how far ahead of the last
@@ -58,9 +61,12 @@ class March:
 			_looked_at = Engine.get_physics_frames()
 			_look()
 		if member is PlayerUnit:
-			passing.choose(member)
+			passing.choose(member, queueing.inside.has(member))
 		mover.held = 1.0
 		mover.pace = INF
+		if queueing.paces.has(member):
+			mover.pace = queueing.paces[member]
+			return
 		if _ahead.has(member):
 			mover.held = clampf(1.0 - (_ahead[member] - SLACK) / EASES, SLOWEST, 1.0)
 			if passing.passing.has(member):
@@ -72,6 +78,7 @@ class March:
 		_ahead.clear()
 		_behind.clear()
 		_paces.clear()
+		queueing.clear()
 		var standing: Array[PlayerUnit] = []   # who has got there already
 		var on_way: Array = []   # [how far it still has to go, who, speed], in its row
 		for member: Variant in rows:
@@ -87,8 +94,17 @@ class March:
 			elif walkers.has(member) and walkers[member].march == self:
 				mover = walkers[member].mover
 			if mover != null and mover.is_walking():
-				on_way.append([
-					mover.distance_left(member.position) - rows[member] * APART, member, mover.own_speed()])
+				on_way.append([0.0, member, mover.own_speed(), mover])
+		# Everybody has a place of their own there. To see who is ahead, count to the middle of them.
+		var middle := Vector3.ZERO
+		for each: Array in on_way:
+			middle += each[3].goal() / on_way.size()
+		for each: Array in on_way:
+			var member: Variant = each[1]
+			var is_elsewhere: bool = each[3].goal().distance_to(middle) > ELSEWHERE
+			each.append(each[3].distance_left(member.position) if is_elsewhere else (
+				each[3].distance_left_to(member.position, middle)))
+			each[0] = each[4] - rows[member] * APART
 		on_way.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
 		var first := 0
 		var late: Dictionary = {}   # who has yet to pass others -> true
@@ -104,6 +120,16 @@ class March:
 				_behind[each[1]] = each[0] - on_way[first][0]
 				_paces[each[1]] = pace
 			_find_late(together, late)
+			var walkers_there: Array[Queueing.Walker] = []
+			for each: Array in together:
+				var walker := Queueing.Walker.new()
+				walker.who = each[1]
+				walker.row = rows[each[1]]
+				walker.left = each[4]
+				walker.speed = each[2]
+				walker.mover = each[3]
+				walkers_there.append(walker)
+			queueing.line_up(walkers_there)
 			first = i + 1
 		var bodies: Array[Passing.Body] = []
 		if not late.is_empty():
