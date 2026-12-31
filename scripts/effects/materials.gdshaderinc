@@ -1,6 +1,7 @@
 // Metal, wood, cloth and clay, which everything made or alive is of. Each takes the light in a way
 // of its own, in the hard steps of the comic look. art/materials.py paints their tiles, in this
-// order: steel, enamel, rivets | boards, carved | canvas, wool | clay, wet, bricks, stones, shingles.
+// order: steel, enamel, rivets | boards, carved | canvas, wool | clay, wet, bricks, stones, shingles |
+// muscle, folds, warts, scales, stripes, spots, patches, veins, which are clay too: raw muscle and hides.
 // A model has the number of its tile plus MADE_FROM in the alpha of its color. Whatever includes
 // this includes it before cel.gdshaderinc, and sets the varyings in fragment().
 
@@ -11,6 +12,9 @@ const float LAST_METAL = 2.5;
 const float LAST_WOOD = 4.5;
 const float LAST_CLOTH = 6.5;
 const float WET = 8.0;
+const float LAST_STONE = 11.5;
+// Raw muscle, which is as wet. What comes after it are hides.
+const float MUSCLE = 12.0;
 // Below this a surface is plain, of nature or a light, and is lit like everything else.
 const float PLAIN = -0.5;
 
@@ -30,6 +34,9 @@ const float CLAY_STEPS = 0.45;
 // How lumpy it is, and how much of the relief of its tile shows.
 const float LUMPS = 0.024;
 const float DENTS = 1.7;
+// What a hide turns to where its tile is dark, and how much brighter it is where that is pale.
+const vec3 MARKED = vec3(0.17, 0.10, 0.20);
+const float PALER = 0.70;
 
 uniform sampler2DArray made : filter_linear_mipmap_anisotropic, repeat_enable;
 
@@ -38,6 +45,15 @@ varying float made_of;
 varying vec3 fibre;
 // The color of its glints.
 varying vec3 glint_color;
+
+// True for what is alive: clay, but not of stone.
+bool is_flesh(float kind) {
+	return kind > LAST_CLOTH && (kind < WET + 0.5 || kind > LAST_STONE);
+}
+
+bool is_wet(float kind) {
+	return abs(kind - WET) < 0.5 || abs(kind - MUSCLE) < 0.5;
+}
 
 // What metal mirrors: a deep sky that is white at the horizon, a hard dark line of woods, lit ground, and a lamp.
 vec3 around(vec3 r) {
@@ -96,8 +112,8 @@ void made_light(float kind, vec3 along_it, vec3 glint, vec3 normal, vec3 to_ligh
 		lit = max((vec3(ndl) + wrap) / (1.0 + wrap), vec3(0.0));
 		// Warm hands have made it smooth and a little greasy.
 		gleam = vec3(0.20 * pow(nh, 6.0) + 0.16 * pow(nh, 26.0));
-		if (abs(kind - WET) < 0.5) { gleam = vec3(0.75 * pow(nh, 60.0) + 0.25 * pow(nh, 9.0)); }
-		if (kind < WET + 0.5) {
+		if (is_wet(kind)) { gleam = vec3(0.75 * pow(nh, 60.0) + 0.25 * pow(nh, 9.0)); }
+		if (is_flesh(kind)) {
 			vec3 hard = vec3(in_steps(lit.r), in_steps(lit.g), in_steps(lit.b));
 			lit = mix(lit, hard, CLAY_STEPS);
 			gleam *= smoothstep(0.0, 0.2, ndl);

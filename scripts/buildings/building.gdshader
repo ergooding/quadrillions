@@ -155,7 +155,7 @@ void fragment() {
 			along *= inversesqrt(size);
 			// What is finer than the picture fades out, or a crowd would sparkle.
 			float near = smoothstep(0.03, 0.006, length(fwidth(tile)));
-			vec2 lean = (surface.rg * 2.0 - 1.0) * RELIEF * mix(0.35, 1.0, near) * (layer > LAST_CLOTH && layer < WET + 0.5 ? DENTS : 1.0);
+			vec2 lean = (surface.rg * 2.0 - 1.0) * RELIEF * mix(0.35, 1.0, near) * (is_flesh(layer) ? DENTS : 1.0);
 			NORMAL = normalize(NORMAL * sqrt(max(1.0 - dot(lean, lean), 0.05)) + across * lean.x + along * lean.y);
 			fibre = normalize((abs(layer - 4.0) < 0.5 ? along : across) + 1e-6);
 		}
@@ -172,6 +172,10 @@ void fragment() {
 			polish = clamp(surface.a * 2.0 - 1.0, 0.0, 1.0);
 			bare = 0.90 * (1.0 - grime * 0.85);
 			color = mix(color, color * vec3(0.55, 0.40, 0.30), grime * 0.7);
+		} else if (layer > LAST_STONE) {
+			// The markings of a hide.
+			float mark = surface.a * 2.0 - 1.0;
+			color = mix(color, mark < 0.0 ? color * MARKED : color * (1.0 + PALER) + 0.08, abs(mark));
 		}
 	} else if (skin_of < MADE_FROM) {
 		painted = texture(skins, vec3(tile, skin_of));
@@ -260,7 +264,7 @@ void fragment() {
 				} else if (layer < LAST_WOOD) {
 					// Oiled.
 					mirrors = 0.05 + rim * 0.40;
-				} else if (abs(layer - WET) < 0.5) {
+				} else if (is_wet(layer)) {
 					mirrors = 0.06 + rim * 0.4;
 				} else if (layer > LAST_WOOD && layer < LAST_CLOTH) {
 					// The fuzz of cloth against the light.

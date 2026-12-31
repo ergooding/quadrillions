@@ -269,5 +269,6 @@ def grinder(p):
             drip(m1 + aim * .30 + x * (i - 1) * .10 - z * .16, .20, .03)
 
 
-person("warden", warden, (.25, .58, .11), walk=10, acts=12, idles=8, wall=(6, 8))
-person("grinder", grinder, (.22, .62, .09), walk=8, acts=15, idles=6)
+person("warden", warden, (.25, .58, .11), walk=10, acts=12, idles=8, wall=(6, 8), wears={tskin: "folds", paunch: "veins", **FLESH})
+person("grinder", grinder, (.22, .62, .09), walk=8, acts=15, idles=6,
+       wears={raw: "patches", flushed: "veins", drowned: "spots", jaundiced: "warts", bruised: "stripes", **FLESH})

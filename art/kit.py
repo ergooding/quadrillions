@@ -34,7 +34,8 @@ SKINS = ["hull", "machine", "plate", "paint", "chrome", "metal", "bone", "flesh"
          "leaf", "brick", "masonry", "roof", "iron", "fabric", "planks"]
 # The four materials that everything made or alive is of, see materials.py: metal, wood, cloth and
 # clay. The game lights each in its own way. Their tiles count from 100.
-MADE = ["steel", "enamel", "rivets", "boards", "carved", "canvas", "wool", "clay", "wet", "bricks", "stones", "shingles"]
+MADE = ["steel", "enamel", "rivets", "boards", "carved", "canvas", "wool", "clay", "wet", "bricks", "stones", "shingles",
+        "muscle", "folds", "warts", "scales", "stripes", "spots", "patches", "veins"]          # raw muscle, and hides
 METAL = ("steel", "enamel", "rivets")
 # Which tile a material shows. One without a tile stays plain.
 SURFACE = {

@@ -152,6 +152,6 @@ def builder(p):
             rod(chrome, c - o * .06, far, .020, n=5); side = o.cross(V((1, 0, 0))).normalized(); rod(night, far - side * .10, far + side * .10, .060, n=8); rod(tint, far - side * .035, far + side * .035, .066, n=8)
 
 
-person("worker", builder, (.32, .48, .13), "work", 12, 30, idles=10)
-for name, tool, face in (("woodcutter", "saw", "long"), ("quarrier", "drill", "flat")):
-    person(name, lambda p, t=tool, f=face: crew(p, t, f), (.32, .48, .13), "work", 12, 24, idles=10)
+person("worker", builder, (.32, .48, .13), "work", 12, 30, idles=10, wears={hide: "warts", paunch: "veins", **FLESH})
+for name, tool, face, skins in (("woodcutter", "saw", "long", {hide: "stripes", pink: "veins"}), ("quarrier", "drill", "flat", {hide: "folds", grey: "folds"})):
+    person(name, lambda p, t=tool, f=face: crew(p, t, f), (.32, .48, .13), "work", 12, 24, idles=10, wears={**skins, paunch: "veins", **FLESH})

@@ -120,7 +120,63 @@ def bricks(nx,ny,g,rough,rnd,shing=False):
     return pack(h+noise(16)*.0017*rough+pr*.0004,1,(tone+.05*noise(10))*(1-.45*gp),gp)
 T['bricks']=bricks(5,12,.012,1,.6); T['stones']=bricks(3,6,.020,1.5,1.); T['shingles']=bricks(8,10,.010,.8,.6,True)
 
-MADE = ["steel", "enamel", "rivets", "boards", "carved", "canvas", "wool", "clay", "wet", "bricks", "stones", "shingles"]
+# The hides of the player's units, and their raw muscle, all of clay. Each species has its own, so what
+# sets them apart is large: a cell is half a tile, and from the game's camera only 27 pixels. mask says
+# where the color changes: .5 is plain, below it turns dark and above it pale.
+def cells(n,sx=1.,sy=1.,bend_=0.):
+    """distance to the nearest and the second nearest of n points, and which one that is"""
+    P=rng.random((n,2)); u=X+bend_*noise(5); v=Y+bend_*noise(5)
+    D=np.stack([np.hypot(wrap(u-px)*sx,wrap(v-py)*sy) for px,py in P]); o=np.argsort(D,0)[:2]
+    return np.take_along_axis(D,o[:1],0)[0],np.take_along_axis(D,o[1:],0)[0],o[0],P
+def step_(v,a,b): t=np.clip((v-a)/(b-a),0,1); return t*t*(3-2*t)
+def hide(h,tone,mask): return pack(h,1,tone,.5+.5*np.clip(mask,-1,1))
+# 12 muscle: strings along y, in bundles, with sinew that shines through here and there
+way_=noise(4,0,1.,.35)*.012; strings=np.abs(np.sin(np.pi*(X*34+way_*34+.25*noise(10,0,1.,.12)))); bundles=np.abs(np.sin(np.pi*(X*11+way_*11+.3)))
+groove=1-step_(bundles,0,.42); pale_=step_(noise(16,0,1.,.10)+.5*noise(4),1.0,1.9)
+T['muscle']=hide(strings**.7*.0030+bundles**.6*.0085,.80+.26*strings+.14*bundles,pale_*.75-groove*.95)
+# 13 folds: thick hide that creases, as on something very old and heavy
+a,b,_,_=cells(85,.75,1.35,.012); c,d,_,_=cells(420,.8,1.2,.006); deep_=np.exp(-((b-a)/.019)**1.5); fine=np.exp(-(d-c)/.005)
+T['folds']=hide(np.clip((b-a)/.05,0,1)**.5*.013-fine*.0016+noise(9)*.0015,1.10-.42*deep_-.16*fine+.05*noise(6),.35*(1-deep_)*step_(noise(5),.3,1.4)-deep_*1.0-.25*fine)
+# 14 warts: lumps of every size with pale heads, on blotched skin
+h=noise(9)*.0015; head=np.zeros((N,N)); ring=np.zeros((N,N)); at_=[]
+while len(at_)<120:
+    x,y=rng.random(2); r=.011+.034*rng.random()**2.2
+    if all(np.hypot((x-q[0]+.5)%1-.5,(y-q[1]+.5)%1-.5)>(r+q[2])*1.08 for q in at_): at_.append((x,y,r))
+for x,y,r in at_:
+    d=np.hypot(wrap(X-x),wrap(Y-y))/r; m=np.clip(1-d*d,0,1); h+=m**.6*r*.42; head=np.maximum(head,step_(m,.25,.75)); ring=np.maximum(ring,np.exp(-((d-1.08)/.20)**2))
+blot=step_(noise(7)+.35*noise(16),.15,.45)
+T['warts']=hide(h,1+.04*noise(12)+.12*head-.22*ring,head*.95-(1-head)*np.maximum(ring*.75,blot*.85))
+# 15 scales: rows that lie over each other, each with a pale rim, darker towards the root
+ny=16; nx=10; h=np.zeros((N,N)); tone=np.ones((N,N)); mask=np.zeros((N,N)); top=np.full((N,N),-9.)
+for r in range(ny):
+    for c in range(nx):
+        cx=(c+.5*(r%2))/nx; cy=r/ny; dx=wrap(X-cx)/(.56/nx); dy=wrap(Y-cy)/(1.15/ny); q=np.where(dy>0,np.hypot(dx,dy),np.maximum(np.abs(dx),np.abs(dy)*.9)); m=(q<1)&(dy>top)
+        k_=.85+.25*rng.random(); H=(1-np.clip(q,0,1)**3)*.004-dy*.0055; e=step_(q,.80,.97); root_=step_(-dy,.1,.8)
+        top[m]=np.where(m,dy,top)[m]; h[m]=H[m]; tone[m]=(k_-.25*step_(q,.90,1.))[m]; mask[m]=(np.where(e>.5,.0,0)+.55*np.exp(-((q-.80)/.09)**2)*(dy>0)-.85*root_-.9*step_(q,.88,.98))[m]
+T['scales']=hide(h,tone,mask)
+# 16 stripes: dark bands around a limb that fork and end
+band=np.sin(6.2832*(Y*15+.45*noise(3)+.22*noise(8))); gate=noise(6,0,.8,1.)*.34; s_=step_(band+gate,.10,.34); rim=np.exp(-((band+gate-.0)/.10)**2)
+T['stripes']=hide(noise(9)*.0025+noise(5)*.004-s_*.0025,1.02+.04*noise(9)-.10*s_,rim*.55-s_)
+# 17 spots: blotches with a dark rim and a dull middle, and freckles between them
+a,b,o,P=cells(150,1,1,.007); r_=(.017+.019*rng.random(150))[o]; e=a/r_; blotch=1-step_(e,.88,1.02); core=1-step_(e,.45,.66)
+a2,_,_,_=cells(500,1,1,.004); freckle=(1-step_(a2,.004,.007))*(e>1.35); halo=np.exp(-((e-1.20)/.11)**2)
+T['spots']=hide(noise(5)*.004+noise(12)*.0012+blotch*.0035,1.02+.03*noise(10),halo*.6-np.maximum(blotch*(1-.35*core),freckle*.8))
+# 18 patches: pieces of others, no two the same, sewn together with thick thread
+P=[]
+while len(P)<22:
+    q=rng.random(2)
+    if all(np.hypot(*((q-k+.5)%1-.5))>.165 for k in P): P.append(q)
+u=X+.012*noise(5); v=Y+.012*noise(5); D=np.stack([np.hypot(wrap(u-px),wrap(v-py)) for px,py in P]); o=np.argmin(D,0); D=np.sort(D,0); gap=(D[1]-D[0])*.5; corner=D[2]-D[1]; seam=np.exp(-(gap/.008)**2); tint_=(rng.permutation(22)/21.*2-1)[o]
+gx=np.roll(gap,-1,1)-np.roll(gap,1,1); gy=np.roll(gap,-1,0)-np.roll(gap,1,0)
+along=np.where(np.abs(gx)>np.abs(gy),Y,X); thread=((along*30)%1<.34)&(gap<.021)&(gap>.0015)&(corner>.05); thread=blur(thread*1.,1.1)
+T['patches']=hide(np.clip(gap/.03,0,1)**.6*.009+thread*.007+noise(7)*.002,1.02+.12*tint_-.30*seam*(1-thread)+.03*noise(12),np.where(thread>.35,-1.,tint_*.85-.9*seam))
+# 19 veins: thin skin, stretched, with what runs below it
+def river(lo,w): v=noise(lo)+.30*noise(lo*3); return np.exp(-(v/w)**2)
+v1=river(3.2,.20)*step_(noise(2.5),-1.2,-.4); v2=river(7,.17)*step_(noise(4),-.5,.2); run=np.maximum(v1,.75*v2); mott=step_(noise(8),.5,1.6)
+T['veins']=hide(run*.006+noise(5)*.004,1.03+.04*noise(6),.45*mott*(1-run)-run*.95)
+
+MADE = ["steel", "enamel", "rivets", "boards", "carved", "canvas", "wool", "clay", "wet", "bricks", "stones", "shingles",
+        "muscle", "folds", "warts", "scales", "stripes", "spots", "patches", "veins"]
 sheet = Image.new("RGBA", (N, N * len(MADE)))
 for i, name in enumerate(MADE):
     sheet.paste(T[name], (0, i * N))

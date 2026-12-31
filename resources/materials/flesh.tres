@@ -8,7 +8,7 @@
 script = ExtResource("1")
 id = "flesh"
 display_name = "Flesh"
-tiles = PackedStringArray("clay", "wet")
+tiles = PackedStringArray("clay", "wet", "muscle", "folds", "warts", "scales", "stripes", "spots", "patches", "veins")
 living_from = 0.05
 is_poisonable = true
 flammability = 0.5

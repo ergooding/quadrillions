@@ -26,6 +26,7 @@ lean = mat("lean", (0.27, 0.012, 0.025), 0.1, alive=1.0)                   # raw
 gum = mat("gum", (0.42, 0.05, 0.09), 0.1, alive=1.0)                      # hoses and raw muscle
 sinew = mat("sinew", (0.86, 0.74, 0.62), 0.3)                             # what ties a muscle to its bone
 cleft = mat("cleft", (0.10, 0.015, 0.04), 0.5)                            # what one sees between muscles
+FLESH = {gum: "muscle", lean: "muscle"}                                   # what every type in use wears, see person
 goo = mat("goo", (0.45, 1.0, 0.12), light=0.75, alive=True)
 eye = mat("eye", (1.0, 0.72, 0.10), light=0.95)
 pit = mat("pit", (0.02, 0.0, 0.01), 0.4)
@@ -98,11 +99,12 @@ class Motion(Pose):
         return 0.0 if self.walk is None else math.sin(self.walk * TAU)
 
 
-def person(name, build, gait, act="attack", walk=12, acts=10, stride=None, scale=1.0, idles=0, wall=None):
+def person(name, build, gait, act="attack", walk=12, acts=10, stride=None, scale=1.0, idles=0, wall=None, wears=None):
     """Make the model of a type: every step, every pose of a blow or of work, and "idle". With idles,
     it plays all of the time between two blows, and idles in as many poses. See Motion.do. wall: how
     many poses it stands and strikes in while it is in a shield wall, "guard" and "jab". The pose
-    is `walled` then."""
+    is `walled` then. wears: the hide of this type, a tile for each material that
+    doesn't show its usual one, such as {tskin: "scales"}."""
     only = os.environ.get("ONLY", "").split()
     if only and name not in only:
         return
@@ -131,7 +133,10 @@ def person(name, build, gait, act="attack", walk=12, acts=10, stride=None, scale
             extra = part("graft%s_%s" % (graft, title))
             extra.objects = made
             kit.PARTS.append(extra)
+    usual = dict(kit.SHOWS)
+    kit.SHOWS.update({m.name: tile for m, tile in (wears or {}).items()})
     export(name, scale)
+    kit.SHOWS.update(usual)                   # the next type wears something else
     print("MADE", name, "stride = %.3f" % ((stride or 2 * gait[0] / gait[1]) * scale))
 
 

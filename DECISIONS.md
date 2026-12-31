@@ -10,6 +10,15 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-31
 
+### Each unit has a hide of its own
+This adds to "Buildings are metal, wood is dark and oiled, and clay is modeled". Skin is still clay, and the light and the outlines stay.
+- **Decided by Evan:** what is missing from the units are textures, and they should be built now. (#89)
+- **Result:** in `main`, for the nine units in use. Raw muscle has strings, and there are seven hides: folds on the Warden and the Quarrier, warts on the Breaker and the Worker, scales on the Strider, stripes on the Stalker and the Woodcutter, spots on the Marksman, sewn patches on the Grinder, whose arms each have another hide, and veins on soft bellies.
+- **Unconfirmed:**
+  - Which unit has which hide, and what each looks like.
+  - That the marks are painted dark and pale in the color of the type, so that units are still told apart by that color.
+  - That the set-aside units keep plain clay until they come back (#54), and that the skin of the locals stays plain.
+
 ### The Town Hall roots itself into the ground
 - **Decided by Evan:** instead of being on a pad, the "civic center" aggressively roots itself into the ground, and the roots grow with each level. (#87)
 - **Result:** in `main`. The pad, the landing legs and the dark slab under the building are gone. Eight roots strike one after the other when it lands. Three more come with level II, all push further out while an upgrade is under way, and they grip once when it is done.
