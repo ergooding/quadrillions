@@ -40,7 +40,7 @@ const PICTURES: Dictionary = {
 	"launch_pad": "2 16 22 3 dark; 4 15 18 1 gold!; 10 4 6 11 white; 11 1 4 3 red; 8 11 2 4 red; 16 11 2 4 red; 12 6 2 2 sky!; 20 3 2 13 steel; 16 5 4 1 steel!; 16 10 4 1 steel!",
 	"factory": "2 10 22 9 steel; 2 7 5 3 dark; 9 7 5 3 dark; 16 7 5 3 dark; 19 0 4 8 steel; 19 1 4 1 orange!; 4 13 6 6 black!; 5 14 4 4 flesh; 6 15 2 2 pink!; 13 13 8 6 dark; 14 14 6 1 orange!; 14 16 6 1 orange!",
 	"vehicles": "3 8 17 7 steel; 6 4 8 5 flesh; 8 5 3 2 pink!; 14 5 9 2 dark; 4 10 3 2 sky!; 3 14 6 6 dark; 14 14 6 6 dark; 5 16 2 2 steel!; 16 16 2 2 steel!",
-	"mortar": "5 14 16 5 stone; 7 11 12 3 dark; 13 8 4 4 steel; 16 5 4 4 steel; 19 2 4 4 steel; 22 0 3 3 orange!; 3 16 2 3 wood",
+	"mortar": "4 18 18 4 steel; 7 11 12 7 flesh; 11 12 4 5 black!; 4 11 4 4 blue; 18 11 4 4 blue; 11 6 5 5 red; 11 7 5 1 pink!; 11 9 5 1 pink!; 14 1 8 6 flesh; 18 2 2 2 white!; 19 2 1 1 black!; 5 3 5 2 flesh; 5 1 1 2 white!; 8 2 1 1 white!; 10 0 4 5 gold; 11 0 2 1 red!",
 	"gazer": "9 14 8 5 stone; 5 2 16 12 steel; 3 5 20 6 steel; 7 4 12 8 white!; 5 6 16 4 white!; 9 4 8 8 lime!; 10 5 6 6 black!; 12 5 2 2 steel!; 10 8 2 2 steel!; 14 8 2 2 steel!; 5 2 16 2 dark; 3 11 3 2 gold!; 20 11 3 2 gold!",
 	"scatter_tower": "7 1 10 3 sand; 5 3 14 9 sand; 4 5 16 4 sand; 6 12 12 3 sand; 7 7 3 3 black!; 14 7 3 3 black!; 8 8 1 1 sky!; 11 10 2 3 black!; 6 15 2 4 white; 9 15 1 2 white; 14 15 1 2 white; 16 15 2 4 white; 8 17 3 4 steel; 13 17 3 4 steel; 8 21 3 2 orange!; 13 21 3 2 orange!",
 	"forward_base": "3 11 15 8 steel; 3 9 15 2 dark; 8 13 5 6 black!; 4 13 3 2 sky!; 14 13 3 2 sky!; 20 2 2 17 white; 13 3 7 5 teal; 1 17 4 2 sand; 1 15 3 2 sand",

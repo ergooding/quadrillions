@@ -11,6 +11,8 @@
 ##   pupil, gun_1 ...       an eye with guns in its pupil; see EyeLook
 ##   waist, head, lane_1,
 ##   arm_1_upper ...        a torso with guns for a head; see TorsoLook
+##   lean, torso, round,
+##   ring_1 ...             a torso with a barrel for a neck, that swallows its rounds; see GulletLook
 ##   spin                   looks around: turns, holds still, and turns on
 ##   post, arm, diagonal,
 ##   straight               a building that joins up with its neighbors, like a wall
@@ -144,6 +146,7 @@ var _next: BuildingLook = null
 var _legs: WalkerLegs = null
 var _eye: EyeLook = null
 var _torso: TorsoLook = null
+var _gullet: GulletLook = null
 var _harm: int = 0                      # in steps
 var _pattern: int = randi() % HARM_PATTERNS
 var _smoke: DamageSmoke = null
@@ -182,6 +185,7 @@ func _build() -> void:
 	_legs = WalkerLegs.of(_model)
 	_eye = EyeLook.of(_model)
 	_torso = TorsoLook.of(_model)
+	_gullet = GulletLook.of(_model)
 	_mover = _model.get_node_or_null("AnimationPlayer")
 	if _mover != null:
 		# _process moves it on, so that it stops with the game.
@@ -388,6 +392,8 @@ func show_levels(levels: Dictionary) -> void:
 		_eye.show_level(reached.get("speed", 0), not is_inside_tree())
 	if _torso != null:
 		_torso.show_level(reached.get("speed", 0), not is_inside_tree())
+	if _gullet != null:
+		_gullet.show_level(reached.get("range", 0), not is_inside_tree())
 
 
 func _improvement_of(part: String) -> String:
@@ -531,6 +537,8 @@ func shoot_at(target: Vector3, haste: float = 1.0) -> void:
 	_shot_time = _seconds_of("fire") / speed
 	if _torso != null:
 		_torso.shoot_at(target, barrel_gap(), _shot_time, _shot.rock)
+	if _gullet != null:
+		_gullet.shoot_at(target)
 	_play("fire", speed)
 	if _next != null:
 		_next._aim = _aim
@@ -859,6 +867,8 @@ func _process(delta: float) -> void:
 			var ahead := _turn_of(_model.get_node("waist")) if _aim != Vector3.ZERO else 0.0
 			_torso.look_to(ahead + _scan(fposmod(_clock / SCAN_TIME, 1.0)) * SCAN_REACH)
 		_torso.update(delta, is_calm)
+	if _gullet != null:
+		_gullet.update(delta)
 	if _jolt_left > 0.0:
 		_jolt_left = maxf(_jolt_left - delta, 0.0)
 		var left := _jolt_left / JOLT_TIME

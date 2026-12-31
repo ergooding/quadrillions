@@ -10,6 +10,17 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-31
 
+### The Mortar is a torso that swallows its rounds upwards
+The third of the older towers to be reworked towards Evan's vision, after the Scatter Tower and the Gun Tower.
+- **Decided by Evan:** it is another humanoid, a torso with a head and no arms. It leans forward and back but not to the side, and the base does all the turning. Rounds go into a large opening at the front of the torso, from a feed in the base. The loading must be visible, but where the rounds come from needn't be. The round travels up an artificially elongated neck and out of a mouth whose jaw is split to make room for it. The head is tilted so far back that the eyes look roughly up and behind. Evan is "less picky" about the upgrades.
+- **Result:** in `main`. For this tower it replaces what "Upgrades of towers show what they do" and "The Mortar stands above a wall" say about its looks. Damage, range, pace and whom it hits are as before.
+- **Unconfirmed:**
+  - The design: ribs around the opening that close like teeth, gaps in the neck through which one sees the round, rods that draw the neck out, and steel caps where the arms would be. That it is flesh from the start.
+  - That the next round waits in the mouth with its nose out, so that the shot comes at once, and loading takes up to 3 seconds of the 3.2 between two shots, less with speed upgrades.
+  - That it leans forward for far targets and back for close ones, about 6 degrees each way.
+  - Damage: tusks, horns and sinew, and rounds with bands, then spikes, then a glowing core. Speed: a bellows on each shoulder, then a heart. Range: one more piece of neck per level, with an eye on it.
+  - That it is taller than before, about twice the height of a wall, and gets taller with range.
+
 ### Giants are hard barriers for each other
 - **Decided by Evan:** "my giants all seem to be able to stand on top of each other without any penalty while they attack. i'd like them to be hard barriers for each other, but not light units".
 - **Result:** in `main` ([#103](https://github.com/ergooding/quadrillions/issues/103)). Giants go around those of their kind who fight or stand, and wait behind them if there is no way.

@@ -76,7 +76,7 @@ shares = {
 "masons_cloister": {"metal": 1.00},
 "mauler": {"flesh": 0.67, "metal": 0.31, "cloth": 0.02},
 "mender": {"metal": 0.78, "flesh": 0.22},
-"mortar": {"metal": 1.00},
+"mortar": {"metal": 0.80, "flesh": 0.20},
 "palace": {"metal": 0.61, "flesh": 0.37, "wood": 0.01, "cloth": 0.01},
 "placeholder_1x1": {"metal": 1.00},
 "placeholder_2x1": {"metal": 1.00},
