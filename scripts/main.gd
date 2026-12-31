@@ -1024,6 +1024,7 @@ func _build_sound() -> void:
 	_sound.vision = _vision
 	_sound.selection = _selection
 	_sound.fire = _fire
+	_sound.fluids = _fluids
 	add_child(_sound)
 	_horde_manager.sounds = _sound
 	_shots.sounds = _sound

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="SoundRecipe" load_steps=45 format=3]
+[gd_resource type="Resource" script_class="SoundRecipe" load_steps=47 format=3]
 
 [ext_resource type="Script" path="res://scripts/sound/sound_recipe.gd" id="sound_recipe"]
 [ext_resource type="Script" path="res://scripts/sound/crowd_layer.gd" id="crowd_layer"]
@@ -12,6 +12,8 @@
 [ext_resource type="Resource" path="res://resources/sound_data/large_death.tres" id="kind_large_death"]
 [ext_resource type="Resource" path="res://resources/sound_data/small_death.tres" id="kind_small_death"]
 [ext_resource type="Resource" path="res://resources/sound_data/switch.tres" id="kind_switch"]
+[ext_resource type="Resource" path="res://resources/sound_data/slosh.tres" id="kind_slosh"]
+[ext_resource type="Resource" path="res://resources/sound_data/goo.tres" id="kind_goo"]
 [ext_resource type="AudioStream" path="res://resources/sounds/swarm.wav" id="swarm"]
 [ext_resource type="AudioStream" path="res://resources/sounds/roar.wav" id="roar"]
 [ext_resource type="AudioStream" path="res://resources/sounds/radio.wav" id="radio"]
@@ -107,6 +109,8 @@ large_death = ExtResource("kind_large_death")
 collapse = ExtResource("kind_collapse")
 lowering = ExtResource("kind_lowering")
 switch = ExtResource("kind_switch")
+slosh = ExtResource("kind_slosh")
+goo = ExtResource("kind_goo")
 crowd_layers = Array[ExtResource("crowd_layer")]([SubResource("layer_swarm"), SubResource("layer_roar")])
 attack = SubResource("alert_attack_signal")
 home_attack = SubResource("alert_home_signal")

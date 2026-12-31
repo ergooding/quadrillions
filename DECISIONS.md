@@ -21,6 +21,15 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
   - That anything that slows counts, such as tar, and not only cold.
 - **Not known yet:** how strong they are in a real game. That was only tested by scripts.
 
+### Units slosh through water and squelch through fluids
+- **Decided by Evan:** units that move through water make sloshing sounds, and those that move through fluids goopier ones. (#96)
+- **Result:** in `main`, once per step.
+- **Unconfirmed:**
+  - "Fluids" are the pools that wet fights leave on the ground, from the thickness on at which feet splash them.
+  - Every unit of the player's is heard, selected or not, and so are buildings that walk through fluids. Locals have none, because a crowd is one sound.
+  - Larger ones slosh deeper and louder, and going into the water makes a larger splash.
+  - Under water the dry step isn't heard, except for giants with their motor. In fluids both are.
+
 ### The Gazer, an eyeball with miniguns in its pupil
 This adds a fourth kind to the three towers.
 - **Decided by Evan:** a tower that kills large quantities of locals with light armor. It is an eyeball on a tower in a steel eyelid, with its sclera and some iris. In the dark of the pupil are three miniguns with six barrels each. Every speed upgrade adds one, the barrels are arranged anew inside the pupil, and the pupil gets wider and the iris narrower, which looks more excited. It fires dizzying streams of bullets for brief periods and blinks between them: a series of shutters comes down for as long as it reloads. The eyeball turns to its target, and the housing follows late, to get the pupil back into the middle of the opening.
@@ -119,7 +128,7 @@ This extends "Giants wade through shallow water" to everybody the player command
   - The limits are those of the giants: up to 2 deep, at 60% speed. Whoever is sent somewhere ends on the shore.
   - Units on foot only go through water when that is quicker than around it.
   - They can shoot from the water, where locals who fight hand to hand can't follow. Stopped there, they walk ashore, unless they are fighting.
-  - The look: they sink in up to the waist, rings spread from their steps and add up to a wake, and drops fly up, more from larger ones. There is no sound for it yet.
+  - The look: they sink in up to the waist, rings spread from their steps and add up to a wake, and drops fly up, more from larger ones. There is no sound for it yet (there is since "Units slosh through water and squelch through fluids").
 
 ### What missions ship ramps up through the campaign
 This changes "Infrastructure costs more, and every shipping mission asks for more" for the outer rings.
