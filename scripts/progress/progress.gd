@@ -23,7 +23,14 @@ var _kept: Array[TechData] = []
 var _bonuses: Dictionary = {}   # whoever gives them, such as a TechData -> Array of StatBonus
 var _factors: Dictionary = {}   # StatBonus.Stat -> all of its factors multiplied
 var _upgrades: Dictionary = {}  # id of a type of unit -> Array of UnitUpgradeData
-var _parts: Dictionary = {}     # the same -> its parts with those, once somebody asked
+## What every type can do now, once somebody asked: EntityData -> Array of Ability.
+var _parts: Dictionary = {}
+
+## What the faction brings along from the campaign: doctrines, small modifiers and infrastructure.
+var assets: Array[FactionAsset] = []
+var _changes: Array[TypeChange] = []
+## What they change about the world itself, added up. Never null.
+var creed := Creed.new()
 
 
 ## Forget the current run. Called before the scene is changed.
@@ -35,6 +42,9 @@ func reset() -> void:
 	_factors.clear()
 	_upgrades.clear()
 	_parts.clear()
+	assets.clear()
+	_changes.clear()
+	creed = Creed.new()
 	changed.emit()
 
 
@@ -49,7 +59,7 @@ func learn(tech: TechData) -> void:
 	if tech is UnitUpgradeData:
 		var upgrade := tech as UnitUpgradeData
 		_upgrades[upgrade.unit] = upgrades_of(upgrade.unit) + [upgrade]
-		_parts.erase(upgrade.unit)
+		_parts.clear()
 		unit_upgraded.emit(upgrade.unit)
 	set_bonuses(tech, tech.bonuses)
 
@@ -148,16 +158,19 @@ func upgrades_of(unit_id: String) -> Array:
 	return _upgrades.get(unit_id, [])
 
 
-## What a type of unit can do now. Without upgrades that is what its data file says.
-func parts_of(data: UnitData) -> Array[Ability]:
-	if not _upgrades.has(data.id):
+## What a type of unit or building can do now, with its upgrades and what the faction has.
+## Without any that is what its data file says.
+func parts_of(data: EntityData) -> Array[Ability]:
+	if _changes.is_empty() and not _upgrades.has(data.id):
 		return data.abilities
-	if not _parts.has(data.id):
+	if not _parts.has(data):
 		var parts := data.abilities
-		for upgrade: UnitUpgradeData in _upgrades[data.id]:
-			parts = upgrade.improve(parts)
-		_parts[data.id] = parts
-	return _parts[data.id]
+		if data is UnitData:
+			for upgrade: UnitUpgradeData in upgrades_of(data.id):
+				parts = upgrade.improve(parts)
+		var wanted := _changes.filter(func(change: TypeChange) -> bool: return change.is_for(data))
+		_parts[data] = parts if wanted.is_empty() else TypeChange.improve(parts, wanted)
+	return _parts[data]
 
 
 ## What to multiply the health of a type of unit with, bonuses for all units left out.
@@ -171,6 +184,24 @@ func health_factor_of(data: UnitData) -> float:
 # ---------------------------------------------------------------------------
 # Bonuses
 # ---------------------------------------------------------------------------
+
+## Take on what the faction has, in place of what it had before. main.gd does this before anything
+## stands.
+func bring_assets(brought: Array[FactionAsset]) -> void:
+	for asset: FactionAsset in assets:
+		set_bonuses(asset, [])
+	assets = brought.duplicate()
+	_changes.clear()
+	_parts.clear()
+	creed = Creed.new()
+	for asset: FactionAsset in assets:
+		_changes.append_array(asset.changes)
+		if asset.creed != null:
+			creed.add(asset.creed, asset.picks)
+	for asset: FactionAsset in assets:
+		set_bonuses(asset, asset.bonuses)
+	changed.emit()
+
 
 ## The bonuses from one source, in place of what it gave before. None takes them away.
 func set_bonuses(source: Variant, bonuses: Array[StatBonus]) -> void:

@@ -96,6 +96,8 @@ class Tile extends Control:
 
 
 var tiles: Array[Tile] = []
+## Set by the HUD.
+var tower_system: TowerSystem = null
 
 
 func _init() -> void:
@@ -108,12 +110,26 @@ func _init() -> void:
 
 ## Show what a building can do. jobs is what is being improved, as ImprovementData -> seconds left.
 func show_building(building: Node3D, jobs: Dictionary) -> void:
-	_show(_stats_of_building(building), building, jobs)
+	_show(_with_doctrines(_stats_of_building(building), building), building, jobs)
 
 
 ## Show what a unit can do. work_time is how long it gathers for a batch, if it does.
 func show_unit(unit: PlayerUnit, work_time: float) -> void:
-	_show(_stats_of_unit(unit, work_time))
+	_show(_with_doctrines(_stats_of_unit(unit, work_time), unit))
+
+
+## With a tile for the doctrines and modifiers that touch it, if any do.
+func _with_doctrines(stats: Array[Dictionary], thing: Variant) -> Array[Dictionary]:
+	var rows := DoctrineFacts.rows_of(thing, tower_system)
+	if rows.is_empty():
+		return stats
+	var data: EntityData = thing.data if thing is PlayerUnit else thing.get_meta("building_data")
+	var result := stats.slice(0, MOST - 1)
+	result.append({
+		"title": "Doctrines", "icon": "government",
+		"value": str(DoctrineFacts.touching(data).size()), "rows": rows,
+	})
+	return result
 
 
 func _show(stats: Array[Dictionary], building: Node3D = null, jobs: Dictionary = {}) -> void:
@@ -139,15 +155,18 @@ const ARMOR_HELP: Array[String] = [
 	"Slips past others.", "Holds a few locals up.", "Crowds go around it.", ""]
 
 
-static func _stats_of_building(building: Node3D) -> Array[Dictionary]:
+func _stats_of_building(building: Node3D) -> Array[Dictionary]:
 	var data: BuildingData = building.get_meta("building_data")
 	var attack := Improvements.attack_of(building)
 	# What research and policies give counts too.
 	var force := Progress.factor(StatBonus.Stat.TOWER_DAMAGE)
 	var result: Array[Dictionary] = []
 	if attack != null:
-		result = _stats_of_attack(attack, attack.damage * force, AttackAbility.of(data), 1,
-			StatBonus.Stat.TOWER_DAMAGE)
+		var weapon := tower_system.weapon_of(building)
+		result = _stats_of_attack(
+			attack, weapon.damage() if weapon != null else attack.damage * force,
+			data.find_part(AttackAbility), 1, StatBonus.Stat.TOWER_DAMAGE,
+			weapon.haste if weapon != null else 1.0)
 		result[0].what = _improving(data, func(step: ImprovementStep) -> bool: return step.damage_factor != 1.0)
 		result[1].what = _improving(data, func(step: ImprovementStep) -> bool: return step.speed_factor != 1.0)
 		if result[1].what != null:
@@ -159,8 +178,8 @@ static func _stats_of_building(building: Node3D) -> Array[Dictionary]:
 				"title": "Fire", "icon": "incendiaries", "value": "%d%%" % roundi(attack.ignites * 100.0),
 				"note": "of hits", "what": fire,
 			})
-	result.append_array(_other_stats(data.abilities, data.abilities, false))
-	_add_ways(result, attack != null, Facts.other_ways(data.abilities, force))
+	result.append_array(_other_stats(Progress.parts_of(data), data.abilities, false))
+	_add_ways(result, attack != null, Facts.other_ways(Progress.parts_of(data), force))
 	return result
 
 
@@ -170,14 +189,15 @@ static func _stats_of_unit(unit: PlayerUnit, work_time: float) -> Array[Dictiona
 	if unit.weapon != null:
 		result = _stats_of_attack(
 			unit.attack(), unit.weapon.damage(), plain if plain != null else unit.attack(),
-			1 if unit.squad == null else unit.squad.members.size(), StatBonus.Stat.UNIT_DAMAGE)
+			1 if unit.squad == null else unit.squad.members.size(), StatBonus.Stat.UNIT_DAMAGE,
+			unit.weapon.haste)
 		if not unit.attack().is_ranged() and not unit.attack().is_sweep():
 			result.remove_at(2)   # hand to hand
 	result.append_array(_other_stats(
 		Progress.parts_of(unit.data), unit.data.abilities, BuildGrid.has_stand(unit)))
 	_add_ways(result, unit.weapon != null, Facts.other_ways(
 		Progress.parts_of(unit.data), Progress.factor(StatBonus.Stat.UNIT_DAMAGE)))
-	var gather: GatherAbility = _find(unit.data.abilities, GatherAbility)
+	var gather: GatherAbility = GatherAbility.of(unit.data)
 	if gather != null:
 		result.append({
 			"title": "Load", "icon": gather.resource, "value": str(gather.batch),
@@ -208,9 +228,10 @@ static func _add_ways(stats: Array[Dictionary], has_attack: bool, ways: Array[Ar
 
 ## Damage, attacks a second and range, in this order.
 static func _stats_of_attack(
-	attack: AttackAbility, damage: float, plain: AttackAbility, members: int, stat: StatBonus.Stat
+	attack: AttackAbility, damage: float, plain: AttackAbility, members: int, stat: StatBonus.Stat,
+	haste: float = 1.0
 ) -> Array[Dictionary]:
-	var per_second := 1.0 / attack.interval
+	var per_second := haste / attack.interval
 	var note := ""
 	if attack.is_sweep():
 		note = "in front"
@@ -228,7 +249,7 @@ static func _stats_of_attack(
 		}, {
 			"title": "Attacks", "icon": "fast_shot",
 			"value": str(snappedf(per_second, 0.1 if per_second >= 1.0 else 0.01)).trim_suffix(".0"),
-			"note": "per sec", "gain": _gain(plain.interval, attack.interval),
+			"note": "per sec", "gain": _gain(plain.interval * haste, attack.interval),
 		}, {
 			"title": "Range", "icon": "far_shot", "value": UiArt.number(attack.reach),
 			"note": "full %s" % UiArt.number(attack.full_reach) if attack.weakens()

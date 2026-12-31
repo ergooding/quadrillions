@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="FactionAsset" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/faction_asset.gd" id="faction_asset"]
+[ext_resource type="Script" path="res://scripts/progress/type_change.gd" id="type_change"]
+[ext_resource type="Script" path="res://scripts/abilities/stall_ability.gd" id="stall_ability"]
+
+[sub_resource type="Resource" id="Part1"]
+script = ExtResource("stall_ability")
+radius = 2.0
+seconds = 2.0
+most = 3
+
+[sub_resource type="Resource" id="Change1"]
+script = ExtResource("type_change")
+types = PackedStringArray("market")
+adds = SubResource("Part1")
+
+[resource]
+script = ExtResource("faction_asset")
+id = "market_day"
+display_name = "Market Day"
+description = "They ask what the pies are. We tell them. They stand there a little longer."
+school = 4
+rule = "Every local that comes within {0} cells of a Market stops for {1} seconds, once at each and at {2} Markets at most. They leave Markets alone unless one closes their only way"
+amounts = PackedFloat32Array(2, 2, 3)
+changes = Array[ExtResource("type_change")]([SubResource("Change1")])

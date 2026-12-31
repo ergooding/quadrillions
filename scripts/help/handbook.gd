@@ -17,6 +17,7 @@ const FOLDERS: Array[Array] = [
 	["native_groups", "Territories"],
 	["tech_data", "Technologies"], ["decree_data", "Decrees"], ["mission_data", "Missions"],
 	["world_types", "Worlds"], ["infrastructure", "Infrastructure"], ["doctrines", "Doctrines"],
+	["modifiers", "Small modifiers"],
 ]
 
 static var _articles: Dictionary = {}   # title -> HandbookArticle

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="FactionAsset" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/faction_asset.gd" id="faction_asset"]
+[ext_resource type="Script" path="res://scripts/progress/creed.gd" id="creed"]
+
+[sub_resource type="Resource" id="Creed"]
+script = ExtResource("creed")
+dread_seconds = 3.0
+dread_radius = 6.0
+dread_from = 0.2
+
+[resource]
+script = ExtResource("faction_asset")
+id = "dread_example"
+display_name = "Dread Example"
+description = "They were told the big one could not be hurt. We are sorry to have been the ones to tell them."
+school = 3
+rule = "When a heavy local or a leader dies, every light local within {0} cells runs away for {1} seconds"
+amounts = PackedFloat32Array(6, 3)
+creed = SubResource("Creed")
+is_about_towers = true

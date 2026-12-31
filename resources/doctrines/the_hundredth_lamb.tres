@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FactionAsset" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/faction_asset.gd" id="faction_asset"]
+[ext_resource type="Script" path="res://scripts/progress/creed.gd" id="creed"]
+
+[sub_resource type="Resource" id="Creed"]
+script = ExtResource("creed")
+tithe_every = 100.0
+tithe = 25.0
+
+[resource]
+script = ExtResource("faction_asset")
+id = "the_hundredth_lamb"
+display_name = "The Hundredth Lamb"
+description = "The other ninety-nine were also very welcome."
+school = 4
+rule = "Every {0}th local you kill on a world drops {1} of whatever you have least of"
+amounts = PackedFloat32Array(100, 25)
+creed = SubResource("Creed")

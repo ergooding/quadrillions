@@ -35,6 +35,7 @@ static func create(
 	result.tight.resize(result.walls.size())
 	var town_hall := BuildGrid.get_unique("town_hall")
 	var types: Dictionary = {}   # cell -> BuildingData
+	var areas: Dictionary = {}   # cell -> all cells of the same building, for planned ones
 	for cell: Vector2i in BuildGrid.occupied_cells():
 		var building := BuildGrid.get_building(cell)
 		if building not in left_out:
@@ -49,7 +50,9 @@ static func create(
 			for y: int in range(plan.footprint().size.y):
 				var cell := plan.cell + Vector2i(x, y)
 				types[cell] = plan.data
+				areas[cell] = plan.footprint()
 				result._add_cell(cell, plan.data, false)
+	result._join_up(types, areas, lowered)
 	for cell: Vector2i in _parts_of_walls(types):
 		result.targets.erase(cell.y * BuildGrid.GRID_SIZE + cell.x)
 	for unit: PlayerUnit in stands:
@@ -72,13 +75,35 @@ static func create(
 ## Uses full health, not what is left of it, so that the way through a closed base
 ## doesn't change while it is being attacked.
 func _add_cell(cell: Vector2i, data: BuildingData, is_goal: bool) -> void:
-	_close(cell, data.full_health() / mini(data.footprint.x, data.footprint.y))
+	_close(cell, _toughness(data, data.full_health()))
 	var i := cell.y * BuildGrid.GRID_SIZE + cell.x
 	targets.erase(i)   # something else may be planned there
 	if is_goal:
 		goal.append(i)
-	elif data.target_distance >= 0.0:
-		targets[i] = data.target_distance
+	elif data.lure() >= 0.0:
+		targets[i] = data.lure()
+
+
+## What has to be broken through in each of its cells.
+static func _toughness(data: BuildingData, health: float) -> float:
+	return health / mini(data.footprint.x, data.footprint.y)
+
+
+## Neighbors can make a building tougher, and a part of a wall. See Masonry.
+func _join_up(types: Dictionary, areas: Dictionary, lowered: Dictionary) -> void:
+	var type_at := func(cell: Vector2i) -> BuildingData: return types.get(cell)
+	for cell: Vector2i in types:
+		var data: BuildingData = types[cell]
+		if not Masonry.matters_for(data):
+			continue
+		var building := BuildGrid.get_building(cell)
+		if building != null and lowered.has(building) and not areas.has(cell):
+			continue
+		var i := cell.y * BuildGrid.GRID_SIZE + cell.x
+		var area: Rect2i = areas[cell] if areas.has(cell) else BuildGrid.footprint_of(building)
+		_close(cell, _toughness(data, Masonry.full_health(data, area, type_at)))
+		if JoinAbility.of(data) != null and Masonry.joined_wall(area, type_at) != null:
+			targets.erase(i)
 
 
 ## The cells of what a wall can carry, such as towers, that touch a wall or others that do.

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="FactionAsset" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/faction_asset.gd" id="faction_asset"]
+[ext_resource type="Script" path="res://scripts/progress/type_change.gd" id="type_change"]
+
+[sub_resource type="Resource" id="Change1"]
+script = ExtResource("type_change")
+types = PackedStringArray("mortar")
+part = "AttackAbility"
+property = "splash_spent"
+plus = -0.03
+
+[resource]
+script = ExtResource("faction_asset")
+id = "stubborn_shells"
+display_name = "Stubborn Shells"
+description = "They have been spoken to about giving up."
+school = 1
+rule = "Mortar shells lose {0} points less of their force with every local they hit"
+amounts = PackedFloat32Array(3)
+changes = Array[ExtResource("type_change")]([SubResource("Change1")])
+most_picks = 3

@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="FactionAsset" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/faction_asset.gd" id="faction_asset"]
+[ext_resource type="Script" path="res://scripts/progress/type_change.gd" id="type_change"]
+
+[sub_resource type="Resource" id="Change1"]
+script = ExtResource("type_change")
+types = PackedStringArray("stalker")
+part = "AttackAbility"
+property = "on_hit:marks"
+plus = 0.15
+
+[sub_resource type="Resource" id="Change2"]
+script = ExtResource("type_change")
+types = PackedStringArray("stalker")
+part = "AttackAbility"
+property = "on_hit:mark_time"
+factor = 0.0
+plus = 6.0
+
+[resource]
+script = ExtResource("faction_asset")
+id = "named_in_the_ledger"
+display_name = "Named in the Ledger"
+description = "Once a name is in the book, everyone is most attentive to it. Spelling counts."
+school = 3
+rule = "Whoever a Stalker hits takes {0}% more damage from everything for {1} seconds"
+amounts = PackedFloat32Array(15, 6)
+changes = Array[ExtResource("type_change")]([SubResource("Change1"), SubResource("Change2")])

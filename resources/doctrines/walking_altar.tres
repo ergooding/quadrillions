@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="FactionAsset" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/faction_asset.gd" id="faction_asset"]
+[ext_resource type="Script" path="res://scripts/progress/type_change.gd" id="type_change"]
+[ext_resource type="Script" path="res://scripts/abilities/altar_ability.gd" id="altar_ability"]
+
+[sub_resource type="Resource" id="Part1"]
+script = ExtResource("altar_ability")
+radius = 4.0
+haste = 0.12
+
+[sub_resource type="Resource" id="Change1"]
+script = ExtResource("type_change")
+types = PackedStringArray("juggernaut")
+adds = SubResource("Part1")
+
+[resource]
+script = ExtResource("faction_asset")
+id = "walking_altar"
+display_name = "Walking Altar"
+description = "The gunners work better when it watches. It has not got eyes, as such."
+school = 3
+rule = "Towers within {0} cells of a Juggernaut that stands still fire {1}% faster"
+amounts = PackedFloat32Array(4, 12)
+changes = Array[ExtResource("type_change")]([SubResource("Change1")])
+is_about_towers = true

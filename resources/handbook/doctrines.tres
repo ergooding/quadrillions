@@ -6,9 +6,10 @@
 script = ExtResource("handbook_page")
 title = "Picking doctrines"
 order = 210
-words = PackedStringArray("doctrine", "doctrines")
-text = "After every captured world the faction picks one of three doctrines. It lasts for the rest of the campaign.
+words = PackedStringArray("doctrine", "doctrines", "small modifier", "small modifiers")
+text = "After every captured world the faction picks one of three doctrines. Each is a rule of its own, and it lasts for the rest of the campaign. Which ones are offered is chance, and you can have each only once.
 
-One that you have may be offered again. Picking it up to three times makes it give more, and it takes no more than before.
+- Every offer comes with small modifiers, such as walls that rise a little faster. Worlds further in come with more of them, up to four. The same one can come up to three times, and adds up.
+- After an uprising that you put down you pick one small modifier out of three.
 
-Most give something and take something, so think of what you already have. The Cult of Flesh and Stone and Steel pull in opposite directions."
+Doctrines work together. Think of what you already have and build your bases around it. Select a building or a unit and point at its Doctrines to see what they come to for it."

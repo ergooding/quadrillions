@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="FactionAsset" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/faction_asset.gd" id="faction_asset"]
+[ext_resource type="Script" path="res://scripts/progress/type_change.gd" id="type_change"]
+
+[sub_resource type="Resource" id="Change1"]
+script = ExtResource("type_change")
+types = PackedStringArray("forward_base")
+part = "TerritoryAbility"
+property = "radius"
+plus = 1.0
+
+[resource]
+script = ExtResource("faction_asset")
+id = "wider_parish"
+display_name = "Wider Parish"
+description = "The boundary stone was moved in the night. It walked, we think."
+school = 2
+rule = "The area where Pilgrim's Waystations let you build has a radius {0} larger"
+amounts = PackedFloat32Array(1)
+changes = Array[ExtResource("type_change")]([SubResource("Change1")])
+most_picks = 3

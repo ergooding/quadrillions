@@ -84,7 +84,7 @@ const SMOKES_FROM: float = 0.5
 
 static var _finished: Dictionary = {}   # [tint, step of harm, pattern] -> a shared material
 static var _slab_material: StandardMaterial3D = null
-static var _arms: Dictionary = {}       # BuildingData that joins up -> its meshes for "arm" and "diagonal"
+static var _arms: Dictionary = {}       # [BuildingData that joins up, has spikes] -> its meshes for "arm" and "diagonal"
 
 var data: BuildingData = null
 ## Which way its front looks, see BuildingData.AHEAD. Only the model is turned, so everything
@@ -151,6 +151,10 @@ func _build() -> void:
 	if data.model != null:
 		_model = data.model.instantiate()
 		add_child(_model)
+		if joins_up() and WallSpikes.has(data):
+			for part: String in ["post", "arm", "diagonal", "straight"]:
+				var shown := _model.get_node(part) as MeshInstance3D
+				shown.mesh = WallSpikes.on(shown.mesh, part)
 	else:
 		_build_stand_in()
 	_model.rotation.y += BuildingData.angle_of(facing)
@@ -428,17 +432,19 @@ func join_wall(wall: BuildingData, sides: int) -> void:
 		_wall_ends = null
 	if sides == 0 or wall.model == null:
 		return
-	if not _arms.has(wall):
+	var kind := [wall, WallSpikes.has(wall)]
+	if not _arms.has(kind):
 		var model := wall.model.instantiate()
-		_arms[wall] = ["arm", "diagonal"].map(func(part: String) -> Mesh:
-			return (model.get_node(part) as MeshInstance3D).mesh)
+		_arms[kind] = ["arm", "diagonal"].map(func(part: String) -> Mesh:
+			var mesh := (model.get_node(part) as MeshInstance3D).mesh
+			return WallSpikes.on(mesh, part) if kind[1] else mesh)
 		model.free()
 	_wall_ends = Node3D.new()
 	_wall_ends.visible = _own_materials.is_empty()
 	for i: int in range(8):
 		if (sides & (1 << i)) != 0:
 			var end := MeshInstance3D.new()
-			end.mesh = _arms[wall][i % 2]
+			end.mesh = _arms[kind][i % 2]
 			end.material_override = finished_material(wall.color, _harm, _pattern)
 			end.set_meta("tint", wall.color)
 			end.rotation.y = i * PI * 0.25

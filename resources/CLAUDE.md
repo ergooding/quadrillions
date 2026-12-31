@@ -31,7 +31,7 @@ Types and numbers live here, so that a new building, unit or enemy needs little 
 | `mission_data/`, `game_modes/` | a mission and its goals, a mode such as Exploration | [missions](../scripts/missions/CLAUDE.md) |
 | `speakers/` | somebody who talks to the player | [comms](../scripts/comms/CLAUDE.md) |
 | `tutorial_data/` | what the quartermaster teaches on the first world | [the tutorial](../scripts/tutorial/CLAUDE.md) |
-| `world_types/`, `infrastructure/`, `doctrines/`, `campaign_data/` | a kind of world, something the faction can have, and the rules of a campaign | [the campaign](../scripts/campaign/CLAUDE.md) |
+| `world_types/`, `infrastructure/`, `doctrines/`, `modifiers/`, `campaign_data/` | a kind of world, something the faction can have, and the rules of a campaign | [the campaign](../scripts/campaign/CLAUDE.md) |
 
 - **What a building, unit or local is made of follows from its model**, so don't set `material` in its file. Ask `made_of()`. Set it only to overrule the model, and write the reason into `DECISIONS.md`. Scenery and kinds of ground name theirs.
 - **Everything that follows from a material goes into its file in `materials/`**, see [the style guide](materials/CLAUDE.md).

@@ -1,17 +1,38 @@
 ## FactionAsset — something the faction has for the rest of a campaign, and that helps every
-## expedition: a doctrine that it picked, or infrastructure on a world that it holds.
+## expedition: a doctrine that it picked, a small modifier that came with one, or infrastructure on
+## a world that it holds.
 ##
-## A doctrine can be picked more than once. What it gives grows with every pick, and what it
-## takes stays the same; see at_pick.
+## A doctrine is a rule of its own and is only picked once. A small modifier can come up again, and
+## adds up; see at_pick.
 class_name FactionAsset
 extends Resource
+
+## What a doctrine or modifier is about. It only sorts them.
+enum School { NONE, ORDNANCE, MASONRY, FLESH, LEDGER }
+
+const SCHOOL_NAMES: Array[String] = ["", "Ordnance", "Masonry", "Flesh", "Ledger"]
 
 @export var id: String = ""
 @export var display_name: String = ""
 @export_multiline var description: String = ""
+@export var school: School = School.NONE
 
 ## What infrastructure costs, out of the stockpile in orbit. Doctrines are free.
 @export var cost: Dictionary = {}
+
+@export_group("The rule")
+## What a doctrine or modifier does, as a sentence without its period. {0} and so on stand for the
+## amounts, which grow with every pick.
+@export_multiline var rule: String = ""
+@export var amounts: PackedFloat32Array = []
+## What it changes about types of buildings and units, and about the world itself.
+@export var changes: Array[TypeChange] = []
+@export var creed: Creed = null
+## The types it is about, by id, besides those that it changes. Their panel names it.
+@export var is_about: PackedStringArray = []
+@export var is_about_towers: bool = false
+## How often it can be picked.
+@export var most_picks: int = 1
 
 @export_group("On expeditions")
 @export var bonuses: Array[StatBonus] = []
@@ -23,14 +44,8 @@ extends Resource
 @export var cargo: int = 0
 
 @export_group("In the sector")
-## What held worlds bring in is multiplied by this. For infrastructure, only that of its own
-## world.
+## What the world that has it brings in is multiplied by this.
 @export var yield_factor: float = 1.0
-
-
-@export_group("")
-## How often it can be picked, if it is a doctrine with something that grows.
-@export var most_picks: int = 3
 
 ## How often it was picked. Only copies made by at_pick have more than 1.
 var picks: int = 1
@@ -38,26 +53,18 @@ var picks: int = 1
 var _origin: String = ""
 
 
-## What it is after so many picks. Its name then says so, such as "Free Trade II".
+## What it is after so many picks: every change so many times over.
 func at_pick(number: int) -> FactionAsset:
-	if number <= 1 or not can_grow():
+	number = mini(number, most_picks)
+	if number <= 1:
 		return self
 	var result := duplicate() as FactionAsset
 	result.picks = number
 	result._origin = resource_path
-	result.display_name = "%s %s" % [display_name, "I".repeat(number)]
-	result.bonuses = StatBonus.deepen_all(bonuses, number)
-	# The copy shares its lists with the original, so it needs new ones.
-	var more: Array[UnitData] = []
-	for i: int in range(number):
-		more.append_array(units)
-	result.units = more
-	if danger_factor < 1.0:
-		result.danger_factor = 1.0 + (danger_factor - 1.0) * number
-	if yield_factor > 1.0:
-		result.yield_factor = 1.0 + (yield_factor - 1.0) * number
-	if cargo > 0:
-		result.cargo = cargo * number
+	var more: Array[TypeChange] = []
+	for change: TypeChange in changes:
+		more.append(change.times(number))
+	result.changes = more
 	return result
 
 
@@ -66,16 +73,39 @@ func original() -> FactionAsset:
 	return load(_origin) as FactionAsset if _origin != "" else self
 
 
-## True if picking it again would give more.
-func can_grow() -> bool:
-	return (
-		not units.is_empty() or danger_factor < 1.0 or yield_factor > 1.0 or cargo > 0
-		or bonuses.any(func(bonus: StatBonus) -> bool: return bonus.is_gain()))
+## True if it changes how a type of building or unit works.
+func touches(data: EntityData) -> bool:
+	return data.id in is_about or (
+		is_about_towers and data is BuildingData and (data as BuildingData).is_tower()
+	) or changes.any(func(change: TypeChange) -> bool: return change.is_for(data))
+
+
+## The rule with its amounts, or "".
+func rule_text() -> String:
+	return rule.format(_amounts_now())
+
+
+## Only its first amount, such as "16%".
+func amount_text() -> String:
+	if amounts.is_empty():
+		return ""
+	var after := rule.get_slice("{0}", 1)
+	return _amounts_now()[0] + (
+		"%" if after.begins_with("%") else " s" if after.begins_with(" s") else "")
+
+
+func _amounts_now() -> Array[String]:
+	var result: Array[String] = []
+	for amount: float in amounts:
+		result.append(str(snappedf(amount * picks, 0.01)).trim_suffix(".0"))
+	return result
 
 
 ## Everything it gives and takes, apart from its cost.
 func effects() -> Array[EffectLine]:
 	var result: Array[EffectLine] = []
+	if rule != "":
+		result.append(EffectLine.new(rule_text(), true))
 	for bonus: StatBonus in bonuses:
 		result.append(EffectLine.new(bonus.describe(), bonus.is_gain()))
 	if not units.is_empty():

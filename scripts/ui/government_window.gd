@@ -210,16 +210,13 @@ func _add_totals(x: float, y: float, height: float) -> void:
 		_totals[stat] = row
 
 
-## Doctrines and infrastructure, with links.
+## Doctrines, modifiers and infrastructure, as links. What one does shows when pointing at it.
 func _add_faction(y: float) -> void:
 	plate.screens.append(Rect2(EDGE, y, PLATE_WIDTH - EDGE * 2.0, FACTION_HEIGHT))
 	var parts := PackedStringArray()
 	for asset: FactionAsset in GameRun.setup.assets:
-		var effects := PackedStringArray()
-		for effect: EffectLine in asset.effects():
-			effects.append("[color=#%s]%s[/color]" % [effect.color().to_html(false), effect.text])
-		parts.append("%s %s" % [
-			Handbook.with_links(asset.display_name, ""), ", ".join(effects)
+		parts.append("[url=%s]%s[/url]%s" % [
+			asset.display_name, asset.display_name, " x %d" % asset.picks if asset.picks > 1 else ""
 		])
 	if parts.is_empty():
 		parts.append(Handbook.with_links(
@@ -229,6 +226,11 @@ func _add_faction(y: float) -> void:
 	text.size = Vector2(PLATE_WIDTH - EDGE * 2.0 - 14.0, FACTION_HEIGHT - 6.0)
 	text.meta_clicked.connect(
 		func(title: Variant) -> void: HandbookWindow.open(get_tree(), str(title)))
+	text.meta_hover_started.connect(func(title: Variant) -> void:
+		for asset: FactionAsset in GameRun.setup.assets:
+			if asset.display_name == str(title):
+				_tell("%s: %s." % [title, asset.effect_text()]))
+	text.meta_hover_ended.connect(func(_title: Variant) -> void: _describe())
 	text.text = HandbookWindow.color_links("    ".join(parts))
 	plate.add_child(text)
 

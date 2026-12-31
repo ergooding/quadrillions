@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="FactionAsset" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/faction_asset.gd" id="faction_asset"]
+[ext_resource type="Script" path="res://scripts/progress/type_change.gd" id="type_change"]
+
+[sub_resource type="Resource" id="Change1"]
+script = ExtResource("type_change")
+types = PackedStringArray("breaker")
+part = "AttackAbility"
+property = "against_towers"
+plus = 0.1
+
+[resource]
+script = ExtResource("faction_asset")
+id = "taste_for_towers"
+display_name = "A Taste for Towers"
+description = "It was the first gatehouse that did it."
+school = 3
+rule = "Breakers do {0}% more damage to local towers"
+amounts = PackedFloat32Array(10)
+changes = Array[ExtResource("type_change")]([SubResource("Change1")])
+most_picks = 3

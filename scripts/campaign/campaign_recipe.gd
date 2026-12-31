@@ -48,10 +48,14 @@ extends Resource
 @export var doctrines: Array[FactionAsset] = []
 ## After capturing a world, the faction picks one of this many doctrines.
 @export var doctrines_offered: int = 3
+## The small modifiers, of which every doctrine brings some along: so many for a world of each
+## ring, from the outer one on.
+@export var modifiers: Array[FactionAsset] = []
+@export var modifiers_by_ring: PackedInt32Array = [2, 3, 3, 4]
 
 
 func asset(id: String) -> FactionAsset:
-	for candidate: FactionAsset in infrastructure + doctrines:
+	for candidate: FactionAsset in infrastructure + doctrines + modifiers:
 		if candidate.id == id:
 			return candidate
 	return null

@@ -36,11 +36,10 @@ func _draw_bars() -> void:
 	for node: Node in placer.buildings_parent.get_children():
 		if not node.has_meta("building_data") or BuildGrid.is_site(node):
 			continue
-		var data: BuildingData = node.get_meta("building_data")
 		var box := placer.building_box(node)
 		_draw_bar(
 			box.get_center() + Vector3(0.0, box.size.y * 0.5, 0.0), box.size.x * 0.8,
-			BuildGrid.get_health(node) / data.full_health()
+			BuildGrid.get_health(node) / BuildGrid.full_health_of(node)
 		)
 	for unit: PlayerUnit in unit_manager.units:
 		_draw_bar(

@@ -219,7 +219,7 @@ func _burn_building(building: Node3D, time: float) -> void:
 	if _buildings[building] <= 0.0:
 		_buildings.erase(building)
 		_flames_outdated = true
-	var damage := data.full_health() * recipe.building_damage * time
+	var damage := BuildGrid.full_health_of(building) * recipe.building_damage * time
 	var left := BuildGrid.get_health(building)
 	if horde_manager.recorder != null and left > 0.0:
 		horde_manager.recorder.took(null, data, minf(damage, left), damage >= left, building.position)

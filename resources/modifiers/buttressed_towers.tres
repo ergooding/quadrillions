@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="FactionAsset" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/faction_asset.gd" id="faction_asset"]
+[ext_resource type="Script" path="res://scripts/progress/creed.gd" id="creed"]
+
+[sub_resource type="Resource" id="Creed"]
+script = ExtResource("creed")
+walled_tower_health = 0.08
+
+[resource]
+script = ExtResource("faction_asset")
+id = "buttressed_towers"
+display_name = "Buttressed Towers"
+description = "They lean on each other, like the choir after a feast."
+school = 2
+rule = "Towers that touch a wall have {0}% more health"
+amounts = PackedFloat32Array(8)
+creed = SubResource("Creed")
+is_about_towers = true
+most_picks = 3

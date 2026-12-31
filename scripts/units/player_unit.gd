@@ -332,7 +332,15 @@ func members_left() -> int:
 
 ## With the bonuses of now.
 func max_health() -> float:
-	return data.full_health()
+	return UnitData.capped(data.full_health() * (1.0 + trophies()))
+
+
+## The share of damage and health that it has gained by the buildings it brought down.
+func trophies() -> float:
+	if count.wrecked == 0:
+		return 0.0
+	var trophy := TrophyAbility.of(data)
+	return trophy.share_for(count.wrecked) if trophy != null else 0.0
 
 
 ## True once it has finished digging in.
@@ -395,6 +403,7 @@ func save(links: SaveLinks) -> Dictionary:
 	var result := SaveLinks.pick(self, SAVED)
 	result.merge({
 		"trainer": links.number_of_id(trainer_id), "kills": count.kills,
+		"wrecked": count.wrecked,
 		"prey": links.number_of(prey), "target": links.number_of(target),
 		"assailant": links.number_of(assailant),
 		"stand": stand, "closes": BuildGrid.stands().get(self, []),
@@ -416,6 +425,7 @@ func save(links: SaveLinks) -> Dictionary:
 func restore(saved: Dictionary, links: SaveLinks) -> void:
 	SaveLinks.put(self, SAVED, saved)
 	_take_block()
+	count.wrecked = saved.get("wrecked", 0)
 	keep_share()   # in case its type has another health by now
 	trainer_id = links.id_of(saved["trainer"])
 	count.kills = saved.get("kills", 0)

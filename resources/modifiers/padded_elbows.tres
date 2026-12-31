@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="FactionAsset" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/faction_asset.gd" id="faction_asset"]
+[ext_resource type="Script" path="res://scripts/progress/type_change.gd" id="type_change"]
+
+[sub_resource type="Resource" id="Change1"]
+script = ExtResource("type_change")
+who = 2
+part = "DigInAbility"
+property = "reach_factor"
+plus = 0.04
+
+[resource]
+script = ExtResource("faction_asset")
+id = "padded_elbows"
+display_name = "Padded Elbows"
+description = "It is remarkable what a cushion does."
+school = 3
+rule = "Units that are dug in shoot {0}% further"
+amounts = PackedFloat32Array(4)
+changes = Array[ExtResource("type_change")]([SubResource("Change1")])
+most_picks = 3

@@ -10,6 +10,24 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-31
 
+### Doctrines are strange rules, not percentages
+This replaces what "Policies and doctrines deepen over time" and "Policies and doctrines are small bonuses" say about doctrines. For policies both still hold.
+- **Decided by Evan:** the old doctrines were "poorly balanced and not enticing". They should "do weird specific things", such as a permanent change to one tower, rather than raise production in one place and lower it in another, because "part of the fun of a roguelike is seeing what build you end up with". And because it takes long to win some worlds, the reward for each must be significant.
+- **Result:** in `main`. The seven old doctrines are gone. There are 21 new ones in four schools, each a rule of its own that is picked once, and 21 small modifiers that come with them, two to four with each offer, the more the further in the world is. "Campaign" in [DESIGN.md](DESIGN.md) says how it works, and the handbook lists all of them.
+- **Decided by Evan, about single ones:**
+  - What is offered is random, not tied to the kind of world.
+  - Held Breath waits for 2 seconds, because 5 would mean once per fight. Mortar shells do half the damage, but every third brings three more. High ground gives more range too, not only damage. Raised walls can be raised again after 3 seconds.
+  - Walls grow spikes, instead of bursting when they break.
+  - Locals stop at Markets, and must not attack them.
+  - Turned down: a bonus for holding little money, because resources pile up late in a world; gatherers who burst, and stone from the dead; and anything set off by the loss of a tower, because that rarely happens. So what sets off a rule must be common in play, and an economic one must still matter late.
+- **Unconfirmed:**
+  - All names, texts and numbers that aren't above, and all small modifiers. That most doctrines only give.
+  - That a modifier can come up to three times and adds up, that a doctrine that was turned down can be offered again, and that a defended uprising gives one of three small modifiers.
+  - That a Market which closes the only way in is attacked all the same, like a wall. That a Habitat in a wall can be broken too, as the last thing locals go for.
+  - That Market Day and Burnt Offerings are in: Evan shaped the first and asked to change the second, which became a tithe on money that is held, but had not passed a verdict on either when saying to go ahead.
+  - That campaigns from before trade each doctrine they have for a new pick.
+- **Not known yet:** how strong they are together. That was only tested by scripts, one rule at a time, and in a siege with all of them.
+
 ### Groups go through narrow passages in their order
 This adds to "Melee units pass ranged ones when a group turns": in a passage nobody passes anybody, so the order is made before it.
 - **Decided by Evan:** "i'd like each set to move through smoothly in the order they'd be in if they stopped", about 6 Grinders, 7 Wardens and 8 Marksmen in corridors one cell wide.
@@ -758,12 +776,16 @@ The screen at the end of a run shows how long it took, when the first contact wa
 - **Unconfirmed:** that "units killed" shows both the player's units that were lost and the natives that were killed. That each settlement has the time it was found, the time it was destroyed and the difference. That paused time doesn't count. That "trained" leaves out units that come for free, while "lost" counts them. That a lost mission shows the stats too, and Waves leaves out what was found, because everything is known there.
 
 ### Policies and doctrines deepen over time
+For doctrines this was replaced by "Doctrines are strange rules, not percentages".
+
 This is what makes the small bonuses add up over a run.
 - **Decided by Evan:** that a policy gains a small step every few minutes in force and loses them when it is taken back, and that a doctrine can be picked again to strengthen it. The other options were to pick one of three small bonuses regularly, or to only have smaller numbers.
 - **Result:** in `main`. "Government" and "Campaign" in [DESIGN.md](DESIGN.md) say how it works.
 - **Unconfirmed:** that only what they give grows, and what they take stays the same. For policies, a step every 3 minutes and five steps, each worth half of the first, so that the gain is three times as big after 12 minutes. That a policy which is taken back and issued again before time goes on keeps its steps, so that a wrong click costs nothing. That a message tells of every step. For doctrines, at most three picks, each worth as much as the first, with names like "Free Trade II". That Gunboat Diplomacy can only be picked once, because nothing it gives can grow.
 
 ### Policies and doctrines are small bonuses
+For doctrines this was replaced by "Doctrines are strange rules, not percentages".
+
 Each one changes a few percent. What is significant is what they add up to over a run.
 - **Decided by Evan:** that they were all big swings, and should be small, incremental bonuses instead.
 - **Result:** the numbers are in `main`, at about a quarter of what they were. What makes them add up is in "Policies and doctrines deepen over time" above.

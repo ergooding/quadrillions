@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="FactionAsset" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/faction_asset.gd" id="faction_asset"]
+[ext_resource type="Script" path="res://scripts/progress/type_change.gd" id="type_change"]
+[ext_resource type="Script" path="res://scripts/abilities/join_ability.gd" id="join_ability"]
+
+[sub_resource type="Resource" id="Part1"]
+script = ExtResource("join_ability")
+
+[sub_resource type="Resource" id="Change1"]
+script = ExtResource("type_change")
+types = PackedStringArray("habitat")
+adds = SubResource("Part1")
+
+[resource]
+script = ExtResource("faction_asset")
+id = "homes_in_the_wall"
+display_name = "Homes in the Wall"
+description = "The brethren in the north wall are load-bearing. They have been asked not to turn over all at once."
+school = 2
+rule = "A Habitat that touches a wall is as tough as one, and locals leave it for last"
+changes = Array[ExtResource("type_change")]([SubResource("Change1")])

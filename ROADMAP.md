@@ -16,6 +16,7 @@ The game can be played from the menu to the end of a campaign. Most of it was bu
 | **Research and government** | In |
 | **Maps**: generated from layers, with height, weather and fire | In. A larger map is wanted ([#44](https://github.com/ergooding/quadrillions/issues/44)) |
 | **Game modes**: Waves, Exploration with fog of war, a campaign of thirteen worlds, debug mode | In. The length and difficulty of a campaign are untested ([#48](https://github.com/ergooding/quadrillions/issues/48)) |
+| **Doctrines**: 21 strange rules and 21 small modifiers that make every campaign a build of its own | In since 2026-12-31, each only tested by scripts. How strong they are together needs playing |
 | **Tutorial**: a first world with the quartermaster explaining the game | In. Only played by a script so far |
 | **Saved games, settings, handbook** | In |
 | **Updates** | The downloaded game finds and installs newer versions by itself, from the first release after 0.3.0 on |

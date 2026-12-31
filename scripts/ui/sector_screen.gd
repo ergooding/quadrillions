@@ -155,6 +155,7 @@ func _ready() -> void:
 	_assets.offset_right = -SIDE_ROOM - EDGE
 	_assets.offset_top = 6.0 - BOTTOM_HEIGHT
 	_assets.add_theme_constant_override("separation", 4)
+	_assets.minimum_size_changed.connect(_fit_assets)
 	add_child(_assets)
 
 	_choose(_first_choice())
@@ -188,7 +189,7 @@ func _refresh() -> void:
 	_next_y = 12.0
 	if _campaign.outcome != Campaign.Outcome.NONE:
 		_show_outcome()
-	elif not _campaign.offer.is_empty():
+	elif not _campaign.offers.is_empty():
 		_show_offer()
 	elif not _campaign.researched.is_empty():
 		_show_researched()
@@ -252,7 +253,8 @@ func _show_assets() -> void:
 	_clear(_assets)
 	_assets.offset_top = 6.0 - BOTTOM_HEIGHT
 	_map.offset_bottom = -BOTTOM_HEIGHT
-	_add_asset_names("Doctrines", _campaign.held_doctrines())
+	_add_asset_names("Doctrines", _campaign.doctrines)
+	_add_modifiers()
 	_add_asset_names("Technologies", _campaign.kept)
 	var built: Array[FactionAsset] = []
 	for world: World in _campaign.worlds:
@@ -260,6 +262,22 @@ func _show_assets() -> void:
 			built.append(world.asset)
 	_add_asset_names("Infrastructure", built)
 	_fit_assets.call_deferred()
+
+
+## There can be a lot of small modifiers, so all of them are in one slip.
+func _add_modifiers() -> void:
+	var held := _campaign.held_modifiers()
+	if held.is_empty():
+		return
+	var lines: Array[EffectLine] = []
+	for modifier: FactionAsset in held:
+		lines.append_array(modifier.effects())
+	var row := HFlowContainer.new()
+	row.add_theme_constant_override("h_separation", 16)
+	_assets.add_child(row)
+	row.add_child(UiArt.label("Small modifiers", UiArt.TEXT_DIM))
+	_add_hinted(row, "%d held" % _campaign.modifiers.size(), func(at: Control) -> void:
+		_show_slip("Small modifiers", lines, at))
 
 
 ## The map makes room if there are more names than usual.
@@ -282,27 +300,26 @@ func _add_asset_names(title: String, assets: Array) -> void:
 	for asset: Resource in assets:
 		counts[asset] = counts.get(asset, 0) + 1
 	for asset: Resource in counts:
-		var many := " x %d" % counts[asset] if counts[asset] > 1 else ""
-		var label := UiArt.label(asset.display_name + many, UiArt.TEXT)
-		label.mouse_filter = Control.MOUSE_FILTER_STOP
-		label.mouse_entered.connect(func() -> void:
-			label.add_theme_color_override("font_color", UiArt.GOLD)
-			_show_hint(asset, label))
-		label.mouse_exited.connect(func() -> void:
-			label.add_theme_color_override("font_color", UiArt.TEXT)
-			_hide_hint())
-		row.add_child(label)
+		var times: int = asset.picks if asset is FactionAsset else 1
+		var many := " x %d" % maxi(counts[asset], times) if maxi(counts[asset], times) > 1 else ""
+		_add_hinted(row, asset.display_name + many, func(at: Control) -> void: _show_hint(asset, at))
+
+
+## A name that show is called for, with its label, when the cursor is on it.
+func _add_hinted(row: Control, text: String, show: Callable) -> void:
+	var label := UiArt.label(text, UiArt.TEXT)
+	label.mouse_filter = Control.MOUSE_FILTER_STOP
+	label.mouse_entered.connect(func() -> void:
+		label.add_theme_color_override("font_color", UiArt.GOLD)
+		show.call(label))
+	label.mouse_exited.connect(func() -> void:
+		label.add_theme_color_override("font_color", UiArt.TEXT)
+		_hide_hint())
+	row.add_child(label)
 
 
 ## For a doctrine, a piece of infrastructure or a technology.
 func _show_hint(asset: Resource, at: Control) -> void:
-	_hide_hint()
-	_hint = FramedPanel.new()
-	_hint.is_slip = true
-	_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_hint)   # a wrapped line only knows its height in there
-	var y := 16.0
-	var width := 0.0
 	var lines: Array[EffectLine] = []
 	if asset is TechData:
 		lines.append(EffectLine.new(asset.description, true))
@@ -310,9 +327,20 @@ func _show_hint(asset: Resource, at: Control) -> void:
 			lines.append(EffectLine.new(_wait_of(asset), false))
 	else:
 		lines = asset.effects()
+	_show_slip(asset.display_name, lines, at)
+
+
+func _show_slip(title: String, lines: Array[EffectLine], at: Control) -> void:
+	_hide_hint()
+	_hint = FramedPanel.new()
+	_hint.is_slip = true
+	_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_hint)   # a wrapped line only knows its height in there
+	var y := 16.0
+	var width := 0.0
 	for i: int in range(-1, lines.size()):
 		var label := UiArt.label(
-			asset.display_name if i < 0 else lines[i].text,
+			title if i < 0 else lines[i].text,
 			UiArt.GOLD if i < 0 else lines[i].color())
 		label.position = Vector2(18.0, y)
 		var room := minf(UiArt.text_width(label.text), HINT_WIDTH)
@@ -325,7 +353,7 @@ func _show_hint(asset: Resource, at: Control) -> void:
 	_hint.size = Vector2(width + 36.0, y + 14.0)
 	_hint.position = Vector2(
 		minf(at.global_position.x, _map.size.x - _hint.size.x - 8.0),
-		at.global_position.y - _hint.size.y - 4.0)
+		maxf(at.global_position.y - _hint.size.y - 4.0, 4.0))
 
 
 func _hide_hint() -> void:
@@ -366,19 +394,30 @@ func _show_outcome() -> void:
 
 
 func _show_offer() -> void:
-	_add_title("Pick a doctrine")
+	var has_doctrines := _campaign.offers[0].doctrine != null
+	_add_title("Pick a doctrine" if has_doctrines else "Pick a modifier")
 	if _campaign.has_just_learned():
 		_show_note(_campaign.lesson().mission.tutorial, _campaign.lesson().mission.tutorial.homecoming)
-	_add_text("The world is captured. What you pick helps for the rest of the campaign. Picking one again makes it give more.", UiArt.TEXT_DIM)
-	for doctrine: FactionAsset in _campaign.offer:
+	_add_text(
+		"The world is captured. You get one of these three, with the small modifiers below it, for the rest of the campaign."
+		if has_doctrines else
+		"The uprising is over. You get one of these three for the rest of the campaign.", UiArt.TEXT_DIM)
+	if not _campaign.owed.is_empty():
+		_add_text("%d more to pick after this one." % _campaign.owed.size(), UiArt.TEXT_DIM)
+	for offer: DoctrineOffer in _campaign.offers:
 		_next_y += 8.0
-		var now := _campaign.doctrines.count(doctrine)
-		var next := _campaign.after_pick(doctrine)
-		_add_button(next.display_name, func() -> void:
-			_campaign.pick_doctrine(doctrine)
+		var main := offer.doctrine if has_doctrines else offer.modifiers[0]
+		_add_button(main.display_name, func() -> void:
+			_campaign.pick(offer)
 			_choose(_first_choice()))
-		_add_effects(next, doctrine.at_pick(now) if now > 0 else null)
-		_add_text(doctrine.description, UiArt.TEXT_DIM)
+		if has_doctrines:
+			_add_text(main.rule_text() + ".", UiArt.GREEN)
+			_add_text(main.description, UiArt.TEXT_DIM)
+		for modifier: FactionAsset in offer.modifiers:
+			var held := _campaign.modifiers.count(modifier)
+			_add_text("+ %s%s" % [modifier.at_pick(1).rule_text(), (
+				". In all: %s" % _campaign.after_pick(modifier).amount_text() if held > 0 else "")],
+				UiArt.TEXT)
 	_begin_footer()
 	_end_footer()
 

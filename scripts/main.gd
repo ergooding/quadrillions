@@ -350,8 +350,7 @@ func _build_weather() -> void:
 func _start_economy() -> void:
 	Economy.begin(_map)
 	Economy.add(_setup.cargo)
-	for asset: FactionAsset in _setup.assets:
-		Progress.set_bonuses(asset, asset.bonuses)
+	Progress.bring_assets(_setup.assets)
 	if _is_loading():
 		Progress.restore(_saved["progress"])
 	Progress.bring(_setup.kept)
@@ -628,6 +627,7 @@ func _build_horde_manager() -> void:
 	)
 	_horde_manager.can_call_waves = _setup.mission.mode.can_call_waves
 	_horde_manager.map = _map
+	_horde_manager.build_area = _build_area
 	_horde_manager.camera_rig = _camera_rig
 	_shots = Shots.new()
 	_shots.name = "Shots"

@@ -61,11 +61,15 @@ func find_ability(kind: Script) -> Ability:
 
 ## With the upgrades and bonuses of now.
 func full_health() -> float:
+	return capped(
+		max_health * Progress.health_factor_of(self) * Progress.factor(StatBonus.Stat.UNIT_HEALTH))
+
+
+## No unit is as tough as a wall, whatever it has going for it.
+static func capped(health: float) -> float:
 	if _wall == null:
 		_wall = load("res://resources/building_data/wall.tres")
-	return minf(
-		max_health * Progress.health_factor_of(self) * Progress.factor(StatBonus.Stat.UNIT_HEALTH),
-		_wall.full_health() * MOST_OF_WALL)
+	return minf(health, _wall.full_health() * MOST_OF_WALL)
 
 
 func _can_live() -> bool:

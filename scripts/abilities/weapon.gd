@@ -6,6 +6,7 @@ extends WeaponCore
 ## What a saved game has of it, besides last_target.
 const SAVED: Array[StringName] = [
 	&"cooldown", &"winding", &"aim", &"force", &"haste", &"in_a_row",
+	&"used_at", &"stored", &"shots_fired",
 ]
 
 # In WeaponCore, which also has tick and is_ready:
@@ -44,6 +45,15 @@ var force: float = 1.0
 var last_target: int = 0
 var in_a_row: int = 0
 
+## When it was last used, and whether it has rested since for as long as AttackAbility.rested_after
+## says. TowerSystem keeps the time.
+var used_at: float = -1000.0
+var is_rested: bool = false
+## The share that is added to its next sweep. See AttackAbility.hoards.
+var stored: float = 0.0
+## For AttackAbility.brings_every.
+var shots_fired: int = 0
+
 
 func _init(p_ability: AttackAbility, p_stat: int = -1, p_upkeep: UpkeepAbility = null) -> void:
 	ability = p_ability
@@ -56,7 +66,24 @@ func damage() -> float:
 	var result := ability.damage * force * (1.0 if stat < 0 else Progress.factor(stat))
 	if ability.builds_up > 0.0:
 		result *= minf(1.0 + ability.builds_up * in_a_row, ability.most_built_up)
+	if is_rested:
+		result *= ability.rested_force
+	result *= (1.0 + tally()) * (1.0 + stored)
+	if count != null and count.is_tower and Progress.creed.is_offering():
+		result *= 1.0 + Progress.creed.offering_damage
 	return result * upkeep.unpaid_damage if upkeep != null and Economy.is_unpaid else result
+
+
+## The share that it does more for what it has killed.
+func tally() -> float:
+	if ability.tally_every <= 0 or count == null:
+		return 0.0
+	return minf(count.kills / ability.tally_every * ability.tally_damage, ability.tally_most)
+
+
+## Another native has died close enough to count for the next sweep.
+func hoard() -> void:
+	stored = minf(stored + ability.hoards, ability.hoard_most)
 
 
 ## Seconds since the last attack, to draw it.
@@ -93,6 +120,13 @@ func attack(
 	use()
 	if ability.is_lobbed:
 		shots.launch(enemy, muzzle, at, damage(), ability, count)
+		shots_fired += 1
+		if ability.brings_every > 0 and shots_fired % ability.brings_every == 0:
+			var turn := randf() * TAU
+			for i: int in range(ability.brings):
+				var out := Vector3.RIGHT.rotated(Vector3.UP, turn + i * TAU / ability.brings)
+				shots.launch(
+					null, muzzle, at + out * ability.brings_apart, damage(), ability, count)
 		return
 	if ability.line > 0.0:
 		var end := horde.pierce(muzzle, at, damage(), ability, count)

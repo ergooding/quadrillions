@@ -34,6 +34,10 @@ extends Ability
 @export var wall_pace: float = 1.0
 
 
+## In a shield wall, a blow on one of them is split evenly among all who are locked into it.
+@export var shares_blows: bool = false
+
+
 ## How many cells it closes in the open.
 func cell_count() -> int:
 	return line_length * line_length if is_square else line_length

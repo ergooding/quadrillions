@@ -6,7 +6,8 @@
 ##
 ## With --fixed-fps 60 it measures what a tick takes. Without it, in real time, it shows whether the
 ## game keeps up ("speed"). After "--" it takes natives=5000, ticks=240 (how long to measure), and
-## steps=8 (how many ticks the game may catch up on per picture).
+## steps=8 (how many ticks the game may catch up on per picture), and doctrines=1 to have all of them,
+## with every small modifier three times.
 extends Node
 
 const MAIN: PackedScene = preload("res://scenes/main.tscn")
@@ -33,14 +34,20 @@ var _killed: int = 0
 func _ready() -> void:
 	seed(1)
 	var ticks := 240
+	var has_doctrines := false
 	for option: String in OS.get_cmdline_user_args():
 		var value := int(option.get_slice("=", 1))
 		match option.get_slice("=", 0):
 			"natives": _count = mini(value, HordeManager.MAX_UNITS)
 			"ticks": ticks = value
 			"steps": Engine.max_physics_steps_per_frame = value
+			"doctrines": has_doctrines = value > 0
 	GameRun.is_debug = false
 	GameRun.setup = RunSetup.skirmish(SEED, RunSetup.SKIRMISH_MISSION)
+	if has_doctrines:
+		var recipe := load(Campaign.RECIPE) as CampaignRecipe
+		for asset: FactionAsset in recipe.doctrines + recipe.modifiers:
+			GameRun.setup.assets.append(asset.at_pick(asset.most_picks))
 	_main = MAIN.instantiate()
 	add_child(_main)
 	_hordes = _main.get_node("HordeManager")
@@ -49,7 +56,7 @@ func _ready() -> void:
 	# Nobody wins.
 	BuildGrid.building_damaged.connect(func(building: Node3D, _hp: float) -> void:
 		BuildGrid.restore_health(
-			building, (building.get_meta("building_data") as BuildingData).full_health()))
+			building, BuildGrid.full_health_of(building)))
 	for entry: WaveEntry in _hordes.wave_plan.wave(WAVE).entries:
 		for i: int in range(ceili(entry.count / 10.0)):
 			_mix.append(entry.enemy)

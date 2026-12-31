@@ -15,6 +15,7 @@ const SAVED: Array[StringName] = [
 	&"stray_wait", &"is_affected", &"slowed_for", &"slowed_by", &"marked_for", &"marked_by",
 	&"stunned_for", &"afraid_for", &"afraid_of", &"steady_for", &"corroded", &"floor_height",
 	&"mend_left", &"walked", &"size", &"facing",
+	&"trodden", &"trod_at",
 ]
 
 ## Stats shared by every unit of this type.
@@ -112,6 +113,12 @@ var goes_for: PlayerUnit = null:
 		goes_for = value
 		is_after = value != null
 
+## See HardGround: how far it has walked where the player can build, how far it had walked in all
+## when that was last looked at, and the instance ids of the buildings whose wares it has seen.
+var trodden: float = 0.0
+var trod_at: float = 0.0
+var stalls_seen: PackedInt64Array = []
+
 ## What hits do to it, see HitEffect: seconds left of each, how strong it is, and until it can be stunned or frightened again.
 var slowed_for: float = 0.0
 var slowed_by: float = 0.0
@@ -143,7 +150,7 @@ func spot_towards(_from: Vector3) -> Vector3:
 ## Take on what a hit does. What throws it or makes it run is up to HordeManager.
 func suffer(effect: HitEffect, from: Vector3) -> void:
 	corroded = minf(corroded + effect.corrodes, 1.0)
-	if effect.marks > 0.0:
+	if effect.marks > 0.0 and (marked_for <= 0.0 or effect.marks >= marked_by):
 		marked_for = effect.mark_time
 		marked_by = effect.marks
 	if effect.slows > 0.0 and (slowed_for <= 0.0 or effect.slows >= slowed_by):
@@ -196,6 +203,8 @@ func save(links: SaveLinks) -> Dictionary:
 		result[&"stray_wait"] = 0.0
 	result["weapon"] = weapon.save(links) if weapon != null else {}
 	result["flight"] = Flight.save(flight)
+	if not stalls_seen.is_empty():
+		result["stalls_seen"] = Array(stalls_seen).map(links.number_of_id)
 	return result
 
 
@@ -208,6 +217,8 @@ func restore(saved: Dictionary, links: SaveLinks) -> void:
 	if weapon != null:
 		weapon.restore(saved["weapon"], links)
 	flight = Flight.restore(saved["flight"])
+	for number: int in saved.get("stalls_seen", []):
+		stalls_seen.append(links.id_of(number))
 	if mover != null:
 		mover.speed = speed
 		mover.facing = facing

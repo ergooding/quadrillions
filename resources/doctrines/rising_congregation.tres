@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="FactionAsset" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/faction_asset.gd" id="faction_asset"]
+[ext_resource type="Script" path="res://scripts/progress/type_change.gd" id="type_change"]
+
+[sub_resource type="Resource" id="Change1"]
+script = ExtResource("type_change")
+types = PackedStringArray("wall")
+part = "LowerAbility"
+property = "rest_time"
+factor = 0.0
+plus = 3.0
+
+[sub_resource type="Resource" id="Change2"]
+script = ExtResource("type_change")
+types = PackedStringArray("wall")
+part = "LowerAbility"
+property = "rest_growth"
+factor = 0.0
+plus = 1.0
+
+[sub_resource type="Resource" id="Change3"]
+script = ExtResource("type_change")
+types = PackedStringArray("wall")
+part = "LowerAbility"
+property = "throws_back"
+plus = 3.0
+
+[resource]
+script = ExtResource("faction_asset")
+id = "rising_congregation"
+display_name = "Rising Congregation"
+description = "All rise. Those who were leaning on it rise the furthest."
+school = 2
+rule = "A wall that comes up throws every local beside it {0} cells back, and you never wait more than {1} seconds to raise walls again"
+amounts = PackedFloat32Array(3, 3)
+changes = Array[ExtResource("type_change")]([SubResource("Change1"), SubResource("Change2"), SubResource("Change3")])

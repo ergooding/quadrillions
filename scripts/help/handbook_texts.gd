@@ -63,11 +63,11 @@ static func create(data: Resource, types: Dictionary) -> HandbookArticle:
 		result.add("Effect", asset.effect_text() + ".")
 		if not asset.cost.is_empty():
 			result.add("Costs", "%s, out of the stockpile in orbit." % _amounts(asset.cost))
-		elif asset.can_grow():
-			result.add("Picked again", "\n".join(range(2, asset.most_picks + 1).map(
-				func(pick: int) -> String:
-					var stronger := asset.at_pick(pick)
-					return "- %s: %s." % [stronger.display_name, stronger.effect_text()])))
+		elif asset.school != FactionAsset.School.NONE:
+			result.add("School", FactionAsset.SCHOOL_NAMES[asset.school])
+			if asset.most_picks > 1:
+				result.add("Again", "It can come up %d times, and adds up. At the most: %s." % [
+					asset.most_picks, asset.at_pick(asset.most_picks).effect_text()])
 	return result
 
 

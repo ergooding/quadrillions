@@ -54,6 +54,7 @@ A system that acts on buildings listens to `BuildGrid` and keeps its own state p
 - **Walls are drawn in shapes** (`is_drawn` in the data file). A shape is a function in `WallShapes` that returns its cells in order, a `BuildingPlacer.Tool`, and a line in `HUD.WALL_TOOLS`. Each cell must touch the next.
 - Gaps of one cell are open to enemies and units, and buildings that touch only at a corner are closed.
 - `BuildGrid` is the only record of which cells are taken, and of the stands of units that close the way. `is_free` is true on lowered walls, where one can walk but not build; for what closes the way, ask `closed_cells` or `closing_footprints`. It doesn't count stands: a building may go there, and the unit moves aside.
+- **Ask `BuildGrid.full_health_of` for the health of a building**, not its data: what it touches can change it (`Masonry`).
 - **Undo must keep working.** If a building gets new state that should survive demolishing and undoing, add it to `BuildHistory.Entry`, as the improvements are.
 - **Commands act on the whole selection.** Go through `Selection.buildings`, or `leading_buildings()` for what only fits one type, not just `building`.
 - **Repairs need a worker** beside the building. `Repairs` keeps what is ordered and what it costs, and `Construction` sends the workers.

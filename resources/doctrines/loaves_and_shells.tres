@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="FactionAsset" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/faction_asset.gd" id="faction_asset"]
+[ext_resource type="Script" path="res://scripts/progress/type_change.gd" id="type_change"]
+
+[sub_resource type="Resource" id="Change1"]
+script = ExtResource("type_change")
+types = PackedStringArray("mortar")
+part = "AttackAbility"
+property = "damage"
+factor = 0.5
+
+[sub_resource type="Resource" id="Change2"]
+script = ExtResource("type_change")
+types = PackedStringArray("mortar")
+part = "AttackAbility"
+property = "brings_every"
+plus = 3.0
+
+[sub_resource type="Resource" id="Change3"]
+script = ExtResource("type_change")
+types = PackedStringArray("mortar")
+part = "AttackAbility"
+property = "brings"
+plus = 3.0
+
+[resource]
+script = ExtResource("faction_asset")
+id = "loaves_and_shells"
+display_name = "Loaves and Shells"
+description = "Deacon Prull blessed three shells and six came down. He would like the basket back."
+school = 1
+rule = "Mortar shells do half damage, but every third one brings three more, which land around the target"
+changes = Array[ExtResource("type_change")]([SubResource("Change1"), SubResource("Change2"), SubResource("Change3")])

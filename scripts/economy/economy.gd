@@ -66,6 +66,8 @@ var _upkeep_rest: Dictionary = {}      # resource id -> fraction that wasn't col
 var _producers: Dictionary = {}   # building node -> Producer, oldest first
 ## Fractions of what was gathered that weren't added yet, as resource id -> amount.
 var _delivery_rest: Dictionary = {}
+## Seconds that money was held since the last interest. See Creed.
+var _held_for: float = 0.0
 
 
 func _ready() -> void:
@@ -98,6 +100,7 @@ func reset() -> void:
 	_upkeep_rest = {}
 	_producers.clear()
 	_delivery_rest.clear()
+	_held_for = 0.0
 	changed.emit()
 
 
@@ -106,6 +109,11 @@ func _process(delta: float) -> void:
 	if _upkeep_left <= 0.0:
 		_upkeep_left += UPKEEP_INTERVAL
 		_collect_upkeep()
+	if Progress.creed.interest > 0.0 and _map != null:
+		_held_for += delta
+		if _held_for >= Progress.creed.interest_time:
+			_held_for = 0.0
+			_pay_interest()
 	for producer: Producer in _producers.values():
 		if producer.income != null:
 			producer.income_left -= delta
@@ -338,6 +346,18 @@ func _pay(
 	gain_from(building, whole)
 
 
+## What the next interest on the money held would be.
+func interest_due() -> int:
+	return floori(minf(
+		_amounts.get(MONEY, 0) * Progress.creed.interest, Progress.creed.interest_most))
+
+
+func _pay_interest() -> void:
+	var hall := BuildGrid.get_unique("town_hall")
+	if hall != null and interest_due() > 0:
+		gain_from(hall, {MONEY: interest_due()})
+
+
 ## A building came, went or changed: add up the upkeep of those that stand or walk.
 func _change_upkeep(data: BuildingData, count: int) -> void:
 	var ability := UpkeepAbility.of(data)
@@ -406,6 +426,7 @@ func save(links: SaveLinks) -> Dictionary:
 	return {
 		"amounts": _amounts, "is_unpaid": is_unpaid, "upkeep_left": _upkeep_left,
 		"upkeep_rest": _upkeep_rest, "delivery_rest": _delivery_rest, "producers": producers,
+		"held_for": _held_for,
 	}
 
 
@@ -416,6 +437,7 @@ func restore(saved: Dictionary, links: SaveLinks) -> void:
 	_upkeep_left = saved["upkeep_left"]
 	_upkeep_rest = saved["upkeep_rest"]
 	_delivery_rest = saved["delivery_rest"]
+	_held_for = saved.get("held_for", 0.0)
 	for number: int in saved["producers"]:
 		var producer: Producer = _producers.get(links.building(number))
 		if producer != null:

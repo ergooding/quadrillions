@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="FactionAsset" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/faction_asset.gd" id="faction_asset"]
+[ext_resource type="Script" path="res://scripts/progress/type_change.gd" id="type_change"]
+[ext_resource type="Script" path="res://scripts/abilities/trophy_ability.gd" id="trophy_ability"]
+
+[sub_resource type="Resource" id="Part1"]
+script = ExtResource("trophy_ability")
+each = 0.1
+most = 0.5
+
+[sub_resource type="Resource" id="Change1"]
+script = ExtResource("type_change")
+types = PackedStringArray("breaker")
+adds = SubResource("Part1")
+
+[resource]
+script = ExtResource("faction_asset")
+id = "forty_towers"
+display_name = "Forty Towers"
+description = "He eats a little of each. The belfries agree with him best."
+school = 3
+rule = "A Breaker gains {0}% damage and health for every local building it brings down, up to {1}%, until it dies"
+amounts = PackedFloat32Array(10, 50)
+changes = Array[ExtResource("type_change")]([SubResource("Change1")])

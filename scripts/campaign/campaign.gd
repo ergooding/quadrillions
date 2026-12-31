@@ -32,11 +32,16 @@ var cycle: int = 1
 var charters: int = 0
 var stock: Dictionary = {}
 var worlds: Array[World] = []
-## Every pick, so one that was picked twice is in here twice. What they do now is in
-## held_doctrines.
+## The doctrines that were picked, each once.
 var doctrines: Array[FactionAsset] = []
-## The doctrines to pick one from, or none. See after_pick for what a pick would give.
-var offer: Array[FactionAsset] = []
+## The small modifiers that came with them. One that came twice is in here twice. What they do now
+## is in held_modifiers.
+var modifiers: Array[FactionAsset] = []
+## What to pick one from, or none.
+var offers: Array[DoctrineOffer] = []
+## Picks that are still to come after this one, as the number of modifiers of each. A campaign from
+## before doctrines were rules gets one for every doctrine it had.
+var owed: Array[int] = []
 ## The technologies that every expedition knows from the start, in the order they were kept.
 var kept: Array[TechData] = []
 ## What the last expedition has researched and the faction hasn't kept yet. Empty unless there is
@@ -102,7 +107,6 @@ static func from_data(data: Dictionary, at: String = PATH) -> Campaign:
 	result.expedition = int(data["expedition"])
 	result.expedition_cargo = _whole(data["expedition_cargo"])
 	result.doctrines = result._assets(data["doctrines"])
-	result.offer = result._assets(data["offer"])
 	for i: int in range(mini(result.worlds.size(), data["held"].size())):
 		if data["held"][i]:
 			result.worlds[i].capture()
@@ -115,6 +119,8 @@ static func from_data(data: Dictionary, at: String = PATH) -> Campaign:
 	var captured: Array = data.get("captured", [])
 	for i: int in range(mini(result.worlds.size(), captured.size())):
 		result.worlds[i].was_captured = captured[i]
+	result.modifiers = result._assets(data.get("modifiers", []))
+	result._bring_back_offers(data)
 	result.kept = _techs_at(data.get("kept", []))
 	result.researched = _techs_at(data.get("researched", []))
 	result.news.assign(data.get("news", []))
@@ -142,7 +148,9 @@ func to_data() -> Dictionary:
 		"expedition": expedition,
 		"expedition_cargo": expedition_cargo,
 		"doctrines": doctrines.map(func(asset: FactionAsset) -> String: return asset.id),
-		"offer": offer.map(func(asset: FactionAsset) -> String: return asset.id),
+		"modifiers": modifiers.map(func(asset: FactionAsset) -> String: return asset.id),
+		"offers": offers.map(func(offer: DoctrineOffer) -> Dictionary: return offer.save()),
+		"owed": owed,
 		"held": worlds.map(func(world: World) -> bool: return world.is_held()),
 		"built": worlds.map(func(world: World) -> String:
 			return world.asset.id if world.asset != null else ""),
@@ -168,6 +176,29 @@ func _assets(ids: Array) -> Array[FactionAsset]:
 		if recipe.asset(id) != null:
 			result.append(recipe.asset(id))
 	return result
+
+
+## Those that were there to pick from. Older campaigns had doctrines that are gone: each of them,
+## and one that was still to be picked, is worth a new pick.
+func _bring_back_offers(data: Dictionary) -> void:
+	if outcome != Outcome.NONE:
+		return
+	if data.has("offers"):
+		owed.assign(data.get("owed", []).map(func(count: float) -> int: return int(count)))
+		for saved: Dictionary in data["offers"]:
+			var offer := DoctrineOffer.restored(saved, recipe)
+			if offer != null:
+				offers.append(offer)
+		if offers.is_empty() and not data["offers"].is_empty():
+			owed.push_front(_modifiers_in(0))
+	else:
+		var lost: int = data["doctrines"].size() - doctrines.size() + mini(data["offer"].size(), 1)
+		var rings: Array = worlds.filter(func(world: World) -> bool: return world.is_held()).map(
+			func(world: World) -> int: return world.ring)
+		for i: int in range(lost):
+			owed.append(_modifiers_in(rings[i] if i < rings.size() else 0))
+	if offers.is_empty():
+		_offer_next()
 
 
 static func _techs_at(paths: Array) -> Array[TechData]:
@@ -298,23 +329,24 @@ func summary() -> String:
 # What the faction has
 # ---------------------------------------------------------------------------
 
-## Each doctrine once, as strong as its picks have made it.
-func held_doctrines() -> Array[FactionAsset]:
+## Each small modifier once, as strong as its picks have made it.
+func held_modifiers() -> Array[FactionAsset]:
 	var result: Array[FactionAsset] = []
-	for i: int in range(doctrines.size()):
-		if doctrines.find(doctrines[i]) == i:
-			result.append(doctrines[i].at_pick(doctrines.count(doctrines[i])))
+	for i: int in range(modifiers.size()):
+		if modifiers.find(modifiers[i]) == i:
+			result.append(modifiers[i].at_pick(modifiers.count(modifiers[i])))
 	return result
 
 
-## What a doctrine would be after picking it now.
-func after_pick(doctrine: FactionAsset) -> FactionAsset:
-	return doctrine.at_pick(doctrines.count(doctrine) + 1)
+## What a modifier would be after getting it now.
+func after_pick(modifier: FactionAsset) -> FactionAsset:
+	return modifier.at_pick(modifiers.count(modifier) + 1)
 
 
-## The doctrines, and the infrastructure of every held world.
+## The doctrines and modifiers, and the infrastructure of every held world.
 func assets() -> Array[FactionAsset]:
-	var result := held_doctrines()
+	var result: Array[FactionAsset] = doctrines.duplicate()
+	result.append_array(held_modifiers())
 	for world: World in worlds:
 		if world.is_held() and world.asset != null:
 			result.append(world.asset)
@@ -353,8 +385,6 @@ func cargo_limit() -> int:
 ## What a world brings in every cycle while it is held.
 func yields_of(world: World) -> Dictionary:
 	var factor := world.asset.yield_factor if world.asset != null else 1.0
-	for asset: FactionAsset in held_doctrines():
-		factor *= asset.yield_factor
 	var result: Dictionary = {}
 	for type: String in world.type.yields:
 		result[type] = roundi(world.type.yields[type] * factor)
@@ -394,8 +424,8 @@ func is_in_reach(world: World) -> bool:
 func problem(world: World) -> String:
 	if outcome != Outcome.NONE:
 		return "This campaign is over."
-	if not offer.is_empty():
-		return "Pick a doctrine first."
+	if not offers.is_empty():
+		return "Pick %s first." % ("a doctrine" if offers[0].doctrine != null else "a modifier")
 	if not researched.is_empty():
 		return "Keep a technology first."
 	if expedition >= 0 and worlds[expedition] != world:
@@ -466,7 +496,9 @@ func finish(is_won: bool, stockpile: Dictionary, known: Array[TechData] = []) ->
 			outcome = Outcome.WON
 		else:
 			if is_new:
-				_offer_doctrines()
+				_offer_doctrines(_modifiers_in(world.ring))
+			elif was_defense:
+				_offer_modifiers()
 			_offer_techs(known)
 	elif is_lesson(world):
 		news.append("%s is lost. A first lesson costs no charter, so try again." % world.name)
@@ -497,10 +529,13 @@ func _stir_natives(except: World) -> void:
 		return
 
 
-func pick_doctrine(doctrine: FactionAsset) -> void:
-	if doctrine in offer:
-		doctrines.append(doctrine)
-		offer.clear()
+func pick(offer: DoctrineOffer) -> void:
+	if offer in offers:
+		if offer.doctrine != null:
+			doctrines.append(offer.doctrine)
+		modifiers.append_array(offer.modifiers)
+		offers.clear()
+		_offer_next()
 		save()
 
 
@@ -548,11 +583,57 @@ func build(world: World, asset: FactionAsset) -> String:
 	return ""
 
 
-func _offer_doctrines() -> void:
+## How many modifiers a doctrine brings along that is picked for a world in a ring.
+func _modifiers_in(ring: int) -> int:
+	return recipe.modifiers_by_ring[mini(ring, recipe.modifiers_by_ring.size() - 1)]
+
+
+## The next of the picks that are still owed.
+func _offer_next() -> void:
+	if not owed.is_empty():
+		_offer_doctrines(owed.pop_front())
+
+
+## Any doctrines that the faction doesn't have, each with so many modifiers. Those that were turned
+## down can come back.
+func _offer_doctrines(modifier_count: int) -> void:
+	var rng := _dice_of("doctrines")
+	var left := recipe.doctrines.filter(
+		func(doctrine: FactionAsset) -> bool: return doctrine not in doctrines)
+	var small := _modifiers_left()
+	offers.clear()
+	while offers.size() < recipe.doctrines_offered and not left.is_empty():
+		var offer := DoctrineOffer.new()
+		offer.doctrine = left.pop_at(rng.randi_range(0, left.size() - 1))
+		_add_modifiers(offer, modifier_count, small, rng)
+		offers.append(offer)
+
+
+## After an uprising there is one modifier to pick, out of several.
+func _offer_modifiers() -> void:
+	var rng := _dice_of("modifiers")
+	var small := _modifiers_left()
+	offers.clear()
+	while offers.size() < recipe.doctrines_offered and not small.is_empty():
+		var offer := DoctrineOffer.new()
+		_add_modifiers(offer, 1, small, rng)
+		offers.append(offer)
+
+
+## Those that the faction can still get.
+func _modifiers_left() -> Array:
+	return recipe.modifiers.filter(
+		func(modifier: FactionAsset) -> bool: return modifiers.count(modifier) < modifier.most_picks)
+
+
+static func _add_modifiers(
+		offer: DoctrineOffer, count: int, left: Array, rng: RandomNumberGenerator) -> void:
+	for i: int in range(mini(count, left.size())):
+		offer.modifiers.append(left.pop_at(rng.randi_range(0, left.size() - 1)))
+
+
+## The number of picks is in it, because several can come in one cycle.
+func _dice_of(what: String) -> RandomNumberGenerator:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash([campaign_seed, "doctrines", cycle])
-	var left := recipe.doctrines.filter(func(doctrine: FactionAsset) -> bool:
-		return doctrines.count(doctrine) < (doctrine.most_picks if doctrine.can_grow() else 1))
-	offer.clear()
-	while offer.size() < recipe.doctrines_offered and not left.is_empty():
-		offer.append(left.pop_at(rng.randi_range(0, left.size() - 1)))
+	rng.seed = hash([campaign_seed, what, cycle, doctrines.size(), modifiers.size()])
+	return rng

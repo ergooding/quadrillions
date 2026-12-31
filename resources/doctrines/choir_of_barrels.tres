@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FactionAsset" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/faction_asset.gd" id="faction_asset"]
+[ext_resource type="Script" path="res://scripts/progress/type_change.gd" id="type_change"]
+
+[sub_resource type="Resource" id="Change1"]
+script = ExtResource("type_change")
+types = PackedStringArray("tower")
+part = "AttackAbility"
+property = "kin_haste"
+plus = 0.04
+
+[sub_resource type="Resource" id="Change2"]
+script = ExtResource("type_change")
+types = PackedStringArray("tower")
+part = "AttackAbility"
+property = "kin_most"
+plus = 0.32
+
+[resource]
+script = ExtResource("faction_asset")
+id = "choir_of_barrels"
+display_name = "Choir of Barrels"
+description = "Nine guns, one hymn. The tenth joined late and has been put at the end."
+school = 1
+rule = "A Gun Tower fires {0}% faster for every other Gun Tower on the same unbroken run of wall, up to {1}%"
+amounts = PackedFloat32Array(4, 32)
+changes = Array[ExtResource("type_change")]([SubResource("Change1"), SubResource("Change2")])

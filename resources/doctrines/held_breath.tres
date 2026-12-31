@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="FactionAsset" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/faction_asset.gd" id="faction_asset"]
+[ext_resource type="Script" path="res://scripts/progress/type_change.gd" id="type_change"]
+
+[sub_resource type="Resource" id="Change1"]
+script = ExtResource("type_change")
+types = PackedStringArray("scatter_tower")
+part = "AttackAbility"
+property = "rested_after"
+factor = 0.0
+plus = 2.0
+
+[sub_resource type="Resource" id="Change2"]
+script = ExtResource("type_change")
+types = PackedStringArray("scatter_tower")
+part = "AttackAbility"
+property = "rested_force"
+factor = 0.0
+plus = 3.0
+
+[resource]
+script = ExtResource("faction_asset")
+id = "held_breath"
+display_name = "Held Breath"
+description = "The tower wardens fast between shots, and have asked that nobody mention soup."
+school = 1
+rule = "A Scatter Tower that has not fired for {0} seconds does {1} times the damage with its next shot"
+amounts = PackedFloat32Array(2, 3)
+changes = Array[ExtResource("type_change")]([SubResource("Change1"), SubResource("Change2")])

@@ -238,8 +238,7 @@ func set_open(on: bool) -> void:
 ## Repair the Town Hall after every hit, so that a test can go on.
 func _on_building_damaged(building: Node3D, _hp: float) -> void:
 	if building == BuildGrid.get_unique("town_hall"):
-		var data: BuildingData = building.get_meta("building_data")
-		BuildGrid.restore_health(building, data.full_health())
+		BuildGrid.restore_health(building, BuildGrid.full_health_of(building))
 
 
 # ---------------------------------------------------------------------------

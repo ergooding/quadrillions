@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FactionAsset" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/faction_asset.gd" id="faction_asset"]
+[ext_resource type="Script" path="res://scripts/progress/creed.gd" id="creed"]
+
+[sub_resource type="Resource" id="Creed"]
+script = ExtResource("creed")
+light_organic = 0.1
+
+[resource]
+script = ExtResource("faction_asset")
+id = "careful_butchery"
+display_name = "Careful Butchery"
+description = "There is a little more in the cheeks than people think."
+school = 4
+rule = "{0} in 10 light locals drop 1 more organic material"
+amounts = PackedFloat32Array(1)
+creed = SubResource("Creed")
+most_picks = 3

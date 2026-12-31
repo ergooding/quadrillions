@@ -4,7 +4,7 @@
 ##
 ## Whoever burns takes damage until they go out, wherever they walk. How well they burn follows
 ## from what they are made of; see Substance. They set nothing else on fire, so that a firebreak
-## holds.
+## holds, unless the faction has a doctrine by which the dead light others: see Creed.
 class_name BurningBodies
 extends Node3D
 
@@ -74,6 +74,7 @@ var _glow: MultiMesh = null
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
+	horde_manager.native_fell.connect(_on_native_fell)
 
 
 ## The flames are shaped like those of Fire.
@@ -148,7 +149,30 @@ func try_native(native: HordeUnit, chance: float, luck: RandomNumberGenerator) -
 	if native.state == HordeUnit.State.DEAD or native.is_building():
 		return
 	if _catches(native.data, native.position, chance, luck):
-		_light(native, null, null, _burn_time(native.data, luck))
+		_light(
+			native, null, null, _burn_time(native.data, luck) + Progress.creed.burns_longer)
+
+
+## One who burns passes it on in dying, to the closest who don't burn yet.
+func _on_native_fell(native: HordeUnit) -> void:
+	var creed := Progress.creed
+	if creed.burning_spreads <= 0.0 or not _torches.has(native):
+		return
+	var at := native.drawn_position()
+	if weather != null and recipe.soaked(weather.at(at)) >= 1.0:
+		return
+	var near := horde_manager.index.within(at, creed.burning_reach).filter(
+		func(other: HordeUnit) -> bool:
+			return (
+				other.state != HordeUnit.State.DEAD and not other.is_building()
+				and not _torches.has(other) and other.data.made_of() != null
+				and other.data.made_of().flammability > 0.0))
+	near.sort_custom(func(a: HordeUnit, b: HordeUnit) -> bool:
+		return a.position.distance_squared_to(at) < b.position.distance_squared_to(at))
+	for other: HordeUnit in near.slice(0, roundi(creed.burning_spreads)):
+		_light(
+			other, null, null, other.data.made_of().burn_time * randf_range(0.7, 1.3)
+			+ creed.burns_longer)
 
 
 ## member is null for a single one.

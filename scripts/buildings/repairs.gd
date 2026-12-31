@@ -45,8 +45,9 @@ func is_worked_on(building: Node3D) -> bool:
 
 
 func is_damaged(building: Node3D) -> bool:
-	var data: BuildingData = building.get_meta("building_data")
-	return not BuildGrid.is_site(building) and BuildGrid.get_health(building) < data.full_health()
+	return (
+		not BuildGrid.is_site(building)
+		and BuildGrid.get_health(building) < BuildGrid.full_health_of(building))
 
 
 ## Start on a damaged building. Returns false if there is nothing to do.
@@ -79,8 +80,7 @@ func full_cost(building: Node3D) -> Dictionary:
 
 ## What is still to be paid to repair a building completely, about.
 func cost_left(building: Node3D) -> Dictionary:
-	var data: BuildingData = building.get_meta("building_data")
-	var damage := 1.0 - BuildGrid.get_health(building) / data.full_health()
+	var damage := 1.0 - BuildGrid.get_health(building) / BuildGrid.full_health_of(building)
 	var result: Dictionary = {}
 	var cost := full_cost(building)
 	for type: String in cost:
@@ -95,7 +95,8 @@ func work(building: Node3D, seconds: float) -> void:
 	_worked_on[building] = STILL
 	var data: BuildingData = building.get_meta("building_data")
 	var health := BuildGrid.get_health(building)
-	var part := minf(seconds / data.repair_time, 1.0 - health / data.full_health())
+	var full: float = BuildGrid.full_health_of(building)
+	var part := minf(seconds / data.repair_time, 1.0 - health / full)
 	var owed: Dictionary = _owed[building]
 	var bill: Dictionary = {}
 	var cost := full_cost(building)
@@ -109,9 +110,9 @@ func work(building: Node3D, seconds: float) -> void:
 		return
 	for type: String in bill:
 		owed[type] -= bill[type]
-	health = minf(health + data.full_health() * part, data.full_health())
+	health = minf(health + full * part, full)
 	BuildGrid.restore_health(building, health)
-	if health >= data.full_health():
+	if health >= full:
 		stop(building)
 
 

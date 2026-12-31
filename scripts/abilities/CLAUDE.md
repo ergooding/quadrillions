@@ -31,7 +31,11 @@ A building, unit, enemy or scattered thing (rocks, trees) is what its parts make
 | `ArmorAbility` | `HordeManager` | `UnitManager` | `HordeManager` | – |
 | `MendAbility` | `BuildingPowers` | `UnitManager` | `HordeManager` | – |
 | `StompAbility` | `BuildingPowers` | – | – | – |
-| `ThornsAbility` | – | `HordeManager` | – | – |
+| `ThornsAbility` | `HordeManager`, and `HardGround` for who walks beside it | `HordeManager` | – | – |
+| `AltarAbility` | `TowerSystem`, while it stands still | – | – | – |
+| `JoinAbility` | `Masonry`, `FlowLayout` | – | – | – |
+| `StallAbility` | `HardGround` | – | – | – |
+| `TrophyAbility` | – | `PlayerUnit` | – | – |
 | `AuraAbility`, `LeechAbility`, `PackAbility`, `FrenzyAbility`, `DecoyAbility`, `RiseAbility`, `LandingAbility` | – | `UnitTraits` | – | – |
 | `NoticeAbility` | – | `Territories`, `Holding` | – | – |
 | `BurstAbility` | – | `UnitManager` | `HordeManager` | – |

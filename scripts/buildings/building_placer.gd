@@ -816,7 +816,7 @@ func save(links: SaveLinks) -> Array[Dictionary]:
 			"is_walking": is_walking,
 			"is_lowered": BuildGrid.is_lowered(building),
 			"health": BuildGrid.get_health(building),
-			"full_health": data.full_health(),
+			"full_health": BuildGrid.full_health_of(building),
 			"levels": Improvements.save_levels(building),
 			"kills": KillCount.of_building(building).kills,
 		})
@@ -863,4 +863,4 @@ static func restore_health(saved: Array, links: SaveLinks) -> void:
 			var building := links.building(row["link"])
 			var data: BuildingData = building.get_meta("building_data")
 			BuildGrid.restore_health(
-				building, row["health"] * data.full_health() / row["full_health"])
+				building, row["health"] * BuildGrid.full_health_of(building) / row["full_health"])

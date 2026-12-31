@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="FactionAsset" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/faction_asset.gd" id="faction_asset"]
+[ext_resource type="Script" path="res://scripts/progress/type_change.gd" id="type_change"]
+
+[sub_resource type="Resource" id="Change1"]
+script = ExtResource("type_change")
+who = 1
+part = "AttackAbility"
+property = "height_damage"
+plus = 0.048
+
+[sub_resource type="Resource" id="Change2"]
+script = ExtResource("type_change")
+who = 1
+part = "AttackAbility"
+property = "height_bonus"
+plus = 0.06
+
+[resource]
+script = ExtResource("faction_asset")
+id = "the_long_fall"
+display_name = "The Long Fall"
+description = "It is the falling that does it. We only supply the first push."
+school = 1
+rule = "Towers do {0}% more damage for every level that they stand above their target, and each level adds {1}% range instead of 25%"
+amounts = PackedFloat32Array(12, 40)
+changes = Array[ExtResource("type_change")]([SubResource("Change1"), SubResource("Change2")])

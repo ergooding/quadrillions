@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="FactionAsset" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/faction_asset.gd" id="faction_asset"]
+[ext_resource type="Script" path="res://scripts/progress/creed.gd" id="creed"]
+
+[sub_resource type="Resource" id="Creed"]
+script = ExtResource("creed")
+towered_wall_health = 0.1
+
+[resource]
+script = ExtResource("faction_asset")
+id = "shouldered_walls"
+display_name = "Shouldered Walls"
+description = "Nobody likes to fall over in front of a gunner."
+school = 2
+rule = "Walls that touch a tower have {0}% more health"
+amounts = PackedFloat32Array(10)
+creed = SubResource("Creed")
+is_about = PackedStringArray("wall")
+most_picks = 3

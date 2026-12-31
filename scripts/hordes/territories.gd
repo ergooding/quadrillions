@@ -164,6 +164,8 @@ func _buildings_for(unit: HordeUnit) -> Array[Node3D]:
 		found = BuildGrid.buildings_around(unit.territory.center, unit.territory.radius)
 	var away: Dictionary = {}   # Node3D -> distance
 	for building: Node3D in found:
+		if StallAbility.of(building.get_meta("building_data")) != null:
+			continue
 		away[building] = BuildGrid.distance_to_building(building, unit.position)
 	var result: Array[Node3D] = []
 	result.assign(_nearest_of(away))

@@ -22,11 +22,15 @@ class Seed:
 var _manager: UnitManager = null
 var _horde: HordeManager = null
 var _seeds: Array[Seed] = []
+var _shield_walls: Dictionary = {}   # PlayerUnit -> everybody locked into the same one
 
 
 func _init(manager: UnitManager, horde: HordeManager) -> void:
 	_manager = manager
 	_horde = horde
+	_horde.native_fell.connect(on_native_fell)
+	BuildGrid.stands_changed.connect(func() -> void: _shield_walls.clear())
+	Progress.changed.connect(func() -> void: _shield_walls.clear())
 
 
 ## Once per frame.
@@ -74,9 +78,48 @@ func think(unit: PlayerUnit) -> void:
 		force += pack.damage * mini(others.size(), pack.most)
 	if frenzy != null:
 		haste += frenzy.faster * (1.0 - clampf(unit.hp / unit.max_health(), 0.0, 1.0))
+	if unit.trophies() > 0.0:
+		force *= 1.0 + unit.trophies()
+		unit.keep_share()   # another one may have come down since
 	for weapon: Weapon in unit.weapons():
 		weapon.force = force
 		weapon.haste = haste
+
+
+## A native has died, which counts for the next blast of those who are close.
+func on_native_fell(native: HordeUnit) -> void:
+	for unit: PlayerUnit in _manager.units:
+		if unit.weapon != null and unit.weapon.ability.hoards > 0.0 and unit.is_alive() and (
+			unit.distance_to(native.drawn_position()) <= unit.weapon.ability.hoard_radius
+		):
+			unit.weapon.hoard()
+
+
+## All who are locked into the same shield wall as a unit and share the blows on it, itself
+## included. Just itself if it isn't in one, or they don't.
+func sharers_with(unit: PlayerUnit) -> Array:
+	if not _shares(unit):
+		return [unit]
+	if not _shield_walls.has(unit):
+		var found: Dictionary = {unit: true}
+		var open: Array[PlayerUnit] = [unit]
+		while not open.is_empty():
+			var next: PlayerUnit = open.pop_back()
+			for cell: Vector2i in BuildGrid.stands()[next]:
+				for beside: Vector2i in Masonry.cells_around(Rect2i(cell, Vector2i.ONE)):
+					var other := BuildGrid.stand_at(beside)
+					if other != null and not found.has(other) and _shares(other):
+						found[other] = true
+						open.append(other)
+		for member: PlayerUnit in found:
+			_shield_walls[member] = found.keys()
+	return _shield_walls[unit].filter(func(other: PlayerUnit) -> bool: return other.is_alive())
+
+
+func _shares(unit: PlayerUnit) -> bool:
+	return (
+		unit.is_walled and unit.wall != null and unit.wall.shares_blows and unit.is_alive()
+		and BuildGrid.has_stand(unit))
 
 
 ## A unit has just killed natives that had so much health when they were unhurt.

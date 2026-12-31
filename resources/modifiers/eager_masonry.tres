@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="FactionAsset" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/faction_asset.gd" id="faction_asset"]
+[ext_resource type="Script" path="res://scripts/progress/type_change.gd" id="type_change"]
+
+[sub_resource type="Resource" id="Change1"]
+script = ExtResource("type_change")
+types = PackedStringArray("wall")
+part = "LowerAbility"
+property = "rest_time"
+plus = -2.0
+
+[resource]
+script = ExtResource("faction_asset")
+id = "eager_masonry"
+display_name = "Eager Masonry"
+description = "They have learned to stand up without being asked twice."
+school = 2
+rule = "Walls can be raised again {0} seconds sooner, but never in less than 3"
+amounts = PackedFloat32Array(2)
+changes = Array[ExtResource("type_change")]([SubResource("Change1")])
+most_picks = 3

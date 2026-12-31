@@ -72,7 +72,7 @@ var _unique_placed: Dictionary = {}
 # Health tracking: building_node -> current_hp (float)
 var _health: Dictionary = {}
 
-# What BuildingData.full_health was when it was last asked: type -> health
+# What full_health_of each building is: building node -> health
 var _full: Dictionary = {}
 
 # Buildings that are walking, so on no cell: building_node -> true
@@ -388,8 +388,9 @@ func place_building(cell: Vector2i, footprint: Vector2i, building_node: Node, da
 	_first_cells[building_node] = cell
 	if data.unique:
 		_unique_placed[data.id] = building_node
-	_full[data] = data.full_health()
-	_health[building_node] = _full[data]
+	_full[building_node] = _full_health_now(building_node)
+	_health[building_node] = _full[building_node]
+	_feel_neighbors(Rect2i(cell, footprint))
 	building_registered.emit(building_node, data, cell)
 	buildings_changed.emit()
 
@@ -397,11 +398,52 @@ func place_building(cell: Vector2i, footprint: Vector2i, building_node: Node, da
 ## Something may have made buildings stronger or weaker. They keep the share they had left.
 func _on_progress_changed() -> void:
 	for building: Node3D in _health:
-		var data: BuildingData = building.get_meta("building_data")
-		if _full.has(data):
-			_health[building] *= data.full_health() / _full[data]
-	for data: BuildingData in _full:
-		_full[data] = data.full_health()
+		_change_full(building)
+
+
+func _change_full(building: Node3D) -> void:
+	var now := _full_health_now(building)
+	if now != _full[building]:
+		_health[building] *= now / _full[building]
+		_full[building] = now
+
+
+## The health that a standing building has when nothing is broken. Its neighbors can make it more
+## than that of its type; see Masonry.
+func full_health_of(building: Node3D) -> float:
+	return _full.get(building, (building.get_meta("building_data") as BuildingData).full_health())
+
+
+func _full_health_now(building: Node3D) -> float:
+	var data: BuildingData = building.get_meta("building_data")
+	if is_walking(building):
+		return data.full_health()
+	return Masonry.full_health(data, footprint_of(building), type_at)
+
+
+## The type of the building on a cell, or null.
+func type_at(cell: Vector2i) -> BuildingData:
+	var building := get_building(cell)
+	return building.get_meta("building_data") if building != null else null
+
+
+## True for one that natives take for a part of the maze, so that they don't go for it: a wall, what
+## joined one, or what they have a reason to spare.
+func is_spared(building: Node3D) -> bool:
+	var data: BuildingData = building.get_meta("building_data")
+	return data.lure() < 0.0 or JoinAbility.of(data) != null and not is_walking(building) and (
+		Masonry.joined_wall(footprint_of(building), type_at) != null)
+
+
+## Something on an area came, went or changed, which may matter for those near it.
+func _feel_neighbors(area: Rect2i) -> void:
+	var near: Dictionary = {}
+	for cell: Vector2i in Masonry.cells_around(area) + Masonry.cells_around(area.grow(1)):
+		if _occupied.has(cell):
+			near[_occupied[cell]] = true
+	for building: Node3D in near:
+		if _health.has(building) and Masonry.matters_for(building.get_meta("building_data")):
+			_change_full(building)
 
 
 ## Make a building its next level, with the same footprint. It keeps the damage it
@@ -409,16 +451,21 @@ func _on_progress_changed() -> void:
 func upgrade_building(building: Node3D, data: BuildingData) -> void:
 	var old_data: BuildingData = building.get_meta("building_data")
 	building.set_meta("building_data", data)
-	_full[data] = data.full_health()
-	_health[building] += _full[data] - old_data.full_health()
+	var before: float = _full[building]
+	_full[building] = _full_health_now(building)
+	_health[building] += _full[building] - before
+	if not is_walking(building):
+		_feel_neighbors(footprint_of(building))
 	building_upgraded.emit(building, old_data, data)
 	health_changed.emit(building)
 
 
 ## Take a building off its cells because it starts walking.
 func lift_building(building: Node3D) -> void:
+	var area := footprint_of(building)
 	_clear_cells(building)
 	_walking[building] = true
+	_feel_neighbors(area)
 	building_lifted.emit(building, building.get_meta("building_data"))
 	buildings_changed.emit()
 
@@ -433,6 +480,7 @@ func settle_building(building: Node3D, cell: Vector2i) -> void:
 			_occupy(cell + Vector2i(dx, dy), building)
 	_first_cells[building] = cell
 	building.position = cell_to_world_center(cell, size)
+	_feel_neighbors(Rect2i(cell, size))
 	building_settled.emit(building, data, cell)
 	buildings_changed.emit()
 
@@ -546,12 +594,17 @@ func _clear_cells(building_node: Node) -> void:
 
 ## Remove a building from the occupancy map by its node reference.
 func remove_building(building_node: Node, footprint: Vector2i, data: BuildingData) -> void:
+	var area := footprint_of(building_node)
+	var stood := not is_walking(building_node)
 	_clear_cells(building_node)
 	_walking.erase(building_node)
 	_lowered.erase(building_node)
 	if data.unique:
 		_unique_placed.erase(data.id)
 	_health.erase(building_node)
+	_full.erase(building_node)
+	if stood:
+		_feel_neighbors(area)
 	building_unregistered.emit(building_node, data)
 	buildings_changed.emit()
 
@@ -592,8 +645,7 @@ func damage_building(building_node: Node3D, amount: float) -> void:
 ## Give a standing building some health back, up to all it had.
 func mend_building(building_node: Node3D, amount: float) -> void:
 	if _health.has(building_node):
-		var data: BuildingData = building_node.get_meta("building_data")
-		_health[building_node] = minf(_health[building_node] + amount, data.full_health())
+		_health[building_node] = minf(_health[building_node] + amount, _full[building_node])
 		health_changed.emit(building_node)
 
 
@@ -654,6 +706,7 @@ func reset() -> void:
 	_by_square.clear()
 	_unique_placed.clear()
 	_health.clear()
+	_full.clear()
 	_walking.clear()
 	_lowered.clear()
 	_stands.clear()

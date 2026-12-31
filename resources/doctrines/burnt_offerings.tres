@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="FactionAsset" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/faction_asset.gd" id="faction_asset"]
+[ext_resource type="Script" path="res://scripts/progress/creed.gd" id="creed"]
+
+[sub_resource type="Resource" id="Creed"]
+script = ExtResource("creed")
+offering_from = 500.0
+offering_damage = 0.2
+offering_price = 1.0
+
+[resource]
+script = ExtResource("faction_asset")
+id = "burnt_offerings"
+display_name = "Burnt Offerings"
+description = "A coin goes in the brazier for each of them. Novice Tamsin counts, and weeps, and counts."
+school = 4
+rule = "While you hold more than {0} money, towers do {1}% more damage, and every local they kill burns {2} money"
+amounts = PackedFloat32Array(500, 20, 1)
+creed = SubResource("Creed")
+is_about_towers = true

@@ -1,0 +1,154 @@
+## HardGround — what the ground around the player's buildings does to natives who walk there: it
+## wears them out, a narrow gap makes them easy to hit, spikes on walls scratch them, and they stop
+## to look at the wares of a market. Only doctrines of the faction bring any of that; see Creed,
+## ThornsAbility.near and StallAbility. HordeManager owns it.
+##
+## Everybody gets a look a few times per second, some with each step, so that a large wave stays
+## cheap.
+class_name HardGround
+extends RefCounted
+
+const FRAMES_PER_LOOK: int = 15
+
+const SIDE: int = BuildGrid.GRID_SIZE
+
+var _horde: HordeManager = null
+var _is_outdated: bool = true
+## True if anything at all has to be looked at.
+var _is_needed: bool = false
+var _has_narrow: bool = false
+## For each cell: 1 in a gap one cell wide, and the damage per second from walls beside it.
+var _narrow := PackedByteArray()
+var _spikes := PackedFloat32Array()
+var _stalls: Dictionary = {}   # building node -> StallAbility
+var _has_spikes: bool = false
+
+
+func _init(horde: HordeManager) -> void:
+	_horde = horde
+	var forget := func() -> void: _is_outdated = true
+	BuildGrid.buildings_changed.connect(forget)
+	BuildGrid.building_upgraded.connect(
+		func(_building: Node3D, _old: BuildingData, _data: BuildingData) -> void: forget.call())
+	BuildGrid.buildings_lowered.connect(
+		func(_buildings: Array[Node3D], _are_down: bool) -> void: forget.call())
+	Terrain.opened.connect(func(_cells: Array[Vector2i]) -> void: forget.call())
+	Progress.changed.connect(forget)
+
+
+## How many times the damage of a hit somebody takes for where they are and how far they came.
+func force_on(unit: HordeUnit) -> float:
+	var creed := Progress.creed
+	var result := 1.0
+	if unit.trodden > 0.0:
+		result += minf(unit.trodden * creed.trodden_damage, creed.trodden_most)
+	if creed.narrow_damage > 0.0 and is_narrow(BuildGrid.world_to_cell(unit.position)):
+		result *= 1.0 + creed.narrow_damage
+	return result
+
+
+## True for a free cell with something closed on both sides of it, at least one of them a building.
+func is_narrow(cell: Vector2i) -> bool:
+	if _is_outdated:
+		_look_around()
+	return _has_narrow and BuildGrid.contains(cell) and _narrow[cell.y * SIDE + cell.x] == 1
+
+
+## Once per physics frame.
+func update(frame: int, delta: float) -> void:
+	if _is_outdated:
+		_look_around()
+	if not _is_needed:
+		return
+	var treads := Progress.creed.trodden_damage > 0.0 and _horde.build_area != null
+	var ground := _horde.build_area.cells() if treads else PackedByteArray()
+	var units := _horde.units
+	for i: int in range(frame % FRAMES_PER_LOOK, units.size(), FRAMES_PER_LOOK):
+		var unit := units[i]
+		if unit.state != HordeUnit.State.MOVING or unit.flight != null:
+			continue
+		var cell := BuildGrid.world_to_cell(unit.position)
+		if not BuildGrid.contains(cell):
+			continue
+		var at := cell.y * SIDE + cell.x
+		if treads:
+			if ground[at] != 0:
+				unit.trodden += unit.walked - unit.trod_at
+			unit.trod_at = unit.walked
+		if not _stalls.is_empty() and unit.territory == null:
+			_show_wares(unit)
+		if _has_spikes and _spikes[at] > 0.0:
+			_horde.damage_unit(
+				unit, _spikes[at] * delta * FRAMES_PER_LOOK, -unit.facing, null, null, 0.0,
+				ThornsAbility.TYPES)
+
+
+func _show_wares(unit: HordeUnit) -> void:
+	for building: Node3D in _stalls:
+		var stall: StallAbility = _stalls[building]
+		if unit.stalls_seen.size() >= stall.most or (
+			BuildGrid.distance_to_building(building, unit.position) > stall.radius
+			or building.get_instance_id() in unit.stalls_seen
+		):
+			continue
+		unit.stalls_seen.append(building.get_instance_id())
+		unit.stunned_for = maxf(unit.stunned_for, stall.seconds)
+		unit.is_affected = true
+		return
+
+
+func _look_around() -> void:
+	_is_outdated = false
+	_stalls.clear()
+	_has_spikes = false
+	_has_narrow = Progress.creed.narrow_damage > 0.0
+	for building: Node3D in BuildGrid.buildings_by_age():
+		if BuildGrid.is_site(building) or BuildGrid.is_walking(building):
+			continue
+		var data: BuildingData = building.get_meta("building_data")
+		var stall := StallAbility.of(data)
+		if stall != null:
+			_stalls[building] = stall
+		var thorns := ThornsAbility.of(data)
+		if thorns != null and thorns.near > 0.0 and not BuildGrid.is_lowered(building):
+			if not _has_spikes:
+				_has_spikes = true
+				_spikes.resize(SIDE * SIDE)
+				_spikes.fill(0.0)
+			_mark_beside(building, thorns.near)
+	if _has_narrow:
+		_find_gaps()
+	_is_needed = _has_spikes or not _stalls.is_empty() or Progress.creed.trodden_damage > 0.0
+
+
+func _mark_beside(building: Node3D, damage: float) -> void:
+	var area := BuildGrid.footprint_of(building)
+	for cell: Vector2i in Masonry.cells_around(area):
+		var is_corner := (
+			(cell.x < area.position.x or cell.x >= area.end.x)
+			and (cell.y < area.position.y or cell.y >= area.end.y))
+		if not is_corner and BuildGrid.contains(cell):
+			var at := cell.y * SIDE + cell.x
+			_spikes[at] = maxf(_spikes[at], damage)
+
+
+func _find_gaps() -> void:
+	_narrow.resize(SIDE * SIDE)
+	_narrow.fill(0)
+	var beside: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
+	for built: Vector2i in BuildGrid.occupied_cells():
+		if not _is_built(built):
+			continue
+		for way: Vector2i in beside:
+			var cell := built + way
+			if BuildGrid.contains(cell) and not _is_closed(cell) and _is_closed(cell + way):
+				_narrow[cell.y * SIDE + cell.x] = 1
+
+
+func _is_built(cell: Vector2i) -> bool:
+	var building := BuildGrid.get_building(cell)
+	return building != null and not BuildGrid.is_lowered(building)
+
+
+func _is_closed(cell: Vector2i) -> bool:
+	return not BuildGrid.contains(cell) or _is_built(cell) or Terrain.map.is_closed(cell)

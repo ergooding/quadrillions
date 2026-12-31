@@ -9,9 +9,19 @@ extends Ability
 ## Seconds it takes to come up. It closes the way from the moment it starts.
 @export var raise_time: float = 1.0
 ## Once some were raised while locals were on their way to the player, no others can be for so many
-## seconds. Each further time during the same wave makes that twice as long. Otherwise the player
-## could send a wave back and forth forever by closing one way after the other.
+## seconds. Each further time during the same wave makes that rest_growth times as long. Otherwise
+## the player could send a wave back and forth forever by closing one way after the other.
 @export var rest_time: float = 15.0
+@export var rest_growth: float = 2.0
+## It is never shorter than this, whatever the faction has.
+@export var least_rest: float = 3.0
+## Locals right beside it are thrown back so many cells when it comes up.
+@export var throws_back: float = 0.0
+
+
+## Seconds until others can be raised, after some were so many times before during a wave.
+func rest_after(times: int) -> float:
+	return maxf(rest_time, least_rest) * pow(rest_growth, times)
 
 
 ## How a type of building is lowered, or null if it can't be.

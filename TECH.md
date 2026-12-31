@@ -176,7 +176,9 @@ Rationale:
 
 ### Campaign and orbit
 - `Campaign` is plain data with rules, saved as JSON in `user://campaign.json` after every change. `SectorScreen` only shows it. `Campaign.begin_new` replaces the saved one. Its seed makes the sector, and the file keeps what happened since. `Campaign.finish` settles an uprising first (`World.uprising`, the mission of the defense), then counts income, and then rolls for the next one with dice of its own.
-- `Campaign.doctrines` lists every pick, so a doctrine can be in it more than once. `held_doctrines` has each once, as the copy that `FactionAsset.at_pick` makes. Such a copy is no data file: `RunSetup` saves its `original` and the number of picks.
+- `Campaign.offers` are the `DoctrineOffer`s to pick from, each with a doctrine and small modifiers, or only a modifier after an uprising, and `owed` how many more picks wait, by their number of modifiers. `modifiers` lists every pick, so one can be in it up to three times; `held_modifiers` has each once, as the copy that `FactionAsset.at_pick` makes. Such a copy is no data file: `RunSetup` saves its `original` and the number of picks.
+- A `FactionAsset` says what it does in `rule`, with its `amounts` in the place of `{0}` and so on. It works through a list of `TypeChange`s, each of which changes or adds one part of some types, and a `Creed`, for what is about the whole world, such as interest. `Progress.bring_assets` has the changed copies of those parts made (`parts_of`), and `find_ability` hands these out, so the systems and what the player sees use the same numbers without knowing of doctrines. The data files stay as they are.
+- `Masonry` says what touches or continues a wall and how much health that gives. Ask `BuildGrid.full_health_of` for the health of a building, not its data. `HardGround` marks the cells where the ground itself is hard on natives: gaps, spikes, Markets and what they have trodden. `DoctrineFacts` has what the HUD shows about a building or unit. `WallSpikes` adds the spikes to the model of a wall.
 - `Campaign.finish` gets what the run knew and keeps the part that is new in `researched` until `keep` picks one. While that waits, no expedition can leave. `RunSetup.kept` hands the picks to `Progress.bring`, and `Progress.learn_kept` learns those that waited for a level when a building was upgraded.
 - With `Campaign.has_tutorial`, `lesson()` is the world whose type and mission are replaced by `CampaignRecipe.tutorial_world`. Others are out of reach until it `was_captured`. `RunSetup.is_lesson` then has `main.gd` make a `Tutorial`, which checks the steps of a `TutorialData`, hands the HUD each as a `PlayerTask` (`HUD.task`) and has the quartermaster talk through `HUD.comms`, a `CommsPanel`. `LandingScreen` and `SectorScreen` show single steps of it.
 - `Orbit` moves resources between a run and `RunSetup.stockpile`, which goes back to the campaign when the run ends. A pad with a schedule (`Orbit.set_schedule`) launches the next resource on it that can be paid for whenever its rocket is there. Its buttons are `ShipmentData` with `repeats`, and so are the shipments that leave because of it.
@@ -283,7 +285,7 @@ billions-clone/
     terrain/                # kinds of ground
     wave_data/              # rules that waves are made by
     tech_data/, decree_data/, command_data/, mission_data/, game_modes/, tutorial_data/, speakers/
-    campaign_data/, world_types/, infrastructure/, doctrines/, fire_data/
+    campaign_data/, world_types/, infrastructure/, doctrines/, modifiers/, fire_data/
     weather_data/           # wind, clouds and rain
 ```
 

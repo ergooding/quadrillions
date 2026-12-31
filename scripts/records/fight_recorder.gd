@@ -233,8 +233,7 @@ func _look() -> void:
 	var home := BuildGrid.get_unique("town_hall")
 	var health := 0.0
 	if home != null:
-		health = BuildGrid.get_health(home) / (
-			home.get_meta("building_data") as BuildingData).full_health()
+		health = BuildGrid.get_health(home) / BuildGrid.full_health_of(home)
 	_round["least_home_health"] = minf(_round["least_home_health"], snappedf(health, 0.01))
 	if _bytes >= MOST_OF_A_RUN:
 		return

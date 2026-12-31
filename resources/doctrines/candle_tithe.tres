@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="FactionAsset" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/faction_asset.gd" id="faction_asset"]
+[ext_resource type="Script" path="res://scripts/progress/creed.gd" id="creed"]
+
+[sub_resource type="Resource" id="Creed"]
+script = ExtResource("creed")
+burning_spreads = 2.0
+burning_reach = 1.5
+
+[resource]
+script = ExtResource("faction_asset")
+id = "candle_tithe"
+display_name = "Candle Tithe"
+description = "One is lit from the other, as with the candles in the east aisle. Mind your sleeves."
+school = 1
+rule = "A burning local that dies sets fire to up to {0} others within {1} cells"
+amounts = PackedFloat32Array(2, 1.5)
+creed = SubResource("Creed")
+is_about_towers = true

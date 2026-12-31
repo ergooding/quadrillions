@@ -61,6 +61,25 @@ func is_wall() -> bool:
 	return not can_carry.is_empty()
 
 
+## True for what stands in the maze and shoots.
+func is_tower() -> bool:
+	return category == Category.DEFENSIVE and find_part(AttackAbility) != null
+
+
+## With what the faction has changed about it.
+func find_ability(kind: Script) -> Ability:
+	for ability: Ability in Progress.parts_of(self):
+		if is_instance_of(ability, kind):
+			return ability
+	return null
+
+
+## How far away it seems to natives, as target_distance says, or less than 0 if they only attack it
+## when it closes their way.
+func lure() -> float:
+	return -1.0 if StallAbility.of(self) != null else target_distance
+
+
 ## True if only one of all that have this may exist at a time (the last forms of the Juggernaut).
 @export var is_only_one: bool = false
 

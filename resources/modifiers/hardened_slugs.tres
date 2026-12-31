@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="FactionAsset" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/faction_asset.gd" id="faction_asset"]
+[ext_resource type="Script" path="res://scripts/progress/type_change.gd" id="type_change"]
+
+[sub_resource type="Resource" id="Change1"]
+script = ExtResource("type_change")
+types = PackedStringArray("tower")
+part = "AttackAbility"
+property = "against_heavy"
+plus = 0.06
+
+[resource]
+script = ExtResource("faction_asset")
+id = "hardened_slugs"
+display_name = "Hardened Slugs"
+description = "Left in the salt cellar over Lent."
+school = 1
+rule = "Gun Towers do {0}% more damage to heavy armor"
+amounts = PackedFloat32Array(6)
+changes = Array[ExtResource("type_change")]([SubResource("Change1")])
+most_picks = 3

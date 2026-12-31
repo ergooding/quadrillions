@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="FactionAsset" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/faction_asset.gd" id="faction_asset"]
+[ext_resource type="Script" path="res://scripts/progress/type_change.gd" id="type_change"]
+[ext_resource type="Script" path="res://scripts/abilities/thorns_ability.gd" id="thorns_ability"]
+
+[sub_resource type="Resource" id="Part1"]
+script = ExtResource("thorns_ability")
+damage = 8.0
+near = 1.0
+
+[sub_resource type="Resource" id="Change1"]
+script = ExtResource("type_change")
+types = PackedStringArray("wall")
+adds = SubResource("Part1")
+
+[resource]
+script = ExtResource("faction_asset")
+id = "crown_of_nails"
+display_name = "Crown of Nails"
+description = "Four thousand nails, points outward. The first forty went in the other way, and we do not lean there."
+school = 2
+rule = "Walls grow spikes: a local who strikes one by hand takes {0} damage, and one who walks right beside it takes {1} a second"
+amounts = PackedFloat32Array(8, 1)
+changes = Array[ExtResource("type_change")]([SubResource("Change1")])

@@ -97,6 +97,36 @@ const SHOT_RANGE: float = 2.0
 ## share of damage. For enemies fighting hand to hand only.
 @export var climb_loss: float = 0.12
 
+# What only the doctrines of the faction give, see TypeChange. 0 or 1 does nothing.
+@export_group("From doctrines")
+## Against natives with heavy armor, and against native buildings that shoot, it does so many times
+## its damage.
+@export var against_heavy: float = 1.0
+@export var against_towers: float = 1.0
+## After so many seconds without an attack, the next one does rested_force times its damage. For
+## towers only, as are the next ones up to brings_apart.
+@export var rested_after: float = 0.0
+@export var rested_force: float = 1.0
+## How much faster it is for every other building of its type on the same run of wall, up to
+## kin_most. See TowerSystem.
+@export var kin_haste: float = 0.0
+@export var kin_most: float = 0.0
+## A shot does this share more damage for every unit of height that its target is lower.
+@export var height_damage: float = 0.0
+## It does tally_damage more for every tally_every natives that it has killed, up to tally_most.
+@export var tally_every: int = 0
+@export var tally_damage: float = 0.0
+@export var tally_most: float = 0.0
+## Every so many shells bring so many more, which land this far around the target.
+@export var brings_every: int = 0
+@export var brings: int = 0
+@export var brings_apart: float = 3.0
+## Every native that dies within hoard_radius adds this share to the next sweep, up to hoard_most.
+## For units.
+@export var hoards: float = 0.0
+@export var hoard_radius: float = 3.0
+@export var hoard_most: float = 1.0
+
 ## A target this much higher than the attacker is behind the edge of a cliff, if one lies
 ## between them.
 const CLIFF_RISE: float = 1.5
@@ -130,14 +160,18 @@ func weakens() -> bool:
 
 
 ## The share of its damage that it does to somebody at a spot. Shots that reach further down a
-## slope also keep their damage for longer.
+## slope also keep their damage for longer, and some gain by the height.
 func share_at(from: Vector3, spot: Vector3) -> float:
+	var force := 1.0
+	if height_damage > 0.0:
+		force += height_damage * maxf(
+			Terrain.ground_height(from) - Terrain.ground_height(spot), 0.0)
 	if not weakens():
-		return 1.0
+		return force
 	var way := spot - from
 	way.y = 0.0
 	var stretch := reach_down(Terrain.ground_height(from) - Terrain.ground_height(spot)) / reach
-	return lerpf(1.0, far_share, clampf(
+	return force * lerpf(1.0, far_share, clampf(
 		(way.length() / stretch - full_reach) / (reach - full_reach), 0.0, 1.0))
 
 

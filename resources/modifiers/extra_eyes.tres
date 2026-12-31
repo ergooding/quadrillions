@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="FactionAsset" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/faction_asset.gd" id="faction_asset"]
+[ext_resource type="Script" path="res://scripts/progress/type_change.gd" id="type_change"]
+
+[sub_resource type="Resource" id="Change1"]
+script = ExtResource("type_change")
+types = PackedStringArray("stalker")
+part = "SightAbility"
+property = "radius"
+plus = 2.0
+
+[resource]
+script = ExtResource("faction_asset")
+id = "extra_eyes"
+display_name = "Extra Eyes"
+description = "Donated. The donors were not using them."
+school = 3
+rule = "Stalkers see {0} cells further"
+amounts = PackedFloat32Array(2)
+changes = Array[ExtResource("type_change")]([SubResource("Change1")])
+most_picks = 3

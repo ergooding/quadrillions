@@ -5,8 +5,10 @@
 - **A saved game of an expedition has its campaign in it**, in the form of `to_data`. Loading one brings that back, and asks first if the player loses something by it (`GameRun.lost_campaign`).
 - **A run knows nothing of the campaign.** It gets a `RunSetup`, and `GameRun` reports back how it ended.
 - **Tests must set `path`** or leave `Campaign.current` empty, or they overwrite the player's campaign.
-- **What lasts should be options and trade-offs**, not plain strength, or later worlds get too easy. A doctrine that only gives is an exception that needs a reason.
-- **Read what doctrines do from `held_doctrines` or `assets`.** `doctrines` lists the picks, and one can be in it up to three times.
+- **A new doctrine** is a file in `resources/doctrines/`, and a small modifier one in `resources/modifiers/`, both listed in `resources/campaign_data/standard.tres`. Write what it does into `rule`, with the numbers in `amounts`, and make it true with a `TypeChange` (a setting of a part, or a new part, for some types) or the `Creed`. If no setting does it yet, add one to the part and let its system act on it. Never ask for the id of a doctrine. The numbers in `amounts` and in the change must be the same.
+- **It must not break the rest**: no step of the ramp is skipped, the route preview stays true, no unit gets more health than a wall, and a siege with it (`doctrines=1`, see [telemetry](../telemetry/CLAUDE.md)) costs about the same.
+- **Show what it comes to** for one building or unit in `DoctrineFacts.now_of`, if that differs from one to the next.
+- **Read small modifiers from `held_modifiers` or `assets`.** `modifiers` lists the picks, and one can be in it up to three times.
 - **A technology is kept only after everything it requires** (`can_keep`), and only by winning. Nothing else may hand one out.
 - **A kind of world** is a file in `resources/world_types/` with a map recipe, weather, waves and missions, and a place in `resources/campaign_data/standard.tres`. Try many seeds of its map, see [the map](../map/CLAUDE.md).
 - **A new world is explored, and a held one defended.** Missions of a kind of world must use a mode that `waits_for_contact`, and the `uprisings` of the recipe one that doesn't.

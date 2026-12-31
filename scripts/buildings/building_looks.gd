@@ -45,9 +45,8 @@ func _ready() -> void:
 	BuildGrid.building_improved.connect(func(building: Node3D) -> void:
 		BuildingLook.of(building).show_levels(Improvements.levels_of(building)))
 	BuildGrid.health_changed.connect(func(building: Node3D) -> void:
-		var data: BuildingData = building.get_meta("building_data")
 		BuildingLook.of(building).show_harm(
-			1.0 - BuildGrid.get_health(building) / data.full_health()))
+			1.0 - BuildGrid.get_health(building) / BuildGrid.full_health_of(building)))
 	tower_system.fired.connect(func(building: Node3D, at: Vector3) -> void:
 		BuildingLook.of(building).shoot_at(at))
 

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="FactionAsset" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/faction_asset.gd" id="faction_asset"]
+[ext_resource type="Script" path="res://scripts/progress/type_change.gd" id="type_change"]
+
+[sub_resource type="Resource" id="Change1"]
+script = ExtResource("type_change")
+types = PackedStringArray("strider")
+part = "UpkeepAbility"
+property = "per_minute:money"
+plus = -3.0
+
+[resource]
+script = ExtResource("faction_asset")
+id = "frugal_striders"
+display_name = "Frugal Striders"
+description = "They have agreed to share a bucket."
+school = 3
+rule = "Striders cost {0} money a minute less to keep"
+amounts = PackedFloat32Array(3)
+changes = Array[ExtResource("type_change")]([SubResource("Change1")])
+most_picks = 3

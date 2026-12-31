@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="FactionAsset" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/faction_asset.gd" id="faction_asset"]
+[ext_resource type="Script" path="res://scripts/progress/type_change.gd" id="type_change"]
+
+[sub_resource type="Resource" id="Change1"]
+script = ExtResource("type_change")
+types = PackedStringArray("warden")
+part = "BlockAbility"
+property = "shares_blows"
+plus = 1.0
+
+[resource]
+script = ExtResource("faction_asset")
+id = "one_body"
+display_name = "One Body"
+description = "Forty men with one bruise each. They compare them at supper."
+school = 3
+rule = "A blow on a Warden in a shield wall is split evenly among all Wardens who are locked into it"
+changes = Array[ExtResource("type_change")]([SubResource("Change1")])

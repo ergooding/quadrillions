@@ -405,6 +405,19 @@ func damage(
 		types: PackedInt32Array = []) -> void:
 	if not unit.is_alive():
 		return
+	if blow != null and blow.cause == Blow.Cause.FIRE:
+		_take(unit, amount, at, blow, types)
+		return
+	var sharers := _traits.sharers_with(unit)
+	for other: PlayerUnit in sharers:
+		if other == unit:
+			_take(unit, amount / sharers.size(), at, blow, types)
+		else:
+			_take(other, amount / sharers.size(), other.nearest_spot(at), null, types)
+
+
+func _take(
+		unit: PlayerUnit, amount: float, at: Vector3, blow: Blow, types: PackedInt32Array) -> void:
 	var taken := unit.damage_share() * AttackAbility.damage_to(
 		unit.data, amount, types, 0.0, BuildGrid.has_stand(unit))
 	var recorder := horde_manager.recorder
@@ -562,7 +575,7 @@ func mend_around(at: Vector3, mend: MendAbility) -> bool:
 		heal(other, mend.amount * (standing + mend.for_fallen * (other.data.members - standing)))
 	if mend.buildings > 0.0:
 		for building: Node3D in BuildGrid.buildings_around(at, mend.radius, true):
-			var full: float = (building.get_meta("building_data") as BuildingData).full_health()
+			var full: float = BuildGrid.full_health_of(building)
 			helps = helps or BuildGrid.get_health(building) < full
 			BuildGrid.mend_building(building, mend.buildings)
 	return helps
@@ -777,7 +790,9 @@ func _swing(unit: PlayerUnit, weapon: Weapon, delta: float) -> void:
 	weapon.tick(delta)
 	if weapon.has_landed:
 		var before := horde_manager.felled
-		horde_manager.sweep(unit.position, weapon.aim, weapon.damage(), weapon.ability, unit.count)
+		var force := weapon.damage()
+		weapon.stored = 0.0   # whom it kills now counts for the next one
+		horde_manager.sweep(unit.position, weapon.aim, force, weapon.ability, unit.count)
 		if weapon.ability.look != null:
 			shots.fan(_muzzle_of(unit.data, unit.position, unit.position + weapon.aim), weapon.aim,
 				weapon.ability)

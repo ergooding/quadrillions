@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="FactionAsset" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/faction_asset.gd" id="faction_asset"]
+[ext_resource type="Script" path="res://scripts/progress/creed.gd" id="creed"]
+
+[sub_resource type="Resource" id="Creed"]
+script = ExtResource("creed")
+trodden_damage = 0.002
+trodden_most = 0.3
+
+[resource]
+script = ExtResource("faction_asset")
+id = "blistered_feet"
+display_name = "Blistered Feet"
+description = "The long way round is good for the soul and very bad for the heel. We sweep up the shoes on Thursdays."
+school = 2
+rule = "Locals take 1% more damage for every {0} cells they have walked where you can build, up to {1}%"
+amounts = PackedFloat32Array(5, 30)
+creed = SubResource("Creed")
+is_about = PackedStringArray("wall")

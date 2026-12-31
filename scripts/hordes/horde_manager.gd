@@ -17,6 +17,8 @@ signal core_destroyed
 
 ## Emitted each time a unit's HP reaches zero. Used by HUD kill counter.
 signal unit_killed
+## The same with who it was, before it is gone. Not for buildings.
+signal native_fell(unit: HordeUnit)
 
 ## Emitted with what a kill yielded, as resource id -> amount.
 signal unit_looted(position: Vector3, loot: Dictionary)
@@ -118,6 +120,12 @@ var deaths := Deaths.new()
 var _bodies: Array[HordeUnit] = []
 ## Organic material from bonuses that wasn't paid out yet, less than one.
 var _organic_rest: float = 0.0
+## How many natives have died since the last tithe. See Creed.
+var _since_tithe: int = 0
+## What the ground around the player's buildings does to them.
+var _hard_ground: HardGround = null
+## Knows where the player can build. Set by main.gd.
+var build_area: BuildArea = null
 
 ## Where each enemy type flows. Made again in the background once buildings have
 ## changed; until that is done, enemies follow the old field around the new walls.
@@ -235,6 +243,7 @@ func _ready() -> void:
 		"rings": ROOM_RINGS, "line_patience": LINE_PATIENCE, "line_break": LINE_BREAK,
 	})
 	swarm.set_cliffs(Terrain.cells_that_stop_shots())
+	_hard_ground = HardGround.new(self)
 	native_buildings = NativeBuildings.new()
 	native_buildings.name = "NativeBuildings"
 	native_buildings.horde_manager = self
@@ -283,6 +292,7 @@ func _physics_process(delta: float) -> void:
 	at = Telemetry.lap(&"HordeManager/fields", at)
 	if not units.is_empty():
 		_update_units(delta)
+		_hard_ground.update(_frame, delta)
 		at = Telemetry.lap(&"HordeManager/moving and fighting", at)
 		_compact_dead_units()
 	_update_bodies(delta)
@@ -495,7 +505,7 @@ func _take_over_fields() -> void:
 		_fields[_new_types[i]] = _new_fields[i]
 	if _new_fields_open:
 		_leave_buildings(func(building: Node3D) -> bool:
-			return (building.get_meta("building_data") as BuildingData).target_distance < 0.0)
+			return BuildGrid.is_spared(building))
 
 
 ## Runs in the background, so it only touches what it is given.
@@ -825,11 +835,15 @@ func building_in_reach(
 	var nearest: Node3D = null
 	var nearest_distance := INF
 	for building: Node3D in BuildGrid.buildings_around(from, attack.longest_reach(height)):
+		if StallAbility.of(building.get_meta("building_data")) != null:
+			continue   # they like it there
 		var distance := BuildGrid.distance_to_building(building, from)
 		if attack.prefers_buildings:
 			if building.get_instance_id() == last:
 				distance = -1.0
-			elif (building.get_meta("building_data") as BuildingData).target_distance <= 0.0:
+			elif BuildGrid.is_spared(building) or (
+				(building.get_meta("building_data") as BuildingData).lure() == 0.0
+			):
 				distance += WALLS_LAST
 		if distance < nearest_distance and attack.can_reach(
 			from, height, BuildGrid.closest_spot(building, from)
@@ -893,11 +907,16 @@ func _update_attacking(u: HordeUnit) -> void:
 			shots.fire(_muzzle_of(u, u.attack_target.position), u.attack_target.position, attack)
 		elif sounds != null:
 			sounds.struck(u, u.data, u.position)
+		var struck := u.attack_target
+		var thorns := ThornsAbility.of(struck.get_meta("building_data"))
 		_hit_or_splash(
 			u.attack_target, BuildGrid.closest_spot(u.attack_target, u.position),
 			u.weapon.damage() * _charge_force(u) * attack.climb_force(_climb_to(u, u.attack_target)),
 			attack)
 		# hit_building may have freed the node; guard below catches it next tick.
+		if thorns != null and not attack.is_ranged():
+			damage_unit(
+				u, thorns.damage, -u.facing, null, null, 0.0, ThornsAbility.TYPES)
 
 
 ## One who waits for room at a building shoots over the others, or presses on from behind.
@@ -938,7 +957,7 @@ func hit_building(building: Node3D, damage: float, types: PackedInt32Array) -> v
 	var taken := AttackAbility.damage_to(data, damage, types)
 	var left := BuildGrid.get_health(building)
 	if data.is_wall() and not _can_break(building):
-		taken = clampf(left - data.full_health() * WALL_HOLDS, 0.0, taken)
+		taken = clampf(left - BuildGrid.full_health_of(building) * WALL_HOLDS, 0.0, taken)
 	if recorder != null and left > 0.0:
 		recorder.took(attacker, data, minf(taken, left), taken >= left, building.position)
 	if sounds != null and left > 0.0:
@@ -1371,6 +1390,21 @@ func push(at: Vector3, force: Push, facing: Vector3 = Vector3.ZERO) -> void:
 		_throw(unit, velocity)
 
 
+## Throw one back from a spot by so many cells, however heavy it is.
+func throw_back(unit: HordeUnit, from: Vector3, cells: float) -> void:
+	if unit.braced > 0.0 or unit.flight != null or unit.is_building() or (
+		unit.state == HordeUnit.State.DEAD
+	):
+		return
+	var way := unit.drawn_position() - from
+	way.y = 0.0
+	if way.length_squared() < 0.0001:
+		way = -unit.facing
+	# So fast that it has come this far when it is down again.
+	_throw(unit, way.normalized() * cells / (PULL_LIFT * 2.0 / Flight.GRAVITY) + (
+		Vector3.UP * PULL_LIFT))
+
+
 func _throw(unit: HordeUnit, velocity: Vector3) -> void:
 	unit.flight = Flight.new(velocity, FlowField.MARGIN, true)
 	# It has to find its way again from where it lands.
@@ -1400,6 +1434,14 @@ func damage_unit(
 		return
 	if attack != null and unit.is_building():
 		amount *= attack.against_buildings
+		if AttackAbility.of(unit.data) != null:
+			amount *= attack.against_towers
+	elif attack != null and attack.against_heavy != 1.0 and (
+		ArmorAbility.kind_of(unit.data) == ArmorAbility.Kind.HEAVY
+	):
+		amount *= attack.against_heavy
+	if not unit.is_building():
+		amount *= _hard_ground.force_on(unit)
 	if unit.marked_for > 0.0:
 		amount *= 1.0 + unit.marked_by
 	if _has_shields and ShieldAbility.stops(attack) and not unit.is_building():
@@ -1425,9 +1467,13 @@ func damage_unit(
 	if unit.is_building():
 		native_buildings.on_hurt(unit)
 		if unit.hp <= 0.0:
+			if count != null:
+				count.wrecked += 1
 			_tear_down(unit)
 	elif unit.hp <= 0.0:
 		if count != null:
+			if count.is_tower and Progress.creed.is_offering():
+				Economy.try_spend({Economy.MONEY: roundi(Progress.creed.offering_price)})
 			count.kills += 1
 		_die(unit, true, _blow_of(
 			unit, way, taken, attack.types if attack != null else types), lost)
@@ -1481,6 +1527,8 @@ func _tear_down(building: NativeBuilding) -> void:
 ## Give the player the loot of one that was killed.
 func _yield(unit: HordeUnit) -> void:
 	var loot := unit.data.roll_loot()
+	if not unit.is_building():
+		_add_tithe(unit, loot)
 	if loot.has(Economy.ORGANIC):
 		# A few percent of one kill is less than one whole, so the rest waits for the next.
 		var due: float = (
@@ -1492,12 +1540,47 @@ func _yield(unit: HordeUnit) -> void:
 	unit_looted.emit(unit.drawn_position(), loot)
 
 
+## What the faction's doctrines add to the loot of a native.
+func _add_tithe(unit: HordeUnit, loot: Dictionary) -> void:
+	var creed := Progress.creed
+	if creed.light_organic > 0.0 and ArmorAbility.kind_of(unit.data) == ArmorAbility.Kind.LIGHT:
+		loot[Economy.ORGANIC] = loot.get(Economy.ORGANIC, 0) + creed.light_organic
+	if creed.tithe_every <= 0.0:
+		return
+	_since_tithe += 1
+	if _since_tithe < creed.tithe_every:
+		return
+	_since_tithe = 0
+	var least := Economy.MONEY
+	for type: String in [Economy.STONE, Economy.TIMBER, Economy.ORGANIC]:
+		if Economy.amount(type) < Economy.amount(least):
+			least = type
+	loot[least] = loot.get(least, 0) + roundi(creed.tithe)
+
+
+## Somebody whom the light ones looked up to is dead, so they run.
+func _spread_dread(from: HordeUnit) -> void:
+	var creed := Progress.creed
+	if creed.dread_seconds <= 0.0 or from.data.worth < creed.dread_from:
+		return
+	var fear := HitEffect.new()
+	fear.frightens = creed.dread_seconds
+	fear.frightens_to = INF
+	for other: HordeUnit in index.within(from.position, creed.dread_radius):
+		if other != from and not other.is_building() and (
+			ArmorAbility.kind_of(other.data) == ArmorAbility.Kind.LIGHT
+		):
+			affect(other, fear, from.position)
+
+
 ## looted is false if it did that itself, which yields nothing.
 func _die(unit: HordeUnit, looted: bool, blow: Blow = null, lost: float = 0.0) -> void:
 	unit.state = HordeUnit.State.DEAD
 	unit.unit_target = null
 	unit.attack_target = null
 	unit_killed.emit()
+	native_fell.emit(unit)
+	_spread_dread(unit)
 	var at := unit.drawn_position()
 	if sounds != null:
 		sounds.native_died(unit.data, at)
@@ -1562,7 +1645,7 @@ func save(links: SaveLinks) -> Dictionary:
 		"buildings": native_buildings.save(links),
 		"senders_at_start": native_buildings.senders_at_start,
 		"waves": _spawner.save(),
-		"felled": felled,
+		"felled": felled, "since_tithe": _since_tithe,
 		"needed": SaveLinks.paths_of(_needed.keys()),
 	}
 
@@ -1575,6 +1658,7 @@ func bring_back(saved: Dictionary, links: SaveLinks) -> void:
 	_spawner.restore(saved["waves"])
 	_crowds = _spawner.crowds_of(_spawner.current_wave())
 	felled = saved["felled"]
+	_since_tithe = saved.get("since_tithe", 0)
 	for data: EnemyData in SaveLinks.all_at(saved["needed"]):
 		_needed[data] = true
 	for row: Dictionary in saved["natives"]:

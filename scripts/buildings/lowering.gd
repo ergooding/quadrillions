@@ -18,6 +18,8 @@ const LOOK_INTERVAL: float = 0.2
 const TOGETHER: float = 1.0
 ## How far from the edge of a building a local still is in its way, in world units.
 const MARGIN: float = 0.3
+## Whoever is this close to the edge of one that comes up is thrown back, if it does that.
+const BESIDE: float = 1.0
 
 # Injected by main.gd before add_child.
 var horde_manager: HordeManager = null
@@ -128,7 +130,7 @@ func raise(buildings: Array[Node3D]) -> int:
 		_before = [_rest_left, _times_raised]
 		if horde_manager.raider_count() > 0:
 			_since_raised = 0.0
-			_rest_left = _ability_of(down[0]).rest_time * pow(2.0, _times_raised)
+			_rest_left = _ability_of(down[0]).rest_after(_times_raised)
 			_times_raised += 1
 	if not chosen.is_empty():
 		orders_changed.emit()
@@ -192,6 +194,28 @@ func _raise_clear_ones() -> void:
 		_rising[building] = _ability_of(building).raise_time
 	BuildGrid.set_lowered(clear, false)
 	moved.emit(clear, false)
+	_throw_back_from(clear)
+
+
+## Everybody goes once, away from what is closest to them.
+func _throw_back_from(raised: Array[Node3D]) -> void:
+	var nearest: Dictionary = {}   # HordeUnit -> [distance, building]
+	for building: Node3D in raised:
+		if _ability_of(building).throws_back <= 0.0:
+			continue
+		var cells := BuildGrid.size_of(building)
+		var reach := maxi(cells.x, cells.y) * 0.75 + BESIDE
+		for native: HordeUnit in horde_manager.index.around(building.position, reach):
+			var distance := BuildGrid.distance_to_building(building, native.position)
+			if distance <= BESIDE and (
+				not nearest.has(native) or distance < nearest[native][0]
+			):
+				nearest[native] = [distance, building]
+	for native: HordeUnit in nearest:
+		var building: Node3D = nearest[native][1]
+		horde_manager.throw_back(
+			native, BuildGrid.closest_spot(building, native.drawn_position()),
+			_ability_of(building).throws_back)
 
 
 ## The cells that the player's units are crossing. Those who stand around don't count: they step

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FactionAsset" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/faction_asset.gd" id="faction_asset"]
+[ext_resource type="Script" path="res://scripts/progress/creed.gd" id="creed"]
+
+[sub_resource type="Resource" id="Creed"]
+script = ExtResource("creed")
+narrow_damage = 0.15
+
+[resource]
+script = ExtResource("faction_asset")
+id = "narrow_is_the_gate"
+display_name = "Narrow Is the Gate"
+description = "They hold in their stomachs and cannot dodge. We have it in writing that this is what gates are for."
+school = 2
+rule = "Locals in a gap one cell wide take {0}% more damage"
+amounts = PackedFloat32Array(15)
+creed = SubResource("Creed")
+is_about = PackedStringArray("wall")

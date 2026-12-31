@@ -889,6 +889,7 @@ func setup_progress(
 	_government = government
 	_orbit = orbit
 	_tower_system = tower_system
+	_stat_tiles.tower_system = tower_system
 	_mission = mission
 	_tracker.visible = mission != null
 
@@ -1847,11 +1848,17 @@ func _refresh_info() -> void:
 		if BuildGrid.is_site(_selection.building):
 			_show_site(_selection.building)
 		else:
-			_show_health(BuildGrid.get_health(_selection.building), data.full_health())
+			_show_health(BuildGrid.get_health(_selection.building),
+				BuildGrid.full_health_of(_selection.building))
 			if _can_kill(_selection.building):
 				_show_stats(_kills_text([_selection.building]))
 			if TrainAbility.of(data) != null:
 				training = _show_queue(_training.queue_of(_selection.building))
+			# A tower or walking building has a tile for them.
+			for asset: FactionAsset in DoctrineFacts.touching(data):
+				var now := DoctrineFacts.now_of(asset, _selection.building, _tower_system)
+				_facts.add("", asset.display_name + (": " + now.to_lower() if now != "" else ""),
+					UiArt.GOLD)
 			var note := _work_text(_selection.building)
 			if note != "":
 				_show_stats(note + ("    " + _stats_label.text if training else ""))
@@ -2144,7 +2151,7 @@ func _condition_of(thing: Variant) -> float:
 	if thing is Node3D:
 		if BuildGrid.is_site(thing):
 			return _construction.progress_of(thing)
-		return BuildGrid.get_health(thing) / (thing.get_meta("building_data") as BuildingData).full_health()
+		return BuildGrid.get_health(thing) / BuildGrid.full_health_of(thing)
 	return maxf(thing.hp, 0.0) / (
 		thing.max_health() if thing is PlayerUnit else thing.data.max_health)
 

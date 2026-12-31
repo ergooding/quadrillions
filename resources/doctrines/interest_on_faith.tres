@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="FactionAsset" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/faction_asset.gd" id="faction_asset"]
+[ext_resource type="Script" path="res://scripts/progress/creed.gd" id="creed"]
+
+[sub_resource type="Resource" id="Creed"]
+script = ExtResource("creed")
+interest = 0.05
+interest_time = 120.0
+interest_most = 40.0
+
+[resource]
+script = ExtResource("faction_asset")
+id = "interest_on_faith"
+display_name = "Interest on Faith"
+description = "Leave the box closed and it fills by itself. Nobody has asked the box how."
+school = 4
+rule = "Every {0} minutes the money you hold pays {1}%, up to {2}"
+amounts = PackedFloat32Array(2, 5, 40)
+creed = SubResource("Creed")
+is_about = PackedStringArray("town_hall")
