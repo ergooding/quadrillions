@@ -11,6 +11,8 @@ extends Node3D
 
 ## Bits that can be there at once.
 const MOST_BITS: int = 4000
+## The same for what stays for seconds. It has room of its own, so that a large fight doesn't push it out.
+const MOST_LASTING: int = 1500
 const MOST_SHELLS: int = 64
 const LIGHTS: int = 8
 const LIGHT_TIME: float = 0.11
@@ -22,18 +24,20 @@ const HIT_HEIGHT: float = 0.35
 const WALL_HEIGHT: float = 0.9
 ## Seconds. See _beam.
 const BEAM_AGE: float = 200.0
-## A bolt that jumps from one to the next: seconds that it shows, how thick it is, how far it strays
-## from a straight line per cell, and how many can start in one tick.
-const BOLT_TIME: float = 0.24
-const BOLT_WIDTH: float = 0.09
-const BOLT_STRAYS: float = 0.22
-const MOST_BOLTS: int = 24
+## A bolt of lightning: seconds that it shows, how thick it is, how far it and its branches stray to
+## each side, and how many can start in one tick.
+const BOLT_TIME: float = 0.34
+const BOLT_WIDTH: float = 0.075
+const BOLT_STRAYS: float = 0.8
+const MOST_BOLTS: int = 40
+## Seconds until ice or a cloud can come again in the same cell, so that many shots don't hide the fight.
+const LEFT_AGAIN: float = 0.5
 const GLINT := Color(1.0, 0.85, 0.5)
 const EARTH := Color(0.075, 0.055, 0.04)
 const SMOKE := Color(0.20, 0.19, 0.18)
 
 ## As shot_bit.gdshader knows them.
-enum Bit { STREAK, FLASH, SMOKE, CHUNK }
+enum Bit { STREAK, FLASH, SMOKE, CHUNK, BOLT, SNOW, ICICLE, CLOUD }
 
 
 ## One that flies in a high arc.
@@ -66,6 +70,9 @@ var sounds: BattleSound = null
 var _plain := ShotLook.new()
 var _bits: MultiMesh = null
 var _next: int = 0
+var _lasting: MultiMesh = null
+var _next_lasting: int = 0
+var _left_at: Dictionary = {}   # cell -> when an element last left something there
 var _material: ShaderMaterial = null
 var _clock: float = 0.0
 var _shells: Array[Shell] = []
@@ -83,10 +90,12 @@ func _ready() -> void:
 	quad.size = Vector2(2.0, 2.0)
 	_material = ShaderMaterial.new()
 	_material.shader = preload("res://scripts/effects/shot_bit.gdshader")
+	_lasting = _add_mesh(quad, _material, MOST_LASTING)
 	_bits = _add_mesh(quad, _material, MOST_BITS)
 	# Until they are used they have no size.
-	for i: int in range(MOST_BITS):
-		_bits.set_instance_transform(i, Transform3D(Basis(Vector3.ZERO, Vector3.ZERO, Vector3.ZERO), Vector3.ZERO))
+	for bits: MultiMesh in [_bits, _lasting]:
+		for i: int in range(bits.instance_count):
+			bits.set_instance_transform(i, Transform3D(Basis(Vector3.ZERO, Vector3.ZERO, Vector3.ZERO), Vector3.ZERO))
 
 	var ball := SphereMesh.new()
 	ball.radius = 1.0
@@ -159,10 +168,10 @@ func _physics_process(delta: float) -> void:
 			horde_manager.strike(
 				shell.enemy, shell.to, shell.damage, shell.ability, shell.to - shell.from,
 				shell.count)
+		_imbued(shell.from, Terrain.lift(shell.to) + Vector3.UP * HIT_HEIGHT, shell.ability, 0.0)
 		if shell.ability.push == null:
 			if sounds != null:
 				sounds.landed(shell.to)
-			_imbued(Terrain.lift(shell.to) + Vector3.UP * HIT_HEIGHT, shell.ability, 0.0)
 			if shell.ability.impact != null:
 				strike(
 					Terrain.lift(shell.to) + Vector3.UP * HIT_HEIGHT, Vector3.DOWN,
@@ -216,43 +225,91 @@ func fire(
 					0.0, 0.3, SMOKE)
 		if i < 4:
 			_hit(to, way, look, color, time)
-	_imbued(hit, attack, time)
+	_imbued(muzzle, hit, attack, time)
 	if attack.ignites > 0.0:
 		for i: int in range(5):
 			_add(Bit.FLASH, hit + _anywhere(attack.splash * 0.6), Vector3.UP * randf_range(0.5, 1.5),
 				0.7, 0.2, 0.0, time + randf() * 0.1, 0.35, Color(1.0, 0.4, 0.08))
 
 
-## A breath of what a shot is imbued with, where it hits.
-func _imbued(at: Vector3, attack: AttackAbility, after: float) -> void:
+## What the elements of a shot show, from the muzzle to where it hits.
+func _imbued(muzzle: Vector3, at: Vector3, attack: AttackAbility, after: float) -> void:
 	for element: Element in attack.elements:
-		if element.ignites > 0.0:
-			continue   # that has flames
-		var wide := maxf(attack.splash, 0.6)
-		for i: int in range(2 if attack.splash == 0.0 else 5):
-			_add(Bit.SMOKE, at + _anywhere(wide * 0.4), Vector3.UP * randf_range(0.2, 0.7),
-				0.2, wide * randf_range(0.4, 0.7), 0.0, after, randf_range(0.35, 0.6),
-				element.color.darkened(0.25))
+		if element.arcs:
+			bolt(PackedVector3Array([muzzle, at]), element.color)
+			_light_up(at + Vector3.UP * 0.4, 1.0, element.color)
+		if may_leave(at, LEFT_AGAIN):
+			var wide := maxf(attack.splash, 0.45)
+			var more := clampf(wide / 0.7, 1.0, 2.5)
+			_freeze(at, wide, roundi(element.icicles * more), element.color, after)
+			_snow(at, wide, roundi(element.flakes * more), element.color, after)
+			if element.cloud > 0.0:
+				_cloud(at, maxf(element.cloud, wide), element.cloud_time, element.color, after)
 
 
-## A jagged bolt from one spot to the next, height included. A single one only sparks.
+## Whoever stands beside spikes with an element, at a spot on flat ground.
+func breathe(at: Vector3, element: Element) -> void:
+	var from := Terrain.lift(at) + Vector3.UP * HIT_HEIGHT
+	_snow(from, 0.35, ceili(element.flakes * 0.2), element.color, 0.0)
+	if element.icicles > 0 and randf() < 0.3:
+		_freeze(from, 0.35, 2, element.color, 0.0)
+	if randf() < 0.6 and element.cloud > 0.0:
+		_add(Bit.CLOUD, from + _anywhere(0.25), Vector3.UP * 0.25, element.cloud * 0.3, element.cloud * 0.6,
+			0.0, 0.0, element.cloud_time * 0.6, element.color)
+
+
+## Whether an element can leave something at a spot, because it is some seconds since the last time.
+func may_leave(at: Vector3, again: float) -> bool:
+	var cell := BuildGrid.world_to_cell(at)
+	if _clock - float(_left_at.get(cell, -INF)) < again:
+		return false
+	_left_at[cell] = _clock
+	return true
+
+
+## Icicles that shoot out of the ground around a spot, lean outwards, and melt.
+func _freeze(at: Vector3, wide: float, count: int, color: Color, after: float) -> void:
+	var turn := randf() * TAU
+	at.y = 0.0
+	for i: int in range(count):
+		var out := Vector3.RIGHT.rotated(Vector3.UP, turn + (i + randf_range(-0.3, 0.3)) * TAU / count)
+		var part := randf_range(0.35, 0.9)
+		var length := randf_range(0.45, 0.95) * (1.25 - 0.5 * part)
+		_add(Bit.ICICLE, Terrain.lift(at + out * wide * part), (Vector3.UP + out * 0.42 * part).normalized(),
+			length * randf_range(0.13, 0.19), length, 0.0, after + part * 0.08, randf_range(0.9, 1.5), color)
+
+
+## Flakes that are thrown up and come down slowly.
+func _snow(at: Vector3, wide: float, count: int, color: Color, after: float) -> void:
+	for i: int in range(count):
+		_add(Bit.SNOW, at + _anywhere(wide * 0.6) * Vector3(1.0, 0.3, 1.0),
+			_anywhere(1.6) * Vector3(1.0, 0.0, 1.0) + Vector3.UP * randf_range(2.0, 4.5),
+			randf_range(0.09, 0.17), 0.06, 0.45, after, randf_range(1.1, 1.9), color.lightened(randf_range(0.25, 0.75)))
+
+
+## A cloud that hangs above the ground, with drops that bubble up in it.
+func _cloud(at: Vector3, wide: float, time: float, color: Color, after: float) -> void:
+	for i: int in range(6):
+		var out := Vector3.RIGHT.rotated(Vector3.UP, (i + randf()) * TAU / 6.0) * wide * randf_range(0.2, 0.75)
+		_add(Bit.CLOUD, at + out * 0.4 + Vector3.UP * randf_range(-0.1, 0.35), out * 2.4 + Vector3.UP * 0.3,
+			wide * 0.25, wide * randf_range(0.5, 0.75), -0.03, after + randf() * 0.12,
+			time * randf_range(0.7, 1.0), color)
+	for i: int in range(3):
+		_add(Bit.CHUNK, at + _anywhere(wide * 0.5) * Vector3(1.0, 0.2, 1.0), Vector3.UP * randf_range(0.5, 1.0),
+			0.03, 0.08, -0.4, after + randf() * 0.8, randf_range(0.5, 0.9), color.lightened(0.2))
+
+
+## Lightning from one spot to the next, height included. A single one only sparks.
 func bolt(line: PackedVector3Array, color: Color) -> void:
 	_bolts_now += 1
 	if _bolts_now > MOST_BOLTS:
 		return
 	for i: int in range(1, line.size()):
-		var from := line[i - 1]
-		var parts := maxi(ceili(from.distance_to(line[i]) / 0.45), 2)
-		for part: int in range(1, parts + 1):
-			var to := line[i - 1].lerp(line[i], float(part) / parts)
-			if part < parts:
-				to += _anywhere(BOLT_STRAYS)
-			# Standing still, as in _beam.
-			_add(Bit.STREAK, from, (to - from) / BEAM_AGE, BOLT_WIDTH, from.distance_to(to), 0.0,
-				-BEAM_AGE, BEAM_AGE + BOLT_TIME * randf_range(0.7, 1.2), color)
-			from = to
-	for at: Vector3 in line:
-		_add(Bit.FLASH, at, Vector3.ZERO, 0.3, 0.12, 0.0, 0.0, BOLT_TIME, color)
+		# One after the other, so that one sees it jump.
+		_add(Bit.BOLT, line[i - 1], line[i] - line[i - 1], BOLT_WIDTH, BOLT_STRAYS, 0.0,
+			(i - 1) * 0.05, BOLT_TIME, color)
+	for i: int in range(line.size()):
+		_add(Bit.FLASH, line[i], Vector3.ZERO, 0.4, 0.15, 0.0, maxf(i - 1, 0) * 0.05, BOLT_TIME * 0.7, color)
 
 
 ## Show a sweep that is a blast: what it is loaded with flies out over all of its arc, and most of it
@@ -345,7 +402,7 @@ func _flash(muzzle: Vector3, way: Vector3, look: ShotLook, color: Color) -> void
 			_add(Bit.STREAK, muzzle, out * reach / 0.05, look.flash * 0.22, reach, 0.0, 0.0,
 				randf_range(0.05, 0.08), color)
 		if look.light > 0.0:
-			_light_up(muzzle + way * 0.3, look, color)
+			_light_up(muzzle + way * 0.3, look.light, color)
 	for i: int in range(look.smoke):
 		_add(Bit.SMOKE, muzzle + way * 0.1, way * randf_range(1.0, 4.0) * look.flash + _anywhere(0.4),
 			look.flash * 0.3, look.flash * randf_range(0.8, 1.3), -0.6, 0.02, randf_range(0.5, 0.9), SMOKE)
@@ -369,12 +426,12 @@ func _hit(at: Vector3, way: Vector3, look: ShotLook, color: Color, after: float)
 		randf_range(0.35, 0.55), SMOKE.lerp(EARTH, 0.4))
 
 
-func _light_up(at: Vector3, look: ShotLook, color: Color) -> void:
+func _light_up(at: Vector3, strength: float, color: Color) -> void:
 	var light := _lights[_next_light]
 	light.position = at
 	light.light_color = color
-	light.omni_range = 2.5 + look.light * 2.5
-	_brightness[_next_light] = look.light * 3.0
+	light.omni_range = 2.5 + strength * 2.5
+	_brightness[_next_light] = strength * 3.0
 	_light_left[_next_light] = LIGHT_TIME
 	light.light_energy = _brightness[_next_light]
 	light.visible = true
@@ -499,15 +556,24 @@ func _anywhere(reach: float) -> Vector3:
 
 ## after is in how many seconds it shows up, and life how long it stays. For a streak the sizes
 ## are its width and length, and for everything else how large it is at first and in the end.
+## A bolt has the way to its end instead of a velocity, and how thick it is and how far it strays.
+## An icicle has the way it points, its width and its length.
 func _add(
 		kind: Bit, at: Vector3, velocity: Vector3, size: float, end_size: float, gravity: float,
 		after: float, life: float, color: Color) -> void:
-	_bits.set_instance_transform(_next, Transform3D(Basis(
+	var bits := _bits
+	var i := _next
+	if kind >= Bit.SNOW:
+		bits = _lasting
+		i = _next_lasting
+		_next_lasting = (i + 1) % MOST_LASTING
+	else:
+		_next = (i + 1) % MOST_BITS
+	bits.set_instance_transform(i, Transform3D(Basis(
 		velocity, Vector3(size, end_size, gravity), Vector3(_clock + after, life, kind)
 	), at))
-	_bits.set_instance_color(_next, color)
-	_bits.set_instance_custom_data(_next, Color(randf(), 0.0, 0.0, 0.0))
-	_next = (_next + 1) % MOST_BITS
+	bits.set_instance_color(i, color)
+	bits.set_instance_custom_data(i, Color(randf(), 0.0, 0.0, 0.0))
 
 
 # ---------------------------------------------------------------------------

@@ -22,3 +22,5 @@ display_name = "Cold"
 color = Color(0.55, 0.85, 1, 1)
 hit = SubResource("Hit")
 near = SubResource("Near")
+icicles = 5
+flakes = 7

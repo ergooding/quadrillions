@@ -20,6 +20,17 @@ extends Resource
 ## null.
 @export var near: HitEffect = null
 
+@export_group("Look")
+## A bolt goes from whoever shoots to where it hits.
+@export var arcs: bool = false
+## Spikes of ice that shoot out of the ground where it hits, and flakes of snow that fall there.
+## These are for a hit on one; a blast has more. Whoever stands beside spikes only gets some flakes.
+@export var icicles: int = 0
+@export var flakes: int = 0
+## How large the cloud is that hangs where it hits, in world units, and for how many seconds.
+@export var cloud: float = 0.0
+@export var cloud_time: float = 0.0
+
 var _creed: Creed = null
 var _grown: Dictionary = {}   # HitEffect -> the same with what the faction adds
 

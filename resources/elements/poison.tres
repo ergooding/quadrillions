@@ -20,3 +20,5 @@ display_name = "Poison"
 color = Color(0.55, 0.95, 0.25, 1)
 hit = SubResource("Hit")
 near = SubResource("Near")
+cloud = 0.9
+cloud_time = 3.2

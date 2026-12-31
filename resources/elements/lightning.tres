@@ -28,3 +28,4 @@ display_name = "Lightning"
 color = Color(0.75, 0.68, 1, 1)
 hit = SubResource("Hit")
 near = SubResource("Near")
+arcs = true
