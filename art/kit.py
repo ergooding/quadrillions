@@ -48,10 +48,13 @@ SURFACE = {
     # what shines by itself
     "core": "slime", "fluid": "slime", "goo": "slime",
     # landscape.py and finds.py
+    # openings
+    "hole": "hole",
     "bark": "wood", "wood": "wood", "heart": "wood", "stone": "stone", "stone_pale": "stone", "crag": "stone", "crag_pale": "stone",
     "chip": "stone", "grit": "stone", "leaf_low": "leaf", "leaf": "leaf", "leaf_tip": "leaf", "cap": "leaf", "cap_top": "leaf", "meat": "flesh",
 }
 SHOWS = {}              # name of a material -> its tile, or None
+HOLE = 254              # in place of the number of a tile: what is open, on which no light falls
 TILE = 2.0              # cells that a tile covers
 SHAPES = [0]            # shapes so far, so that each starts at another spot of its tile
 
@@ -65,7 +68,7 @@ def mat(name, color, rough=0.6, light=0.0, tinted=False, alive=False, edge=None,
     m = bpy.data.materials.new(name)
     SHOWS[m.name] = skin or SURFACE.get(name)
     MATS[m.name] = (color, light, rough, tinted, alive)   # Blender adds a number if the name is taken
-    if light or alive:
+    if light or alive or SHOWS[m.name] == "hole":
         m["edge"] = ""
         return m
     k = 1.9 if edge is None else edge
@@ -89,6 +92,7 @@ pale = mat("pale", (0.46, 0.445, 0.41), 0.6, edge=1.4)
 paint = mat("paint", (0.80, 0.42, 0.03), 0.5, edge=1.5)
 tint = mat("tint", (1.0, 1.0, 1.0), 0.5, tinted=True, edge=1.4)
 black = mat("black", (0.02, 0.02, 0.025))
+hole = mat("hole", (0.012, 0.012, 0.018))                               # muzzles, doorways, slots and mouths
 rust = mat("rust", (0.62, 0.26, 0.10), 0.85)
 gold = mat("gold", (0.85, 0.55, 0.16), 0.35, edge=1.3)
 violet = mat("violet", (0.24, 0.05, 0.27), 0.85)
@@ -500,7 +504,7 @@ def _join(p, scale, ground):
     off = me.uv_layers.new(name="loose") if any(loose) else None
     k = 0
     for f, name, when in zip(faces, paints, loose):
-        which = 255 if SHOWS[name] is None else 100 + MADE.index(SHOWS[name]) if SHOWS[name] in MADE else SKINS.index(SHOWS[name])
+        which = 255 if SHOWS[name] is None else HOLE if SHOWS[name] == "hole" else 100 + MADE.index(SHOWS[name]) if SHOWS[name] in MADE else SKINS.index(SHOWS[name])
         color, light, rough, tinted, alive = MATS[name]
         for _ in f:
             open_ = 1.0 if light else .42 + .58 * min(1.0, shade[k] * 1.25)

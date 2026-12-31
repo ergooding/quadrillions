@@ -30,21 +30,21 @@ def module(w, d, h):
             u = (i - (n - 1) / 2) * (2 * (a if side % 2 == 0 else b) / n) * .92
             z, sh = .3, h * .5 - .2
             if side == 0 and i == n // 2:     # the door, with a ramp
-                put(hull2, u, out, .1, .56, .14, sh + .2, .03); put(black, u, out + .06, .12, .4, .04, sh + .06); put(cyan, u, out + .085, sh + .19, .34, .02, .035, 0)
+                put(hull2, u, out, .1, .56, .14, sh + .2, .03); put(hole, u, out + .06, .12, .4, .04, sh + .06); put(cyan, u, out + .085, sh + .19, .34, .02, .035, 0)
                 box(hull2, u, -(out + .13), 0, .42, .2, .1, .02, topy=.4)
             elif (i + side) % 3 == 0:
                 put(hull2, u, out, z, .56, .06, sh)
                 for q in range(4):
                     put(hull, u, out + .035, z + .05 + q * (sh - .06) / 4, .46, .05, .05, 0)
             else:
-                put(black, u, out, z + sh * .3, .58, .06, sh * .62); 
+                put(hole, u, out, z + sh * .3, .58, .06, sh * .62); 
                 for q in (-.18, 0, .18):
                     put(glow, u + q, out + .02, z + sh * .42, .13, .05, sh * .36, 0)
                 put(tint, u, out, z, .58, .07, sh * .2)
     # Machines on the roof, at the back so that the sign stays free
     x, y = tw / 2 - .17, td / 2 - .15
     if w > 1:
-        cyl(hull2, x, y, top + .06, .12, .2, .1, n=12); cyl(black, x, y, top + .25, .08, .02, n=12, bevel=0)
+        cyl(hull2, x, y, top + .06, .12, .2, .1, n=12); cyl(hole, x, y, top + .25, .08, .02, n=12, bevel=0)
         rod(hull2, (-x, y, top + .06), (-x, y, top + .5), .02, n=6); ball(red, -x, y, top + .52, .04, seg=8)
         box(hull, 0, y + .02, top + .06, max(.3, tw - .9), .2, .13, .03)
     s = min(tw, td) * (.62 if w > 1 else .9)

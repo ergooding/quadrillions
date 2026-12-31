@@ -46,7 +46,7 @@ def barracks():
         canopy([tint, pale] * 3 + [tint], (-1.36, .62, 1.17), (1.36, .62, 1.17), .46, .40, .0, out=(0, s, 0), hem=.10)
         for y in (.40, .82): rod(carved2, (s * 1.30, y, .70), (s * 1.32, .62, 1.16), .035, n=6)
     for i in range(6):
-        x = -1.10 + i * .44; box(black, x, .315, .34, .26, .03, .20, .01); box(glow, x, .305, .38, .18, .02, .12, 0)
+        x = -1.10 + i * .44; box(hole, x, .315, .34, .26, .03, .20, .01); box(glow, x, .305, .38, .18, .02, .12, 0)
     for x in (-.88, 0, .88):
         box(paint, x, .32, .10, .06, .06, .68, .01)
     # Where they go in, and where they come out
@@ -59,7 +59,7 @@ def barracks():
         for s in (-1, 1):
             box(carved, x + s * (w / 2 - .04), Y - .05, .80, .12, .68, .06, .015)
         box(carved, x, Y + .25, .80, w + .04, .12, .06, .015)
-    box(hull, L, Y - .33, .10, .62, .08, .70, .02); box(pale, L, Y - .34, .80, .66, .12, .06, .015); box(black, L, Y - .378, .30, .34, .012, .30, .01)
+    box(hull, L, Y - .33, .10, .62, .08, .70, .02); box(pale, L, Y - .34, .80, .66, .12, .06, .015); box(hole, L, Y - .378, .30, .34, .012, .30, .01)
     for i in range(3):
         box(pinkish, L - .10 + i * .10, Y - .386, .34 + .05 * (i % 2), .06, .01, .16, 0)
     with part("door_r", (R, Y - .34, .10)):
@@ -68,7 +68,7 @@ def barracks():
     # The vat
     cyl(hull2, 0, Y, .10, .46, .08, n=16); cyl(hull, 0, Y, .16, .42, .42, .45, n=16, bevel=.02); cyl(gold, 0, Y, .24, .447, .05, n=16, bevel=0); cyl(chrome, 0, Y, .54, .475, .06, n=16, bevel=.01); cyl(fluid, 0, Y, .585, .41, .02, n=16, bevel=0)
     for a in (-2.4, -1.57, -.74):
-        box(black, math.cos(a) * .43, Y + math.sin(a) * .43, .28, .16, .04, .18, .01, (0, 0, a + 1.57)); box(fluid, math.cos(a) * .445, Y + math.sin(a) * .445, .30, .11, .03, .14, 0, (0, 0, a + 1.57))
+        box(hole, math.cos(a) * .43, Y + math.sin(a) * .43, .28, .16, .04, .18, .01, (0, 0, a + 1.57)); box(fluid, math.cos(a) * .445, Y + math.sin(a) * .445, .30, .11, .03, .14, 0, (0, 0, a + 1.57))
     with part("soup", (0, Y, .56)):
         cyl(fluid, 0, 0, -.02, .41, .085, .39, n=16, bevel=.01)
         for x, y, r in ((-.18, .10, .07), (.14, -.16, .09), (.20, .14, .05), (-.08, -.20, .05)):
@@ -137,11 +137,11 @@ def factory():
         for x in (-.445, .445):
             box(paint if i % 2 == 0 else black, x, -1.12 + i * .28, .168, .06, .26, .012, 0)
     # The hall at the back
-    box(hull, 0, 1.06, .10, 2.66, .62, 1.10, .05, top=.97); box(tint, 0, 1.06, 1.20, 2.70, .68, .12, .03, top=.95, topy=.72); box(black, 0, .738, .17, .90, .03, .78, .02); box(paint, 0, .73, .95, 1.02, .05, .08, .01)
+    box(hull, 0, 1.06, .10, 2.66, .62, 1.10, .05, top=.97); box(tint, 0, 1.06, 1.20, 2.70, .68, .12, .03, top=.95, topy=.72); box(hole, 0, .738, .17, .90, .03, .78, .02); box(paint, 0, .73, .95, 1.02, .05, .08, .01)
     for i in range(4):
-        x = (-1.12, -.72, .72, 1.12)[i]; box(black, x, .74, .62, .26, .03, .26, .01); box(glow, x, .73, .66, .18, .02, .18, 0)
+        x = (-1.12, -.72, .72, 1.12)[i]; box(hole, x, .74, .62, .26, .03, .26, .01); box(glow, x, .73, .66, .18, .02, .18, 0)
     for x in (-1.0, -.62, 1.0):
-        cyl(rust, x, 1.12, 1.28, .11, .44, .09, n=10); cyl(hull2, x, 1.12, 1.70, .12, .06, n=10); cyl(black, x, 1.12, 1.755, .08, .012, n=10, bevel=0)
+        cyl(rust, x, 1.12, 1.28, .11, .44, .09, n=10); cyl(hull2, x, 1.12, 1.70, .12, .06, n=10); cyl(hole, x, 1.12, 1.755, .08, .012, n=10, bevel=0)
     # The gate at the front
     for s in (-1, 1):
         box(hull, s * .60, -1.16, .10, .22, .44, .80, .04); box(cyan, s * .60, -1.388, .30, .05, .012, .50, 0)
@@ -235,7 +235,7 @@ def laboratory():
     # The block at the back, with screens and jars
     box(hull, 0, .62, .10, 1.72, .48, .86, .05, top=.96); box(tint, 0, .62, .96, 1.70, .50, .08, .02, top=.94); box(hull2, 0, .62, 1.04, 1.30, .30, .08, .02)
     for i, x in enumerate((-.56, 0, .56)):
-        box(black, x, .372, .52, .44, .03, .30, .01); box(cyan, x, .36, .56, .36, .02, .20, 0)
+        box(hole, x, .372, .52, .44, .03, .30, .01); box(cyan, x, .36, .56, .36, .02, .20, 0)
         for k in range(4):
             box(black, x - .12 + k * .08, .348, .57, .045, .012, .04 + .035 * ((k * 3 + i) % 4), 0)
     box(pale, 0, .30, .10, 1.60, .20, .26, .02)
@@ -300,7 +300,7 @@ def trajectory_chapel():
         box(tint, 0, .58 + s * .155, .82, 1.80, .46, .07, .02, (-s * .80, 0, 0))
     box(hull2, 0, .58, .98, 1.84, .09, .08, .02)
     for i in range(5):
-        x = -.68 + i * .34; box(black, x, .300, .20, .17, .03, .36, .01); box(cyan, x, .288, .24, .10, .02, .28, 0, topy=1, top=.55)
+        x = -.68 + i * .34; box(hole, x, .300, .20, .17, .03, .36, .01); box(cyan, x, .288, .24, .10, .02, .28, 0, topy=1, top=.55)
     for x in (-.85, -.51, -.17, .17, .51, .85):
         box(pale, x, .285, .10, .07, .09, .56, .01, top=.8)
     # The spire, with the rings
@@ -326,7 +326,7 @@ def trajectory_chapel():
     TILT = Vector((.62, 0, .78)).normalized()
     with part("gun", (GX, Y, .42)):
         ball(hull, 0, 0, 0, .16, seg=12)
-        rod(hull2, -TILT * .10, TILT * .34, .105, .085, n=12); rod(chrome, TILT * .30, TILT * .52, .070, n=12); rod(tint, TILT * .47, TILT * .58, .092, n=12); rod(black, TILT * .575, TILT * .585, .062, n=10)
+        rod(hull2, -TILT * .10, TILT * .34, .105, .085, n=12); rod(chrome, TILT * .30, TILT * .52, .070, n=12); rod(tint, TILT * .47, TILT * .58, .092, n=12); rod(hole, TILT * .575, TILT * .585, .062, n=10)
     with part("puff", (GX + TILT.x * .62, Y, .42 + TILT.z * .62)):
         for i in range(7):
             a = i * math.tau / 7; ball(cloud, math.cos(a) * .09, math.sin(a) * .09, .03 * (i % 3), .08, lump=.2, seg=7)
@@ -366,7 +366,7 @@ def masons_cloister():
     # The gallery: closed at the back, arches at the sides
     box(hull, 0, .74, .10, 1.76, .24, .80, .03, top=.98)
     for i in range(5):
-        x = -.64 + i * .32; box(black, x, .612, .24, .19, .02, .38, .01); box(glow, x, .604, .28, .12, .014, .26, 0, top=.6)
+        x = -.64 + i * .32; box(hole, x, .612, .24, .19, .02, .38, .01); box(glow, x, .604, .28, .12, .014, .26, 0, top=.6)
     for s in (-1, 1):
         box(hull2, s * .74, .02, .10, .22, 1.22, .12, .02)
         for i in range(4):
@@ -435,8 +435,8 @@ def forward_base():
         rod(paint, (x * .66, y * .66, .56), (x, y, .14), .06, n=8); cyl(hull2, x, y, .08, .13, .08, .11, n=8); rod(chrome, (x, y, .04), (x, y, .36), .035, n=6)
     for a, x, y in ((0, 0, -.635), (math.pi / 2, .635, .06), (-math.pi / 2, -.635, .06)):
         if x:
-            box(black, x * .97, y, .38, .05, .70, .11, .01); box(glow, x * .985, y, .41, .04, .58, .05, 0)
-    box(hull2, 0, -.62, .10, .46, .20, .46, .03); box(black, 0, -.725, .12, .32, .02, .38, .01); box(glow, 0, -.735, .44, .32, .012, .03, 0)
+            box(hole, x * .97, y, .38, .05, .70, .11, .01); box(glow, x * .985, y, .41, .04, .58, .05, 0)
+    box(hull2, 0, -.62, .10, .46, .20, .46, .03); box(hole, 0, -.725, .12, .32, .02, .38, .01); box(glow, 0, -.735, .44, .32, .012, .03, 0)
     # Plates in front, that one can hide behind
     for x, y, a in ((-.58, -.80, .12), (.58, -.80, -.12)):
         box(pale, x, y, .10, .46, .10, .28, .02, (0, 0, a), topy=.5); box(paint, x, y - .045, .14, .10, .03, .16, .005, (0, 0, a))
@@ -444,7 +444,7 @@ def forward_base():
     rod(hull2, (-.40, .46, .74), (-.40, .46, 1.50), .025, n=6); mesh("flag", [(-.40, .46, 1.48), (-.02, .50, 1.42), (-.04, .44, 1.24), (-.40, .46, 1.22), (-.39, .47, 1.35)], [(0, 1, 2, 3)], tint).modifiers.new("s", "SOLIDIFY").thickness = .02
     box(pale, .38, .44, .76, .24, .24, .18, .02); box(paint, .38, .44, .82, .25, .25, .04, .01)
     # The hatch and the mast
-    cyl(hull2, 0, 0, .76, .25, .06, n=14); cyl(black, 0, 0, .815, .18, .012, n=14, bevel=0)
+    cyl(hull2, 0, 0, .76, .25, .06, n=14); cyl(hole, 0, 0, .815, .18, .012, n=14, bevel=0)
     with part("mast", (0, 0, .84)):
         rod(chrome, (0, 0, -.70), (0, 0, .06), .055, n=10); cyl(paint, 0, 0, .0, .09, .06, n=10)
     with part("head", (0, 0, .09), parent="mast"):
@@ -491,7 +491,7 @@ def launch_pad():
     for x in (-.94, -.62):
         cyl(chrome, x, .98, .20, .15, .52, n=12, bevel=.03); ball(chrome, x, .98, .72, .15, (1, 1, .5), seg=12); cyl(tint, x, .98, .42, .157, .08, n=12, bevel=0)
     tube(hose, [(-.62, .84, .36), (-.42, .60, .30), (-.22, .30, .34)], [.04] * 3, 7)
-    box(hull, .84, .96, .20, .50, .40, .30, .03); box(black, .84, .752, .28, .30, .02, .16, .01); box(glow, .84, .745, .31, .22, .012, .10, 0)
+    box(hull, .84, .96, .20, .50, .40, .30, .03); box(hole, .84, .752, .28, .30, .02, .16, .01); box(glow, .84, .745, .31, .22, .012, .10, 0)
     box(pale, .98, -.72, .24, .22, .22, .18, .02, (0, 0, .7)); box(paint, .76, -.94, .24, .18, .18, .15, .02, (0, 0, .8))
     for s, name in ((-1, "l"), (1, "r")):
         with part("clamp_" + name, (s * .14, .90, 1.02)):
@@ -499,7 +499,7 @@ def launch_pad():
             box(paint, s * .10, -.34, -.54, .08, .72, .09, .015); box(hull2, s * .10, -.72, -.57, .13, .16, .15, .02); rod(hull2, (0, 0, -.62), (0, 0, .12), .04, n=7)
     with part("rocket", (0, 0, .30)):
         cyl(pale, 0, 0, .20, .25, .80, n=16, bevel=.01); cyl(tint, 0, 0, .34, .258, .10, n=16, bevel=0); cyl(tint, 0, 0, .98, .25, .16, .19, n=16, bevel=0); cyl(pale, 0, 0, 1.14, .19, .22, .06, n=16, bevel=0); ball(red, 0, 0, 1.36, .06, seg=8); cyl(hull2, 0, 0, .06, .20, .16, .13, n=12)
-        cyl(black, 0, -.235, .74, .10, .04, n=12, bevel=0, rot=(math.pi / 2, 0, 0)); cyl(cyan, 0, -.26, .74, .07, .03, n=12, bevel=0, rot=(math.pi / 2, 0, 0))
+        cyl(hole, 0, -.235, .74, .10, .04, n=12, bevel=0, rot=(math.pi / 2, 0, 0)); cyl(cyan, 0, -.26, .74, .07, .03, n=12, bevel=0, rot=(math.pi / 2, 0, 0))
         for i in range(4):
             a = i * math.tau / 4 + math.pi / 4; c, s = math.cos(a), math.sin(a)
             mesh("fin", [(c * .22 - s * .02, s * .22 + c * .02, .56), (c * .22 - s * .02, s * .22 + c * .02, .16), (c * .46 - s * .02, s * .46 + c * .02, .0), (c * .46 - s * .02, s * .46 + c * .02, .20), (c * .22 + s * .02, s * .22 - c * .02, .56), (c * .22 + s * .02, s * .22 - c * .02, .16), (c * .46 + s * .02, s * .46 - c * .02, .0), (c * .46 + s * .02, s * .46 - c * .02, .20)],

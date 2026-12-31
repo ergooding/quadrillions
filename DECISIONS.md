@@ -16,6 +16,11 @@ This replaces "reaches up to two levels" in "Elevators carry units between level
 - **Result:** in `main` ([#100](https://github.com/ergooding/quadrillions/issues/100)). The mast gets as many pieces as the cliff needs.
 - **Unconfirmed:** that price and speed stay the same, so four levels take about 7 seconds instead of 3.6 for two. That it still goes to the nearest top, so it stops at a ledge where units can stand, and that at most 3 cells of cliff may lie between it and the top.
 
+### Holes are dark, and nothing shines in them
+- **Decided by Evan:** what is meant as a hole must not have highlights. The depth needn't be modeled, but without light, glints and reflections holes no longer look flat. To be done now.
+- **Result:** in `main`. Muzzles, doorways, slots, the recesses of windows, mouths, vents, the Grinder's hopper and the gaps between muscles are of `hole` now, on the player's buildings, the nine units in use and the locals. Black that is no hole, such as stripes, cables and tires, still takes the light.
+- **Unconfirmed:** which black surfaces count as holes. That pupils and dark visors keep their glint, because they are wet or glass. That the set-aside units get this when they come back (#54).
+
 ### Terrain slows the player's units half as much
 This changes the speeds in "All units wade through shallow water", "Giants wade through shallow water" and "Units have four ways to move".
 - **Decided by Evan:** terrain-induced movement penalties are reduced by half. (#99)

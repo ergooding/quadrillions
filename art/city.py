@@ -106,7 +106,7 @@ def hall():
     for x in (-.64, -.32, .32, .64): box(window, x, -.70, .55, .13, .04, .28, 0)
     for x in (-.38, 0, .38): box(window, x, -.27, 1.10, .13, .04, .24, 0, top=.7)
     cyl(linen, 0, .34, 1.50, .50, .26, .48, n=16, bevel=0, smooth=False); cyl(brass, 0, .34, 1.74, .53, .05, n=16, bevel=0)
-    ball(tile, 0, .34, 1.78, .49, (1, 1, .95), seg=18, cut=0); box(black, 0, -.04, 1.80, .15, .34, .40, 0, (-.35, 0, 0)); rod(brass, (0, .20, 1.98), (0, -.34, 2.40), .075, .095, n=9); rod(window, (0, -.335, 2.396), (0, -.345, 2.404), .08, n=9)
+    ball(tile, 0, .34, 1.78, .49, (1, 1, .95), seg=18, cut=0); box(hole, 0, -.04, 1.80, .15, .34, .40, 0, (-.35, 0, 0)); rod(brass, (0, .20, 1.98), (0, -.34, 2.40), .075, .095, n=9); rod(window, (0, -.335, 2.396), (0, -.345, 2.404), .08, n=9)
     for a in (0, 1.05): tube(brass, [V((0, .34, 2.40)) + V((math.cos(i * T / 14) * .26 * math.cos(a), math.cos(i * T / 14) * .26 * math.sin(a), math.sin(i * T / 14) * .26)) for i in range(15)], [.022] * 15, 5)
     ball(gold, 0, .34, 2.40, .085, seg=9)
     for s in (-1, 1):
@@ -188,7 +188,7 @@ def heavy(p):
     c = V((0, -.10 + d, 1.60 + b))
     with p.breaks(.80):                       # its head, and the spring under it
         cyl(brass, *(c + V((0, .04, -.16))), .13, .10, n=10, bevel=0); ball(brass, *c, .19, (1, 1.05, 1.1), seg=11)
-        box(black, 0, c.y - .185, c.z - .01, .26, .05, .08, 0)
+        box(hole, 0, c.y - .185, c.z - .01, .26, .05, .08, 0)
         for s in (-1, 1): ball(eye, s * .065, c.y - .20, c.z + .03, .034, seg=7)
     with p.breaks(-.80): tube(iron, [c + V((.07 * math.cos(i), .07 * math.sin(i), -.16 + .012 * i)) for i in range(20)], [.018] * 20, 4)
     with p.breaks(.22): ring(painted, c + V((0, .06, .20)), (0, -1, 0), .20, .04, 14); ring(brass, c + V((0, .01, .20)), (0, -1, 0), .14, .04, 12); star(c + V((0, -.02, .20)), .11, tile)
@@ -241,7 +241,7 @@ def guard():
     box(stone, 0, .05, 0, 2.05, 1.75, .14, 0, top=.98); box(linen, 0, .15, .14, 1.76, 1.36, .84, 0, top=.96); box(tile, 0, .15, .90, 1.80, 1.40, .09, 0); box(brass, 0, .15, .86, 1.79, 1.39, .04, 0)
     for i in range(5):
         for s in (-1, 1): box(linen, -.72 + i * .36, .15 + s * .62, .99, .20, .12, .16, 0); box(linen, s * .80, -.42 + i * .285, .99, .12, .16, .16, 0)
-    box(stone, 0, -.58, .14, .74, .20, .80, 0); box(black, 0, -.69, .14, .44, .04, .56, 0, top=.8); box(tile, 0, -.60, .94, .86, .28, .08, 0); star((0, -.69, .82), .10, brass)
+    box(stone, 0, -.58, .14, .74, .20, .80, 0); box(hole, 0, -.69, .14, .44, .04, .56, 0, top=.8); box(tile, 0, -.60, .94, .86, .28, .08, 0); star((0, -.69, .82), .10, brass)
     for s in (-1, 1):
         for i in range(2): x = s * (.52 + i * .24); ring(brass, (x, -.56, .58), (0, -1, 0), .125, .05, 12); ring(painted, (x, -.60, .58), (0, -1, 0), .10, .03, 12); star((x, -.62, .58), .07, brass)
         rod(brass, (s * .50, -.62, .94), (s * .50, -.62, 1.62), .02, n=5); flag(cloth, s * .50, -.62, 1.60, s * .26, .40)

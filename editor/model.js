@@ -18,6 +18,7 @@ void main() {
   float skin = floor(vColor.a * 255.0 + 0.5);
   if (skin < 250.0) { painted = texture(skins, vec3(vTile, skin)).rgb; own = texture(lights, vec3(vTile, skin)).r; c *= painted * 2.0; } else c *= 0.95;
   c = max(mix(vec3(dot(c, vec3(0.30, 0.55, 0.15))), c, 1.35), vec3(0.0)) * 1.15;
+  if (skin == 254.0) { gl_FragColor = vec4(pow(vColor.rgb * vColor.rgb * 0.25, vec3(1.0 / 2.2)), 1.0); return; }
   vec3 n = normalize(vNormal2); if (!gl_FrontFacing) n = -n;
   float rough = vKind.y > 0.8 && vLight.x < 0.5 ? 0.12 : 1.0 - vLight.y;
   float facing = dot(n, sun), lit = step(0.12, facing) * 0.34 + step(0.42, facing) * 0.66;

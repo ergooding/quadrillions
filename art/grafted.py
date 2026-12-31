@@ -29,12 +29,13 @@ def plate(m, base, along, across, outline, thick):
 
 
 def funnel(m, o, R, low, high, h, thick=.03):
-    """A hopper that stands open: four walls that lean out, seen from inside too."""
+    """A hopper that stands open: four walls that lean out, dark inside."""
     a, b, c, d = low[0] / 2, low[1] / 2, high[0] / 2, high[1] / 2
     ring = lambda x, y, z: [V(o) + R @ V(q) for q in ((-x, -y, z), (x, -y, z), (x, y, z), (-x, y, z))]
     v = ring(a, b, 0) + ring(c, d, h) + ring(c - thick, d - thick, h) + ring(a - thick, b - thick, 0)
     f = [(i + 4 * k, (i + 1) % 4 + 4 * k, (i + 1) % 4 + 4 * k + 4, i + 4 * k + 4) for k in range(3) for i in range(4)]
-    return mesh("funnel", v, f, m)
+    mesh("inside", v[8:], [tuple(j - 8 for j in q) for q in f[8:]], hole)
+    return mesh("funnel", v[:12], f[:8], m)
 
 
 # --- the Warden ------------------------------------------------------------------------------
@@ -259,7 +260,7 @@ def grinder(p):
         for s in (-1, 1):
             piston(dr - y_ * .20 + x * s * .30, m1 + aim * .16 + x * s * .23, .036)
     with p.graft("3a"):                                # Wide Mouth
-        e2 = m1 + aim * .26; rod(chrome, e2, e2 + aim * .22, .23, .40, n=14); rod(gore, e2 + aim * .20, e2 + aim * .222, .36, n=14); rod(pit, e2 + aim * .21, e2 + aim * .230, .28, n=12); rod(gore, e2 + aim * .22, e2 + aim * .236, .12, n=9)
+        e2 = m1 + aim * .26; rod(chrome, e2, e2 + aim * .22, .23, .40, n=14); rod(gore, e2 + aim * .20, e2 + aim * .222, .36, n=14); rod(hole, e2 + aim * .21, e2 + aim * .230, .28, n=12); rod(gore, e2 + aim * .22, e2 + aim * .236, .12, n=9)
         for i in range(10):
             a = i * TAU / 10; k_ = x * math.cos(a) + aim.cross(x) * math.sin(a); spike(bright, e2 + aim * .21 + k_ * .39, e2 + aim * .32 + k_ * .30, .04)
     with p.graft("3b"):                                # Slurry

@@ -187,7 +187,7 @@ def heavy(p):
     cyl(iron, 0, o.y, o.z + .02, .15, .40, .19, n=10, bevel=0, smooth=False); box(cloth, 0, o.y - .02, o.z + .02, .25, .37, .36, 0, top=1.05); box(linen, 0, o.y - .22, o.z + .14, .10, .03, .10, 0, (0, T / 8, 0))
     c = o + V((0, -.02, .60))
     with p.breaks(.76):                       # his helmet, and the head in it
-        ball(iron, *c, .165, (1, 1.05, 1.15), seg=10); box(black, 0, c.y - .165, c.z - .0, .20, .04, .035, 0)
+        ball(iron, *c, .165, (1, 1.05, 1.15), seg=10); box(hole, 0, c.y - .165, c.z - .0, .20, .04, .035, 0)
         for s in (-1, 1): ball(eye, s * .055, c.y - .17, c.z + .018, .022, seg=6)
     with p.breaks(-.76): head(c)
     for s in (-1, 1):
@@ -226,7 +226,7 @@ def tower():
     for i in range(10): a = i * T / 10; c = around(.52, a); rod(wood2, around(.44, a, 1.62), around(.62, a, 1.88), .035, n=5)
     cyl(wood, 0, 0, 1.86, .66, .36, n=12, bevel=0, smooth=False); cyl(wood2, 0, 0, 1.84, .69, .06, n=12, bevel=0, smooth=False); cyl(wood2, 0, 0, 2.18, .69, .06, n=12, bevel=0, smooth=False)
     for i in range(10): a = (i + .5) * T / 10; c = around(.60, a); rod(wood2, (c.x, c.y, 2.2), (c.x, c.y, 2.50), .03, n=5)
-    cyl(black, 0, 0, 2.22, .50, .26, n=12, bevel=0, smooth=False)
+    cyl(hole, 0, 0, 2.22, .50, .26, n=12, bevel=0, smooth=False)
     for a in (-1.9, -1.2): c = around(.50, a, 2.34); ball(iron, *c, .10, seg=8); ball(eye, c.x * 1.18, c.y * 1.18, c.z - .02, .025, seg=6)
     cyl(roof_, 0, 0, 2.48, .76, .74, .01, n=12, bevel=0, smooth=False); rod(wood, (0, 0, 3.1), (0, 0, 3.60), .02, n=5); flag(linen, 0, 0, 3.58, .34, .20)
     box(cloth, .0, -.52, 1.06, .20, .03, .24, 0)
