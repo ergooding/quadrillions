@@ -10,6 +10,12 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-31
 
+### Seven size categories, from Tiny to Behemoth
+How large bodies should be, beside the sizes that say how strong somebody is.
+- **Decided by Evan:** the categories Tiny, Small, Medium, Large, Huge, Gargantuan and Behemoth. That each has a range of sizes, that all units are sorted into them, and that it is written down what is missing. No reason recorded.
+- **Result:** in [size categories](docs/SIZE_CATEGORIES.md). Only a document: nothing in the game changed.
+- **Unconfirmed:** the ranges: up to 0.75, 1.3, 2, 3, 5 and 8 cells, and Behemoth from there on. That the longest side of the body at rest counts, with what it carries. That the categories are about looks and not strength, although the two line up one to one.
+
 ### The Gun Tower is a torso with guns for a head
 In the vein of the Gazer. The second of the older towers to be reworked towards Evan's vision.
 - **Decided by Evan:** it is a torso whose head is a gun. Each speed upgrade adds one more barrel, all in the same row. They fire one after the other and recoil like those of the Scatter Tower. Damage combines monstrous sinew and horns with more elaborate barrels, and range adds cybernetic arrays of lenses on stalks over the barrels. The torso can turn a little and the rest of the tower follows late, like the eye of the Gazer, and it can point anywhere within 5 degrees. It has arms with fists that clench and punch as it fires.

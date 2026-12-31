@@ -519,6 +519,8 @@ Everybody who fights has a size, which says how much of a Gun Tower without upgr
 | Large to huge | 5 | Siegebreaker, Living Bastion, Ravager | |
 | Huge | 10 | Worldbreaker, Walking Citadel, Leviathan | |
 
+This is about strength. How large their bodies are, in seven categories from Tiny to Behemoth, who is in which and what is missing: [size categories](docs/SIZE_CATEGORIES.md).
+
 - **A job goes on top.** It says how long a group that is worth one tower takes to bring one down: from one minute, for those made to strike, to five, for those made to take hits, who are tougher for it. Those who hit many at once do half the damage.
 - **Three light locals beat one Stalker or Marksman**, and two don't.
 - **Everybody can damage a wall, but few can break one alone.** A single attacker only wears it down to a tenth of its health. As soon as a second one has hit it within four seconds, it can fall. Large to huge ones, and those made for sieges, break it alone: war machines, fire carriers and the Breaker.
