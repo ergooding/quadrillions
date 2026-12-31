@@ -11,10 +11,10 @@ def crew(p, tool, face):
                 [(0, -.10), (.08, -.10), (.16, .28, "in"), (.24, .28), (.28, .10), (.32, .32, "in"), (.38, .32), (.42, .14), (.46, .38, "in"), (.60, .42), (.68, .42), (.82, -.05), (.90, -.10)])
     B = body(p, .52, .36, .10 + push, .24, .028, .035, turn=p.do(0, [(0, 0), (.14, .75), (.20, .75), (.30, .20, "in"), (.46, 0), (.56, -.70, "out"), (.70, -.75), (.92, 0)] if saws else [(0, 0), (.52, 0), (.62, .25), (.80, -.35), (.92, 0)]), drop=max(0, push) * .14)
     for s in (-1, 1):
-        leg(p, s, B.h(s * .11, 0, -.01), .19, (.09 * s if p.stands else 0) + .02, .27, .27, .085, hide, .25, shin=True)
+        leg(p, s, B.h(s * .11, 0, -.01), .19, (.09 * s if p.stands else 0) + .02, .27, .27, .090, hide, .25, shin=True, cut=gum)
         piston(B.h(s * .19, .10, .06), B.h(s * .16, .02, -.14), .030)
     blob(hide, B.pel, .125, (1.2, .95, .8), B.Rp, .06, 10); collar(B.pel + V((0, 0, .07)), B.mid - B.pel, .135, .06)
-    blob(hide, B.mid, .14, (1.1, .95, 1.1), B.Rc, .06, 10); blob(hide, B.c(0, .01, .01), .17, (1.25, .85, .85), B.Rc, .06, 11)
+    blob(paunch, B.mid, .15, (1.1, 1.0, 1.05), B.Rc, .06, 10); thorax(B, hide, gum, .56, few=True, spine=False)
     # An apron and shoulder plates in the color of its trade
     f = frame(B.c(0, -.145, -.05), B.way(0, -1, .02), B.way(0, 0, 1)); chip(tint, f, 0, -.02, 0, .23, .30, .04, .92); maw(f[0] + f[3] * .045 + f[2] * .03, f[3], .06, 7)
     H = turned(look, .10 - .15 * wipe + (.15 if busy else 0)); hd = B.c(0, -.07, .27); q = lambda *z: hd + H @ V(z); tube(hide, [B.c(0, .02, .12), hd], [.075, .065], 6)
@@ -26,9 +26,10 @@ def crew(p, tool, face):
         blob(grey, hd, .115, (1.25, .95, .9), H, .06, 10); eyes([q(-.10, -.085, .02), q(.10, -.085, .02)], .026); maw(q(0, -.11, -.03), H @ V((0, -1, 0)), .05, 6)
     ball(tint, *q(0, .01, .035), .135, (1.15 if face == "flat" else 1, 1, .85), H.to_euler(), seg=12, cut=0); box(tint, *q(0, -.10, .03), .24, .12, .025, 0, H.to_euler(), top=.8)
     # The pump, its tanks, and the crane over one shoulder
+    tanks = []
     greeble(B.c(0, .20, -.02), B.way(0, 1, 0), .28, .32, .06, 41, 9, up=B.way(0, 0, 1))
     for s in (-1, 1):
-        sac(B.c(s * .10, .32, .08), .085, scale=(1, 1, 1.35)); slop(B.c(s * .10, .32, .25), B.c(s * .21, .06, .14), .026, -.05, False)
+        tanks.append(sac(B.c(s * .10, .32, .08), .085, scale=(1, 1, 1.35)))
     base = B.c(.17, .16, .20)
     home = B.c(.25, -.34 + .03 * p.c, .30); up = V((.18, -.30, .78 if saws else .74)); at = lambda y, z: V((.14, y, z))
     if saws:                                  # it swings wide, bites into the trunk from the side, and slices through
@@ -39,7 +40,7 @@ def crew(p, tool, face):
     e, w, ax = B.c(.17, .16, .20), 0, 0
     long = .08 if saws else 0; e = bend(base, tip, .40 + long, .42 + long, (.15, .25, 1)); w = (tip - e).normalized(); ax = V((1, 0, 0))
     ball(night, *base, .055, seg=7); rod(tint, base, e, .038, .030, n=6); rod(chrome, e, tip, .032, .026, n=6); hinge(e, ax, .048, .13)
-    piston(base + B.way(0, .08, .04), mix(e, tip, .25) + V((0, .02, .06)), .034); piston(B.c(.17, -.02, .14), mix(base, e, .75), .034); slop(base + V((.03, .06, 0)), mix(e, tip, .5) + V((.03, 0, .04)), .020, .06, False, m=hose)
+    piston(base + B.way(0, .08, .04), mix(e, tip, .25) + V((0, .02, .06)), .034); piston(B.c(.17, -.02, .14), mix(base, e, .75), .034); feed(tanks[1], cuff(base, e, .62, .046, B.way(0, 1, 0), .05), .022, -.02)   # one tank drives the crane
     down = V((0, -.25, -1)).normalized(); collar(tip, down, .05, .08); spin = ((p.walk or 0) * 2 + (p.act or 0) * 11) * TAU / 8
     if tool == "claw":
         grip(tip, down, ax, .15 + .8 * dip if busy else .4, .62)
@@ -74,8 +75,10 @@ def crew(p, tool, face):
                     ball(pale, *(wr + V((0, -.02, -.10 if p.act < .72 else .10))), .095, lump=.35, seg=7)
         elif s < 0 and wipe:
             wr = mix(wr, q(-.06 - .10 * wipe, -.17, .06), min(1, wipe * 1.4))
-        e2, w2, a2 = arm(skin_, sh, wr, .235, .235, (s, .6, -.1), .055, steel=s < 0); hand(skin_, wr, w2, a2, .10, 3, .6, .2, thumb=False)
-        blob(tint, sh + V((s * .02, 0, .045)), .085, (1.1, 1.1, .6), B.Rc, 0, 8)
+        e2, w2, a2 = brawn(gum, sh, wr, .235, .235, (s, .6, -.1), .064, B.way(s, 0, .3), cap=skin_, fore=skin_, steel=s < 0, few=True); hand(skin_, wr, w2, a2, .10, 3, .6, .2, thumb=False)
+        pad = blob(tint, sh + B.way(s * .02, 0, .055), .092, (1.1, 1.1, .6), B.Rc, 0, 8)
+        if s < 0:                             # and the other its own arm
+            feed(tanks[0], land(pad, B.way(-.2, .7, .7)), .022, -.02)
 
 
 def builder(p):
@@ -92,19 +95,20 @@ def builder(p):
     bow = p.do(.10, beat(.12, .46, .22)); drop = p.do(0, [(0, .02), (.14, .10), (.24, 0), (.40, .14), (.90, .14)])
     B = body(p, .52, .36, .08, .22, .035, .035, p.do(0, [(0, .25), (.10, .25), (.36, -.1), (.50, 0), (.90, 0)], [(a, b * .3) for a, b, *_ in look]), bow, 0, drop)
     for s in (-1, 1):
-        leg(p, s, B.h(s * .11, 0, -.01), .19, (.10 * s if p.stands else 0) + .02, .27, .27, .085, hide, .25, shin=True)
+        leg(p, s, B.h(s * .11, 0, -.01), .19, (.10 * s if p.stands else 0) + .02, .27, .27, .090, hide, .25, shin=True, cut=gum)
         piston(B.h(s * .19, .10, .06), B.h(s * .16, .02, -.14), .030)
     blob(hide, B.pel, .125, (1.2, .95, .8), B.Rp, .06, 10); collar(B.pel + V((0, 0, .07)), B.mid - B.pel, .135, .06)
-    blob(hide, B.mid, .14, (1.1, .95, 1.1), B.Rc, .06, 10); blob(hide, B.c(0, .01, .01), .17, (1.25, .85, .85), B.Rc, .06, 11)
+    blob(paunch, B.mid, .15, (1.1, 1.0, 1.05), B.Rc, .06, 10); thorax(B, hide, gum, .56, few=True, spine=False)
     f = frame(B.c(0, -.145, -.05), B.way(0, -1, .02), B.way(0, 0, 1)); chip(tint, f, 0, -.02, 0, .23, .30, .04, .92); maw(f[0] + f[3] * .045 + f[2] * .03, f[3], .06, 7)
     curtain(dyed, B.h(-.14, -.13, .07), B.h(.14, -.13, .07), .27, 2, .020, .03, B.Rp @ V((0, -1, 0)), .2)
     H = turned(p.do(0, [(0, .5), (.10, .5), (.30, 0), (.90, 0)], look), p.do(.05, [(0, 0), (.10, 0), (.36, .45), (.90, .45)], [(0, .05)])); hd = B.c(0, -.07, .27); q = lambda *z: hd + H @ V(z); tube(hide, [B.c(0, .02, .12), hd], [.075, .065], 6)
     blob(hide, hd, .115, (1, 1.05, 1), H, .05, 10); eyes([q(-.05, -.105, .01), q(.05, -.105, .01), q(0, -.115, .045)], .024); tube(gum, [q(0, -.10, -.04), q(0, -.16, -.10), q(.03, -.13, -.17)], [.03, .026, .012], 5)
     ball(tint, *q(0, .01, .035), .135, (1, 1, .85), H.to_euler(), seg=12, cut=0); box(tint, *q(0, -.10, .03), .24, .12, .025, 0, H.to_euler(), top=.8)
     # The pump with its tanks, and the rack of plates below them
+    tanks = []
     greeble(B.c(0, .20, .02), B.way(0, 1, 0), .28, .26, .06, 41, 7, up=B.way(0, 0, 1))
     for s in (-1, 1):
-        sac(B.c(s * .12, .27, .12), .075, scale=(1, 1, 1.3)); slop(B.c(s * .12, .27, .26), B.c(s * .21, .06, .14), .024, -.05, False)
+        tanks.append(sac(B.c(s * .12, .27, .12), .075, scale=(1, 1, 1.3)))
     rack = lambda z: B.c(.02, .38, z)
     def plate(c, out, up, k=1.0):
         g = frame(c, out, up); chip(plank, g, 0, 0, -.045, .36 * k, .25 * k, .09); chip(carved2, g, .12 * k, 0, .046, .05, .26 * k, .02); chip(carved2, g, -.12 * k, 0, .046, .05, .26 * k, .02); chip(night, g, 0, 0, -.057, .24 * k, .18 * k, .012)
@@ -119,7 +123,7 @@ def builder(p):
     tip = p.do(high, [(0, top + V((0, 0, .02))), (.06, top), (.10, top), (.22, B.c(.16, .02, .74)), (.36, spot + V((0, .02, .36)), "out"), (.42, spot + V((0, 0, .21)), "in"), (.48, spot + V((0, 0, .21))), (.58, B.c(.34, .02, .60)), (.88, B.c(.34, .02, .60))], [(0, high)])
     e = bend(base, tip, .42, .46, (.35, .25, 1)); ax = V((1, 0, 0))
     ball(night, *base, .055, seg=7); rod(tint, base, e, .044, .034, n=6); rod(chrome, e, tip, .036, .028, n=6); hinge(e, ax, .054, .14)
-    piston(base + B.way(0, .08, .04), mix(e, tip, .30) + V((0, .02, .05)), .034); slop(base + V((.03, .06, 0)), mix(e, tip, .5) + V((.03, 0, .04)), .020, .06, False, m=hose)
+    piston(base + B.way(0, .08, .04), mix(e, tip, .30) + V((0, .02, .05)), .034); feed(tanks[1], cuff(base, e, .62, .046, B.way(0, 1, 0), .05), .022, -.02)   # one tank drives the crane
     down = p.do(V((0, -.1, -1)), [(0, B.way(0, 0, -1)), (.10, B.way(0, 0, -1)), (.22, (0, .5, -.9)), (.36, (0, -.1, -1)), (.48, (0, 0, -1)), (.60, (0, -.2, -1)), (.88, (0, -.2, -1))])
     grip(tip, down, ax, p.do(.3, [(0, 0), (.06, 0), (.10, .8), (.43, .8), (.48, 0), (.60, .6), (.88, .6)]), .58)
     if p.act is not None:
@@ -139,8 +143,10 @@ def builder(p):
             wr = p.do(swing, [(0, (-.26, -.24, .56)), (.30, (-.26, -.24, .56)), (.44, (-.17, -.46, .26)), (.92, (-.17, -.46, .26))], [(0, (-.06, -.32, .62))])
         else:
             wr = p.do(swing, beat(V((.30, -.14, 1.06)), V((.11, -.42, .38)), V((.28, -.26, .60))), [(a, V((.10, -.34, .70 + .13 * b))) for a, b, *_ in tap])
-        e2, w2, a2 = arm(hide, sh, wr, .245, .245, (s, .6, -.1), .055, steel=s < 0); hand(hide, wr, w2, a2, .10, 3, .8 if s > 0 else .3, .2, thumb=False)
-        blob(tint, sh + V((s * .02, 0, .045)), .085, (1.1, 1.1, .6), B.Rc, 0, 8)
+        e2, w2, a2 = brawn(gum, sh, wr, .245, .245, (s, .6, -.1), .064, B.way(s, 0, .3), cap=hide, fore=hide, steel=s < 0, few=True); hand(hide, wr, w2, a2, .10, 3, .8 if s > 0 else .3, .2, thumb=False)
+        pad = blob(tint, sh + B.way(s * .02, 0, .055), .092, (1.1, 1.1, .6), B.Rc, 0, 8)
+        if s < 0:                             # and the other its own arm
+            feed(tanks[0], land(pad, B.way(-.2, .7, .7)), .022, -.02)
         if s > 0:
             o = p.do(V((0, -1, .35)), beat(V((-.1, .35, 1)), V((-.25, -1, -.12)), V((0, -1, .5))), [(0, (-1, -.25, .15))]).normalized(); c = wr + V((0, 0, -.05)); far = c + o * .24
             rod(chrome, c - o * .06, far, .020, n=5); side = o.cross(V((1, 0, 0))).normalized(); rod(night, far - side * .10, far + side * .10, .060, n=8); rod(tint, far - side * .035, far + side * .035, .066, n=8)

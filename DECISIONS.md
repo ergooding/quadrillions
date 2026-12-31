@@ -10,6 +10,19 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-31
 
+### Tubes have a clear start and end
+- **Decided by Evan:** tubes that are meant to connect to something have a clearly defined start and end point.
+- **Result:** in `main`, for the units in use and the Mauler, upgrades included. Hoses go from one chrome socket to another, and each socket sits on the part it moves with. The rule is in "Hoses have two ends" in `art/CLAUDE.md`.
+- **Unconfirmed:** what each hose connects, such as a tank and the arm it drives, and that some units have one hose less than before. Units that are set aside still have the old hoses.
+
+### All units in use get clear muscles
+- **Decided by Evan:** the Mauler's new look is fun, and the other units in use are reworked with the same principles.
+- **Result:** in `main`, for the Breaker, Strider, Warden, Grinder, Marksman, worker, woodcutter and quarrier.
+- **Unconfirmed:**
+  - The Stalker keeps its look, because Evan called it very successful. Only its hose changed.
+  - The Grinder's body stays soft, and only its three borrowed arms and its legs are muscled.
+  - The Breaker's and the Strider's raw muscle is a darker red, because the usual one was lost beside orange. The Strider's four legs are of muscle instead of grey, and the Marksman's legs are in its color.
+
 ### Locals need room to fight too
 This changes "Two light units fill a spot like a medium one", where it said that it doesn't count for locals.
 - **Decided by Evan:** melee units could still stack up in a single spot, and the limit was meant for the enemies as well.
@@ -64,7 +77,7 @@ Follows from "Harvest asks for far more, and rockets keep going by themselves".
 ### Clear muscles beside the globs
 - **Decided by Evan:** the globby look of the units stays, with some contrast from well-defined, clear musculature, which makes designs pop. The Stalker is very successful at it. The Mauler gets it next, and what is learned from it is written down for later models.
 - **Result:** in `main`, for the Mauler and what its upgrades add. The tips are in "Muscle against globs" in `art/CLAUDE.md`.
-- **Unconfirmed:** the design. That its shoulder blades, one upper arm and its calves are raw and red, that its belly is soft and pale, and that its legs are in its color instead of grey. That the wooden beam, the sling and one of the two sacs are gone, because they hid its back. That Hide lies along the muscles, and Wall of Flesh only adds soft flesh around its waist, with one mouth instead of two. Which units follow.
+- **Unconfirmed:** the design. That its shoulder blades, one upper arm and its calves are raw and red, that its belly is soft and pale, and that its legs are in its color instead of grey. That the wooden beam, the sling and one of the two sacs are gone, because they hid its back. That Hide lies along the muscles, and Wall of Flesh only adds soft flesh around its waist, with one mouth instead of two. (Which units follow is since settled, see "All units in use get clear muscles".)
 
 ### Harvest asks for far more, and rockets keep going by themselves
 - **Decided by Evan:** what has to be sent to orbit to complete a Harvest mission goes up 10 to 20 times. Rockets can be scheduled to go again and again, instead of being launched by hand each time.

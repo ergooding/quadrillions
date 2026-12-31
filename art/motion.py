@@ -144,4 +144,4 @@ def spike(m, a, b, r, n=6):
 
 
 def horn(m, pts, r, n=7):
-    tube(m, pts, [r * (1 - i / (len(pts) - 1)) + .003 for i in range(len(pts))], n)
+    tube(m, pts, [r * (1 - i / (len(pts) - 1)) + .003 for i in range(len(pts))], n, steps=2)
