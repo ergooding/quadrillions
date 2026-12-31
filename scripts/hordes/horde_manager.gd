@@ -104,6 +104,8 @@ const TURNS: float = 2.5
 const BELOW: float = 0.3
 ## The share of the time between two blows that they take for the first one at a building.
 const FIRST_SWING: float = 0.5
+## How high up somebody a blow lands, as a share of the height, unless the data file says.
+const BLOW_HEIGHT: float = 0.6
 
 ## How fast somebody who is dragged is lifted off the ground.
 const PULL_LIFT: float = 4.0
@@ -939,9 +941,10 @@ func _update_attacking(u: HordeUnit) -> void:
 			shots.fire(_muzzle_of(u, spot), spot, attack, Vector3.ZERO, Shots.WALL_HEIGHT)
 		elif sounds != null:
 			sounds.struck(u, u.data, u.position)
-		if attack.impact != null:
+		if attack.impact_look() != null:
 			_show_impact(u, spot, (u.attack_target.get_meta("building_data") as BuildingData).made_of())
-			BuildingLook.of(u.attack_target).jolt(u.facing * attack.impact.jolt)
+			if attack.impact != null:
+				BuildingLook.of(u.attack_target).jolt(u.facing * attack.impact.jolt)
 		var struck := u.attack_target
 		var thorns := ThornsAbility.of(struck.get_meta("building_data"))
 		_hit_or_splash(
@@ -1003,15 +1006,28 @@ func _turn_to(u: HordeUnit, way: Vector3, frames: int) -> void:
 		u.facing = u.facing.rotated(Vector3.UP, clampf(turn, -most, most))
 
 
-## Where a large one strikes something at a spot. what is the material of that.
+## Where one strikes something by hand at a spot. what is the material of that.
 func _show_impact(u: HordeUnit, spot: Vector3, what: Substance) -> void:
-	var look := u.weapon.ability.impact
-	if shots == null:
+	var look := u.weapon.ability.impact_look()
+	if shots == null or not u.is_seen:
 		return
-	var at := Vector3(spot.x, u.floor_height + u.data.arm_height * u.size, spot.z)
-	shots.strike(at, u.facing, look, what)
+	var high := u.data.arm_height if u.data.arm_height > 0.0 else u.data.height * BLOW_HEIGHT
+	var at := Vector3(spot.x, u.floor_height + high * u.size, spot.z)
+	shots.strike(at, u.facing, look, what, u.weapon.ability.impact_size())
 	if look.shake > 0.0:
 		struck_hard.emit(spot, look.shake)
+
+
+## The same where one of the player's strikes a local. way is where the blow goes, and most how high
+## up the arm is that struck.
+func show_blow(
+		unit: HordeUnit, at: Vector3, way: Vector3, attack: AttackAbility, most: float = INF) -> void:
+	if shots == null or not unit.is_seen:
+		return
+	way.y = 0.0
+	at -= unit.facing * unit.backed
+	at.y = minf(Terrain.ground_height(at) + unit.data.height * unit.size * BLOW_HEIGHT, most)
+	shots.strike(at, way.normalized(), attack.impact_look(), unit.data.made_of(), attack.impact_size())
 
 
 ## One who waits for room at a building shoots over the others, or presses on from behind.
@@ -1125,7 +1141,7 @@ func _update_fighting(u: HordeUnit) -> void:
 			shots.fire(_muzzle_of(u, spot), spot, attack)
 		elif sounds != null:
 			sounds.struck(u, u.data, u.position)
-		if attack.impact != null:
+		if attack.impact_look() != null:
 			_show_impact(u, spot, foe.data.made_of())
 		var force := _charge_force(u)
 		unit_manager.damage(
@@ -1512,6 +1528,8 @@ func sweep(
 	for unit: HordeUnit in index.around(from, attack.reach):
 		var spot := unit.spot_towards(from)
 		if attack.is_in_sweep(from, facing, spot):
+			if attack.impact_look() != null:
+				show_blow(unit, spot, spot - from, attack)
 			damage_unit(unit, damage * attack.share_at(from, spot), unit.drawn_position() - from, attack, count)
 
 

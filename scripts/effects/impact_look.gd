@@ -1,5 +1,6 @@
-## ImpactLook — what one sees where a heavy blow by hand lands, so that it is clear what was hit.
-## A setting of AttackAbility; the files are in resources/impact_looks/. Shots draws them, and what
+## ImpactLook — what one sees where a blow by hand lands, so that it is clear what was hit.
+## Heavy ones have theirs as a setting of AttackAbility, and all others share one per type of damage,
+## see AttackAbility.impact_look. The files are in resources/impact_looks/. Shots draws them, and what
 ## flies off depends on the Substance that was hit. It decides nothing.
 class_name ImpactLook
 extends Resource
@@ -7,6 +8,9 @@ extends Resource
 ## How large the flash is, in world units, and how many rays shoot out around it.
 @export var flash: float = 1.2
 @export var rays: int = 8
+## How long the mark of a blade is that cuts across what was hit, and of a point that goes into it.
+@export var cut: float = 0.0
+@export var stab: float = 0.0
 ## Sparks from metal, or pieces of anything else, and how fast they fly.
 @export var pieces: int = 12
 @export var speed: float = 6.0
@@ -19,3 +23,5 @@ extends Resource
 ## How far a building is pushed, in world units, and how large an explosion the camera feels.
 @export var jolt: float = 0.08
 @export var shake: float = 0.0
+## Many strike like this at once, so a few are left out where they come too densely. See Shots.strike.
+@export var is_common: bool = false

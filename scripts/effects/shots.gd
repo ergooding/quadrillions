@@ -32,6 +32,12 @@ const BOLT_STRAYS: float = 0.8
 const MOST_BOLTS: int = 40
 ## Seconds until ice or a cloud can come again in the same cell, so that many shots don't hide the fight.
 const LEFT_AGAIN: float = 0.5
+## Seconds until a common blow can show again in the same quarter of a cell, and how many of them
+## can in one tick, so that a crowd at a wall doesn't turn into one bright line.
+const BLOW_AGAIN: float = 0.15
+const MOST_BLOWS: int = 5
+## How far such a blow is drawn towards the camera from where it lands.
+const TO_CAMERA: float = 0.45
 const GLINT := Color(1.0, 0.85, 0.5)
 const EARTH := Color(0.075, 0.055, 0.04)
 const SMOKE := Color(0.20, 0.19, 0.18)
@@ -83,6 +89,8 @@ var _brightness: PackedFloat32Array = PackedFloat32Array()
 var _light_left: PackedFloat32Array = PackedFloat32Array()
 var _next_light: int = 0
 var _bolts_now: int = 0
+var _blows_now: int = 0
+var _blow_at: Dictionary = {}   # quarter of a cell -> when a common blow last showed there
 
 
 func _ready() -> void:
@@ -148,6 +156,7 @@ func _process(delta: float) -> void:
 ## Shells land in step with the rest of the fight.
 func _physics_process(delta: float) -> void:
 	_bolts_now = 0
+	_blows_now = 0
 	for shell: Shell in _shells:
 		shell.age += delta
 		if shell.enemy != null:
@@ -510,21 +519,51 @@ func smolder(from: Vector3, size: float) -> void:
 		-0.5, 0.0, randf_range(0.4, 0.8), Color(1.0, 0.6, 0.15))
 
 
-## A heavy blow lands, height included: a flash with rays, and what comes off the material that was hit.
-## way is where the blow goes, and what is null for the ground.
-func strike(at: Vector3, way: Vector3, look: ImpactLook, what: Substance) -> void:
+## Whether a common blow at a spot shows: only where the camera looks, and not too many at once.
+func _shows_blow(at: Vector3) -> bool:
+	if _blows_now >= MOST_BLOWS:
+		return false
+	var spot := Vector2i(floori(at.x * 2.0), floori(at.z * 2.0))
+	if _clock - float(_blow_at.get(spot, -INF)) < BLOW_AGAIN:
+		return false
+	var camera := get_viewport().get_camera_3d()
+	if camera == null or not camera.is_position_in_frustum(at):
+		return false
+	_blows_now += 1
+	_blow_at[spot] = _clock
+	return true
+
+
+## A blow lands, height included: a flash with rays, and what comes off the material that was hit.
+## way is where the blow goes, what is null for the ground, and size is how large it is drawn.
+func strike(at: Vector3, way: Vector3, look: ImpactLook, what: Substance, size: float = 1.0) -> void:
+	if look.is_common and not _shows_blow(at):
+		return
 	var back := (Vector3.UP * 0.35 - way).normalized()
 	at += back * 0.12   # in front of what it hit
+	if look.is_common:
+		# Bodies in a crowd stand so close that they would hide it.
+		at += at.direction_to(get_viewport().get_camera_3d().global_position) * TO_CAMERA
 	var color := EARTH.lightened(0.12) if what == null else what.chips
 	var glow := GLINT if what == null or what.sparks else color.lightened(0.35)
-	_add(Bit.FLASH, at, Vector3.ZERO, look.flash, look.flash * 0.55, 0.0, 0.0, 0.2, glow)
+	var flash := look.flash * size
+	_add(Bit.FLASH, at, Vector3.ZERO, flash, flash * 0.55, 0.0, 0.0, 0.2, glow)
 	var side := way.cross(Vector3.UP).normalized() if absf(way.y) < 0.9 else Vector3.RIGHT
 	var up := side.cross(way).normalized()
+	if look.cut > 0.0:
+		# Down across it from one side or the other, in front of everything that flies off.
+		var along := (side * (1.0 if randf() < 0.5 else -1.0) - up * randf_range(0.3, 0.9)).normalized()
+		var long := look.cut * size
+		_add(Bit.STREAK, at + back * 0.1 - along * long * 0.6, along * long / 0.17, long * 0.09, long, 0.0, -0.04,
+			0.2, glow.lightened(0.5))
+	if look.stab > 0.0:
+		var long := look.stab * size
+		_add(Bit.STREAK, at - way * long, way * long / 0.13, long * 0.08, long, 0.0, -0.03, 0.15, glow.lightened(0.5))
 	for i: int in range(look.rays):
 		var turn := (i + randf_range(-0.25, 0.25)) * TAU / look.rays
 		var out := (side * cos(turn) + up * sin(turn) + back * 0.4).normalized()
-		var length := look.flash * randf_range(0.7, 1.2)
-		_add(Bit.STREAK, at, out * length / 0.09, look.flash * 0.09, length * 0.8, 0.0, 0.0,
+		var length := flash * randf_range(0.7, 1.2)
+		_add(Bit.STREAK, at, out * length / 0.09, flash * 0.09, length * 0.8, 0.0, 0.0,
 			randf_range(0.10, 0.16), glow)
 	for i: int in range(look.pieces):
 		var out := (back + _anywhere(1.0) * look.spread + Vector3.UP * 0.35 * look.spread).normalized()
@@ -536,8 +575,8 @@ func strike(at: Vector3, way: Vector3, look: ImpactLook, what: Substance) -> voi
 			_add(Bit.CHUNK, at, out * speed * 0.6, randf_range(0.07, 0.16), 0.05, 13.0, after,
 				randf_range(0.4, 0.75), color.lerp(color.darkened(0.5), randf()))
 	for i: int in range(look.dust):
-		_add(Bit.SMOKE, at + side * randf_range(-0.5, 0.5) * look.flash, _anywhere(1.4) + back * 1.5,
-			look.flash * 0.15, look.flash * randf_range(0.3, 0.5), 0.0, randf() * look.lasts,
+		_add(Bit.SMOKE, at + side * randf_range(-0.5, 0.5) * flash, _anywhere(1.4) + back * 1.5,
+			flash * 0.15, flash * randf_range(0.3, 0.5), 0.0, randf() * look.lasts,
 			randf_range(0.5, 0.9), EARTH.lightened(0.22))
 
 
