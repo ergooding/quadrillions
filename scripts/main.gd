@@ -662,7 +662,8 @@ func _build_horde_manager() -> void:
 		if not _vision.sees(at):
 			return
 		Explosion.fire(self, at, push.radius, color)
-		_camera_rig.shake(at, push.radius))
+		_camera_rig.shake(at, push.radius)
+		Settings.feed.blast(Terrain.lift(at), push.radius, _camera_rig.get_camera()))
 
 
 func _build_tower_system() -> void:

@@ -4,7 +4,7 @@
 class_name SettingsWindow
 extends ModalWindow
 
-const WINDOW_SIZE := Vector2(680.0, 420.0)
+const WINDOW_SIZE := Vector2(680.0, 446.0)
 const ROW: float = 26.0
 const TAB_HEIGHT: float = 28.0
 ## What the size of the interface can be, in the order of clicks.
@@ -22,6 +22,7 @@ const ROWS: Array[Array] = [
 	[&"feed_afterimage", "Afterimage", "What moves leaves a short trail, as the tube fades slowly.", 0.0, 1.0],
 	[&"feed_softness", "Softness", "How little detail the tape kept.", 0.0, 1.0],
 	[&"feed_glass", "Glass", "The bowed rim of the tube. Near it, shapes and colors warp.", 0.0, 1.0],
+	[&"feed_blasts", "Explosions", "How much explosions near the camera upset the picture.", 0.0, 1.0],
 	[&"camera_sway", "Camera wobble", "It swings like a drone each time it has moved, and big explosions rattle it.", 0.0, 1.0],
 	[&"feed_readout", "Camera readout", "Clock, heading and height, written into the picture."],
 	[&"feed_over_interface", "Over the interface", "Off keeps buttons and text sharp, and only the world looks like that."],

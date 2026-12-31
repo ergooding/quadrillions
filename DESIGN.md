@@ -105,6 +105,7 @@ The game looks like a comic: light in hard steps, cool shade, strong colors and 
 
 ### The drone feed
 The game can look as if a drone sent it by antenna to a television of the 1980s: tape with bleeding colors, snow, echoes and torn lines, on a tube with visible lines and dark, rounded corners. Bright things glow, what moves leaves a short afterimage, the picture is a little soft, and the tube has a bowed rim with a reflection. Towards the rim its thick glass warps the picture: shapes stretch and then get squeezed together, edges get red and blue fringes, colors drift and it gets a little less sharp. The middle stays straight. At first only the world looks like that, and not the interface. A readout, which can be turned off, shows whether it records or is paused, the time, and the heading and height of the camera.
+- **Explosions upset the reception**, the more the bigger they are and the closer to the camera: for up to about a second lines tear and jump around the height where it went off, it snows, and colors turn and get lost. In a long barrage each does less.
 - **F3 turns it on and off**, and its strength fades it in and out.
 - It changes nothing about the game. Clicks land on what is seen under the cursor, also where the picture is bent. Over the interface only the colors warp and not the shapes, so that buttons stay where they seem to be.
 
@@ -125,7 +126,7 @@ The player hears the battle through the microphone of the drone that films it. I
 
 ## Settings
 F10 or the menu open the settings, which pause the game. They take effect at once, and are kept for the next time.
-- **Drone feed**: on or off, strength, interference (how bad the reception is), glow, afterimage, softness, glass, how much the camera wobbles, the readout, and whether it lies over the interface or only over the world. The wobble is like that of a drone: the camera leans into each movement and swings for about a second where it stops. While the ground is dragged along it stays under the cursor. Big explosions shove it away and rattle it, the more the closer they are. Without the drone feed the camera is steady.
+- **Drone feed**: on or off, strength, interference (how bad the reception is), glow, afterimage, softness, glass, how much explosions upset it, how much the camera wobbles, the readout, and whether it lies over the interface or only over the world. The wobble is like that of a drone: the camera leans into each movement and swings for about a second where it stops. While the ground is dragged along it stays under the cursor. Big explosions shove it away and rattle it, the more the closer they are. Without the drone feed the camera is steady.
 - **Microphone**: how tinny the battle sounds, how loud the crackle is, how often it snaps, how much more it does in a fight, how much loud sounds break up, and the hiss. While this page is open, single shots, blows and explosions are heard, to try it out.
 - **Interface size**: from 100% down to 60%, so that panels and letters take less of the window and more of the map shows.
 - **Saving, updates, window and camera**: whether runs save themselves, whether the game looks for updates, full screen, whether the edges of the window move the camera, and how fast it moves.

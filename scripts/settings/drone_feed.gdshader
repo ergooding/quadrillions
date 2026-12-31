@@ -18,6 +18,9 @@ uniform float glass : hint_range(0.0, 1.0) = 0.7;
 // How far the glass bends the picture. 0 while it lies over the interface, or buttons wouldn't
 // be where they seem to be.
 uniform float bending : hint_range(0.0, 1.0) = 0.0;
+// How badly an explosion upsets the reception right now, and at which height of the picture.
+uniform float jam : hint_range(0.0, 1.0) = 0.0;
+uniform float jam_at = 0.5;
 // The share of the frame before that the tube still shows.
 uniform float kept : hint_range(0.0, 1.0) = 0.0;
 
@@ -91,7 +94,9 @@ void fragment() {
 	float thick = near * near * glass * present();
 	vec2 bent = bend(off, near) * 0.5 + 0.5;
 	vec2 uv = bent;
-	float blur = softness * present() * 1.4 + thick * 0.7;
+	// An explosion upsets the lines around it, and a strong one all of them.
+	float hit = jam * exp(-pow((uv.y - jam_at) / mix(0.10, 0.90, jam), 2.0));
+	float blur = softness * present() * 1.4 + thick * 0.7 + hit * 1.2;
 
 	// The tape: lines shiver a little, and now and then a band of them tears while it wanders up.
 	float shiver = (random(vec2(line, frame)) - 0.5) * 0.0022;
@@ -100,6 +105,13 @@ void fragment() {
 	float band = exp(-pow((uv.y - band_at) / 0.035, 2.0)) * spell;
 	float tear = band * (random(vec2(line, frame + 31.0)) * 0.5 + 0.5) * 0.075;
 	uv.x += (shiver * (0.4 + interference) + tear) * unit * strength;
+	// Strips of lines jump aside, every line shakes, the top leans over and the picture bounces.
+	float beat = mod(floor(TIME * 14.0), 997.0);
+	float strip = floor(line / 9.0 + random(vec2(beat, 3.0)));
+	float jump = (random(vec2(strip, beat)) - 0.5) * step(0.45, random(vec2(strip, beat + 41.0)));
+	uv.x += hit * (jump * 0.36 + (random(vec2(line, frame + 11.0)) - 0.5) * 0.030) * unit;
+	uv.x += jam * jam * 0.16 * exp(-uv.y * 5.0) * sin(TIME * 11.0) * unit;
+	uv.y += jam * jam * 0.030 * sin(TIME * 17.0);
 
 	// Brightness is a little soft, and color far softer and late.
 	float reach = (0.0018 * strength + 0.0022 * softness * present()) * unit;
@@ -110,24 +122,31 @@ void fragment() {
 	light += (got.x - receive(uv - vec2(reach * 3.0, 0.0), blur).x) * 0.30 * strength;
 	vec2 tint = vec2(0.0);
 	for (int i = 0; i < 5; i++) {
-		tint += receive(uv + vec2((float(i) - 3.3) * 0.0052 * unit * strength, 0.0), blur).yz * 0.2;
+		tint += receive(uv + vec2(((float(i) - 3.3) * 0.0052 * strength - hit * 0.030) * unit, 0.0), blur).yz * 0.2;
 	}
 	// The antenna also gets the picture by way of a hill, a moment later.
 	float echo = receive(uv - vec2(0.030 * unit, 0.0), blur).x - got.x;
-	light += echo * 0.30 * strength * interference;
+	light += echo * (0.30 * strength * interference + 0.45 * hit);
 
 	// Snow, and bright scratches where the tape lost its coating.
 	float grain = random(vec2(floor(FRAGCOORD.x / (pitch * 1.5)), line) + frame * vec2(17.0, 59.0)) - 0.5;
-	light += grain * (0.05 + 0.13 * interference + band * 0.7) * strength;
-	float scratch = step(0.9994 - 0.0022 * interference - band * 0.05,
+	light += grain * ((0.05 + 0.13 * interference + band * 0.7) * strength + 0.42 * hit);
+	float scratch = step(0.9994 - 0.0022 * interference - band * 0.05 - hit * 0.03,
 		random(vec2(floor(uv.x / unit * mix(8.0, 26.0, random(vec2(line, frame + 5.0))) + random(vec2(frame, line))), line) + frame * vec2(3.0, 11.0)));
-	light += scratch * random(vec2(FRAGCOORD.x, line)) * 0.45 * strength;
+	light += scratch * random(vec2(FRAGCOORD.x, line)) * (0.45 * strength + 0.35 * hit);
+	// It gets darker and never brighter, so that a barrage doesn't flash.
+	light *= 1.0 - 0.30 * hit;
 
 	// Magnets pulled at the tube, so its colors are off near the rim, another way on each side.
 	float around = atan(off.y, off.x) + 0.6 * sin(TIME * 0.13);
 	float turn = 1.1 * thick * sin(around * 2.0);
 	tint = mat2(vec2(cos(turn), sin(turn)), vec2(-sin(turn), cos(turn))) * tint;
 	tint += vec2(cos(around), sin(around)) * thick * 0.14 * (0.25 + light);
+
+	// Without a clean signal the colors turn, and then they are lost.
+	float lost = hit * 2.2 * sin(line * 0.06 + TIME * 7.0);
+	tint = mat2(vec2(cos(lost), sin(lost)), vec2(-sin(lost), cos(lost))) * tint;
+	tint *= 1.0 - smoothstep(0.35, 0.90, hit) * 0.85;
 
 	// Colors of old tape: paler blacks, a little less color.
 	light = mix(light, light * 0.90 + 0.05, strength);

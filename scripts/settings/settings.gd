@@ -19,6 +19,7 @@ const DEFAULTS: Dictionary = {
 	&"feed_afterimage": 0.1,
 	&"feed_softness": 0.15,
 	&"feed_glass": 0.5,
+	&"feed_blasts": 0.6,      ## how much explosions near the camera upset it
 	&"camera_sway": 0.2,      ## from 0 to 1, only while the feed is on; see CameraSway
 	&"feed_readout": true,    ## the recording lamp, clock and heading in the picture
 	&"feed_over_interface": false,
@@ -44,6 +45,9 @@ const DEFAULTS: Dictionary = {
 	&"record_fights": true,   ## see FightRecorder
 }
 
+## Told about explosions by main.gd.
+var feed: DroneFeed = null
+
 var _values: Dictionary = DEFAULTS.duplicate()
 var _is_saved: bool = true
 
@@ -56,7 +60,8 @@ func _ready() -> void:
 		_apply_window()
 	_apply_size()
 	get_tree().root.size_changed.connect(_apply_size)
-	add_child(DroneFeed.new())
+	feed = DroneFeed.new()
+	add_child(feed)
 
 
 func _notification(what: int) -> void:

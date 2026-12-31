@@ -10,6 +10,11 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-31
 
+### Explosions upset the drone feed
+- **Decided by Evan:** explosions around the camera cause fitting problems on the VHS feed, with a setting of its own under the drone options.
+- **Result:** in `main`, as "Explosions" on the page "Drone feed".
+- **Unconfirmed:** what the problems are: torn and jumping lines, snow, colors that turn and get lost, and a picture that bounces and gets darker, for up to about a second. That it starts at 60%. That size and distance to the camera decide how much, that each does less in a long barrage, and that explosions the player can't see do nothing. That moving the slider shows an example.
+
 ### Monstrous, but everything has a function
 - **Decided by Evan:** while the units are monstrous, everything on them must appear to have a function.
 - **Result:** in `main`, for the units in use and the Mauler, upgrades included. The rule is in "Every part has a job" in `art/CLAUDE.md`.
