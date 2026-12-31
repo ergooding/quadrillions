@@ -71,7 +71,7 @@ func _entity(data: EntityData, group: String, path: String, people: Civilization
 	var attack := AttackAbility.of(data)
 	if attack != null and attack.interval > 0.0:
 		var members: int = data.get("members") if data is UnitData else 1
-		result["per_second"] = attack.damage * attack.salvo * members / attack.interval
+		result["per_second"] = attack.damage * attack.salvo * members / attack.mean_interval()
 		result["interval"] = attack.interval
 	if data is UnitData:
 		result["retired"] = data.is_retired

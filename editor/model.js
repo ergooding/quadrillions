@@ -90,6 +90,18 @@ void main() {
   function levels() {
     if (!root || !entity) return;
     for (const c of entity.changes || []) if (!c.graft) root.traverse(o => { const m = o.name?.startsWith(c.id + '_') && /^(\d+)/.exec(o.name.slice(c.id.length + 1)); if (m) { const most = [...on].find(x => x.startsWith(c.id + '/')); o.visible = most ? +most.split('/')[1] >= +m[1] : false; } });
+    eye();
+  }
+  // An eye with guns in its pupil, as scripts/buildings/eye_look.gd sets it up: how far from the middle they stand, with three of them and with each one more, and how deep.
+  const RINGS = [.082, .102, .124, .15], STANDS_IN = .108;
+  function eye() {
+    const find = n => root.getObjectByName(n); if (!find('pupil_3')) return;
+    const more = +([...on].find(x => x.startsWith('speed/')) || '/0').split('/')[1], count = 3 + more;
+    for (let n = 3; n < 7; n++) find('pupil_' + n).visible = find('iris_' + n).visible = n === count;
+    ['gun_1', 'gun_2', 'gun_3', 'speed_1_gun', 'speed_2_gun', 'speed_3_gun'].forEach((n, i) => {
+      const at = i / count * 2 * Math.PI; find(n).visible = i < count;
+      find(n).position.set(Math.sin(at) * RINGS[more], Math.cos(at) * RINGS[more], find('pupil_3').position.z - STANDS_IN);
+    });
   }
   view.play = m => { motion = m; time = 0; paused = false; if (mixer) { mixer.stopAllAction(); if (m) actions[m].reset().play(); } };
   view.pause = p => paused = p ?? !paused; view.isPaused = () => paused; view.motion = () => motion;
