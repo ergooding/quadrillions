@@ -10,6 +10,16 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-31
 
+### Monstrous, but everything has a function
+- **Decided by Evan:** while the units are monstrous, everything on them must appear to have a function.
+- **Result:** in `main`, for the units in use and the Mauler, upgrades included. The rule is in "Every part has a job" in `art/CLAUDE.md`.
+- **Unconfirmed:**
+  - The chrome stays angular, but its random panels became armor plates, vents and pumps.
+  - The Marksman's four thin arms hold spare shells. The Stalker has an eye at the end of its tail, to look over walls. The Warden's second head looks backwards.
+  - The Breaker's Giant Killer and the Strider's Heavy Gun have hoses from their tanks to what these drive. The pistons at the workers' hips now reach the thighs.
+  - Gone are a spike and a spare mouth from the Mauler's upgrades, a rod from the Stalker's Keen Eyes, and balls of goo at the Strider's knees.
+- **Open:** the small hooked legs along the Stalker's tail touch nothing. They stayed, because Evan likes how the Stalker looks. Buildings and units that are set aside were not checked.
+
 ### Tubes have a clear start and end
 - **Decided by Evan:** tubes that are meant to connect to something have a clearly defined start and end point.
 - **Result:** in `main`, for the units in use and the Mauler, upgrades included. Hoses go from one chrome socket to another, and each socket sits on the part it moves with. The rule is in "Hoses have two ends" in `art/CLAUDE.md`.

@@ -81,7 +81,7 @@ def warden(p):
         leg(p, s, B.h(s * .13, 0, -.02), .19, (.16 * s if p.stands else 0) + (.10 if W else .02), .31, .30, .125, tskin, .26, shin=s > 0, cut=gum)
     # A soft belly between a chest and legs of muscle
     blob(paunch, B.pel, .18, (1.15, .95, .8), B.Rp, .05, 12); blob(paunch, B.mid, .22, (1.08, 1.0, 1.0), B.Rc, .05, 12); thorax(B, tskin, gum, .84)
-    collar(B.pel + V((0, 0, .09)), B.mid - B.pel, .20, .07); greeble(B.c(0, -.215, -.10), B.way(0, -1, 0), .26, .20, .05, 41, 5); greeble(B.c(0, .20, -.21), B.way(0, 1, 0), .24, .16, .06, 42, 4)
+    collar(B.pel + V((0, 0, .09)), B.mid - B.pel, .20, .07); armor(B.c(0, -.215, -.10), B.way(0, -1, 0), .26, .20); pump(B.c(0, .20, -.21), B.way(0, 1, 0), .24, .18)
     box(sack, *B.h(0, -.17, -.24), .17, .03, .26, 0, (B.Rp @ turned(0, .10 * p.c)).to_euler(), top=1.1)          # all the cloth it has
     # The head: a kettle hat that has been worn for so long that it healed over
     H = turned(p.do(0, None, [(0, 0), (.15, -.55), (.70, -.55), (.85, 0)]) if not W else p.do(0, None, [(0, 0), (.10, .5), (.30, .5), (.40, 0), (.65, -.5), (.85, -.5)]), .05 + bow * .2)
@@ -90,7 +90,7 @@ def warden(p):
     up = H @ V((0, 0, 1)); rod(chrome, q(0, 0, .085), q(0, 0, .115), .245, .225, n=12); rod(steel, q(0, 0, .11), q(0, 0, .215), .165, .10, n=10); ball(steel, *q(0, 0, .205), .10, (1, 1, .6), seg=9)
     rod(tint, q(0, 0, .115), q(0, 0, .145), .172, .165, n=10); spike(bone, q(0, 0, .24), q(0, .03, .40), .04)
     eyes([q(-.065, -.145, .03), q(.06, -.15, .025)], .034); maw(q(0, -.145, -.065), H @ V((0, -1, -.1)), .05, 7, .6)
-    ball(pink, *B.c(-.21, -.10, .20), .085, lump=.05, seg=9); eyes([B.c(-.23, -.185, .215)], .024)   # the other head, that didn't get far
+    ball(pink, *B.c(-.21, .10, .22), .085, lump=.05, seg=9); eyes([B.c(-.25, .175, .24), B.c(-.18, .18, .24)], .024)   # the other head didn't get far, and watches its back
     # The shield. It goes ahead of it in a wall, and hangs at its left the rest of the time
     y = p.c * .05
     c = V((.0, -.44 + push + (B.pel.y - .10) * .5, .575)) if W else V((.47, -.20 + y, .64 + .02 * p.s)) + V((B.pel.x, B.pel.y * .6, 0)) + p.do(V((0, 0, 0)), [(0, (.02, .20, .02), "in"), (.10, (.02, .22, .02)), (.40, (0, 0, 0)), (.66, (-.16, -.24, .10)), (.90, (-.18, -.26, .12))], [(0, (0, 0, 0)), (.15, (-.12, -.12, .06)), (.70, (-.12, -.12, .06)), (.85, (0, 0, 0))])
@@ -121,13 +121,13 @@ def warden(p):
     plate(steel, g + d * .08, d, edge, [(0, -.065), (long * .80, -.065), (long, .02), (long * .90, .145), (long * .70, .170), (long * .30, .090), (0, .07)], .024)
     plate(bright, g + d * .08, d, edge, [(long * .30, .070), (long * .70, .145), (long * .90, .120), (long, .012), (long * .92, .158), (long * .70, .195), (long * .30, .112)], .013)
     plate(night, g + d * .14, d, edge, [(0, -.01), (long * .55, -.01), (long * .55, .018), (0, .018)], .027)
-    piston(s0 + V((0, .10, .02)), e + V((0, .08, .02)), .036); feed((B.c(.05, .26, -.19), B.way(0, 1, .1)), (at(.30, -.12, -.06), -f[3]), .032, .04)   # from the pump on its back into the shield
+    piston(s0 + V((0, .10, .02)), e + V((0, .08, .02)), .036); feed((B.c(.06, .24, -.12), B.way(.3, 1, .6)), (at(.30, -.12, -.06), -f[3]), .032, .04)   # from the pump on its back into the shield
     with p.graft("1"):                                 # Thick Boards: a second door on the first
         for i in range(4):
             x = (i - 1.5) * .20; q_ = at(x, -.27 if i % 2 else -.24, .075); lean = Matrix.Rotation(math.atan(.60 * x), 3, f[2]) @ Matrix((f[1], f[2], f[3])).transposed(); box(oiled2 if i % 2 else oiled, *q_, .19, .36, .05, 0, lean.to_euler())
         for x in (-.44, .44):
             for z in (-.40, .40):
-                greeble(at(x, z, .05), f[3], .18, .18, .05, 60 + int(x * 10), 3, up=f[2])
+                armor(at(x, z, .05), f[3], .18, .18, .05, up=f[2], tinted=False)
         for s in (-1, 1):
             blob(steel, B.c(s * .33, 0, .16), .15, (1.15, 1.2, .6), B.Rc, .03, 9)
     with p.graft("2"):                                 # Long Blade: it goes on
@@ -142,7 +142,7 @@ def warden(p):
         for x in (-.52, .52):
             o = f[1] * (1 if x > 0 else -1)
             for z in (-.30, .30):
-                a = at(x, z, .02); greeble(a, f[3], .16, .20, .05, 66, 3, up=f[2]); tube(chrome, [a + f[2] * .07, a + f[2] * .07 + o * .13, a - f[2] * .02 + o * .15], [.035, .035, .02], 6); rod(cyan, a + f[3] * .06, a + f[3] * .085, .045, n=7)
+                a = at(x, z, .02); armor(a, f[3], .16, .20, .05, up=f[2], tinted=False); tube(chrome, [a + f[2] * .07, a + f[2] * .07 + o * .13, a - f[2] * .02 + o * .15], [.035, .035, .02], 6); rod(cyan, a + f[3] * .06, a + f[3] * .085, .045, n=7)
 
 
 # --- the Grinder -----------------------------------------------------------------------------

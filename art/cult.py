@@ -203,6 +203,34 @@ def greeble(o, out, w, d, h=.05, seed=1, n=9, up=(0, 0, 1), top=.86, tinted=True
         chip(tint, f, -q, b * .55, h, a * .75, b * .42, s * .06)
 
 
+def armor(o, out, w, d, h=.05, up=(0, 0, 1), tinted=True):
+    """A plate bolted down at its corners, over what must not be hit. Or what hits, on a hammer."""
+    f = frame(o, out, up)
+    chip(chrome, f, 0, 0, -h, w, d, h * 2, .86)
+    if tinted:
+        chip(tint, f, 0, 0, h * .9, w * .78, d * .22, h * .30)
+    for x in (-1, 1):
+        for y in (-1, 1):
+            bead(bright, f[0] + f[1] * x * w * .33 + f[2] * y * d * .33 + f[3] * h * 1.05, min(w, d) * .10, 5)
+
+
+def vent(o, out, w, d, h=.05, up=(0, 0, 1), n=3):
+    """Slats over a dark hole, where the heat of an engine or a gun gets out."""
+    f = frame(o, out, up)
+    chip(chrome, f, 0, 0, -h, w, d, h * 2, .92); chip(night, f, 0, 0, h, w * .80, d * .80, .008)
+    for i in range(n):
+        chip(bright, f, 0, ((i + .5) / n - .5) * d * .76, h, w * .80, d * .30 / n, h * .7, .8)
+
+
+def pump(o, out, w, d, h=.06, up=(0, 0, 1)):
+    """What drives the hoses: two cylinders in a block, under a valve in its color with a wheel on it."""
+    f = frame(o, out, up); at = lambda x, y, z: f[0] + f[1] * x + f[2] * y + f[3] * z
+    chip(chrome, f, 0, 0, -h, w, d, h * 2, .92)
+    for x in (-1, 1):
+        rod(night, at(x * w * .25, -d * .42, h), at(x * w * .25, d * .10, h), w * .17, n=7); rod(bright, at(x * w * .25, d * .08, h), at(x * w * .25, d * .34, h), w * .08, n=5)
+    chip(tint, f, 0, d * .34, h * .6, w * .74, d * .20, h * 1.1); rod(red, at(0, d * .34, h * 1.6), at(0, d * .34, h * 2.1), min(w, d) * .13, n=8)
+
+
 def collar(c, way, r, w=.05):
     c, way = V(c), V(way).normalized()
     rod(chrome, c - way * w / 2, c + way * w / 2, r, n=7)

@@ -44,7 +44,7 @@ Without Blender, such as in the cloud, `pip install bpy` does the same: run a sc
 Buildings are clean colony machines, onto which bone and flesh are grafted as they get better. Units are people of the cult, see below. Why: "Buildings look like colony machines that get grafted with native parts" and "An upgrade keeps what was there" in [DECISIONS.md](../DECISIONS.md).
 
 - **Natives are civilizations, and the player is the monster.** Natives are people with tools, uniforms and buildings that somebody takes care of. Never make them look tribal, animal or lesser, and borrow no symbols or dress of a real people. Everything soft and gross belongs to the player, with steel bolted on. So one can tell friend from foe.
-- **The player's units are people of a cult** that belong to many species: a human frame, pushed far, with one thing grown or built out of all proportion. Each has the round, toothed mouth of their god, sagging hoses with goo, and angular chrome full of small panels (`slop`, `sac`, `greeble`, `maw` in `cult.py`). Why: "The player's society is the cult of a monster god" in [DECISIONS.md](../DECISIONS.md).
+- **The player's units are people of a cult** that belong to many species: a human frame, pushed far, with one thing grown or built out of all proportion. Each has the round, toothed mouth of their god, sagging hoses with goo, and angular chrome machinery (`feed`, `sac`, `pump`, `vent`, `armor`, `maw` in `cult.py`). Why: "The player's society is the cult of a monster god" in [DECISIONS.md](../DECISIONS.md).
 - **Joints must show.** Arms need bones longer than the way to the hand, so that elbows bend, and hips, chest, head and wrists move one after another (`key` with a `lag`).
 - Each civilization has its own shapes, materials and one color of cloth (`cloth`, the `color` in the data file). Roles should be recognizable across all three: the bomber carries something that burns, the medic has a green light.
 - Use the materials in `kit.py`: grey `hull`, `pale` plates, yellow `paint`, warm windows (`glow`) and cyan lights. `tint` takes the `color` in the data file.
@@ -70,6 +70,17 @@ Evan likes globby units, and wants clear muscles beside that. The Stalker does i
 - **Not every body needs it.** On the Grinder the body stays soft and only the arms that work are muscled.
 - **It costs triangles**: about 50 for a muscle of 6 sides. Take them from what is made of tubes: `bead` is a small ball for a third of the price, `ring` a closed ring, and `steps=1` or `2` makes a `tube` cheaper.
 - Look at it from three sides, front, back and from 22 away, next to the Stalker. What only shows up close is not worth its triangles.
+
+### Every part has a job
+
+However monstrous it is, everything on a unit must look as if it does something. Why: "Monstrous, but everything has a function" in [DECISIONS.md](../DECISIONS.md).
+
+- Before you add a part, say in a few words what it is for. If you can't, leave it out. If one can't guess it from the picture, change its shape.
+- **Metal is a machine one can name**, in `cult.py`: `armor` over what must not be hit, `vent` where an engine or a gun gets hot, `pump` where hoses start. `greeble`, with its random panels, says nothing: only units that are set aside still have it.
+- **A piston spans a joint.** With both ends on the same bone it moves nothing.
+- **A tank feeds something**, through a hose one can follow. So does what an upgrade adds.
+- **Extra limbs, eyes and heads do work**: the Marksman's thin arms hold spare shells, and the Warden's second head watches its back.
+- Mouths eat, and what they eat fills the tanks. One is enough, unless a second has work of its own.
 
 ### Hoses have two ends
 
