@@ -161,7 +161,7 @@ func _add_card(place: int, title: String, missing: String, games: Array) -> void
 	card.size = Vector2((_cards.size.x - 10.0) * 0.5, CARD_HEIGHT)
 	card.position.x = place * (card.size.x + 10.0)
 	_cards.add_child(card)
-	var lines: Array[Array] = [[title, UiArt.GOLD]]
+	var lines: Array[Array] = [[title, UiArt.INK]]
 	if games.is_empty():
 		lines.append([missing, UiArt.TEXT_DIM])
 	elif SavedGames.problem(games[0]) != "":
@@ -193,7 +193,7 @@ func _add_card(place: int, title: String, missing: String, games: Array) -> void
 
 
 func _add_section(title: String, games: Array) -> void:
-	var heading := UiArt.label(title, UiArt.GOLD)
+	var heading := UiArt.label(title, UiArt.INK)
 	heading.custom_minimum_size.y = 30.0
 	heading.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	_list.add_child(heading)
@@ -214,7 +214,7 @@ func _make_row(head: Dictionary) -> Control:
 	about.position = Vector2(4.0, 30.0)
 	row.add_child(about)
 	var line := ColorRect.new()
-	line.color = UiArt.BRASS_DARK
+	line.color = UiArt.TRACE
 	line.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	line.offset_top = -2.0
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE

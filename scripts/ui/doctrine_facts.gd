@@ -17,7 +17,7 @@ static func touching(data: EntityData) -> Array[FactionAsset]:
 static func rows_of(thing: Variant, tower_system: TowerSystem) -> Array:
 	var result: Array = []
 	for asset: FactionAsset in touching(_data_of(thing)):
-		result.append([Tip.Fact.new("", asset.display_name, UiArt.GOLD)])
+		result.append([Tip.Fact.new("", asset.display_name, UiArt.INK)])
 		var now := now_of(asset, thing, tower_system)
 		for line: String in _lines_of(now if now != "" else asset.rule_text()):
 			var fact := Tip.Fact.new("", line, UiArt.GREEN if now != "" else UiArt.TEXT_DIM)

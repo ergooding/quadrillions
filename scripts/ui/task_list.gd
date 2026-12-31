@@ -35,7 +35,7 @@ func show_task(task: PlayerTask) -> void:
 			_add_box(true)
 			_add(title, UiArt.GREEN, TEXT_X)
 		_add_box(task.is_done)
-		_add(task.title_with_progress(), UiArt.GREEN if task.is_done else UiArt.GOLD, TEXT_X)
+		_add(task.title_with_progress(), UiArt.GREEN if task.is_done else UiArt.INK, TEXT_X)
 		if not task.is_done and task.detail != "":
 			_add(task.detail, UiArt.TEXT, TEXT_X)
 		_next_y += 6.0

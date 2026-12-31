@@ -51,7 +51,5 @@ func _work() -> void:
 			return
 		var picture := _viewport.get_texture().get_image()
 		picture.convert(Image.FORMAT_RGBA8)
-		var icon := UiArt.scenery()
-		icon.blend_rect(picture, Rect2i(Vector2i.ZERO, picture.get_size()), Vector2i.ZERO)
-		UiArt.set_icon(data.id, icon)
+		UiArt.set_icon(data.id, picture)
 		_waiting.pop_front()

@@ -25,7 +25,7 @@ func _ready() -> void:
 	offset_right = left + SLIP_SIZE.x
 	offset_top = top
 	offset_bottom = top + SLIP_SIZE.y
-	_title = UiArt.label("", UiArt.GOLD)
+	_title = UiArt.label("", UiArt.INK)
 	_title.position = Vector2(GAP, 12.0)
 	add_child(_title)
 	_line = UiArt.label("", UiArt.TEXT)
@@ -38,7 +38,7 @@ func _ready() -> void:
 	_bar.size = Vector2(SLIP_SIZE.x - GAP * 2.0, 10.0)
 	_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_bar.draw.connect(func() -> void:
-		UiArt.draw_bar(_bar, Rect2(Vector2.ZERO, _bar.size), Updates.progress(), UiArt.GOLD))
+		UiArt.draw_bar(_bar, Rect2(Vector2.ZERO, _bar.size), Updates.progress(), UiArt.INK))
 	add_child(_bar)
 	_go = _add_button(GAP, _on_go)
 	_news = _add_button(SLIP_SIZE.x - GAP - BUTTON_SIZE.x, _on_news)

@@ -69,7 +69,7 @@ func _init() -> void:
 	_more.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_more.draw.connect(func() -> void:
 		for row: int in range(3):
-			_more.draw_rect(Rect2(row * 2.0, row * 2.0, 10.0 - row * 4.0, 2.0), UiArt.GOLD))
+			_more.draw_rect(Rect2(row * 2.0, row * 2.0, 10.0 - row * 4.0, 2.0), UiArt.INK))
 	add_child(_more)
 
 

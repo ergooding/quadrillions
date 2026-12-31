@@ -60,9 +60,7 @@ class Tile extends Control:
 
 	func _draw() -> void:
 		var rect := Rect2(Vector2.ZERO, size)
-		draw_rect(rect, UiArt.OUTLINE)
-		draw_rect(rect.grow(-1.0), UiArt.METAL_DARK)
-		UiArt.draw_bevel(self, rect.grow(-1.0), UiArt.METAL, UiArt.OUTLINE)
+		UiArt.draw_bevel(self, rect, UiArt.TRACE, UiArt.TRACE)
 		var x := 7.0
 		if size.x >= ROOM_FOR_ICON:
 			draw_texture(_icon, Vector2(3.0, 3.0))
@@ -78,20 +76,19 @@ class Tile extends Control:
 			scale -= 0.5
 		UiArt.draw_text(self, _value, Vector2(x, 27.0), UiArt.TEXT, scale)
 		if _note != "":
-			UiArt.draw_text(self, _note, Vector2(x, 43.0), UiArt.TEXT_DIM, 1.5)
+			var letters := 1.5 if UiArt.text_width(_note, 1.5) <= size.x - x - 3.0 else 1.25
+			UiArt.draw_text(self, _note, Vector2(x, 43.0), UiArt.TEXT_DIM, letters)
 		UiArt.draw_text(
-			self, title, Vector2(7.0, 62.0), UiArt.GOLD, 2.0 if size.x >= ROOM_FOR_SMALL_ICON else 1.5)
+			self, title, Vector2(7.0, 62.0), UiArt.INK, 2.0 if size.x >= ROOM_FOR_SMALL_ICON else 1.5)
 		if what != null:
 			var steps := what.steps.size()
 			for i: int in range(steps):
 				var lamp := Rect2(size.x - 5.0 - (steps - i) * 9.0, 53.0, 8.0, 8.0)
-				draw_rect(lamp, UiArt.OUTLINE)
-				draw_rect(
-					lamp.grow(-1.0), UiArt.GOLD if i < level else UiArt.METAL_LIGHT.darkened(0.45))
+				UiArt.draw_lamp(self, lamp, i < level)
 		if _done >= 0.0:
 			var time := "%ds" % _left
 			var width := UiArt.text_width(time, 1.5)
-			UiArt.draw_bar(self, Rect2(6.0, 66.0, size.x - width - 18.0, 10.0), _done, UiArt.GOLD)
+			UiArt.draw_bar(self, Rect2(6.0, 66.0, size.x - width - 18.0, 10.0), _done, UiArt.INK)
 			UiArt.draw_text(self, time, Vector2(size.x - width - 7.0, 76.0), UiArt.TEXT, 1.5)
 		elif _gain != "":
 			UiArt.draw_text(self, _gain, Vector2(7.0, 76.0),
@@ -246,7 +243,7 @@ static func _add_ways(stats: Array[Dictionary], has_attack: bool, ways: Array[Ar
 		var note := Tip.Fact.new("", way[2], UiArt.TEXT_DIM)
 		note.is_small = true
 		stats[0].rows.append([
-			Tip.Fact.new("blast", "%s %s" % [way[0], Facts.damage_text(way[1])], UiArt.GOLD), note])
+			Tip.Fact.new("blast", "%s %s" % [way[0], Facts.damage_text(way[1])], UiArt.INK), note])
 		stats[0].rows.append(Facts.matches_of(way[3]))
 
 

@@ -19,7 +19,7 @@ func _ready() -> void:
 	back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(back)
 
-	var title := UiArt.label("TERRORTOPIA", UiArt.GOLD, 8)
+	var title := UiArt.label("TERRORTOPIA", UiArt.INK, 8)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.anchor_right = 1.0
 	title.anchor_top = 0.5
@@ -33,7 +33,6 @@ func _ready() -> void:
 	plate.offset_right = PLATE_SIZE.x * 0.5
 	plate.offset_top = PLATE_TOP
 	plate.offset_bottom = PLATE_SIZE.y + PLATE_TOP
-	plate.screens = [Rect2(16.0, 16.0, -16.0, -16.0)]
 	add_child(plate)
 
 	Campaign.current = null
@@ -46,7 +45,7 @@ func _ready() -> void:
 	_add_button(plate, "Waves", 252.0, _start.bind(false, RunSetup.SKIRMISH_MISSION))
 	_add_button(plate, "Debug mode", 306.0, _start.bind(true, RunSetup.SKIRMISH_MISSION))
 
-	var label := UiArt.label("Map number", UiArt.TEXT_DIM)
+	var label := UiArt.label("Map number", UiArt.PRINT)
 	label.position = Vector2(44.0, 372.0)
 	plate.add_child(label)
 	_number = LineEdit.new()
@@ -58,7 +57,7 @@ func _ready() -> void:
 	_number.text_submitted.connect(func(_text: String) -> void:
 		_start(false, RunSetup.EXPLORATION_MISSION))
 	plate.add_child(_number)
-	_note = UiArt.label("Leave empty for a new map.", UiArt.TEXT_DIM)
+	_note = UiArt.label("Leave empty for a new map.", UiArt.PRINT_DIM)
 	_note.position = Vector2(44.0, 400.0)
 	plate.add_child(_note)
 

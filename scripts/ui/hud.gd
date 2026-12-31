@@ -46,7 +46,7 @@ signal government_requested
 ## top bar hangs from the upper edge, with that side of its frame beyond it.
 const EDGE: float = 12.0
 ## How far down the top bar reaches.
-const TOP_HEIGHT: float = 42.0
+const TOP_HEIGHT: float = 44.0
 ## Seconds after which everything shown is brought up to date.
 const REFRESH_INTERVAL: float = 0.1
 const MARGIN: float = 12.0
@@ -87,9 +87,16 @@ const INFO_WIDTH: float = 1280.0 - EDGE * 2.0 - SIDE_HEIGHT - CARD_WIDTH
 const PORTRAIT_SIZE := Vector2(100.0, INNER_HEIGHT)
 const RESOURCE_WIDTH: float = 84.0
 const SUPPLIES_WIDTH: float = 106.0
-const COUNT_WIDTH: float = 66.0
+const COUNT_WIDTH: float = 59.0
 const BAR_BUTTON: float = 30.0
 const CALL_WIDTH: float = 34.0
+## Pausing is what the game is about, so its key is the largest at the top. It hangs below the bar in
+## a case of its own.
+const PAUSE_SIZE := Vector2(84.0, 46.0)
+## How wide what tells about the next wave is, and where it and the pause key begin, from the middle.
+const CLOCK_WIDTH: float = 210.0
+const CLOCK_LEFT: float = -66.0
+const PAUSE_LEFT: float = CLOCK_LEFT - 8.0 - PAUSE_SIZE.x
 ## Buttons for the units a building is training.
 ## Narrow enough for twelve in a row.
 const QUEUE_BUTTON_SIZE := Vector2(38.0, 42.0)
@@ -109,8 +116,8 @@ const CATEGORIES: Array[Array] = [
 	[BuildingData.Category.DEFENSIVE, "defensive", "Defensive", "D"],
 ]
 ## Orders for selected units, in button order: [command, icon, key, name, what the name leaves
-## open].
-## The keys and the order are those of Warcraft 3.
+## open, word on the key if the name is too long]. Attack and Stop have round buttons of their own
+## beside the others. The keys are those of Warcraft 3.
 const UNIT_ORDERS: Array[Array] = [
 	[UnitOrders.Command.MOVE, "move", "M", "Move",
 		"Ignores locals on the way."],
@@ -126,11 +133,15 @@ const UNIT_ORDERS: Array[Array] = [
 	[UnitOrders.Command.DIG_IN, "dig_in", "D", "Dig in",
 		"A closed ring. Slow to leave."],
 	[UnitOrders.Command.SHIELD_WALL, "shield_wall", "W", "Shield wall",
-		"Closes the way, side by side."],
+		"Closes the way, side by side.", "Shields"],
 ]
-## Slot and letter of the button that opens the build menu while workers are selected. Orders go
-## around it.
-const BUILD_MENU_SLOT: int = 7
+## The round button for Attack is as high as both rows of keys, and the one for Stop is where the
+## Demolish key of buildings is.
+const ATTACK_RADIUS: float = 39.0
+const STOP_RADIUS: float = 32.0
+const ORDER_COLUMNS: int = COLUMNS - 1
+## The wide key above the orders that opens the build menu while workers are selected.
+const BUILD_MENU_WIDTH: float = 112.0
 const BUILD_KEY: String = "B"
 const DEMOLISH_KEY: String = "X"
 
@@ -245,6 +256,9 @@ var _training_bar: Control = null
 var _category_buttons: Dictionary = {}   # category -> MenuTab
 ## Whose commands these are, in place of the tabs.
 var _head_label: Label = null
+## The places of the keys, and whether some of them make way for the round buttons.
+var _sockets: Control = null
+var _has_round_orders: bool = false
 var _build_buttons: Dictionary = {}      # BuildingData -> ConsoleButton
 ## Buttons for whatever the selected buildings can do.
 var _action_buttons: Array[ConsoleButton] = []
@@ -589,7 +603,7 @@ func _explain(action: EntityData) -> Tip:
 			tip.text = "Nothing is damaged."
 	elif action is CommandData and (action as CommandData).kind == CommandData.Kind.AIM:
 		tip.add("aim", _capital(
-			TowerSystem.AIM_NAMES[_tower_system.aim_of(_selection.building)]), UiArt.GOLD)
+			TowerSystem.AIM_NAMES[_tower_system.aim_of(_selection.building)]), UiArt.INK)
 	elif action == BuildingActions.RAISE and _lowering.rest_left() > 0.0:
 		tip.add("time", "%ds" % ceili(_lowering.rest_left()), UiArt.RED)
 	return tip
@@ -669,15 +683,42 @@ func _capital(text: String) -> String:
 
 ## Buttons for the orders of units, shown while any are selected.
 func _add_order_buttons() -> void:
-	for slot: int in range(UNIT_ORDERS.size()):
-		var order: Array = UNIT_ORDERS[slot]
-		var button := _add_command(slot if slot < BUILD_MENU_SLOT else slot + 1, UiArt.icon(order[1]), order[2])
+	var keys := 0
+	for order: Array in UNIT_ORDERS:
+		var button: ConsoleButton = null
+		if order[0] == UnitOrders.Command.ATTACK:
+			button = _add_round_order(ATTACK_RADIUS, UiArt.KEY_MAIN, Rect2(
+				_place_of(COLUMNS - 1) - Vector2(4.0, 0.0), Vector2(ATTACK_RADIUS * 2.0 + 2.0, INNER_HEIGHT)))
+			button.icon = UiArt.icon(order[1])
+		elif order[0] == UnitOrders.Command.STOP:
+			button = _add_round_order(
+				STOP_RADIUS, UiArt.KEY_DANGER, Rect2(_place_of(DEMOLISH_SLOT), BUTTON_SIZE))
+		else:
+			button = _add_command(
+				keys / ORDER_COLUMNS * COLUMNS + keys % ORDER_COLUMNS, UiArt.icon(order[1]), order[2])
+			keys += 1
+		button.hotkey = order[2]
+		button.word = (order[5] if order.size() > 5 else order[3]).to_upper()
 		button.pressed.connect(func() -> void: order_requested.emit(order[0]))
 		_attach_tip(button, _explain_order.bind(order))
 		_order_buttons[order[0]] = button
-	_build_menu_button = _add_command(BUILD_MENU_SLOT, UiArt.icon("build"), BUILD_KEY)
+	_build_menu_button = ConsoleButton.new()
+	_build_menu_button.text = "%s  BUILD" % BUILD_KEY
+	_build_menu_button.position = Vector2(MARGIN + INNER_WIDTH - BUILD_MENU_WIDTH, HEAD_TOP)
+	_build_menu_button.size = Vector2(BUILD_MENU_WIDTH, HEAD_HEIGHT)
+	_command_panel.add_child(_build_menu_button)
 	_build_menu_button.pressed.connect(open_build_menu)
 	_attach_tip(_build_menu_button, func() -> Tip: return Tip.create("Build", "[%s]" % BUILD_KEY))
+
+
+func _add_round_order(radius: float, tone: Color, place: Rect2) -> RoundButton:
+	var button := RoundButton.new()
+	button.radius = radius
+	button.tone = tone
+	button.position = place.position
+	button.size = place.size
+	_command_panel.add_child(button)
+	return button
 
 
 ## What the two orders that change how units fight give and take, for the first who can follow them.
@@ -1018,7 +1059,7 @@ func add_panel(panel: Control) -> void:
 
 
 ## Show a message above the console. Sticky messages stay until replaced.
-func show_message(text: String, color: Color = UiArt.GOLD, sticky: bool = false) -> void:
+func show_message(text: String, color: Color = UiArt.TEXT, sticky: bool = false) -> void:
 	_message_label.text = text
 	_message_label.add_theme_color_override("font_color", color)
 	_message_label.modulate.a = 1.0
@@ -1027,7 +1068,7 @@ func show_message(text: String, color: Color = UiArt.GOLD, sticky: bool = false)
 
 ## Tell about something the first time it comes up in a run. F1 then opens its article in
 ## the Handbook.
-func suggest(title: String, text: String, color: Color = UiArt.GOLD) -> void:
+func suggest(title: String, text: String, color: Color = UiArt.TEXT) -> void:
 	if _suggested.has(title):
 		return
 	_suggested[title] = true
@@ -1077,7 +1118,7 @@ func clear_message() -> void:
 
 func set_paused(paused: bool) -> void:
 	_paused_label.visible = paused
-	_pause_button.icon = UiArt.icon("resume" if paused else "pause")
+	_pause_button.text = "GO ON" if paused else "PAUSE"
 	_pause_button.active = paused
 
 
@@ -1099,16 +1140,20 @@ func _build_top_bar() -> void:
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.set_anchors_preset(Control.PRESET_FULL_RECT)
 	row.offset_left = UiArt.FRAME
-	row.offset_top = UiArt.FRAME + 3.0
+	row.offset_top = UiArt.FRAME + 4.0
 	row.offset_right = -UiArt.FRAME
 	bar.add_child(row)
 
-	var x := 6.0
+	var resources := _add_screen(bar, row)
+	var x := 12.0
+	resources.position = Vector2(5.0, 0.0)
+	resources.size = Vector2(
+		RESOURCE_WIDTH * (Economy.NAMES.size() - 1) + SUPPLIES_WIDTH + 5.0, BAR_BUTTON)
 	for type: String in Economy.NAMES:
 		var width := SUPPLIES_WIDTH if type == Economy.SUPPLIES else RESOURCE_WIDTH
 		_add_resource(row, type, Rect2(x, 0.0, width, BAR_BUTTON))
 		x += width
-	_build_wave_clock(row)
+	_build_wave_clock(bar, row)
 
 	x = -6.0
 	x = _add_bar_button(row, "Menu", x, 68.0, open_menu, func() -> Tip:
@@ -1119,7 +1164,13 @@ func _build_top_bar() -> void:
 	# Its lamps are the places for policies, lit for those in force.
 	_government_button = _add_bar_button(row, "Policies", x - 3.0, 134.0, func() -> void:
 		government_requested.emit(), _explain_government)
-	x = _government_button.offset_left - 6.0
+	x = _government_button.offset_left - 8.0
+	var counts := _add_screen(bar, row)
+	counts.anchor_left = 1.0
+	counts.anchor_right = 1.0
+	counts.offset_left = x - COUNT_WIDTH * 3
+	counts.offset_right = x
+	counts.offset_bottom = BAR_BUTTON
 	for i: int in range(3):
 		_add_count(row, ["Units", "Locals", "Killed"][i], x - COUNT_WIDTH * (3 - i))
 
@@ -1141,6 +1192,30 @@ func _add_bar_button(
 	return button
 
 
+## A screen in the top bar, for the caller to put in its place. What it shows is added to the row
+## after it.
+func _add_screen(bar: FramedPanel, row: Control) -> Control:
+	var screen := Control.new()
+	screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	screen.texture_filter = UiArt.FILTER
+	screen.draw.connect(func() -> void:
+		UiArt.draw_screen(screen, Rect2(Vector2.ZERO, screen.size)))
+	row.add_child(screen)
+	# The glass goes over all that the row shows.
+	var glass := ScreenGlass.new()
+	bar.add_child(glass)
+	screen.resized.connect(func() -> void: _fit_glass(glass, screen, bar))
+	bar.resized.connect(func() -> void: _fit_glass(glass, screen, bar))
+	_fit_glass.call_deferred(glass, screen, bar)
+	return screen
+
+
+func _fit_glass(glass: ScreenGlass, screen: Control, bar: Control) -> void:
+	glass.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	glass.position = screen.global_position - bar.global_position
+	glass.size = screen.size
+
+
 ## A number with what it counts above it.
 func _add_count(row: Control, title: String, x: float) -> void:
 	var number := UiArt.label("0")
@@ -1148,7 +1223,7 @@ func _add_count(row: Control, title: String, x: float) -> void:
 		label.anchor_left = 1.0
 		label.anchor_right = 1.0
 		label.offset_left = x
-		label.offset_right = x + COUNT_WIDTH - 6.0
+		label.offset_right = x + COUNT_WIDTH - 8.0
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		label.offset_top = 10.0 if label == number else 0.0
 		row.add_child(label)
@@ -1156,27 +1231,38 @@ func _add_count(row: Control, title: String, x: float) -> void:
 
 
 ## The pause button, what comes next with the button to call it, and below that the health of the Town Hall.
-func _build_wave_clock(row: Control) -> void:
+func _build_wave_clock(bar: FramedPanel, row: Control) -> void:
 	var clock_area := Control.new()
 	clock_area.anchor_left = 0.5
 	clock_area.anchor_right = 0.5
-	clock_area.offset_left = -144.0
-	clock_area.offset_right = 144.0
+	clock_area.offset_left = CLOCK_LEFT
+	clock_area.offset_right = CLOCK_LEFT + CLOCK_WIDTH
 	clock_area.offset_bottom = BAR_BUTTON
 	clock_area.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(clock_area)
+	var case := FramedPanel.new()
+	case.anchor_left = 0.5
+	case.anchor_right = 0.5
+	case.offset_left = PAUSE_LEFT - UiArt.FRAME
+	case.offset_right = PAUSE_LEFT + PAUSE_SIZE.x + UiArt.FRAME
+	case.offset_top = -UiArt.FRAME
+	case.offset_bottom = PAUSE_SIZE.y + 14.0
+	case.rivets = false
+	_root.add_child(case)
 	_pause_button = ConsoleButton.new()
-	_pause_button.icon = UiArt.icon("pause")
-	_pause_button.has_small_icon = true
-	_pause_button.size = Vector2(40.0, BAR_BUTTON)
+	_pause_button.text = "PAUSE"
+	_pause_button.tone = UiArt.KEY_MAIN
+	_pause_button.position = Vector2(UiArt.FRAME, UiArt.FRAME + 4.0)
+	_pause_button.size = PAUSE_SIZE
 	_pause_button.pressed.connect(func() -> void: pause_requested.emit())
 	_attach_tip(_pause_button, func() -> Tip:
 		return Tip.create("Go on" if get_tree().paused else "Pause", "[Space]"))
-	clock_area.add_child(_pause_button)
+	case.add_child(_pause_button)
 
+	var screen := _add_screen(bar, clock_area)
+	screen.size = Vector2(CLOCK_WIDTH, BAR_BUTTON)
 	var state := Control.new()
-	state.position = Vector2(46.0, 0.0)
-	state.size = Vector2(242.0, BAR_BUTTON)
+	state.size = screen.size
 	_attach_tip(state, func() -> Tip:
 		if not is_instance_valid(_town_hall):
 			return null
@@ -1185,14 +1271,14 @@ func _build_wave_clock(row: Control) -> void:
 			ceili(BuildGrid.get_health(_town_hall)), ceili(data.max_health)],
 			UiArt.health_color(_town_hall_health)))
 	clock_area.add_child(state)
-	_wave_label = UiArt.label("", UiArt.GOLD)
+	_wave_label = UiArt.label("", UiArt.INK)
 	_wave_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_wave_label.position.y = 0.0
+	_wave_label.position.y = -1.0
 	_wave_label.size.x = state.size.x
 	state.add_child(_wave_label)
 	_town_hall_bar = _make_health_bar(func() -> float: return _town_hall_health)
-	_town_hall_bar.position = Vector2(0.0, 21.0)
-	_town_hall_bar.size = Vector2(state.size.x, 9.0)
+	_town_hall_bar.position = Vector2(8.0, 20.0)
+	_town_hall_bar.size = Vector2(state.size.x - 16.0, 8.0)
 	state.add_child(_town_hall_bar)
 	_wave_clock = clock_area
 
@@ -1202,7 +1288,7 @@ func _add_call_button() -> void:
 	_call_button = ConsoleButton.new()
 	_call_button.icon = UiArt.icon("call_wave")
 	_call_button.has_small_icon = true
-	_call_button.position.x = 288.0 + 6.0
+	_call_button.position.x = CLOCK_WIDTH + 6.0
 	_call_button.size = Vector2(CALL_WIDTH, BAR_BUTTON)
 	_call_button.pressed.connect(func() -> void: next_wave_requested.emit())
 	_attach_tip(_call_button, func() -> Tip:
@@ -1334,7 +1420,7 @@ func _build_info_panel() -> void:
 	_facts.offset_right = -6.0
 	_facts.wraps = true
 	screen.add_child(_facts)
-	_stats_label = UiArt.label("", UiArt.GOLD)
+	_stats_label = UiArt.label("", UiArt.INK)
 	_stats_label.add_theme_constant_override("line_spacing", 0)
 	_stats_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_stats_label.anchor_right = 1.0
@@ -1368,7 +1454,7 @@ func _build_info_panel() -> void:
 	for tile: StatTiles.Tile in _stat_tiles.tiles:
 		_attach_tip(tile, _explain_tile.bind(tile))
 	_aim_label = UiArt.label("", UiArt.TEXT_DIM, 1.5)
-	_kills_label = UiArt.label("", UiArt.GOLD)
+	_kills_label = UiArt.label("", UiArt.INK)
 	_path_lamps = Control.new()
 	_path_lamps.size = Vector2(36.0, 12.0)
 	_path_lamps.position.y = 12.0
@@ -1411,7 +1497,7 @@ func _build_queue_row(screen: Control) -> void:
 	_training_bar = Control.new()
 	_training_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_training_bar.draw.connect(func() -> void:
-		UiArt.draw_bar(_training_bar, Rect2(Vector2.ZERO, _training_bar.size), _training_done, UiArt.GOLD))
+		UiArt.draw_bar(_training_bar, Rect2(Vector2.ZERO, _training_bar.size), _training_done, UiArt.INK))
 	_training_bar.position = Vector2(0.0, QUEUE_BUTTON_SIZE.y + 3.0)
 	_training_bar.size = Vector2(170.0, 11.0)
 	_queue_row.add_child(_training_bar)
@@ -1435,18 +1521,17 @@ func _build_command_panel() -> void:
 	panel.anchor_right = 1.0
 	panel.offset_left = -EDGE - CARD_WIDTH
 	panel.offset_right = -EDGE
-	panel.screens = [Rect2(MARGIN, MARGIN + HEAD_ROOM, -MARGIN, -MARGIN)]
-	var sockets := Control.new()
-	sockets.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	sockets.draw.connect(func() -> void:
-		for slot: int in range(CANCEL_SLOT + 1):
-			UiArt.draw_socket(sockets, Rect2(_place_of(slot), BUTTON_SIZE)))
-	panel.add_child(sockets)
-	_head_label = UiArt.label("", UiArt.GOLD)
+	_sockets = Control.new()
+	_sockets.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_sockets.texture_filter = UiArt.FILTER
+	_sockets.draw.connect(_draw_sockets)
+	panel.add_child(_sockets)
+	_head_label = UiArt.label("", UiArt.PRINT)
 	_head_label.position = Vector2(MARGIN + BACK_SIZE.x + SIDE_GAP, HEAD_TOP + 2.0)
 	panel.add_child(_head_label)
 
 	_demolish_button = _add_command(DEMOLISH_SLOT, UiArt.icon("demolish"), DEMOLISH_KEY)
+	_demolish_button.tone = UiArt.KEY_DANGER
 	_demolish_button.pressed.connect(press_demolish)
 	_attach_tip(_demolish_button, func() -> Tip:
 		return Tip.create("Demolish", "[%s]" % DEMOLISH_KEY, "Press twice.").add_refund())
@@ -1466,8 +1551,15 @@ func _build_command_panel() -> void:
 	_attach_tip(_back_button, func() -> Tip: return Tip.create("Back", "[Esc]"))
 
 
+## Where there are no keys now. The round buttons of the orders have none.
+func _draw_sockets() -> void:
+	for slot: int in range(CANCEL_SLOT + 1):
+		if not _has_round_orders or slot % COLUMNS < ORDER_COLUMNS and slot < BUILD_SLOTS or slot == CANCEL_SLOT:
+			UiArt.draw_socket(_sockets, Rect2(_place_of(slot), BUTTON_SIZE))
+
+
 func _build_messages() -> void:
-	_paused_label = UiArt.label("PAUSED", UiArt.GOLD, 3)
+	_paused_label = UiArt.label("PAUSED", UiArt.AMBER, 3)
 	_paused_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_paused_label.anchor_right = 1.0
 	_paused_label.offset_top = TOP_HEIGHT + 4.0
@@ -1486,7 +1578,7 @@ func _build_messages() -> void:
 	_flash_label.visible = false
 	_root.add_child(_flash_label)
 
-	_message_label = UiArt.label("", UiArt.GOLD)
+	_message_label = UiArt.label("", UiArt.TEXT)
 	_message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_message_label.anchor_right = 1.0
 	_message_label.anchor_top = 1.0
@@ -1512,7 +1604,7 @@ func _build_tracker() -> void:
 	_tracker.offset_top = TOP_HEIGHT + 6.0
 	_tracker.visible = false
 	_root.add_child(_tracker)
-	_tracker_title = UiArt.label("", UiArt.GOLD)
+	_tracker_title = UiArt.label("", UiArt.INK)
 	_tracker_label = UiArt.label("", UiArt.TEXT, 1.5)
 	for label: Label in [_tracker_title, _tracker_label]:
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1574,7 +1666,7 @@ func _refresh_tracker() -> void:
 func _explain_government() -> Tip:
 	var tip := Tip.create("Policies", "[F2]")
 	for policy: DecreeData in _government.policies():
-		tip.add(policy.id, policy.display_name, UiArt.GOLD)
+		tip.add(policy.id, policy.display_name, UiArt.INK)
 		tip.add_changes(policy.effect_text(_government.step_of(policy)))
 	if tip.rows.is_empty():
 		tip.text = "None in force."
@@ -1874,7 +1966,7 @@ func _refresh_info() -> void:
 			for asset: FactionAsset in DoctrineFacts.touching(data):
 				var now := DoctrineFacts.now_of(asset, _selection.building, _tower_system)
 				_facts.add("", asset.display_name + (": " + now.to_lower() if now != "" else ""),
-					UiArt.GOLD)
+					UiArt.INK)
 			var note := _work_text(_selection.building)
 			if note != "":
 				_show_stats(note + ("    " + _stats_label.text if training else ""))
@@ -2024,9 +2116,7 @@ func _draw_path_lamps() -> void:
 		steps = maxi(steps, upgrade.level)
 	for i: int in range(steps):
 		var lamp := Rect2(i * 12.0, 0.0, 10.0, 10.0)
-		_path_lamps.draw_rect(lamp, UiArt.OUTLINE)
-		_path_lamps.draw_rect(lamp.grow(-1.0), UiArt.GOLD if i < Progress.upgrades_of(data.id).size()
-			else UiArt.METAL_LIGHT.darkened(0.45))
+		UiArt.draw_lamp(_path_lamps, lamp, i < Progress.upgrades_of(data.id).size())
 
 
 ## Who leads the selection.
@@ -2043,7 +2133,7 @@ func _explain_path() -> Tip:
 		return null   # it has just died
 	var tip := Tip.create("Upgrades")
 	for upgrade: UnitUpgradeData in Progress.upgrades_of(_selection.own_unit.data.id):
-		tip.add(_icon_of(upgrade), upgrade.display_name, UiArt.GOLD)
+		tip.add(_icon_of(upgrade), upgrade.display_name, UiArt.INK)
 		tip.add_changes(upgrade.effect_text())
 	if tip.rows.is_empty():
 		tip.text = "None yet."
@@ -2062,7 +2152,7 @@ func _explain_tile(tile: StatTiles.Tile) -> Tip:
 		tip.add("", "Now %s" % what.steps[tile.level - 1].describe(), UiArt.TEXT_DIM)
 	if tile.level < what.steps.size():
 		tip.key = "[%s]" % what.hotkey
-		tip.add("upgrade", what.level_name(tile.level + 1), UiArt.GOLD)
+		tip.add("upgrade", what.level_name(tile.level + 1), UiArt.INK)
 		_add_step(tip, what.steps[tile.level])
 	return tip
 
@@ -2180,7 +2270,7 @@ func _explain_icon(cell: SelectionIcons.Cell) -> Tip:
 		"[Tab]" if not cell.leads else "", "Shift-click to deselect.")
 	if first is Node3D:
 		for level: String in Improvements.describe_levels(first).split(", ", false):
-			tip.add("", level, UiArt.GOLD)
+			tip.add("", level, UiArt.INK)
 	return tip
 
 
@@ -2528,6 +2618,9 @@ func _is_dimmed(action: EntityData) -> bool:
 
 func _refresh_orders() -> void:
 	var is_open := are_orders_open()
+	if is_open != _has_round_orders:
+		_has_round_orders = is_open
+		_sockets.queue_redraw()
 	for command: UnitOrders.Command in _order_buttons:
 		_order_buttons[command].visible = is_open and (
 			command not in [

@@ -57,11 +57,9 @@ func _draw() -> void:
 	var slot := Rect2(0.0, floorf(size.y * 0.5) - 4.0, _slot_width(), 8.0)
 	draw_rect(slot, UiArt.OUTLINE)
 	draw_rect(Rect2(slot.position + Vector2.ONE, Vector2((slot.size.x - 2.0) * share, 6.0)),
-		UiArt.GOLD.darkened(0.45))
+		UiArt.INK.darkened(0.45))
 	UiArt.draw_bevel(self, slot, UiArt.METAL_DARK, UiArt.METAL_LIGHT)
 	var knob := Rect2(roundf((_slot_width() - KNOB) * share), 3.0, KNOB, size.y - 6.0)
-	draw_rect(knob, UiArt.OUTLINE)
-	UiArt.draw_stone(self, knob.grow(-1.0))
-	UiArt.draw_bevel(self, knob.grow(-1.0), UiArt.METAL_LIGHT, UiArt.METAL_DARK)
+	UiArt.draw_key(self, knob)
 	var text := "%d%%" % roundi(value * 100.0)
 	UiArt.draw_text(self, text, Vector2(size.x - UiArt.text_width(text), floorf(size.y * 0.5) + 7.0), UiArt.TEXT)

@@ -96,7 +96,7 @@ func _toggle_placing() -> void:
 	_placing = true
 	_panel.set_placing(true)
 	hud.show_message(
-		"Click to place an emitter, or click one to remove it. Right-click to stop.", UiArt.GOLD, true
+		"Click to place an emitter, or click one to remove it. Right-click to stop.", UiArt.INK, true
 	)
 
 

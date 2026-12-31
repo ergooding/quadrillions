@@ -60,7 +60,8 @@ func _ready() -> void:
 	y += FACTION_HEIGHT + GAP
 	_foot = UiArt.label("", UiArt.TEXT)
 	_foot.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_foot.position = Vector2(EDGE + 6.0, y)
+	plate.screens.append(Rect2(EDGE, y + 5.0, PLATE_WIDTH - EDGE * 2.0, -EDGE))
+	_foot.position = Vector2(EDGE + 6.0, y + 5.0)
 	_foot.size.x = PLATE_WIDTH - EDGE * 2.0 - 12.0
 	plate.add_child(_foot)
 
@@ -118,7 +119,7 @@ static func _card_width() -> float:
 # ---------------------------------------------------------------------------
 
 func _add_heading(text: String, x: float, y: float) -> void:
-	var label := UiArt.label(text, UiArt.GOLD)
+	var label := UiArt.label(text, UiArt.PRINT)
 	label.position = Vector2(x + 4.0, y)
 	plate.add_child(label)
 
@@ -170,9 +171,9 @@ func _draw_slot(slot: Control, index: int) -> void:
 	if index < policies.size():
 		lines = [policies[index].display_name, "Step %d of %d. Click to end it" % [
 			government.step_of(policies[index]), policies[index].most_steps]]
-		color = UiArt.GOLD
+		color = UiArt.INK
 		slot.draw_texture(UiArt.icon(policies[index].id, policies[index].color), Vector2(10.0, 6.0))
-		UiArt.draw_bevel(slot, rect.grow(-4.0), UiArt.GOLD, UiArt.GOLD)
+		UiArt.draw_bevel(slot, rect.grow(-4.0), UiArt.AMBER, UiArt.AMBER)
 	elif index >= GovernAbility.of(_data()).policy_slots:
 		var names := _names_with(
 			func(govern: GovernAbility) -> bool: return govern.policy_slots > index)
@@ -290,7 +291,7 @@ static func _short_name(stat: StatBonus.Stat) -> String:
 ## About the card under the cursor, or how the window works.
 func _describe() -> void:
 	if _pointed == null:
-		_tell("Click a card or press its letter. Point at one to see what it would change. Blue names open the handbook.", UiArt.TEXT_DIM)
+		_tell("Click a card or press its letter. Point at one to see what it would change. Amber names open the handbook.", UiArt.TEXT_DIM)
 		return
 	var decree := _pointed.decree
 	var problem := government.problem(_data(), decree)

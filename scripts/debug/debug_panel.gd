@@ -35,7 +35,7 @@ var _fog_button: ConsoleButton = null
 
 func _ready() -> void:
 	screens = [Rect2(10.0, 10.0, -10.0, -10.0)]
-	var title := UiArt.label("Debug mode", UiArt.GOLD)
+	var title := UiArt.label("Debug mode", UiArt.INK)
 	title.position = Vector2(EDGE + 2.0, _next_y)
 	add_child(title)
 	_next_y += 26.0

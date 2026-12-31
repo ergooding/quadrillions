@@ -51,7 +51,7 @@ func _ready() -> void:
 		_add_choice("End the lessons", _ask_to_end_lesson)
 	_next_y += 12.0
 	if GameRun.setup.is_expedition:
-		_add_line(GameRun.setup.title, UiArt.GOLD)
+		_add_line(GameRun.setup.title, UiArt.INK)
 		_add_line(GameRun.setup.world_type.display_name)
 		_add_line(
 			"Leaving saves it." if Settings.is_on(&"autosave") else "Save before you leave.")
@@ -67,7 +67,7 @@ func _ready() -> void:
 	var x := EDGE * 2.0 + LEFT_WIDTH + 16.0
 	for i: int in range(KEYS.size()):
 		var y := HEAD_HEIGHT + 18.0 + i * ROW
-		var key := UiArt.label(KEYS[i][0], UiArt.GOLD)
+		var key := UiArt.label(KEYS[i][0], UiArt.INK)
 		key.position = Vector2(x, y)
 		plate.add_child(key)
 		var action := UiArt.label(KEYS[i][1], UiArt.TEXT_DIM)

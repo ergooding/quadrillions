@@ -1,5 +1,5 @@
 ## SelectionIcons — what is selected as rows of icons, each with its health. Those of the type
-## that leads have a gold frame. If there are too many, each type becomes one icon with a number.
+## that leads have an amber frame. If there are too many, each type becomes one icon with a number.
 ## The HUD shows it for groups and passes on what is clicked.
 class_name SelectionIcons
 extends Control
@@ -58,11 +58,11 @@ class Cell extends BaseButton:
 				if each.slot != "" and slots.has(each.slot):
 					if level.x > 0:
 						levels[slots[each.slot]] = level
-						lamp_colors[slots[each.slot]] = element.color if element != null else UiArt.GOLD
+						lamp_colors[slots[each.slot]] = element.color if element != null else UiArt.INK
 					continue
 				slots[each.slot] = levels.size()
 				levels.append(level)
-				lamp_colors.append(element.color if element != null else UiArt.GOLD)
+				lamp_colors.append(element.color if element != null else UiArt.INK)
 			if levels.all(func(level: Vector2i) -> bool: return level.x == 0):
 				levels.clear()
 		var data := data_of(first) as EntityData
@@ -77,13 +77,14 @@ class Cell extends BaseButton:
 	func _draw() -> void:
 		var rect := Rect2(Vector2.ZERO, size)
 		draw_rect(rect, UiArt.OUTLINE)
-		draw_rect(rect.grow(-1.0), UiArt.METAL_DARK)
+		draw_rect(rect.grow(-1.0), UiArt.SCREEN)
+		UiArt.draw_bevel(self, rect, UiArt.TRACE, UiArt.TRACE)
 		draw_texture(
 			_picture, Vector2(3.0, 3.0),
 			Color.WHITE if leads or is_hovered() else Color(0.62, 0.62, 0.64))
 		var bar := Rect2(3.0, size.y - 9.0, size.x - 6.0, 7.0)
 		draw_rect(bar, UiArt.OUTLINE)
-		var color_of_bar := UiArt.GOLD if is_site else UiArt.health_color(health)
+		var color_of_bar := UiArt.INK if is_site else UiArt.health_color(health)
 		var filled := Vector2(maxf(roundf((bar.size.x - 2.0) * health), 1.0), bar.size.y - 2.0)
 		draw_rect(Rect2(bar.position + Vector2.ONE, filled), color_of_bar)
 		# A column of small lamps for each improvement.
@@ -91,16 +92,14 @@ class Cell extends BaseButton:
 			for step: int in range(levels[i].y):
 				var lamp := Rect2(
 					size.x - 4.0 - (levels.size() - i) * 6.0, bar.position.y - 7.0 - step * 6.0, 5.0, 5.0)
-				draw_rect(lamp, UiArt.OUTLINE)
-				draw_rect(
-					lamp.grow(-1.0), lamp_colors[i] if step < levels[i].x else UiArt.METAL_LIGHT.darkened(0.45))
+				UiArt.draw_lamp(self, lamp, step < levels[i].x, lamp_colors[i])
 		if is_stack:
 			var text := "%d" % things.size()
 			UiArt.draw_text(self, text, Vector2(6.0, 21.0), UiArt.TEXT)
 		if leads:
-			UiArt.draw_bevel(self, rect, UiArt.GOLD, UiArt.GOLD, 2.0)
+			UiArt.draw_bevel(self, rect, UiArt.AMBER, UiArt.AMBER, 2.0)
 		elif is_hovered():
-			UiArt.draw_bevel(self, rect, UiArt.BRASS_LIGHT, UiArt.BRASS_LIGHT, 1.0)
+			UiArt.draw_bevel(self, rect, UiArt.TEXT, UiArt.TEXT, 1.0)
 
 
 var cells: Array[Cell] = []

@@ -1149,17 +1149,17 @@ func _on_build_requested(data: BuildingData) -> void:
 	var missing := Economy.missing(data.cost)
 	if not missing.is_empty():
 		hint = "Not enough %s for a %s yet." % [" or ".join(missing), data.display_name]
-	_hud.show_message(hint.strip_edges(), UiArt.GOLD, true)
+	_hud.show_message(hint.strip_edges(), UiArt.TEXT, true)
 
 
 func _on_wall_tool_requested(tool: BuildingPlacer.Tool) -> void:
 	_placer.set_tool(tool)
-	_hud.show_message(_hud.wall_hint(), UiArt.GOLD, true)
+	_hud.show_message(_hud.wall_hint(), UiArt.TEXT, true)
 
 
 func _on_from_edge_requested() -> void:
 	_placer.set_from_edge(not _placer.from_edge)
-	_hud.show_message(_hud.wall_hint(), UiArt.GOLD, true)
+	_hud.show_message(_hud.wall_hint(), UiArt.TEXT, true)
 
 
 func _on_selection_changed() -> void:
@@ -1193,12 +1193,12 @@ func _on_action_requested(action: EntityData) -> void:
 				_open_government()
 			CommandData.Kind.RALLY:
 				_unit_orders.wait_for_buildings()
-				_hud.show_message("Click where they should gather. Right-click to stop.", UiArt.GOLD, true)
+				_hud.show_message("Click where they should gather. Right-click to stop.", UiArt.TEXT, true)
 			CommandData.Kind.WALK when not _selection.own_units.is_empty():
 				_on_order_requested(UnitOrders.Command.MOVE)
 			CommandData.Kind.WALK:
 				_unit_orders.wait_for_buildings()
-				_hud.show_message("Click where to walk to. Right-click to stop.", UiArt.GOLD, true)
+				_hud.show_message("Click where to walk to. Right-click to stop.", UiArt.TEXT, true)
 	else:
 		var refusal := ""
 		if action is TechData:
@@ -1315,7 +1315,7 @@ func _on_order_requested(command: UnitOrders.Command) -> void:
 			hint = "Click the other end of the patrol."
 		elif command == UnitOrders.Command.DIG_IN:
 			hint = "Click where to dig in."
-		_hud.show_message(hint + " Right-click to stop.", UiArt.GOLD, true)
+		_hud.show_message(hint + " Right-click to stop.", UiArt.TEXT, true)
 
 
 ## Upgrade every selected building that isn't being upgraded yet to a level, as far as the
@@ -1405,7 +1405,7 @@ func _on_undo_requested(redo: bool) -> void:
 		_placer.cancel_step()
 		return
 	var result := _history.redo() if redo else _history.undo()
-	_hud.show_message(result[1], UiArt.GOLD if result[0] else UiArt.RED)
+	_hud.show_message(result[1], UiArt.TEXT if result[0] else UiArt.RED)
 
 
 ## The Cancel button: call off what is going on, the last thing first. It never leaves a menu.
@@ -1608,7 +1608,7 @@ func _on_wave_started(index: int, size: int) -> void:
 
 
 ## Show a message, unless the player needs the one about placing.
-func _tell(text: String, color: Color = UiArt.GOLD) -> void:
+func _tell(text: String, color: Color = UiArt.INK) -> void:
 	if not _placer.is_placing():
 		_hud.show_message(text, color)
 
@@ -1702,7 +1702,7 @@ func _press_general_key(key: InputEventKey) -> bool:
 			var problem := _save_run("Quicksave", SavedGames.Kind.QUICK)
 			_hud.show_message(
 				"Game saved. F7 loads it." if problem == "" else problem,
-				UiArt.GOLD if problem == "" else UiArt.RED)
+				UiArt.INK if problem == "" else UiArt.RED)
 		KEY_F7:
 			_load_quicksave()
 		KEY_F8, KEY_QUOTELEFT:

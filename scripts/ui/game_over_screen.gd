@@ -124,7 +124,7 @@ func _add_settlements(stats: RunStats, had_to_be_found: bool) -> void:
 	_next_y += ROW_HEIGHT * 0.5
 	_add_row(
 		["Settlements", "Found", "Destroyed", "Took"] if had_to_be_found
-		else ["Settlements", "Destroyed"], UiArt.GOLD, UiArt.GOLD)
+		else ["Settlements", "Destroyed"], UiArt.INK, UiArt.INK)
 	var order := stats.in_order(settlements.size())
 	for i: int in range(order.size()):
 		# Whole seconds, so that the row adds up.

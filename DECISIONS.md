@@ -10,6 +10,16 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-31
 
+### The interface is an 80s computer
+This replaces the look in "The interface is closer to Diablo 2", and "the style of Warcraft 2 and StarCraft 1" as the model for it. The layout, hard pixels and the room at the edges stay.
+- **Decided by Evan:** the interface should bring an 80s computer to mind, with big brown specialized buttons, like an office machine from a vault after the end of the world. Out of three mock-ups: the green bunker console ("B is really fun. Build it!"). The others were an amber desk terminal and a slim one in color.
+- **Result:** in `main`. Metal cases hold green screens with visible lines, and everything to press is a molded brown key. Pause is the largest key and hangs from the top bar, Attack is a large round button and Stop a red one, demolishing is red, and the pages of the build menu are switches. The portrait of what is selected is drawn in green dots.
+- **Unconfirmed:**
+  - That icons of resources, pictures of buildings and units, and what matters on the minimap keep their colors, because they can't be told apart in one. The ground on the minimap is green.
+  - Where the orders are: six keys on the left, Attack beside them, Stop at the top right, and the Build key of workers above.
+  - Words on the keys of orders and on Pause ("GO ON" while paused). Links to the handbook are amber instead of blue.
+  - The shades of green, metal and brown, how strong the lines and the reflection on the screens are, and that writing on bare metal is cream.
+
 ### Towers and spikes can be imbued with elements
 - **Decided by Evan:** besides fire, towers can be imbued with cold, which slows, lightning, which may stun, bounces around and does a small amount of damage, and poison, which hurts over time. The same comes on wall spikes as rewards from doctrines. All of it in the parametric, composable way that everything else is built. Cold slows by 25%.
 - **Agreed by Evan** ("yes to all recommendations"), from [the design](https://claude.ai/artifact/TLV4gWzHYebGKPqgx6npZF):

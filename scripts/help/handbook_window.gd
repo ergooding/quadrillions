@@ -8,7 +8,7 @@ const WINDOW_SIZE := Vector2(1120.0, 720.0)
 const LIST_WIDTH: float = 270.0
 const PREVIEW_WIDTH: float = 360.0
 const PICTURE_SIZE := Vector2(120.0, 120.0)
-const LINK_COLOR: Color = Color(0.45, 0.80, 1.0)
+const LINK_COLOR: Color = UiArt.AMBER
 ## Remembers that the first steps were shown.
 const SEEN_PATH: String = "user://handbook_seen"
 
@@ -75,7 +75,7 @@ func _ready() -> void:
 	_list.offset_right = EDGE + LIST_WIDTH - 6.0
 	_list.meta_clicked.connect(_on_list_clicked)
 
-	_title = UiArt.label("", UiArt.GOLD, 3)
+	_title = UiArt.label("", UiArt.INK, 3)
 	_title.position = Vector2(EDGE * 2.0 + LIST_WIDTH + 20.0, HEAD_HEIGHT + 18.0)
 	plate.add_child(_title)
 	_portrait = Portrait.new()
@@ -158,7 +158,7 @@ func _refresh() -> void:
 	var linked: Dictionary = {}
 	var paragraphs := PackedStringArray([_marked_up(article.summary, article.title, linked)])
 	for section: PackedStringArray in article.sections:
-		var heading := "[color=#%s]%s[/color]\n" % [UiArt.GOLD.to_html(false), section[0]] if section[0] != "" else ""
+		var heading := "[color=#%s]%s[/color]\n" % [UiArt.INK.to_html(false), section[0]] if section[0] != "" else ""
 		paragraphs.append(heading + _marked_up(section[1], article.title, linked))
 	_text.text = "\n\n".join(paragraphs)
 	_text.scroll_to_line(0)
@@ -189,7 +189,7 @@ func _refresh_list() -> void:
 	var lines := PackedStringArray()
 	for chapter: String in Handbook.chapters():
 		lines.append("[url=>%s][color=#%s]%s %s[/color][/url]" % [
-			chapter, UiArt.GOLD.to_html(false), "-" if chapter == _open_chapter else "+", chapter
+			chapter, UiArt.INK.to_html(false), "-" if chapter == _open_chapter else "+", chapter
 		])
 		if chapter != _open_chapter:
 			continue
@@ -214,7 +214,7 @@ func _on_list_clicked(meta: Variant) -> void:
 func _show_preview(title: Variant) -> void:
 	var article := Handbook.article(title)
 	_preview_text.text = "[color=#%s]%s[/color]\n%s" % [
-		UiArt.GOLD.to_html(false), article.title, article.summary.replace("[", "[lb]")
+		UiArt.INK.to_html(false), article.title, article.summary.replace("[", "[lb]")
 	]
 	_preview_text.size.y = 0.0
 	_preview.size = Vector2(PREVIEW_WIDTH, _preview_text.get_content_height() + 34.0)

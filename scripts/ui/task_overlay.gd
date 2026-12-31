@@ -12,7 +12,7 @@ var _hint: Label = null
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_preset(Control.PRESET_TOP_WIDE)
-	_title = _add_label(UiArt.GOLD, LETTERS, 0.0)
+	_title = _add_label(UiArt.INK, LETTERS, 0.0)
 	_hint = _add_label(UiArt.TEXT, 2.0, 34.0)
 
 
@@ -23,7 +23,7 @@ func show_task(task: PlayerTask, hint: String) -> void:
 	var text := task.title_with_progress() if not task.is_done else "Done: " + task.title
 	if _title.text != text:
 		_title.text = text
-		_title.add_theme_color_override("font_color", UiArt.GREEN if task.is_done else UiArt.GOLD)
+		_title.add_theme_color_override("font_color", UiArt.GREEN if task.is_done else UiArt.INK)
 		_title.modulate.a = 0.0
 		var fade := create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 		fade.tween_property(_title, "modulate:a", 1.0, FADE_TIME)

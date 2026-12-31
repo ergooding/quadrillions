@@ -9,6 +9,7 @@ signal location_picked(world_pos: Vector3)
 ## Emitted when the player gives an order there, with whether it was a right click.
 signal order_given(world_pos: Vector3, is_right: bool)
 
+## The ground is drawn in shades of the tube, so that everything on it stands out in color.
 const GROUND := Color(0.13, 0.18, 0.10)
 const OUTSIDE_AREA := Color(0.0, 0.0, 0.0, 0.55)
 const OWN_UNIT := Color(0.75, 1.0, 0.95)
@@ -185,7 +186,8 @@ func _paint_cell(cell: Vector2i) -> void:
 
 ## Higher ground is lighter. height is from 0 to 1.
 static func _ground_color(tint: Color, height: float) -> Color:
-	return Color((GROUND * lerpf(0.75, 1.7, height)).lerp(Color(tint, 1.0), tint.a), 1.0)
+	var color := (GROUND * lerpf(0.75, 1.7, height)).lerp(Color(tint, 1.0), tint.a)
+	return UiArt.SCREEN.lerp(UiArt.INK, clampf(color.get_luminance() * 1.1, 0.0, 0.6))
 
 
 func _paint_outside() -> ImageTexture:
@@ -222,7 +224,7 @@ func _draw() -> void:
 	]:
 		outline.append(_ground_under(corner) * cell_size)
 	outline.append(outline[0])
-	draw_polyline(outline, Color.WHITE, 2.0)
+	draw_polyline(outline, UiArt.TEXT, 2.0)
 
 
 ## Where a point on screen, given as fractions of the window, meets the ground.

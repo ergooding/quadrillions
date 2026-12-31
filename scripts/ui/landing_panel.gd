@@ -54,7 +54,7 @@ func _build(title: String, hint: String, height: float, note: TutorialStep, spea
 	rows.size.x = WIDTH - EDGE * 2.0
 	rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(rows)
-	_add_label(rows, title, UiArt.GOLD)
+	_add_label(rows, title, UiArt.INK)
 	_add_label(rows, note.detail if note != null else hint, UiArt.TEXT_DIM)
 	_facts = _add_label(rows, "", UiArt.TEXT)
 	var button := ConsoleButton.new()

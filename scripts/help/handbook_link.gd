@@ -14,7 +14,7 @@ static func create(title: String) -> HandbookLink:
 	result.mouse_filter = Control.MOUSE_FILTER_PASS
 	result.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	result.mouse_entered.connect(
-		func() -> void: result.add_theme_color_override("font_color", UiArt.GOLD))
+		func() -> void: result.add_theme_color_override("font_color", UiArt.INK))
 	result.mouse_exited.connect(
 		func() -> void: result.add_theme_color_override("font_color", HandbookWindow.LINK_COLOR))
 	return result

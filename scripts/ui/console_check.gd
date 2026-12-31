@@ -30,7 +30,7 @@ func _draw() -> void:
 		for i: int in range(7):
 			var down := i if i < 3 else 4 - i
 			draw_rect(Rect2(
-				box.position + Vector2(5.0 + i * 2.0, 11.0 + down * 2.0), Vector2(2.0, 5.0)), UiArt.GOLD)
+				box.position + Vector2(5.0 + i * 2.0, 11.0 + down * 2.0), Vector2(2.0, 5.0)), UiArt.INK)
 	UiArt.draw_text(
 		self, text, Vector2(BOX + 12.0, floorf(size.y * 0.5) + 7.0),
-		UiArt.GOLD if is_hovered() else UiArt.TEXT)
+		UiArt.INK if is_hovered() else UiArt.TEXT)

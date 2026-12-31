@@ -17,8 +17,8 @@ const COLORS: Dictionary = {
 	"teal": Color(0.30, 0.78, 0.70), "sand": Color(0.82, 0.70, 0.48),
 }
 
-## These stand in the same dusk as the older pictures of buildings and units.
-const OUTSIDE: Array[String] = [
+## Pictures of things. They keep their colors on a key, where signs are printed in one.
+const THINGS: Array[String] = [
 	"habitat", "market", "laboratory", "trajectory_chapel", "masons_cloister", "launch_pad", "factory", "vehicles", "mortar",
 	"scatter_tower", "elevator", "strider", "forward_base", "citadel", "palace", "behemoth", "lobber", "mender", "stalker", "martyr",
 	"marksman", "bulwark", "breaker", "warden", "grinder", "lure", "revenant", "impaler",

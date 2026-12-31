@@ -1,36 +1,53 @@
 ## UiArt — colors, fonts, icons and frames for the interface.
-## Everything is drawn in code: carved stone and worn bronze, lit from the top left, with
-## details as small as one interface unit.
+## Everything is drawn in code: the consoles of a bunker, with cast metal cases, green picture
+## tubes and big brown keys, lit from the top left.
 class_name UiArt
 extends RefCounted
 
-const TEXT := Color(0.86, 0.88, 0.80)
-const TEXT_DIM := Color(0.66, 0.68, 0.61)
-const GOLD := Color(1.0, 0.82, 0.30)
-const GREEN := Color(0.36, 0.90, 0.32)
-const YELLOW := Color(0.95, 0.85, 0.25)
-const RED := Color(0.95, 0.27, 0.20)
-const SCREEN := Color(0.035, 0.05, 0.045)
+# What the tubes show.
+const SCREEN := Color(0.01, 0.055, 0.025)
+const TEXT := Color(0.80, 1.0, 0.78)
+const TEXT_DIM := Color(0.36, 0.72, 0.42)
+## Names, titles and what stands out.
+const INK := Color(0.38, 1.0, 0.45)
+## Frames and lines on a tube.
+const TRACE := Color(0.10, 0.36, 0.16)
+const GREEN := Color(0.66, 1.0, 0.26)
+const YELLOW := Color(1.0, 0.82, 0.25)
+const RED := Color(1.0, 0.36, 0.20)
 
-const METAL := Color(0.205, 0.195, 0.180)
-const METAL_LIGHT := Color(0.46, 0.43, 0.38)
-const METAL_DARK := Color(0.075, 0.068, 0.062)
-const BRASS := Color(0.56, 0.40, 0.17)
-const BRASS_LIGHT := Color(0.93, 0.76, 0.42)
-const BRASS_DARK := Color(0.24, 0.15, 0.06)
+# What the consoles are made of.
+const METAL := Color(0.27, 0.285, 0.245)
+const METAL_LIGHT := Color(0.47, 0.49, 0.43)
+const METAL_DARK := Color(0.085, 0.09, 0.075)
 const OUTLINE := Color(0.02, 0.018, 0.015)
+## Letters and pictures printed on metal and keys.
+const PRINT := Color(1.0, 0.89, 0.62)
+const PRINT_DIM := Color(0.62, 0.56, 0.42)
+## Lamps that are lit, and the frame of what is in use.
+const AMBER := Color(1.0, 0.70, 0.18)
+const KEY := Color(0.36, 0.20, 0.115)
+## The keys that matter most, and those that take something away.
+const KEY_MAIN := Color(0.64, 0.28, 0.08)
+const KEY_DANGER := Color(0.60, 0.12, 0.075)
 
 ## Width of the frame around a plate, in interface units.
 const FRAME: int = 8
-## The rod of bronze in that frame, from the outside in.
-const ROD: Array[Color] = [
-	OUTLINE, BRASS_DARK, BRASS_LIGHT, BRASS, BRASS_DARK, OUTLINE,
-]
-const STUD_SIZE: int = 14
+## How round the corners of cases, tubes and keys are.
+const CASE_CORNER: int = 6
+const TUBE_CORNER: int = 5
 
 ## Icons are written down on a grid of this size, and shown at twice that.
 const ICON_SIZE := Vector2i(26, 22)
 const ICON_SHOWN := Vector2i(52, 44)
+## Signs that aren't in IconArt.
+const SIGNS: Array[String] = [
+	"upgrade", "demolish", "attack", "move", "stop", "hold", "build", "back", "cancel", "pause", "resume",
+]
+## Colors that icons are painted with.
+const PAINT_GOLD := Color(1.0, 0.82, 0.30)
+const PAINT_GREEN := Color(0.36, 0.90, 0.32)
+const PAINT_RED := Color(0.95, 0.27, 0.20)
 ## Hard pixels everywhere: Evan doesn't want anything smoothed.
 const FILTER := CanvasItem.TEXTURE_FILTER_NEAREST
 
@@ -43,10 +60,10 @@ static var _fonts: Dictionary = {}     # scale -> FontFile
 static var _edged_fonts: Dictionary = {}   # the same with a dark edge around the letters
 static var _filled_for: float = 0.0    # the scale of the window that they were drawn for
 static var _icons: Dictionary = {}     # name -> ImageTexture
-static var _metal: ImageTexture = null
-static var _stud: ImageTexture = null
+static var _grain: ImageTexture = null
 static var _sheen: Image = null
-static var _shade_down: GradientTexture2D = null
+static var _rounds: Dictionary = {}    # [color, radius] -> StyleBoxFlat
+static var _symbols: Dictionary = {}   # ImageTexture of an icon that is no picture -> its print
 
 
 static func font(scale: float = 2.0) -> FontFile:
@@ -169,75 +186,155 @@ static func draw_bevel(
 	item.draw_rect(Rect2(rect.end.x - width, rect.position.y, width, rect.size.y), dark)
 
 
-## Worn stone, lighter at the top.
-static func draw_stone(item: CanvasItem, rect: Rect2) -> void:
-	item.draw_texture_rect(metal(), rect, true)
-	draw_shade(item, rect, Color(1.0, 1.0, 1.0, 0.9))
+## A filled rectangle with round corners, in hard pixels.
+static func draw_round(item: CanvasItem, rect: Rect2, color: Color, radius: int) -> void:
+	var id := [color, radius]
+	if not _rounds.has(id):
+		var style := StyleBoxFlat.new()
+		style.bg_color = color
+		style.set_corner_radius_all(radius)
+		style.corner_detail = 6
+		style.anti_aliasing = false
+		_rounds[id] = style
+	item.draw_style_box(_rounds[id], rect)
 
 
-## Light that fades from the top and shadow that gathers at the bottom.
-static func draw_shade(item: CanvasItem, rect: Rect2, strength: Color = Color.WHITE) -> void:
-	if _shade_down == null:
-		var gradient := Gradient.new()
-		gradient.offsets = PackedFloat32Array([0.0, 0.35, 1.0])
-		gradient.colors = PackedColorArray([
-			Color(1.0, 0.95, 0.85, 0.13), Color(0.5, 0.45, 0.4, 0.0), Color(0.0, 0.0, 0.0, 0.42)
-		])
-		_shade_down = GradientTexture2D.new()
-		_shade_down.gradient = gradient
-		_shade_down.width = 4
-		_shade_down.height = 64
-		_shade_down.fill_to = Vector2(0.0, 1.0)
-	item.draw_texture_rect(_shade_down, rect, false, strength)
-
-
-## A stone plate in a frame of bronze.
-static func draw_plate(item: CanvasItem, rect: Rect2, rivets: bool = true) -> void:
-	draw_stone(item, rect)
-	for i: int in range(ROD.size()):
-		# The far side of the rod lies in its own shadow.
-		draw_bevel(item, rect.grow(-i), ROD[i], ROD[i].darkened(0.28))
-	draw_bevel(item, rect.grow(-ROD.size()), METAL_DARK, METAL_LIGHT.darkened(0.3))
-	draw_bevel(item, rect.grow(-ROD.size() - 1.0), Color(METAL_DARK, 0.5), Color(METAL_LIGHT, 0.25))
-	if not rivets:
+## Cast metal with a thick lower lip, and small screws in its corners.
+static func draw_plate(item: CanvasItem, rect: Rect2, screws: bool = true) -> void:
+	draw_round(item, rect, METAL_DARK, CASE_CORNER)
+	draw_round(item, rect.grow(-1.0), METAL.darkened(0.35), CASE_CORNER - 1)
+	draw_round(
+		item, Rect2(rect.position + Vector2.ONE, rect.size - Vector2(2.0, 5.0)), METAL_LIGHT,
+		CASE_CORNER - 1)
+	var face := Rect2(rect.position + Vector2.ONE * 2.0, rect.size - Vector2(4.0, 7.0))
+	draw_round(item, face, METAL, CASE_CORNER - 2)
+	draw_grain(item, face.grow(-3.0), METAL)
+	if not screws:
 		return
-	var reach := float(STUD_SIZE) - 2.0
 	for corner: Vector2 in [
-		rect.position - Vector2.ONE * 2.0,
-		Vector2(rect.end.x - reach, rect.position.y - 2.0),
-		Vector2(rect.position.x - 2.0, rect.end.y - reach),
-		rect.end - Vector2.ONE * reach,
+		rect.position + Vector2(3.0, 3.0), Vector2(rect.end.x - 10.0, rect.position.y + 3.0),
+		Vector2(rect.position.x + 3.0, rect.end.y - 12.0), rect.end - Vector2(10.0, 12.0),
 	]:
-		item.draw_texture_rect(stud(), Rect2(corner, Vector2.ONE * STUD_SIZE), false)
+		draw_round(item, Rect2(corner, Vector2.ONE * 7.0), METAL_DARK, 3)
+		draw_round(item, Rect2(corner + Vector2.ONE, Vector2.ONE * 5.0), METAL_LIGHT, 2)
+		item.draw_rect(Rect2(corner + Vector2(2.0, 3.0), Vector2(3.0, 1.0)), METAL_DARK)
+
+
+## The rough surface of cast metal or molded plastic, over a color.
+static func draw_grain(item: CanvasItem, rect: Rect2, color: Color) -> void:
+	item.draw_texture_rect(grain(), rect, true, color)
 
 
 ## A dark slip with a thin edge, for what lies on the map for a moment or stays out of the way.
 ## The map shines through a little.
 static func draw_slip(item: CanvasItem, rect: Rect2) -> void:
-	item.draw_rect(rect, Color(SCREEN, 0.86))
+	item.draw_rect(rect, Color(SCREEN, 0.90))
 	draw_bevel(item, rect, OUTLINE, OUTLINE)
-	draw_bevel(item, rect.grow(-1.0), BRASS, BRASS.darkened(0.35))
-	draw_bevel(item, rect.grow(-2.0), Color(OUTLINE, 0.6), Color(OUTLINE, 0.6))
+	draw_bevel(item, rect.grow(-1.0), INK.darkened(0.45), INK.darkened(0.6))
 
 
-## A dark screen sunk into a plate. rect is the visible screen itself; the rim
-## is drawn around it.
+## A picture tube sunk into a plate. rect is the visible screen itself; the rim is drawn around
+## it. What it shows goes over it, and then a ScreenGlass.
 static func draw_screen(item: CanvasItem, rect: Rect2) -> void:
-	draw_bevel(item, rect.grow(4.0), Color(METAL_DARK, 0.5), Color(METAL_LIGHT, 0.35))
-	draw_bevel(item, rect.grow(3.0), METAL_DARK, METAL_LIGHT.darkened(0.15))
-	draw_bevel(item, rect.grow(2.0), OUTLINE, BRASS_DARK)
-	draw_bevel(item, rect.grow(1.0), OUTLINE, OUTLINE)
-	item.draw_rect(rect, SCREEN)
-	# The rim throws a shadow into it.
-	for i: int in range(6):
-		draw_bevel(item, rect.grow(-i), Color(0.0, 0.0, 0.0, 0.5 - i * 0.08), Color(0.0, 0.0, 0.0, 0.0))
+	draw_round(item, Rect2(rect.position - Vector2.ONE * 3.0, rect.size + Vector2.ONE * 7.0), METAL_LIGHT.darkened(0.15), TUBE_CORNER + 3)
+	draw_round(item, rect.grow(3.0), OUTLINE, TUBE_CORNER + 2)
+	draw_round(item, rect, SCREEN, TUBE_CORNER)
+	# It glows a little in the middle.
+	for i: int in range(1, 5):
+		var in_by := rect.size * 0.07 * i
+		draw_round(item, Rect2(rect.position + in_by, rect.size - in_by * 2.0), Color(INK, 0.016), TUBE_CORNER)
 
 
-## An empty place for a button, sunk into a screen.
+## An empty place for a key, cut into the metal.
 static func draw_socket(item: CanvasItem, rect: Rect2) -> void:
-	item.draw_rect(rect, Color(METAL_DARK, 0.45))
-	draw_bevel(item, rect, OUTLINE, Color(METAL, 0.8))
-	draw_bevel(item, rect.grow(-1.0), OUTLINE, Color(METAL, 0.35))
+	draw_round(item, Rect2(rect.position, rect.size + Vector2.ONE), METAL_LIGHT.darkened(0.25), 5)
+	draw_round(item, rect, METAL_DARK, 5)
+	draw_round(item, rect.grow(-2.0), METAL_DARK.darkened(0.35), 4)
+
+
+## How far the sides of a key slope inwards, for a key of a size.
+static func key_slope(size: Vector2) -> float:
+	return 5.0 if minf(size.x, size.y) >= 44.0 else 3.0
+
+
+## Where the top of a key is that takes up a rectangle.
+static func key_top(rect: Rect2, down: bool = false) -> Rect2:
+	var slope := key_slope(rect.size)
+	return Rect2(
+		rect.position + Vector2(slope, slope - 2.0 + (2.0 if down else 0.0)),
+		rect.size - Vector2(slope * 2.0, slope * 2.0))
+
+
+## A big molded key: four sloping sides and a hollow on top.
+static func draw_key(
+	item: CanvasItem, rect: Rect2, color: Color = KEY, down: bool = false
+) -> void:
+	draw_round(item, rect, OUTLINE, 4)
+	var body := rect.grow(-1.0)
+	var top := key_top(rect, down)
+	var outer: Array[Vector2] = [
+		body.position, Vector2(body.end.x, body.position.y), body.end,
+		Vector2(body.position.x, body.end.y)]
+	var inner: Array[Vector2] = [
+		top.position, Vector2(top.end.x, top.position.y), top.end, Vector2(top.position.x, top.end.y)]
+	var shades: Array[Color] = [
+		color.lightened(0.20), color.darkened(0.30), color.darkened(0.52), color.darkened(0.12)]
+	for i: int in range(4):
+		var next := (i + 1) % 4
+		item.draw_colored_polygon(
+			PackedVector2Array([outer[i], outer[next], inner[next], inner[i]]), shades[i])
+	draw_round(item, top.grow(1.0), color.lightened(0.28), 4)
+	draw_round(item, Rect2(top.position, top.size + Vector2.ONE), color.darkened(0.25), 4)
+	draw_round(item, top, color, 3)
+	draw_grain(item, top.grow(-2.0), color)
+	# The hollow is darkest at its upper edge, and catches light at the lower one.
+	var bands := 6
+	for i: int in range(bands):
+		var from := roundf(top.size.y * i / bands)
+		var to := roundf(top.size.y * (i + 1) / bands)
+		var edge := 2.0 if i == 0 or i == bands - 1 else 0.0
+		var light := -0.20 + 0.30 * i / (bands - 1)
+		item.draw_rect(
+			Rect2(top.position + Vector2(edge, from), Vector2(top.size.x - edge * 2.0, to - from)),
+			Color(1.0, 0.9, 0.75, light) if light > 0.0 else Color(0.0, 0.0, 0.0, -light))
+
+
+## A round button in a ring, for what is hit in a hurry.
+static func draw_round_key(
+	item: CanvasItem, center: Vector2, radius: float, color: Color, down: bool, ring: Color
+) -> void:
+	for part: Array in [
+		[radius, OUTLINE], [radius - 1.0, ring], [radius - 4.0, OUTLINE],
+		[radius - 5.0, color.darkened(0.5)],
+	]:
+		draw_round(
+			item, Rect2(center - Vector2.ONE * part[0], Vector2.ONE * part[0] * 2.0), part[1], int(part[0]))
+	var cap := radius - 6.0
+	var lift := 0.0 if down else 2.0
+	var at := center - Vector2(cap, cap + lift - 1.0)
+	draw_round(item, Rect2(at, Vector2(cap * 2.0, cap * 2.0 - 1.0)), color.lightened(0.22), int(cap))
+	draw_round(
+		item, Rect2(at + Vector2(1.0, 2.0), Vector2(cap * 2.0 - 2.0, cap * 2.0 - 3.0)), color, int(cap) - 1)
+
+
+## A flip switch, up for on.
+static func draw_switch(item: CanvasItem, rect: Rect2, on: bool) -> void:
+	draw_round(item, Rect2(rect.position, rect.size + Vector2.ONE), METAL_LIGHT, 3)
+	draw_round(item, rect, OUTLINE, 3)
+	var half := Vector2(rect.size.x - 4.0, floorf(rect.size.y * 0.5) - 1.0)
+	var at := rect.position + Vector2(2.0, 2.0 if on else rect.size.y - half.y - 2.0)
+	draw_round(item, Rect2(at, half), PRINT.darkened(0.45), 2)
+	draw_round(item, Rect2(at, half - Vector2(0.0, 2.0)), PRINT.lerp(Color.WHITE, 0.3) if on else PRINT_DIM, 2)
+
+
+## A small lamp, dark if it is off.
+static func draw_lamp(
+	item: CanvasItem, rect: Rect2, is_lit: bool, color: Color = AMBER
+) -> void:
+	item.draw_rect(rect, OUTLINE)
+	item.draw_rect(rect.grow(-1.0), color if is_lit else METAL.darkened(0.45))
+	if is_lit:
+		item.draw_rect(Rect2(rect.position + Vector2.ONE, Vector2.ONE * 2.0), color.lightened(0.6))
 
 
 ## A health bar.
@@ -245,66 +342,34 @@ static func draw_health(item: CanvasItem, rect: Rect2, fraction: float) -> void:
 	draw_bar(item, rect, fraction, health_color(fraction))
 
 
-## A bar like a glass tube, with a mark at every tenth.
+## A row of small blocks, of which so many are lit.
 static func draw_bar(item: CanvasItem, rect: Rect2, fraction: float, color: Color) -> void:
 	item.draw_rect(rect, OUTLINE)
-	draw_bevel(item, rect, BRASS_DARK, BRASS_DARK.lightened(0.12))
-	var inner := rect.grow(-2.0)
-	item.draw_rect(inner, Color(0.09, 0.085, 0.08))
-	var filled := Rect2(
-		inner.position, Vector2(inner.size.x * clampf(fraction, 0.0, 1.0), inner.size.y))
-	if filled.size.x > 0.0:
-		for y: int in range(int(inner.size.y)):
-			var depth := y / maxf(inner.size.y - 1.0, 1.0)
-			# Brightest a little below the top.
-			var glow := 1.0 - absf(depth - 0.28) * 1.15
-			item.draw_rect(
-				Rect2(filled.position + Vector2(0.0, y), Vector2(filled.size.x, 1.0)),
-				color.darkened(0.55).lerp(color.lightened(0.22), clampf(glow, 0.0, 1.0))
-			)
-	if inner.size.x > 100.0:
-		for i: int in range(1, 10):
-			item.draw_rect(Rect2(
-				roundf(inner.position.x + inner.size.x * i / 10.0), inner.position.y, 1.0, inner.size.y
-			), Color(0.0, 0.0, 0.0, 0.45))
+	var inner := rect.grow(-1.0)
+	var step := 7.0 if rect.size.y >= 12.0 else 5.0
+	var count := maxi(int((inner.size.x + 1.0) / step), 1)
+	var lit := ceili(clampf(fraction, 0.0, 1.0) * count)
+	for i: int in range(count):
+		var block := Rect2(inner.position + Vector2(i * step, 0.0), Vector2(step - 2.0, inner.size.y))
+		item.draw_rect(block, color if i < lit else color.darkened(0.80))
+		if i < lit:
+			item.draw_rect(Rect2(block.position, Vector2(block.size.x, 1.0)), color.lightened(0.4))
 
 
-## Weathered stone that tiles, with cracks and pits.
-static func metal() -> ImageTexture:
-	if _metal != null:
-		return _metal
-	const SIZE: int = 192
-	var clouds := _noise_image(SIZE, 3, 0.018, FastNoiseLite.TYPE_SIMPLEX_SMOOTH)
-	var grain := _noise_image(SIZE, 8, 0.32, FastNoiseLite.TYPE_VALUE)
-	var cracks := FastNoiseLite.new()
-	cracks.seed = 21
-	cracks.noise_type = FastNoiseLite.TYPE_CELLULAR
-	cracks.cellular_return_type = FastNoiseLite.RETURN_DISTANCE2_SUB
-	cracks.frequency = 0.028
-	cracks.domain_warp_enabled = true
-	cracks.domain_warp_amplitude = 14.0
-	cracks.domain_warp_frequency = 0.05
-	var seams := cracks.get_seamless_image(SIZE, SIZE, false, false, 0.2, false)
-	seams.convert(Image.FORMAT_L8)
-	var cloud_data := clouds.get_data()
-	var grain_data := grain.get_data()
-	var seam_data := seams.get_data()
+## Fine grain that tiles, to be drawn in the color of what it is on.
+static func grain() -> ImageTexture:
+	if _grain != null:
+		return _grain
+	const SIZE: int = 128
+	var clouds := _noise_image(SIZE, 3, 0.02, FastNoiseLite.TYPE_SIMPLEX_SMOOTH).get_data()
+	var specks := _noise_image(SIZE, 8, 0.45, FastNoiseLite.TYPE_VALUE).get_data()
 	var pixels := PackedByteArray()
-	pixels.resize(SIZE * SIZE * 3)
-	var lowest := 255
-	for value: int in seam_data:
-		lowest = mini(lowest, value)
+	pixels.resize(SIZE * SIZE)
 	for i: int in range(SIZE * SIZE):
-		var shade := 0.80 + cloud_data[i] / 255.0 * 0.30 + (grain_data[i] / 255.0 - 0.5) * 0.30
-		var depth := (seam_data[i] - lowest) / 255.0
-		if depth < 0.05:
-			shade *= 0.62 + depth * 7.0
-		pixels[i * 3] = clampi(int(METAL.r * shade * 255.0), 0, 255)
-		pixels[i * 3 + 1] = clampi(int(METAL.g * shade * 255.0), 0, 255)
-		pixels[i * 3 + 2] = clampi(int(METAL.b * shade * 255.0), 0, 255)
-	_metal = ImageTexture.create_from_image(
-		Image.create_from_data(SIZE, SIZE, false, Image.FORMAT_RGB8, pixels))
-	return _metal
+		pixels[i] = clampi(int(222.0 + clouds[i] * 0.07 + specks[i] * 0.07), 0, 255)
+	_grain = ImageTexture.create_from_image(
+		Image.create_from_data(SIZE, SIZE, false, Image.FORMAT_L8, pixels))
+	return _grain
 
 
 static func _noise_image(size: int, noise_seed: int, frequency: float, type: FastNoiseLite.NoiseType) -> Image:
@@ -315,38 +380,6 @@ static func _noise_image(size: int, noise_seed: int, frequency: float, type: Fas
 	var image := noise.get_seamless_image(size, size)
 	image.convert(Image.FORMAT_L8)
 	return image
-
-
-## A bronze boss for the corner of a frame: a square block with a dome on it.
-static func stud() -> ImageTexture:
-	if _stud != null:
-		return _stud
-	var size := STUD_SIZE
-	var image := Image.create(size, size, false, Image.FORMAT_RGBA8)
-	var light := Vector3(-0.5, -0.6, 0.62).normalized()
-	for y: int in range(size):
-		for x: int in range(size):
-			var at := (Vector2(x, y) + Vector2.ONE * 0.5) / size * 2.0 - Vector2.ONE
-			var edge := maxf(absf(at.x), absf(at.y))
-			if edge > 0.94:
-				continue
-			var normal := Vector3(0.0, 0.0, 1.0)
-			var color := BRASS.darkened(0.15)
-			if edge > 0.86:
-				color = OUTLINE
-			elif edge > 0.72:   # the sloping edge of the block
-				normal = Vector3(at.x if absf(at.x) > absf(at.y) else 0.0,
-					at.y if absf(at.y) >= absf(at.x) else 0.0, 0.7).normalized()
-			var out := at.length()
-			if out < 0.50:
-				normal = Vector3(at.x, at.y, sqrt(maxf(0.30 - out * out, 0.02))).normalized()
-				color = BRASS.lightened(0.08)
-			elif out < 0.58:
-				color = OUTLINE
-			var lit := maxf(normal.dot(light), 0.0)
-			image.set_pixel(x, y, color.darkened(0.7).lerp(color.lightened(0.45), lit * lit * 1.05))
-	_stud = ImageTexture.create_from_image(image)
-	return _stud
 
 
 # ---------------------------------------------------------------------------
@@ -361,20 +394,37 @@ static func icon(id: String, color: Color = Color.GRAY) -> ImageTexture:
 		var image := Image.create(ICON_SIZE.x, ICON_SIZE.y, false, Image.FORMAT_RGBA8)
 		_paint_icon(image, id, color)
 		_icons[id] = ImageTexture.create_from_image(_refine(image))
+		if is_symbol(id):
+			_symbols[_icons[id]] = null
 	return _icons[id]
+
+
+## True for an icon that is a sign for something, not a picture of it.
+static func is_symbol(id: String) -> bool:
+	return id in SIGNS or (
+		IconArt.has(id) and id not in IconArt.THINGS and not Economy.NAMES.has(id))
+
+
+## An icon as it looks on a key: a symbol is printed in one color, and a picture stays as it is.
+static func on_key(shown: Texture2D) -> Texture2D:
+	if not _symbols.has(shown):
+		return shown
+	if _symbols[shown] == null:
+		var image := (shown as ImageTexture).get_image()
+		for y: int in range(image.get_height()):
+			for x: int in range(image.get_width()):
+				var color := image.get_pixel(x, y)
+				# What is dark in the icon stays a darker shade of the print.
+				var depth := clampf(0.75 - color.v, 0.0, 0.6)
+				image.set_pixel(x, y, Color(PRINT.lerp(KEY.darkened(0.5), depth), color.a))
+		_symbols[shown] = ImageTexture.create_from_image(image)
+	return _symbols[shown]
 
 
 ## Show another picture for an id, everywhere at once. It must be as big as the others.
 static func set_icon(id: String, picture: Image) -> void:
 	icon(id).set_image(picture)
-
-
-## The dusk that buildings and units stand in, as big as an icon.
-static func scenery() -> Image:
-	var image := Image.create(ICON_SIZE.x, ICON_SIZE.y, false, Image.FORMAT_RGBA8)
-	_paint_scenery(image)
-	image.resize(ICON_SHOWN.x, ICON_SHOWN.y, Image.INTERPOLATE_NEAREST)
-	return image
+	_symbols.erase(_icons[id])
 
 
 ## Turn a picture on the grid into a finer one: round off its steps, and give it light, shadow
@@ -418,20 +468,15 @@ static func _round_steps(image: Image) -> Image:
 
 static func _paint_icon(image: Image, id: String, color: Color) -> void:
 	if IconArt.has(id):
-		if id in IconArt.OUTSIDE:
-			_paint_scenery(image)
 		IconArt.paint(image, id)
 		return
-	match id:
-		"stone_cutter", "forestry_station", "wall", "tower", "town_hall", "barracks", "juggernaut", "mauler", "spitter", "worker", "woodcutter":
-			_paint_scenery(image)
 	match id:
 		"stone_cutter":
 			var steel := Color(0.45, 0.50, 0.60)
 			block(image, Rect2i(2, 9, 11, 10), steel)
 			fill(image, Rect2i(5, 13, 4, 6), Color(0.06, 0.07, 0.09))
 			block(image, Rect2i(3, 5, 3, 4), steel.darkened(0.2))
-			block(image, Rect2i(12, 5, 8, 2), GOLD.darkened(0.15))   # drill arm
+			block(image, Rect2i(12, 5, 8, 2), PAINT_GOLD.darkened(0.15))   # drill arm
 			block(image, Rect2i(17, 7, 3, 6), steel.lightened(0.25))
 			fill(image, Rect2i(18, 13, 1, 2), Color(0.95, 0.95, 0.95))
 			block(image, Rect2i(14, 15, 5, 4), Color(0.58, 0.60, 0.64))
@@ -499,8 +544,8 @@ static func _paint_icon(image: Image, id: String, color: Color) -> void:
 			var flesh := Color(0.62, 0.36, 0.78)
 			block(image, Rect2i(7, 5, 12, 9), flesh)
 			block(image, Rect2i(10, 2, 6, 5), flesh.lightened(0.15))
-			fill(image, Rect2i(11, 4, 1, 1), GOLD)
-			fill(image, Rect2i(14, 4, 1, 1), GOLD)
+			fill(image, Rect2i(11, 4, 1, 1), PAINT_GOLD)
+			fill(image, Rect2i(14, 4, 1, 1), PAINT_GOLD)
 			block(image, Rect2i(3, 6, 4, 8), flesh.darkened(0.12))
 			block(image, Rect2i(19, 6, 4, 8), flesh.darkened(0.12))
 			block(image, Rect2i(2, 13, 6, 5), flesh.lightened(0.08))
@@ -525,7 +570,7 @@ static func _paint_icon(image: Image, id: String, color: Color) -> void:
 			var suit := Color(0.95, 0.62, 0.20)
 			block(image, Rect2i(8, 9, 8, 7), suit)
 			block(image, Rect2i(9, 4, 6, 5), Color(0.85, 0.66, 0.50))
-			block(image, Rect2i(8, 2, 8, 3), GOLD)
+			block(image, Rect2i(8, 2, 8, 3), PAINT_GOLD)
 			fill(image, Rect2i(13, 6, 1, 1), Color(0.10, 0.08, 0.06))
 			fill(image, Rect2i(9, 16, 2, 3), suit.darkened(0.45))
 			fill(image, Rect2i(13, 16, 2, 3), suit.darkened(0.45))
@@ -550,8 +595,8 @@ static func _paint_icon(image: Image, id: String, color: Color) -> void:
 			# Two arrowheads pointing up.
 			for top: int in [2, 10]:
 				for i: int in range(8):
-					fill(image, Rect2i(12 - i, top + i, 3, 3), GREEN.darkened(i * 0.03))
-					fill(image, Rect2i(12 + i, top + i, 3, 3), GREEN.darkened(0.15 + i * 0.03))
+					fill(image, Rect2i(12 - i, top + i, 3, 3), PAINT_GREEN.darkened(i * 0.03))
+					fill(image, Rect2i(12 + i, top + i, 3, 3), PAINT_GREEN.darkened(0.15 + i * 0.03))
 		"demolish":
 			# A tower breaking apart under a red bar. No tool, so that nobody takes it for a
 			# way to build or upgrade.
@@ -578,8 +623,8 @@ static func _paint_icon(image: Image, id: String, color: Color) -> void:
 				fill(image, Rect2i(5 + i, 1 + i, 3, 2), steel.darkened(0.2))
 				fill(image, Rect2i(18 - i, 1 + i, 3, 2), steel)
 			for i: int in range(5):
-				fill(image, Rect2i(15 + i, 17 - i, 2, 2), GOLD)
-				fill(image, Rect2i(9 - i, 17 - i, 2, 2), GOLD)
+				fill(image, Rect2i(15 + i, 17 - i, 2, 2), PAINT_GOLD)
+				fill(image, Rect2i(9 - i, 17 - i, 2, 2), PAINT_GOLD)
 			for i: int in range(4):
 				fill(image, Rect2i(18 + i, 15 + i, 2, 2), Color(0.55, 0.36, 0.17))
 				fill(image, Rect2i(6 - i, 15 + i, 2, 2), Color(0.55, 0.36, 0.17))
@@ -588,12 +633,12 @@ static func _paint_icon(image: Image, id: String, color: Color) -> void:
 			var face := Color(0.25, 0.42, 0.68)
 			for y: int in range(19):
 				var half := 9 if y < 9 else 9 - (y - 8) * (y - 8) / 12
-				fill(image, Rect2i(13 - half, 1 + y, half * 2, 1), GOLD.darkened(y * 0.02))
+				fill(image, Rect2i(13 - half, 1 + y, half * 2, 1), PAINT_GOLD.darkened(y * 0.02))
 				if y > 1 and half > 2 and y < 17:
 					fill(image, Rect2i(15 - half, 1 + y, half - 2, 1), face.lightened(0.15))
 					fill(image, Rect2i(13, 1 + y, half - 2, 1), face.darkened(0.15))
-			fill(image, Rect2i(12, 3, 2, 14), GOLD)
-			fill(image, Rect2i(6, 7, 14, 2), GOLD)
+			fill(image, Rect2i(12, 3, 2, 14), PAINT_GOLD)
+			fill(image, Rect2i(6, 7, 14, 2), PAINT_GOLD)
 		"attack":
 			# A sword, point up.
 			var steel := Color(0.78, 0.81, 0.86)
@@ -601,19 +646,19 @@ static func _paint_icon(image: Image, id: String, color: Color) -> void:
 				fill(image, Rect2i(9 + i, 12 - i, 3, 2), steel.darkened(0.1))
 				fill(image, Rect2i(10 + i, 13 - i, 2, 1), steel.lightened(0.3))
 			for i: int in range(7):
-				fill(image, Rect2i(6 + i, 9 + i, 2, 2), RED)
+				fill(image, Rect2i(6 + i, 9 + i, 2, 2), PAINT_RED)
 			for i: int in range(4):
 				fill(image, Rect2i(7 - i, 14 + i, 2, 2), Color(0.55, 0.36, 0.17))
 		"move":
 			# An arrow to the right.
-			block(image, Rect2i(3, 8, 11, 6), GREEN.darkened(0.1))
+			block(image, Rect2i(3, 8, 11, 6), PAINT_GREEN.darkened(0.1))
 			for i: int in range(9):
-				fill(image, Rect2i(14 + i, 2 + i, 1, 18 - i * 2), GREEN.darkened(i * 0.03))
+				fill(image, Rect2i(14 + i, 2 + i, 1, 18 - i * 2), PAINT_GREEN.darkened(i * 0.03))
 		"stop":
 			# An eight-sided sign with a bar.
 			for y: int in range(18):
 				var cut := maxi(maxi(5 - y, y - 12), 0)
-				fill(image, Rect2i(4 + cut, 2 + y, 18 - cut * 2, 1), RED.darkened(y * 0.015))
+				fill(image, Rect2i(4 + cut, 2 + y, 18 - cut * 2, 1), PAINT_RED.darkened(y * 0.015))
 			block(image, Rect2i(7, 9, 12, 4), Color(0.92, 0.92, 0.88))
 		"hold":
 			# A pointed steel shield with a chevron.
@@ -624,8 +669,8 @@ static func _paint_icon(image: Image, id: String, color: Color) -> void:
 				if y > 0 and half > 1 and y < 16:
 					fill(image, Rect2i(14 - half, 2 + y, half * 2 - 2, 1), steel.darkened(y * 0.015))
 			for i: int in range(6):
-				fill(image, Rect2i(12 - i, 6 + i, 2, 3), GOLD)
-				fill(image, Rect2i(12 + i, 6 + i, 2, 3), GOLD)
+				fill(image, Rect2i(12 - i, 6 + i, 2, 3), PAINT_GOLD)
+				fill(image, Rect2i(12 + i, 6 + i, 2, 3), PAINT_GOLD)
 		"build":
 			# A hammer over a half-finished wall.
 			for row: int in range(2):
@@ -637,25 +682,25 @@ static func _paint_icon(image: Image, id: String, color: Color) -> void:
 				fill(image, Rect2i(16 + i, 1 + i, 4, 3), Color(0.62, 0.64, 0.68).darkened(i * 0.04))
 		"back":
 			for i: int in range(8):
-				fill(image, Rect2i(4 + i, 10 - i, 1, 1 + i * 2), GOLD)
-			block(image, Rect2i(12, 8, 10, 5), GOLD)
+				fill(image, Rect2i(4 + i, 10 - i, 1, 1 + i * 2), PAINT_GOLD)
+			block(image, Rect2i(12, 8, 10, 5), PAINT_GOLD)
 		"cancel":
 			for i: int in range(14):
 				fill(image, Rect2i(5 + i, 4 + i, 3, 2), Color(0.92, 0.20, 0.14))
 				fill(image, Rect2i(18 - i, 4 + i, 3, 2), Color(0.92, 0.20, 0.14))
 		"pause":
-			block(image, Rect2i(7, 4, 5, 14), GOLD)
-			block(image, Rect2i(15, 4, 5, 14), GOLD)
+			block(image, Rect2i(7, 4, 5, 14), PAINT_GOLD)
+			block(image, Rect2i(15, 4, 5, 14), PAINT_GOLD)
 		"resume":
 			for i: int in range(8):
-				fill(image, Rect2i(8, 4 + i, 1 + i * 2, 1), GREEN)
-				fill(image, Rect2i(8, 18 - i, 1 + i * 2, 1), GREEN.darkened(0.2))
+				fill(image, Rect2i(8, 4 + i, 1 + i * 2, 1), PAINT_GREEN)
+				fill(image, Rect2i(8, 18 - i, 1 + i * 2, 1), PAINT_GREEN.darkened(0.2))
 		"money":
 			for coin: int in range(3):
 				var y := 15 - coin * 4
-				block(image, Rect2i(5 + coin % 2 * 2, y, 14, 4), GOLD.darkened(0.08))
-				fill(image, Rect2i(8 + coin % 2 * 2, y + 1, 8, 1), GOLD.lightened(0.45))
-			block(image, Rect2i(8, 3, 11, 4), GOLD)
+				block(image, Rect2i(5 + coin % 2 * 2, y, 14, 4), PAINT_GOLD.darkened(0.08))
+				fill(image, Rect2i(8 + coin % 2 * 2, y + 1, 8, 1), PAINT_GOLD.lightened(0.45))
+			block(image, Rect2i(8, 3, 11, 4), PAINT_GOLD)
 		"stone":
 			var rock := Color(0.58, 0.61, 0.67)
 			block(image, Rect2i(3, 10, 11, 9), rock.darkened(0.12))
@@ -686,13 +731,6 @@ static func _paint_icon(image: Image, id: String, color: Color) -> void:
 
 
 ## Dusk sky and ground behind building pictures.
-static func _paint_scenery(image: Image) -> void:
-	for y: int in range(ICON_SIZE.y):
-		var sky := Color(0.10, 0.13, 0.20).lerp(Color(0.42, 0.30, 0.24), y / 16.0)
-		fill(image, Rect2i(0, y, ICON_SIZE.x, 1), sky if y < 16 else Color(0.18, 0.24, 0.13))
-	fill(image, Rect2i(0, 16, ICON_SIZE.x, 1), Color(0.26, 0.33, 0.18))
-
-
 static func fill(image: Image, rect: Rect2i, color: Color) -> void:
 	image.fill_rect(rect.intersection(Rect2i(Vector2i.ZERO, image.get_size())), color)
 

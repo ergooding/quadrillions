@@ -42,7 +42,7 @@ func make_plate(plate_size: Vector2, title: String) -> void:
 
 	# As large as the names of things elsewhere, if the buttons leave room for that.
 	var is_large := UiArt.text_width(title, 3.0) < fitting.x - 270.0
-	var head := UiArt.label(title, UiArt.GOLD, 3.0 if is_large else 2.0)
+	var head := UiArt.label(title, UiArt.PRINT, 3.0 if is_large else 2.0)
 	head.position = Vector2(EDGE + 4.0, 13.0 if is_large else 19.0)
 	plate.add_child(head)
 	add_right_button("Close", 0.0, close)

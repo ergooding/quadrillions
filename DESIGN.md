@@ -178,9 +178,11 @@ Building relative to other buildings only works if the player can see the rules,
 - **Groups act together**: an upgrade goes to every selected building of the type that leads the selection, as far as the resources last, a unit is trained where the queue is shortest, and demolishing is undone in one step.
 
 ## What is on the screen
+The interface is a computer of the 1980s: metal cases with green screens for what is read, and big brown keys for what is pressed. Icons, pictures on keys and what matters on the minimap keep their colors.
+
 The map gets as much of the window as possible. It also shows in a narrow strip around the panels, which keep away from the edges. Only the top bar hangs from the upper one.
-- **The top bar** has everything that counts at any time: resources, the pause button, the next wave with the health of the Town Hall below it and the button to call it, the number of units, locals and kills, policies, the handbook and the menu.
-- **At the bottom** are the minimap on the left and the commands on the right. What is selected or being placed shows beside the commands, and only while there is something.
+- **The top bar** has everything that counts at any time: resources, Pause as the largest key, the next wave with the health of the Town Hall below it and the button to call it, the number of units, locals and kills, policies, the handbook and the menu.
+- **At the bottom** are the minimap on the left and the commands on the right. For units, Attack is a large round button and Stop a red one. The pages of the build menu are switches. What is selected or being placed shows beside the commands, and only while there is something.
 - **Cancel and Back** are two buttons in two places that nothing else uses. Cancel, the red cross at the bottom right, calls off what is being placed or ordered, or takes back the last thing the selected building is making. It never leaves a menu. Back, the small arrow above the commands, goes to the previous menu, or lets go of the selection. It never calls anything off: what is being placed stays in hand, and training goes on.
 - **Tooltips** are facts with icons: the price, what is still missing, health, damage, attacks per second, range, armor and speed, and in green and red which armor an attack is good or bad against. At most one short line comes below. The [handbook](#the-handbook) explains the rest, and F1 opens it at what the cursor is on.
 - **On an ultrawide screen**, more than twice as wide as high, what is selected is in the middle instead, the commands stay on the right, and the minimap in its corner is larger. Panels and letters are only as large as on a screen with 1080 lines, so the rest goes to the map.
@@ -216,7 +218,7 @@ The controls are those of Warcraft 3, with its default keys. **A letter presses 
 
 **One unit or walking building shows a tile for each of its stats**: damage, attacks a second, range, speed, armor, healing and so on, as they are now. Green is what upgrades and research add, red is what a shortage takes. Lamps behind the name of a unit show the upgrades of its type, and pointing at a tile, the lamps or the portrait explains them.
 
-**What is selected shows as icons**, each with its health, if it is more than one thing. The type that leads has gold frames, and the portrait and the commands are for it. Small lamps show the upgrades of a tower, one column for each. From 17 things on, each type is one icon with a number. Buildings that go up show how far they are in gold.
+**What is selected shows as icons**, each with its health, if it is more than one thing. The type that leads has amber frames, and the portrait and the commands are for it. Small lamps show the upgrades of a tower, one column for each. From 17 things on, each type is one icon with a number. Buildings that go up show how far they are in gold.
 
 | Only in this game | |
 |---|---|
@@ -376,7 +378,7 @@ The Town Hall issues decrees, and higher levels bring more of them.
 - **Orders** happen at once and can be repeated after a while: Levy brings a little money and slows income for 90 seconds, and Militia calls eight Stalkers and four Marksmen to the flag at once, if the player can train both.
 - **One window shows all of it**: F2, the Policies button in the top bar, or G at the Town Hall. Every policy and order is a card with what it gives in green, what it takes in red, what it costs, and whether it can be issued now. Above them are the places for policies, filled, free or still closed, with what opens them.
 - **It shows what a choice would do.** The window adds up all bonuses, technologies and doctrines included, and pointing at a card shows what the click would change. It warns when that would leave too few supplies. Pointing at a total says where it comes from.
-- Time stands still while the window is open. The names in blue open the handbook. The lamps on the Policies button show how many policies are in force, and how many there is room for.
+- Time stands still while the window is open. The names in amber open the handbook. The lamps on the Policies button show how many policies are in force, and how many there is room for.
 - They only affect the world they are issued on. What lasts for the whole faction are doctrines, see "Campaign".
 
 ## Missions

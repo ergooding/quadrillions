@@ -161,6 +161,7 @@ Rationale:
 - `SelectionIcons` shows a selection of several things, from `Selection.subgroups()`. A click goes through `HUD.selection_picked` to `Selection.pick`.
 - A group under a number (`Selection.keep_group`) also remembers the cells and ids of its buildings, so that one built again in the place of a lost one belongs to it.
 - `IconStudio` takes a picture of each model at the start and hands it to `UiArt.set_icon`. What has no model, and headless runs, use the painted icon from `IconArt`.
+- `ScreenGlass` draws the lines and the reflection over the screens of a `FramedPanel`, and `scripts/ui/phosphor.gdshader` turns the portrait into green dots. `UiArt.on_key` makes a one-colored version of an icon for keys, once per icon, but not of `IconArt.THINGS`.
 - `PixelFont.fill` draws the letters for the pixels of the window, so that all strokes are equally thick at any size. `UiArt` fills the fonts again when the window's scale changes.
 - `BuildingActions.of` works out what a building can be told to do from its parts. The HUD draws a button for each result, and `main.gd` carries it out by its type.
 - A material is a `Substance` (`resources/materials/`), because Godot has a `Material` of its own. Kinds of ground have one too. `EntityData.made_of()` says what a building, unit or local is made of: `MadeOf` looks it up in `made_of.tres`, which `art/made_of.py` measures from the models after every export. Rules ask for a property, such as `is_liquid` or `flammability`, not for the material.

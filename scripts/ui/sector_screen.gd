@@ -85,6 +85,7 @@ func _ready() -> void:
 	bar.offset_right = -HUD.EDGE
 	bar.offset_top = -UiArt.FRAME
 	bar.offset_bottom = TOP_HEIGHT
+	bar.screens = [Rect2(12.0, 11.0, -278.0, 32.0)]
 	add_child(bar)
 	_top = Control.new()
 	_top.texture_filter = UiArt.FILTER
@@ -310,7 +311,7 @@ func _add_hinted(row: Control, text: String, show: Callable) -> void:
 	var label := UiArt.label(text, UiArt.TEXT)
 	label.mouse_filter = Control.MOUSE_FILTER_STOP
 	label.mouse_entered.connect(func() -> void:
-		label.add_theme_color_override("font_color", UiArt.GOLD)
+		label.add_theme_color_override("font_color", UiArt.INK)
 		show.call(label))
 	label.mouse_exited.connect(func() -> void:
 		label.add_theme_color_override("font_color", UiArt.TEXT)
@@ -341,7 +342,7 @@ func _show_slip(title: String, lines: Array[EffectLine], at: Control) -> void:
 	for i: int in range(-1, lines.size()):
 		var label := UiArt.label(
 			title if i < 0 else lines[i].text,
-			UiArt.GOLD if i < 0 else lines[i].color())
+			UiArt.INK if i < 0 else lines[i].color())
 		label.position = Vector2(18.0, y)
 		var room := minf(UiArt.text_width(label.text), HINT_WIDTH)
 		if UiArt.text_width(label.text) > HINT_WIDTH:
@@ -488,7 +489,7 @@ func _show_world() -> void:
 
 ## What to do. The quartermaster talks about it once, over the map.
 func _show_note(tutorial: TutorialData, note: TutorialStep) -> void:
-	_add_text(note.detail, UiArt.GOLD)
+	_add_text(note.detail, UiArt.INK)
 	if _talked_about == note:
 		return
 	_talked_about = note
@@ -612,14 +613,14 @@ func _add_effects(asset: FactionAsset, before: FactionAsset = null) -> void:
 
 
 func _add_title(text: String) -> void:
-	_add_text(text, UiArt.GOLD, 3.0)
+	_add_text(text, UiArt.INK, 3.0)
 
 
 ## The name of a part, with a line above it and maybe a note on the right.
 func _add_heading(text: String, note: String = "") -> void:
 	_next_y += 6.0
 	var line := ColorRect.new()
-	line.color = UiArt.BRASS_DARK
+	line.color = UiArt.TRACE
 	line.position = Vector2(INSET - 14.0, _next_y)
 	line.size = Vector2(WIDTH, 2.0)
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -627,7 +628,7 @@ func _add_heading(text: String, note: String = "") -> void:
 	_next_y += 8.0
 	if note != "":
 		_add_right(note, UiArt.TEXT_DIM)
-	_add_text(text, UiArt.GOLD)
+	_add_text(text, UiArt.INK)
 
 
 ## A note at the right end of the next line.
@@ -733,7 +734,7 @@ func _draw_map() -> void:
 		var can_go := not world.is_held() and _campaign.is_in_reach(world)
 		var radius := WORLD_RADIUS * (1.6 if world.type == _campaign.recipe.last_world else 1.0)
 		if world == _chosen:
-			_map.draw_arc(at, radius + 9.0, 0.0, TAU, 40, UiArt.GOLD, 2.0)
+			_map.draw_arc(at, radius + 9.0, 0.0, TAU, 40, UiArt.INK, 2.0)
 		if world.is_held():
 			_map.draw_arc(at, radius + 4.0, 0.0, TAU, 40, RISING_COLOR if world.is_rising() else HELD_COLOR, 3.0)
 		var color := world.type.color if can_go or world.is_held() else world.type.color.darkened(0.55)

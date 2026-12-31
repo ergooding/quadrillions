@@ -90,7 +90,7 @@ func _draw() -> void:
 	UiArt.draw_text(self, tip.title, Vector2(EDGE, 24.0), UiArt.TEXT)
 	if tip.key != "":
 		UiArt.draw_text(
-			self, tip.key, Vector2(size.x - EDGE - UiArt.text_width(tip.key), 24.0), UiArt.GOLD)
+			self, tip.key, Vector2(size.x - EDGE - UiArt.text_width(tip.key), 24.0), UiArt.INK)
 	for place: Array in _places:
 		var fact: Tip.Fact = place[0]
 		var at: Vector2 = place[1]

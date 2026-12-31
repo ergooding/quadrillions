@@ -96,7 +96,7 @@ func _is_open() -> bool:
 func _status_color() -> Color:
 	match _state:
 		Government.State.IN_FORCE:
-			return UiArt.GOLD
+			return UiArt.INK
 		Government.State.AVAILABLE:
 			return UiArt.GREEN
 		Government.State.TOO_EXPENSIVE, Government.State.NO_SUPPLIES:
@@ -107,26 +107,23 @@ func _status_color() -> Color:
 func _draw() -> void:
 	var rect := Rect2(Vector2.ZERO, size)
 	var in_force := _state == Government.State.IN_FORCE
-	draw_rect(rect, UiArt.OUTLINE)
-	UiArt.draw_stone(self, rect.grow(-1.0))
-	draw_rect(rect.grow(-5.0), Color(UiArt.SCREEN, 0.82))
-	if is_hovered():
-		draw_rect(rect.grow(-1.0), Color(1.0, 1.0, 1.0, 0.07))
-	UiArt.draw_bevel(self, rect.grow(-1.0), UiArt.METAL_LIGHT, UiArt.METAL_DARK)
+	UiArt.draw_round(self, rect, UiArt.OUTLINE, 4)
+	UiArt.draw_round(self, rect.grow(-1.0), UiArt.KEY.lightened(0.15) if is_hovered() else UiArt.KEY, 4)
+	UiArt.draw_round(self, rect.grow(-4.0), UiArt.OUTLINE, 3)
+	UiArt.draw_round(self, rect.grow(-5.0), UiArt.SCREEN, 2)
 	if in_force:
-		UiArt.draw_bevel(self, rect.grow(-1.0), UiArt.GOLD, UiArt.GOLD, 3.0)
+		UiArt.draw_bevel(self, rect.grow(-1.0), UiArt.AMBER, UiArt.AMBER, 3.0)
 
 	var tint := Color.WHITE if _is_open() else Color(0.42, 0.42, 0.46)
 	draw_texture(UiArt.icon(decree.id, decree.color), Vector2(PAD, PAD), tint)
 	if decree.is_policy:
 		for i: int in range(decree.most_steps):
 			var lamp := Rect2(PAD + 60.0 + i * 18.0, PAD + LINE + 6.0, 14.0, 8.0)
-			draw_rect(lamp, UiArt.OUTLINE)
-			draw_rect(lamp.grow(-2.0), UiArt.GOLD if i < _step else UiArt.METAL_DARK)
+			UiArt.draw_lamp(self, lamp, i < _step)
 	var font := UiArt.font(2)
 	draw_string(
 		font, Vector2(0.0, PAD + 17.0), "[%s]" % decree.hotkey, HORIZONTAL_ALIGNMENT_RIGHT,
-		size.x - PAD, font.fixed_size, UiArt.GOLD
+		size.x - PAD, font.fixed_size, UiArt.INK
 	)
 	var color := _status_color()
 	var strip := Rect2(6.0, size.y - STRIP - 6.0, size.x - 12.0, STRIP)

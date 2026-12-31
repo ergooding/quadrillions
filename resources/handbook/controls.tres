@@ -14,7 +14,7 @@ Selecting:
 - Click, or drag a box. Shift adds or takes out. A double click or Ctrl+click takes everything of that type in view. Of walls, it takes only the lowered ones or only the standing ones, like the one you click.
 - Ctrl+1 to Ctrl+9 and Ctrl+0 keep a group under that number, and Shift with the number adds to it. The number selects the group, and pressed twice it looks there. Buildings can be kept too: with a gate of walls under 1, press 1 and then L or A to lower or raise it. A wall can belong to several groups, and one that is rebuilt in the same place belongs to them again.
 - Buildings that walk, such as the Juggernaut, can be selected together with units.
-- Tab goes to the next type in a mixed selection, and so does a click on one of its icons at the bottom. A click on an icon with a gold frame selects only that one, and Shift+click takes it out.
+- Tab goes to the next type in a mixed selection, and so does a click on one of its icons at the bottom. A click on an icon with an amber frame selects only that one, and Shift+click takes it out.
 - F8 or the key left of 1 selects an idle Worker, and Backspace the Town Hall.
 
 Orders:
