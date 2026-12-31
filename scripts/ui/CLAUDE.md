@@ -11,7 +11,8 @@ The style is that of Warcraft 2 and StarCraft 1, a little finer, towards Diablo 
 - **What gets compared is a labelled fact, not a sentence**: an icon with a number (`AmountRow`) or a bar, always in the same place. Long text comes last and dimmed. What a unit or tower can do is a tile in `StatTiles`, with the number as it is now, bonuses and shortages included.
 - **The HUD only shows and asks.** It sends a signal, and `main.gd` decides what happens.
 - **A selected building offers only its own actions**, and the build menu is hidden. Add actions in `BuildingActions.of`, based on the building's [parts](../abilities/CLAUDE.md), not on its id. If there are more than eight, group them in an `ActionPage`.
-- **Cancel and Back are never the same button.** `cancel_requested` calls off an action and `back_requested` leaves a menu, and neither ever does the other's job. Each has a fixed place (`CANCEL_SLOT`, `BACK_SIZE`) that stays empty while it isn't needed. Don't put anything else there, in windows and on other screens either. Esc drops what is in hand and goes back, but never calls off what was paid for.
+- **Cancel and Back are never the same button.** `cancel_requested` calls off an action and `back_requested` leaves a menu, and neither ever does the other's job. Each has a fixed place (`CANCEL_SLOT`, and `BACK_SIZE` in the row above the commands) that stays empty while it isn't needed. Don't put anything else there, in windows and on other screens either. Esc drops what is in hand and goes back, but never calls off what was paid for.
+- **A page of the build menu is always open**, with the tabs (`MenuTab`) above it. So a building is one click away.
 - **Selected units offer their orders**, listed in `HUD.UNIT_ORDERS`, in place of the build menu. Workers have a button to open it.
 - **Commands act on everything selected**, not just the first. What only fits one type, such as an upgrade, is for the type that leads, which `SelectionIcons` frames in gold.
 - **Everything works while paused**, except leaving time to pass.
@@ -20,7 +21,7 @@ The style is that of Warcraft 2 and StarCraft 1, a little finer, towards Diablo 
 - **What the player is asked to do** is a `PlayerTask` in `HUD.task`. The HUD shows it over the map and in the box of the mission, and works out itself which button the arrow points at.
 - **Something to tick** is a `ConsoleCheck`. Settings that are on or off have a button instead.
 - **Before something that can't be taken back**, ask with `ConfirmWindow.ask`. Name what is lost, and label the buttons with what they do.
-- **Tooltips are short.** What needs more words goes in the [handbook](../help/CLAUDE.md), which F1 opens at what the cursor is on. The title of a tooltip must name the thing for that.
+- **Tooltips are facts, not explanations.** Make a `Tip`: icons with numbers from `Facts`, green for what helps and red for what hurts or is missing. Below that comes at most one line of a few words, and only for what no number shows. Leave out what the name or picture says already, how to click, and what everybody knows after one run. The same goes for `description` in data files and for the panel of what is selected. What needs more words goes in the [handbook](../help/CLAUDE.md), which F1 opens at what the cursor is on. The title of a tooltip must name the thing for that.
 - **What is left in deposits** is drawn by `DepositLabels`, at the cursor, while Alt is held, and for what is being placed or selected.
 - When something isn't possible, say why. Keep the button clickable but `dimmed`.
 - **Icons:** add the `id` to `IconArt.PICTURES`, and also to `OUTSIDE` if it should have the dusk background. Without one, a plain colored block is shown.

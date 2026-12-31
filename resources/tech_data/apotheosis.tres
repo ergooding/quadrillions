@@ -7,7 +7,7 @@
 script = ExtResource("tech_data")
 id = "apotheosis"
 display_name = "Apotheosis"
-description = "Lets one of the great forms of the Juggernaut grow into its last. There can only be one of those at a time."
+description = "The Juggernaut's last form. Only one at a time."
 remarks = PackedStringArray("The Juggernaut can take its last form. We only have room for one.", "I don't have a shelf for this.", "The choir has been told to keep singing until it's done.")
 story = "The God is said to have been the size of a chapel once, and to have found it cramped. Canon Bartle's legs sat on the committee and voted in favor twice. We have ordered nine hundred yards of tendon, a second furnace and a longer table, because the last one to be raised still comes to supper, and it seems unkind to feed it through the window."
 icon = "leviathan"

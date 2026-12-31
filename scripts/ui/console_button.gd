@@ -22,6 +22,13 @@ var dimmed: bool = false:
 		dimmed = value
 		queue_redraw()
 
+## Shows a padlock in place of the price, for what isn't unlocked yet.
+var is_locked: bool = false:
+	set(value):
+		if value != is_locked:
+			is_locked = value
+			queue_redraw()
+
 ## Shown below the icon, or null.
 var price: Price = null:
 	set(value):
@@ -58,12 +65,12 @@ func _draw() -> void:
 	var rect := Rect2(Vector2.ZERO, size)
 	var down := active or get_draw_mode() == DRAW_PRESSED or get_draw_mode() == DRAW_HOVER_PRESSED
 	var shift := Vector2.ONE if down else Vector2.ZERO
-	var has_price := price != null and not price.cost.is_empty()
+	var has_price := is_locked or price != null and not price.cost.is_empty()
 
 	draw_rect(rect, UiArt.OUTLINE)
 	UiArt.draw_stone(self, rect.grow(-1.0))
 	if is_hovered() and not down:
-		draw_rect(rect.grow(-1.0), Color(1.0, 0.9, 0.7, 0.10))
+		draw_rect(rect.grow(-1.0), Color(1.0, 0.9, 0.7, 0.14))
 	if down:
 		draw_rect(rect.grow(-1.0), Color(0.0, 0.0, 0.0, 0.25))
 		UiArt.draw_bevel(self, rect.grow(-1.0), UiArt.METAL_DARK, UiArt.METAL_LIGHT)
@@ -86,7 +93,9 @@ func _draw() -> void:
 			draw_texture_rect(icon, Rect2(at, shown), false, tint)
 		else:
 			draw_texture_rect_region(icon, Rect2(at + Vector2(cut, 0.0), part.size), part, tint)
-	if has_price:
+	if is_locked:
+		_draw_lock(shift)
+	elif has_price:
 		_draw_price(shift)
 	if text != "":
 		var width := UiArt.text_width(text)
@@ -94,7 +103,11 @@ func _draw() -> void:
 		var color := UiArt.GOLD if is_hovered() else UiArt.TEXT
 		UiArt.draw_text(self, text, at, UiArt.TEXT_DIM if dimmed else color)
 	if hotkey != "":
-		UiArt.draw_text(self, hotkey, Vector2(6.0, 20.0) + shift, UiArt.TEXT_DIM if dimmed else UiArt.GOLD)
+		# On a dark corner, so that it can be read over any picture.
+		draw_rect(
+			Rect2(Vector2(3.0, 3.0) + shift, Vector2(UiArt.text_width(hotkey) + 5.0, 19.0)),
+			Color(UiArt.SCREEN, 0.75))
+		UiArt.draw_text(self, hotkey, Vector2(6.0, 19.0) + shift, UiArt.TEXT_DIM if dimmed else UiArt.GOLD)
 	for i: int in range(_levels):
 		var lamp := Rect2(
 			size.x - 8.0 - (_levels - i) * 9.0, 7.0 if has_price else size.y - 14.0, 7.0, 7.0)
@@ -106,6 +119,16 @@ func _draw() -> void:
 			UiArt.GOLD.lightened(0.5) if lit else UiArt.METAL_LIGHT.darkened(0.3))
 	if active:
 		UiArt.draw_bevel(self, rect.grow(-1.0), UiArt.GOLD, UiArt.GOLD, 2.0)
+	elif is_hovered():
+		UiArt.draw_bevel(self, rect.grow(-1.0), UiArt.BRASS_LIGHT, UiArt.BRASS_LIGHT)
+
+
+func _draw_lock(shift: Vector2) -> void:
+	var strip := Rect2(Vector2(3.0, size.y - 22.0) + shift, Vector2(size.x - 6.0, 19.0))
+	draw_rect(strip, UiArt.SCREEN)
+	var lock := Vector2(UiArt.ICON_SIZE)
+	draw_texture_rect(
+		UiArt.icon("lock"), Rect2((strip.get_center() - lock * 0.5).floor(), lock), false)
 
 
 ## What it costs, on a dark strip over the foot of the icon: in one row if that fits, or else
@@ -114,15 +137,16 @@ func _draw_price(shift: Vector2) -> void:
 	var types := price.resources()
 	var room := size.x - 5.0
 	var rows: Array[Array] = [types]
-	var letters := 1.75 if types.size() == 1 else 1.25
-	if _price_width(types, letters) > room:
+	if types.size() > 1 and _price_width(types, 1.5) > room:
 		rows = [types.slice(0, 1), types.slice(1)]
-		if _price_width(rows[1], letters) > room:
-			letters = 1.0
-	var top := size.y - (22.0 if rows.size() == 1 else 27.0)
+	var top := size.y - (22.0 if rows.size() == 1 else 29.0)
 	var strip := Rect2(Vector2(3.0, top) + shift, Vector2(size.x - 6.0, size.y - top - 3.0))
 	draw_rect(strip, UiArt.SCREEN)
 	for i: int in range(rows.size()):
+		# As large as there is room for.
+		var letters := 1.75 if types.size() == 1 else 1.5
+		while letters > 1.0 and _price_width(rows[i], letters) > room:
+			letters -= 0.25
 		var x := roundf(strip.get_center().x - _price_width(rows[i], letters) * 0.5)
 		var middle := roundf(strip.position.y + strip.size.y * (i + 0.5) / rows.size())
 		for type: String in rows[i]:

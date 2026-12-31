@@ -10,6 +10,16 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-30
 
+### Tooltips show facts, and the build menu has tabs
+Evan found the menu at the bottom right "functional but not nice to use", and the tooltips "full of LLM-flavored over-explanation instead of the clear, icon and color assisted descriptions elsewhere". The Worker's description in the panel of what is selected was "way too much information", and "not useful for anyone who has played the game even one session".
+- **Decided by Evan:** both get cleaned up. Tooltips are clear and use icons and color, and what is selected isn't explained in sentences.
+- **Result:** in `main`. A tooltip is a `Tip`: a name, what is missing, the price, and icons with numbers that come from the parts of the type. The descriptions of about a hundred data files are cut to a short line, or to nothing where the numbers say it all.
+- **Unconfirmed:**
+  - The menu: one page of the build menu is always open, starting with Civic, with three tabs above it, so a building is one click away and not two. The panel is 30 units higher for them. Buttons are wider, with larger prices, a padlock instead of the price while something is locked, and sunken places where there is no button.
+  - Back is a small arrow at the left end of that row. It replaces the tall arrow in "Cancel and Back are never the same button". Going back from a page of the build menu is gone, since there is nothing above it.
+  - Tooltips: which facts there are, and each short line. That green and red percentages say which armor an attack is good and bad against. That a tooltip of a command always stands above the menu, at the right.
+  - What is selected: a building shows its income and the like as icons, and its short line only in the tooltip of its picture. That a right click moves the flag of a building is no longer said there. Hints while placing are shorter too, and don't mention the right click that stops it.
+
 ### The landing page shows progress in clips and words
 - **Decided by Evan:** new pictures for the landing page, and more detail about the progress, since what was added doesn't show well in the kind of screenshots it had.
 - **Result:** in `main`. A section with the same battle on the first day and now, clips with sound of what is new in 0.5.0, and a list of what is only noticed while playing.
@@ -214,7 +224,7 @@ Light units still move freely past each other. But two in a single space act lik
 - **Decided by Evan:** calling off an action and going back to the previous menu can never be the same button. Each has a button and a place of its own, whether or not the other one shows.
 - **Decided by Evan:** Esc never cancels paid work. It drops what is being placed or ordered, then goes back. Only the Cancel button takes back training, upgrades and research. This replaces that Esc does so, in the entry about the controls of Warcraft 3.
 - **Result:** in `main`. Until now they shared a place, only one of them showed, and both did whatever came next. This replaces "Demolish and Cancel in a column beside them" in "The interface makes room for the map", as far as Back goes.
-- **Unconfirmed:** that Back is a tall arrow along the left edge of the commands and Cancel stays at the bottom right. That letting go of the selection belongs to Back, so Cancel only shows while there is something to call off. That Back leaves what is being placed in the player's hand, and lets training and upgrades go on. That the command buttons are 2 units narrower, and what is selected has 30 units less room.
+- **Unconfirmed:** that Back is a tall arrow along the left edge of the commands (since replaced, see "Tooltips show facts, and the build menu has tabs") and Cancel stays at the bottom right. That letting go of the selection belongs to Back, so Cancel only shows while there is something to call off. That Back leaves what is being placed in the player's hand, and lets training and upgrades go on. That the command buttons are 2 units narrower, and what is selected has 30 units less room.
 
 ### Waves are stronger the longer the player waits
 - **Decided by Evan:** the power of the first wave goes up with the time that has elapsed in the mission, and all waves are relative to the first.

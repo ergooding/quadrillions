@@ -40,8 +40,8 @@ func problem() -> String:
 	return too_low if too_low != "" else Progress.tech_problem(needs_tech)
 
 
-## Such as "+50% damage".
-func describe() -> String:
+## Such as "+50% damage". Without types it leaves out what kind of damage that is.
+func describe(with_types: bool = true) -> String:
 	var parts := PackedStringArray()
 	for change: Array in [
 		[damage_factor, "damage"], [speed_factor, "firing speed"], [reach_factor, "range"],
@@ -51,6 +51,6 @@ func describe() -> String:
 			parts.append("%+d%% %s" % [roundi((change[0] - 1.0) * 100.0), change[1]])
 	if ignites > 0.0:
 		parts.append("sets fire to forests")
-	if not types.is_empty():
+	if with_types and not types.is_empty():
 		parts.append("%s damage" % ArmorAbility.describe(types))
 	return ", ".join(parts)

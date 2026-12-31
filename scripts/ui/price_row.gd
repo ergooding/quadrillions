@@ -27,6 +27,25 @@ func show_price(price: Price) -> void:
 	_signature = ""
 
 
+## How much room it takes from left to right.
+func width() -> float:
+	var first := 0.0
+	for type: String in _price.resources():
+		first += _entry_width(str(_price.cost[type]), BIG) + GAP
+	var second := 0.0
+	if _price.population > 0:
+		second += _entry_width(str(_price.population), SMALL) + GAP
+	if _price.time > 0.0:
+		second += _entry_width("%ss" % UiArt.number(_price.time), SMALL) + GAP
+	for type: String in _price.upkeep:
+		second += _entry_width("-%d/min" % _price.upkeep[type], SMALL) + GAP
+	return maxf(maxf(first, second) - GAP, 0.0)
+
+
+static func _entry_width(text: String, letters: float) -> float:
+	return UiArt.ICON_SIZE.x * letters * 0.5 + 4.0 + UiArt.text_width(text, letters)
+
+
 func _process(_delta: float) -> void:
 	# What the player can afford changes all the time.
 	if _price != null and is_visible_in_tree() and _price.signature() != _signature:
@@ -56,7 +75,7 @@ func _draw() -> void:
 		x = _draw_entry(Vector2(x, y), "time", "%ss" % UiArt.number(_price.time), SMALL, UiArt.TEXT)
 	for type: String in _price.upkeep:
 		x = _draw_entry(
-			Vector2(x, y), type, "-%d each minute" % _price.upkeep[type], SMALL, UiArt.YELLOW)
+			Vector2(x, y), type, "-%d/min" % _price.upkeep[type], SMALL, UiArt.YELLOW)
 
 
 ## An icon and a number. Returns where the next one goes.

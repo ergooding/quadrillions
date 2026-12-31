@@ -6,7 +6,7 @@
 script = ExtResource("command_data")
 id = "govern"
 display_name = "Government"
-description = "Policies that stay in force, and orders that help at once."
+description = ""
 icon = "government"
 hotkey = "G"
 kind = 4

@@ -6,7 +6,7 @@
 script = ExtResource("tech_data")
 id = "siegecraft"
 display_name = "Siegecraft"
-description = "Unlocks the Mortar, which drops heavy shells from far away."
+description = "Unlocks the Mortar."
 remarks = PackedStringArray("You can build the Mortar. Not too close, it can't aim at its feet.", "It takes the shell a while to come down. Use the time to look away.", "We found the last test shell. It was in the pantry.")
 hotkey = "M"
 cost = {"money": 120, "stone": 80}

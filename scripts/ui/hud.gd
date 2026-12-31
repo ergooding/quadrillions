@@ -54,7 +54,7 @@ const WIDE_MINIMAP_SIZE: float = 300.0
 const WIDE_ASPECT: float = 2.0
 ## How far the minimap reaches into the window, up and to the right.
 const SIDE_HEIGHT: float = MINIMAP_SIZE + MARGIN * 2.0 - BEYOND
-const BUTTON_SIZE := Vector2(64.0, 66.0)
+const BUTTON_SIZE := Vector2(72.0, 66.0)
 const BUTTON_GAP: float = 3.0
 const COLUMNS: int = 4
 const ROWS: int = 2
@@ -68,13 +68,18 @@ const PAGE_SLOTS: int = BUILD_SLOTS + 1
 const CANCEL_SLOT: int = BUILD_SLOTS + 1
 const SIDE_GAP: float = 8.0
 const INNER_HEIGHT: float = BUTTON_SIZE.y * ROWS + BUTTON_GAP * (ROWS - 1)
-## Going back has a place of its own before all other commands, far from Cancel. Nothing else ever
-## uses either place, and both stay empty while there is nothing to go back to or call off.
-const BACK_SIZE := Vector2(32.0, INNER_HEIGHT)
+## Above the commands: going back, and then the tabs of the build menu, or whose commands they are.
+const HEAD_TOP: float = 10.0
+const HEAD_HEIGHT: float = 26.0
+const HEAD_ROOM: float = 30.0
+## Going back has a place of its own there, far from Cancel. Nothing else ever uses either place, and
+## both stay empty while there is nothing to go back to or call off.
+const BACK_SIZE := Vector2(32.0, HEAD_HEIGHT)
 const CONSOLE_HEIGHT: float = INNER_HEIGHT + MARGIN * 2.0 - BEYOND
-const CARD_WIDTH: float = (
-	BACK_SIZE.x + SIDE_GAP + BUTTON_SIZE.x * (COLUMNS + 1) + BUTTON_GAP * (COLUMNS - 1) + SIDE_GAP
-	+ MARGIN * 2.0 - BEYOND)
+const COMMANDS_HEIGHT: float = CONSOLE_HEIGHT + HEAD_ROOM
+const INNER_WIDTH: float = (
+	BUTTON_SIZE.x * (COLUMNS + 1) + BUTTON_GAP * (COLUMNS - 1) + SIDE_GAP)
+const CARD_WIDTH: float = INNER_WIDTH + MARGIN * 2.0 - BEYOND
 ## What is selected fills the space between the two in the narrowest window, and no more.
 const INFO_WIDTH: float = 1280.0 - SIDE_HEIGHT - CARD_WIDTH
 const PORTRAIT_SIZE := Vector2(100.0, INNER_HEIGHT)
@@ -87,41 +92,40 @@ const CALL_WIDTH: float = 34.0
 ## Narrow enough for twelve in a row.
 const QUEUE_BUTTON_SIZE := Vector2(42.0, 42.0)
 const QUEUE_GAP: float = 2.0
-const TOOLTIP_WIDTH: float = 360.0
-const TOOLTIP_EDGE: float = 12.0
 ## Seconds for which F1 opens what a message told about.
 const SUGGESTION_TIME: float = 15.0
 ## Height of a line of what a selected thing can do.
 const STATS_LINE: float = 21.0
 const STATS_TOP: float = 53.0
+const FACTS_ROOM: float = 28.0
 const TRACKER_WIDTH: float = 300.0
 
-## Pages of the build menu, in button order: [category, icon, name, what is on it, key]. The
-## letters of the buildings work next to these, so all must differ.
+## Pages of the build menu, in the order of their tabs: [category, icon, name, key]. The letters of
+## the buildings work next to these, so all must differ. Each is a letter of the name.
 const CATEGORIES: Array[Array] = [
-	[BuildingData.Category.CIVIC, "civic", "Civic", "Buildings that run and supply the settlement.", "I"],
-	[BuildingData.Category.MILITARY, "military", "Military", "Buildings that raise your forces.", "M"],
-	[BuildingData.Category.DEFENSIVE, "defensive", "Defensive", "Walls and towers that hold the locals back.", "D"],
+	[BuildingData.Category.CIVIC, "civic", "Civic", "I"],
+	[BuildingData.Category.MILITARY, "military", "Military", "M"],
+	[BuildingData.Category.DEFENSIVE, "defensive", "Defensive", "D"],
 ]
-## Orders for selected units, in button order: [command, icon, key, name, what it does].
+## Orders for selected units, in button order: [command, icon, key, name, what the name leaves
+## open].
 ## The keys and the order are those of Warcraft 3.
 const UNIT_ORDERS: Array[Array] = [
 	[UnitOrders.Command.MOVE, "move", "M", "Move",
-		"Then click a spot. They don't stop to fight on the way. A right click does the same."],
-	[UnitOrders.Command.STOP, "stop", "S", "Stop",
-		"Drop everything and guard this spot. Workers wait for your next order."],
+		"Ignores locals on the way."],
+	[UnitOrders.Command.STOP, "stop", "S", "Stop", ""],
 	[UnitOrders.Command.HOLD, "hold", "H", "Hold",
-		"Stay exactly here, and only fight what comes within reach. Workers wait for your next order."],
+		"Never leaves its spot."],
 	[UnitOrders.Command.ATTACK, "attack", "A", "Attack",
-		"Then click a local to go after it, or a spot to go there and fight whatever is on the way."],
+		"Fights whatever is on the way."],
 	[UnitOrders.Command.PATROL, "patrol", "P", "Patrol",
-		"Then click a spot. They go back and forth between here and there, and fight whatever they meet."],
+		"Back and forth, fighting on the way."],
 	[UnitOrders.Command.TURN, "turn", "T", "Turn",
-		"Squads line up the other way around."],
+		"Squads face the other way."],
 	[UnitOrders.Command.DIG_IN, "dig_in", "D", "Dig in",
-		"Then click a spot. They form a closed ring there that is harder to break and shoots further, but takes time to dig and to leave. Locals go for it like for a building."],
+		"A closed ring. Slow to leave."],
 	[UnitOrders.Command.SHIELD_WALL, "shield_wall", "W", "Shield wall",
-		"They stand shoulder to shoulder and close the way. They take less damage and never chase anybody, but walk slowly. Press it again to lower the shields."],
+		"Closes the way, side by side."],
 ]
 ## Slot and letter of the button that opens the build menu while workers are selected. Orders go
 ## around it.
@@ -129,15 +133,12 @@ const BUILD_MENU_SLOT: int = 7
 const BUILD_KEY: String = "B"
 const DEMOLISH_KEY: String = "X"
 
-## Open page when the menu shows the categories themselves.
-const NO_CATEGORY: int = -1
-
 ## The shapes to draw walls in: tool, icon, key, name and what it does. They show in the last
 ## slots of the page while something that is drawn is being placed.
 const WALL_TOOLS: Array[Array] = [
-	[BuildingPlacer.Tool.LINE, "line", "N", "Line", "A straight line at any angle, in steps of %d degrees. Hold Shift to turn a corner." % WallShapes.ANGLE_STEP],
-	[BuildingPlacer.Tool.CIRCLE, "circle", "E", "Circle", "A whole circle. With its center on a building, it goes evenly around that."],
-	[BuildingPlacer.Tool.PART_CIRCLE, "part_circle", "P", "Part of a circle", "Set the center and where the wall starts. Then go around to where it ends, and click."],
+	[BuildingPlacer.Tool.LINE, "line", "N", "Line", "Shift turns a corner."],
+	[BuildingPlacer.Tool.CIRCLE, "circle", "E", "Circle", "Click a building to center on it."],
+	[BuildingPlacer.Tool.PART_CIRCLE, "part_circle", "P", "Part of a circle", ""],
 ]
 ## Switches between circles that begin at the center and at the edge. Its button comes right
 ## before the shapes.
@@ -146,13 +147,13 @@ const FROM_EDGE_KEY: String = "Q"
 ## Letter that upgrades the selected building.
 const UPGRADE_KEY: String = "U"
 
-## Where each resource comes from and what it is for.
+## Where each resource comes from.
 const RESOURCE_HELP: Dictionary = {
-	Economy.MONEY: "Comes in from the Town Hall, more when upgraded, and from Markets. Pays for nearly everything.",
-	Economy.STONE: "Cut from rocks by a Stone Cutter. Builds walls and towers.",
-	Economy.TIMBER: "Cut from trees by a Forestry Station. Builds towers and trains units.",
-	Economy.SUPPLIES: "Used / available. Every unit takes up supplies. The Town Hall and Habitats provide them. If there are too few, everybody works and fights worse.",
-	Economy.ORGANIC: "Taken from dead locals. Turned into abominations, and needed for some research.",
+	Economy.MONEY: "From the Town Hall and Markets.",
+	Economy.STONE: "From Stone Cutters.",
+	Economy.TIMBER: "From Forestry Stations.",
+	Economy.SUPPLIES: "From the Town Hall and Habitats.",
+	Economy.ORGANIC: "From dead locals.",
 }
 
 ## Seconds a message stays before fading out.
@@ -223,6 +224,8 @@ var _health_bar: Control = null
 var _health_label: Label = null
 var _stats_label: Label = null
 var _placing_price: PriceRow = null
+## What it can do, as icons with numbers. The stats below it are for what is going on.
+var _facts: AmountRow = null
 var _description_label: Label = null
 ## What is selected as icons, if it is more than one thing.
 var _icons: SelectionIcons = null
@@ -238,8 +241,9 @@ var _queue_row: Control = null
 var _queue_buttons: Array[ConsoleButton] = []
 var _training_bar: Control = null
 
-var _category_buttons: Dictionary = {}   # category -> ConsoleButton
-var _category_types: Dictionary = {}     # category -> Array of BuildingData, in button order
+var _category_buttons: Dictionary = {}   # category -> MenuTab
+## Whose commands these are, in place of the tabs.
+var _head_label: Label = null
 var _build_buttons: Dictionary = {}      # BuildingData -> ConsoleButton
 ## Buttons for whatever the selected buildings can do.
 var _action_buttons: Array[ConsoleButton] = []
@@ -247,7 +251,8 @@ var _action_buttons: Array[ConsoleButton] = []
 var _pages: Array[ActionPage] = []
 ## The type of building the pages belong to.
 var _pages_of: BuildingData = null
-var _open_category: int = NO_CATEGORY
+## The page of the build menu that shows, or did last.
+var _open_category: int = BuildingData.Category.CIVIC
 var _order_buttons: Dictionary = {}      # UnitOrders.Command -> ConsoleButton
 var _build_menu_button: ConsoleButton = null
 ## True while the build menu takes the place of the selected units' orders.
@@ -261,11 +266,7 @@ var _to_demolish: Array[Node3D] = []
 var _demolish_left: float = 0.0
 var _cancel_button: ConsoleButton = null
 var _pause_button: ConsoleButton = null
-var _tooltip: FramedPanel = null
-var _tooltip_title: Label = null
-var _tooltip_key: Label = null
-var _tooltip_body: Label = null
-var _tooltip_price: PriceRow = null
+var _tooltip: TipSlip = null
 ## The price in the tooltip, or null.
 var _pointed_price: Price = null
 var _refresh_left: float = 0.0
@@ -364,7 +365,7 @@ static func _info_area(window: Vector2) -> Rect2:
 
 
 static func _commands_area(window: Vector2) -> Rect2:
-	return Rect2(window.x - CARD_WIDTH, window.y - CONSOLE_HEIGHT, CARD_WIDTH, CONSOLE_HEIGHT)
+	return Rect2(window.x - CARD_WIDTH, window.y - COMMANDS_HEIGHT, CARD_WIDTH, COMMANDS_HEIGHT)
 
 
 ## True if an area of the screen shows any of the map, in a window of a size.
@@ -377,7 +378,7 @@ static func shows_map_in(area: Rect2, window: Vector2) -> bool:
 	var commands := _commands_area(window)
 	return not (
 		_minimap_area(window).encloses(shown) or info.encloses(shown) or commands.encloses(shown)
-		or not is_wide(window) and info.merge(commands).encloses(shown))
+		or not is_wide(window) and Rect2(info.position, info.size + Vector2(CARD_WIDTH, 0.0)).encloses(shown))
 
 
 ## Put the panels at the bottom where they belong in a window of this size.
@@ -403,22 +404,15 @@ func _arrange() -> void:
 	_tooltip.visible = false
 
 
-## Fill the build menu: a button for each category, and behind it a page with
-## the buildings of that category the player can place.
+## Fill the build menu: a tab for each category, and under it a page with the buildings of that
+## category that the player can place.
 func setup_buttons(types: Array[BuildingData]) -> void:
 	for data: BuildingData in types:
 		_take_pictures(data)
 	for i: int in range(CATEGORIES.size()):
 		var category: int = CATEGORIES[i][0]
 		var on_page := types.filter(func(data: BuildingData) -> bool: return data.category == category)
-		_category_types[category] = on_page
-		var button := _add_command(i, UiArt.icon(CATEGORIES[i][1]), CATEGORIES[i][4])
-		button.dimmed = on_page.is_empty()
-		button.pressed.connect(press_build_slot.bind(i))
-		var help: String = CATEGORIES[i][3] + (" None available yet." if on_page.is_empty() else "")
-		_attach_tooltip(button, "%s buildings" % CATEGORIES[i][2], "[%s]" % CATEGORIES[i][4], func() -> String:
-			return help)
-		_category_buttons[category] = button
+		_add_tab(i)
 		var is_any_drawn := on_page.any(func(data: BuildingData) -> bool: return data.is_drawn)
 		if on_page.size() > (BUILD_SLOTS - WALL_TOOLS.size() - 1 if is_any_drawn else PAGE_SLOTS):
 			push_warning("hud.gd: too many %s buildings for one page" % CATEGORIES[i][2])
@@ -429,6 +423,28 @@ func setup_buttons(types: Array[BuildingData]) -> void:
 	_add_order_buttons()
 	_refresh_affordability()
 	_refresh_commands()
+
+
+func _add_tab(number: int) -> void:
+	var entry := CATEGORIES[number]
+	var tab := MenuTab.new()
+	tab.icon = UiArt.icon(entry[1])
+	tab.title = entry[2]
+	tab.hotkey = entry[3]
+	var left := BACK_SIZE.x + BUTTON_GAP
+	# Each is as much wider than its name as the others.
+	var names := 0.0
+	for other: Array in CATEGORIES:
+		names += MenuTab.width_of(other[2])
+	var spare := (INNER_WIDTH - left - BUTTON_GAP * (CATEGORIES.size() - 1) - names) / CATEGORIES.size()
+	for i: int in range(number):
+		left += floorf(MenuTab.width_of(CATEGORIES[i][2]) + spare) + BUTTON_GAP
+	var width := floorf(MenuTab.width_of(entry[2]) + spare)
+	tab.position = Vector2(MARGIN + left, HEAD_TOP)
+	tab.size = Vector2(width, HEAD_HEIGHT)
+	tab.pressed.connect(func() -> void: open_category(entry[0]))
+	_command_panel.add_child(tab)
+	_category_buttons[entry[0]] = tab
 
 
 ## Use pictures of the models as icons, for a building and what it trains.
@@ -443,8 +459,12 @@ func _take_pictures(data: BuildingData) -> void:
 func _add_build_button(slot: int, data: BuildingData) -> void:
 	var button := _add_command(slot, UiArt.icon(data.id, data.color), data.hotkey)
 	button.pressed.connect(func() -> void: build_requested.emit(data))
-	_attach_tooltip(button, "Build %s" % data.display_name, "[%s]" % data.hotkey, func() -> String:
-		return _problem_text(data) + data.description, func() -> Price: return Price.of(data))
+	_attach_tip(button, func() -> Tip:
+		var tip := Tip.create(data.display_name, "[%s]" % data.hotkey, data.description)
+		Facts.add_needs(tip, data.needs_level, data.needs_building, data.needs_tech)
+		tip.price = Price.of(data)
+		tip.rows.append_array(Facts.of(data))
+		return tip)
 	button.price = Price.of(data)
 	_build_buttons[data] = button
 
@@ -454,19 +474,14 @@ func _add_wall_tool_buttons() -> void:
 		var entry := WALL_TOOLS[i]
 		var button := _add_command(BUILD_SLOTS - WALL_TOOLS.size() + i, UiArt.icon(entry[1]), entry[2])
 		button.pressed.connect(func() -> void: wall_tool_requested.emit(entry[0]))
-		_attach_tooltip(button, entry[3], "[%s]" % entry[2], func() -> String: return entry[4])
+		_attach_tip(button, func() -> Tip: return Tip.create(entry[3], "[%s]" % entry[2], entry[4]))
 		_wall_tool_buttons[entry[0]] = button
-
 
 	_from_edge_button = _add_command(BUILD_SLOTS - WALL_TOOLS.size() - 1, null, FROM_EDGE_KEY)
 	_from_edge_button.pressed.connect(func() -> void: from_edge_requested.emit())
-	_attach_tooltip_from(_from_edge_button, func() -> PackedStringArray:
-		return PackedStringArray([
-			"First click: %s" % ("the edge" if _placer.from_edge else "the center"),
-			"[%s]" % FROM_EDGE_KEY,
-			"Circles begin with a click on the %s, and the second click sets the %s. Press to swap the two." % (
-				["edge", "center"] if _placer.from_edge else ["center", "edge"]),
-		]))
+	_attach_tip(_from_edge_button, func() -> Tip:
+		return Tip.create(
+			"First click: %s" % ("edge" if _placer.from_edge else "center"), "[%s]" % FROM_EDGE_KEY))
 
 
 ## What to do with the shape that is picked, in a few words.
@@ -496,13 +511,13 @@ func are_wall_tools_open() -> bool:
 func _add_action_buttons() -> void:
 	for slot: int in range(BUILD_SLOTS):
 		var button := _add_command(slot, null, "")
-		button.pressed.connect(func() -> void: press_build_slot(slot))
-		_attach_tooltip_from(button, func() -> PackedStringArray:
+		button.pressed.connect(func() -> void:
 			var actions := open_actions()
-			return _explain(actions[slot]) if slot < actions.size() else PackedStringArray(["", "", ""]),
-			func() -> Price:
-				var actions := open_actions()
-				return _price_of(actions[slot]) if slot < actions.size() else null)
+			if slot < actions.size():
+				press_action(actions[slot]))
+		_attach_tip(button, func() -> Tip:
+			var actions := open_actions()
+			return _explain(actions[slot]) if slot < actions.size() else null)
 		_action_buttons.append(button)
 
 
@@ -536,81 +551,87 @@ func _price_of(action: EntityData) -> Price:
 	return Price.of(action)
 
 
-## The title, keys and text of the tooltip of an action.
-func _explain(action: EntityData) -> PackedStringArray:
-	var title := action.display_name
-	var text := _problem_text(action) + action.description
-	if action is UnitData:
-		var unit := action as UnitData
-		title = "Train %s" % title
-		var block := BlockAbility.of(unit)
-		if block != null and block.is_on_order:
-			text += " In a shield wall (W) it closes %d cell, and holds %d locals at a time." % [
-				block.cell_count(), block.holds]
-		elif block != null:
-			text += " Mobile obstacle: closes up to %d cells, and holds %d locals at a time." % [
-				block.cell_count(), block.holds]
-	elif action is BuildingData:
-		var next := action as BuildingData
-		if _is_all_upgrading():
-			title = "Stop upgrading"
-			text = "Stop the upgrade and get its full cost back."
-		else:
-			title = "Upgrade: %s" % title
-			text = "%s%s. %s" % [
-				_problem_text(next), _capital(_describe_level(next)),
-				next.description if next.icon != "" else ""
-			]
-	elif action is ImprovementData:
-		var what := action as ImprovementData
-		var level := _level_of(what)
-		if _is_active(what):
-			title = "Stop: %s" % what.display_name
-			text = "Stop this and get its full cost back."
-		elif level == what.steps.size():
-			title = "Upgrade: %s" % what.level_name(level)
-			text = "%s. This is as good as it gets." % _capital(what.steps[level - 1].describe())
-		else:
-			var step := what.steps[level]
-			var problem := step.problem()
-			var count := _improvements.next_in(_selection.leading_buildings(), what).size()
-			title = "Upgrade: %s" % what.level_name(level + 1)
-			text = "%s%s%s%s. %s" % [
-				problem + " " if problem != "" else "",
-				"This is for each of %d. " % count if count > 1 else "",
-				_capital(step.describe()),
-				" in all, up from %s" % what.steps[level - 1].describe() if level > 0 else "",
-				what.description
-			]
+## The tooltip of an action.
+func _explain(action: EntityData) -> Tip:
+	var tip := Tip.create(action.display_name, "[%s]" % key_of(action), action.description)
+	tip.price = _price_of(action)
+	if action is ActionPage:
+		return tip.add_row((action as ActionPage).entries.map(func(entry: EntityData) -> Tip.Fact:
+			return Tip.Fact.new(_icon_of(entry), "")))
+	if (
+			_is_active(action) and not action is CommandData
+			or action is TechData and _is_researched_here(action)):
+		tip.title = "Stop: %s" % action.display_name
+		tip.text = ""
+		return tip.add_refund()
+	if action is ImprovementData:
+		_explain_improvement(tip, action)
 	elif action is TechData:
-		var tech := action as TechData
-		var effect := StatBonus.describe_all(tech.bonuses)
-		if tech is UnitUpgradeData:
-			title = "Upgrade: %s" % title
-			effect = (tech as UnitUpgradeData).effect_text()
-		if _is_researched_here(tech):
-			text = "Stop this and get its full cost back."
-		else:
-			var problem := _research.problem(tech)
-			text = "%s%s%s" % [
-				problem + " " if problem != "" else "", tech.description,
-				" %s." % effect if effect != "" else "",
-			]
+		_explain_tech(tip, action)
+	else:
+		Facts.add_needs(tip, action.needs_level, action.needs_building, action.needs_tech)
+	if action is UnitData:
+		tip.rows.append_array(Facts.of(action))
+	elif action is BuildingData:
+		tip.add_row(Facts.changes(_selection.building.get_meta("building_data"), action))
+		# The next level is for the same as this one, unless it is a kind of its own.
+		if action.icon == "":
+			tip.text = ""
 	elif action is ShipmentData:
-		var shipment := action as ShipmentData
-		text = "In orbit: %d." % _orbit.amount(shipment.resource)
+		tip.add("orbit_up", "%d in orbit" % _orbit.amount((action as ShipmentData).resource))
 	elif action is CommandData and (action as CommandData).kind == CommandData.Kind.REPAIR:
-		text = "%s%s" % [
-			"" if _selection.buildings.any(_repairs.is_damaged) else "Nothing is damaged. ",
-			action.description
-		]
+		if not _selection.buildings.any(_repairs.is_damaged):
+			tip.text = "Nothing is damaged."
 	elif action is CommandData and (action as CommandData).kind == CommandData.Kind.AIM:
-		text = "Now: the %s one. %s" % [
-			TowerSystem.AIM_NAMES[_tower_system.aim_of(_selection.building)], action.description
-		]
+		tip.add("aim", _capital(
+			TowerSystem.AIM_NAMES[_tower_system.aim_of(_selection.building)]), UiArt.GOLD)
 	elif action == BuildingActions.RAISE and _lowering.rest_left() > 0.0:
-		text += " They need %d more seconds." % ceili(_lowering.rest_left())
-	return PackedStringArray([title, "[%s]" % key_of(action), text])
+		tip.add("time", "%ds" % ceili(_lowering.rest_left()), UiArt.RED)
+	return tip
+
+
+## What the next level of an improvement gives, and below that what there is now.
+func _explain_improvement(tip: Tip, what: ImprovementData) -> void:
+	var level := _level_of(what)
+	tip.title = what.level_name(mini(level + 1, what.steps.size()))
+	if level < what.steps.size():
+		Facts.add_needs(tip, what.steps[level].needs_level, null, what.steps[level].needs_tech)
+		_add_step(tip, what.steps[level])
+		var count := _improvements.next_in(_selection.leading_buildings(), what).size()
+		if count > 1:
+			tip.add("", "For each of %d" % count, UiArt.TEXT_DIM)
+	if level > 0:
+		tip.add("", "Now %s" % what.steps[level - 1].describe(), UiArt.TEXT_DIM)
+
+
+func _add_step(tip: Tip, step: ImprovementStep) -> void:
+	tip.add_changes(step.describe(false))
+	tip.add_row(Facts.matches_of(step.types))
+
+
+func _explain_tech(tip: Tip, tech: TechData) -> void:
+	var problem := _research.problem(tech)
+	if Progress.knows(tech.id):
+		tip.add("", "Known", UiArt.GREEN)
+	elif not tech.missing().is_empty():
+		for needed: TechData in tech.missing():
+			if needed in _research_here():
+				tip.add_problem(needed.display_name)
+			else:
+				Facts.add_tech(tip, needed)
+	elif Progress.problem(tech) != "":
+		Facts.add_needs(tip, tech.needs_level, tech.needs_building, tech.needs_tech)
+	elif problem != "":
+		tip.add("", problem, UiArt.RED)
+	tip.add_changes(
+		(tech as UnitUpgradeData).effect_text() if tech is UnitUpgradeData
+		else StatBonus.describe_all(tech.bonuses))
+
+
+## The technologies of the selected building, whose place doesn't have to be told.
+func _research_here() -> Array:
+	var research := ResearchAbility.of(selected_actor())
+	return research.tree.techs if research != null and research.tree != null else []
 
 
 ## The level that the next click on an improvement starts from: that of the selected buildings
@@ -625,32 +646,44 @@ func _capital(text: String) -> String:
 	return text.left(1).to_upper() + text.substr(1)
 
 
-## What stands in the way of something, as a sentence before the rest, or "".
-func _problem_text(data: EntityData) -> String:
-	var problem := Progress.problem(data)
-	return problem + " " if problem != "" else ""
-
-
 ## Buttons for the orders of units, shown while any are selected.
 func _add_order_buttons() -> void:
 	for slot: int in range(UNIT_ORDERS.size()):
 		var order: Array = UNIT_ORDERS[slot]
 		var button := _add_command(slot if slot < BUILD_MENU_SLOT else slot + 1, UiArt.icon(order[1]), order[2])
 		button.pressed.connect(func() -> void: order_requested.emit(order[0]))
-		_attach_tooltip(button, order[3], "[%s]" % order[2], func() -> String:
-			return order[4])
+		_attach_tip(button, _explain_order.bind(order))
 		_order_buttons[order[0]] = button
 	_build_menu_button = _add_command(BUILD_MENU_SLOT, UiArt.icon("build"), BUILD_KEY)
 	_build_menu_button.pressed.connect(open_build_menu)
-	_attach_tooltip(_build_menu_button, "Build", "[%s]" % BUILD_KEY, func() -> String:
-		return "Choose a building to place.")
+	_attach_tip(_build_menu_button, func() -> Tip: return Tip.create("Build", "[%s]" % BUILD_KEY))
+
+
+## What the two orders that change how units fight give and take, for the first who can follow them.
+func _explain_order(order: Array) -> Tip:
+	var tip := Tip.create(order[3], "[%s]" % order[2], order[4])
+	var able := _unit_orders.able_to(order[0])
+	if able.is_empty():
+		return tip
+	var data := (able[0] as PlayerUnit).data
+	if order[0] == UnitOrders.Command.DIG_IN:
+		var dig := DigInAbility.of(data)
+		tip.add_changes("%+d%% damage taken" % roundi((dig.damage_taken - 1.0) * 100.0))
+		tip.rows.back()[0].color = UiArt.GREEN
+		tip.add_changes("%s range" % StatBonus.percent(dig.reach_factor))
+		tip.add("time", "%ss" % UiArt.number(dig.dig_time))
+	elif order[0] == UnitOrders.Command.SHIELD_WALL:
+		tip.add_changes("%+d%% armor, %s speed" % [
+			roundi(ArmorAbility.of(data).standing * 100.0),
+			StatBonus.percent(BlockAbility.of(data).wall_pace)])
+	return tip
 
 
 ## True while the command buttons are the orders of the selected units.
 func are_orders_open() -> bool:
 	return (
 		_selection != null and _selection.own_unit != null and not _build_menu_of_units
-		and not is_category_open() and not _placer.is_placing()
+		and not _placer.is_placing()
 	)
 
 
@@ -678,28 +711,10 @@ func is_build_menu_open() -> bool:
 	return not is_building_selected() and not are_orders_open()
 
 
-## Go back to the actions of what is selected.
+## Go back to the orders of the selected units, if there are any.
 func close_build_menu() -> void:
 	_build_menu_of_units = false
-	close_category()
-
-
-## What a level of a building offers, in short.
-func _describe_level(data: BuildingData) -> String:
-	var parts := PackedStringArray()
-	var attack := AttackAbility.of(data)
-	if attack != null:
-		parts.append("damage %s" % _number(attack.damage))
-		parts.append("range %s" % _number(attack.reach))
-		parts.append("fires every %ss" % _number(attack.interval))
-	var income := IncomeAbility.of(data)
-	if income != null:
-		parts.append("+%s every %ss" % [Economy.describe(income.amounts), _number(income.interval)])
-	var supplies := SuppliesAbility.of(data)
-	if supplies != null:
-		parts.append("%d supplies" % supplies.amount)
-	parts.append("%s health" % _number(data.max_health))
-	return ", ".join(parts)
+	_refresh_commands()
 
 
 ## True while a building is selected, finished or not. The command buttons then
@@ -737,7 +752,7 @@ func open_actions() -> Array[EntityData]:
 ## True while the command buttons are the actions of the selected buildings.
 func are_actions_open() -> bool:
 	return (
-		is_building_selected() and not is_category_open() and not _placer.is_placing()
+		is_building_selected() and not _placer.is_placing()
 		and not _selection.buildings.all(BuildGrid.is_site)
 	)
 
@@ -766,7 +781,7 @@ func is_page_open() -> bool:
 ## True while the command buttons are a menu that was opened from another.
 func is_menu_open() -> bool:
 	return (
-		is_page_open() or is_category_open()
+		is_page_open()
 		# The orders of the units can't show while something is placed.
 		or is_build_menu_of_units() and not _placer.is_placing())
 
@@ -775,8 +790,6 @@ func is_menu_open() -> bool:
 func close_menu() -> void:
 	if is_page_open():
 		close_page()
-	elif is_category_open():
-		close_category()
 	else:
 		close_build_menu()
 
@@ -805,38 +818,10 @@ func _is_researched_here(tech: TechData) -> bool:
 		func(building: Node3D) -> bool: return _research.tech_of(building) == tech)
 
 
-## Do what the command button in a slot does, if there is one.
-func press_build_slot(slot: int) -> void:
-	if are_actions_open():
-		var actions := open_actions()
-		if slot < actions.size():
-			press_action(actions[slot])
-	elif is_building_selected():
-		return
-	elif is_category_open():
-		var on_page: Array = _category_types[_open_category]
-		if slot < on_page.size():
-			build_requested.emit(on_page[slot])
-	elif slot < CATEGORIES.size():
-		var category: int = CATEGORIES[slot][0]
-		if _category_types[category].is_empty():
-			show_message("There are no %s buildings yet." % CATEGORIES[slot][2])
-		else:
-			open_category(category)
-
-
+## Turn to a page of the build menu.
 func open_category(category: int) -> void:
 	_open_category = category
 	_refresh_commands()
-
-
-## Go back to the list of categories.
-func close_category() -> void:
-	open_category(NO_CATEGORY)
-
-
-func is_category_open() -> bool:
-	return _open_category != NO_CATEGORY
 
 
 ## Connect the interface to the running game. Call once everything exists.
@@ -967,12 +952,11 @@ func _refresh_task() -> void:
 
 ## The button to press next to place a building, or null.
 func _way_to_building(data: BuildingData) -> ConsoleButton:
-	if is_category_open():
-		return _build_buttons.get(data) if _open_category == data.category else _back_button
-	for button: ConsoleButton in [_category_buttons.get(data.category), _build_menu_button]:
-		if button != null and button.visible:
-			return button
-	return null
+	if is_build_menu_open():
+		return (
+			_build_buttons.get(data) if _open_category == data.category
+			else _category_buttons.get(data.category))
+	return _build_menu_button if _build_menu_button.visible else null
 
 
 ## The button to press next for something that the selected building can do, or null.
@@ -1035,7 +1019,7 @@ func suggest(title: String, text: String, color: Color = UiArt.GOLD) -> void:
 func handbook_topic() -> String:
 	var texts := PackedStringArray()
 	if _tooltip.visible:
-		texts.append(_tooltip_title.text)
+		texts.append(_tooltip.tip.title)
 	if _suggestion_left > 0.0:
 		texts.append(_suggestion)
 	if _placer.get_active_data() != null:
@@ -1108,14 +1092,14 @@ func _build_top_bar() -> void:
 	_build_wave_clock(row)
 
 	x = -6.0
-	x = _add_bar_button(row, "Menu", x, 68.0, open_menu, "Menu", "[Esc]", func() -> String:
-		return "Save or load, settings, another map or the way out, and a list of keys.").offset_left
+	x = _add_bar_button(row, "Menu", x, 68.0, open_menu, func() -> Tip:
+		return Tip.create("Menu", "[Esc]")).offset_left
 	x = _add_bar_button(row, "?", x - 3.0, 30.0, func() -> void:
-		HandbookWindow.open(get_tree(), handbook_topic()), "Handbook", "[F1]", func() -> String:
-			return "Explains everything in the game. Press F1 with the cursor on another button to read about that.").offset_left
+		HandbookWindow.open(get_tree(), handbook_topic()), func() -> Tip:
+			return Tip.create("Handbook", "[F1]", "F1 over a button opens its page.")).offset_left
 	# Its lamps are the places for policies, lit for those in force.
 	_government_button = _add_bar_button(row, "Policies", x - 3.0, 134.0, func() -> void:
-		government_requested.emit(), "Government", "[F2]", _government_text)
+		government_requested.emit(), _explain_government)
 	x = _government_button.offset_left - 6.0
 	for i: int in range(3):
 		_add_count(row, ["Units", "Locals", "Killed"][i], x - COUNT_WIDTH * (3 - i))
@@ -1124,7 +1108,7 @@ func _build_top_bar() -> void:
 ## A button at the right end of the top bar. right is where it ends, from that side.
 func _add_bar_button(
 		row: Control, text: String, right: float, width: float, action: Callable,
-		title: String, key: String, help: Callable) -> ConsoleButton:
+		explain: Callable) -> ConsoleButton:
 	var button := ConsoleButton.new()
 	button.text = text
 	button.anchor_left = 1.0
@@ -1133,7 +1117,7 @@ func _add_bar_button(
 	button.offset_right = right
 	button.offset_bottom = BAR_BUTTON
 	button.pressed.connect(action)
-	_attach_tooltip(button, title, key, help)
+	_attach_tip(button, explain)
 	row.add_child(button)
 	return button
 
@@ -1167,19 +1151,20 @@ func _build_wave_clock(row: Control) -> void:
 	_pause_button.has_small_icon = true
 	_pause_button.size = Vector2(40.0, BAR_BUTTON)
 	_pause_button.pressed.connect(func() -> void: pause_requested.emit())
-	_attach_tooltip(_pause_button, "Pause", "[Space]", func() -> String:
-		return "Stop time. You can still look around and build.")
+	_attach_tip(_pause_button, func() -> Tip:
+		return Tip.create("Go on" if get_tree().paused else "Pause", "[Space]"))
 	clock_area.add_child(_pause_button)
 
 	var state := Control.new()
 	state.position = Vector2(46.0, 0.0)
 	state.size = Vector2(242.0, BAR_BUTTON)
-	_attach_tooltip_from(state, func() -> PackedStringArray:
+	_attach_tip(state, func() -> Tip:
 		if not is_instance_valid(_town_hall):
-			return PackedStringArray(["", "", ""])
+			return null
 		var data: BuildingData = _town_hall.get_meta("building_data")
-		return PackedStringArray([data.display_name, "[Backspace]", "The bar is its health: %d of %d." % [
-			ceili(BuildGrid.get_health(_town_hall)), ceili(data.max_health)]]))
+		return Tip.create(data.display_name, "[Backspace]").add("heart", "%d / %d" % [
+			ceili(BuildGrid.get_health(_town_hall)), ceili(data.max_health)],
+			UiArt.health_color(_town_hall_health)))
 	clock_area.add_child(state)
 	_wave_label = UiArt.label("", UiArt.GOLD)
 	_wave_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -1201,11 +1186,12 @@ func _add_call_button() -> void:
 	_call_button.position.x = 288.0 + 6.0
 	_call_button.size = Vector2(CALL_WIDTH, BAR_BUTTON)
 	_call_button.pressed.connect(func() -> void: next_wave_requested.emit())
-	_attach_tooltip(_call_button, "Call the next wave", "[F11]", func() -> String:
+	_attach_tip(_call_button, func() -> Tip:
 		var problem := _wave_spawner.call_problem()
-		return problem if problem != "" else (
-			"It sets out now instead of in %s. It is as large as it would have been." % clock(
-				_wave_spawner.time_to_next_wave())))
+		var tip := Tip.create("Call the next wave", "[F11]", problem)
+		if problem == "":
+			tip.add("time", "%s early" % clock(_wave_spawner.time_to_next_wave()))
+		return tip)
 	_wave_clock.add_child(_call_button)
 
 
@@ -1242,14 +1228,29 @@ func _add_resource(row: Control, type: String, place: Rect2) -> void:
 	drain.position = Vector2(30.0, 17.0)
 	cell.add_child(drain)
 	_drain_labels[type] = drain
-	_attach_tooltip(cell, Economy.display_name(type), "", func() -> String:
-		var upkeep: int = Economy.upkeep().get(type, 0)
-		return RESOURCE_HELP[type] + (
-			" Upkeep takes %d a minute.%s" % [
-				upkeep, " There is not enough for it, so those who need it hit less hard."
-				if Economy.is_unpaid else ""
-			] if upkeep > 0 else ""
-		))
+	_attach_tip(cell, _explain_resource.bind(type))
+
+
+func _explain_resource(type: String) -> Tip:
+	var tip := Tip.create(Economy.display_name(type), "", RESOURCE_HELP[type])
+	if type == Economy.SUPPLIES:
+		var is_short := Economy.shortage() > 0.0
+		tip.add("", "%d used of %d" % [Economy.supplies_used, Economy.amount(type)],
+			UiArt.RED if is_short else UiArt.TEXT)
+		return tip.add("", "Everybody is weaker", UiArt.RED) if is_short else tip
+	var income := 0.0
+	for building: Node3D in BuildGrid.standing_buildings():
+		if not BuildGrid.is_site(building):
+			income += Economy.income_per_minute(building.get_meta("building_data"), building).get(type, 0.0)
+			income += _gathering.income_of(building).get(type, 0.0)
+	if roundi(income) > 0:
+		tip.add("", "+%d/min" % roundi(income), UiArt.GREEN)
+	var upkeep: int = Economy.upkeep().get(type, 0)
+	if upkeep > 0:
+		tip.add("", "-%d/min upkeep" % upkeep, UiArt.RED)
+	if upkeep > 0 and Economy.is_unpaid:
+		tip.add("", "Unpaid: they hit less hard", UiArt.RED)
+	return tip
 
 
 func _build_minimap_panel() -> void:
@@ -1272,8 +1273,8 @@ func _build_minimap_panel() -> void:
 	_idle_button.offset_right = 56.0
 	_idle_button.visible = false
 	_idle_button.pressed.connect(func() -> void: idle_worker_requested.emit())
-	_attach_tooltip(_idle_button, "Idle workers", "[F8]", func() -> String:
-		return "Select a worker who has nothing to do. Again for the next one.")
+	_attach_tip(_idle_button, func() -> Tip:
+		return Tip.create("%d idle Workers" % _construction.idle_workers().size(), "[F8]"))
 	_root.add_child(_idle_button)
 
 
@@ -1308,6 +1309,10 @@ func _build_info_panel() -> void:
 	_placing_price = PriceRow.new()
 	_placing_price.position = Vector2(8.0, 29.0)
 	screen.add_child(_placing_price)
+	_facts = AmountRow.new()
+	_facts.position = Vector2(12.0, STATS_TOP + 4.0)
+	_facts.anchor_right = 1.0
+	screen.add_child(_facts)
 	_stats_label = UiArt.label("", UiArt.GOLD)
 	_stats_label.add_theme_constant_override("line_spacing", 0)
 	_stats_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1331,7 +1336,7 @@ func _build_info_panel() -> void:
 	_icons.picked.connect(selection_picked.emit)
 	screen.add_child(_icons)
 	for cell: SelectionIcons.Cell in _icons.cells:
-		_attach_tooltip_from(cell, _explain_icon.bind(cell))
+		_attach_tip(cell, _explain_icon.bind(cell))
 	_stat_tiles = StatTiles.new()
 	_stat_tiles.anchor_right = 1.0
 	_stat_tiles.offset_left = 4.0
@@ -1340,7 +1345,7 @@ func _build_info_panel() -> void:
 	_stat_tiles.visible = false
 	screen.add_child(_stat_tiles)
 	for tile: StatTiles.Tile in _stat_tiles.tiles:
-		_attach_tooltip_from(tile, _explain_tile.bind(tile))
+		_attach_tip(tile, _explain_tile.bind(tile))
 	_aim_label = UiArt.label("", UiArt.TEXT_DIM, 1.5)
 	_kills_label = UiArt.label("", UiArt.GOLD)
 	_path_lamps = Control.new()
@@ -1349,7 +1354,7 @@ func _build_info_panel() -> void:
 	_path_lamps.visible = false
 	_path_lamps.draw.connect(_draw_path_lamps)
 	screen.add_child(_path_lamps)
-	_attach_tooltip_from(_path_lamps, _explain_path)
+	_attach_tip(_path_lamps, _explain_path)
 	for right: Array in [[_kills_label, 6.0], [_aim_label, 33.0]]:
 		var label: Label = right[0]
 		label.anchor_left = 1.0
@@ -1373,7 +1378,7 @@ func _build_info_panel() -> void:
 	_portrait.offset_bottom = MARGIN + PORTRAIT_SIZE.y
 	panel.add_child(_portrait)
 	_portrait.mouse_filter = Control.MOUSE_FILTER_PASS
-	_attach_tooltip_from(_portrait, _explain_portrait)
+	_attach_tip(_portrait, _explain_portrait)
 
 
 ## The units a building is training, and how far along the first one is.
@@ -1397,42 +1402,47 @@ func _add_queue_button() -> void:
 	button.size = QUEUE_BUTTON_SIZE
 	button.position.x = number * (QUEUE_BUTTON_SIZE.x + QUEUE_GAP)
 	button.pressed.connect(func() -> void: cancel_training_requested.emit(number))
-	_attach_tooltip(button, "Stop training", "", func() -> String:
-		return "Take this unit out of the queue and get its full cost back.")
+	_attach_tip(button, func() -> Tip: return Tip.create("Stop training").add_refund())
 	_queue_row.add_child(button)
 	_queue_buttons.append(button)
 
 
 func _build_command_panel() -> void:
-	var panel := _add_console_panel(CONSOLE_HEIGHT)
+	var panel := _add_console_panel(COMMANDS_HEIGHT)
 	_command_panel = panel
 	panel.anchor_left = 1.0
 	panel.anchor_right = 1.0
 	panel.offset_left = -CARD_WIDTH
 	panel.offset_right = BEYOND
-	panel.screens = [Rect2(MARGIN, MARGIN, -MARGIN, -MARGIN)]
-	panel.name = "Commands"
+	panel.screens = [Rect2(MARGIN, MARGIN + HEAD_ROOM, -MARGIN, -MARGIN)]
+	var sockets := Control.new()
+	sockets.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sockets.draw.connect(func() -> void:
+		for slot: int in range(CANCEL_SLOT + 1):
+			UiArt.draw_socket(sockets, Rect2(_place_of(slot), BUTTON_SIZE)))
+	panel.add_child(sockets)
+	_head_label = UiArt.label("", UiArt.GOLD)
+	_head_label.position = Vector2(MARGIN + BACK_SIZE.x + SIDE_GAP, HEAD_TOP + 2.0)
+	panel.add_child(_head_label)
 
 	_demolish_button = _add_command(DEMOLISH_SLOT, UiArt.icon("demolish"), DEMOLISH_KEY)
 	_demolish_button.pressed.connect(press_demolish)
-	_attach_tooltip(_demolish_button, "Demolish", "[%s]" % DEMOLISH_KEY, func() -> String:
-		return "Remove what is selected and get its full cost back. Click or press the key twice.")
+	_attach_tip(_demolish_button, func() -> Tip:
+		return Tip.create("Demolish", "[%s]" % DEMOLISH_KEY, "Press twice.").add_refund())
 	_cancel_button = _add_command(CANCEL_SLOT, UiArt.icon("cancel"), "")
 	_cancel_button.pressed.connect(func() -> void: cancel_requested.emit())
-	_attach_tooltip_from(_cancel_button, func() -> PackedStringArray:
+	_attach_tip(_cancel_button, func() -> Tip:
 		if _placer.is_placing() or _unit_orders.is_aiming():
-			return PackedStringArray(["Cancel", "[Esc]", "Stop placing or giving an order."])
-		return PackedStringArray([
-			"Cancel", "", "Take back the last thing this building is making, and get its full cost back."]))
+			return Tip.create("Cancel", "[Esc]")
+		return Tip.create("Cancel the last one").add_refund())
 	_back_button = ConsoleButton.new()
 	_back_button.icon = UiArt.icon("back")
 	_back_button.has_small_icon = true
-	_back_button.position = Vector2(MARGIN, MARGIN)
+	_back_button.position = Vector2(MARGIN, HEAD_TOP)
 	_back_button.size = BACK_SIZE
 	panel.add_child(_back_button)
 	_back_button.pressed.connect(func() -> void: back_requested.emit())
-	_attach_tooltip(_back_button, "Back", "[Esc]", func() -> String:
-		return "Go to the previous menu, or let go of the selection. What is going on goes on.")
+	_attach_tip(_back_button, func() -> Tip: return Tip.create("Back", "[Esc]"))
 
 
 func _build_messages() -> void:
@@ -1460,6 +1470,10 @@ func _build_messages() -> void:
 	_message_label.anchor_right = 1.0
 	_message_label.anchor_top = 1.0
 	_message_label.anchor_bottom = 1.0
+	# A long one gets more lines, upwards.
+	_message_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_message_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	_message_label.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_message_label.offset_top = -CONSOLE_HEIGHT - 32.0
 	_message_label.offset_bottom = -CONSOLE_HEIGHT - 8.0
 	_root.add_child(_message_label)
@@ -1536,38 +1550,19 @@ func _refresh_tracker() -> void:
 		_tracker.offset_top + _tracker_label.position.y + _tracker_label.get_minimum_size().y + 8.0)
 
 
-func _government_text() -> String:
-	var lines := PackedStringArray()
+func _explain_government() -> Tip:
+	var tip := Tip.create("Policies", "[F2]")
 	for policy: DecreeData in _government.policies():
-		lines.append("%s: %s." % [policy.display_name, policy.effect_text(_government.step_of(policy))])
-	return "\n".join(lines) if not lines.is_empty() else "No policy is in force."
+		tip.add(policy.id, policy.display_name, UiArt.GOLD)
+		tip.add_changes(policy.effect_text(_government.step_of(policy)))
+	if tip.rows.is_empty():
+		tip.text = "None in force."
+	return tip
 
 
 func _build_tooltip() -> void:
-	_tooltip = FramedPanel.new()
-	_tooltip.is_slip = true
-	_tooltip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_tooltip.size = Vector2(TOOLTIP_WIDTH, 100.0)
-	_tooltip.visible = false
+	_tooltip = TipSlip.new()
 	_root.add_child(_tooltip)
-
-	_tooltip_title = UiArt.label()
-	_tooltip_title.position = Vector2(TOOLTIP_EDGE, 8.0)
-	_tooltip.add_child(_tooltip_title)
-	_tooltip_key = UiArt.label("", UiArt.GOLD)
-	_tooltip_key.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_tooltip_key.anchor_right = 1.0
-	_tooltip_key.offset_right = -TOOLTIP_EDGE
-	_tooltip_key.offset_top = 8.0
-	_tooltip.add_child(_tooltip_key)
-	_tooltip_price = PriceRow.new()
-	_tooltip_price.position = Vector2(TOOLTIP_EDGE, 34.0)
-	_tooltip.add_child(_tooltip_price)
-	_tooltip_body = UiArt.label("", UiArt.TEXT_DIM)
-	_tooltip_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_tooltip_body.position = Vector2(TOOLTIP_EDGE, 32.0)
-	_tooltip_body.size.x = TOOLTIP_WIDTH - TOOLTIP_EDGE * 2.0
-	_tooltip.add_child(_tooltip_body)
 
 
 ## A plate standing on the bottom edge of the window.
@@ -1588,59 +1583,51 @@ func _add_command(slot: int, icon: Texture2D, hotkey: String) -> ConsoleButton:
 	button.icon = icon
 	button.hotkey = hotkey
 	button.size = BUTTON_SIZE
-	var at := (
-		Vector2(slot % COLUMNS, slot / COLUMNS) if slot < BUILD_SLOTS
-		else Vector2(COLUMNS, slot - BUILD_SLOTS))
-	button.position = Vector2(MARGIN + BACK_SIZE.x + SIDE_GAP, MARGIN) + at * (BUTTON_SIZE + Vector2.ONE * BUTTON_GAP)
-	if slot >= BUILD_SLOTS:
-		button.position.x += SIDE_GAP - BUTTON_GAP
-	_root.get_node("Commands").add_child(button)
+	button.position = _place_of(slot)
+	_command_panel.add_child(button)
 	return button
 
 
-## Explain a control while the cursor is on it: below the top bar for anything
-## in it, and above the command buttons for the rest. price returns a Price, or null.
-func _attach_tooltip(
-	control: Control, title: String, key: String, body: Callable, price: Callable = Callable()
-) -> void:
-	_attach_tooltip_from(control, func() -> PackedStringArray:
-		return PackedStringArray([title, key, body.call()]), price)
+## Where a command slot is on its panel.
+static func _place_of(slot: int) -> Vector2:
+	var at := (
+		Vector2(slot % COLUMNS, slot / COLUMNS) if slot < BUILD_SLOTS
+		else Vector2(COLUMNS, slot - BUILD_SLOTS))
+	return Vector2(MARGIN, MARGIN + HEAD_ROOM) + at * (BUTTON_SIZE + Vector2.ONE * BUTTON_GAP) + (
+		Vector2(SIDE_GAP - BUTTON_GAP, 0.0) if slot >= BUILD_SLOTS else Vector2.ZERO)
 
 
-## The same with a function that returns the title, the keys and the text.
-func _attach_tooltip_from(control: Control, explain: Callable, price: Callable = Callable()) -> void:
+## Explain a control while the cursor is on it. explain returns a Tip, or null for nothing.
+func _attach_tip(control: Control, explain: Callable) -> void:
 	control.mouse_entered.connect(func() -> void:
 		_tooltip_owner = control
-		_show_tooltip(explain.call(), price.call() if price.is_valid() else null))
+		_show_tip(explain.call()))
 	control.mouse_exited.connect(func() -> void:
 		if _tooltip_owner == control:
 			_tooltip.visible = false)
 
 
-## The tooltip is as high as what it says.
-func _show_tooltip(parts: PackedStringArray, price: Price) -> void:
-	if parts[0] == "":
-		_tooltip.visible = false
+## Below the top bar for anything in it. For the rest it stands above the panel: always at the same
+## corner for the commands, and else over what it is about.
+func _show_tip(tip: Tip) -> void:
+	_tooltip.show_tip(tip)
+	if not _tooltip.visible:
 		return
-	_tooltip_title.text = parts[0]
-	_tooltip_key.text = parts[1]
-	_tooltip_body.text = parts[2]
-	_pointed_price = price
+	_pointed_price = tip.price
 	_refresh_left = 0.0
-	_tooltip_price.show_price(price)
-	var y := 32.0
-	if _tooltip_price.visible:
-		y += _tooltip_price.size.y + 6.0
-	_tooltip_body.position.y = y
-	_tooltip_body.size.y = 0.0
-	_tooltip.size.y = y + _tooltip_body.get_minimum_size().y + 10.0
-	_tooltip.queue_redraw()
-	if _tooltip_owner.global_position.y < TOP_HEIGHT:
-		_tooltip.position = Vector2(
-			minf(_tooltip_owner.global_position.x, _root.size.x - TOOLTIP_WIDTH - 4.0), TOP_HEIGHT + 4.0)
+	var on := _tooltip_owner.get_global_rect()
+	var most_left := _root.size.x - _tooltip.size.x - 4.0
+	if on.position.y < TOP_HEIGHT:
+		_tooltip.position = Vector2(minf(on.position.x, most_left), TOP_HEIGHT + 4.0)
+	elif _command_panel.is_ancestor_of(_tooltip_owner):
+		_tooltip.position = Vector2(most_left, _root.size.y - COMMANDS_HEIGHT - _tooltip.size.y - 4.0)
 	else:
-		_tooltip.position = _root.size - _tooltip.size - Vector2(4.0, CONSOLE_HEIGHT + 4.0)
-	_tooltip.visible = true
+		var top := (
+			_info_panel.global_position.y if _info_panel.is_ancestor_of(_tooltip_owner)
+			else on.position.y)
+		_tooltip.position = Vector2(
+			clampf(roundf(on.get_center().x - _tooltip.size.x * 0.5), 4.0, most_left),
+			top - _tooltip.size.y - 4.0)
 
 
 func _make_health_bar(fraction: Callable) -> Control:
@@ -1781,16 +1768,22 @@ func _suggest_news() -> void:
 
 
 func _show_native(unit: HordeUnit) -> void:
-	var stats := PackedStringArray()
+	_facts.clear()
 	if unit.weapon != null:
-		stats.append("Damage %s" % _number(unit.weapon.ability.damage))
+		_facts.add("heavy_shot", _number(unit.weapon.ability.damage))
 		if unit.weapon.ability.is_ranged():
-			stats.append("Range %s" % _number(unit.weapon.ability.reach))
+			_facts.add("far_shot", _number(unit.weapon.ability.reach))
 	if unit.speed > 0.0 and not unit.is_building():
-		stats.append("Speed %.1f" % unit.speed)
-	if _burning.is_burning(unit):
-		stats.append("On fire!")
-	_show_stats("    ".join(stats))
+		_facts.add("boots", _number(unit.speed))
+	# What killing it yields.
+	for type: String in unit.data.loot:
+		_facts.add(type, "+%d" % unit.data.loot[type], UiArt.GREEN)
+	for i: int in range(unit.data.loot_choices.size()):
+		var amounts: Dictionary = unit.data.loot_choices[i].amounts
+		for type: String in amounts:
+			_facts.add(type, "+%d%s" % [
+				amounts[type], " or" if i < unit.data.loot_choices.size() - 1 else ""], UiArt.GREEN)
+	_show_stats("On fire!" if _burning.is_burning(unit) else "")
 	var doing := "Heading for the Town Hall."
 	if unit.is_building():
 		doing = unit.data.description
@@ -1798,7 +1791,7 @@ func _show_native(unit: HordeUnit) -> void:
 		doing = "Attacking."
 	elif unit.territory != null:
 		doing = "Guards its territory."
-	_description_label.text = "%s %s" % [doing, _loot_text(unit.data)]
+	_description_label.text = doing
 
 
 func _wave_text() -> String:
@@ -1835,8 +1828,6 @@ func _refresh_info() -> void:
 		_show_building_type(
 			placing, _placer.get_ghost_extraction(), AttackAbility.of(placing),
 			Economy.income_per_minute(placing))
-		var stats := "Health %s" % _number(placing.full_health())
-		_show_stats(stats + ("    " + _stats_label.text if _stats_label.text != "" else ""))
 		_health_bar.visible = false
 	elif _selection.all().size() > 1:
 		_show_group()
@@ -1852,7 +1843,7 @@ func _refresh_info() -> void:
 		else:
 			_show_health(BuildGrid.get_health(_selection.building), data.full_health())
 			if _can_kill(_selection.building):
-				_show_stats(_stats_label.text + "    " + _kills_text([_selection.building]))
+				_show_stats(_kills_text([_selection.building]))
 			if TrainAbility.of(data) != null:
 				training = _show_queue(_training.queue_of(_selection.building))
 			var note := _work_text(_selection.building)
@@ -1931,13 +1922,16 @@ func _refresh_info() -> void:
 	if _placing_price.visible != (placing != null):
 		_placing_price.show_price(Price.create(placing.cost) if placing != null else null)
 	_queue_row.visible = training
-	if training:
-		_description_label.visible = false
+	var is_native := placing == null and _selection.unit != null and _selection.all().size() == 1
+	_description_label.visible = is_native
+	_facts.visible = (
+		is_native or placing != null or not training and _selection.all().size() == 1
+		and _selection.building != null and not BuildGrid.is_site(_selection.building))
 	if not has_subject:
 		_health_bar.visible = false
 	_show_tiles(placing == null and _selection.all().size() == 1)
 	_icons.visible = placing == null and _selection.all().size() > 1
-	_stats_label.position = Vector2(12.0, STATS_TOP)
+	_stats_label.position = Vector2(12.0, STATS_TOP + (FACTS_ROOM if _facts.visible else 0.0))
 	if _icons.visible:
 		_health_bar.visible = false
 		_health_label.visible = false
@@ -1964,6 +1958,7 @@ func _show_tiles(is_single: bool) -> void:
 	if not is_shown:
 		return
 	_health_label.position.x = 120.0
+	_facts.visible = false
 	_stats_label.visible = false
 	_description_label.visible = false
 	var facts := PackedStringArray()
@@ -2005,39 +2000,42 @@ func _draw_path_lamps() -> void:
 			else UiArt.METAL_LIGHT.darkened(0.45))
 
 
-## What the one that leads the selection is, because the tiles leave no room for that.
-func _explain_portrait() -> PackedStringArray:
+## Who leads the selection.
+func _explain_portrait() -> Tip:
 	var lead: Variant = _selection.leader() if _placer.get_active_data() == null else null
 	if lead == null:
-		return PackedStringArray(["", "", ""])
+		return null
 	var data := SelectionIcons.Cell.data_of(lead) as EntityData
-	return PackedStringArray([data.display_name, "", data.description])
+	return Tip.create(data.display_name, "", data.description)
 
 
-func _explain_path() -> PackedStringArray:
+func _explain_path() -> Tip:
 	if _selection.own_unit == null:
-		return PackedStringArray(["", "", ""])   # it has just died
-	var parts := PackedStringArray()
+		return null   # it has just died
+	var tip := Tip.create("Upgrades")
 	for upgrade: UnitUpgradeData in Progress.upgrades_of(_selection.own_unit.data.id):
-		var effect := upgrade.effect_text()
-		parts.append("%s%s." % [upgrade.level_name(), " (%s)" % effect if effect != "" else ""])
-	return PackedStringArray([
-		"Upgrades", "", " ".join(parts) if not parts.is_empty()
-		else "None yet. The building that trains this type makes them, for all of them at once."])
+		tip.add(_icon_of(upgrade), upgrade.display_name, UiArt.GOLD)
+		tip.add_changes(upgrade.effect_text())
+	if tip.rows.is_empty():
+		tip.text = "None yet."
+	return tip
 
 
-func _explain_tile(tile: StatTiles.Tile) -> PackedStringArray:
+func _explain_tile(tile: StatTiles.Tile) -> Tip:
+	var tip := Tip.create(tile.title, "", tile.help)
+	for row: Array in tile.rows:
+		tip.add_row(row)
 	var what := tile.what
 	if what == null:
-		return PackedStringArray([tile.title, "", tile.help])
-	var text := what.description
+		# Its name is on the tile already.
+		return tip if tip.text != "" or not tip.rows.is_empty() else null
 	if tile.level > 0:
-		text += " Now %s." % what.steps[tile.level - 1].describe()
+		tip.add("", "Now %s" % what.steps[tile.level - 1].describe(), UiArt.TEXT_DIM)
 	if tile.level < what.steps.size():
-		text += " %s: %s." % [what.level_name(tile.level + 1), what.steps[tile.level].describe()]
-	return PackedStringArray([
-		tile.title if tile.level == 0 else what.level_name(tile.level),
-		"[%s]" % what.hotkey if tile.level < what.steps.size() else "", text])
+		tip.key = "[%s]" % what.hotkey
+		tip.add("upgrade", what.level_name(tile.level + 1), UiArt.GOLD)
+		_add_step(tip, what.steps[tile.level])
+	return tip
 
 
 ## How the repairs of a building are going, or "" if there are none.
@@ -2138,20 +2136,16 @@ func _condition_of(thing: Variant) -> float:
 		thing.max_health() if thing is PlayerUnit else thing.data.max_health)
 
 
-func _explain_icon(cell: SelectionIcons.Cell) -> PackedStringArray:
+func _explain_icon(cell: SelectionIcons.Cell) -> Tip:
 	var first: Variant = cell.things[0]
 	var data := SelectionIcons.Cell.data_of(first)
-	var levels := Improvements.describe_levels(first) if first is Node3D else ""
-	return PackedStringArray([
+	var tip := Tip.create(
 		data.display_name if cell.things.size() == 1 else "%d x %s" % [cell.things.size(), data.display_name],
-		"[Tab]" if not cell.leads else "",
-		"%s%s Shift-click takes %s out." % [
-			levels + ". " if levels != "" else "",
-			"Click to select only %s." % ("this" if cell.things.size() == 1 else "these") if cell.leads
-			else "Click to command this type.",
-			"it" if cell.things.size() == 1 else "them",
-		],
-	])
+		"[Tab]" if not cell.leads else "", "Shift-click to deselect.")
+	if first is Node3D:
+		for level: String in Improvements.describe_levels(first).split(", ", false):
+			tip.add("", level, UiArt.GOLD)
+	return tip
 
 
 ## Whether a unit or building of the player has anything to hurt natives with.
@@ -2205,16 +2199,8 @@ func _show_site(building: Node3D) -> void:
 ## Fill in what the selected building is training. Returns false if it is idle.
 func _show_queue(queue: Array[UnitData]) -> bool:
 	if queue.is_empty():
-		var hint := "A right click moves its flag."
 		if _forestry.is_clearing(_selection.building):
-			hint = "%d cells of forest at the flag for new Woodcutters to clear." % _forestry.cells_left(_selection.building)
-		elif Forestry.trains_woodcutters(_selection.building.get_meta("building_data")):
-			hint = "Right-click a dense forest to have new Woodcutters clear it."
-		# The Town Hall's figures matter more, so the hint goes below them.
-		if _stats_label.text == "":
-			_show_stats(hint)
-		else:
-			_description_label.text += " " + hint
+			_show_stats("%d cells of forest left at the flag" % _forestry.cells_left(_selection.building))
 		return false
 	var left := _training.time_left(_selection.building)
 	_training_done = 1.0 - left / queue[0].train_time
@@ -2233,17 +2219,6 @@ func _show_queue(queue: Array[UnitData]) -> bool:
 			if button.icon != icon:
 				button.icon = icon
 	return true
-
-
-## What killing an enemy yields, in words.
-func _loot_text(data: EnemyData) -> String:
-	var text := "Yields %s" % Economy.describe(data.loot)
-	var choices := PackedStringArray()
-	for choice: LootChoice in data.loot_choices:
-		choices.append(Economy.describe(choice.amounts))
-	if not choices.is_empty():
-		text += ", plus one of: %s" % ", ".join(choices)
-	return text + "."
 
 
 ## What the gatherers of a building bring in a minute, or will once it is finished.
@@ -2277,61 +2252,49 @@ func _show_building_type(
 	_portrait.show_type(data)
 	_name_label.text = data.display_name
 	_name_label.add_theme_color_override("font_color", UiArt.TEXT)
-	_description_label.text = data.description
-	var stats := PackedStringArray()
+	_show_stats("")
+	_facts.clear()
+	# While it is being placed, so that it can be weighed against its price.
+	if _placer.get_active_data() == data:
+		_facts.add("heart", _number(data.full_health()))
 	if attack != null:
-		stats.append("Damage %s%s%s" % [
-			_number(attack.damage),
-			"" if attack.types.is_empty() else " " + ArmorAbility.describe(attack.types),
-			" within %s" % _number(attack.splash) if attack.splash > 0.0 else ""
-		])
-		stats.append("Range %s%s" % [
-			_number(attack.least_reach) + " to " if attack.least_reach > 0.0 else "",
-			_number(attack.reach)
-		])
-		if attack.weakens():
-			stats.append("Full damage up to %s" % _number(attack.full_reach))
-		stats.append("Fires every %ss" % _number(attack.interval))
-	if not income.is_empty():
-		stats.append("+%s a minute" % Economy.describe(income))
+		_facts.add("heavy_shot", _number(attack.damage))
+		_facts.add("fast_shot", "%s/s" % Facts.rate(attack.interval))
+		_facts.add("far_shot", "%s%s" % [
+			_number(attack.least_reach) + "-" if attack.least_reach > 0.0 else "", _number(attack.reach)])
+	for type: String in income:
+		_facts.add(type, "+%d/min" % roundi(income[type]), UiArt.GREEN)
 	var extract := ExtractAbility.of(data)
-	if extract != null and gathered.is_empty():
-		stats.append("No free %s can be reached" % Economy.display_name(extract.resource).to_lower())
-	elif extract != null and gathered[extract.resource] == 0:
-		stats.append("Nobody is gathering for it")
-	elif extract != null:
-		stats.append("About +%s a minute" % Economy.describe(gathered))
 	if extract != null:
+		var is_reached := not gathered.is_empty()
+		var amount := roundi(gathered.get(extract.resource, 0.0))
+		_facts.add(extract.resource, "+%d/min" % amount if is_reached else "None in reach",
+			UiArt.GREEN if amount > 0 else UiArt.RED)
 		var left := _left_for(data)
-		stats.append("%d left nearby" % left if left > 0 else "Nothing left nearby")
+		if left > 0 or is_reached:
+			_facts.add("", "%d left" % left, UiArt.TEXT_DIM if left > 0 else UiArt.RED)
 	var move := MoveAbility.of(data)
 	if move != null:
-		stats.append("Speed %s" % _number(move.speed))
+		_facts.add("boots", _number(move.speed))
 	var armor := ArmorAbility.of(data)
 	if armor != null and armor.kind != ArmorAbility.Kind.BUILDING:
-		stats.append("%s armor" % ArmorAbility.KIND_NAMES[armor.kind])
-	var elevator := ElevatorAbility.of(data)
-	if elevator != null:
-		stats.append("Carries %d at a time" % elevator.room)
+		_facts.add("plate", ArmorAbility.KIND_NAMES[armor.kind])
 	var stomp := StompAbility.of(data)
 	if stomp != null:
-		stats.append("Stomps for %s" % _number(stomp.damage))
+		_facts.add("blast", _number(stomp.damage))
 	var mend := MendAbility.of(data)
 	if mend != null:
-		stats.append("Heals %s every %ss" % [_number(mend.amount), _number(mend.interval)])
+		_facts.add("mender", "+%s in %ss" % [_number(mend.amount), _number(mend.interval)], UiArt.GREEN)
 	var supplies := SuppliesAbility.of(data)
 	if supplies != null:
-		stats.append("Provides %d supplies" % supplies.amount)
+		_facts.add(Economy.SUPPLIES, "+%d" % supplies.amount, UiArt.GREEN)
 	var upkeep := UpkeepAbility.of(data)
 	if upkeep != null:
-		stats.append("-%s/min" % Economy.describe(upkeep.per_minute))
-	var territory := TerritoryAbility.of(data)
-	if territory != null:
-		stats.append("Build radius %s" % _number(territory.radius))
+		for type: String in upkeep.per_minute:
+			_facts.add(type, "-%d/min" % upkeep.per_minute[type], UiArt.RED)
 	var govern := GovernAbility.of(data)
 	if govern != null and _government != null:
-		stats.append("Policies: %d of %d" % [_government.policies().size(), govern.policy_slots])
-	_show_stats("    ".join(stats))
+		_facts.add("government", "%d/%d" % [_government.policies().size(), govern.policy_slots])
 
 
 ## True if a unit is selected that closes the way right now.
@@ -2342,7 +2305,7 @@ func _is_standing() -> bool:
 ## The description starts right below the stats, which can take two lines.
 func _show_stats(text: String) -> void:
 	_stats_label.text = text
-	_description_label.offset_top = STATS_TOP + 2.0 + (
+	_description_label.offset_top = STATS_TOP + FACTS_ROOM + 2.0 + (
 		0.0 if text == "" else _stats_label.get_line_count() * STATS_LINE)
 
 
@@ -2367,13 +2330,14 @@ func can_demolish() -> bool:
 
 
 func _refresh_commands() -> void:
+	var is_building_menu := _selection == null or _placer == null or is_build_menu_open()
 	for category: int in _category_buttons:
-		_category_buttons[category].visible = (
-			not is_category_open() and not is_building_selected()
-			and (_selection == null or _selection.own_unit == null or _build_menu_of_units)
-		)
+		var tab: MenuTab = _category_buttons[category]
+		tab.visible = is_building_menu
+		if tab.active != (category == _open_category):
+			tab.active = category == _open_category
 	for data: BuildingData in _build_buttons:
-		_build_buttons[data].visible = data.category == _open_category
+		_build_buttons[data].visible = is_building_menu and data.category == _open_category
 	_refresh_orders()
 	if _placer == null or _repairs == null:
 		return   # still being set up
@@ -2396,6 +2360,12 @@ func _refresh_commands() -> void:
 	if _demolish_button.active != _is_demolish_armed():
 		_demolish_button.active = _is_demolish_armed()
 	_back_button.visible = is_menu_open() or can_let_go()
+	# Whose commands these are is only a question if several things are selected.
+	_head_label.visible = not is_building_menu and (is_page_open() or _selection.all().size() > 1)
+	if _head_label.visible:
+		_head_label.text = (
+			_pages.back().display_name if is_page_open()
+			else (SelectionIcons.Cell.data_of(_selection.leader()) as EntityData).display_name)
 	_cancel_button.visible = placing != null or _unit_orders.is_aiming() or _is_making()
 	# A button that disappears under the cursor does not report the mouse leaving.
 	if _tooltip.visible:
@@ -2416,6 +2386,7 @@ func _refresh_actions() -> void:
 		var active := _is_active(action)
 		var dimmed := _is_dimmed(action)
 		button.price = _price_of(action)
+		button.is_locked = _is_locked(action)
 		if action is ImprovementData:
 			var what := action as ImprovementData
 			button.show_level(what.shown_level(_level_of(what)), what.shown_levels())
@@ -2458,6 +2429,21 @@ func _is_active(action: EntityData) -> bool:
 	if action is CommandData and (action as CommandData).kind == CommandData.Kind.REPAIR:
 		return _selection.buildings.any(_repairs.is_repairing)
 	return false
+
+
+## True for what needs a technology, a building or a level of the Town Hall first.
+func _is_locked(action: EntityData) -> bool:
+	if _is_active(action):
+		return false
+	if action is ImprovementData:
+		var steps := (action as ImprovementData).steps
+		var level := _level_of(action)
+		return level < steps.size() and steps[level].problem() != ""
+	if action is TechData:
+		var tech := action as TechData
+		return not Progress.knows(tech.id) and (
+			not tech.missing().is_empty() or Progress.problem(tech) != "")
+	return Progress.problem(action) != ""
 
 
 ## True for what can't be done now. It can still be clicked, to hear why.
@@ -2548,6 +2534,7 @@ func _refresh_affordability() -> void:
 	for data: BuildingData in _build_buttons:
 		var dimmed := not Economy.can_afford(data.cost) or Progress.problem(data) != ""
 		_build_buttons[data].price = Price.of(data)
+		_build_buttons[data].is_locked = Progress.problem(data) != ""
 		if _build_buttons[data].dimmed != dimmed:
 			_build_buttons[data].dimmed = dimmed
 

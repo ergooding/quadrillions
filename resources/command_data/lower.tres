@@ -7,7 +7,7 @@
 script = ExtResource("command_data")
 id = "lower"
 display_name = "Lower"
-description = "Lets it into the ground, so that everybody can pass, locals too. While paused, the arrows show which way they take then. Ctrl and a number keep these walls as a group, and the number selects them again."
+description = "Opens the way for everybody, locals too."
 hotkey = "L"
 needs_tech = ExtResource("kneeling_walls")
 kind = 5

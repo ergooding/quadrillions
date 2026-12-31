@@ -20,12 +20,12 @@ const GOVERN: CommandData = preload("res://resources/command_data/govern.tres")
 const LOWER: CommandData = preload("res://resources/command_data/lower.tres")
 const RAISE: CommandData = preload("res://resources/command_data/raise.tres")
 
-## Names of the branches of the tech tree, with their letter and what they are about.
+## Names of the branches of the tech tree, with their icon and letter.
 const BRANCHES: Dictionary = {
-	TechData.Branch.BALLISTICS: ["fortification", "Towers", "T", "The upgrades of towers, and new kinds of them."],
-	TechData.Branch.FLESH: ["flesh", "Flesh", "L", "New abominations, and better ones."],
-	TechData.Branch.MASONRY: ["dressed_stone", "Masonry", "M", "Stronger walls and towers, walls that can be lowered, and faster elevators."],
-	TechData.Branch.SETTLEMENT: ["settlement", "Settlement", "S", "A richer settlement, and the way to orbit."],
+	TechData.Branch.BALLISTICS: ["fortification", "Towers", "T"],
+	TechData.Branch.FLESH: ["flesh", "Flesh", "L"],
+	TechData.Branch.MASONRY: ["dressed_stone", "Masonry", "M"],
+	TechData.Branch.SETTLEMENT: ["settlement", "Settlement", "S"],
 }
 
 ## What can go to and from orbit. Supplies can't: they are a limit rather than a stock.
@@ -56,14 +56,12 @@ static func _upgrade_pages(buttons: Array, building_id: String) -> Array[EntityD
 			var inner := _upgrade_pages(page.entries, building_id)
 			if not inner.is_empty():
 				result.append(ActionPage.create(
-					page.icon if page.icon != "" else page.id, page.display_name, page.hotkey,
-					page.description, inner))
+					page.icon if page.icon != "" else page.id, page.display_name, page.hotkey, inner))
 		elif (
 				button is UnitData and not (button as UnitData).upgrades.is_empty()
 				and (button as UnitData).upgrades_at in ["", building_id]):
 			var page := ActionPage.create(
-				button.id, button.display_name, button.hotkey,
-				"Its upgrades, one after the other.", (button as UnitData).upgrades)
+				button.id, button.display_name, button.hotkey, (button as UnitData).upgrades)
 			page.icon = button.icon
 			page.color = button.color
 			result.append(page)
@@ -86,8 +84,7 @@ static func _make(data: BuildingData) -> Array[EntityData]:
 		var upgrades := _upgrade_pages(units, data.id)
 		if not upgrades.is_empty():
 			result.append(ActionPage.create(
-				"unit_upgrades", "Unit upgrades", "U",
-				"Make a type of unit better, also those that are out there.", upgrades))
+				"unit_upgrades", "Unit upgrades", "U", upgrades))
 	var research := ResearchAbility.of(data)
 	if research != null and research.tree != null and not research.tree.has_pages():
 		result.append_array(research.tree.techs)
@@ -95,7 +92,7 @@ static func _make(data: BuildingData) -> Array[EntityData]:
 		for branch: TechData.Branch in research.tree.branches():
 			var about: Array = BRANCHES[branch]
 			result.append(ActionPage.create(
-				about[0], about[1], about[2], about[3], research.tree.in_branch(branch)
+				about[0], about[1], about[2], research.tree.in_branch(branch)
 			))
 	if GovernAbility.of(data) != null:
 		result.append(GOVERN)
@@ -108,8 +105,6 @@ static func _make(data: BuildingData) -> Array[EntityData]:
 				"orbit_up" if is_up else "orbit_down",
 				"Send to orbit" if is_up else "Bring down from orbit",
 				"U" if is_up else "D",
-				"Move resources to the faction's stockpile." if is_up
-				else "Take resources out of the faction's stockpile.",
 				shipments
 			))
 	if MoveAbility.of(data) != null:

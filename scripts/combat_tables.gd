@@ -114,6 +114,17 @@ static func apply() -> void:
 		push_error("Combat tables: " + problem)
 
 
+## How much more or less, in percent, these types of damage do to somebody with the usual armor of a
+## kind. Several types share the damage equally.
+static func extra_damage(types: PackedInt32Array, kind: ArmorAbility.Kind) -> int:
+	if types.is_empty():
+		return 0
+	var less := 0.0
+	for type: int in types:
+		less += float(_armors[ARMOR_TYPES[kind]].get(DAMAGE_TYPES[type], "0"))
+	return roundi(-less / types.size())
+
+
 ## A table that others refer to. The numbers in these columns must be there.
 static func _rows_of(table: String, numbers: Array) -> Dictionary:
 	var result: Dictionary = {}

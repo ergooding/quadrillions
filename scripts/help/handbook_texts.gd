@@ -144,9 +144,9 @@ static func _add_unit(result: HandbookArticle, data: UnitData, types: Dictionary
 	var steps := PackedStringArray()
 	for upgrade: UnitUpgradeData in data.upgrades:
 		var effect := upgrade.effect_text()
-		steps.append("- %s. %s%s%s Costs %s%s.%s" % [
-			upgrade.level_name(), upgrade.description, " " if effect != "" else "",
-			effect + "." if effect != "" else "", _amounts(upgrade.cost),
+		steps.append("- %s.%s%s Costs %s%s.%s" % [
+			upgrade.level_name(), " " + upgrade.description if upgrade.description != "" else "",
+			" %s." % effect if effect != "" else "", _amounts(upgrade.cost),
 			", after " + upgrade.tech_names() if upgrade.tech_names() != "" else "",
 			" You have this." if Progress.knows(upgrade.id) else ""
 		])

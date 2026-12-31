@@ -6,6 +6,6 @@
 script = ExtResource("command_data")
 id = "aim"
 display_name = "Target"
-description = "Choose which of the locals in reach it shoots at."
+description = ""
 hotkey = "T"
 kind = 1

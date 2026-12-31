@@ -7,7 +7,7 @@
 script = ExtResource("tech_data")
 id = "tungsten_cores"
 display_name = "Tungsten Cores"
-description = "Unlocks the Piercing upgrade of the Gun Tower, for bullets that go through plate."
+description = "Piercing upgrade for Gun Towers."
 remarks = PackedStringArray("The Gun Tower can shoot through plate now, and whoever is behind it.", "The cores are very heavy. I moved the crate once, and now it lives there.", "The locals polish that armor every evening. It's a shame, really.")
 hotkey = "P"
 cost = {"money": 100, "stone": 40}

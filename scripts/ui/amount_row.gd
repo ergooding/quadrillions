@@ -1,4 +1,4 @@
-## AmountRow — icons with a number or word each, in one line, such as what a world brings in.
+## AmountRow — icons with a number or word each, or only the word, in one line, such as what a world brings in.
 ## For what is paid during a run, use PriceRow.
 class_name AmountRow
 extends Control
@@ -30,7 +30,15 @@ func add(icon: String, text: String, color: Color = UiArt.TEXT) -> void:
 	queue_redraw()
 
 
+func clear() -> void:
+	_entries.clear()
+	queue_redraw()
+
+
 func _draw() -> void:
 	var x := 0.0
 	for entry: Array in _entries:
+		if entry[0] == "":
+			x += UiArt.draw_text(self, entry[1], Vector2(x, 11.0 + UiArt.cap_height(2.0) * 0.5), entry[2]) + 12.0
+			continue
 		x = UiArt.draw_amount(self, Vector2(x, 0.0), entry[0], entry[1], entry[2]) + 12.0

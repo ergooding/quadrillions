@@ -6,7 +6,7 @@
 script = ExtResource("command_data")
 id = "walk"
 display_name = "Move"
-description = "Then click where it should walk to. A right click does the same."
+description = ""
 icon = "move"
 hotkey = "M"
 kind = 3

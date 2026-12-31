@@ -7,7 +7,7 @@ extends Control
 const HEIGHT: float = 80.0
 const GAP: float = 4.0
 const MOST: int = 7
-## With few tiles, they are this wide and the rest is for a text.
+## They are never wider than this.
 const WIDEST: float = 132.0
 ## Narrower ones have a small icon, or none, and smaller letters.
 const ROOM_FOR_ICON: float = 120.0
@@ -17,7 +17,8 @@ const ROOM_FOR_SMALL_ICON: float = 90.0
 ## One of the tiles.
 class Tile extends Control:
 	var title: String = ""
-	## What the number means.
+	## More about the number for its Tip: rows of facts, and a sentence if they need one.
+	var rows: Array = []
 	var help: String = ""
 	## What makes it better, or null.
 	var what: ImprovementData = null
@@ -38,6 +39,7 @@ class Tile extends Control:
 	func show_stat(stat: Dictionary, building: Node3D, jobs: Dictionary) -> void:
 		title = stat.title
 		help = stat.get("help", "")
+		rows = stat.get("rows", [])
 		what = stat.get("what")
 		level = 0 if what == null else Improvements.level_of(building, what)
 		_icon = UiArt.icon(stat.icon)
@@ -94,7 +96,6 @@ class Tile extends Control:
 
 
 var tiles: Array[Tile] = []
-var _text: Label = null
 
 
 func _init() -> void:
@@ -103,37 +104,22 @@ func _init() -> void:
 		var tile := Tile.new()
 		add_child(tile)
 		tiles.append(tile)
-	_text = UiArt.label("", UiArt.TEXT_DIM, 1.5)
-	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_text.clip_text = true
-	_text.text_overrun_behavior = TextServer.OVERRUN_TRIM_WORD_ELLIPSIS
-	add_child(_text)
 
 
 ## Show what a building can do. jobs is what is being improved, as ImprovementData -> seconds left.
 func show_building(building: Node3D, jobs: Dictionary) -> void:
-	var data: BuildingData = building.get_meta("building_data")
-	_show(_stats_of_building(building), data.description, building, jobs)
+	_show(_stats_of_building(building), building, jobs)
 
 
 ## Show what a unit can do. work_time is how long it gathers for a batch, if it does.
 func show_unit(unit: PlayerUnit, work_time: float) -> void:
-	_show(_stats_of_unit(unit, work_time), unit.data.description)
+	_show(_stats_of_unit(unit, work_time))
 
 
-## The text is only there if the tiles leave room for it.
-func _show(
-	stats: Array[Dictionary], text: String, building: Node3D = null, jobs: Dictionary = {}
-) -> void:
+func _show(stats: Array[Dictionary], building: Node3D = null, jobs: Dictionary = {}) -> void:
 	stats = stats.slice(0, MOST)
 	var count := maxi(stats.size(), 1)
-	var width := floorf((size.x - GAP * (count - 1)) / count)
-	_text.visible = count < 3
-	if _text.visible:
-		width = WIDEST
-		_text.text = text
-		_text.position = Vector2(count * (width + GAP) + 8.0, 0.0)
-		_text.size = Vector2(size.x - _text.position.x - 4.0, HEIGHT)
+	var width := minf(floorf((size.x - GAP * (count - 1)) / count), WIDEST)
 	for i: int in range(MOST):
 		tiles[i].visible = i < stats.size()
 		if tiles[i].visible:
@@ -146,15 +132,11 @@ func _show(
 # What there is to show
 # ---------------------------------------------------------------------------
 # Each is a title, an icon and a value, and if there are any a note, the gain over a new one in
-# percent, the improvement that changes it, and what it means.
+# percent, the improvement that changes it, and more about it for its Tip.
 
 ## What each kind of armor means besides, in the order of ArmorAbility.Kind.
 const ARMOR_HELP: Array[String] = [
-	" Light bodies squeeze past others, and hold nobody up.",
-	" Medium bodies hold their ground, and a few locals with it.",
-	" Heavy bodies are a barrier that crowds go around.",
-	"",
-]
+	"Slips past others.", "Holds a few locals up.", "Crowds go around it.", ""]
 
 
 static func _stats_of_building(building: Node3D) -> Array[Dictionary]:
@@ -183,7 +165,7 @@ static func _stats_of_building(building: Node3D) -> Array[Dictionary]:
 		result.append({
 			"title": "Stomp", "icon": "blast", "value": UiArt.number(stomp.damage * force),
 			"note": "in %ss" % UiArt.number(stomp.interval),
-			"help": "Hurts all locals around its feet, once in so many seconds.",
+			"help": "Hits everybody around its feet.",
 		})
 	return result
 
@@ -204,8 +186,7 @@ static func _stats_of_unit(unit: PlayerUnit, work_time: float) -> Array[Dictiona
 		result.append({
 			"title": "Load", "icon": gather.resource, "value": str(gather.batch),
 			"note": "in %ss" % UiArt.number(work_time),
-			"help": "How much %s it gathers before it brings that back, and how long that takes." % (
-				Economy.display_name(gather.resource).to_lower()),
+			"help": "%s for each trip." % Economy.display_name(gather.resource),
 		})
 	return result
 
@@ -222,36 +203,47 @@ static func _stats_of_attack(
 		note = "x %d" % members
 	elif attack.splash > 0.0:
 		note = "area %s" % UiArt.number(attack.splash)
-	var sources := Progress.sources_of(stat)
 	return [
 		{
 			"title": "Damage", "icon": "heavy_shot", "value": UiArt.number(damage), "note": note,
 			"gain": _gain(damage, plain.damage),
-			"help": "What a hit does%s, less the armor of who is hit against that.%s%s" % [
-				"" if attack.types.is_empty() else ", as %s damage" % ArmorAbility.describe(attack.types),
-				" It hits everybody in front at once." if attack.is_sweep()
-				else " Each of the squad hits by itself." if members > 1
-				else " Those around who is hit get less, the further away and the more of them there are."
-				if attack.fades()
-				else " It also hurts everybody close to who is hit." if attack.splash > 0.0 else "",
-				"" if sources.is_empty() else " Counted in: %s." % ", ".join(sources),
-			],
+			"rows": _damage_rows(attack, stat),
+			"help": "Hits everybody in front." if attack.is_sweep()
+			else "" if attack.splash == 0.0 else "Hits everybody close to the target.",
 		}, {
 			"title": "Attacks", "icon": "fast_shot",
 			"value": str(snappedf(per_second, 0.1 if per_second >= 1.0 else 0.01)).trim_suffix(".0"),
 			"note": "per sec", "gain": _gain(plain.interval, attack.interval),
-			"help": "How often it attacks.",
 		}, {
 			"title": "Range", "icon": "far_shot", "value": UiArt.number(attack.reach),
 			"note": "full %s" % UiArt.number(attack.full_reach) if attack.weakens()
 			else "" if attack.least_reach == 0.0 else "from %s" % UiArt.number(attack.least_reach),
 			"gain": _gain(attack.reach, plain.reach),
-			"help": "How many cells its attacks reach. From higher ground they reach further.%s" % (
-				" It does all of its damage up to %s cells away, and less and less beyond, down to %d%%." % [
-					UiArt.number(attack.full_reach), roundi(attack.far_share * 100.0)]
-				if attack.weakens() else ""),
+			"rows": [[Tip.Fact.new("heavy_shot", "%d%% at full range" % roundi(attack.far_share * 100.0),
+				UiArt.RED)]] if attack.weakens() else [],
+			"help": "Further from high ground.",
 		},
 	]
+
+
+## What the damage is good and bad against, and what is counted in.
+static func _damage_rows(attack: AttackAbility, stat: StatBonus.Stat) -> Array:
+	var rows: Array = [Facts.matches_of(attack.types)]
+	for source: String in Progress.sources_of(stat):
+		rows.append([Tip.Fact.new("", source, UiArt.RED if "-" in source else UiArt.GREEN)])
+	return rows
+
+
+## Green for the types of damage that it withstands, and red for those that hurt it more.
+static func _armor_rows(armor: ArmorAbility, stands: bool) -> Array:
+	var rows: Array = []
+	for type: int in range(ArmorAbility.DAMAGE_NAMES.size()):
+		var share := roundi(armor.share_against(type, stands) * 100.0)
+		if share != 0:
+			rows.append([Tip.Fact.new("", "%+d%% against %s" % [
+				share, ArmorAbility.DAMAGE_NAMES[type].replace("ballistic", "shots")],
+				UiArt.GREEN if share > 0 else UiArt.RED)])
+	return rows
 
 
 ## What there is besides an attack. plain is what the parts are without upgrades.
@@ -265,7 +257,6 @@ static func _other_stats(
 		result.append({
 			"title": "Speed", "icon": "boots", "value": UiArt.number(move.speed),
 			"gain": 0 if before == null else _gain(move.speed, before.speed),
-			"help": "How many cells it walks in a second on open ground.",
 		})
 	var armor: ArmorAbility = _find(parts, ArmorAbility)
 	if armor != null and armor.kind != ArmorAbility.Kind.BUILDING:
@@ -273,9 +264,7 @@ static func _other_stats(
 			"title": "Armor", "icon": "plate", "value": ArmorAbility.KIND_NAMES[armor.kind],
 			"note": "" if armor.standing == 0.0 or stands else "+%d%% still" % roundi(
 				armor.standing * 100.0),
-			"help": "It takes %s.%s%s" % [
-				armor.summary(stands), ARMOR_HELP[armor.kind],
-				"" if armor.standing == 0.0 else " It has more while it stands and closes the way."],
+			"rows": _armor_rows(armor, stands), "help": ARMOR_HELP[armor.kind],
 		})
 	var mend: MendAbility = _find(parts, MendAbility)
 	if mend != null:
@@ -284,7 +273,6 @@ static func _other_stats(
 			"title": "Heals", "icon": "heart", "value": UiArt.number(mend.amount),
 			"note": "in %ss" % UiArt.number(mend.interval),
 			"gain": 0 if before == null else _gain(mend.amount, before.amount),
-			"help": "How much health it gives back to those around it, once in so many seconds.",
 		})
 	var burst: BurstAbility = _find(parts, BurstAbility)
 	if burst != null:
@@ -294,7 +282,6 @@ static func _other_stats(
 			"value": UiArt.number(burst.damage * Progress.factor(StatBonus.Stat.UNIT_DAMAGE)),
 			"note": "area %s" % UiArt.number(burst.radius),
 			"gain": 0 if before == null else _gain(burst.damage, before.damage),
-			"help": "What it does to those around it when it blows up.",
 		})
 	return result
 

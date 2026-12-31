@@ -6,7 +6,7 @@
 script = ExtResource("command_data")
 id = "rally"
 display_name = "Rally point"
-description = "Then click where the units it trains should gather. A right click does the same."
+description = "New units gather there."
 icon = "rally"
 hotkey = "Y"
 kind = 2

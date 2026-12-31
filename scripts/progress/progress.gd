@@ -90,12 +90,19 @@ func known_count() -> int:
 func problem(data: EntityData) -> String:
 	if level_problem(data.needs_level) != "":
 		return level_problem(data.needs_level)
-	if data.needs_building != null and not is_open and not BuildGrid.buildings_by_age().any(
-		func(building: Node3D) -> bool:
-			return building.get_meta("building_data") == data.needs_building and (
-				not BuildGrid.is_site(building))):
-		return "Build a %s first." % data.needs_building.display_name
+	if building_problem(data.needs_building) != "":
+		return building_problem(data.needs_building)
 	return tech_problem(data.needs_tech)
+
+
+## The same for what needs a building that stands, which may be null.
+func building_problem(needed: BuildingData) -> String:
+	if needed != null and not is_open and not BuildGrid.buildings_by_age().any(
+		func(building: Node3D) -> bool:
+			return building.get_meta("building_data") == needed and (
+				not BuildGrid.is_site(building))):
+		return "Build a %s first." % needed.display_name
+	return ""
 
 
 ## The same for what needs a level of the Town Hall.
@@ -117,11 +124,19 @@ static func hall_level(hall: Node3D) -> int:
 func tech_problem(tech: TechData) -> String:
 	if tech == null or is_open or knows(tech.id):
 		return ""
+	var place := place_of(tech)
+	if place != null:
+		return "Research %s at the %s first." % [tech.display_name, place.display_name]
+	return "Research %s first." % tech.display_name
+
+
+## The type of building that researches a technology, or null.
+func place_of(tech: TechData) -> BuildingData:
 	for building: BuildingData in building_types:
 		var research := ResearchAbility.of(building)
 		if research != null and research.tree != null and tech in research.tree.techs:
-			return "Research %s at the %s first." % [tech.display_name, building.display_name]
-	return "Research %s first." % tech.display_name
+			return building
+	return null
 
 
 # ---------------------------------------------------------------------------

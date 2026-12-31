@@ -1129,32 +1129,31 @@ func _leave() -> void:
 func _on_build_requested(data: BuildingData) -> void:
 	_hud.open_category(data.category)
 	_placer.start_placement(data)
-	var hint := "Click to place the %s. Shift places more." % data.display_name
+	var hint := "Shift places more."
 	if data.is_drawn:
 		hint = _hud.wall_hint()
 	elif data.is_repeated:
-		hint = "Click to place %ss, one after another." % data.display_name
+		hint = ""
 	var extract := ExtractAbility.of(data)
 	if extract != null:
-		hint = "Place the %s close to %s. Shift places more." % [
-			data.display_name, "rocks" if extract.resource == Economy.STONE else "trees"
-		]
+		hint = "Place it near %s. %s" % [
+			"rocks" if extract.resource == Economy.STONE else "trees", hint]
 	if data.can_turn():
-		hint += " Drag, Q or E to turn."
+		hint += " Q and E turn it."
 	var missing := Economy.missing(data.cost)
 	if not missing.is_empty():
 		hint = "Not enough %s for a %s yet." % [" or ".join(missing), data.display_name]
-	_hud.show_message(hint + " Right-click to stop.", UiArt.GOLD, true)
+	_hud.show_message(hint.strip_edges(), UiArt.GOLD, true)
 
 
 func _on_wall_tool_requested(tool: BuildingPlacer.Tool) -> void:
 	_placer.set_tool(tool)
-	_hud.show_message(_hud.wall_hint() + " Right-click to stop.", UiArt.GOLD, true)
+	_hud.show_message(_hud.wall_hint(), UiArt.GOLD, true)
 
 
 func _on_from_edge_requested() -> void:
 	_placer.set_from_edge(not _placer.from_edge)
-	_hud.show_message(_hud.wall_hint() + " Right-click to stop.", UiArt.GOLD, true)
+	_hud.show_message(_hud.wall_hint(), UiArt.GOLD, true)
 
 
 func _on_selection_changed() -> void:
@@ -1796,11 +1795,10 @@ func _press_button_key(key: InputEventKey) -> void:
 			if _is_hotkey(key, data.hotkey):
 				_on_build_requested(data)
 				return
-		if not _placer.is_placing() or not _hud.is_category_open():
-			for category: Array in HUD.CATEGORIES:
-				if _is_hotkey(key, category[4]):
-					_hud.open_category(category[0])
-					return
+		for category: Array in HUD.CATEGORIES:
+			if _is_hotkey(key, category[3]):
+				_hud.open_category(category[0])
+				return
 
 
 func _is_hotkey(key: InputEventKey, letter: String) -> bool:

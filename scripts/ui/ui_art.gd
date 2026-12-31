@@ -233,6 +233,13 @@ static func draw_screen(item: CanvasItem, rect: Rect2) -> void:
 		draw_bevel(item, rect.grow(-i), Color(0.0, 0.0, 0.0, 0.5 - i * 0.08), Color(0.0, 0.0, 0.0, 0.0))
 
 
+## An empty place for a button, sunk into a screen.
+static func draw_socket(item: CanvasItem, rect: Rect2) -> void:
+	item.draw_rect(rect, Color(METAL_DARK, 0.45))
+	draw_bevel(item, rect, OUTLINE, Color(METAL, 0.8))
+	draw_bevel(item, rect.grow(-1.0), OUTLINE, Color(METAL, 0.35))
+
+
 ## A health bar.
 static func draw_health(item: CanvasItem, rect: Rect2, fraction: float) -> void:
 	draw_bar(item, rect, fraction, health_color(fraction))

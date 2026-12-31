@@ -7,7 +7,7 @@
 script = ExtResource("command_data")
 id = "raise"
 display_name = "Raise"
-description = "Brings it up again as soon as nobody is on it. With a wave on its way, all pumps rest afterwards, twice as long each time."
+description = "Closes the way again."
 hotkey = "A"
 needs_tech = ExtResource("kneeling_walls")
 kind = 6

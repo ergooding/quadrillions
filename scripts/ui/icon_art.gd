@@ -70,6 +70,8 @@ const PICTURES: Dictionary = {
 	# How long something takes
 	"time": "8 2 10 2 gold; 5 4 16 14 gold; 8 18 10 2 gold; 7 5 12 12 white!; 12 7 2 5 black!; 12 11 5 2 black!; 11 0 4 2 gold",
 	"call_wave": "4 4 2 14 red!; 6 6 2 10 red!; 8 8 2 6 red!; 10 10 2 2 red!; 14 4 2 14 red!; 16 6 2 10 red!; 18 8 2 6 red!; 20 10 2 2 red!",
+	# Not to be had yet
+	"lock": "9 2 8 2 steel; 7 4 3 7 steel; 16 4 3 7 steel; 5 10 16 10 gold; 11 13 4 3 black!; 12 15 2 3 black!",
 	# What buildings can be told
 	"repair": "4 14 4 4 steel; 7 11 4 4 steel; 10 8 4 4 steel; 13 5 4 4 steel; 15 1 4 5 steel; 19 5 4 4 steel; 17 3 4 3 black!; 3 3 2 6 green!; 1 5 6 2 green!",
 	"rally": "7 2 2 17 white; 9 3 11 7 green; 20 5 2 3 green; 4 18 8 2 stone",

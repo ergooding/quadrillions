@@ -10,7 +10,7 @@
 script = ExtResource("unit_upgrade_data")
 id = "strider_climber"
 display_name = "Climber"
-description = "Longer legs. It climbs cliffs of two levels, and faster."
+description = "Climbs higher cliffs, faster."
 remarks = PackedStringArray("The Strider climbs cliffs of two levels now. Look for a short way.", "It's on the chapel roof again.")
 icon = "boots"
 hotkey = "C"

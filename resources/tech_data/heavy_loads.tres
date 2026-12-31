@@ -6,7 +6,7 @@
 script = ExtResource("tech_data")
 id = "heavy_loads"
 display_name = "Heavy Loads"
-description = "Unlocks the Damage upgrade of towers, up to level II."
+description = "Damage upgrade for towers."
 remarks = PackedStringArray("The gunners asked for bigger charges. They've stopped hearing the answer.", "You can have the towers do more damage now, up to level II.", "We tested it on the old chapel door. We need a chapel door.")
 hotkey = "D"
 cost = {"money": 60, "stone": 30}
