@@ -177,7 +177,7 @@ Building relative to other buildings only works if the player can see the rules,
 - **Groups act together**: an upgrade goes to every selected building of the type that leads the selection, as far as the resources last, a unit is trained where the queue is shortest, and demolishing is undone in one step.
 
 ## What is on the screen
-The map gets as much of the window as possible. It also shows in a narrow strip around the panels, which keep away from the edges.
+The map gets as much of the window as possible. It also shows in a narrow strip around the panels, which keep away from the edges. Only the top bar hangs from the upper one.
 - **The top bar** has everything that counts at any time: resources, the pause button, the next wave with the health of the Town Hall below it and the button to call it, the number of units, locals and kills, policies, the handbook and the menu.
 - **At the bottom** are the minimap on the left and the commands on the right. What is selected or being placed shows beside the commands, and only while there is something.
 - **Cancel and Back** are two buttons in two places that nothing else uses. Cancel, the red cross at the bottom right, calls off what is being placed or ordered, or takes back the last thing the selected building is making. It never leaves a menu. Back, the small arrow above the commands, goes to the previous menu, or lets go of the selection. It never calls anything off: what is being placed stays in hand, and training goes on.

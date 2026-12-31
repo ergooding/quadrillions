@@ -3,17 +3,18 @@
 ## doctrines. It only shows Campaign.current and calls it; the rules are there.
 extends Control
 
-## Both stand on the edge of the window like the panels of the HUD, with part of their frame beyond.
 ## Where the quartermaster talks, from the left and the bottom: between the worlds.
 const COMMS_LEFT: float = 124.0
 const COMMS_ROOM: float = 112.0
-const SIDE_WIDTH: float = 480.0
-const TOP_HEIGHT: float = 40.0
+const SIDE_WIDTH: float = 488.0
+## What the side panel takes of the window, with room at the edge and beside it as in the HUD.
+const SIDE_ROOM: float = SIDE_WIDTH + HUD.EDGE
+const TOP_HEIGHT: float = HUD.TOP_HEIGHT
 const BOTTOM_HEIGHT: float = 120.0
 const EDGE: float = 24.0
 ## From the edge of the side panel to what is in it, and how wide that is.
 const INSET: float = 26.0
-const WIDTH: float = SIDE_WIDTH + UiArt.FRAME - INSET * 2.0
+const WIDTH: float = SIDE_WIDTH - INSET * 2.0
 ## Where the values of facts start, behind their names.
 const VALUE_X: float = 112.0
 const NEWS_LINE: float = 26.0
@@ -67,7 +68,7 @@ func _ready() -> void:
 
 	_map = Control.new()
 	_map.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_map.offset_right = -SIDE_WIDTH
+	_map.offset_right = -SIDE_ROOM
 	_map.offset_top = TOP_HEIGHT
 	_map.offset_bottom = -BOTTOM_HEIGHT
 	_map.draw.connect(_draw_map)
@@ -79,10 +80,9 @@ func _ready() -> void:
 	add_child(_news)
 
 	var bar := FramedPanel.new()
-	bar.rivets = false
 	bar.anchor_right = 1.0
-	bar.offset_left = -UiArt.FRAME
-	bar.offset_right = UiArt.FRAME
+	bar.offset_left = HUD.EDGE
+	bar.offset_right = -HUD.EDGE
 	bar.offset_top = -UiArt.FRAME
 	bar.offset_bottom = TOP_HEIGHT
 	add_child(bar)
@@ -99,8 +99,8 @@ func _ready() -> void:
 	leave.anchor_right = 1.0
 	leave.offset_left = -138.0
 	leave.offset_right = -14.0
-	leave.offset_top = 9.0
-	leave.offset_bottom = 39.0
+	leave.offset_top = 11.0
+	leave.offset_bottom = 41.0
 	leave.pressed.connect(func() -> void: GameRun.open_menu(get_tree()))
 	bar.add_child(leave)
 
@@ -109,18 +109,18 @@ func _ready() -> void:
 	handbook.anchor_right = 1.0
 	handbook.offset_left = -265.0
 	handbook.offset_right = -141.0
-	handbook.offset_top = 9.0
-	handbook.offset_bottom = 39.0
+	handbook.offset_top = 11.0
+	handbook.offset_bottom = 41.0
 	bar.add_child(handbook)
 
 	_side = FramedPanel.new()
 	_side.anchor_left = 1.0
 	_side.anchor_right = 1.0
 	_side.anchor_bottom = 1.0
-	_side.offset_left = -SIDE_WIDTH
-	_side.offset_right = UiArt.FRAME
-	_side.offset_top = TOP_HEIGHT
-	_side.offset_bottom = UiArt.FRAME
+	_side.offset_left = -SIDE_ROOM
+	_side.offset_right = -HUD.EDGE
+	_side.offset_top = TOP_HEIGHT + HUD.EDGE
+	_side.offset_bottom = -HUD.EDGE
 	_side.screens = [Rect2(12.0, 12.0, -12.0, -12.0)]
 	add_child(_side)
 	_scroll = ScrollContainer.new()
@@ -152,7 +152,7 @@ func _ready() -> void:
 	_assets.anchor_bottom = 1.0
 	_assets.anchor_right = 1.0
 	_assets.offset_left = EDGE
-	_assets.offset_right = -SIDE_WIDTH - EDGE
+	_assets.offset_right = -SIDE_ROOM - EDGE
 	_assets.offset_top = 6.0 - BOTTOM_HEIGHT
 	_assets.add_theme_constant_override("separation", 4)
 	add_child(_assets)

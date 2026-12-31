@@ -42,11 +42,11 @@ signal next_wave_requested
 ## The player wants to see the policies and orders.
 signal government_requested
 
-## Everything keeps this far from the edges of the window, so that the map goes around it.
+## Everything keeps this far from the edges of the window, so that the map goes around it. Only the
+## top bar hangs from the upper edge, with that side of its frame beyond it.
 const EDGE: float = 12.0
-const BAR_HEIGHT: float = 46.0
 ## How far down the top bar reaches.
-const TOP_HEIGHT: float = EDGE + BAR_HEIGHT
+const TOP_HEIGHT: float = 42.0
 ## Seconds after which everything shown is brought up to date.
 const REFRESH_INTERVAL: float = 0.1
 const MARGIN: float = 12.0
@@ -1075,14 +1075,14 @@ func _build_top_bar() -> void:
 	bar.anchor_right = 1.0
 	bar.offset_left = EDGE
 	bar.offset_right = -EDGE
-	bar.offset_top = EDGE
+	bar.offset_top = -UiArt.FRAME
 	bar.offset_bottom = TOP_HEIGHT
 	_root.add_child(bar)
 	var row := Control.new()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.set_anchors_preset(Control.PRESET_FULL_RECT)
 	row.offset_left = UiArt.FRAME
-	row.offset_top = UiArt.FRAME
+	row.offset_top = UiArt.FRAME + 3.0
 	row.offset_right = -UiArt.FRAME
 	bar.add_child(row)
 

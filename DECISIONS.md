@@ -11,9 +11,9 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 ## 2026-12-31
 
 ### Damage is one number, and the interface keeps away from the edges
-- **Decided by Evan:** what does damage in several ways shows the one that is primarily used as its Damage, and the others in the tooltip of that. And the interface gets a bit of room at the edges and corners of the screen, because it felt crowded there.
+- **Decided by Evan:** what does damage in several ways shows the one that is primarily used as its Damage, and the others in the tooltip of that. And the interface gets a bit of room at the edges and corners of the screen, because it felt crowded there. Then, having seen it: the top bar can be right up against the top of the window, and the sector screen of the campaign gets the same room as everything else.
 - **Result:** in `main`. Stomps, bursts, thorns, landing on somebody and the attack for up close are in the tooltip, each with how often and how far. This replaces the tiles for them in the entry about a tile per stat, and that the panels stand at the edge of the window with part of their frame beyond it.
-- **Unconfirmed:** that the attack always counts as the primary one, also for the Martyr. That there are 12 units of room, with the map behind them. At 1280 units, the narrowest window, what is selected has less room for it: eight icons in a row and not nine. The sector screen of the campaign still reaches the edges.
+- **Unconfirmed:** that the attack always counts as the primary one, also for the Martyr. That there are 12 units of room, with the map behind them. At 1280 units, the narrowest window, what is selected has less room for it: eight icons in a row and not nine. That the ends of the top bar keep the same room at the left and right.
 
 ### Tubes have a clear start and end
 - **Decided by Evan:** tubes that are meant to connect to something have a clearly defined start and end point.
