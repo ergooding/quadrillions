@@ -11,7 +11,7 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 ## 2026-12-31
 
 ### The interface is an 80s computer
-This replaces the look in "The interface is closer to Diablo 2", and "the style of Warcraft 2 and StarCraft 1" as the model for it. The layout, hard pixels and the room at the edges stay.
+This replaces the look in "Prices are easy to see, and the interface is finer, like Diablo 2", and "the style of Warcraft 2 and StarCraft 1" as the model for it. The layout, hard pixels and the room at the edges stay.
 - **Decided by Evan:** the interface should bring an 80s computer to mind, with big brown specialized buttons, like an office machine from a vault after the end of the world. Out of three mock-ups: the green bunker console ("B is really fun. Build it!"). The others were an amber desk terminal and a slim one in color.
 - **Result:** in `main`. Metal cases hold green screens with visible lines, and everything to press is a molded brown key. Pause is the largest key and hangs from the top bar, Attack is a large round button and Stop a red one, demolishing is red, and the pages of the build menu are switches. The portrait of what is selected is drawn in green dots.
 - **Unconfirmed:**
@@ -1192,6 +1192,8 @@ Pixels stay hard, on the ground and in the interface. Evan compared the soft loo
 - **Unconfirmed:** that this was what Evan saw. That shade from clouds and crowds still gets darker gradually, though in the ground's pixels, and that smoke, fire and the clouds themselves stay soft (both replaced by "The game looks cel shaded, like a comic").
 
 ### Prices are easy to see, and the interface is finer, like Diablo 2
+The look was replaced on 2026-12-31, see "The interface is an 80s computer".
+
 Costs must be easy to read. The interface moves up slightly in resolution, towards the time of Diablo 2. This builds on "The interface follows Warcraft 2 and StarCraft 1, with original art".
 - **Why:** it was hard to see how much things cost.
 - **Result:** in `main`. Prices are icons with numbers, on the button itself and large in its tooltip, and red where the player is short. The top bar shows what the thing pointed at or placed would take, for a wall the whole line, and otherwise the upkeep per minute.
