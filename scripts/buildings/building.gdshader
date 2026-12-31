@@ -38,7 +38,7 @@ const vec3 EMBER = vec3(1.0, 0.22, 0.02);
 // True for rocks and the like.
 uniform bool is_scenery = false;
 // Somebody who is slowed, poisoned or stunned, see SwarmBody.
-const vec3 CHILLED = vec3(0.45, 0.80, 1.0);
+const vec3 CHILLED = vec3(0.30, 0.74, 1.10);
 const vec3 POISONED = vec3(0.45, 0.95, 0.15);
 const vec3 STUNNED = vec3(0.75, 0.68, 1.0);
 const vec3 WOUND = vec3(0.16, 0.008, 0.006);
@@ -226,7 +226,7 @@ void fragment() {
 		}
 	}
 	float light_of = max(color.r, max(color.g, color.b));
-	color = mix(color, CHILLED * (light_of * 0.7 + 0.18), touched.x * 0.6);
+	color = mix(color, CHILLED * (light_of * 0.7 + 0.18), touched.x * 0.7);
 	color = mix(color, POISONED * (light_of * 0.7 + 0.12), touched.y * (0.45 + 0.15 * sin(TIME * 6.0 + hurt.y * 40.0)));
 	SPECULAR = 0.35;
 	ROUGHNESS = is_scenery ? SCENERY : min(ROUGHNESS, OUTLINED);

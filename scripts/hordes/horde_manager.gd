@@ -973,7 +973,21 @@ func _prick(
 func shock(u: HordeUnit, element: Element, count: KillCount = null) -> void:
 	var effect := element.of_near()
 	u.stun(effect)
+	if element.arcs:
+		var tip := _spikes_beside(u)
+		if tip != Vector3.INF:
+			shots.bolt(PackedVector3Array([tip, _middle_of(u)]), element.color)
 	leap(u, u.drawn_position(), 0.0, effect, element.color, count)
+
+
+## Where on a wall with spikes next to one its shock comes from, height included, or INF.
+func _spikes_beside(u: HordeUnit) -> Vector3:
+	var at := u.shown_position()
+	for way: Vector3 in [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
+		var wall := BuildGrid.get_building(BuildGrid.world_to_cell(at + way))
+		if wall != null and ThornsAbility.of(wall.get_meta("building_data")) != null:
+			return Terrain.lift(BuildGrid.closest_spot(wall, at)) + Vector3.UP * Shots.WALL_HEIGHT
+	return Vector3.INF
 
 
 ## Have one face what it attacks. The large ones take their time, because their whole body swings

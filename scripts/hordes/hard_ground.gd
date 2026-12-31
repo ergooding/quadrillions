@@ -12,6 +12,12 @@ const FRAMES_PER_LOOK: int = 15
 
 const SIDE: int = BuildGrid.GRID_SIZE
 
+## How often a second one who stands beside spikes with an element shows it, how many can in a tick, and
+## seconds until one in the same cell can again.
+const BREATHS: float = 1.5
+const MOST_BREATHS: int = 30
+const BREATH_AGAIN: float = 1.5
+
 var _horde: HordeManager = null
 var _is_outdated: bool = true
 ## True if anything at all has to be looked at.
@@ -101,6 +107,27 @@ func _touch(frame: int, delta: float) -> void:
 			# One before it may have jumped on to this one.
 			if element.of_near().stuns > 0.0 and stunned[i].can_be_shaken():
 				_horde.shock(stunned[i], element)
+	_show_touched(frame)
+
+
+## Flakes and wisps around those who stand beside spikes with an element. Each has BREATHS a second,
+## but not more than a few start in a tick.
+func _show_touched(frame: int) -> void:
+	var units := _horde.units
+	if units.is_empty() or _horde.shots == null:
+		return
+	var tries := clampi(ceili(units.size() * BREATHS / Engine.physics_ticks_per_second), 1, MOST_BREATHS)
+	if units.size() * BREATHS < Engine.physics_ticks_per_second and frame % 2 == 0:
+		return
+	for i: int in range(tries):
+		var unit: HordeUnit = units.pick_random()
+		var cell := BuildGrid.world_to_cell(unit.position)
+		if not unit.is_seen or unit.flight != null or not BuildGrid.contains(cell):
+			continue
+		var kind := _beside[cell.y * SIDE + cell.x]
+		if kind > 0 and _horde.shots.may_leave(unit.position, BREATH_AGAIN):
+			for element: Element in _kinds[kind - 1].elements:
+				_horde.shots.breathe(unit.drawn_position(), element)
 
 
 func _show_wares(unit: HordeUnit) -> void:

@@ -20,6 +20,16 @@ This replaces the look in "Prices are easy to see, and the interface is finer, l
   - Words on the keys of orders and on Pause ("GO ON" while paused). Links to the handbook are amber instead of blue.
   - The shades of green, metal and brown, how strong the lines and the reflection on the screens are, and that writing on bare metal is cream.
 
+### Each element looks like what it is
+This changes the looks under "Towers and spikes can be imbued with elements".
+- **Decided by Evan:** "Lightning should arc from the tower to the unit and unit to unit, cold should produce icicles and snowflake particles, poison needs a cloud".
+- **Result:** in `main`, for towers and for the spikes of walls.
+- **Unconfirmed:**
+  - Icicles shoot out of the ground around the hit and melt after about a second. A cloud hangs for about three.
+  - Ice and clouds come at most twice a second in the same cell, and less often at spikes, so that they don't hide the fight.
+  - The explosion of a Mortar keeps the color of fire, whatever the shell is imbued with.
+  - A shock of a wall's spikes is a bolt too, from the wall.
+
 ### Towers and spikes can be imbued with elements
 - **Decided by Evan:** besides fire, towers can be imbued with cold, which slows, lightning, which may stun, bounces around and does a small amount of damage, and poison, which hurts over time. The same comes on wall spikes as rewards from doctrines. All of it in the parametric, composable way that everything else is built. Cold slows by 25%.
 - **Agreed by Evan** ("yes to all recommendations"), from [the design](https://claude.ai/artifact/TLV4gWzHYebGKPqgx6npZF):
@@ -32,7 +42,7 @@ This replaces the look in "Prices are easy to see, and the interface is finer, l
 - **Unconfirmed:**
   - Names and texts of the technologies and small modifiers, the page "Elements" at the Chapel, and the letter E at towers.
   - That cold and poison spikes also work on those who stand at the wall and strike it. That whoever a shock jumps to can be stunned too, by the chance of the spikes.
-  - The looks: locals turn blue or green and flicker, tips of spikes glow, and a lamp in the color of the element shows on the icon of a tower.
+  - The looks that Evan didn't name: locals turn blue or green and flicker, tips of spikes glow, and a lamp in the color of the element shows on the icon of a tower.
   - That kills by poison count for the tower that poisoned last, but for nobody in a game that was saved and loaded in between.
 - **Not known yet:** how strong they are in a real game. That was only tested by scripts.
 
