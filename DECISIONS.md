@@ -10,6 +10,12 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-31
 
+### Elevators have no greatest height
+This replaces "reaches up to two levels" in "Elevators carry units between levels".
+- **Decided by Evan:** elevators have no maximum height. No reason recorded.
+- **Result:** in `main` ([#100](https://github.com/ergooding/quadrillions/issues/100)). The mast gets as many pieces as the cliff needs.
+- **Unconfirmed:** that price and speed stay the same, so four levels take about 7 seconds instead of 3.6 for two. That it still goes to the nearest top, so it stops at a ledge where units can stand, and that at most 3 cells of cliff may lie between it and the top.
+
 ### Terrain slows the player's units half as much
 This changes the speeds in "All units wade through shallow water", "Giants wade through shallow water" and "Units have four ways to move".
 - **Decided by Evan:** terrain-induced movement penalties are reduced by half. (#99)
@@ -1314,7 +1320,7 @@ The Behemoth is a creature of three by three cells that closes the way (#30). It
 The player can build elevators that take units from one elevation to another.
 - **Why:** Evan: "then the player can leverage different positions to amass resources".
 - **Result:** in `main`.
-- **Unconfirmed:** that an elevator stands at the foot of a cliff and reaches up to two levels. Its price, health and speed. That units, gatherers included, take it by themselves whenever it is the shorter way, 12 people or one wide unit per ride. That natives can't use it. That whoever is riding when it is destroyed ends up unhurt at the nearer end.
+- **Unconfirmed:** that an elevator stands at the foot of a cliff and reaches up to two levels (replaced since: see "Elevators have no greatest height"). Its price, health and speed. That units, gatherers included, take it by themselves whenever it is the shorter way, 12 people or one wide unit per ride. That natives can't use it. That whoever is riding when it is destroyed ends up unhurt at the nearer end.
 
 ### Repairing takes a worker
 Repairing something needs at least one worker beside it. This changes "A building's actions follow from its parts, plus repair and targeting", where a building repaired itself.

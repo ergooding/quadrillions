@@ -431,8 +431,7 @@ static func _numbers(data: EntityData) -> String:
 		lines.append("Sees %s cells far" % _number(sight.radius))
 	var elevator := ElevatorAbility.of(data)
 	if elevator != null:
-		lines.append("Carries up to %d of your people up or down a cliff at a time, or one thing wider than a cell. It climbs up to %s, and one level is 2.5" % [
-			elevator.room, _number(elevator.highest)])
+		lines.append("Carries up to %d of your people up or down a cliff at a time, or one thing wider than a cell. No cliff is too high for it" % elevator.room)
 	var send := SendAbility.of(data)
 	if send != null:
 		lines.append("Waves come from it")

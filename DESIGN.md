@@ -288,7 +288,7 @@ Supply Pods, Fresh Carcasses and Wrecked Haulers lie around on the map. A unit t
 - Nothing can be built on one before it is taken. `resources/scenery/` has the amounts, and the map data which there are and how many.
 
 ## Elevators
-- **An Elevator stands at the foot of a cliff** and reaches the top, up to two levels higher. While placing it, the panel says why a spot doesn't work, and marks show the two cells where units get on and off. Those must stay free.
+- **An Elevator stands at the foot of a cliff** and reaches the top, however high it is. A higher cliff means a longer ride. While placing it, the panel says why a spot doesn't work, and marks show the two cells where units get on and off. Those must stay free.
 - **Units use it by themselves** whenever it is the shorter way, gatherers included. So one node can live off deposits on several levels. It takes up to 12 people at a time, or one wide unit.
 - **Locals can't use it**, but they attack it like any building. If it is destroyed or removed, whoever is on it gets off at the nearer end.
 

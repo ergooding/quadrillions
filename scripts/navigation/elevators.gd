@@ -134,7 +134,7 @@ static func lift_at(cell: Vector2i, footprint: Vector2i, ability: ElevatorAbilit
 				continue
 			var low := Terrain.ground_height(foot)
 			var high := Terrain.ground_height(head)
-			if high - low < LEAST_RISE or high - low > ability.highest:
+			if high - low < LEAST_RISE:
 				continue
 			best = Lift.new()
 			best.ability = ability
