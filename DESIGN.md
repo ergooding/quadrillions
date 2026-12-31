@@ -380,7 +380,7 @@ Every mission is played in one of two modes:
 The goals:
 
 - **Survive** a number of waves, of which the last is the final assault. A skirmish asks for eight.
-- **Export** resources with a Launch Pad. Harvest asks for so much that its rockets should go by themselves, see "Orbit" under the campaign.
+- **Export** resources with a Launch Pad. Missions ask for so much that the rockets should go by themselves, see "Orbit" under the campaign.
 - Where a mission doesn't end by itself, waves keep coming and growing, so that waiting doesn't pay.
 - **Destroy** one or all local settlements. The tracker counts them, but doesn't say where they are.
 - Losing the Town Hall loses the run in every mission.
@@ -671,7 +671,7 @@ Between runs the player looks at a sector of thirteen worlds: four rings of thre
 - **The screen is made for comparing worlds**: what each brings in and pays shows as icons, and the strength of its locals as a bar, and on the map for worlds in reach. Cargo stays in sight above the button to launch, with a warning if going there means losing another world. Pointing at a doctrine or infrastructure shows what it does.
 - **New worlds are explored**: in fog, with one of these missions: Purge (drive the locals out), Harvest, Quarry (destroy a settlement and ship timber or stone) or Flesh Trade (ship organic material). The Cradle can only be won by destroying every settlement, which wins any of the others too.
 - **Kinds of world**: Verdant, Highlands, Fenland and Barrens differ in their land, weather, locals and missions. Worlds in the outer ring belong to city-states, The Cradle to industrial nations, and each ring between has all three civilizations.
-- **A captured world** yields resources to the stockpile after every expedition, and has room for one piece of infrastructure: an Orbital Dock, Refinery, Gene Archive or Garrison.
+- **A captured world** yields resources to the stockpile after every expedition, and has room for one piece of infrastructure: an Orbital Dock, Refinery, Gene Archive or Garrison. Most of these cost over a thousand of a resource, so a world whose mission is to ship resources pays for one to three of them.
 - **Doctrines**: after each capture, the player picks one of three. They last for the campaign, and most give something and take something, a few percent each. One that the player has can be offered again, up to three picks in all: each adds as much as the first, and what it takes stays the same. The offer shows what the pick would make of it.
 - **Kept technologies**: after every expedition that is won, a defended uprising included, the player keeps one technology that was researched on it. Every later expedition of the campaign knows it from the start. It can only be one whose requirements are all kept already, so the tree is climbed in its order here too. One that needs a level of the Town Hall waits for that level on every world. Upgrades of units can't be kept, and a new campaign starts with none.
 - **Orbit**: the Launch Pad sends resources from a world up to the stockpile and brings them down. It can also keep sending: every resource that is switched on takes its turn, again and again until it is switched off, and what there isn't enough of is passed over until there is. What was sent up is safe, even if the world is lost. That is also how a skirmish can save up for an emergency.

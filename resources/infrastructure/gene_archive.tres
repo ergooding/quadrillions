@@ -13,5 +13,5 @@ script = ExtResource("faction_asset")
 id = "gene_archive"
 display_name = "Gene Archive"
 description = "What was learned here is known everywhere."
-cost = {"money": 200, "organic": 100}
+cost = {"money": 200, "organic": 1200}
 bonuses = Array[ExtResource("stat_bonus")]([SubResource("Bonus")])

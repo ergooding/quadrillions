@@ -10,6 +10,12 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-30
 
+### Infrastructure costs more, and every shipping mission asks for more
+Follows from "Harvest asks for far more, and rockets keep going by themselves".
+- **Decided by Evan:** what a mission ships still lands in the stockpile, and infrastructure gets more expensive instead. Quarry and Flesh Trade go up as well.
+- **Result:** in `main`. Quarry asks for 4,000 stone instead of 300, and Flesh Trade for 4,000 organic material instead of 250, so all three missions take 80 launches. An Orbital Dock costs 1,300 stone (was 100), a Gene Archive 1,200 organic material (was 100), a Garrison 1,200 stone and 800 timber (was 100 and 60), and a Refinery 400 timber (was 80).
+- **Unconfirmed:** all of these numbers. One shipping mission pays for one to three pieces. The money they cost stayed the same, because missions don't bring in more of it. The Refinery went up less, because it only adds 60 to 80 resources per cycle, and even so it takes five or more cycles to earn back its price. What worlds bring in stayed as it was, at most 80 per cycle, which is little next to these prices.
+
 ### Clear muscles beside the globs
 - **Decided by Evan:** the globby look of the units stays, with some contrast from well-defined, clear musculature, which makes designs pop. The Stalker is very successful at it. The Mauler gets it next, and what is learned from it is written down for later models.
 - **Result:** in `main`, for the Mauler and what its upgrades add. The tips are in "Muscle against globs" in `art/CLAUDE.md`.
@@ -20,9 +26,9 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 - **Result:** in `main`. Harvest asks for 2,000 stone and 2,000 timber, instead of 150 of each. A Launch Pad has a third page, "Keep sending to orbit", where each resource is switched on or off.
 - **Unconfirmed:**
   - 2,000, which is about 13 times as much. At 50 for each launch and 20 seconds, that is 80 launches and 800 money in fees: some 27 minutes with one pad, and half of that with two. The capacity, time and fee of the pad stayed as they were.
-  - That Quarry (300 stone) and Flesh Trade (250 organic material) stayed as they were, because Evan named Harvest.
+  - That Quarry (300 stone) and Flesh Trade (250 organic material) stayed as they were, because Evan named Harvest. (Since replaced, see "Infrastructure costs more, and every shipping mission asks for more".)
   - Resources on the schedule of one pad take turns. What can't be paid for is passed over and waits, and nothing is kept back for building. The switch is for all selected pads. Only sending up can repeat. Shipments that repeat aren't announced one by one. A pad that is demolished and put back with undo keeps its schedule.
-- **Open:** all of it still lands in the stockpile, as before. Infrastructure costs around 100 of a resource, so one Harvest now pays for all of it in a campaign.
+- **Open:** all of it still lands in the stockpile, as before. Infrastructure costs around 100 of a resource, so one Harvest now pays for all of it in a campaign. (Since settled, see the same entry.)
 
 ### Tooltips show facts, and the build menu has tabs
 Evan found the menu at the bottom right "functional but not nice to use", and the tooltips "full of LLM-flavored over-explanation instead of the clear, icon and color assisted descriptions elsewhere". The Worker's description in the panel of what is selected was "way too much information", and "not useful for anyone who has played the game even one session".

@@ -8,7 +8,7 @@
 
 [sub_resource type="Resource" id="ExportGoal"]
 script = ExtResource("export_goal")
-amounts = {"stone": 300}
+amounts = {"stone": 4000}
 
 [sub_resource type="Resource" id="DestroyGoal"]
 script = ExtResource("destroy_goal")
