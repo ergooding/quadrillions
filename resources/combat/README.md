@@ -4,7 +4,7 @@ The numbers that decide fights, side by side. Open a table in Excel or any text 
 
 | Table | One row is |
 |---|---|
-| [sizes.csv](sizes.csv) | a size: what it is worth in Gun Towers, its kind of armor, whether it breaks walls alone, `shares` if it isn't the one of its armor, and for locals how many cells wide a gap must be (`needs_gap`) and how wide they like it (`likes_gap`) |
+| [sizes.csv](sizes.csv) | a size: what it is worth in Gun Towers, its kind of armor, whether it breaks walls alone, its `fluids`, `shares` if it isn't the one of its armor, and for locals how many cells wide a gap must be (`needs_gap`) and how wide they like it (`likes_gap`) |
 | [jobs.csv](jobs.csv) | a job, which goes on top of a size |
 | [armor.csv](armor.csv) | a kind of armor, with what it takes off each type of damage, and the cells it closes |
 | [units.csv](units.csv) | a unit the player trains |
@@ -63,6 +63,7 @@ Distances are in cells, times in seconds. **An empty cell means that it doesn't 
 | `heal_...` | Health it gives to everybody of its side in the radius, every interval |
 | `shield_share`, `shield_radius` | The share of direct shots that it keeps off those near it, from 0 to 1 |
 | `speed` | Cells per second |
+| `fluids` | How much comes out of it when it is hurt and dies, from 1 for a small one to 10 for a huge one. For a squad, that is for each member. Empty is that of its size, and for buildings that don't walk nothing. Only a look |
 
 ## Not in the tables
 

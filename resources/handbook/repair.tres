@@ -9,4 +9,4 @@ order = 100
 words = PackedStringArray("repair", "repairs", "repairing", "repaired")
 text = "A damaged building can be repaired with R, or by sending Workers to it with a right click. That takes at least one Worker beside it, and several are faster. It costs up to half of what the building did, and puts out a fire sooner.
 
-Whatever shoots can be told what to aim at, with T: the nearest local, the toughest, the weakest, or the one closest to the Town Hall. Use it to get a medic before the heavy troops around them."
+Whatever shoots can be told what to aim at, with T: the nearest local, the toughest, the weakest, or the one closest to the Town Hall. Use it to get a medic before the heavy troops around them. What new towers of each kind start with is in the settings."

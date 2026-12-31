@@ -10,9 +10,12 @@ const TAB_HEIGHT: float = 28.0
 ## What the size of the interface can be, in the order of clicks.
 const SIZES: Array[float] = [1.0, 0.9, 0.8, 0.7, 0.6]
 const CONTROL_SIZE := Vector2(200.0, 24.0)
+## For a list of choices, which are words.
+const CHOICE_WIDTH: float = 320.0
+const AIM_HELP: String = "What new ones aim at. Each tower can still be told otherwise with T."
 
 ## The name of a page alone, or an id in Settings, its name, what it does, and for a slider its
-## lowest and highest value.
+## lowest and highest value, or the names to choose from.
 const ROWS: Array[Array] = [
 	["Drone feed"],
 	[&"feed_on", "Drone feed (F3)", "The game as a drone sends it to an old television."],
@@ -46,6 +49,11 @@ const ROWS: Array[Array] = [
 	[&"edge_panning", "Move at the edges", "The camera moves while the cursor is at an edge of the window."],
 	[&"pan_speed", "Camera speed", "For the arrow keys and the edges of the window.", 0.25, 2.5],
 	[&"check_updates", "Look for updates", "Asks GitHub for a newer version when the game starts, and tells you in the main menu."],
+	["Towers"],
+	[&"aim_tower", "Gun Tower", AIM_HELP, TowerSystem.AIM_NAMES],
+	[&"aim_scatter_tower", "Scatter Tower", AIM_HELP, TowerSystem.AIM_NAMES],
+	[&"aim_mortar", "Mortar", AIM_HELP, TowerSystem.AIM_NAMES],
+	[&"aim_gazer", "Gazer", AIM_HELP, TowerSystem.AIM_NAMES],
 	["Records"],
 	[&"show_performance", "Show performance (F4)", "What takes how much of the time of every frame."],
 	[&"record_performance", "Record performance", "Writes it into the folder telemetry of the game, for every run. It stays on this computer."],
@@ -142,12 +150,14 @@ func _add_row(row: Array, y: float) -> void:
 	var control: Control = null
 	if row[0] == &"interface_size":
 		control = _size_choice()
-	elif row.size() > 3:
+	elif row.size() == 4:
+		control = _choice(row[0], row[3])
+	elif row.size() > 4:
 		control = _slider(row[0], row[3], row[4])
 	else:
 		control = _switch(row[0])
-	control.size = CONTROL_SIZE
-	control.position = Vector2(WINDOW_SIZE.x - EDGE * 2.0 - CONTROL_SIZE.x, y)
+	control.size = CONTROL_SIZE if row.size() != 4 else Vector2(CHOICE_WIDTH, CONTROL_SIZE.y)
+	control.position = Vector2(WINDOW_SIZE.x - EDGE * 2.0 - control.size.x, y)
 	control.mouse_entered.connect(func() -> void: _foot.text = row[2])
 	control.mouse_exited.connect(func() -> void: _foot.text = "")
 	_pages.back().add_child(control)
@@ -172,6 +182,17 @@ func _size_choice() -> ConsoleButton:
 		Settings.change(&"interface_size", SIZES[(now + 1) % SIZES.size()]))
 	_follow(button, func() -> void:
 		button.text = "%d%%" % roundi(Settings.amount(&"interface_size") * 100.0))
+	return button
+
+
+## A click goes on to the next of these names.
+func _choice(id: StringName, names: Array[String]) -> ConsoleButton:
+	var button := ConsoleButton.new()
+	button.pressed.connect(func() -> void:
+		Settings.change(id, (Settings.choice(id) + 1) % names.size()))
+	_follow(button, func() -> void:
+		var picked := names[clampi(Settings.choice(id), 0, names.size() - 1)]
+		button.text = picked.left(1).to_upper() + picked.substr(1))
 	return button
 
 

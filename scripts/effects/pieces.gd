@@ -92,7 +92,7 @@ class Throw:
 
 
 var shots: Shots = null
-var splats: Splats = null
+var fluids: Fluids = null
 
 var _cuts: Dictionary = {}   # EntityData -> Cuts
 ## Those of whom parts fall off while they live.
@@ -329,7 +329,7 @@ func _fly(piece: Piece, delta: float) -> void:
 			shots.trail(piece.at, piece.part.reach * piece.size * 0.7)
 		elif piece.drip_left <= 0.0:
 			piece.drip_left = DRIP_INTERVAL
-			shots.drip(piece.at, piece.velocity * 0.3, piece.part.reach * piece.size * 0.35, piece.fluid)
+			fluids.drip(piece.at, piece.velocity * 0.3, piece.part.reach * piece.size * 0.35, piece.fluid)
 	var lowest := Terrain.height_at(to) + piece.part.reach * piece.size * 0.4
 	if piece.at.y > lowest or piece.velocity.y > 0.0:
 		return
@@ -337,7 +337,7 @@ func _fly(piece: Piece, delta: float) -> void:
 	if not piece.has_landed:
 		piece.has_landed = true
 		if piece.spills:
-			splats.add(
+			fluids.mark(
 				Vector3(to.x, 0.0, to.z), Vector3(piece.velocity.x, 0.0, piece.velocity.z).normalized(),
 				piece.part.reach * piece.size * 0.7, piece.fluid)
 	if absf(piece.velocity.y) < RESTS_BELOW:

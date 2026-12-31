@@ -44,6 +44,11 @@ var _made_of: Substance = null
 
 @export var max_health: float = 50.0
 
+## How much fluid is in one, for each of a squad: 1 for somebody small, up to 10 for the largest, and
+## 0 for what has none. It sprays when they are hit and spurts when they die, see Fluids. CombatTables
+## sets it, from the size unless the row has a number.
+@export var fluids: int = 0
+
 ## How many Gun Towers one is worth, all of a squad together, or 0 for what has no size. And whether
 ## one alone can break a wall. CombatTables sets both, from the size and the job.
 var worth: float = 0.0

@@ -88,10 +88,10 @@ var shots: Shots = null:
 	set(value):
 		shots = value
 		_pieces.shots = value
-var splats: Splats = null:
+var fluids: Fluids = null:
 	set(value):
-		splats = value
-		_pieces.splats = value
+		fluids = value
+		_pieces.fluids = value
 
 ## Set by HordeManager: it takes back a local who is falling over, and says where the camera looks.
 var take_back: Callable
@@ -331,7 +331,7 @@ func _leak(u: HordeUnit, lost: float) -> void:
 		randf_range(-0.6, 0.6) * u.data.radius, tall * randf_range(0.35, 0.8),
 		randf_range(-0.6, 0.6) * u.data.radius)
 	if not look.is_machine:
-		shots.gush(spot, Vector3.ZERO, 2, 0.7, tall, look.fluid_of(u.data))
+		fluids.gush(spot, Vector3.ZERO, 2, 0.7, tall, look.fluid_of(u.data))
 	elif lost > BURNS_FROM and randf() < 0.5:
 		shots.burn(spot, sqrt(tall) * 0.24)
 	elif randf() < 0.25:
@@ -411,7 +411,7 @@ func _run_on(dying: Dying, delta: float) -> void:
 	if dying.spurt_left <= 0.0:
 		dying.spurt_left = SPURT_INTERVAL
 		var neck := _place_of(dying) * Vector3(0.0, dying.data.height / dying.data.size * 0.85, 0.0)
-		shots.gush(neck, Vector3.ZERO, 2, 1.1 - 0.7 * part, dying.height, dying.look.fluid_of(dying.data))
+		fluids.gush(neck, Vector3.ZERO, 2, 1.1 - 0.7 * part, dying.height, dying.look.fluid_of(dying.data))
 	if part >= 1.0:
 		dying.blow.way = dying.facing
 		_start_to_fall(dying)
@@ -425,7 +425,7 @@ func _spin(dying: Dying, delta: float) -> void:
 	dying.spurt_left -= delta
 	if dying.spurt_left <= 0.0:
 		dying.spurt_left = SPURT_INTERVAL
-		shots.gush(_inside(dying), dying.facing, 2, 0.9, dying.height, dying.look.fluid_of(dying.data))
+		fluids.gush(_inside(dying), dying.facing, 2, 0.9, dying.height, dying.look.fluid_of(dying.data))
 	if part >= 1.0:
 		_start_to_fall(dying)
 
@@ -585,7 +585,7 @@ func _throw_of(dying: Dying, force: float) -> Pieces.Throw:
 
 ## The puddle that it leaves.
 func _spill(dying: Dying, wide: float) -> void:
-	splats.add(
+	fluids.mark(
 		dying.position, dying.blow.way, dying.height * dying.look.pool * wide,
 		dying.look.fluid_of(dying.data))
 
@@ -593,7 +593,7 @@ func _spill(dying: Dying, wide: float) -> void:
 ## Fluid shoots out of it. force is how fast, and 1 is for a wound.
 func _gush(dying: Dying, drops: int, force: float) -> void:
 	if not dying.is_burnt:
-		shots.gush(
+		fluids.gush(
 			_inside(dying), dying.blow.way * (0.5 if dying.down_for < 0.0 else 0.0), drops, force,
 			dying.height, dying.look.fluid_of(dying.data))
 

@@ -48,6 +48,7 @@ const float HARM_PIXELS = 24.0;
 const float PIXELS = 16.0;
 
 #include "res://scripts/effects/crowd_shade.gdshaderinc"
+#include "res://scripts/effects/fluid.gdshaderinc"
 #define FOUR_MATERIALS
 #include "res://scripts/effects/materials.gdshaderinc"
 #include "res://scripts/effects/cel.gdshaderinc"
@@ -228,6 +229,23 @@ void fragment() {
 			color = mix(color, BARE_METAL, 0.7);
 			bare = max(bare, 0.6 * step(PLAIN, layer) * step(layer, LAST_METAL));
 		}
+	}
+	if (fluid_size > 0.0 && UV.x < 0.5 && place.y < 2.4) {
+		// What stands or walks in it is wet from below, and walls from what hit them. A building
+		// closes its own ground, so look beside it.
+		vec3 faces = (INV_VIEW_MATRIX * vec4(smooth_normal, 0.0)).xyz;
+		vec4 fluid = fluid_at(place.xz + faces.xz * 0.30);
+		vec4 hit = fluid_on_wall(place.xz - faces.xz * 0.05);
+		vec3 square = floor(place * PIXELS) / PIXELS;
+		// It runs down in strings.
+		float strings = grain(vec3(square.x * 6.0, square.y * 0.9, square.z * 6.0));
+		float soaked = step(place.y + strings * 0.25, min(sqrt(fluid.a) * 2.1, 0.75) * step(0.004, fluid.a));
+		float splashed = step(1.0 - sqrt(hit.a) * 1.9 + place.y * 0.10, strings);
+		float is_wet_here = max(soaked, splashed);
+		vec3 wet = soaked > 0.5 ? fluid.rgb : hit.rgb;
+		color = mix(color, fluid_color(wet, 0.2) + color * 0.12, is_wet_here * 0.85);
+		ROUGHNESS = mix(ROUGHNESS, 0.15, is_wet_here);
+		bare *= 1.0 - 0.8 * is_wet_here;
 	}
 	float light_of = max(color.r, max(color.g, color.b));
 	color = mix(color, CHILLED * (light_of * 0.7 + 0.18), touched.x * 0.7);

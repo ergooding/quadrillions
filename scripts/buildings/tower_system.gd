@@ -23,7 +23,7 @@ var horde_manager: HordeManager = null
 var shots: Shots = null
 
 var _weapons: Dictionary = {}   # building node -> Weapon
-var _aims: Dictionary = {}      # building node -> Aim, if it isn't NEAREST
+var _aims: Dictionary = {}      # building node -> Aim, or missing for NEAREST
 var _altars: Dictionary = {}    # building node -> AltarAbility
 ## Towers with others of their type on the same run of wall -> how much faster that makes them.
 var _kin: Dictionary = {}
@@ -176,6 +176,14 @@ func aim_of(building: Node3D) -> Aim:
 	return _aims.get(building, Aim.NEAREST)
 
 
+## What the player set for new towers of this type in the settings.
+static func default_aim_of(data: BuildingData) -> Aim:
+	var id := StringName("aim_" + data.id)
+	if not Settings.DEFAULTS.has(id):
+		return Aim.NEAREST
+	return clampi(Settings.choice(id), 0, AIM_NAMES.size() - 1) as Aim
+
+
 func set_aim(building: Node3D, aim: Aim) -> void:
 	if _weapons.has(building):
 		_aims[building] = aim
@@ -223,6 +231,9 @@ func _on_building_registered(building: Node3D, data: BuildingData, _cell: Vector
 		_altars[building] = AltarAbility.of(data)
 	var attack := Improvements.attack_of(building)
 	if attack != null:
+		# With its next level it registers again, and keeps its aim.
+		if not _aims.has(building):
+			_aims[building] = default_aim_of(data)
 		_weapons[building] = Weapon.new(attack, StatBonus.Stat.TOWER_DAMAGE, UpkeepAbility.of(data))
 		_weapons[building].count = KillCount.of_building(building)
 

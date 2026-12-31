@@ -4,6 +4,9 @@
 class_name DeathLook
 extends Resource
 
+const BLOOD := Color(0.66, 0.03, 0.06)
+const BLOODY: float = 0.68
+
 ## What runs in it. Without any alpha it has the color of the type.
 @export var fluid: Color = Color(0.78, 0.07, 0.34)
 ## An engine: it leaks steam and smoke and throws sparks, instead of bleeding.
@@ -63,6 +66,7 @@ static func of(data: EntityData) -> DeathLook:
 	return load("res://resources/death_looks/%s.tres" % usual)
 
 
-## What runs in one of a type.
+## What runs in one of a type. Without a color of its own it is blood with a tint of the type, or a
+## pool of it would pass for sand.
 func fluid_of(data: EntityData) -> Color:
-	return fluid if fluid.a > 0.0 else data.color.darkened(0.08)
+	return fluid if fluid.a > 0.0 else data.color.lerp(BLOOD, BLOODY)

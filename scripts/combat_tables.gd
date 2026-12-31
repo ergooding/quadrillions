@@ -22,6 +22,7 @@ const TABLES: Dictionary = {
 static var _columns: Dictionary = {
 	"health": [null, "max_health"],
 	"members": [null, "members"],
+	"fluids": [null, "fluids", 0.0],
 	"damage": [AttackAbility, "damage"],
 	"interval": [AttackAbility, "interval"],
 	"range": [AttackAbility, "reach"],
@@ -61,7 +62,7 @@ const ABOVE_ZERO: Array[String] = [
 	"health", "members", "interval", "close_interval", "stomp_interval", "heal_interval",
 	"worth", "siege_time"]
 ## What the size and the job say if the cell is empty.
-const MEASURED: Array[String] = ["health", "damage"]
+const MEASURED: Array[String] = ["health", "damage", "fluids"]
 ## The types of damage in the tables, in the order of ArmorAbility.Damage, and the kinds of armor,
 ## in that of ArmorAbility.Kind.
 const DAMAGE_TYPES: Array[String] = ["generic", "piercing", "explosive", "slash", "pierce", "crush"]
@@ -102,7 +103,7 @@ static func ensure() -> void:
 ## by then.
 static func apply() -> void:
 	problems.clear()
-	_sizes = _rows_of("sizes.csv", ["worth", "needs_gap", "likes_gap"])
+	_sizes = _rows_of("sizes.csv", ["worth", "needs_gap", "likes_gap", "fluids"])
 	_jobs = _rows_of("jobs.csv", ["siege_time", "damage_share", "heavier"])
 	_armors = _rows_of("armor.csv", DAMAGE_TYPES + ["closes", "holds", "shares"])
 	for kind: String in ARMOR_TYPES:
@@ -224,6 +225,8 @@ static func _measure(data: EntityData, row: Dictionary) -> PackedStringArray:
 	data.worth = one * (data.members if data is UnitData else 1)
 	data.needs_gap = int(size["needs_gap"])
 	data.likes_gap = int(size["likes_gap"])
+	if row.get("fluids", "") == "":
+		data.fluids = int(size["fluids"])
 	data.breaks_walls = "yes" in [size.get("breaks_walls", ""), job.get("breaks_walls", "")]
 	if row.get("health", "") == "":
 		data.max_health = roundf(data.worth * _tower_per_second * siege_time)

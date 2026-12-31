@@ -203,7 +203,7 @@ Rationale:
 
 ### Deaths
 - `HordeManager.damage_unit` takes the way of the hit, and `strike` passes on that of the attack. Whatever hurts natives should give one, or they fall forwards.
-- One who dies on its feet gets a `Flight.fall` and joins `_bodies`, which are only drawn. A type with `splats` in its data goes to `Splats` instead: one MultiMesh of spots that a shader draws by their age. 700 deaths at once spend 5 ms on this, and 250 bodies cost up to 1.8 ms per step.
+- One who dies on its feet gets a `Flight.fall` and joins `_bodies`, which are only drawn. A type with `splats` in its data bursts instead and leaves no body. 250 bodies cost up to 1.8 ms per step.
 
 - **What dies with a story** goes to `Deaths`. `UnitManager` has one for the player's units, and `HordeManager` one for locals. The `Blow` passed to `UnitManager.damage` (cause, way, and share of the health) and the `DeathLook` of the type decide what happens. The files are in `resources/death_looks/`; `common` and `giant` are used by themselves for units, depending on the size, and `local` and `local_light` for locals, unless a type sets its `death`.
 - `Deaths.add_native` returns false for a local that only falls or flies, and `HordeManager` does that as before. It does so for whoever is out of view, and beyond `MOST_AT_ONCE` in one tick, because a volley kills a hundred at once. A local in its throes is dead for the game. The swarm still draws it, from `Deaths.natives()`.
@@ -211,6 +211,13 @@ Rationale:
 - `Pieces` cuts a model up when the first unit of a type comes, and again when a graft is added, which takes a few ms. For locals that happens in the background when the run starts, and until it is done they don't come apart. Models from `art/` consist of closed shells, and shells close to each other become a piece, so no model needs anything of its own. Every piece keeps its place in a `MultiMesh`, so one that lies still costs nothing. A piece and its part hold each other, so `clear` must run before the tree goes, or the game crashes as it closes.
 - A `MultiMeshInstance3D` without pieces is hidden. There are hundreds, and even empty ones cost 2 ms per frame. What is asked for every death must not call `load`, not even for a file that is loaded already: that alone took 20 ms when a volley killed a hundred.
 - Pictures of units made with the `opengl3` driver have wrong colors. Use Vulkan with `forward_plus`, also in software (`mesa-vulkan-drivers`).
+
+### Fluids
+- `Fluids` is what everything wet goes through: `hurt` with every hit and `kill` at death, `leave` for those nobody sees, `burst` for explosions, and `gush`, `drip` and `mark` for bodies in their throes and pieces that fly. How much comes is `fluids` in `EntityData`, from `sizes.csv` or a row of its own. The color is `DeathLook.fluid_of`.
+- `FluidCore` (C++) moves it. **Drops** fly until they hit the ground or a wall, and a spurt is a source of drops that pulses. **What lies there** is a layer with four spots to a cell and side, which flows to lower spots until only a film is left, not through closed cells, and dries. It sleeps by tiles of 16 × 16 spots, so only what flows costs something. What comes out of somebody is what ends up on the ground.
+- It is shown by two textures, one of the ground and one of what stuck to walls. `fluid.gdshaderinc` reads them for the ground and for `building.gdshader`, which wets walls and feet. A new material that should get wet includes it and calls `Fluids.follow`.
+- It is only a look, isn't saved, and no rule may ask it anything. It stands still in a pause.
+- 3,000 locals under fire: 0.43 ms per tick, 5,000: 0.51 ms (headless, in the cloud). A whole map in motion, which doesn't happen in play, takes 7 ms per step.
 
 ### Explosions
 - `Push` is a setting of `AttackAbility` and `BurstAbility`: how fast, how far, and how wide. With an `arc` below 360 it is a blow that sweeps to the front, for `HordeManager.push(at, push, facing)`.

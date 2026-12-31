@@ -34,6 +34,10 @@ const DEFAULTS: Dictionary = {
 	&"sound_overdrive": 0.7,  ## how much loud sounds break up
 	&"sound_hiss": 0.1,
 	&"sound_direct": true,    ## listen to what is selected directly; see BattleSound
+	&"aim_tower": 0,          ## a TowerSystem.Aim for new ones, by the id of the type
+	&"aim_scatter_tower": 0,
+	&"aim_mortar": 0,
+	&"aim_gazer": 0,
 	&"full_screen": false,
 	&"interface_size": 1.0,   ## of everything drawn over the world; smaller shows more of it
 	&"edge_panning": true,
@@ -74,6 +78,11 @@ func is_on(id: StringName) -> bool:
 
 
 func amount(id: StringName) -> float:
+	return _values[id]
+
+
+## The number of what is picked, for a setting with a list of choices.
+func choice(id: StringName) -> int:
 	return _values[id]
 
 
