@@ -10,6 +10,19 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-31
 
+### The Gazer, an eyeball with miniguns in its pupil
+This adds a fourth kind to the three towers.
+- **Decided by Evan:** a tower that kills large quantities of locals with light armor. It is an eyeball on a tower in a steel eyelid, with its sclera and some iris. In the dark of the pupil are three miniguns with six barrels each. Every speed upgrade adds one, the barrels are arranged anew inside the pupil, and the pupil gets wider and the iris narrower, which looks more excited. It fires dizzying streams of bullets for brief periods and blinks between them: a series of shutters comes down for as long as it reloads. The eyeball turns to its target, and the housing follows late, to get the pupil back into the middle of the opening.
+- **Result:** in `main`.
+- **Unconfirmed:**
+  - That "one barrel per speed upgrade" means one more minigun with six barrels, so three, four, five and six of them.
+  - The name, the key Z, the price (90 money, 40 stone, 40 timber), and that it needs a technology of its own, Rotary Barrels, after Quick Loaders.
+  - The numbers: 24 volleys in 2.4 seconds, 1.6 seconds of reloading, three locals per volley, range 7. Speed upgrades fit more volleys into the same time, and the blink stays as long.
+  - That it does 40% of its damage to medium and 25% to heavy armor, before the armor counts. At the same price it kills light troops about 2.5 times as fast as Gun Towers, and is worse than them against Knights.
+  - That only every sixth volley carries an element, with the force of all six, or it would stun and burn all the time.
+  - The other upgrades: thicker muzzles, gums and fangs around the eyelid and a throat on top for damage, more eyes on stalks for range. That it looks around and blinks now and then when nobody is there.
+  - The sounds.
+
 ### The title and the map of the sector are on the drone feed
 - **Decided by Evan:** the TERRORTOPIA title and the planet map on the campaign screen get the VHS effect.
 - **Result:** in `main`. It is the same effect as over the world, bent glass included, and clicks on worlds are corrected for that.

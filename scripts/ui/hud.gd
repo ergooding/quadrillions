@@ -431,10 +431,12 @@ func setup_buttons(types: Array[BuildingData]) -> void:
 		var on_page := types.filter(func(data: BuildingData) -> bool: return data.category == category)
 		_add_tab(i)
 		var is_any_drawn := on_page.any(func(data: BuildingData) -> bool: return data.is_drawn)
-		if on_page.size() > (BUILD_SLOTS - WALL_TOOLS.size() - 1 if is_any_drawn else PAGE_SLOTS):
+		# The shapes for drawing walls take the end of the page, but not the slot after it.
+		var room := BUILD_SLOTS - WALL_TOOLS.size() - 1 if is_any_drawn else BUILD_SLOTS
+		if on_page.size() > room + 1:
 			push_warning("hud.gd: too many %s buildings for one page" % CATEGORIES[i][2])
 		for slot: int in range(on_page.size()):
-			_add_build_button(slot, on_page[slot])
+			_add_build_button(slot if slot < room else DEMOLISH_SLOT, on_page[slot])
 	_add_wall_tool_buttons()
 	_add_action_buttons()
 	_add_order_buttons()
@@ -2384,8 +2386,8 @@ func _show_building_type(
 	if _placer.get_active_data() == data:
 		_facts.add("heart", _number(data.full_health()))
 	if attack != null:
-		_facts.add("heavy_shot", _number(attack.damage))
-		_facts.add("fast_shot", "%s/s" % Facts.rate(attack.interval))
+		_facts.add("heavy_shot", _number(attack.damage) + (" x%d" % attack.salvo if attack.salvo > 1 else ""))
+		_facts.add("fast_shot", "%s/s" % Facts.rate(attack.mean_interval()))
 		_facts.add("far_shot", "%s%s" % [
 			_number(attack.least_reach) + "-" if attack.least_reach > 0.0 else "", _number(attack.reach)])
 	for type: String in income:

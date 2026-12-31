@@ -6,6 +6,8 @@
 ## Parts of a model that do something, by their name:
 ##   turret, turret_2 ...   turn towards what the building shoots at
 ##   barrel                 kicks back with every shot
+##   eye, housing, shutter_1,
+##   pupil, gun_1 ...       an eye with guns in its pupil; see EyeLook
 ##   spin                   looks around: turns, holds still, and turns on
 ##   post, arm, diagonal,
 ##   straight               a building that joins up with its neighbors, like a wall
@@ -134,6 +136,7 @@ var _heat: float = 0.0
 var _built: float = 1.0
 var _next: BuildingLook = null
 var _legs: WalkerLegs = null
+var _eye: EyeLook = null
 var _harm: int = 0                      # in steps
 var _pattern: int = randi() % HARM_PATTERNS
 var _smoke: DamageSmoke = null
@@ -170,6 +173,7 @@ func _build() -> void:
 		_build_stand_in()
 	_model.rotation.y += BuildingData.angle_of(facing)
 	_legs = WalkerLegs.of(_model)
+	_eye = EyeLook.of(_model)
 	_mover = _model.get_node_or_null("AnimationPlayer")
 	if _mover != null:
 		# _process moves it on, so that it stops with the game.
@@ -363,6 +367,8 @@ func show_levels(levels: Dictionary) -> void:
 		var id := _improvement_of(part.name)
 		if id != "":
 			part.visible = reached.get(id, 0) >= int(String(part.name).get_slice("_", 1))
+	if _eye != null:
+		_eye.show_levels(reached.get("speed", 0), reached.get("range", 0))
 
 
 func _improvement_of(part: String) -> String:
@@ -482,9 +488,21 @@ func shoot_at(target: Vector3) -> void:
 	_kick_left = KICK_TIME
 	_shots_fired += 1
 	_calm = 0.0
+	if _eye != null:
+		_eye.shoot_at(target)
+		# It fires faster than the movement goes, so that one goes on.
+		if _mover == null or not _mover.is_playing():
+			_play("fire")
+		return
 	_play("fire", maxf(1.0, _seconds_of("fire") / Improvements.attack_of(get_parent()).interval))
 	if _next != null:
 		_next._aim = _aim
+
+
+## It has fired all of its rounds, and loads for so many seconds.
+func reload(seconds: float) -> void:
+	if _eye != null:
+		_eye.blink(seconds)
 
 
 ## What it is busy with: "train", "research", "run", "away" or "" for nothing. It always finishes a round it began.
@@ -617,6 +635,11 @@ func muzzle() -> Vector3:
 	return (barrel.get_parent() as Node3D).global_transform * (_barrels[barrel] + end)
 
 
+## The same for each of the shots of a salvo.
+func muzzles(count: int) -> PackedVector3Array:
+	return _eye.muzzles(count) if _eye != null else PackedVector3Array([muzzle()])
+
+
 ## Half of the line that its barrels stand along, in the world.
 func barrel_side() -> Vector3:
 	if _barrels.is_empty():
@@ -745,7 +768,7 @@ func jolt(by: Vector3) -> void:
 ## Only looks with moving parts need to do something every frame.
 func _rest() -> void:
 	set_process(
-		not _turrets.is_empty() or not _spinners.is_empty() or _legs != null
+		not _turrets.is_empty() or _eye != null or not _spinners.is_empty() or _legs != null
 		or (_mover != null and _mover.is_playing()) or _jolt_left > 0.0)
 
 
@@ -754,6 +777,8 @@ func _process(delta: float) -> void:
 		return
 	if _legs != null:
 		_legs.update(delta)
+	if _eye != null:
+		_eye.update(delta, _calm > CALM_AFTER and _built >= 1.0)
 	if _mover != null:
 		if _mover.is_playing():
 			# The first pictures of a run take long, and that is when the Town Hall digs in.

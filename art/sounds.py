@@ -579,6 +579,28 @@ def collapse():
     return crush(out, 1.4)
 
 
+def shutters():
+    """The Gazer blinks: five steel shutters drop one after the other, something is wound up behind them,
+    and they go back up. EyeLook moves them at these times."""
+    out = np.zeros(int(1.9 * RATE))
+    put_once(out, noise(0.3, 500, 2200) * fade(0.3, 0.05, 0.12), 0.0, 0.25)
+    for i in range(5):
+        put_once(out, plate(rng.uniform(0.95, 1.05) * (620 - 70 * i), 0.22, 0.03, 2600), 0.048 * (i + 1), 0.6 + 0.1 * i)
+    put_once(out, weight(0.3, 80, 500, 0.04), 0.24, 0.8)
+    at = 0.45
+    while at < 1.25:                              # a ratchet that hurries
+        put_once(out, plate(rng.uniform(850, 950), 0.05, 0.008, 2400), at, 0.22)
+        at += 0.105 - 0.055 * at
+    put_once(out, noise(0.3, 700, 2600) * fade(0.3, 0.1, 0.08), 1.33, 0.2)
+    for i in range(5):
+        put_once(out, plate(rng.uniform(0.95, 1.05) * (400 + 80 * i), 0.18, 0.022, 2600), 1.36 + 0.048 * i, 0.5)
+    return crush(out, 1.4)
+
+
+def shutters_close():
+    return deepened(shutters, 70, 0.08, 0.5)
+
+
 def switch():
     """The picture and the sound change over to another microphone."""
     out = noise(0.14, 1200, 7000) * fade(0.14, 0.001, 0.03)
@@ -1090,7 +1112,7 @@ def death_boiler():
 ONCE = [squish, squish_many, squish_close, squish_afar, ping, ping_many, ping_close, ping_afar,
         chip, chip_many, chip_close, chip_afar, splinter, splinter_many, splinter_close, splinter_afar, flap,
         crackle, bow, spit, beam, landing, knock, knock_heavy, clash, clash_heavy, death,
-        death_heavy, explosion, burst, collapse, switch, sling, heave, claw, claw_many, slash,
+        death_heavy, explosion, burst, collapse, shutters, shutters_close, switch, sling, heave, claw, claw_many, slash,
         slash_many, maul, maul_many, shield, slam, piston, spear, spear_many, sword, sword_many,
         butt, butt_many, gears, gears_many, lance, ram, steam, steam_many, servo_step,
         servo_step_large, servo_step_huge, giant_foot, step_claws, step_claws_many, step_wet,

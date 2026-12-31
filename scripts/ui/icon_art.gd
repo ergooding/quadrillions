@@ -19,7 +19,7 @@ const COLORS: Dictionary = {
 
 ## Pictures of things. They keep their colors on a key, where signs are printed in one.
 const THINGS: Array[String] = [
-	"habitat", "market", "laboratory", "trajectory_chapel", "masons_cloister", "launch_pad", "factory", "vehicles", "mortar",
+	"habitat", "market", "laboratory", "trajectory_chapel", "masons_cloister", "launch_pad", "factory", "vehicles", "mortar", "gazer",
 	"scatter_tower", "elevator", "strider", "forward_base", "citadel", "palace", "behemoth", "lobber", "mender", "stalker", "martyr",
 	"marksman", "bulwark", "breaker", "warden", "grinder", "lure", "revenant", "impaler",
 	"quarrier", "siegebreaker", "worldbreaker", "living_bastion", "walking_citadel", "ravager", "leviathan",
@@ -41,6 +41,7 @@ const PICTURES: Dictionary = {
 	"factory": "2 10 22 9 steel; 2 7 5 3 dark; 9 7 5 3 dark; 16 7 5 3 dark; 19 0 4 8 steel; 19 1 4 1 orange!; 4 13 6 6 black!; 5 14 4 4 flesh; 6 15 2 2 pink!; 13 13 8 6 dark; 14 14 6 1 orange!; 14 16 6 1 orange!",
 	"vehicles": "3 8 17 7 steel; 6 4 8 5 flesh; 8 5 3 2 pink!; 14 5 9 2 dark; 4 10 3 2 sky!; 3 14 6 6 dark; 14 14 6 6 dark; 5 16 2 2 steel!; 16 16 2 2 steel!",
 	"mortar": "5 14 16 5 stone; 7 11 12 3 dark; 13 8 4 4 steel; 16 5 4 4 steel; 19 2 4 4 steel; 22 0 3 3 orange!; 3 16 2 3 wood",
+	"gazer": "9 14 8 5 stone; 5 2 16 12 steel; 3 5 20 6 steel; 7 4 12 8 white!; 5 6 16 4 white!; 9 4 8 8 lime!; 10 5 6 6 black!; 12 5 2 2 steel!; 10 8 2 2 steel!; 14 8 2 2 steel!; 5 2 16 2 dark; 3 11 3 2 gold!; 20 11 3 2 gold!",
 	"scatter_tower": "8 11 10 8 stone; 6 8 14 3 dark; 11 5 4 3 steel; 7 6 3 2 steel; 16 6 3 2 steel; 12 1 2 2 yellow!; 4 3 2 2 yellow!; 20 3 2 2 yellow!; 8 1 2 2 orange!; 16 1 2 2 orange!; 12 14 2 5 black!",
 	"forward_base": "3 11 15 8 steel; 3 9 15 2 dark; 8 13 5 6 black!; 4 13 3 2 sky!; 14 13 3 2 sky!; 20 2 2 17 white; 13 3 7 5 teal; 1 17 4 2 sand; 1 15 3 2 sand",
 	"citadel": "3 8 20 11 steel; 1 4 6 15 steel; 19 4 6 15 steel; 9 3 8 6 steel; 1 2 2 2 steel; 5 2 2 2 steel; 19 2 2 2 steel; 23 2 2 2 steel; 11 13 4 6 black!; 11 5 4 2 red!; 3 8 2 3 black!; 21 8 2 3 black!",
@@ -113,6 +114,7 @@ const PICTURES: Dictionary = {
 	"long_barrels": "1 13 7 7 stone; 4 10 6 4 steel; 9 9 14 3 steel; 22 8 2 5 dark; 9 9 14 1 white!; 3 15 3 3 black!; 13 3 2 2 yellow!; 17 3 2 2 yellow!; 21 3 2 2 yellow!",
 	"tungsten_cores": "2 8 9 6 gold; 11 9 6 4 steel; 17 10 3 2 white!; 16 2 4 6 sand; 16 14 4 6 sand; 20 8 1 1 orange!; 21 6 2 1 orange!; 21 13 2 1 orange!; 22 10 3 1 white!; 2 8 9 1 white!",
 	"ballistics": "10 7 6 12 gold; 10 4 6 3 steel; 11 2 4 2 steel; 12 0 2 2 steel; 9 17 8 2 gold; 3 8 4 1 white!; 2 11 5 1 white!; 3 14 4 1 white!",
+	"rotary_barrels": "8 2 10 18 dark; 4 6 18 10 dark; 11 3 4 4 steel; 17 6 4 4 steel; 17 12 4 4 steel; 11 15 4 4 steel; 5 12 4 4 steel; 5 6 4 4 steel; 12 4 2 2 black!; 18 7 2 2 black!; 18 13 2 2 black!; 12 16 2 2 black!; 6 13 2 2 black!; 6 7 2 2 black!; 11 9 4 4 lime!",
 	"siegecraft": "8 8 10 10 dark; 10 6 6 2 dark; 12 3 2 3 wood; 14 1 3 3 orange!; 10 10 3 3 steel!; 3 4 3 2 red!; 21 5 3 2 red!; 2 15 3 2 red!; 21 16 3 2 red!",
 	"incendiaries": "9 6 8 13 orange!; 7 10 12 8 orange!; 11 2 3 5 orange!; 16 4 2 4 orange!; 10 11 6 8 yellow!; 12 8 2 4 yellow!; 11 15 4 4 white!",
 	"frost_cartridges": "12 2 2 18 sky!; 4 10 18 2 sky!; 6 4 3 3 white!; 17 4 3 3 white!; 6 15 3 3 white!; 17 15 3 3 white!; 9 7 2 2 sky!; 15 7 2 2 sky!; 9 13 2 2 sky!; 15 13 2 2 sky!; 11 9 4 4 white!",

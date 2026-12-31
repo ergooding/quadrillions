@@ -224,7 +224,7 @@ The controls are those of Warcraft 3, with its default keys. **A letter presses 
 | Only in this game | |
 |---|---|
 | Space, Pause | Pause. In Warcraft 3 Space goes to the last alert, which is Enter here |
-| C, W, J, A, O, K, H | Stone Cutter, Wall, Juggernaut, Scatter Tower, Mortar, Pilgrim's Waystation, Elevator |
+| C, W, J, A, O, Z, K, H | Stone Cutter, Wall, Juggernaut, Scatter Tower, Mortar, Gazer, Pilgrim's Waystation, Elevator |
 | Q, W | Train a Quarrier at the Stone Cutter, or a Woodcutter at the Forestry Station |
 | T | Upgrade the trade of a Market |
 | D, S, N, F | Upgrade the damage, speed, range or fire of towers |
@@ -317,13 +317,14 @@ Selecting a building puts its own actions in place of the build menu. They follo
 - **Target**: a tower shoots at the nearest local, the toughest, the weakest, or the one closest to the Town Hall. Pick off medics and war machines with it.
 
 ## Towers
-Three kinds, each bad at what another is good at. All are on the Defensive page and take one cell.
+Four kinds, each bad at what another is good at. All are on the Defensive page and take one cell.
 
 | Tower | Hits | Good against | Weak against |
 |---|---|---|---|
 | **Gun Tower** | one local, hard | large ones, with Piercing also armored ones | crowds, and heavy armor without Piercing |
 | **Scatter Tower** | everything close to its target, all of it only right in front of the tower | crowds at a gap, or in front of a Mortar | armor, and everything that keeps its distance |
 | **Mortar** (needs Siegecraft) | the few it lands on, and those around them a little, over cliffs. Throws everybody around | breaking up crowds far away, for other towers to kill | large ones, what is closer than its least range, and fast locals |
+| **Gazer** (needs Rotary Barrels) | three locals at a time, ten times a second for 2.4 seconds. Then it blinks for 1.6 seconds, to reload | large crowds in light armor | medium and heavy armor, and whoever comes while it blinks |
 
 - **Damage, speed and range are separate upgrades**, three levels each. Every tower gets its own, in any order, and can have all of them. Several can be worked on at once, and the tower goes on shooting. Of several selected towers, the ones with the same upgrades take the next upgrade together, and Tab goes to the others. Choosing a target is for all of them. A single tower shows a tile for each of damage, shots a second, range and element: the number as it is now with research, how much that is over a new tower, lamps for the levels, and a bar for the one being worked on. **Each has to be researched first**, at a Chapel of Trajectories: Heavy Loads for damage, Quick Loaders for speed and Long Barrels for range. Ballistics then opens level III of all three. After that, every level is paid for at every tower.
 - **Each has its own shot**: the Gun Tower fires its barrels in turn, the Scatter Tower a cone of pellets, and the Mortar a shell that can be seen flying. The shell follows its target and hurts only when it lands. Lobbers work the same way. All other shots hit at once.
@@ -341,6 +342,8 @@ Three kinds, each bad at what another is good at. All are on the Defensive page 
 - **Elements work together**, because each only knows its own effect. Locals show it: blue for cold, green for poison, flickering while stunned. None changes the way they take.
 - **A Scatter Tower is for close up.** It does all of its damage up to 2 cells away, and less and less beyond, down to a fifth at 5 cells, where its range ends. That is just past the least range of a Mortar. A second, fainter line on the ground shows where it does all of it. The range upgrade moves both lines out.
 - More range doesn't change a Mortar's least range.
+- **A Gazer blinks when it has fired all of its rounds.** Several of them that see the same crowd at once also blink at once, so don't rely on them alone. If nobody was there for as long as it takes to reload, it is full again. Its bullets do only 40% of their damage to medium armor and 25% to heavy armor, and then the armor takes off its share. Each speed upgrade adds a minigun and fits more rounds into the same time. The blink stays as long.
+- **The eye of a Gazer shows what it does**: it turns to its target at once, and the steel housing follows late. The pupil gets wider with each minigun.
 - **A Mortar's shell runs out.** Whom it was aimed at takes all of its damage. Everybody else in the blast takes less the further out they are, down to a quarter at the edge, and 30% less for everybody who was hit before them, from the middle outwards. A shell without upgrades does 60, so even the lightest local survives one. With the first damage upgrade it kills the one it was aimed at. What a Mortar is for is throwing a crowd apart while other towers shoot at it.
 - **Upgrades show on the tower**, and what is added does the job: wider barrels with a mouth around them for damage, whose shots look bigger too, arms that load it for speed, one eye on a stalk per level and longer barrels for range, and a flame at the mouth of a Scatter Tower for fire. Lightning arcs from the tower to whom it hits, and on from one to the next. Cold makes icicles and snow where it hits, and poison a cloud that hangs there. Locals beside spikes with an element show the same on a smaller scale.
 - **A group** of the same kind is upgraded together. A click takes the ones that are furthest behind one level further. The lamps on the button show their level.
@@ -363,7 +366,7 @@ Each discipline has a building of its own. It works out one technology at a time
 
 | Building | Technologies | Units that need it |
 |---|---|---|
-| Chapel of Trajectories | Heavy Loads, Quick Loaders and Long Barrels (damage, speed and range of towers), Siegecraft (Mortar), Ballistics (level III of those, second upgrades of units that shoot), then Tungsten Cores (Piercing for Gun Towers), Rangefinding, and one for each element of towers: Incendiaries, Frost Cartridges, Leyden Jars and Tainted Loads. Also the upgrades of the Marksman and the Strider | Marksman |
+| Chapel of Trajectories | Heavy Loads, Quick Loaders and Long Barrels (damage, speed and range of towers), Siegecraft (Mortar), Rotary Barrels (Gazer, after Quick Loaders), Ballistics (level III of those, second upgrades of units that shoot), then Tungsten Cores (Piercing for Gun Towers), Rangefinding, and one for each element of towers: Incendiaries, Frost Cartridges, Leyden Jars and Tainted Loads. Also the upgrades of the Marksman and the Strider | Marksman |
 | Laboratory | Grafting (Breaker, second upgrades of units that fight up close), Musculature (Strider, Juggernaut II; needs Town Hall II), Symbiosis (Siegebreaker, Living Bastion and Ravager, third upgrades of units; needs Town Hall III), Apotheosis (their last forms), and Quickening | Breaker, and all larger ones |
 | Masons' Cloister | Masonry: Dressed Stone, Buttresses and Steel Core, one after the other, Kneeling Walls after the first (walls that can be lowered), and Counterweights (faster elevators). Settlement: Supply Lines (Launch Pad), then Prefabrication, Deep Extraction and Commerce | Strider |
 

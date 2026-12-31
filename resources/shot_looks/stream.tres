@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ShotLook" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/effects/shot_look.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/sound_data/gazer.tres" id="sound"]
+[ext_resource type="Resource" path="res://resources/sound_data/shutters.tres" id="reload"]
+
+[resource]
+script = ExtResource("1")
+count = 3
+scatter = 0.5
+apart = 1.5
+speed = 45.0
+length = 1.0
+width = 0.05
+flash = 0.2
+light = 0.35
+smoke = 0
+kick = 0.0
+rock = 0.0
+impact = 0.22
+sparks = 1
+sound = ExtResource("sound")
+heard_every = 6
+reload = ExtResource("reload")

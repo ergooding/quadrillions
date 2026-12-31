@@ -1373,7 +1373,8 @@ func strike(
 		var effect := element.of_hit()
 		if effect != null and effect.jumps > 0 and not _is_along:
 			var share := attack.share_at(from, at)
-			_strike_on(aimed_at, at, damage * share, effect, element.color, way, count)
+			_strike_on(
+				aimed_at, at, damage * share * attack.imbued_every, effect, element.color, way, count)
 	if attack.ignites > 0.0:
 		ignited.emit(at, attack.splash, attack.ignites, true)
 
@@ -1478,6 +1479,17 @@ func others_in_reach(
 		return result
 	var from := Vector3(muzzle.x, 0.0, muzzle.z)
 	var height := Terrain.ground_height(from)
+	# What fires in salvos asks many times a second. Mostly the closest few are enough for it, and only
+	# if a cliff is in the way of too many does it have to look at everybody.
+	var closest: Array[HordeUnit] = []
+	if attack.rounds > 0:
+		closest = index.closest(from, attack.longest_reach(height), attack.salvo * 4)
+	for unit: HordeUnit in closest:
+		if unit != target and not unit.is_building() and attack.can_reach(from, height, unit.spot_towards(from)):
+			result.append(unit)
+			if result.size() == attack.salvo - 1:
+				return result
+	result.clear()
 	for unit: HordeUnit in index.around(from, attack.longest_reach(height)):
 		if unit != target and attack.can_reach(from, height, unit.spot_towards(from)):
 			result.append(unit)
@@ -1610,10 +1622,8 @@ func damage_unit(
 		amount *= attack.against_buildings
 		if AttackAbility.of(unit.data) != null:
 			amount *= attack.against_towers
-	elif attack != null and attack.against_heavy != 1.0 and (
-		ArmorAbility.kind_of(unit.data) == ArmorAbility.Kind.HEAVY
-	):
-		amount *= attack.against_heavy
+	elif attack != null and (attack.against_heavy != 1.0 or attack.against_medium != 1.0):
+		amount *= attack.force_against(ArmorAbility.kind_of(unit.data))
 	if not unit.is_building():
 		amount *= _hard_ground.force_on(unit)
 	if _has_shields and ShieldAbility.stops(attack) and not unit.is_building():
@@ -1643,7 +1653,7 @@ func damage_unit(
 			for element: Element in attack.elements:
 				var effect := element.of_hit()
 				if effect != null and effect.jumps == 0:   # the others are up to strike
-					affect(unit, effect, unit.position - way, dealt, count)
+					affect(unit, effect, unit.position - way, dealt * attack.imbued_every, count)
 	if unit.territory != null:
 		unit.territory.provoke()
 	if unit.is_building():

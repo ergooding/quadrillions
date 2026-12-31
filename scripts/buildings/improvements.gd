@@ -134,6 +134,8 @@ static func _improve(attack: AttackAbility, levels: Dictionary) -> AttackAbility
 		var step := what.steps[levels[what] - 1]
 		result.damage *= step.damage_factor
 		result.interval /= step.speed_factor
+		# Faster means more rounds, not a shorter salvo, so that loading counts for as much as before.
+		result.rounds = roundi(result.rounds * step.speed_factor)
 		result.reach *= step.reach_factor
 		result.full_reach *= step.reach_factor
 		if not step.types.is_empty():

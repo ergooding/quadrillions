@@ -94,6 +94,20 @@ const USUAL_REACH: float = 1.2
 ## So many are hit at once: the target, and the nearest others in reach.
 @export var salvo: int = 1
 
+## It fires so many times, interval seconds apart, and then has to reload for so many seconds. 0 never
+## has to. Left alone for as long, it is full again. For towers only.
+@export var rounds: int = 0
+@export var reload: float = 0.0
+
+## Only every so many shots carries its elements, for all of those together, so that what is fast
+## doesn't stun or burn more than what is slow. For towers only.
+@export var imbued_every: int = 1
+
+## It does so many times its damage to natives with medium or heavy armor, on top of what the armor
+## takes off.
+@export var against_medium: float = 1.0
+@export var against_heavy: float = 1.0
+
 ## Every further hit on the same target does this share of its damage more, up to so many times
 ## as much. Whoever has to do something else starts over. For enemies only, as is the next one.
 @export var builds_up: float = 0.0
@@ -113,9 +127,7 @@ const USUAL_REACH: float = 1.2
 
 # What only the doctrines of the faction give, see TypeChange. 0 or 1 does nothing.
 @export_group("From doctrines")
-## Against natives with heavy armor, and against native buildings that shoot, it does so many times
-## its damage.
-@export var against_heavy: float = 1.0
+## Against native buildings that shoot, it does so many times its damage.
 @export var against_towers: float = 1.0
 ## After so many seconds without an attack, the next one does rested_force times its damage. For
 ## towers only, as are the next ones up to brings_apart.
@@ -238,6 +250,22 @@ func spare_reach(from: Vector3, height: float, to: Vector3, to_height: float) ->
 		if Terrain.is_cliff_between(from, to):
 			return -0.25
 	return spare
+
+
+## Seconds from one attack to the next on average, reloading included. For whoever shows or compares
+## how fast it is.
+func mean_interval() -> float:
+	return interval if rounds <= 0 else (interval * (rounds - 1) + reload) / rounds
+
+
+## What a native with this kind of armor multiplies its damage with, before the armor.
+func force_against(kind: ArmorAbility.Kind) -> float:
+	match kind:
+		ArmorAbility.Kind.MEDIUM:
+			return against_medium
+		ArmorAbility.Kind.HEAVY:
+			return against_heavy
+	return 1.0
 
 
 ## True if a splash doesn't do the same to everybody in it.

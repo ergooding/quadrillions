@@ -9,6 +9,7 @@ A building, unit, enemy or scattered thing (rocks, trees) is what its parts make
 - **Ask for the part, not the type:** `AttackAbility.of(data)` gives null if there is none. Never check an id to find out what something can do.
 - **Share code.** Buildings, units and enemies attack with `Weapon`, and buildings and units walk with `Mover`. A rule both need goes in the part itself, like `AttackAbility.can_reach`.
 - **Every attack from afar has a `look`**, a `ShotLook` from `resources/shot_looks/`. Reuse one or add a file; don't draw shots anywhere but in `Shots`.
+- **What fires in bursts** has `rounds` and `reload`. Show and compare it by `mean_interval()`, not `interval`. If it is fast, also set `imbued_every`, so that its elements don't work ten times a second, and in its look `heard_every`, with a sound of as many shots.
 - **Every blow by hand shows where it lands**, by itself: `slash.tres`, `pierce.tres` or `crush.tres` in `resources/impact_looks/`, by its type of damage. An attack with a `look` shows that instead.
 - **A heavy blow by hand, or a large shell, has an `impact`**, an `ImpactLook` from `resources/impact_looks/`. What flies off comes from the material that was hit, not from the look.
 - **To throw things**, give an attack or a burst a `Push`. Never move anybody yourself: `HordeManager.push` and `UnitManager.push` do it with a `Flight`, which keeps them out of walls. How heavy a type is belongs in its `MoveAbility`.

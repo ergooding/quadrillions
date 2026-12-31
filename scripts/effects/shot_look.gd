@@ -8,6 +8,9 @@ extends Resource
 ## How many fly at once, and how far apart they hit, in world units.
 @export var count: int = 1
 @export var scatter: float = 0.0
+## They fly behind one another, so far apart, in world units, instead of all side by side. It makes a
+## stream of what fires very fast. Only the first of them shows a hit.
+@export var apart: float = 0.0
 ## World units per second. Only a look: what doesn't fly in a high arc hits at once.
 @export var speed: float = 70.0
 ## How long and thick each is.
@@ -42,6 +45,10 @@ extends Resource
 @export_group("Sound")
 ## What each shot sounds like, or null for a plain one. See BattleSound.
 @export var sound: SoundKind = null
+## It is only heard once for so many shots, because the sound is that of as many.
+@export var heard_every: int = 1
+## What is heard when it has fired all of its rounds and loads, or null. See AttackAbility.rounds.
+@export var reload: SoundKind = null
 ## What is heard before it, from when a blast with a wind_up begins, or null.
 @export var build_up: SoundKind = null
 

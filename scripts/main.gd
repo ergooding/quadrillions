@@ -22,7 +22,7 @@ const BUILDINGS: Array[String] = [
 	"habitat", "stone_cutter", "forestry_station", "market", "laboratory", "masons_cloister", "launch_pad", "elevator",
 	"forward_base",
 	"barracks", "trajectory_chapel", "factory", "juggernaut",
-	"wall", "tower", "scatter_tower", "mortar",
+	"wall", "tower", "scatter_tower", "mortar", "gazer",
 	"town_hall",
 ]
 

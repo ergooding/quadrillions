@@ -30,6 +30,7 @@ shares = {
 "factory": {"metal": 0.98, "flesh": 0.02},
 "forestry_station": {"metal": 0.63, "wood": 0.37},
 "forward_base": {"metal": 1.00},
+"gazer": {"metal": 0.88, "flesh": 0.12},
 "grinder": {"metal": 0.47, "flesh": 0.43, "wood": 0.06, "cloth": 0.05},
 "habitat": {"metal": 0.84, "cloth": 0.09, "flesh": 0.07},
 "impaler": {"metal": 0.80, "flesh": 0.20},

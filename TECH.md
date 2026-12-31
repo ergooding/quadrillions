@@ -199,6 +199,7 @@ Rationale:
 - What a shot looks like is a `ShotLook`, the `look` of an `AttackAbility`. The files are in `resources/shot_looks/`. It decides nothing.
 - Flashes, streaks, smoke and chunks are instances of one MultiMesh. `shot_bit.gdshader` moves them from when they were made, so they cost nothing after that. The columns of their transforms hold speed, sizes and times, not a real transform. Only eight lights are shared by all flashes.
 - `TowerSystem` sends `fired` before it shoots, so that `BuildingLook` turns the turret first and `muzzle` is where the barrel really ends.
+- `EyeLook` moves a model with an eye, the Gazer: the eyeball, the housing that follows late, the pupil and its guns, and the shutters, which `TowerSystem` starts with `reloading`. Its sizes must fit those in `art/defenses.py`, and its times those of `shutters` in `art/sounds.py`.
 
 ### Deaths
 - `HordeManager.damage_unit` takes the way of the hit, and `strike` passes on that of the attack. Whatever hurts natives should give one, or they fall forwards.

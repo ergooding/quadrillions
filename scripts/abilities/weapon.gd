@@ -6,7 +6,7 @@ extends WeaponCore
 ## What a saved game has of it, besides last_target.
 const SAVED: Array[StringName] = [
 	&"cooldown", &"winding", &"aim", &"force", &"haste", &"in_a_row",
-	&"used_at", &"stored", &"shots_fired",
+	&"used_at", &"stored", &"shots_fired", &"rounds_fired",
 ]
 
 # In WeaponCore, which also has tick and is_ready:
@@ -23,6 +23,11 @@ var ability: AttackAbility = null:
 		if value != null:
 			interval = value.interval
 			wind_up = value.wind_up
+			_plain = null
+			if value.imbued_every > 1 and not value.elements.is_empty():
+				_plain = value.duplicate()
+				_plain.elements = []
+				_plain.ignites = 0.0
 
 ## Which way a sweep that has begun goes.
 var aim: Vector3 = Vector3.ZERO
@@ -51,8 +56,17 @@ var used_at: float = -1000.0
 var is_rested: bool = false
 ## The share that is added to its next sweep. See AttackAbility.hoards.
 var stored: float = 0.0
-## For AttackAbility.brings_every.
+## For AttackAbility.brings_every and imbued_every.
 var shots_fired: int = 0
+## How much of its AttackAbility.rounds is used up. 0 is full.
+var rounds_fired: int = 0
+
+const TICK: float = 1.0 / 60.0
+## What rounding the time between two rounds to whole ticks has left over. Without it, fast ones would
+## all be slower than they should.
+var _owed: float = 0.0
+## The same attack without its elements, for imbued_every, or null.
+var _plain: AttackAbility = null
 
 
 func _init(p_ability: AttackAbility, p_stat: int = -1, p_upkeep: UpkeepAbility = null) -> void:
@@ -93,7 +107,29 @@ func since_attack() -> float:
 
 ## Start the wait until the next attack. Whoever owns it deals the damage.
 func use() -> void:
-	cooldown = ability.interval
+	if ability.rounds <= 0:
+		cooldown = ability.interval
+		return
+	rounds_fired += 1
+	if rounds_fired >= ability.rounds:
+		rounds_fired = 0
+		_owed = 0.0
+		cooldown = ability.reload
+		return
+	var wait := ability.interval + _owed
+	var whole := maxf(roundf(wait / TICK), 1.0) * TICK
+	_owed = wait - whole
+	cooldown = whole - TICK * 0.5
+
+
+## True from the last of its rounds until it is loaded again.
+func is_reloading() -> bool:
+	return ability.rounds > 0 and rounds_fired == 0 and cooldown > 0.0
+
+
+## Nobody was there to shoot at for so long that it is full again.
+func rest() -> void:
+	rounds_fired = 0
 
 
 ## The same against somebody or something, for an attack that builds up on one target.
@@ -114,35 +150,50 @@ func begin_sweep(way: Vector3) -> void:
 ## Shoot at an enemy that is at a spot, or hit it by hand. A shot is drawn from the muzzle,
 ## height included. side is the line that several barrels stand along. from is the middle of
 ## whoever shoots, for a weapon that weakens with the distance, if that isn't the muzzle.
+## muzzles has one for each shot of a salvo, if they don't all come from the same.
 func attack(
 		enemy: HordeUnit, at: Vector3, horde: HordeManager, shots: Shots, muzzle: Vector3,
-		side: Vector3 = Vector3.ZERO, from: Vector3 = Vector3.INF) -> void:
+		side: Vector3 = Vector3.ZERO, from: Vector3 = Vector3.INF,
+		muzzles: PackedVector3Array = []) -> void:
+	# Its sound is that of several rounds.
+	var is_heard := ability.look == null or rounds_fired % ability.look.heard_every == 0
 	use()
-	if ability.is_lobbed:
-		shots.launch(enemy, muzzle, at, damage(), ability, count)
+	var using := ability
+	if _plain != null:
+		if shots_fired % ability.imbued_every != 0:
+			using = _plain
+		shots_fired += 1
+	if using.is_lobbed:
+		shots.launch(enemy, muzzle, at, damage(), using, count)
 		shots_fired += 1
 		if ability.brings_every > 0 and shots_fired % ability.brings_every == 0:
 			var turn := randf() * TAU
 			for i: int in range(ability.brings):
 				var out := Vector3.RIGHT.rotated(Vector3.UP, turn + i * TAU / ability.brings)
 				shots.launch(
-					null, muzzle, at + out * ability.brings_apart, damage(), ability, count)
+					null, muzzle, at + out * ability.brings_apart, damage(), using, count)
 		return
 	if ability.line > 0.0:
-		var end := horde.pierce(muzzle, at, damage(), ability, count)
-		shots.fire(muzzle, end, ability, side)
+		var end := horde.pierce(muzzle, at, damage(), using, count)
+		shots.fire(muzzle, end, using, side)
 		return
-	var others := horde.others_in_reach(muzzle, enemy, ability)
-	horde.strike(enemy, at, damage(), ability, at - muzzle, count, from)
-	if ability.is_ranged():
-		shots.fire(muzzle, at - enemy.facing * enemy.backed, ability, side)
-	elif ability.impact_look() != null:
-		horde.show_blow(enemy, at, at - muzzle, ability, muzzle.y)
-	for other: HordeUnit in others:
+	var others := horde.others_in_reach(muzzle, enemy, using)
+	horde.strike(enemy, at, damage(), using, at - muzzle, count, from)
+	if using.is_ranged():
+		shots.fire(
+			muzzle, at - enemy.facing * enemy.backed, using, side, Shots.HIT_HEIGHT, is_heard)
+	elif using.impact_look() != null:
+		horde.show_blow(enemy, at, at - muzzle, using, muzzle.y)
+	for i: int in range(others.size()):
+		var other := others[i]
 		var spot := other.spot_towards(muzzle)
-		horde.strike(other, spot, damage(), ability, spot - muzzle, count, from)
-		if ability.is_ranged():
-			shots.fire(muzzle, spot, ability, side)
+		horde.strike(other, spot, damage(), using, spot - muzzle, count, from)
+		if using.is_ranged():
+			shots.fire(
+				muzzle if muzzles.is_empty() else muzzles[(i + 1) % muzzles.size()], spot, using,
+				side, Shots.HIT_HEIGHT, is_heard and muzzles.is_empty())
+	if is_reloading():
+		shots.reload(muzzle, ability)
 
 
 func save(links: SaveLinks) -> Dictionary:

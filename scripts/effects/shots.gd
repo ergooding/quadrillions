@@ -200,12 +200,13 @@ func _look_of(attack: AttackAbility) -> ShotLook:
 
 ## Show a shot that hits at once. muzzle is where it comes from, height included, and at the
 ## spot on flat ground that it hits, so high above it. side is the line that several barrels stand along.
+## is_heard is false for one whose sound is part of that of another.
 func fire(
 		muzzle: Vector3, at: Vector3, attack: AttackAbility, side: Vector3 = Vector3.ZERO,
-		height: float = HIT_HEIGHT) -> void:
+		height: float = HIT_HEIGHT, is_heard: bool = true) -> void:
 	var look := _look_of(attack)
 	var color := attack.shot_color
-	if sounds != null:
+	if sounds != null and is_heard:
 		sounds.shot(muzzle, look)
 	var hit := Terrain.lift(at) + Vector3.UP * height
 	var way := muzzle.direction_to(hit)
@@ -221,6 +222,12 @@ func fire(
 		if look.count > 1:
 			from += side * ((i + 0.5) / look.count - 0.5) * 2.0
 			to += _anywhere(look.scatter) * Vector3(1.0, 0.0, 1.0)
+		if look.apart > 0.0 and i > 0:
+			var ahead := look.apart * i
+			if ahead < length:
+				_add(Bit.STREAK, from + way * ahead, from.direction_to(to) * look.speed, look.width,
+					look.length, 0.0, 0.0, (length - ahead) / look.speed, color)
+			continue
 		# The arc: up as fast as gravity takes back until it arrives.
 		var gravity := 8.0 * look.arc * length / (time * time)
 		var velocity := (to - from) / time + Vector3.UP * gravity * time * 0.5
@@ -239,6 +246,12 @@ func fire(
 		for i: int in range(5):
 			_add(Bit.FLASH, hit + _anywhere(attack.splash * 0.6), Vector3.UP * randf_range(0.5, 1.5),
 				0.7, 0.2, 0.0, time + randf() * 0.1, 0.35, Color(1.0, 0.4, 0.08))
+
+
+## Whatever fires in salvos begins to load. BuildingLook shows it.
+func reload(muzzle: Vector3, attack: AttackAbility) -> void:
+	if sounds != null and _look_of(attack).reload != null:
+		sounds.reloads(muzzle, _look_of(attack))
 
 
 ## What the elements of a shot show, from the muzzle to where it hits.

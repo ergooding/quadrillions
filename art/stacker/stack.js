@@ -229,16 +229,16 @@ function finish(u, set, lanes, n, loud, isLoop) {
 }
 function buildGun(u, action, number, only) {
   const A = SHOTS[action], k = Math.pow(u.size, -0.5), l = Math.pow(u.size, 0.45), lanes = {}, r0 = dice(number * 97 + 5);
-  // rhythm: a gun that fires more than one barrel, and what is pumped by hand after it, in seconds.
-  const own_time = action === 'shot' && u.rhythm;
+  // rhythm: a gun that fires more than one barrel, and what is pumped by hand after it, if anything, in seconds.
+  const own_time = action === 'shot' && u.rhythm, pump = own_time && own_time.pump;
   const starts = own_time ? own_time.shots : A.at.map((t, i) => t * Math.sqrt(l) + (i ? (r0() - 0.5) * 0.012 : 0)), notes = []; let n = 64;
   for (const id in GUN) {
     if (!amount(u, id) || only && only !== id) continue;
     const r = dice(hash(id + action) + number * 7919), own = k * Math.pow(2, (u.parts[id].pitch || 0) / 12), make = GUN[id][action === 'load' ? 'load' : 'shot'];
     lanes[id] = null;
-    const when = !own_time ? starts : id === 'casing' ? [own_time.pump[0] - 0.2 * l] : id === 'echo' || id === 'throat' ? [starts[starts.length - 1]] : starts;
-    if (own_time && id === 'lock') {
-      for (const [i, at] of own_time.pump.entries()) for (const [x, t, g] of [[body(r, (i ? 300 : 420) * own, 0.02 * l, 16, 6, 2600), 0, 1.1], [body(r, 640 * own, 0.009, 9, 5, 3000), 0.012, 0.6], [each(noise(r, 0.07, 600, 2600), swell), i ? -0.06 : 0.02, 0.35]]) { notes.push([id, x, at + t, g]); n = Math.max(n, Math.ceil((at + t) * RATE) + x.length); }
+    const when = !own_time ? starts : id === 'casing' && pump ? [pump[0] - 0.2 * l] : id === 'echo' || id === 'throat' ? [starts[starts.length - 1]] : starts;
+    if (pump && id === 'lock') {
+      for (const [i, at] of pump.entries()) for (const [x, t, g] of [[body(r, (i ? 300 : 420) * own, 0.02 * l, 16, 6, 2600), 0, 1.1], [body(r, 640 * own, 0.009, 9, 5, 3000), 0.012, 0.6], [each(noise(r, 0.07, 600, 2600), swell), i ? -0.06 : 0.02, 0.35]]) { notes.push([id, x, at + t, g]); n = Math.max(n, Math.ceil((at + t) * RATE) + x.length); }
       continue;
     }
     if (make) for (const at of when) for (const [x, t, g = 1] of make(r, own, l)) { notes.push([id, x, at + t, g * between(r, 0.88, 1.1)]); n = Math.max(n, Math.ceil((at + t) * RATE) + x.length); }

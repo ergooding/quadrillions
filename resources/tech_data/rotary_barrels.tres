@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="TechData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/progress/tech_data.gd" id="tech_data"]
+[ext_resource type="Resource" path="res://resources/tech_data/quick_loaders.tres" id="quick_loaders"]
+
+[resource]
+script = ExtResource("tech_data")
+id = "rotary_barrels"
+display_name = "Rotary Barrels"
+description = "Unlocks the Gazer."
+remarks = PackedStringArray("You can build the Gazer. It keeps an eye out, and three guns in it.", "The barrels take turns. It's more than I can say of the crew.", "Beauty is in the eye of the beholder. So are eighteen barrels.", "It never sleeps, but it blinks. That's when you should worry.", "Don't stare back. Brother Osric won that contest, briefly.", "The pupil gets wide when it's happy. It's very happy with crowds.", "We asked the oculist for a second opinion. There's nothing left of the first.", "An eye for an eye, it says. We only had to give the one.", "There's more than meets the eye. It meets them at ten a second.")
+hotkey = "G"
+cost = {"money": 120, "stone": 80}
+branch = 0
+research_time = 60.0
+requires = Array[ExtResource("tech_data")]([ExtResource("quick_loaders")])

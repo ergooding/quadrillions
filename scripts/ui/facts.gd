@@ -31,9 +31,10 @@ static func numbers_of(data: EntityData) -> Array:
 	if attack != null:
 		var damage := attack.damage * Progress.factor(
 			StatBonus.Stat.UNIT_DAMAGE if data is UnitData else StatBonus.Stat.TOWER_DAMAGE)
-		var members := (data as UnitData).members if data is UnitData else 1
+		# Each member of a squad does it, and each shot of a tower that fires several at once.
+		var members := (data as UnitData).members if data is UnitData else attack.salvo
 		_add(result, "heavy_shot", damage_text(damage) + (" x%d" % members if members > 1 else ""))
-		_add(result, "fast_shot", "%s/s" % rate(attack.interval))
+		_add(result, "fast_shot", "%s/s" % rate(attack.mean_interval()))
 		if attack.is_ranged():
 			_add(result, "far_shot", UiArt.number(attack.reach) if attack.least_reach == 0.0
 				else "%s-%s" % [UiArt.number(attack.least_reach), UiArt.number(attack.reach)])

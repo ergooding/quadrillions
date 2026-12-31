@@ -5,6 +5,8 @@ extends Node
 
 ## Emitted when a building shoots at a spot on the ground.
 signal fired(building: Node3D, at: Vector3)
+## Emitted when a building has fired all of its rounds, and loads for so many seconds.
+signal reloading(building: Node3D, seconds: float)
 
 ## Which of the enemies in reach a building goes for.
 enum Aim { NEAREST, TOUGHEST, WEAKEST, FIRST }
@@ -63,11 +65,16 @@ func _physics_process(delta: float) -> void:
 			weapon.is_rested = (
 				weapon.ability.rested_after > 0.0
 				and _time - weapon.used_at >= weapon.ability.rested_after)
+			if weapon.ability.rounds > 0 and _time - weapon.used_at >= weapon.ability.reload:
+				weapon.rest()
 			weapon.used_at = _time
+			var muzzles := look.muzzles(weapon.ability.salvo)
 			weapon.attack(
 				enemy, enemy.spot_towards(building.position), horde_manager, shots,
-				look.muzzle(), look.barrel_side(), building.position)
+				muzzles[0], look.barrel_side(), building.position, muzzles)
 			weapon.is_rested = false
+			if weapon.is_reloading():
+				reloading.emit(building, weapon.cooldown / maxf(weapon.haste, 0.01))
 
 
 # ---------------------------------------------------------------------------

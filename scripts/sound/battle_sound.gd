@@ -102,6 +102,11 @@ func builds_up(at: Vector3, look: ShotLook) -> void:
 	voices.hear(look.build_up, at)
 
 
+## Something has fired all of its rounds, and loads.
+func reloads(at: Vector3, look: ShotLook) -> void:
+	voices.hear(look.reload, at)
+
+
 ## A shell comes down without an explosion.
 func landed(at: Vector3) -> void:
 	voices.hear(recipe.landing, at)

@@ -49,6 +49,8 @@ func _ready() -> void:
 			1.0 - BuildGrid.get_health(building) / BuildGrid.full_health_of(building)))
 	tower_system.fired.connect(func(building: Node3D, at: Vector3) -> void:
 		BuildingLook.of(building).shoot_at(at))
+	tower_system.reloading.connect(func(building: Node3D, seconds: float) -> void:
+		BuildingLook.of(building).reload(seconds))
 
 
 ## Show what the player's buildings do. main.gd calls it once those who know exist.

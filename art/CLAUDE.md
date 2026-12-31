@@ -24,7 +24,7 @@ Without Blender, such as in the cloud, `pip install bpy` does the same: run a sc
 | `town_hall.py` | The Town Hall and everything it can become |
 | `works.py` | The buildings that make something: the Stone Cutter, Forestry Station, Market and Habitat |
 | `halls.py` | The buildings that train, research and launch: Barracks, Factory, Laboratory, Chapel of Trajectories, Masons' Cloister, Pilgrim's Waystation, Launch Pad |
-| `defenses.py` | The wall and the three towers |
+| `defenses.py` | The wall and the four towers |
 | `juggernaut.py` | All levels of the Juggernaut, whose legs the game puts together |
 | `landscape.py` | Trees, rocks, their stumps and rubble, crags, pebbles, grass and reeds |
 | `finds.py` | What units can take from the map, and what is left of it |

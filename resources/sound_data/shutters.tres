@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SoundKind" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/sound/sound_kind.gd" id="script"]
+[ext_resource type="AudioStream" path="res://resources/sounds/shutters_1.wav" id="shutters_1"]
+[ext_resource type="AudioStream" path="res://resources/sounds/shutters_2.wav" id="shutters_2"]
+[ext_resource type="AudioStream" path="res://resources/sounds/shutters_3.wav" id="shutters_3"]
+[ext_resource type="AudioStream" path="res://resources/sounds/shutters_close_1.wav" id="shutters_close_1"]
+[ext_resource type="AudioStream" path="res://resources/sounds/shutters_close_2.wav" id="shutters_close_2"]
+[ext_resource type="AudioStream" path="res://resources/sounds/shutters_close_3.wav" id="shutters_close_3"]
+
+[resource]
+script = ExtResource("script")
+sounds = Array[AudioStream]([ExtResource("shutters_1"), ExtResource("shutters_2"), ExtResource("shutters_3")])
+close = Array[AudioStream]([ExtResource("shutters_close_1"), ExtResource("shutters_close_2"), ExtResource("shutters_close_3")])
+loudness = -13.0
+weight = 0.3
+most = 3
+variety = 0.05

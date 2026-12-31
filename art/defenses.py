@@ -115,9 +115,9 @@ def crown(at_, big, count=8, k=1.0):
         drip(at_(a, 1.05, .02), l * k, .024 * k)
 
 
-def throat(name, pivot, long, r, k=1.0):
+def throat(name, pivot, long, r, k=1.0, parent="barrel"):
     """One more barrel, which is alive and swallows with every shot."""
-    with part(name, pivot, parent="barrel"):
+    with part(name, pivot, parent=parent):
         tube(flesh, [(0, .10, -.02), (0, -long * .25, 0), (0, -long * .60, 0), (0, -long, 0)], [r * .75, r * 1.12, r * .92, r * 1.10], 14, knob=.12)
         rod(hull2, (0, -long * .42, 0), (0, -long * .52, 0), r * 1.14, n=14); rod(bone, (0, -long + .03, 0), (0, -long - .04, 0), r * 1.24, r * 1.30, n=14); rod(black, (0, -long - .03, 0), (0, -long - .048, 0), r * 1.02, n=14)
         for i in range(7):
@@ -197,9 +197,9 @@ def beat(t):
     return (0, 0, 0), (0, 0, 0), 1 + .28 * b
 
 
-def stalk(level, x, y, z, h, r):
+def stalk(level, x, y, z, h, r, parent="turret"):
     """An eye that looks over what is in front of the tower."""
-    with part("range_%d" % level, (x, y, z), parent="turret"):
+    with part("range_%d" % level, (x, y, z), parent=parent):
         cyl(chrome, 0, 0, -.05, .085, .10, .07, n=10); cyl(paint, 0, 0, .04, .078, .03, n=10)
         lean = -x * .35
         tube(flesh, [(0, 0, 0), (-lean * .6, .05, h * .35), (-lean, .04, h * .7), (-lean * .8, .02, h)], [.055, .042, .040, .060], 9, knob=.25)
@@ -443,3 +443,133 @@ def spit(t):
 
 moves("fire", 1.6, **{**GRAFTS, "damage_3": spit}, **ARMS)
 export("mortar")
+
+# --- the Gazer -------------------------------------------------------------------
+# An eyeball in a steel eyelid, with miniguns in its pupil. The game moves all of it, see EyeLook,
+# which also says how large the pupil is and where the guns stand. Everything is seen from the middle
+# of the eye, and has to fit into what is around it: the ball, the guns drawn back into it, five
+# shutters one inside the other, and the housing.
+
+EYE = 1.80                                        # how high its middle is
+BALL = .385
+IRIS = math.radians(50)                           # the ball is cut flat there, for the iris
+SHUT = .402                                       # the innermost shutter, and how much larger the next is
+SHUT_STEP = .013
+HOUSE = .470
+OPEN = (-45, 72)                                  # degrees from straight ahead, down and up
+sclera = mat("sclera", (0.88, 0.83, 0.70), .12, skin="veins")
+iris = mat("iris", (1.0, 1.0, 1.0), .2, light=.45, tinted=True)
+iris2 = mat("iris2", (.34, .42, .30), .2, light=.25, tinted=True)
+rim = mat("limbus", (.05, .07, .02), .2)
+
+
+def on(r, u, e):
+    """A spot on a ball: u degrees to the side, and e degrees up from the front."""
+    u, e = math.radians(u), math.radians(e)
+    return Vector((math.sin(u) * r, -math.cos(u) * math.cos(e) * r, math.cos(u) * math.sin(e) * r))
+
+
+def lune(m, r, thick, e0, e1, wide=84, across=12, step=10):
+    """A piece of a hollow ball, like the peel of an orange slice, with its tips at the sides. It has no
+    inner side, because something always stands in front of that."""
+    along = max(2, round((e1 - e0) / step))
+    spot = lambda rr, i, j: on(rr, -wide + 2 * wide * i / across, e0 + (e1 - e0) * j / along)
+    w = across + 1
+    v = [spot(rr, i, j) for rr in (r + thick, r) for j in range(along + 1) for i in range(w)]
+    n = w * (along + 1)
+    f = []
+    for j in range(along):
+        for i in range(across):
+            q = (j * w + i, j * w + i + 1, (j + 1) * w + i + 1, (j + 1) * w + i)
+            f.append(q)
+    edge = [i for i in range(w)] + [j * w + across for j in range(1, along + 1)] + [along * w + i for i in range(across - 1, -1, -1)] + [j * w for j in range(along - 1, 0, -1)]
+    f += [(a, b, b + n, a + n) for a, b in zip(edge, edge[1:] + edge[:1])]
+    o = mesh("lune", v, f, m)
+    if o.data.polygons[0].normal.dot(o.data.polygons[0].center) < 0: o.data.flip_normals()
+    for k, p in enumerate(o.data.polygons):
+        p.use_smooth = k < along * across
+    return o
+
+
+def minigun(name, letter, barrels=6):
+    """Its front is at -.095, and it is long enough to come far out."""
+    with part(name, (0, -PUPIL, 0), parent="eye"):
+        for i in range(barrels):
+            a = i * math.tau / barrels
+            x, z = math.cos(a) * .040, math.sin(a) * .040
+            rod(chrome if i % 2 else hull, (x, .20, z), (x, -.095, z), .0185, n=7)
+            rod(black, (x, -.095, z), (x, -.097, z), .011, n=6)
+        for y in (-.062, .03): rod(hull2, (0, y, 0), (0, y - .016, 0), .060, n=12)
+        rod(gold, (0, .20, 0), (0, -.080, 0), .020, .012, n=8)
+    with part("damage_1_" + letter, parent=name):   # every barrel gets a thicker mouth
+        rod(paint, (0, -.030, 0), (0, -.050, 0), .066, n=12)
+        for i in range(barrels):
+            a = i * math.tau / barrels
+            x, z = math.cos(a) * .041, math.sin(a) * .041
+            rod(hull2, (x, -.060, z), (x, -.112, z), .0225, .0265, n=8); rod(black, (x, -.112, z), (x, -.114, z), .019, n=7)
+
+
+reset(.7)
+tower_base(.42, .95)
+neck(.58, 1.30, .28, 3)
+for s in SIDES:                                   # what it fires, in drums, and the belts that lead up from them
+    rod(hull2, (s * .28, .22, .60), (s * .44, .22, .60), .17, n=14); rod(tint, (s * .33, .22, .60), (s * .39, .22, .60), .178, n=14); rod(chrome, (s * .43, .22, .60), (s * .46, .22, .60), .06, n=9)
+    for i in range(9):
+        t = i / 8
+        p = Vector((s * (.36 - .17 * t * t), .08 - .02 * t, .62 + .68 * t))
+        rod(gold, p + Vector((-.055, 0, 0)), p + Vector((.03, 0, 0)), .024, n=7); rod(paint, p + Vector((.03, 0, 0)), p + Vector((.065, 0, 0)), .024, .006, n=7)
+PUPIL = BALL * math.cos(IRIS) + .004
+with part("housing", (0, 0, EYE)):
+    cyl(hull2, 0, 0, -.56, .25, .07, n=16); cyl(chrome, 0, 0, -.50, .21, .05, n=16)
+    lune(hull, HOUSE, .020, OPEN[1], 360 + OPEN[0])
+    lune(hull2, HOUSE, .045, OPEN[1] - 1, OPEN[1] + 13, wide=78)          # the brow, and the lower lid
+    lune(hull2, HOUSE, .040, OPEN[0] - 11, OPEN[0] + 1, wide=78)
+    lune(paint, HOUSE, .050, OPEN[1] + 3, OPEN[1] + 8, wide=62)
+    for e in (118, 160, 202, 244): lune(pale, HOUSE, .032, e - 5, e + 5, wide=66)     # ribs over the back
+    for s in SIDES:
+        rod(hull2, (s * .42, 0, 0), (s * .50, 0, 0), .135, .120, n=16); rod(paint, (s * .50, 0, 0), (s * .515, 0, 0), .085, n=14); rod(chrome, (s * .51, 0, 0), (s * .53, 0, 0), .045, n=8)
+        rod(hull2, (s * .46, .10, -.08), on(.51, s * 48, 110).lerp(Vector((s * .46, .10, -.08)), .45), .036, n=8); rod(chrome, (s * .46, .10, -.08), on(.51, s * 48, 110), .021, n=8)
+        rod(hull2, (s * .38, .02, -.10), (s * .20, .02, -.50), .06, .07, n=9)
+    # The nerve behind it, which is fed by the neck
+    tube(flesh, [(0, .44, .04), (0, .56, -.06), (0, .50, -.26), (0, .24, -.46)], [.11, .095, .085, .10], 11, knob=.18)
+    for q in (.10, -.12): tube(hose, [(q, .43, .10), (q * 1.6, .54, -.08), (q * 1.5, .44, -.30), (q, .20, -.48)], [.026] * 4, 7)
+    cyl(hull2, 0, .40, .03, .15, .09, n=14, rot=(-math.pi / 2, 0, 0))
+for i in range(5):                                # the innermost comes down furthest
+    with part("shutter_%d" % (i + 1), parent="housing"):
+        r = SHUT + SHUT_STEP * (4 - i)
+        lune(hull if i % 2 else pale, r, .008, OPEN[1], OPEN[1] + 28, step=14)
+        lune(black, r, .0115, OPEN[1] + 5, OPEN[1] + 7.5, wide=80, step=5)   # a groove, and a thick edge below it
+        lune(paint if i == 4 else hull2, r, .012, OPEN[1] - .5, OPEN[1] + 5, wide=80, step=6)
+with part("eye", parent="housing"):
+    ball(sclera, 0, 0, 0, BALL, rot=(-math.pi / 2, 0, 0), seg=40, cut=-math.cos(IRIS))
+    big, y = BALL * math.sin(IRIS), -BALL * math.cos(IRIS)
+    n = 36                                        # ridges that run into the pupil
+    for m, odd in ((iris, 0), (iris2, 1)):
+        v, f = [], []
+        for i in range(odd, n, 2):
+            a, b, c = ((i + q) * math.tau / n for q in (-.62, 0, .62))
+            k = len(v)
+            v += [(math.cos(q) * rr, y - lift, math.sin(q) * rr) for rr, lift in ((.10, 0), (big, 0)) for q, lift in ((a, 0), (b, .003 if odd else .0015), (c, 0))]
+            f += [(k, k + 3, k + 4, k + 1), (k + 1, k + 4, k + 5, k + 2)]
+        o = mesh("iris", v, f, m)
+        for p in o.data.polygons:                 # all of them look to the front
+            if p.normal.y > 0: p.flip()
+    rod(black, (0, y + .02, 0), (0, y + .012, 0), big, n=28)
+    tube(rim, [(math.cos(a) * big, y, math.sin(a) * big) for a in [q * math.tau / 24 for q in range(25)]], [.013] * 25, 6, steps=1)
+    for i, (u, e, l) in enumerate(((58, 24, 26), (62, -14, 22), (-57, 30, 24), (-63, -8, 26), (12, 62, 20), (-20, 58, 22), (30, -52, 18), (-26, -54, 20))):
+        out = Vector((u, e, 0)).normalized()      # veins that crawl towards it
+        side = Vector((-out.y, out.x, 0)) * 7
+        tube(flesh, [on(BALL + .001, *(Vector((u, e, 0)) + out * l * q + side * w).xy) for q, w in ((0, 0), (.35, .6), (.7, -.4), (1.1, .5))], [.003, .007, .009, .012], 5, steps=3)
+with part("pupil", (0, -PUPIL, 0), parent="eye"): # 1 wide, EyeLook makes it as large as it has to be
+    rod(rim, (0, .002, 0), (0, .0, 0), 1.09, n=36); rod(black, (0, .001, 0), (0, -.002, 0), 1, n=36)
+for name, letter in (("gun_1", "a"), ("gun_2", "b"), ("gun_3", "c"), ("speed_1_gun", "d"), ("speed_2_gun", "e"), ("speed_3_gun", "f")):
+    minigun(name, letter)
+with part("damage_2", parent="housing"):          # gums and fangs instead of lashes
+    crown(lambda a, out, ahead: on(HOUSE + .035 + ahead * .75, math.cos(a) * 66 * out, 13 + math.sin(a) * 62 * out), .046, 12, .8)
+throat("damage_3", (0, .24, .61), .38, .120, .8, parent="housing")
+with part("damage_3_seat", parent="housing"):
+    box(hull2, 0, .12, .42, .22, .26, .11, .02, top=.8)
+for n_, (x, y, z, h, r) in enumerate(((.27, .20, .34, .26, .100), (-.27, .24, .32, .48, .110), (.0, .44, .24, .92, .130)), 1):
+    stalk(n_, x, y, z, h, r, parent="housing")
+moves("fire", .8, damage_3=swallow, range_1=stare(0), range_2=stare(.03), range_3=stare(.06))
+export("gazer")

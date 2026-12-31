@@ -354,6 +354,12 @@ static func _numbers(data: EntityData) -> String:
 			lines.append("Does more damage the longer it stays on one target, up to %s times as much" % _number(attack.most_built_up))
 		if attack.salvo > 1:
 			lines.append("Hits %d locals at once" % attack.salvo)
+		if attack.rounds > 0:
+			lines.append("Fires %d times in a row, and then loads for %s seconds" % [
+				attack.rounds, _number(attack.reload)])
+		if attack.against_medium != 1.0 or attack.against_heavy != 1.0:
+			lines.append("Does %d%% of its damage to medium and %d%% to heavy armor, before the armor counts" % [
+				roundi(attack.against_medium * 100.0), roundi(attack.against_heavy * 100.0)])
 		if attack.on_hit != null:
 			lines.append_array(_effect_lines(attack.on_hit, "Whoever it hits"))
 		if attack.ignites > 0.0:

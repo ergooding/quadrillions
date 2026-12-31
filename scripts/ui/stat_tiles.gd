@@ -252,12 +252,14 @@ static func _stats_of_attack(
 	attack: AttackAbility, damage: float, plain: AttackAbility, members: int, stat: StatBonus.Stat,
 	haste: float = 1.0
 ) -> Array[Dictionary]:
-	var per_second := haste / attack.interval
+	var per_second := haste / attack.mean_interval()
 	var note := ""
 	if attack.is_sweep():
 		note = "in front"
 	elif members > 1:
 		note = "x %d" % members
+	elif attack.salvo > 1 and attack.rounds > 0:
+		note = "x %d" % attack.salvo
 	elif attack.splash > 0.0:
 		note = "area %s" % UiArt.number(attack.splash)
 	return [
@@ -270,7 +272,7 @@ static func _stats_of_attack(
 		}, {
 			"title": "Attacks", "icon": "fast_shot",
 			"value": str(snappedf(per_second, 0.1 if per_second >= 1.0 else 0.01)).trim_suffix(".0"),
-			"note": "per sec", "gain": _gain(plain.interval * haste, attack.interval),
+			"note": "per sec", "gain": _gain(plain.mean_interval() * haste, attack.mean_interval()),
 		}, {
 			"title": "Range", "icon": "far_shot", "value": UiArt.number(attack.reach),
 			"note": "full %s" % UiArt.number(attack.full_reach) if attack.weakens()

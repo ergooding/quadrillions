@@ -516,7 +516,10 @@ def _join(p, scale, ground):
 
 
 def export(name, scale=1.0, ground=0.0):
-    """Write everything made since reset as one model. What isn't in a part is its body."""
+    """Write everything made since reset as one model. What isn't in a part is its body. With ONLY in
+    the environment, skip those that it doesn't name."""
+    if os.environ.get("ONLY") and name not in os.environ["ONLY"].split():
+        return
     bpy.context.view_layer.update()
     in_parts = {o.name for p in PARTS for o in p.objects}
     body = part("body")

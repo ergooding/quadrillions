@@ -7,6 +7,8 @@
   "rifle_close": {"from": "gun-rifle", "as": "close", "heard": -14.3},
   "scatter": {"from": "gun-scatter", "as": "drone", "heard": -9},
   "scatter_close": {"from": "gun-scatter", "as": "close", "heard": -13.5},
+  "gazer": {"from": "gun-gazer", "as": "drone", "heard": -11},
+  "gazer_close": {"from": "gun-gazer", "as": "close", "heard": -16},
   "rail": {"from": "gun-rail", "as": "drone", "heard": -6.5},
   "rail_close": {"from": "gun-rail", "as": "close", "heard": -14},
   "cannon": {"from": "gun-cannon", "as": "drone", "heard": -6.7},
