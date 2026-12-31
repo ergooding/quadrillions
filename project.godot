@@ -8,7 +8,7 @@ config_version=5
 
 config/name="TerrorTopia"
 config/description="A real-time strategy game about surviving enormous swarms"
-config/version="0.5.2"
+config/version="0.5.3"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="Godot/app_userdata/Billions Clone"
 config/custom_user_dir_name.template="Quadrillions"
