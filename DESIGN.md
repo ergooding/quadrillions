@@ -74,7 +74,7 @@ The game explains itself in a handbook of articles that link to each other, in a
 - Time stands still while it is open, and goes on afterwards if it did before.
 
 ## Main menu and debug mode
-The game opens on a menu: continue the campaign, a new campaign, a saved game, a single run of Exploration or of Waves, debug mode, the handbook, settings, or quit. A map number can be typed in for a single or a debug run. The Menu button during a run, and the end of a run, have a way back to it.
+The game opens on a menu: continue the campaign, a new campaign, a saved game, a single run of Exploration or of Waves, debug mode, the handbook, settings, or exit to the desktop. A map number can be typed in for a single or a debug run. The Menu button during a run, and the end of a run, have a way back to it. The Menu button also exits straight to the desktop, which saves the run like leaving it does.
 
 **Updates**: the downloaded game looks for a newer version each time it starts. If there is one, a note beside the menu says so. One click downloads it while the player goes on, and another button opens the page with what is new. When the download is done, the game installs it and starts again by itself if the menu is open; during a run it waits, and the menu then has a button for it. Without a connection nothing is said. The settings turn it off.
 
@@ -96,7 +96,7 @@ A run can be saved at any time once the Town Hall has landed, and it goes on fro
 - **F5, or the menu, opens all saved games**: save under a name, replace, load or delete one. The last quicksave and the last system save, which is one the game made by itself, stand side by side at the top. Below are the player's own saves and older system saves. The main menu and the screen at the end of a run have them too.
 - **A run saves itself** every five minutes of play, and when the player leaves it or closes the game. The last three of each stay. The settings turn that off.
 - **A loaded game is paused**, so that the player can look around first.
-- **Before something is lost, the game asks**: what happened since the last save, a game that is replaced or deleted, or a campaign that has gone on since.
+- **Before something is lost, the game asks**: what happened since the last save, when loading another game or exiting to the desktop without autosave, a game that is replaced or deleted, or a campaign that has gone on since.
 - **Campaign**: the sector offers to go on with the expedition that is out. Loading an older game brings its campaign back to that moment, too. So a lost expedition can be tried again from a saved game.
 - Shots in the air, bodies and what could be undone are gone after loading.
 

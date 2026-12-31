@@ -10,6 +10,13 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-31
 
+### Exit to desktop from the menu
+- **Decided by Evan:** the menu gets an "Exit to Desktop" option.
+- **Result:** in `main`, at the bottom of the menu during a run.
+- **Unconfirmed:**
+  - That it saves the run first, like leaving it does, and only asks if something would still be lost, because autosave is off or saving failed.
+  - That "Quit" in the main menu is now called "Exit to desktop" too, and that the sector and the end of a run have no such button.
+
 ### Big fights are wet, with a fluid engine
 This replaces the splats of "Natives fall the way they were shot, and the smallest splat". How everybody falls stays.
 - **Decided by Evan:** things should feel wet when the player goes through tons of units, with the wetness flying around and piling up. A fluid engine in C++ does it, so that it is fast. Units have a `fluids` property that says how much they give off, 1 for a small one and up to 10 for larger ones. Spurting and spraying are encouraged. (#94)
