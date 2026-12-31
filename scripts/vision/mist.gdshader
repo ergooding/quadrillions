@@ -1,6 +1,6 @@
 // The mist over what the player has never explored. Where that land would show, this paints what one sees
 // beyond the map: the mist on the horizon and the sky, as sky_at has them. So unexplored land looks the same
-// as no land at all, and nothing gives away its shape or where the map ends. The same creeps over the
+// as no land at all, only slightly lighter (see mist_at), and nothing gives away its shape. The same creeps over the
 // outermost cells of explored land, least where the camera looks, so that it fades into just what is next to
 // it. See FogLook.
 shader_type spatial;
