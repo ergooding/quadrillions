@@ -14,7 +14,7 @@ const SAVED: Array[StringName] = [
 	&"waited", &"post", &"think_left", &"chase_left", &"keeps_in",
 	&"stray_wait", &"is_affected", &"slowed_for", &"slowed_by", &"marked_for", &"marked_by",
 	&"stunned_for", &"afraid_for", &"afraid_of", &"steady_for", &"corroded", &"floor_height",
-	&"mend_left", &"walked", &"size", &"facing",
+	&"mend_left", &"walked", &"size", &"facing", &"backed",
 	&"trodden", &"trod_at",
 ]
 
