@@ -23,6 +23,16 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 - **Result:** in `main`, as two lessons, since tower upgrades have to be researched first: Heavy Loads at the Chapel of Trajectories, and then Damage at a Gun Tower.
 - **Unconfirmed:** that they come after the Chapel and not right after the first wave, because the research is done there. The texts. That any upgrade of a Gun Tower counts, and that the Town Hall, the Stone Cutter and the Forestry Station are only mentioned.
 
+### Light units stream past the feet of larger ones
+This adds to "one light unit per spot": whoever finds no room at an enemy no longer always waits.
+- **Decided by Evan:** "light units need to be able to swarm past the feet of larger units. it's important to keep the ability for us to stream light units through cracks in the defense that the larger units create by absorbing focus fire".
+- **Result:** in `main`. On a Move they already ran past without delay. Now they do on an attack-move too.
+- **Unconfirmed:**
+  - On an attack-move or patrol, light units fight an enemy that a larger one holds as long as there is room at it. The rest run on to where they were sent, and don't turn back for those behind them until they are there. Without larger units they wait for room, as before.
+  - Larger means that a unit closes the way or has more than light armor.
+  - Locals who shoot at a larger unit stay on it while they can reach it, even if a light one comes closer. Those who aren't shooting at one yet still take the nearest.
+  - In passages up to two cells wide the order of the group stays, so light ones don't run past there if they go in the same group.
+
 ### Doctrines can be turned on and off in debug mode
 - **Decided by Evan:** debug mode gets the ability to enable and disable doctrines. Evan picked a Doctrines button that opens a list of all of them with a switch each, and "All off", working while a run goes on.
 - **Result:** in `main` ([#97](https://github.com/ergooding/quadrillions/issues/97)).
