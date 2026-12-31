@@ -75,7 +75,8 @@ Evan likes globby units, and wants clear muscles beside that. The Stalker does i
 
 However monstrous it is, everything on a unit must look as if it does something. Why: "Monstrous, but everything has a function" in [DECISIONS.md](../DECISIONS.md).
 
-- Before you add a part, say in a few words what it is for. If you can't, leave it out. If one can't guess it from the picture, change its shape.
+- Before you add a part, say in a few words what it is for. If one can't guess it from the picture, change its shape.
+- **Style additions that fit the character are welcome** without a job, like the small hooked legs along the Stalker's tail. Say what they tell about the character. What does neither is left out.
 - **Metal is a machine one can name**, in `cult.py`: `armor` over what must not be hit, `vent` where an engine or a gun gets hot, `pump` where hoses start. `greeble`, with its random panels, says nothing: only units that are set aside still have it.
 - **A piston spans a joint.** With both ends on the same bone it moves nothing.
 - **A tank feeds something**, through a hose one can follow. So does what an upgrade adds.
