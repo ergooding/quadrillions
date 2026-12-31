@@ -20,6 +20,12 @@ const TRAIL_INTERVAL: float = 0.022
 const HIT_HEIGHT: float = 0.35
 ## Seconds. See _beam.
 const BEAM_AGE: float = 200.0
+## A bolt that jumps from one to the next: seconds that it shows, how thick it is, how far it strays
+## from a straight line per cell, and how many can start in one tick.
+const BOLT_TIME: float = 0.24
+const BOLT_WIDTH: float = 0.09
+const BOLT_STRAYS: float = 0.22
+const MOST_BOLTS: int = 24
 const GLINT := Color(1.0, 0.85, 0.5)
 const EARTH := Color(0.075, 0.055, 0.04)
 const SMOKE := Color(0.20, 0.19, 0.18)
@@ -67,6 +73,7 @@ var _lights: Array[OmniLight3D] = []
 var _brightness: PackedFloat32Array = PackedFloat32Array()
 var _light_left: PackedFloat32Array = PackedFloat32Array()
 var _next_light: int = 0
+var _bolts_now: int = 0
 
 
 func _ready() -> void:
@@ -129,6 +136,7 @@ func _process(delta: float) -> void:
 
 ## Shells land in step with the rest of the fight.
 func _physics_process(delta: float) -> void:
+	_bolts_now = 0
 	for shell: Shell in _shells:
 		shell.age += delta
 		if shell.enemy != null:
@@ -152,6 +160,7 @@ func _physics_process(delta: float) -> void:
 		if shell.ability.push == null:
 			if sounds != null:
 				sounds.landed(shell.to)
+			_imbued(Terrain.lift(shell.to) + Vector3.UP * HIT_HEIGHT, shell.ability, 0.0)
 			_hit(
 				Terrain.lift(shell.to) + Vector3.UP * HIT_HEIGHT, Vector3.DOWN,
 				_look_of(shell.ability), shell.ability.shot_color, 0.0)
@@ -199,10 +208,43 @@ func fire(muzzle: Vector3, at: Vector3, attack: AttackAbility, side: Vector3 = V
 					0.0, 0.3, SMOKE)
 		if i < 4:
 			_hit(to, way, look, color, time)
+	_imbued(hit, attack, time)
 	if attack.ignites > 0.0:
 		for i: int in range(5):
 			_add(Bit.FLASH, hit + _anywhere(attack.splash * 0.6), Vector3.UP * randf_range(0.5, 1.5),
 				0.7, 0.2, 0.0, time + randf() * 0.1, 0.35, Color(1.0, 0.4, 0.08))
+
+
+## A breath of what a shot is imbued with, where it hits.
+func _imbued(at: Vector3, attack: AttackAbility, after: float) -> void:
+	for element: Element in attack.elements:
+		if element.ignites > 0.0:
+			continue   # that has flames
+		var wide := maxf(attack.splash, 0.6)
+		for i: int in range(2 if attack.splash == 0.0 else 5):
+			_add(Bit.SMOKE, at + _anywhere(wide * 0.4), Vector3.UP * randf_range(0.2, 0.7),
+				0.2, wide * randf_range(0.4, 0.7), 0.0, after, randf_range(0.35, 0.6),
+				element.color.darkened(0.25))
+
+
+## A jagged bolt from one spot to the next, height included. A single one only sparks.
+func bolt(line: PackedVector3Array, color: Color) -> void:
+	_bolts_now += 1
+	if _bolts_now > MOST_BOLTS:
+		return
+	for i: int in range(1, line.size()):
+		var from := line[i - 1]
+		var parts := maxi(ceili(from.distance_to(line[i]) / 0.45), 2)
+		for part: int in range(1, parts + 1):
+			var to := line[i - 1].lerp(line[i], float(part) / parts)
+			if part < parts:
+				to += _anywhere(BOLT_STRAYS)
+			# Standing still, as in _beam.
+			_add(Bit.STREAK, from, (to - from) / BEAM_AGE, BOLT_WIDTH, from.distance_to(to), 0.0,
+				-BEAM_AGE, BEAM_AGE + BOLT_TIME * randf_range(0.7, 1.2), color)
+			from = to
+	for at: Vector3 in line:
+		_add(Bit.FLASH, at, Vector3.ZERO, 0.3, 0.12, 0.0, 0.0, BOLT_TIME, color)
 
 
 ## Show a sweep that is a blast: what it is loaded with flies out over all of its arc, and most of it

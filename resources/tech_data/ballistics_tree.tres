@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="TechTree" load_steps=11 format=3]
+[gd_resource type="Resource" script_class="TechTree" load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/progress/tech_tree.gd" id="tech_tree"]
 [ext_resource type="Script" path="res://scripts/progress/tech_data.gd" id="tech_data"]
@@ -8,9 +8,12 @@
 [ext_resource type="Resource" path="res://resources/tech_data/ballistics.tres" id="ballistics"]
 [ext_resource type="Resource" path="res://resources/tech_data/tungsten_cores.tres" id="tungsten_cores"]
 [ext_resource type="Resource" path="res://resources/tech_data/incendiaries.tres" id="incendiaries"]
+[ext_resource type="Resource" path="res://resources/tech_data/frost_cartridges.tres" id="frost_cartridges"]
+[ext_resource type="Resource" path="res://resources/tech_data/leyden_jars.tres" id="leyden_jars"]
+[ext_resource type="Resource" path="res://resources/tech_data/tainted_loads.tres" id="tainted_loads"]
 [ext_resource type="Resource" path="res://resources/tech_data/rangefinding.tres" id="rangefinding"]
 [ext_resource type="Resource" path="res://resources/tech_data/siegecraft.tres" id="siegecraft"]
 
 [resource]
 script = ExtResource("tech_tree")
-techs = Array[ExtResource("tech_data")]([ExtResource("heavy_loads"), ExtResource("quick_loaders"), ExtResource("long_barrels"), ExtResource("ballistics"), ExtResource("tungsten_cores"), ExtResource("incendiaries"), ExtResource("rangefinding"), ExtResource("siegecraft")])
+techs = Array[ExtResource("tech_data")]([ExtResource("heavy_loads"), ExtResource("quick_loaders"), ExtResource("long_barrels"), ExtResource("ballistics"), ExtResource("tungsten_cores"), ExtResource("incendiaries"), ExtResource("rangefinding"), ExtResource("siegecraft"), ExtResource("frost_cartridges"), ExtResource("leyden_jars"), ExtResource("tainted_loads")])

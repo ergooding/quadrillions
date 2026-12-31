@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Element" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/element.gd" id="element"]
+
+[resource]
+script = ExtResource("element")
+id = "fire"
+display_name = "Fire"
+color = Color(1, 0.45, 0.1, 1)
+ignites = 0.2

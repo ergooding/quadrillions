@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ImprovementData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/buildings/improvement_data.gd" id="improvement_data"]
+[ext_resource type="Script" path="res://scripts/buildings/improvement_step.gd" id="improvement_step"]
+[ext_resource type="Resource" path="res://resources/tech_data/tainted_loads.tres" id="tainted_loads"]
+[ext_resource type="Resource" path="res://resources/elements/poison.tres" id="poison"]
+
+[sub_resource type="Resource" id="Step1"]
+script = ExtResource("improvement_step")
+cost = {"money": 60, "organic": 30}
+time = 10.0
+needs_tech = ExtResource("tainted_loads")
+element = ExtResource("poison")
+
+[resource]
+script = ExtResource("improvement_data")
+id = "poison"
+display_name = "Poison"
+description = "Goes on hurting whoever is alive. No armor helps."
+icon = "tainted_loads"
+hotkey = "P"
+slot = "element"
+steps = Array[ExtResource("improvement_step")]([SubResource("Step1")])

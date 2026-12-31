@@ -6,7 +6,7 @@
 script = ExtResource("handbook_page")
 title = "Towers"
 order = 105
-words = PackedStringArray("Tower", "towers", "tower", "Upgrade: Damage", "Upgrade: Speed", "Upgrade: Range", "Upgrade: Fire", "Upgrade: Piercing")
+words = PackedStringArray("Tower", "towers", "tower", "Upgrade: Damage", "Upgrade: Speed", "Upgrade: Range", "Upgrade: Piercing")
 text = "There are three kinds, and each is bad at what another is good at.
 
 - The Gun Tower hits a single local hard. Its bullets are poor against heavy armor, until it gets the Piercing upgrade (P), which needs Tungsten Cores. Then use it against heavy troops and war machines.
@@ -14,6 +14,8 @@ text = "There are three kinds, and each is bad at what another is good at.
 - The Mortar drops shells from far away, but can't hit anything close. Its explosions throw everybody around them, yours too, but never over a wall or a cliff. That breaks up a crowd and costs it time. The shells kill few: they hurt whom they land on, and are weaker with each one hit and further out. Put it behind towers that do the killing.
 
 Every upgrade has to be researched first, at a Chapel of Trajectories, and then you pay for it at each tower. Heavy Loads opens Damage, Quick Loaders Speed and Long Barrels Range, each up to level II. Ballistics opens level III of all three.
+
+Every tower can also be imbued with one of the elements (E): fire, cold, lightning or poison.
 
 Damage, speed and range are upgraded one by one, for each tower by itself. A tower can have all of them, work on several at once, and goes on shooting meanwhile. The lamps on a button show the level.
 

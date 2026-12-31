@@ -37,6 +37,10 @@ const vec3 BARE_METAL = vec3(0.34, 0.33, 0.32);
 const vec3 EMBER = vec3(1.0, 0.22, 0.02);
 // True for rocks and the like.
 uniform bool is_scenery = false;
+// Somebody who is slowed, poisoned or stunned, see SwarmBody.
+const vec3 CHILLED = vec3(0.45, 0.80, 1.0);
+const vec3 POISONED = vec3(0.45, 0.95, 0.15);
+const vec3 STUNNED = vec3(0.75, 0.68, 1.0);
 const vec3 WOUND = vec3(0.16, 0.008, 0.006);
 // Damage is drawn in squares, this many per cell.
 const float HARM_PIXELS = 24.0;
@@ -56,6 +60,8 @@ varying vec3 side;
 // How damaged it is, which pattern, and how large its model is drawn.
 varying flat vec3 hurt;
 varying flat float native;
+// Which of the three, each 0 or 1.
+varying flat vec3 touched;
 varying vec2 tile;
 varying flat float skin_of;
 // The tile of the four materials, or -1.
@@ -80,6 +86,7 @@ void vertex() {
 	tile = CUSTOM0.xy;
 	skin_of = floor(COLOR.a * 255.0 + 0.5);
 	native = INSTANCE_CUSTOM.b;
+	touched = mod(floor(vec3(1.0, 0.5, 0.25) * (INSTANCE_CUSTOM.a + 0.1)), 2.0);
 	hurt = vec3(max(harm, INSTANCE_CUSTOM.r), harm_pattern + INSTANCE_CUSTOM.g, length(MODEL_MATRIX[0].xyz));
 	// Flesh breathes.
 	VERTEX += NORMAL * ripples * alive * (1.0 - UV.x) * 0.018 * sin(TIME * 2.2 + VERTEX.x * 3.0 + VERTEX.y * 2.0);
@@ -218,6 +225,9 @@ void fragment() {
 			bare = max(bare, 0.6 * step(PLAIN, layer) * step(layer, LAST_METAL));
 		}
 	}
+	float light_of = max(color.r, max(color.g, color.b));
+	color = mix(color, CHILLED * (light_of * 0.7 + 0.18), touched.x * 0.6);
+	color = mix(color, POISONED * (light_of * 0.7 + 0.12), touched.y * (0.45 + 0.15 * sin(TIME * 6.0 + hurt.y * 40.0)));
 	SPECULAR = 0.35;
 	ROUGHNESS = is_scenery ? SCENERY : min(ROUGHNESS, OUTLINED);
 	if (place.y > line) {
@@ -272,6 +282,7 @@ void fragment() {
 			}
 			// What is pumped through circuits.
 			EMISSION += painted.rgb * painted.a * (0.55 + 0.45 * sin(TIME * 5.0 - (tile.x + tile.y) * 40.0));
+			EMISSION += STUNNED * touched.z * 0.8 * step(0.45, fract(sin(floor(TIME * 24.0) + hurt.y * 90.0) * 43758.5));
 			EMISSION += EMBER * ember * (0.35 + 1.3 * grain(vec3(at.xz * 7.0, TIME * 1.5)));
 		} else {
 			// Looking into an unfinished shell.

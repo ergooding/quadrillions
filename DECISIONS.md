@@ -10,6 +10,22 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-31
 
+### Towers and spikes can be imbued with elements
+- **Decided by Evan:** besides fire, towers can be imbued with cold, which slows, lightning, which may stun, bounces around and does a small amount of damage, and poison, which hurts over time. The same comes on wall spikes as rewards from doctrines. All of it in the parametric, composable way that everything else is built. Cold slows by 25%.
+- **Agreed by Evan** ("yes to all recommendations"), from [the design](https://claude.ai/artifact/TLV4gWzHYebGKPqgx6npZF):
+  - One element per tower, on all three towers, and another one takes its place at full price. Fire used to be only for the Scatter Tower.
+  - Each is researched after Ballistics for the price of Incendiaries, and then paid for at each tower. Doctrines never hand one out for towers.
+  - Lightning is one bolt per shot, to three others at most, for 20% of the hit's damage each, with a chance of 20% to stun for 1 second, 2 for metal. Poison does half of the hit's damage again over 4 seconds, and only to the living. Those in heavy armor feel half of the cold.
+  - Three doctrines, Frost on the Nails, The Live Fence and Bitter Thorns, and a small modifier for each element. They stack, with each other and with Crown of Nails.
+  - Elements change how fast locals go, never which way, so the route preview stays true.
+  - Slowing, stunning and poison are counted in C++, and a siege in which everybody is slowed and poisoned may cost at most a tenth more. Measured in the cloud: about as much as without.
+- **Unconfirmed:**
+  - Names and texts of the technologies and small modifiers, the page "Elements" at the Chapel, and the letter E at towers.
+  - That cold and poison spikes also work on those who stand at the wall and strike it. That whoever a shock jumps to can be stunned too, by the chance of the spikes.
+  - The looks: locals turn blue or green and flicker, tips of spikes glow, and a lamp in the color of the element shows on the icon of a tower.
+  - That kills by poison count for the tower that poisoned last, but for nobody in a game that was saved and loaded in between.
+- **Not known yet:** how strong they are in a real game. That was only tested by scripts.
+
 ### Doctrines are strange rules, not percentages
 This replaces what "Policies and doctrines deepen over time" and "Policies and doctrines are small bonuses" say about doctrines. For policies both still hold.
 - **Decided by Evan:** the old doctrines were "poorly balanced and not enticing". They should "do weird specific things", such as a permanent change to one tower, rather than raise production in one place and lower it in another, because "part of the fun of a roguelike is seeing what build you end up with". And because it takes long to win some worlds, the reward for each must be significant.

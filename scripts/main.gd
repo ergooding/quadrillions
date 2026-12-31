@@ -1345,6 +1345,9 @@ func _improve(what: ImprovementData) -> void:
 	var waiting := _improvements.next_in(_selection.leading_buildings(), what)
 	if waiting.is_empty():
 		var busy := _selection.leading_buildings().filter(_improvements.is_improving.bind(what))
+		if busy.is_empty() and _selection.leading_buildings().any(_improvements.is_slot_busy.bind(what)):
+			_hud.show_message("Something else of that kind is being put in. Wait for it, or stop it.")
+			return
 		if busy.is_empty():
 			_hud.show_message("%s can't get any better." % what.display_name)
 			return

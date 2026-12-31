@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="BuildingData" load_steps=15 format=3]
+[gd_resource type="Resource" script_class="BuildingData" load_steps=19 format=3]
 
 [ext_resource type="Resource" path="res://resources/improvement_data/piercing.tres" id="piercing"]
 [ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="building_data"]
@@ -7,6 +7,10 @@
 [ext_resource type="Resource" path="res://resources/improvement_data/damage.tres" id="damage"]
 [ext_resource type="Resource" path="res://resources/improvement_data/speed.tres" id="speed"]
 [ext_resource type="Resource" path="res://resources/improvement_data/range.tres" id="range"]
+[ext_resource type="Resource" path="res://resources/improvement_data/fire.tres" id="fire"]
+[ext_resource type="Resource" path="res://resources/improvement_data/cold.tres" id="cold"]
+[ext_resource type="Resource" path="res://resources/improvement_data/lightning.tres" id="lightning"]
+[ext_resource type="Resource" path="res://resources/improvement_data/poison.tres" id="poison"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="PackedScene" path="res://resources/models/tower.glb" id="model"]
 [ext_resource type="Resource" path="res://resources/shot_looks/bolt.tres" id="look"]
@@ -33,7 +37,7 @@ hotkey = "T"
 cost = {"money": 30, "stone": 10, "timber": 20}
 footprint = Vector2i(1, 1)
 build_time = 4.0
-improvements = Array[ExtResource("improvement_data")]([ExtResource("damage"), ExtResource("speed"), ExtResource("range"), ExtResource("piercing")])
+improvements = Array[ExtResource("improvement_data")]([ExtResource("damage"), ExtResource("speed"), ExtResource("range"), ExtResource("piercing"), ExtResource("fire"), ExtResource("cold"), ExtResource("lightning"), ExtResource("poison")])
 repair_time = 10.0
 color = Color(0.9, 0.15, 0.15, 1)
 model = ExtResource("model")

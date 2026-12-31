@@ -122,6 +122,8 @@ var _bodies: Array[HordeUnit] = []
 var _organic_rest: float = 0.0
 ## How many natives have died since the last tithe. See Creed.
 var _since_tithe: int = 0
+## True for those that a shot through several hits after the first.
+var _is_along: bool = false
 ## What the ground around the player's buildings does to them.
 var _hard_ground: HardGround = null
 ## Knows where the player can build. Set by main.gd.
@@ -529,6 +531,8 @@ func _update_units(delta: float) -> void:
 		has_field.append(1 if _fields.has(data) else 0)
 	var todo := swarm.step(
 		delta, _frame, turns, has_field, not _holding.is_empty(), Terrain.shown_heights())
+	for u: HordeUnit in todo[5]:
+		_look_at_poisoned(u)
 	for i: int in todo[0]:
 		_update_special(units[i], i, turns, delta)
 	for u: HordeUnit in todo[1]:
@@ -592,24 +596,36 @@ func _settle() -> void:
 			u.attack_target = wall
 
 
-## One who is under the effect of a hit, goes for a unit or fights one, lives in a territory or
+## One whose poison is over, or has killed it.
+func _look_at_poisoned(u: HordeUnit) -> void:
+	var is_dead := u.hp <= 0.0
+	_note_poison(u, is_dead)
+	if is_dead:
+		_count_kill(u, u.poisoned_by)
+		var blow := Blow.new(Blow.Cause.HIT, u.facing)
+		_die(u, true, blow, 1.0)
+	u.poisoned_by = null
+
+
+## Tell the recorder what poison did to one, all at once.
+func _note_poison(u: HordeUnit, has_killed: bool = false) -> void:
+	if u.poison_dealt > 0.0 and recorder != null:
+		recorder.dealt(u.poisoned_by, u.data, u.poison_dealt, has_killed, u.position)
+	u.poison_dealt = 0.0
+
+
+## One who is afraid, goes for a unit or fights one, lives in a territory or
 ## mends others. Swarm.step has done nothing for it.
 func _update_special(u: HordeUnit, i: int, turns: int, delta: float) -> void:
 	if u.flight != null:
 		return
 	if u.braced > 0.0:
 		u.braced -= delta
-	if u.is_affected:
-		var time := u.recover(delta)
-		if u.afraid_for > 0.0:
-			_run_off(u, time)
-			return
-		if time == 0.0:
-			u.velocity = Vector3.ZERO
-			return
-		_update_one(u, i, turns, time)
+	var time := delta * u.pace()
+	if u.afraid_for > 0.0:
+		_run_off(u, time)
 	else:
-		_update_one(u, i, turns, delta)
+		_update_one(u, i, turns, time)
 
 
 func _update_one(u: HordeUnit, i: int, turns: int, delta: float) -> void:
@@ -915,8 +931,30 @@ func _update_attacking(u: HordeUnit) -> void:
 			attack)
 		# hit_building may have freed the node; guard below catches it next tick.
 		if thorns != null and not attack.is_ranged():
-			damage_unit(
-				u, thorns.damage, -u.facing, null, null, 0.0, ThornsAbility.TYPES)
+			_prick(u, thorns, thorns.damage, -u.facing)
+
+
+## One has struck something with thorns by hand.
+func _prick(
+		u: HordeUnit, thorns: ThornsAbility, damage: float, way: Vector3,
+		count: KillCount = null) -> void:
+	if damage > 0.0:
+		damage_unit(u, damage, way, null, count, 0.0, ThornsAbility.TYPES)
+	for element: Element in thorns.elements:
+		var effect := element.of_near()
+		if effect == null or u.state == HordeUnit.State.DEAD:
+			continue
+		if effect.stuns <= 0.0:
+			affect(u, effect, u.position - way)
+		elif u.can_be_shaken():
+			shock(u, element, count)
+
+
+## The spikes of a wall stun one for certain, and that jumps on if it does.
+func shock(u: HordeUnit, element: Element, count: KillCount = null) -> void:
+	var effect := element.of_near()
+	u.stun(effect)
+	leap(u, u.drawn_position(), 0.0, effect, element.color, count)
 
 
 ## One who waits for room at a building shoots over the others, or presses on from behind.
@@ -1037,9 +1075,9 @@ func _update_fighting(u: HordeUnit) -> void:
 			Blow.new(Blow.Cause.HIT, spot - u.drawn_position()), attack.types)
 		var thorns := ThornsAbility.of(foe.data)
 		if thorns != null and not attack.is_ranged():
-			damage_unit(
-				u, thorns.damage * Progress.factor(StatBonus.Stat.UNIT_DAMAGE),
-				u.position - foe.position, null, foe.count, 0.0, ThornsAbility.TYPES)
+			_prick(
+				u, thorns, thorns.damage * Progress.factor(StatBonus.Stat.UNIT_DAMAGE),
+				u.position - foe.position, foe.count)
 
 
 func _enter_attack(u: HordeUnit, target: Node3D) -> void:
@@ -1238,6 +1276,7 @@ func strike(
 		count: KillCount = null, from: Vector3 = Vector3.INF) -> void:
 	if from == Vector3.INF:
 		from = at - way
+	var aimed_at := unit
 	# Before anybody is hurt, so that the dead fly too.
 	if attack.push != null:
 		explode(at, attack.push, attack.shot_color)
@@ -1254,8 +1293,59 @@ func strike(
 	if unit != null:
 		damage_unit(
 			unit, damage * attack.share_at(from, unit.spot_towards(from)), way, attack, count)
+	for element: Element in attack.elements:
+		var effect := element.of_hit()
+		if effect != null and effect.jumps > 0 and not _is_along:
+			var share := attack.share_at(from, at)
+			_strike_on(aimed_at, at, damage * share, effect, element.color, way, count)
 	if attack.ignites > 0.0:
 		ignited.emit(at, attack.splash, attack.ignites, true)
+
+
+## A hit that jumps on begins with whom it was aimed at, or else with whoever is closest to there.
+func _strike_on(
+		unit: HordeUnit, at: Vector3, damage: float, effect: HitEffect, color: Color, way: Vector3,
+		count: KillCount) -> void:
+	if unit == null or unit.is_building():
+		unit = _next_to(at, effect.jump_reach, [])
+		if unit == null:
+			return
+	affect(unit, effect, unit.position - way)
+	leap(unit, unit.drawn_position(), damage, effect, color, count)
+
+
+## Jump on from one to others, each close to the last, and hurt them. damage is that of the hit.
+func leap(
+		unit: HordeUnit, from: Vector3, damage: float, effect: HitEffect, color: Color,
+		count: KillCount = null) -> void:
+	var touched: Array[HordeUnit] = [unit]
+	var line := PackedVector3Array([_middle_of(unit)])
+	var hurt := damage * effect.jump_share + effect.jump_damage
+	for i: int in range(effect.jumps):
+		var next := _next_to(from, effect.jump_reach, touched)
+		if next == null:
+			break
+		touched.append(next)
+		line.append(_middle_of(next))
+		var spot := next.drawn_position()
+		damage_unit(next, hurt, spot - from, null, count)
+		affect(next, effect, from)
+		from = spot
+	shots.bolt(line, color)
+
+
+## The native closest to a spot, apart from some, or null. Never a building.
+func _next_to(at: Vector3, reach: float, without: Array[HordeUnit]) -> HordeUnit:
+	for other: HordeUnit in index.closest(at, reach, without.size() + 1):
+		if not other.is_building() and other not in without:
+			return other
+	return null
+
+
+func _middle_of(unit: HordeUnit) -> Vector3:
+	var result := unit.drawn_position()
+	result.y = unit.floor_height + unit.data.height * unit.size * 0.6
+	return result
 
 
 ## The splash of an attack that gets weaker outwards and with everybody it hits. Whom it was aimed
@@ -1287,6 +1377,7 @@ func pierce(
 		count: KillCount = null) -> Vector3:
 	var from := Vector3(muzzle.x, 0.0, muzzle.z)
 	var way := Vector3(at.x, 0.0, at.z) - from
+	_is_along = false
 	var end := from + way.normalized() * maxf(attack.reach, way.length())
 	for unit: HordeUnit in index.around(
 		(from + end) * 0.5, from.distance_to(end) * 0.5 + attack.line
@@ -1298,6 +1389,8 @@ func pierce(
 			and Terrain.is_cliff_between(from, spot)
 		):
 			strike(unit, spot, damage, attack, way, count)
+			_is_along = true   # one shot jumps on once
+	_is_along = false
 	return Vector3(end.x, Terrain.ground_height(end) + 0.5, end.z)
 
 
@@ -1317,11 +1410,14 @@ func others_in_reach(
 	return result.slice(0, attack.salvo - 1)
 
 
-## A native feels what a hit or an aura from a spot does to it.
-func affect(unit: HordeUnit, effect: HitEffect, from: Vector3) -> void:
+## A native feels what a hit or an aura from a spot does to it. dealt is the damage of that hit
+## before armor.
+func affect(
+		unit: HordeUnit, effect: HitEffect, from: Vector3, dealt: float = 0.0,
+		count: KillCount = null) -> void:
 	if unit.state == HordeUnit.State.DEAD:
 		return
-	unit.suffer(effect, from)
+	unit.suffer(effect, from, dealt, count)
 	if unit.is_building():
 		return
 	if unit.afraid_for > 0.0:
@@ -1442,13 +1538,14 @@ func damage_unit(
 		amount *= attack.against_heavy
 	if not unit.is_building():
 		amount *= _hard_ground.force_on(unit)
-	if unit.marked_for > 0.0:
-		amount *= 1.0 + unit.marked_by
 	if _has_shields and ShieldAbility.stops(attack) and not unit.is_building():
 		var stopped := _covered(unit)
 		amount *= 1.0 - stopped
 		if stopped >= SHOWN_COVER and unit.is_seen:
 			shots.glint(unit.drawn_position(), unit.data.height)
+	var dealt := amount   # poison is marked by itself
+	if unit.marked_for > 0.0:
+		amount *= 1.0 + unit.marked_by
 	var taken := AttackAbility.damage_to(
 		unit.data, amount, types if attack == null else attack.types,
 		minf(pierced + unit.corroded, 1.0))
@@ -1459,9 +1556,16 @@ func damage_unit(
 	var lost := 1.0 - unit.hp / unit.most_hp
 	unit.hp -= taken
 	if unit.hp <= 0.0:
-		felled += unit.data.max_health
-	elif attack != null and attack.on_hit != null:
-		affect(unit, attack.on_hit, unit.position - way)
+		if unit.is_building():
+			felled += unit.data.max_health
+	elif attack != null:
+		if attack.on_hit != null:
+			affect(unit, attack.on_hit, unit.position - way)
+		if not attack.elements.is_empty() and not unit.is_building():
+			for element: Element in attack.elements:
+				var effect := element.of_hit()
+				if effect != null and effect.jumps == 0:   # the others are up to strike
+					affect(unit, effect, unit.position - way, dealt, count)
 	if unit.territory != null:
 		unit.territory.provoke()
 	if unit.is_building():
@@ -1471,14 +1575,22 @@ func damage_unit(
 				count.wrecked += 1
 			_tear_down(unit)
 	elif unit.hp <= 0.0:
-		if count != null:
-			if count.is_tower and Progress.creed.is_offering():
-				Economy.try_spend({Economy.MONEY: roundi(Progress.creed.offering_price)})
-			count.kills += 1
+		_note_poison(unit)
+		_count_kill(unit, count)
 		_die(unit, true, _blow_of(
 			unit, way, taken, attack.types if attack != null else types), lost)
 	else:
 		deaths.hurt(unit)
+
+
+## One of the player's has killed a native, or nobody in particular has.
+func _count_kill(unit: HordeUnit, count: KillCount) -> void:
+	felled += unit.data.max_health
+	if count == null:
+		return
+	if count.is_tower and Progress.creed.is_offering():
+		Economy.try_spend({Economy.MONEY: roundi(Progress.creed.offering_price)})
+	count.kills += 1
 
 
 ## Hurt one that is on fire, or stands in it.

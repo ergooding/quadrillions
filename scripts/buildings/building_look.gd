@@ -154,7 +154,7 @@ func _build() -> void:
 		if joins_up() and WallSpikes.has(data):
 			for part: String in ["post", "arm", "diagonal", "straight"]:
 				var shown := _model.get_node(part) as MeshInstance3D
-				shown.mesh = WallSpikes.on(shown.mesh, part)
+				shown.mesh = WallSpikes.on(shown.mesh, part, WallSpikes.elements_of(data))
 	else:
 		_build_stand_in()
 	_model.rotation.y += BuildingData.angle_of(facing)
@@ -432,12 +432,15 @@ func join_wall(wall: BuildingData, sides: int) -> void:
 		_wall_ends = null
 	if sides == 0 or wall.model == null:
 		return
-	var kind := [wall, WallSpikes.has(wall)]
+	var elements: Array[Element] = []
+	if WallSpikes.has(wall):
+		elements = WallSpikes.elements_of(wall)
+	var kind := [wall, WallSpikes.has(wall), elements]
 	if not _arms.has(kind):
 		var model := wall.model.instantiate()
 		_arms[kind] = ["arm", "diagonal"].map(func(part: String) -> Mesh:
 			var mesh := (model.get_node(part) as MeshInstance3D).mesh
-			return WallSpikes.on(mesh, part) if kind[1] else mesh)
+			return WallSpikes.on(mesh, part, elements) if kind[1] else mesh)
 		model.free()
 	_wall_ends = Node3D.new()
 	_wall_ends.visible = _own_materials.is_empty()

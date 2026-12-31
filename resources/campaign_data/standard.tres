@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="CampaignRecipe" load_steps=63 format=3]
+[gd_resource type="Resource" script_class="CampaignRecipe" load_steps=69 format=3]
 
 [ext_resource type="Script" path="res://scripts/campaign/campaign_recipe.gd" id="campaign_recipe"]
 [ext_resource type="Resource" path="res://resources/world_types/verdant.tres" id="verdant"]
@@ -28,6 +28,9 @@
 [ext_resource type="Resource" path="res://resources/doctrines/blistered_feet.tres" id="blistered_feet"]
 [ext_resource type="Resource" path="res://resources/doctrines/rising_congregation.tres" id="rising_congregation"]
 [ext_resource type="Resource" path="res://resources/doctrines/crown_of_nails.tres" id="crown_of_nails"]
+[ext_resource type="Resource" path="res://resources/doctrines/frost_on_the_nails.tres" id="frost_on_the_nails"]
+[ext_resource type="Resource" path="res://resources/doctrines/the_live_fence.tres" id="the_live_fence"]
+[ext_resource type="Resource" path="res://resources/doctrines/bitter_thorns.tres" id="bitter_thorns"]
 [ext_resource type="Resource" path="res://resources/doctrines/narrow_is_the_gate.tres" id="narrow_is_the_gate"]
 [ext_resource type="Resource" path="res://resources/doctrines/homes_in_the_wall.tres" id="homes_in_the_wall"]
 [ext_resource type="Resource" path="res://resources/doctrines/nothing_is_wasted.tres" id="nothing_is_wasted"]
@@ -45,6 +48,9 @@
 [ext_resource type="Resource" path="res://resources/modifiers/stubborn_shells.tres" id="stubborn_shells"]
 [ext_resource type="Resource" path="res://resources/modifiers/hardened_slugs.tres" id="hardened_slugs"]
 [ext_resource type="Resource" path="res://resources/modifiers/slow_wicks.tres" id="slow_wicks"]
+[ext_resource type="Resource" path="res://resources/modifiers/borrowed_winters.tres" id="borrowed_winters"]
+[ext_resource type="Resource" path="res://resources/modifiers/damp_stockings.tres" id="damp_stockings"]
+[ext_resource type="Resource" path="res://resources/modifiers/second_helpings.tres" id="second_helpings"]
 [ext_resource type="Resource" path="res://resources/modifiers/tall_footings.tres" id="tall_footings"]
 [ext_resource type="Resource" path="res://resources/modifiers/eager_masonry.tres" id="eager_masonry"]
 [ext_resource type="Resource" path="res://resources/modifiers/buttressed_towers.tres" id="buttressed_towers"]
@@ -77,5 +83,5 @@ first_danger = 0.64
 danger_per_ring = 0.3
 starting_stock = {"money": 150, "stone": 50, "timber": 50}
 infrastructure = Array[ExtResource("faction_asset")]([ExtResource("orbital_dock"), ExtResource("refinery"), ExtResource("gene_archive"), ExtResource("garrison")])
-doctrines = Array[ExtResource("faction_asset")]([ExtResource("held_breath"), ExtResource("choir_of_barrels"), ExtResource("loaves_and_shells"), ExtResource("the_long_fall"), ExtResource("candle_tithe"), ExtResource("blistered_feet"), ExtResource("rising_congregation"), ExtResource("crown_of_nails"), ExtResource("narrow_is_the_gate"), ExtResource("homes_in_the_wall"), ExtResource("nothing_is_wasted"), ExtResource("one_body"), ExtResource("named_in_the_ledger"), ExtResource("forty_towers"), ExtResource("dread_example"), ExtResource("walking_altar"), ExtResource("interest_on_faith"), ExtResource("burnt_offerings"), ExtResource("the_hundredth_lamb"), ExtResource("market_day"), ExtResource("the_kept_tally")])
-modifiers = Array[ExtResource("faction_asset")]([ExtResource("waxed_shot"), ExtResource("stubborn_shells"), ExtResource("hardened_slugs"), ExtResource("slow_wicks"), ExtResource("tall_footings"), ExtResource("eager_masonry"), ExtResource("buttressed_towers"), ExtResource("shouldered_walls"), ExtResource("wider_parish"), ExtResource("greased_footings"), ExtResource("oiled_boards"), ExtResource("brisk_digestion"), ExtResource("extra_eyes"), ExtResource("padded_elbows"), ExtResource("taste_for_towers"), ExtResource("frugal_striders"), ExtResource("regular_customers"), ExtResource("deeper_hods"), ExtResource("longer_arms"), ExtResource("third_bunks"), ExtResource("careful_butchery")])
+doctrines = Array[ExtResource("faction_asset")]([ExtResource("held_breath"), ExtResource("choir_of_barrels"), ExtResource("loaves_and_shells"), ExtResource("the_long_fall"), ExtResource("candle_tithe"), ExtResource("blistered_feet"), ExtResource("rising_congregation"), ExtResource("crown_of_nails"), ExtResource("narrow_is_the_gate"), ExtResource("homes_in_the_wall"), ExtResource("nothing_is_wasted"), ExtResource("one_body"), ExtResource("named_in_the_ledger"), ExtResource("forty_towers"), ExtResource("dread_example"), ExtResource("walking_altar"), ExtResource("interest_on_faith"), ExtResource("burnt_offerings"), ExtResource("the_hundredth_lamb"), ExtResource("market_day"), ExtResource("the_kept_tally"), ExtResource("frost_on_the_nails"), ExtResource("the_live_fence"), ExtResource("bitter_thorns")])
+modifiers = Array[ExtResource("faction_asset")]([ExtResource("waxed_shot"), ExtResource("stubborn_shells"), ExtResource("hardened_slugs"), ExtResource("slow_wicks"), ExtResource("tall_footings"), ExtResource("eager_masonry"), ExtResource("buttressed_towers"), ExtResource("shouldered_walls"), ExtResource("wider_parish"), ExtResource("greased_footings"), ExtResource("oiled_boards"), ExtResource("brisk_digestion"), ExtResource("extra_eyes"), ExtResource("padded_elbows"), ExtResource("taste_for_towers"), ExtResource("frugal_striders"), ExtResource("regular_customers"), ExtResource("deeper_hods"), ExtResource("longer_arms"), ExtResource("third_bunks"), ExtResource("careful_butchery"), ExtResource("borrowed_winters"), ExtResource("damp_stockings"), ExtResource("second_helpings")])

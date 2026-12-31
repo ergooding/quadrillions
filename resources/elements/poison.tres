@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="Element" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/element.gd" id="element"]
+[ext_resource type="Script" path="res://scripts/abilities/hit_effect.gd" id="hit_effect"]
+
+[sub_resource type="Resource" id="Hit"]
+script = ExtResource("hit_effect")
+poisons = 0.5
+poison_time = 4.0
+
+[sub_resource type="Resource" id="Near"]
+script = ExtResource("hit_effect")
+stings = 1.5
+sting_time = 3.0
+
+[resource]
+script = ExtResource("element")
+id = "poison"
+display_name = "Poison"
+color = Color(0.55, 0.95, 0.25, 1)
+hit = SubResource("Hit")
+near = SubResource("Near")

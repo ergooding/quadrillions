@@ -5,7 +5,7 @@ Work that has to be done for thousands of natives or for every cell of the map, 
 | Class | Does | Used by |
 |---|---|---|
 | `FlowCore` | the heights of a flow field, and every step of a native | `FlowField`, `FlowGround` |
-| `Swarm` | all natives at once: moving, targets, buckets, the thrown and the dead, their pictures | `HordeManager`, `TowerSystem`, `EnemyIndex` |
+| `Swarm` | all natives at once: moving, being slowed, stunned and poisoned, targets, buckets, the thrown and the dead, their pictures | `HordeManager`, `TowerSystem`, `EnemyIndex` |
 | `SwarmBody`, `WeaponCore`, `FlightCore` | the numbers of one native, one weapon and one flight, which scripts extend | `FlowBody`, `Weapon`, `Flight` |
 | `GroundMesher` | the triangles of the ground | `GroundField` |
 | `Flood` | the nearest deposit on foot | `Gathering` |

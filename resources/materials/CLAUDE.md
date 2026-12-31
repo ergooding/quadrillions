@@ -31,6 +31,7 @@ Why: "What something is made of follows from its model", "Buildings are metal, w
 | `tiles` | which tiles of `made.png` show it |
 | `living_from` | the share from which a body counts as it |
 | `flammability`, `burn_time`, `heat` | how it burns, see [fire](../../scripts/fire/CLAUDE.md) |
+| `is_poisonable`, `conducts` | whether [poison](../elements) works on it, and how much longer a shock stuns it |
 | `hit`, `blow` | the `SoundKind` of a shot and of a blow by hand that lands on it |
 
 For something new that follows from a material, such as damage by acid, add a property to `scripts/substance.gd`, set it in every file, and let the rule ask `made_of()`. Never ask for an `id`.

@@ -14,6 +14,7 @@ const SAVED: Array[StringName] = [
 	&"waited", &"post", &"think_left", &"chase_left", &"keeps_in",
 	&"stray_wait", &"is_affected", &"slowed_for", &"slowed_by", &"marked_for", &"marked_by",
 	&"stunned_for", &"afraid_for", &"afraid_of", &"steady_for", &"corroded", &"floor_height",
+	&"poison_left", &"poison_rate", &"stung_for", &"stung_by",
 	&"mend_left", &"walked", &"size", &"facing",
 	&"trodden", &"trod_at",
 ]
@@ -30,6 +31,8 @@ var data: EnemyData = null:
 		is_shielder = value.shields
 		is_splat = value.splats
 		is_house = is_building()
+		is_living = value.is_living
+		is_heavy = value.is_heavy
 		reach = value.unit_reach
 		var armor := ArmorAbility.of(value)
 		crowds = 1.0 / maxi(armor.shares if armor != null else 1, 1)
@@ -45,7 +48,13 @@ var data: EnemyData = null:
 # waited            seconds since it last moved, because in a large horde they take turns; see
 #                   HordeManager
 # stray_wait        seconds until it may leave the way of its wave again. See Holding
-# is_affected       under the effect of something that hit it. See HitEffect
+# is_affected       under the effect of something that hit it. See HitEffect. What that is, is
+#                   counted down there too, by recover: seconds left of being slowed, marked,
+#                   stunned and afraid, how strong the first two are (slowed_by, marked_by), and
+#                   until it can be stunned or frightened again (steady_for)
+# poison_left, poison_rate  the damage that poison still does to it, and how much per second
+# stung_for, stung_by  seconds left of poison that doesn't add up, and its damage per second
+# poison_dealt      what both did since HordeManager last told the recorder
 # is_seen           false while the player can't see it. See Vision
 # floor_height      the height it is drawn at
 # walked, pose      how far it has walked, for its steps, and the pose it is drawn in
@@ -119,15 +128,10 @@ var trodden: float = 0.0
 var trod_at: float = 0.0
 var stalls_seen: PackedInt64Array = []
 
-## What hits do to it, see HitEffect: seconds left of each, how strong it is, and until it can be stunned or frightened again.
-var slowed_for: float = 0.0
-var slowed_by: float = 0.0
-var marked_for: float = 0.0
-var marked_by: float = 0.0
-var stunned_for: float = 0.0
-var afraid_for: float = 0.0
+## What it runs from while it is afraid.
 var afraid_of: Vector3 = Vector3.ZERO
-var steady_for: float = 0.0
+## Counts it if poison kills it, or null.
+var poisoned_by: KillCount = null
 ## The share of its armor that is gone.
 var corroded: float = 0.0
 
@@ -147,42 +151,46 @@ func spot_towards(_from: Vector3) -> Vector3:
 	return drawn_position()
 
 
-## Take on what a hit does. What throws it or makes it run is up to HordeManager.
-func suffer(effect: HitEffect, from: Vector3) -> void:
+## Take on what a hit does. What throws it or makes it run is up to HordeManager. dealt is the
+## damage of that hit before armor, and count that of whoever did it, for poison.
+func suffer(
+		effect: HitEffect, from: Vector3, dealt: float = 0.0, count: KillCount = null) -> void:
 	corroded = minf(corroded + effect.corrodes, 1.0)
 	if effect.marks > 0.0 and (marked_for <= 0.0 or effect.marks >= marked_by):
 		marked_for = effect.mark_time
 		marked_by = effect.marks
-	if effect.slows > 0.0 and (slowed_for <= 0.0 or effect.slows >= slowed_by):
-		slowed_for = effect.slow_time
-		slowed_by = effect.slows
-	if steady_for <= 0.0 and not is_building():
-		if effect.stuns > 0.0 and data.weight >= effect.stuns_from:
-			stunned_for = effect.stuns
-			steady_for = effect.stuns + HitEffect.SHAKES_OFF
-		elif effect.frightens > 0.0 and data.weight <= effect.frightens_to:
-			afraid_for = effect.frightens
-			afraid_of = from
-			steady_for = effect.frightens + HitEffect.SHAKES_OFF
+	if effect.slows > 0.0:
+		slow(effect.slows * (effect.slows_heavy if is_heavy else 1.0), effect.slow_time)
+	if is_living and not is_building():
+		if effect.poisons > 0.0 and dealt > 0.0:
+			poison_left += dealt * effect.poisons
+			poison_rate = poison_left / effect.poison_time
+			poisoned_by = count
+		if effect.stings > 0.0:
+			stung_by = maxf(effect.stings, stung_by if stung_for > 0.0 else 0.0)
+			stung_for = maxf(stung_for, effect.sting_time)
+	if effect.stuns > 0.0:
+		if effect.stun_chance >= 1.0 or randf() < effect.stun_chance:
+			stun(effect)
+	elif effect.frightens > 0.0 and can_be_shaken() and data.weight <= effect.frightens_to:
+		afraid_for = effect.frightens
+		afraid_of = from
+		steady_for = effect.frightens + HitEffect.SHAKES_OFF
 	is_affected = true
 
 
-## Time goes on. Returns how much of it is left for what it does itself.
-func recover(delta: float) -> float:
-	slowed_for = maxf(slowed_for - delta, 0.0)
-	marked_for = maxf(marked_for - delta, 0.0)
-	stunned_for = maxf(stunned_for - delta, 0.0)
-	afraid_for = maxf(afraid_for - delta, 0.0)
-	steady_for = maxf(steady_for - delta, 0.0)
-	is_affected = slowed_for + marked_for + stunned_for + afraid_for + steady_for > 0.0
-	return delta * pace()
+## It can't do anything for a while, unless it is too heavy for that or was stunned a moment ago.
+func stun(effect: HitEffect) -> void:
+	if not can_be_shaken() or data.weight < effect.stuns_from:
+		return
+	stunned_for = effect.stuns * (data.conducts if effect.is_electric else 1.0)
+	steady_for = stunned_for + HitEffect.SHAKES_OFF
+	is_affected = true
 
 
-## The share of its speed that is left.
-func pace() -> float:
-	if stunned_for > 0.0:
-		return 0.0
-	return 1.0 - slowed_by if slowed_for > 0.0 else 1.0
+## Whether it can be stunned or frightened now.
+func can_be_shaken() -> bool:
+	return steady_for <= 0.0 and not is_building()
 
 
 ## True if it stands still for good. See NativeBuilding.

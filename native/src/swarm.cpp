@@ -1,6 +1,7 @@
 #include "swarm.h"
 
 #include <godot_cpp/variant/basis.hpp>
+#include <godot_cpp/variant/utility_functions.hpp>
 
 #include <cmath>
 #include <limits>
@@ -43,6 +44,18 @@ void SwarmBody::_bind_methods() {
 	BIND_FIELD(SwarmBody, INT, pose)
 	BIND_FIELD(SwarmBody, BOOL, is_seen)
 	BIND_FIELD(SwarmBody, BOOL, is_affected)
+	BIND_FIELD(SwarmBody, FLOAT, slowed_for)
+	BIND_FIELD(SwarmBody, FLOAT, slowed_by)
+	BIND_FIELD(SwarmBody, FLOAT, marked_for)
+	BIND_FIELD(SwarmBody, FLOAT, marked_by)
+	BIND_FIELD(SwarmBody, FLOAT, stunned_for)
+	BIND_FIELD(SwarmBody, FLOAT, afraid_for)
+	BIND_FIELD(SwarmBody, FLOAT, steady_for)
+	BIND_FIELD(SwarmBody, FLOAT, poison_left)
+	BIND_FIELD(SwarmBody, FLOAT, poison_rate)
+	BIND_FIELD(SwarmBody, FLOAT, stung_for)
+	BIND_FIELD(SwarmBody, FLOAT, stung_by)
+	BIND_FIELD(SwarmBody, FLOAT, poison_dealt)
 	BIND_FIELD(SwarmBody, FLOAT, crowds)
 	BIND_FIELD(SwarmBody, FLOAT, reach)
 	BIND_FIELD(SwarmBody, VECTOR3, foe_at)
@@ -62,12 +75,46 @@ void SwarmBody::_bind_methods() {
 	BIND_FIELD(SwarmBody, BOOL, is_house)
 	BIND_FIELD(SwarmBody, BOOL, is_shielder)
 	BIND_FIELD(SwarmBody, BOOL, is_splat)
+	BIND_FIELD(SwarmBody, BOOL, is_living)
+	BIND_FIELD(SwarmBody, BOOL, is_heavy)
+	ClassDB::bind_method(D_METHOD("slow", "by", "seconds"), &SwarmBody::slow);
+	ClassDB::bind_method(D_METHOD("pace"), &SwarmBody::pace);
+	ClassDB::bind_method(D_METHOD("recover", "delta"), &SwarmBody::recover);
 	ClassDB::bind_method(D_METHOD("set_arm", "value"), &SwarmBody::set_arm);
 	ClassDB::bind_method(D_METHOD("get_arm"), &SwarmBody::get_arm);
 	ADD_PROPERTY(PropertyInfo(Variant::OBJECT, "arm", PROPERTY_HINT_RESOURCE_TYPE, "WeaponCore"), "set_arm", "get_arm");
 	ClassDB::bind_method(D_METHOD("set_flying", "value"), &SwarmBody::set_flying);
 	ClassDB::bind_method(D_METHOD("get_flying"), &SwarmBody::get_flying);
 	ADD_PROPERTY(PropertyInfo(Variant::OBJECT, "flying", PROPERTY_HINT_RESOURCE_TYPE, "FlightCore"), "set_flying", "get_flying");
+}
+
+// It loses a share of its speed for some seconds. The strongest counts.
+void SwarmBody::slow(double by, double seconds) {
+	if (by > 0.0 && (slowed_for <= 0.0 || by >= slowed_by)) {
+		slowed_for = by > slowed_by || slowed_for <= 0.0 ? seconds : std::max(slowed_for, seconds);
+		slowed_by = by;
+		is_affected = true;
+	}
+}
+
+// Time goes on for what hits have done to it, and poison takes its health. Whoever calls this has to
+// see to it if none is left.
+void SwarmBody::recover(double delta) {
+	if (is_poisoned()) {
+		const double drop = poison_left > 0.0 ? std::min(poison_rate * delta, poison_left) : 0.0;
+		const double sting = stung_for > 0.0 ? stung_by * std::min(delta, stung_for) : 0.0;
+		const double taken = std::min((drop + sting) * (marked_for > 0.0 ? 1.0 + marked_by : 1.0), hp);
+		poison_left = std::max(poison_left - drop, 0.0);
+		stung_for = std::max(stung_for - delta, 0.0);
+		hp -= taken;
+		poison_dealt += taken;
+	}
+	slowed_for = std::max(slowed_for - delta, 0.0);
+	marked_for = std::max(marked_for - delta, 0.0);
+	stunned_for = std::max(stunned_for - delta, 0.0);
+	afraid_for = std::max(afraid_for - delta, 0.0);
+	steady_for = std::max(steady_for - delta, 0.0);
+	is_affected = slowed_for + marked_for + stunned_for + afraid_for + steady_for > 0.0 || is_poisoned();
 }
 
 void Swarm::_bind_methods() {
@@ -79,6 +126,7 @@ void Swarm::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("add", "body"), &Swarm::add);
 	ClassDB::bind_method(D_METHOD("drop_dead"), &Swarm::drop_dead);
 	ClassDB::bind_method(D_METHOD("step", "delta", "frame", "turns", "has_field", "can_draw", "heights"), &Swarm::step);
+	ClassDB::bind_method(D_METHOD("touch", "turn", "turns", "delta", "cells", "effects"), &Swarm::touch);
 	ClassDB::bind_method(D_METHOD("add_mover", "body"), &Swarm::add_mover);
 	ClassDB::bind_method(D_METHOD("fly_dead", "dead", "delta", "heights"), &Swarm::fly_dead);
 	ClassDB::bind_method(
@@ -198,13 +246,13 @@ PackedInt32Array Swarm::drop_dead() {
 
 // What everybody does by themselves in a tick. Returns whom the scripts have to take care of:
 // the numbers of those with something special to do, and then those who land, those who may
-// strike or should look at what they attack, those whose shot is ready on their way, and those
-// who may look for a unit to go for.
+// strike or should look at what they attack, those whose shot is ready on their way, those who may
+// look for a unit to go for, and those whose poison has killed them or is over.
 Array Swarm::step(
 		double delta, int frame, int turns, const PackedByteArray &has_field, bool can_draw,
 		const PackedFloat32Array &heights) {
 	PackedInt32Array special;
-	Array landed, striking, shooting, looking;
+	Array landed, striking, shooting, looking, poisoned;
 	movers.assign(has_field.size(), {});
 	const float *shown_ground = heights.ptr();
 	for (int i = 0; i < int(bodies.size()); i++) {
@@ -218,11 +266,28 @@ Array Swarm::step(
 			b.leave_place();
 			continue;
 		}
+		// What it does itself takes longer when it is slowed.
+		double time = delta;
+		if (b.is_affected && b.state != DEAD) {
+			b.recover(delta);
+			if (b.poison_dealt > 0.0 && (b.hp <= 0.0 || !b.is_poisoned())) {
+				poisoned.push_back(bodies[i]);
+				if (b.hp <= 0.0) {
+					continue;
+				}
+			}
+			time = delta * b.pace();
+			if (time <= 0.0 && b.afraid_for <= 0.0) {
+				b.velocity = Vector3();
+				b.braced = std::max(b.braced - delta, 0.0);
+				continue;
+			}
+		}
 		if (b.is_moving_up) {
-			move_up(b, delta, shown_ground);
+			move_up(b, time, shown_ground);
 		}
 		b.impatient_for = std::max(b.impatient_for - delta, 0.0);
-		if (b.is_affected || b.is_after || b.is_at_home || b.is_mender || b.is_at_unit) {
+		if (b.afraid_for > 0.0 || b.is_after || b.is_at_home || b.is_mender || b.is_at_unit) {
 			special.push_back(i);
 			continue;
 		}
@@ -231,24 +296,24 @@ Array Swarm::step(
 		}
 		const bool looks_now = (frame + i) % every == 0;
 		if (b.state == MOVING) {
-			b.stray_wait -= delta;
+			b.stray_wait -= time;
 			if (has_field[b.kind] != 0) {
 				if (looks_now && can_draw && b.stray_wait <= 0.0) {
 					looking.push_back(bodies[i]);
 				}
-				b.waited += delta;
+				b.waited += time;
 				if ((frame + i) % turns == 0) {
 					movers[b.kind].push_back(&b);
 				}
 			}
 			if (b.is_shooter) {
-				b.arm->tick(delta);
+				b.arm->tick(time);
 				if (b.arm->is_ready()) {
 					shooting.push_back(bodies[i]);
 				}
 			}
 		} else if (b.state == ATTACKING) {
-			b.arm->tick(delta);
+			b.arm->tick(time);
 			if (looks_now) {
 				const Vector3 at = b.drawn();
 				b.floor_height = height_in(shown_ground, size, at.x, at.z);
@@ -258,7 +323,39 @@ Array Swarm::step(
 			}
 		}
 	}
-	return Array::make(special, landed, striking, shooting, looking);
+	return Array::make(special, landed, striking, shooting, looking, poisoned);
+}
+
+// What the ground does to whoever stands on it. cells has for each cell 0 or the number of an effect,
+// counted from 1, and each effect is [slows, the same for heavy ones, seconds, stings per second,
+// seconds, chance per second of being stunned]. Everybody has a turn once in so many calls, and delta is the time in between.
+// Returns, one after the other, those who are to be stunned and the numbers of the effects.
+Array Swarm::touch(int turn, int turns, double delta, const PackedByteArray &cells, const Array &effects) {
+	Array stunned;
+	const uint8_t *cell = cells.ptr();
+	std::vector<PackedFloat32Array> all;
+	for (int i = 0; i < effects.size(); i++) {
+		all.push_back(effects[i]);
+	}
+	for (int i = turn % turns; i < int(bodies.size()); i += turns) {
+		SwarmBody &b = **bodies[i];
+		const int which = cell[cell_of(b.position)];
+		if (which == 0 || b.state == DEAD || b.is_thrown()) {
+			continue;
+		}
+		const float *effect = all[which - 1].ptr();
+		b.slow(effect[b.is_heavy ? 1 : 0], effect[2]);
+		if (effect[3] > 0.0f && b.is_living) {
+			b.stung_by = b.stung_for > 0.0 ? std::max(b.stung_by, double(effect[3])) : double(effect[3]);
+			b.stung_for = std::max(b.stung_for, double(effect[4]));
+			b.is_affected = true;
+		}
+		if (effect[5] > 0.0f && b.steady_for <= 0.0 && UtilityFunctions::randf() < effect[5] * delta) {
+			stunned.push_back(bodies[i]);
+			stunned.push_back(which - 1);
+		}
+	}
+	return stunned;
 }
 
 void Swarm::add_mover(const Ref<SwarmBody> &body) {
@@ -779,6 +876,7 @@ Array Swarm::buffers(int kind, const PackedInt32Array &rooms) const {
 		out[12] = float(std::clamp(1.0 - b.hp / b.most_hp, 0.0, 1.0));
 		out[13] = float(b.lane);
 		out[14] = 1.0f;
+		out[15] = float((b.slowed_for > 0.0 ? 1 : 0) + (b.is_poisoned() ? 2 : 0) + (b.stunned_for > 0.0 ? 4 : 0));
 		if (b.is_thrown()) {
 			write_flying(b, it, out);
 		}

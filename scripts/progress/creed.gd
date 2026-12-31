@@ -13,6 +13,13 @@ extends Resource
 ## Locals burn for so many seconds longer. BurningBodies.
 @export var burns_longer: float = 0.0
 
+@export_group("Elements")
+## Cold takes this share of their speed more, stuns last so many seconds longer, and poison does this
+## share more damage. HitEffect.grown.
+@export var cold_slows: float = 0.0
+@export var stuns_longer: float = 0.0
+@export var poison_damage: float = 0.0
+
 @export_group("Ground")
 ## For every cell that a local has walked where the player can build, it takes this share more
 ## damage, up to a most. HardGround.

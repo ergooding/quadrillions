@@ -41,6 +41,9 @@ class Tile extends Control:
 		help = stat.get("help", "")
 		rows = stat.get("rows", [])
 		what = stat.get("what")
+		for other: ImprovementData in stat.get("whats", []):
+			if jobs.has(other):
+				what = other   # it is taking the place of the one there
 		level = 0 if what == null else Improvements.level_of(building, what)
 		_icon = UiArt.icon(stat.icon)
 		_value = stat.value
@@ -172,15 +175,36 @@ func _stats_of_building(building: Node3D) -> Array[Dictionary]:
 		if result[1].what != null:
 			result[1].title = result[1].what.display_name
 		result[2].what = _improving(data, func(step: ImprovementStep) -> bool: return step.reach_factor != 1.0)
-		var fire := _improving(data, func(step: ImprovementStep) -> bool: return step.ignites > 0.0)
-		if fire != null:
-			result.append({
-				"title": "Fire", "icon": "incendiaries", "value": "%d%%" % roundi(attack.ignites * 100.0),
-				"note": "of hits", "what": fire,
-			})
+		var element := _element_stat(building, data)
+		if not element.is_empty():
+			result.append(element)
 	result.append_array(_other_stats(Progress.parts_of(data), data.abilities, false))
 	_add_ways(result, attack != null, Facts.other_ways(Progress.parts_of(data), force))
 	return result
+
+
+## The element that a tower has, or that is being put in, if it can have one.
+static func _element_stat(building: Node3D, data: BuildingData) -> Dictionary:
+	var can_have := data.improvements.filter(func(what: ImprovementData) -> bool:
+		return what.steps[0].element != null)
+	if can_have.is_empty():
+		return {}
+	var has := can_have.filter(func(what: ImprovementData) -> bool:
+		return Improvements.level_of(building, what) > 0)
+	if has.is_empty():
+		return {
+			"title": "Element", "icon": "elements", "value": "-", "whats": can_have,
+			"help": "It can have one of %s." % ", ".join(can_have.map(
+				func(what: ImprovementData) -> String: return what.display_name.to_lower())),
+		}
+	var element: Element = has[0].steps[0].element
+	var rows: Array = []
+	for line: String in element.lines():
+		rows.append([Tip.Fact.new("", line, UiArt.GREEN)])
+	return {
+		"title": "Element", "icon": has[0].icon, "value": element.display_name, "what": has[0],
+		"whats": can_have, "rows": rows,
+	}
 
 
 static func _stats_of_unit(unit: PlayerUnit, work_time: float) -> Array[Dictionary]:

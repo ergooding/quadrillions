@@ -92,6 +92,8 @@ const SHOT_RANGE: float = 2.0
 
 ## What else its hits do, or null.
 @export var on_hit: HitEffect = null
+## What it is imbued with. See Element.
+@export var elements: Array[Element] = []
 
 ## How much weaker enemies hit for every unit of height they climbed to what they attack, as a
 ## share of damage. For enemies fighting hand to hand only.

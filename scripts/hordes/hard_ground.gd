@@ -20,6 +20,11 @@ var _has_narrow: bool = false
 ## For each cell: 1 in a gap one cell wide, and the damage per second from walls beside it.
 var _narrow := PackedByteArray()
 var _spikes := PackedFloat32Array()
+## The spikes that are imbued with something: for each cell the number of one of the kinds, counted
+## from 1, and what each does, as Swarm.touch wants it.
+var _beside := PackedByteArray()
+var _kinds: Array[ThornsAbility] = []
+var _touches: Array[PackedFloat32Array] = []
 var _stalls: Dictionary = {}   # building node -> StallAbility
 var _has_spikes: bool = false
 
@@ -60,6 +65,10 @@ func update(frame: int, delta: float) -> void:
 		_look_around()
 	if not _is_needed:
 		return
+	if not _kinds.is_empty():
+		_touch(frame, delta)
+	if not (_has_spikes or not _stalls.is_empty() or Progress.creed.trodden_damage > 0.0):
+		return
 	var treads := Progress.creed.trodden_damage > 0.0 and _horde.build_area != null
 	var ground := _horde.build_area.cells() if treads else PackedByteArray()
 	var units := _horde.units
@@ -83,6 +92,17 @@ func update(frame: int, delta: float) -> void:
 				ThornsAbility.TYPES)
 
 
+## Whoever stands or walks beside spikes feels what is on them.
+func _touch(frame: int, delta: float) -> void:
+	var stunned: Array = _horde.swarm.touch(
+		frame, FRAMES_PER_LOOK, delta * FRAMES_PER_LOOK, _beside, _touches)
+	for i: int in range(0, stunned.size(), 2):
+		for element: Element in _kinds[stunned[i + 1]].elements:
+			# One before it may have jumped on to this one.
+			if element.of_near().stuns > 0.0 and stunned[i].can_be_shaken():
+				_horde.shock(stunned[i], element)
+
+
 func _show_wares(unit: HordeUnit) -> void:
 	for building: Node3D in _stalls:
 		var stall: StallAbility = _stalls[building]
@@ -101,6 +121,8 @@ func _look_around() -> void:
 	_is_outdated = false
 	_stalls.clear()
 	_has_spikes = false
+	_kinds.clear()
+	_touches.clear()
 	_has_narrow = Progress.creed.narrow_damage > 0.0
 	for building: Node3D in BuildGrid.buildings_by_age():
 		if BuildGrid.is_site(building) or BuildGrid.is_walking(building):
@@ -110,7 +132,11 @@ func _look_around() -> void:
 		if stall != null:
 			_stalls[building] = stall
 		var thorns := ThornsAbility.of(data)
-		if thorns != null and thorns.near > 0.0 and not BuildGrid.is_lowered(building):
+		if thorns == null or BuildGrid.is_lowered(building):
+			continue
+		if not thorns.elements.is_empty():
+			_imbue_beside(building, thorns)
+		if thorns.near > 0.0:
 			if not _has_spikes:
 				_has_spikes = true
 				_spikes.resize(SIDE * SIDE)
@@ -118,18 +144,56 @@ func _look_around() -> void:
 			_mark_beside(building, thorns.near)
 	if _has_narrow:
 		_find_gaps()
-	_is_needed = _has_spikes or not _stalls.is_empty() or Progress.creed.trodden_damage > 0.0
+	_is_needed = _has_spikes or not _kinds.is_empty() or not _stalls.is_empty() or Progress.creed.trodden_damage > 0.0
 
 
 func _mark_beside(building: Node3D, damage: float) -> void:
+	for at: int in _places_beside(building):
+		_spikes[at] = maxf(_spikes[at], damage)
+
+
+func _imbue_beside(building: Node3D, thorns: ThornsAbility) -> void:
+	if _kinds.is_empty():
+		_beside.resize(SIDE * SIDE)
+		_beside.fill(0)
+	if thorns not in _kinds:
+		_kinds.append(thorns)
+		_touches.append(_touch_of(thorns))
+	var number := _kinds.find(thorns) + 1
+	for at: int in _places_beside(building):
+		_beside[at] = number
+
+
+## All that its elements do to whoever is beside it.
+static func _touch_of(thorns: ThornsAbility) -> PackedFloat32Array:
+	var result := PackedFloat32Array([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+	for element: Element in thorns.elements:
+		var effect := element.of_near()
+		if effect == null:
+			continue
+		if effect.slows > result[0]:
+			result[0] = effect.slows
+			result[1] = effect.slows * effect.slows_heavy
+			result[2] = effect.slow_time
+		if effect.stings > result[3]:
+			result[3] = effect.stings
+			result[4] = effect.sting_time
+		if effect.stuns > 0.0:
+			result[5] = maxf(result[5], effect.stun_chance)
+	return result
+
+
+## The cells that share a side with a building, by their number.
+static func _places_beside(building: Node3D) -> PackedInt32Array:
+	var result := PackedInt32Array()
 	var area := BuildGrid.footprint_of(building)
 	for cell: Vector2i in Masonry.cells_around(area):
 		var is_corner := (
 			(cell.x < area.position.x or cell.x >= area.end.x)
 			and (cell.y < area.position.y or cell.y >= area.end.y))
 		if not is_corner and BuildGrid.contains(cell):
-			var at := cell.y * SIDE + cell.x
-			_spikes[at] = maxf(_spikes[at], damage)
+			result.append(cell.y * SIDE + cell.x)
+	return result
 
 
 func _find_gaps() -> void:

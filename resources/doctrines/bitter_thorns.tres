@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="FactionAsset" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/faction_asset.gd" id="faction_asset"]
+[ext_resource type="Script" path="res://scripts/progress/type_change.gd" id="type_change"]
+[ext_resource type="Script" path="res://scripts/abilities/thorns_ability.gd" id="thorns_ability"]
+[ext_resource type="Resource" path="res://resources/elements/poison.tres" id="poison"]
+
+[sub_resource type="Resource" id="Part1"]
+script = ExtResource("thorns_ability")
+damage = 0.0
+elements = [ExtResource("poison")]
+
+[sub_resource type="Resource" id="Change1"]
+script = ExtResource("type_change")
+types = PackedStringArray("wall")
+adds = SubResource("Part1")
+
+[resource]
+script = ExtResource("faction_asset")
+id = "bitter_thorns"
+display_name = "Bitter Thorns"
+description = "We planted them for the jam. Four of us had the jam."
+school = 2
+rule = "Walls grow poisoned spikes: living locals beside one lose {0} health a second, and for {1} seconds after. No armor helps"
+amounts = PackedFloat32Array(1.5, 3)
+changes = Array[ExtResource("type_change")]([SubResource("Change1")])

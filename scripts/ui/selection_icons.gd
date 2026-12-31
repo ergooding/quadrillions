@@ -22,6 +22,8 @@ class Cell extends BaseButton:
 	var is_site: bool = false
 	## For each improvement of a building, how far it is and how far it can go.
 	var levels: Array[Vector2i] = []
+	## The color of the lamps, for each of them.
+	var lamp_colors: PackedColorArray = []
 	var _shown: Array = []
 	var _picture: Texture2D = null
 
@@ -46,16 +48,28 @@ class Cell extends BaseButton:
 			sum += progress.call(thing)
 		health = sum / things.size()
 		levels.clear()
+		lamp_colors.clear()
+		var slots: Dictionary = {}   # those that share one have one lamp, by its place in levels
 		if first is Node3D and not is_site:
 			for each: ImprovementData in (data_of(first) as BuildingData).improvements:
-				levels.append(Vector2i(
-					each.shown_level(Improvements.level_of(first, each)), each.shown_levels()))
+				var level := Vector2i(
+					each.shown_level(Improvements.level_of(first, each)), each.shown_levels())
+				var element := each.steps[0].element
+				if each.slot != "" and slots.has(each.slot):
+					if level.x > 0:
+						levels[slots[each.slot]] = level
+						lamp_colors[slots[each.slot]] = element.color if element != null else UiArt.GOLD
+					continue
+				slots[each.slot] = levels.size()
+				levels.append(level)
+				lamp_colors.append(element.color if element != null else UiArt.GOLD)
 			if levels.all(func(level: Vector2i) -> bool: return level.x == 0):
 				levels.clear()
 		var data := data_of(first) as EntityData
 		_picture = UiArt.icon(data.id, data.color)
 		# The picture of a type can still be on its way.
-		var now := [_picture, things.size(), leads, is_stack, is_site, snappedf(health, 0.02), levels.duplicate()]
+		var now := [_picture, things.size(), leads, is_stack, is_site, snappedf(health, 0.02), levels.duplicate(),
+			lamp_colors.duplicate()]
 		if now != _shown:
 			_shown = now
 			queue_redraw()
@@ -79,7 +93,7 @@ class Cell extends BaseButton:
 					size.x - 4.0 - (levels.size() - i) * 6.0, bar.position.y - 7.0 - step * 6.0, 5.0, 5.0)
 				draw_rect(lamp, UiArt.OUTLINE)
 				draw_rect(
-					lamp.grow(-1.0), UiArt.GOLD if step < levels[i].x else UiArt.METAL_LIGHT.darkened(0.45))
+					lamp.grow(-1.0), lamp_colors[i] if step < levels[i].x else UiArt.METAL_LIGHT.darkened(0.45))
 		if is_stack:
 			var text := "%d" % things.size()
 			UiArt.draw_text(self, text, Vector2(6.0, 21.0), UiArt.TEXT)

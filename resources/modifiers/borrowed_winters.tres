@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FactionAsset" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/faction_asset.gd" id="faction_asset"]
+[ext_resource type="Script" path="res://scripts/progress/creed.gd" id="creed"]
+
+[sub_resource type="Resource" id="Creed"]
+script = ExtResource("creed")
+cold_slows = 0.03
+
+[resource]
+script = ExtResource("faction_asset")
+id = "borrowed_winters"
+display_name = "Borrowed Winters"
+description = "We have asked for three more. Nobody asked where they come from."
+school = 1
+rule = "The cold of towers and spikes slows locals by {0} points more"
+amounts = PackedFloat32Array(3)
+creed = SubResource("Creed")
+most_picks = 3

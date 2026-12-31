@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="Element" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/element.gd" id="element"]
+[ext_resource type="Script" path="res://scripts/abilities/hit_effect.gd" id="hit_effect"]
+
+[sub_resource type="Resource" id="Hit"]
+script = ExtResource("hit_effect")
+slows = 0.25
+slow_time = 2.0
+slows_heavy = 0.5
+
+[sub_resource type="Resource" id="Near"]
+script = ExtResource("hit_effect")
+slows = 0.15
+slow_time = 2.0
+slows_heavy = 0.5
+
+[resource]
+script = ExtResource("element")
+id = "cold"
+display_name = "Cold"
+color = Color(0.55, 0.85, 1, 1)
+hit = SubResource("Hit")
+near = SubResource("Near")

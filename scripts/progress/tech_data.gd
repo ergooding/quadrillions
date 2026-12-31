@@ -3,7 +3,7 @@
 class_name TechData
 extends EntityData
 
-enum Branch { BALLISTICS, FLESH, SETTLEMENT, MASONRY }
+enum Branch { BALLISTICS, FLESH, SETTLEMENT, MASONRY, ELEMENTS }
 
 @export var branch: Branch = Branch.BALLISTICS
 

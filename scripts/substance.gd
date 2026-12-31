@@ -23,6 +23,12 @@ extends Resource
 @export var hit: SoundKind = null
 @export var blow: SoundKind = null
 
+@export_group("Elements")
+## Poison works on it.
+@export var is_poisonable: bool = false
+## How many times as long lightning stuns it.
+@export var conducts: float = 1.0
+
 @export_group("Fire")
 ## How easily it catches fire, from 0 (never) to 1.
 @export_range(0.0, 1.0) var flammability: float = 0.0

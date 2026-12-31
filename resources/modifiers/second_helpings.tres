@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FactionAsset" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/faction_asset.gd" id="faction_asset"]
+[ext_resource type="Script" path="res://scripts/progress/creed.gd" id="creed"]
+
+[sub_resource type="Resource" id="Creed"]
+script = ExtResource("creed")
+poison_damage = 0.1
+
+[resource]
+script = ExtResource("faction_asset")
+id = "second_helpings"
+display_name = "Second Helpings"
+description = "Cook says that it wants more of the green one."
+school = 1
+rule = "The poison of towers and spikes does {0}% more damage"
+amounts = PackedFloat32Array(10)
+creed = SubResource("Creed")
+most_picks = 3

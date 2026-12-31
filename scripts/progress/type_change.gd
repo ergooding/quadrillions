@@ -13,7 +13,8 @@ enum Who { NAMED, TOWERS, UNITS }
 ## The ids, for NAMED. All levels of a building have the same.
 @export var types: PackedStringArray = []
 
-## A part that they get, instead of changing a number. A type that has one already keeps its own.
+## A part that they get, instead of changing a number. A type that has one already keeps its
+## own, or both become one: see Ability.joined.
 @export var adds: Ability = null
 ## What the property is from now on, for one that holds something, such as a Push. A property that
 ## is true or false is switched on by any plus above 0.
@@ -43,8 +44,14 @@ func times(count: int) -> TypeChange:
 static func improve(parts: Array[Ability], changes: Array[TypeChange]) -> Array[Ability]:
 	var result: Array[Ability] = parts.duplicate()
 	for change: TypeChange in changes:
-		if change.adds != null and not result.any(func(part: Ability) -> bool:
-			return part.get_script() == change.adds.get_script()):
+		if change.adds == null:
+			continue
+		var has_one := false
+		for i: int in range(result.size()):
+			if result[i].get_script() == change.adds.get_script():
+				result[i] = result[i].joined(change.adds)
+				has_one = true
+		if not has_one:
 			result.append(change.adds)
 	for i: int in range(result.size()):
 		var wanted := changes.filter(func(change: TypeChange) -> bool:

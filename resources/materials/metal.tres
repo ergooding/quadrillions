@@ -9,5 +9,6 @@ script = ExtResource("1")
 id = "metal"
 display_name = "Metal"
 tiles = PackedStringArray("steel", "enamel", "rivets")
+conducts = 2.0
 hit = ExtResource("hit")
 blow = ExtResource("blow")

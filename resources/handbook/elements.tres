@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="HandbookPage" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/help/handbook_page.gd" id="handbook_page"]
+
+[resource]
+script = ExtResource("handbook_page")
+title = "Elements"
+order = 106
+words = PackedStringArray("Element", "element", "elements", "Cold", "Lightning", "Poison", "poison", "poisoned", "Upgrade: Fire", "Upgrade: Cold", "Upgrade: Lightning", "Upgrade: Poison")
+text = "Every tower can be imbued with one element (E). Each has to be researched first, at a Chapel of Trajectories, and then you pay for it at each tower. Another one takes the place of the first, and nothing is given back.
+
+- Fire can set those it hits alight, and forests as well. Metal doesn't burn, and rain puts it out.
+- Cold slows whoever it hits, on foot and with their weapons. Those in heavy armor feel half of it. It doesn't add up: the strongest counts.
+- Lightning jumps from whoever was hit to others close by and hurts each a little, whatever armor they wear. It may stun everybody it touches, and those made of metal for twice as long. Whoever was stunned is safe from it for a while.
+- Poison goes on hurting for some seconds, whatever armor they wear, and every hit adds to it. It only works on the living, not on machines.
+
+Different elements work at the same time, so a slow and poisoned crowd is worth two kinds of towers. Whoever is touched shows it: blue for cold, green for poison, and flickering while stunned.
+
+Elements change how fast locals go, but never which way. The route preview stays true.
+
+Some doctrines give walls spikes with an element. They work on whoever strikes the wall or is right beside it."

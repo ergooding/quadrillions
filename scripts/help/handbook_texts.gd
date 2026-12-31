@@ -116,7 +116,9 @@ static func _add_building(result: HandbookArticle, data: BuildingData, types: Di
 		var steps := PackedStringArray()
 		for step: ImprovementStep in what.steps:
 			steps.append("%s for %s%s%s" % [
-				step.describe(), _amounts(step.cost),
+				step.describe() if step.element == null
+				else "%s (%s)" % [step.describe(), ", ".join(step.element.lines())],
+				_amounts(step.cost),
 				", after %s" % step.needs_tech.display_name if step.needs_tech != null else "",
 				", from Town Hall level %d on" % step.needs_level if step.needs_level > 0 else ""
 			])
@@ -377,7 +379,7 @@ static func _numbers(data: EntityData) -> String:
 		lines.append("After %s cells straight on it is %s times as fast, and its first blow does %s times the damage" % [
 			_number(charge.run_up), _number(charge.faster), _number(charge.blow)])
 	var thorns := ThornsAbility.of(data)
-	if thorns != null:
+	if thorns != null and thorns.damage > 0.0:
 		lines.append("Whoever hits it by hand takes %s damage" % _number(thorns.damage))
 	var mend := MendAbility.of(data)
 	if mend != null:

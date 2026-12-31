@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="TechData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/progress/tech_data.gd" id="tech_data"]
+[ext_resource type="Resource" path="res://resources/tech_data/ballistics.tres" id="ballistics"]
+
+[resource]
+script = ExtResource("tech_data")
+id = "frost_cartridges"
+display_name = "Frost Cartridges"
+description = "Cold for all three towers: whoever they hit is slower."
+remarks = PackedStringArray("The towers can freeze now. The Ledger has it under heating.", "They walk like the queue at the pay window.", "The gunners asked for mittens. I had forty left hands.", "Brother Osk licked a barrel. We're thawing him with soup.", "It keeps the fish fresh as well. I've written that down as a saving.", "A slow local is hit twice. I've checked the arithmetic, and so has a local.", "The candles in there have to be lit twice.")
+hotkey = "F"
+cost = {"money": 100, "organic": 60}
+branch = 4
+research_time = 50.0
+requires = Array[ExtResource("tech_data")]([ExtResource("ballistics")])

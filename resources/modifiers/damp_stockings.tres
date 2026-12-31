@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FactionAsset" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/faction_asset.gd" id="faction_asset"]
+[ext_resource type="Script" path="res://scripts/progress/creed.gd" id="creed"]
+
+[sub_resource type="Resource" id="Creed"]
+script = ExtResource("creed")
+stuns_longer = 0.2
+
+[resource]
+script = ExtResource("faction_asset")
+id = "damp_stockings"
+display_name = "Damp Stockings"
+description = "The locals wash theirs on Thursdays. We attack on Thursdays."
+school = 1
+rule = "The lightning of towers and spikes stuns for longer, by {0} s"
+amounts = PackedFloat32Array(0.2)
+creed = SubResource("Creed")
+most_picks = 3

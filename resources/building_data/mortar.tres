@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="BuildingData" load_steps=17 format=3]
+[gd_resource type="Resource" script_class="BuildingData" load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="building_data"]
 [ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack_ability"]
@@ -7,6 +7,10 @@
 [ext_resource type="Resource" path="res://resources/improvement_data/damage.tres" id="damage"]
 [ext_resource type="Resource" path="res://resources/improvement_data/speed.tres" id="speed"]
 [ext_resource type="Resource" path="res://resources/improvement_data/range.tres" id="range"]
+[ext_resource type="Resource" path="res://resources/improvement_data/fire.tres" id="fire"]
+[ext_resource type="Resource" path="res://resources/improvement_data/cold.tres" id="cold"]
+[ext_resource type="Resource" path="res://resources/improvement_data/lightning.tres" id="lightning"]
+[ext_resource type="Resource" path="res://resources/improvement_data/poison.tres" id="poison"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="PackedScene" path="res://resources/models/mortar.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/abilities/push.gd" id="push"]
@@ -43,7 +47,7 @@ needs_tech = ExtResource("siegecraft")
 cost = {"money": 120, "stone": 70, "timber": 30}
 footprint = Vector2i(1, 1)
 build_time = 10.0
-improvements = Array[ExtResource("improvement_data")]([ExtResource("damage"), ExtResource("speed"), ExtResource("range")])
+improvements = Array[ExtResource("improvement_data")]([ExtResource("damage"), ExtResource("speed"), ExtResource("range"), ExtResource("fire"), ExtResource("cold"), ExtResource("lightning"), ExtResource("poison")])
 repair_time = 12.0
 color = Color(0.13, 0.33, 0.78, 1)
 model = ExtResource("model")

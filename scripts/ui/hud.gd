@@ -605,11 +605,27 @@ func _explain_improvement(tip: Tip, what: ImprovementData) -> void:
 		var count := _improvements.next_in(_selection.leading_buildings(), what).size()
 		if count > 1:
 			tip.add("", "For each of %d" % count, UiArt.TEXT_DIM)
+	if level == 0:
+		for other: String in _to_be_replaced(what):
+			tip.add("", "Takes the place of %s" % other, UiArt.RED)
 	if level > 0:
 		tip.add("", "Now %s" % what.steps[level - 1].describe(), UiArt.TEXT_DIM)
 
 
+## The names of what the selected buildings have now and lose for an improvement.
+func _to_be_replaced(what: ImprovementData) -> PackedStringArray:
+	var result := PackedStringArray()
+	for building: Node3D in _improvements.next_in(_selection.leading_buildings(), what):
+		for other: ImprovementData in Improvements.levels_of(building):
+			if Improvements.shares_slot(what, other) and other.display_name not in result:
+				result.append(other.display_name)
+	return result
+
+
 func _add_step(tip: Tip, step: ImprovementStep) -> void:
+	if step.element != null:
+		for line: String in step.element.lines():
+			tip.add("", line, UiArt.GREEN)
 	tip.add_changes(step.describe(false))
 	tip.add_row(Facts.matches_of(step.types))
 
@@ -2497,7 +2513,8 @@ func _is_dimmed(action: EntityData) -> bool:
 	if action is ImprovementData:
 		var what := action as ImprovementData
 		var level := _level_of(what)
-		return level == what.steps.size() or (
+		return level == what.steps.size() or _selection.leading_buildings().all(
+			_improvements.is_slot_busy.bind(what)) or (
 			not Economy.can_afford(what.steps[level].cost)
 			or what.steps[level].problem() != ""
 		)

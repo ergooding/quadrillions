@@ -27,8 +27,8 @@ extends Resource
 ## 2.0 makes the building bring in twice as much by itself, as its IncomeAbility says.
 @export var income_factor: float = 1.0
 
-## Chance that a hit starts a fire, if that is more than the attack has by itself.
-@export var ignites: float = 0.0
+## What its shots are imbued with from now on, or null.
+@export var element: Element = null
 
 ## Its hits do these types of damage instead, as ArmorAbility.Damage. Empty changes nothing.
 @export var types: PackedInt32Array = []
@@ -40,7 +40,7 @@ func problem() -> String:
 	return too_low if too_low != "" else Progress.tech_problem(needs_tech)
 
 
-## Such as "+50% damage". Without types it leaves out what kind of damage that is.
+## Such as "+50% damage". Without types it leaves out what kind of damage that is, and the element.
 func describe(with_types: bool = true) -> String:
 	var parts := PackedStringArray()
 	for change: Array in [
@@ -49,8 +49,8 @@ func describe(with_types: bool = true) -> String:
 	]:
 		if change[0] != 1.0:
 			parts.append("%+d%% %s" % [roundi((change[0] - 1.0) * 100.0), change[1]])
-	if ignites > 0.0:
-		parts.append("sets fire to forests")
+	if with_types and element != null:
+		parts.append(element.display_name.to_lower())
 	if with_types and not types.is_empty():
 		parts.append("%s damage" % ArmorAbility.describe(types))
 	return ", ".join(parts)

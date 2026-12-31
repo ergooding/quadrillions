@@ -15,6 +15,8 @@ A building is a data file made of parts. Read [the building blocks](../abilities
 
 **An improvement** is a file in `resources/improvement_data/`, listed in `improvements` of every type that can have it. Use it for a single number that gets better while the building stays what it is, and a next level when it becomes something else. Every step for a tower names in `needs_tech` what has to be researched for it. Each step names its whole effect, not what it adds to the step before. `needs_level` of a step asks for a level of the Town Hall. With `first_level = 1`, a building without any step shows as level 1. For the attack of a building that is there, ask `Improvements.attack_of`.
 
+Those that share a `slot`, such as the elements of a tower, take each other's place and get a page of buttons.
+
 **What can go on top of a building**, such as a tower on a wall, is listed in its `can_carry`. It must have the same footprint, and be as strong as what carries it.
 
 **Actions** follow from the parts of a building, in `BuildingActions.of`. `CommandData` is for what isn't training, upgrading and so on, such as repairing.

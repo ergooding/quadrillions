@@ -13,6 +13,10 @@ const NUMERALS: Array[String] = ["", "I", "II", "III", "IV", "V"]
 ## does from the start, such as gathering.
 @export var first_level: int = 0
 
+## A building has only one of those that share a slot, and another one takes its place. "" shares
+## with none. Their buttons are on a page of their own: see BuildingActions.SLOTS.
+@export var slot: String = ""
+
 
 ## Such as "Damage II" after two steps, or only the name if there is a single level.
 func level_name(steps_done: int) -> String:

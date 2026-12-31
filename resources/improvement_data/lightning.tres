@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ImprovementData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/buildings/improvement_data.gd" id="improvement_data"]
+[ext_resource type="Script" path="res://scripts/buildings/improvement_step.gd" id="improvement_step"]
+[ext_resource type="Resource" path="res://resources/tech_data/leyden_jars.tres" id="leyden_jars"]
+[ext_resource type="Resource" path="res://resources/elements/lightning.tres" id="lightning"]
+
+[sub_resource type="Resource" id="Step1"]
+script = ExtResource("improvement_step")
+cost = {"money": 60, "organic": 30}
+time = 10.0
+needs_tech = ExtResource("leyden_jars")
+element = ExtResource("lightning")
+
+[resource]
+script = ExtResource("improvement_data")
+id = "lightning"
+display_name = "Lightning"
+description = "Jumps from one local to the next, and may stun them."
+icon = "leyden_jars"
+hotkey = "L"
+slot = "element"
+steps = Array[ExtResource("improvement_step")]([SubResource("Step1")])

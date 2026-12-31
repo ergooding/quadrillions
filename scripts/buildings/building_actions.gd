@@ -25,8 +25,12 @@ const BRANCHES: Dictionary = {
 	TechData.Branch.BALLISTICS: ["fortification", "Towers", "T"],
 	TechData.Branch.FLESH: ["flesh", "Flesh", "L"],
 	TechData.Branch.MASONRY: ["dressed_stone", "Masonry", "M"],
+	TechData.Branch.ELEMENTS: ["elements", "Elements", "E"],
 	TechData.Branch.SETTLEMENT: ["settlement", "Settlement", "S"],
 }
+
+## The same for improvements that share a slot (ImprovementData.slot), which are on a page together.
+const SLOTS: Dictionary = {"element": ["elements", "Element", "E"]}
 
 ## What can go to and from orbit. Supplies can't: they are a limit rather than a stock.
 const CARGO: Array[String] = [Economy.MONEY, Economy.STONE, Economy.TIMBER, Economy.ORGANIC]
@@ -68,13 +72,28 @@ static func _upgrade_pages(buttons: Array, building_id: String) -> Array[EntityD
 	return result
 
 
+## Those that share a slot are on a page of their own.
+static func _improvements_of(data: BuildingData) -> Array[EntityData]:
+	var result: Array[EntityData] = []
+	var slots: Dictionary = {}   # slot -> its improvements
+	for what: ImprovementData in data.improvements:
+		if what.slot == "":
+			result.append(what)
+		else:
+			slots[what.slot] = slots.get(what.slot, []) + [what]
+	for slot: String in slots:
+		var about: Array = SLOTS[slot]
+		result.append(ActionPage.create(about[0], about[1], about[2], slots[slot]))
+	return result
+
+
 static func _make(data: BuildingData) -> Array[EntityData]:
 	var result: Array[EntityData] = []
 	var train := TrainAbility.of(data)
 	if train != null:
 		result.append_array(train.buttons())
 	result.append_array(data.upgrades)
-	result.append_array(data.improvements)
+	result.append_array(_improvements_of(data))
 	if train != null or ResearchAbility.of(data) != null:
 		var units: Array = Handbook.files("unit_data").filter(func(unit: UnitData) -> bool:
 			return unit.upgrades_at == data.id and not unit.is_retired)

@@ -64,6 +64,10 @@ var shoots: bool = false
 var shields: bool = false
 ## From its MoveAbility.
 var weight: float = 1.0
+## What it is made of, and whether its armor is heavy: how the elements work on it.
+var is_living: bool = false
+var is_heavy: bool = false
+var conducts: float = 1.0
 
 
 func look_up_parts() -> void:
@@ -72,6 +76,9 @@ func look_up_parts() -> void:
 	shoots = AttackAbility.of(self) != null and AttackAbility.of(self).is_ranged()
 	var move := MoveAbility.of(self)
 	weight = move.weight if move != null else 1.0
+	is_living = made_of().is_poisonable
+	conducts = made_of().conducts
+	is_heavy = ArmorAbility.kind_of(self) == ArmorAbility.Kind.HEAVY
 
 
 ## How much of the room in a gap one takes up, compared to one with a radius of 0.2 and a

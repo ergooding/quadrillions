@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="TechData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/progress/tech_data.gd" id="tech_data"]
+[ext_resource type="Resource" path="res://resources/tech_data/ballistics.tres" id="ballistics"]
+
+[resource]
+script = ExtResource("tech_data")
+id = "leyden_jars"
+display_name = "Leyden Jars"
+description = "Lightning for all three towers: it jumps on, and may stun."
+remarks = PackedStringArray("The towers can have lightning now. Please don't pat them.", "It goes from one to the next, like a cold through the dormitory.", "Metal feels it most. I've moved the cutlery.", "Sister Ann's hair hasn't come down since Tuesday.", "The jars are full. Nobody could tell me of what.", "It's the weather, but indoors and on our side.", "The locals in armor stand still for it. It's almost respectful.")
+hotkey = "L"
+cost = {"money": 100, "organic": 60}
+branch = 4
+research_time = 50.0
+requires = Array[ExtResource("tech_data")]([ExtResource("ballistics")])

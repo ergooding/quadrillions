@@ -45,6 +45,9 @@ func finish_all() -> void:
 func _finish(building: Node3D, what: ImprovementData) -> void:
 	_end(building, what)
 	var levels := levels_of(building)
+	for other: ImprovementData in levels.keys():
+		if shares_slot(what, other):
+			levels.erase(other)
 	levels[what] = level_of(building, what) + 1
 	set_levels(building, levels)
 	improved.emit(building, what, levels[what])
@@ -61,6 +64,11 @@ static func levels_of(building: Node3D) -> Dictionary:
 
 static func level_of(building: Node3D, what: ImprovementData) -> int:
 	return building.get_meta(LEVELS, {}).get(what, 0)
+
+
+## Whether two of them can't be on one building together.
+static func shares_slot(a: ImprovementData, b: ImprovementData) -> bool:
+	return a != b and a.slot != "" and a.slot == b.slot
 
 
 ## Whether two buildings are equally far with every improvement.
@@ -130,7 +138,10 @@ static func _improve(attack: AttackAbility, levels: Dictionary) -> AttackAbility
 		result.full_reach *= step.reach_factor
 		if not step.types.is_empty():
 			result.types = step.types
-		result.ignites = maxf(result.ignites, step.ignites)
+		if step.element != null:
+			result.elements = [step.element]
+			result.ignites = maxf(result.ignites, step.element.ignites)
+			result.shot_color = step.element.color
 	# Shots that hurt more look bigger, but not by as much, or they would hide the fight.
 	if result.look != null and result.damage > attack.damage:
 		result.look = result.look.enlarged(sqrt(result.damage / attack.damage))
@@ -157,7 +168,7 @@ func next_in(buildings: Array[Node3D], what: ImprovementData) -> Array[Node3D]:
 	var least := what.steps.size()
 	for building: Node3D in buildings:
 		var level := level_of(building, what)
-		if is_improving(building, what) or level > least or level == what.steps.size():
+		if is_improving(building, what) or is_slot_busy(building, what) or level > least or level == what.steps.size():
 			continue
 		if level < least:
 			least = level
@@ -173,6 +184,8 @@ func order(building: Node3D, what: ImprovementData) -> String:
 		return "That building can't be improved like that."
 	if is_improving(building, what):
 		return "It is already being worked on."
+	if is_slot_busy(building, what):
+		return "Something else of that kind is being put in. Wait for it, or cancel it."
 	var level := level_of(building, what)
 	if level == what.steps.size():
 		return "It can't get any better."
@@ -209,6 +222,12 @@ func cancel_all(building: Node3D) -> Dictionary:
 
 func is_improving(building: Node3D, what: ImprovementData) -> bool:
 	return _jobs.has(building) and _jobs[building].has(what)
+
+
+## Whether another one that would take its place is being worked on.
+func is_slot_busy(building: Node3D, what: ImprovementData) -> bool:
+	return jobs_of(building).keys().any(
+		func(other: ImprovementData) -> bool: return shares_slot(what, other))
 
 
 ## What is being improved, as ImprovementData -> seconds left.

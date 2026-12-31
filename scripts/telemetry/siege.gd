@@ -7,7 +7,8 @@
 ## With --fixed-fps 60 it measures what a tick takes. Without it, in real time, it shows whether the
 ## game keeps up ("speed"). After "--" it takes natives=5000, ticks=240 (how long to measure), and
 ## steps=8 (how many ticks the game may catch up on per picture), and doctrines=1 to have all of them,
-## with every small modifier three times.
+## with every small modifier three times. elements=1 gives the towers cold, lightning, poison and fire
+## in turn, and elements=2 has all locals be slowed and poisoned all the time.
 extends Node
 
 const MAIN: PackedScene = preload("res://scenes/main.tscn")
@@ -29,6 +30,7 @@ var _home := Vector3.ZERO
 var _count: int = HordeManager.MAX_UNITS
 var _is_on: bool = false
 var _killed: int = 0
+var _elements: int = 0
 
 
 func _ready() -> void:
@@ -41,6 +43,7 @@ func _ready() -> void:
 			"natives": _count = mini(value, HordeManager.MAX_UNITS)
 			"ticks": ticks = value
 			"steps": Engine.max_physics_steps_per_frame = value
+			"elements": _elements = value
 			"doctrines": has_doctrines = value > 0
 	GameRun.is_debug = false
 	GameRun.setup = RunSetup.skirmish(SEED, RunSetup.SKIRMISH_MISSION)
@@ -66,6 +69,13 @@ func _ready() -> void:
 	_ring("scatter_tower", 14, 12.0, 14.0)
 	_ring("mortar", 6, 6.0, 7.0)
 	_ring("wall", 100, 17.0, 17.0)
+	if _elements == 1:
+		var ids := ["cold", "lightning", "poison", "fire"]
+		for building: Node3D in BuildGrid.buildings_by_age():
+			if (building.get_meta("building_data") as BuildingData).is_tower():
+				var what := load("res://resources/improvement_data/%s.tres" % ids[0]) as ImprovementData
+				Improvements.set_levels(building, {what: 1})
+				ids.append(ids.pop_front())
 	for i: int in range(20000):
 		var at := _home + Vector3.RIGHT.rotated(Vector3.UP, randf() * TAU) * randf_range(NEAR, FAR)
 		var cell := BuildGrid.world_to_cell(at)
@@ -88,6 +98,18 @@ func _physics_process(_delta: float) -> void:
 		return
 	while _hordes.units.size() < _count:
 		_hordes.spawn(_mix.pick_random(), _spots.pick_random())
+		if _elements == 2:
+			_hordes.units[-1].suffer(_lasting(), Vector3.ZERO)
+
+
+## Cold and poison that never end and hardly hurt.
+static func _lasting() -> HitEffect:
+	var result := HitEffect.new()
+	result.slows = 0.25
+	result.slow_time = 100000.0
+	result.stings = 0.001
+	result.sting_time = 100000.0
+	return result
 
 
 func _ticks(count: int) -> void:

@@ -11,3 +11,8 @@
 ## system act on it.
 class_name Ability
 extends Resource
+
+
+## What becomes of it if a doctrine gives a type the same kind of part again. See TypeChange.adds.
+func joined(_other: Ability) -> Ability:
+	return self

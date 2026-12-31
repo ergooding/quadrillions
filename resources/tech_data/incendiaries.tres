@@ -7,10 +7,10 @@
 script = ExtResource("tech_data")
 id = "incendiaries"
 display_name = "Incendiaries"
-description = "Fire upgrade for Scatter Towers."
-remarks = PackedStringArray("The Scatter Tower can have fire now. Watch the forests.", "It's mostly lamp oil. I'm out of lamp oil.", "Please don't build near it in timber. We've had that talk before.", "We don't light candles in that tower anymore.", "Deacon Marle's eyebrows are on their way back.", "It smells of roast. Please check before you bring a plate.", "The gunners wear wet blankets. They say it's the best part of the job.", "There's sand in the red bucket. There's oil in the other red bucket.", "The locals brought water. We thanked them, and then it got complicated.")
+description = "Fire for all three towers."
+remarks = PackedStringArray("The towers can have fire now. Watch the forests.", "It's mostly lamp oil. I'm out of lamp oil.", "Please don't build near it in timber. We've had that talk before.", "We don't light candles in that tower anymore.", "Deacon Marle's eyebrows are on their way back.", "It smells of roast. Please check before you bring a plate.", "The gunners wear wet blankets. They say it's the best part of the job.", "There's sand in the red bucket. There's oil in the other red bucket.", "The locals brought water. We thanked them, and then it got complicated.")
 hotkey = "I"
 cost = {"money": 100, "organic": 60}
-branch = 0
+branch = 4
 research_time = 50.0
 requires = Array[ExtResource("tech_data")]([ExtResource("ballistics")])

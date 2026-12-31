@@ -13,6 +13,7 @@ A building, unit, enemy or scattered thing (rocks, trees) is what its parts make
 - **A sweep** is an attack with an `arc`, which hits everybody in it when it lands, after its `wind_up`. With a `look` it is a blast, which `Shots.fan` draws and which sounds like a gun. The `build_up` of its look is heard during the `wind_up`, and `follows_target` turns it with its target until it lands. `full_range` and `far_share` make it weaker further away. `at_close` gives a unit that shoots a second attack for those next to it. Only units have either so far.
 - **Pass on the `KillCount`** of whoever attacks when something new hurts natives, or its kills are nobody's.
 - **What a hit does besides damage**, such as slowing, is a `HitEffect` in the `on_hit` of the attack. Only natives feel it so far.
+- **Fire, cold, lightning and poison are `Element`s**, files in `resources/elements/`. Name one in the `elements` of an attack or of thorns. A new one is a new file, plus an improvement and a technology if towers get it. If an effect is missing, add it to `HitEffect`. Never ask which element something has.
 - **What only one kind of thing has** goes in its own data class, such as `footprint` in `BuildingData`. What a thing can *do* is a part.
 
 ## Adding a part

@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="Element" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/element.gd" id="element"]
+[ext_resource type="Script" path="res://scripts/abilities/hit_effect.gd" id="hit_effect"]
+
+[sub_resource type="Resource" id="Hit"]
+script = ExtResource("hit_effect")
+stuns = 1.0
+stun_chance = 0.2
+is_electric = true
+jumps = 3
+jump_reach = 2.5
+jump_share = 0.2
+
+[sub_resource type="Resource" id="Near"]
+script = ExtResource("hit_effect")
+stuns = 1.0
+stun_chance = 0.1
+is_electric = true
+jumps = 2
+jump_reach = 2.5
+jump_damage = 5.0
+
+[resource]
+script = ExtResource("element")
+id = "lightning"
+display_name = "Lightning"
+color = Color(0.75, 0.68, 1, 1)
+hit = SubResource("Hit")
+near = SubResource("Near")

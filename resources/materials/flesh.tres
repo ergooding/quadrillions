@@ -10,6 +10,7 @@ id = "flesh"
 display_name = "Flesh"
 tiles = PackedStringArray("clay", "wet")
 living_from = 0.05
+is_poisonable = true
 flammability = 0.5
 burn_time = 6.0
 heat = 0.2

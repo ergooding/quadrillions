@@ -64,7 +64,26 @@ public:
 	FIELD(Vector3, facing, Vector3(0, 0, 1))
 	FIELD(int, pose, 0)
 	FIELD(bool, is_seen, true)
+	// What hits have done to it, see HitEffect: seconds left of each, and how strong it is.
 	FIELD(bool, is_affected, false)
+	FIELD(double, slowed_for, 0.0)
+	FIELD(double, slowed_by, 0.0)
+	FIELD(double, marked_for, 0.0)
+	FIELD(double, marked_by, 0.0)
+	FIELD(double, stunned_for, 0.0)
+	FIELD(double, afraid_for, 0.0)
+	FIELD(double, steady_for, 0.0)
+	// Poison: the damage that is still to come, and how much of it per second. The other is steady,
+	// for as long as it lasts. poison_dealt is what both did since the scripts last took note.
+	FIELD(double, poison_left, 0.0)
+	FIELD(double, poison_rate, 0.0)
+	FIELD(double, stung_for, 0.0)
+	FIELD(double, stung_by, 0.0)
+	FIELD(double, poison_dealt, 0.0)
+	bool is_poisoned() const { return poison_left > 0.0 || stung_for > 0.0; }
+	double pace() const { return stunned_for > 0.0 ? 0.0 : slowed_for > 0.0 ? 1.0 - slowed_by : 1.0; }
+	void recover(double delta);
+	void slow(double by, double seconds);
 	// Room where it stands, see Swarm::settle. crowds is the share of a cell that it fills.
 	FIELD(double, crowds, 1.0)
 	FIELD(double, reach, 1.0)
@@ -97,6 +116,9 @@ public:
 	FIELD(bool, is_house, false)
 	FIELD(bool, is_shielder, false)
 	FIELD(bool, is_splat, false)
+	// Whether poison works on it, and whether it feels less of the cold.
+	FIELD(bool, is_living, false)
+	FIELD(bool, is_heavy, false)
 	godot::Ref<WeaponCore> arm;
 	void set_arm(const godot::Ref<WeaponCore> &value) { arm = value; }
 	godot::Ref<WeaponCore> get_arm() const { return arm; }
@@ -128,6 +150,9 @@ public:
 	godot::Array step(
 			double delta, int frame, int turns, const godot::PackedByteArray &has_field,
 			bool can_draw, const godot::PackedFloat32Array &heights);
+	godot::Array touch(
+			int turn, int turns, double delta, const godot::PackedByteArray &cells,
+			const godot::Array &effects);
 	void add_mover(const godot::Ref<SwarmBody> &body);
 	godot::Array fly_dead(const godot::Array &dead, double delta, const godot::PackedFloat32Array &heights);
 	godot::Array settle(

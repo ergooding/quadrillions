@@ -11,12 +11,12 @@ The game can be played from the menu to the end of a campaign. Most of it was bu
 | **The maze**: walls as lines and circles that can be lowered after a research, towers, a preview of the enemies' ways, planning while paused | In, and the core of the game |
 | **Swarms**: up to 5000 at once, three civilizations with seven roles each | In. A siege by 3000 ran at full speed on a gaming PC in a test without a window, and one by 5000 now costs less than that did; Evan hasn't played one that large yet |
 | **The player's side**: six kinds of units for armies in sizes up to a tower's worth, the Juggernaut up to ten towers', armies, upgrades for everything | In. Ten more kinds are set aside until each has a job |
-| **Damage and armor**: six physical types of damage, three kinds of armor | In, only tested by scripts. Elements such as ice and acid come later |
+| **Damage and armor**: six physical types of damage, three kinds of armor | In, only tested by scripts. Towers and wall spikes can have fire, cold, lightning or poison since 2026-12-31. Units can't yet |
 | **Economy**: five resources, gathering, deposits that run out, upkeep | In. Income still needs balancing ([#48](https://github.com/ergooding/quadrillions/issues/48)) |
 | **Research and government** | In |
 | **Maps**: generated from layers, with height, weather and fire | In. A larger map is wanted ([#44](https://github.com/ergooding/quadrillions/issues/44)) |
 | **Game modes**: Waves, Exploration with fog of war, a campaign of thirteen worlds, debug mode | In. The length and difficulty of a campaign are untested ([#48](https://github.com/ergooding/quadrillions/issues/48)) |
-| **Doctrines**: 21 strange rules and 21 small modifiers that make every campaign a build of its own | In since 2026-12-31, each only tested by scripts. How strong they are together needs playing |
+| **Doctrines**: 24 strange rules and 24 small modifiers that make every campaign a build of its own | In since 2026-12-31, each only tested by scripts. How strong they are together needs playing |
 | **Tutorial**: a first world with the quartermaster explaining the game | In. Only played by a script so far |
 | **Saved games, settings, handbook** | In |
 | **Updates** | The downloaded game finds and installs newer versions by itself, from the first release after 0.3.0 on |

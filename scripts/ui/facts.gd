@@ -80,7 +80,7 @@ static func other_ways(parts: Array[Ability], factor: float) -> Array[Array]:
 			result.append(["Landing", landing.damage * factor, "off a cliff%s" % (
 				"" if landing.push == null else ", area %s" % UiArt.number(landing.push.radius)),
 				LandingAbility.TYPES])
-		elif part is ThornsAbility:
+		elif part is ThornsAbility and (part as ThornsAbility).damage > 0.0:
 			result.append(["Thorns", (part as ThornsAbility).damage * factor,
 				"to whoever strikes it", ThornsAbility.TYPES])
 	return result

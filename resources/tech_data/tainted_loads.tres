@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="TechData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/progress/tech_data.gd" id="tech_data"]
+[ext_resource type="Resource" path="res://resources/tech_data/ballistics.tres" id="ballistics"]
+
+[resource]
+script = ExtResource("tech_data")
+id = "tainted_loads"
+display_name = "Tainted Loads"
+description = "Poison for all three towers: it goes on hurting past armor."
+remarks = PackedStringArray("The towers can have poison now. The recipe came from the kitchen.", "They feel fine at first. So did we, after the stew.", "It does nothing to machines. We tried it on the mill.", "Please wash your hands. Then please throw away the towel.", "The rats left on their own. I gave them a reference.", "It gets past armor. It got past two seals and a cork as well.", "I've put a label on the barrel. The label is gone.")
+hotkey = "T"
+cost = {"money": 100, "organic": 60}
+branch = 4
+research_time = 50.0
+requires = Array[ExtResource("tech_data")]([ExtResource("ballistics")])
