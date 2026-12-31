@@ -10,6 +10,11 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-31
 
+### The tutorial teaches upgrades
+- **Decided by Evan:** the tutorial gets a short lesson about upgrading a Gun Tower, because it never mentioned upgrades.
+- **Result:** in `main`, as two lessons, since tower upgrades have to be researched first: Heavy Loads at the Chapel of Trajectories, and then Damage at a Gun Tower.
+- **Unconfirmed:** that they come after the Chapel and not right after the first wave, because the research is done there. The texts. That any upgrade of a Gun Tower counts, and that the Town Hall, the Stone Cutter and the Forestry Station are only mentioned.
+
 ### Doctrines can be turned on and off in debug mode
 - **Decided by Evan:** debug mode gets the ability to enable and disable doctrines. Evan picked a Doctrines button that opens a list of all of them with a switch each, and "All off", working while a run goes on.
 - **Result:** in `main` ([#97](https://github.com/ergooding/quadrillions/issues/97)).

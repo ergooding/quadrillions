@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="TutorialData" load_steps=60 format=3]
+[gd_resource type="Resource" script_class="TutorialData" load_steps=67 format=3]
 
 [ext_resource type="Script" path="res://scripts/tutorial/tech_check.gd" id="tech_check"]
 [ext_resource type="Resource" path="res://resources/tech_data/grafting.tres" id="grafting"]
@@ -22,6 +22,10 @@
 [ext_resource type="Resource" path="res://resources/building_data/trajectory_chapel.tres" id="trajectory_chapel"]
 [ext_resource type="Resource" path="res://resources/unit_data/breaker.tres" id="breaker"]
 [ext_resource type="Resource" path="res://resources/unit_data/marksman.tres" id="marksman"]
+
+[ext_resource type="Resource" path="res://resources/tech_data/heavy_loads.tres" id="heavy_loads"]
+[ext_resource type="Script" path="res://scripts/tutorial/improvement_check.gd" id="improvement_check"]
+[ext_resource type="Resource" path="res://resources/improvement_data/damage.tres" id="damage"]
 
 [sub_resource type="Resource" id="departure"]
 script = ExtResource("step_script")
@@ -241,6 +245,32 @@ lines = PackedStringArray("Next, somebody who can shoot. They train under a vow.
 check = SubResource("chapel_check")
 points_to = ExtResource("trajectory_chapel")
 
+[sub_resource type="Resource" id="heavy_loads_check"]
+script = ExtResource("tech_check")
+tech = ExtResource("heavy_loads")
+
+[sub_resource type="Resource" id="heavy_loads"]
+script = ExtResource("step_script")
+id = "heavy_loads"
+title = "Research Heavy Loads"
+detail = "Click the Chapel, open Towers [T] and pick Heavy Loads [D]. It lets your towers have more damage."
+lines = PackedStringArray("The towers could hit harder. The Chapel has to work out how.", "It's half a minute of sums. They hum while they do it.")
+check = SubResource("heavy_loads_check")
+points_to = ExtResource("heavy_loads")
+
+[sub_resource type="Resource" id="upgrade_check"]
+script = ExtResource("improvement_check")
+building = ExtResource("tower")
+
+[sub_resource type="Resource" id="upgrade"]
+script = ExtResource("step_script")
+id = "upgrade"
+title = "Upgrade a Gun Tower"
+detail = "Click a Gun Tower and pick Damage [D]. Each tower is upgraded on its own. The Town Hall can be upgraded too, and after it the Stone Cutter and the Forestry Station."
+lines = PackedStringArray("Knowing it isn't enough. Somebody has to climb up and fit it.", "Start with the tower that sees the most locals.", "The Town Hall can grow as well, when you can afford it. It'll want your room.")
+check = SubResource("upgrade_check")
+points_to = ExtResource("damage")
+
 [sub_resource type="Resource" id="marksmen_check"]
 script = ExtResource("unit_check")
 unit = ExtResource("marksman")
@@ -274,4 +304,4 @@ departure = SubResource("departure")
 circle = SubResource("circle")
 landing = SubResource("landing")
 homecoming = SubResource("homecoming")
-steps = Array[ExtResource("step_script")]([SubResource("look"), SubResource("pause"), SubResource("stone"), SubResource("timber"), SubResource("supplies"), SubResource("towers"), SubResource("walls"), SubResource("barracks"), SubResource("scout"), SubResource("contact"), SubResource("wave"), SubResource("laboratory"), SubResource("research"), SubResource("army"), SubResource("chapel"), SubResource("marksmen"), SubResource("conquest")])
+steps = Array[ExtResource("step_script")]([SubResource("look"), SubResource("pause"), SubResource("stone"), SubResource("timber"), SubResource("supplies"), SubResource("towers"), SubResource("walls"), SubResource("barracks"), SubResource("scout"), SubResource("contact"), SubResource("wave"), SubResource("laboratory"), SubResource("research"), SubResource("army"), SubResource("chapel"), SubResource("heavy_loads"), SubResource("upgrade"), SubResource("marksmen"), SubResource("conquest")])

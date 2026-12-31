@@ -29,6 +29,7 @@ var unit_manager: UnitManager = null
 var horde_manager: HordeManager = null
 var training: Training = null
 var research: Research = null
+var improvements: Improvements = null
 var comms: CommsPanel = null
 ## What save returned, or empty.
 var saved: Dictionary = {}

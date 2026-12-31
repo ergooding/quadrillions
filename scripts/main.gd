@@ -874,6 +874,7 @@ func _build_tutorial() -> void:
 	_tutorial.horde_manager = _horde_manager
 	_tutorial.training = _training
 	_tutorial.research = _research
+	_tutorial.improvements = _improvements
 	_tutorial.comms = _hud.comms
 	_tutorial.saved = _saved.get("tutorial", {})
 	_tutorial.changed.connect(func() -> void: _hud.task = _tutorial.task())
