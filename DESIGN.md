@@ -177,7 +177,7 @@ Building relative to other buildings only works if the player can see the rules,
 - **Groups act together**: an upgrade goes to every selected building of the type that leads the selection, as far as the resources last, a unit is trained where the queue is shortest, and demolishing is undone in one step.
 
 ## What is on the screen
-The map gets as much of the window as possible.
+The map gets as much of the window as possible. It also shows in a narrow strip around the panels, which keep away from the edges.
 - **The top bar** has everything that counts at any time: resources, the pause button, the next wave with the health of the Town Hall below it and the button to call it, the number of units, locals and kills, policies, the handbook and the menu.
 - **At the bottom** are the minimap on the left and the commands on the right. What is selected or being placed shows beside the commands, and only while there is something.
 - **Cancel and Back** are two buttons in two places that nothing else uses. Cancel, the red cross at the bottom right, calls off what is being placed or ordered, or takes back the last thing the selected building is making. It never leaves a menu. Back, the small arrow above the commands, goes to the previous menu, or lets go of the selection. It never calls anything off: what is being placed stays in hand, and training goes on.
@@ -215,7 +215,7 @@ The controls are those of Warcraft 3, with its default keys. **A letter presses 
 
 **One unit or walking building shows a tile for each of its stats**: damage, attacks a second, range, speed, armor, healing and so on, as they are now. Green is what upgrades and research add, red is what a shortage takes. Lamps behind the name of a unit show the upgrades of its type, and pointing at a tile, the lamps or the portrait explains them.
 
-**What is selected shows as icons**, each with its health, if it is more than one thing. The type that leads has gold frames, and the portrait and the commands are for it. Small lamps show the upgrades of a tower, one column for each. From 19 things on, each type is one icon with a number. Buildings that go up show how far they are in gold.
+**What is selected shows as icons**, each with its health, if it is more than one thing. The type that leads has gold frames, and the portrait and the commands are for it. Small lamps show the upgrades of a tower, one column for each. From 17 things on, each type is one icon with a number. Buildings that go up show how far they are in gold.
 
 | Only in this game | |
 |---|---|
@@ -605,7 +605,7 @@ An army is whatever is selected, or kept under a number. Units that are ordered 
 - **They stop on the side of the walls they were sent to.** If it gets tight, they stand closer together, and only go through a gap or around a wall once there is no room left. A click on a wall means the side that is closer to the cursor.
 - **They stay together on the way**: those who are ahead slow down, and those who have fallen behind hurry. Nobody waits for units that are very far behind. Close to an enemy, everybody fights.
 - **After a turn, those who belong in front pass the others.** They go as fast as they can until they are as far ahead as usual, and pick the widest gap. Those in their way slow down and step aside, as far as walls and cliffs allow. So Maulers get past Spitters when an army turns around.
-- **They arrange themselves** when they are sent somewhere together. From the front to the back: lines and squares that fight hand to hand, single units that do, lines and squares that shoot, single units that do, and those that can't fight. The front looks towards the locals' route after a Move, and ahead after an Attack or a Patrol. They keep that order on the way. A single type stands as before.
+- **They arrange themselves** when they are sent somewhere together. From the front to the back: those with shields (Wardens), lines and squares that fight hand to hand, single units that do, those that blast at close range (Grinders), lines and squares that shoot, single units that do, and those that can't fight. The front looks towards the locals' route after a Move, and ahead after an Attack or a Patrol. They keep that order on the way. A single type stands as before.
 - **Those that can't fight** come along behind when the others are sent to attack a spot, except for workers and gatherers.
 - **Dig in** turns an army into a ring that is closed all around. It takes at least one squad that can close the way. Workers, woodcutters and quarriers can't dig in.
 - **The ring** is as wide as the lines and squares of its squads allow. Those who fight hand to hand stand in it, the strongest towards the locals, and the others inside. If there are too few, some who shoot help out, or everybody spreads thinner. Cliffs, lakes, rocks and buildings are part of the ring, so an army closes less ground beside them.

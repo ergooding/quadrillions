@@ -32,7 +32,7 @@ static func numbers_of(data: EntityData) -> Array:
 		var damage := attack.damage * Progress.factor(
 			StatBonus.Stat.UNIT_DAMAGE if data is UnitData else StatBonus.Stat.TOWER_DAMAGE)
 		var members := (data as UnitData).members if data is UnitData else 1
-		_add(result, "heavy_shot", UiArt.number(damage) + (" x%d" % members if members > 1 else ""))
+		_add(result, "heavy_shot", damage_text(damage) + (" x%d" % members if members > 1 else ""))
 		_add(result, "fast_shot", "%s/s" % rate(attack.interval))
 		if attack.is_ranged():
 			_add(result, "far_shot", UiArt.number(attack.reach) if attack.least_reach == 0.0
@@ -57,6 +57,38 @@ static func numbers_of(data: EntityData) -> Array:
 	if govern != null:
 		_add(result, "government", str(govern.policy_slots))
 	return result
+
+
+## Each way of doing damage besides the attack, as [name, damage, note, types of damage]. factor is
+## what research and policies multiply the damage with.
+static func other_ways(parts: Array[Ability], factor: float) -> Array[Array]:
+	var result: Array[Array] = []
+	for part: Ability in parts:
+		if part is AttackAbility and (part as AttackAbility).at_close != null:
+			var close := (part as AttackAbility).at_close
+			result.append(["Up close", close.damage * factor, "%s/s" % rate(close.interval), close.types])
+		elif part is StompAbility:
+			var stomp := part as StompAbility
+			result.append(["Stomp", stomp.damage * factor, "every %ss, area %s" % [
+				UiArt.number(stomp.interval), UiArt.number(stomp.radius)], stomp.types])
+		elif part is BurstAbility:
+			var burst := part as BurstAbility
+			result.append(["Burst", burst.damage * factor,
+				"when it dies, area %s" % UiArt.number(burst.radius), burst.types])
+		elif part is LandingAbility:
+			var landing := part as LandingAbility
+			result.append(["Landing", landing.damage * factor, "off a cliff%s" % (
+				"" if landing.push == null else ", area %s" % UiArt.number(landing.push.radius)),
+				LandingAbility.TYPES])
+		elif part is ThornsAbility:
+			result.append(["Thorns", (part as ThornsAbility).damage * factor,
+				"to whoever strikes it", ThornsAbility.TYPES])
+	return result
+
+
+## Damage as text. Large numbers don't need a fraction.
+static func damage_text(damage: float) -> String:
+	return str(roundi(damage)) if damage >= 100.0 else UiArt.number(damage)
 
 
 ## What is different at the next level of a building.

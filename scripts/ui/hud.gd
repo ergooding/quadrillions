@@ -42,18 +42,20 @@ signal next_wave_requested
 ## The player wants to see the policies and orders.
 signal government_requested
 
-const TOP_HEIGHT: float = 40.0
+## Everything keeps this far from the edges of the window, so that the map goes around it.
+const EDGE: float = 12.0
+const BAR_HEIGHT: float = 46.0
+## How far down the top bar reaches.
+const TOP_HEIGHT: float = EDGE + BAR_HEIGHT
 ## Seconds after which everything shown is brought up to date.
 const REFRESH_INTERVAL: float = 0.1
 const MARGIN: float = 12.0
-## The panels stand on the edge of the window, with the outer side of their frame beyond it.
-const BEYOND: float = UiArt.FRAME
 const MINIMAP_SIZE: float = 200.0
 ## In a window much wider than high there is room for a larger one, see is_wide.
 const WIDE_MINIMAP_SIZE: float = 300.0
 const WIDE_ASPECT: float = 2.0
-## How far the minimap reaches into the window, up and to the right.
-const SIDE_HEIGHT: float = MINIMAP_SIZE + MARGIN * 2.0 - BEYOND
+## The panel of the minimap, up and to the right.
+const SIDE_HEIGHT: float = MINIMAP_SIZE + MARGIN * 2.0
 const BUTTON_SIZE := Vector2(72.0, 66.0)
 const BUTTON_GAP: float = 3.0
 const COLUMNS: int = 4
@@ -75,29 +77,28 @@ const HEAD_ROOM: float = 30.0
 ## Going back has a place of its own there, far from Cancel. Nothing else ever uses either place, and
 ## both stay empty while there is nothing to go back to or call off.
 const BACK_SIZE := Vector2(32.0, HEAD_HEIGHT)
-const CONSOLE_HEIGHT: float = INNER_HEIGHT + MARGIN * 2.0 - BEYOND
+const CONSOLE_HEIGHT: float = INNER_HEIGHT + MARGIN * 2.0
 const COMMANDS_HEIGHT: float = CONSOLE_HEIGHT + HEAD_ROOM
 const INNER_WIDTH: float = (
 	BUTTON_SIZE.x * (COLUMNS + 1) + BUTTON_GAP * (COLUMNS - 1) + SIDE_GAP)
-const CARD_WIDTH: float = INNER_WIDTH + MARGIN * 2.0 - BEYOND
+const CARD_WIDTH: float = INNER_WIDTH + MARGIN * 2.0
 ## What is selected fills the space between the two in the narrowest window, and no more.
-const INFO_WIDTH: float = 1280.0 - SIDE_HEIGHT - CARD_WIDTH
+const INFO_WIDTH: float = 1280.0 - EDGE * 2.0 - SIDE_HEIGHT - CARD_WIDTH
 const PORTRAIT_SIZE := Vector2(100.0, INNER_HEIGHT)
 const RESOURCE_WIDTH: float = 84.0
 const SUPPLIES_WIDTH: float = 106.0
-const COUNT_WIDTH: float = 76.0
+const COUNT_WIDTH: float = 66.0
 const BAR_BUTTON: float = 30.0
 const CALL_WIDTH: float = 34.0
 ## Buttons for the units a building is training.
 ## Narrow enough for twelve in a row.
-const QUEUE_BUTTON_SIZE := Vector2(42.0, 42.0)
+const QUEUE_BUTTON_SIZE := Vector2(38.0, 42.0)
 const QUEUE_GAP: float = 2.0
 ## Seconds for which F1 opens what a message told about.
 const SUGGESTION_TIME: float = 15.0
 ## Height of a line of what a selected thing can do.
 const STATS_LINE: float = 21.0
 const STATS_TOP: float = 53.0
-const FACTS_ROOM: float = 28.0
 const TRACKER_WIDTH: float = 300.0
 
 ## Pages of the build menu, in the order of their tabs: [category, icon, name, key]. The letters of
@@ -336,7 +337,7 @@ static func covered_top() -> float:
 
 
 static func covered_bottom() -> float:
-	return CONSOLE_HEIGHT
+	return CONSOLE_HEIGHT + EDGE
 
 
 ## In windows much wider than high, what is selected is in the middle, between the commands and the
@@ -344,29 +345,30 @@ static func covered_bottom() -> float:
 static func is_wide(window: Vector2) -> bool:
 	return (
 		window.x > window.y * WIDE_ASPECT
-		and window.x >= INFO_WIDTH + 2.0 * maxf(CARD_WIDTH, _minimap_room(WIDE_MINIMAP_SIZE)))
+		and window.x >= INFO_WIDTH + 2.0 * (EDGE + maxf(CARD_WIDTH, _minimap_room(WIDE_MINIMAP_SIZE))))
 
 
-## How much of the window the minimap takes, to the right and up, with its frame.
+## How large the minimap is with its frame.
 static func _minimap_room(map_size: float) -> float:
-	return map_size + MARGIN * 2.0 - BEYOND
+	return map_size + MARGIN * 2.0
 
 
 ## Where the minimap, what is selected and the commands are, in a window of a size.
 static func _minimap_area(window: Vector2) -> Rect2:
 	var room := _minimap_room(WIDE_MINIMAP_SIZE if is_wide(window) else MINIMAP_SIZE)
-	return Rect2(0.0, window.y - room, room, room)
+	return Rect2(EDGE, window.y - EDGE - room, room, room)
 
 
 static func _info_area(window: Vector2) -> Rect2:
-	var left := window.x - CARD_WIDTH - INFO_WIDTH
+	var left := window.x - EDGE - CARD_WIDTH - INFO_WIDTH
 	if is_wide(window):
 		left = roundf((window.x - INFO_WIDTH) * 0.5)
-	return Rect2(left, window.y - CONSOLE_HEIGHT, INFO_WIDTH, CONSOLE_HEIGHT)
+	return Rect2(left, window.y - EDGE - CONSOLE_HEIGHT, INFO_WIDTH, CONSOLE_HEIGHT)
 
 
 static func _commands_area(window: Vector2) -> Rect2:
-	return Rect2(window.x - CARD_WIDTH, window.y - COMMANDS_HEIGHT, CARD_WIDTH, COMMANDS_HEIGHT)
+	return Rect2(
+		window.x - EDGE - CARD_WIDTH, window.y - EDGE - COMMANDS_HEIGHT, CARD_WIDTH, COMMANDS_HEIGHT)
 
 
 ## True if an area of the screen shows any of the map, in a window of a size.
@@ -386,14 +388,14 @@ static func shows_map_in(area: Rect2, window: Vector2) -> bool:
 func _arrange() -> void:
 	var window := _root.size
 	var map_area := _minimap_area(window)
-	var map_size := map_area.size.x + BEYOND - MARGIN * 2.0
+	var map_size := map_area.size.x - MARGIN * 2.0
 	_minimap.size = Vector2(map_size, map_size)
 	_minimap_panel.screens.assign([Rect2(MARGIN, MARGIN, map_size, map_size)])
-	_minimap_panel.offset_top = -map_area.size.y
+	_minimap_panel.offset_top = map_area.position.y - window.y
 	_minimap_panel.offset_right = map_area.end.x
 	_minimap_panel.queue_redraw()
-	_idle_button.offset_top = -map_area.size.y - 44.0
-	_idle_button.offset_bottom = -map_area.size.y - 4.0
+	_idle_button.offset_top = map_area.position.y - window.y - 44.0
+	_idle_button.offset_bottom = map_area.position.y - window.y - 4.0
 
 	# Next to other panels, tuck the ends under them.
 	var info := _info_area(window)
@@ -401,7 +403,7 @@ func _arrange() -> void:
 	_info_panel.offset_right = info.end.x + 4.0
 	# In the middle of what is free, or of the window.
 	_message_label.offset_left = 0.0 if is_wide(window) else map_area.end.x
-	_message_label.offset_right = 0.0 if is_wide(window) else -CARD_WIDTH
+	_message_label.offset_right = 0.0 if is_wide(window) else -EDGE - CARD_WIDTH
 	_tooltip.visible = false
 
 
@@ -1070,21 +1072,18 @@ func set_paused(paused: bool) -> void:
 ## the Town Hall, who is there, and the way to the windows.
 func _build_top_bar() -> void:
 	var bar := FramedPanel.new()
-	bar.rivets = false
 	bar.anchor_right = 1.0
-	# Only the lower edge of its frame shows.
-	bar.offset_left = -BEYOND
-	bar.offset_right = BEYOND
-	bar.offset_top = -BEYOND
+	bar.offset_left = EDGE
+	bar.offset_right = -EDGE
+	bar.offset_top = EDGE
 	bar.offset_bottom = TOP_HEIGHT
 	_root.add_child(bar)
-	# What belongs in it goes in here, so that its corner is that of the window.
 	var row := Control.new()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.set_anchors_preset(Control.PRESET_FULL_RECT)
-	row.offset_left = BEYOND
-	row.offset_top = BEYOND + 1.0
-	row.offset_right = -BEYOND
+	row.offset_left = UiArt.FRAME
+	row.offset_top = UiArt.FRAME
+	row.offset_right = -UiArt.FRAME
 	bar.add_child(row)
 
 	var x := 6.0
@@ -1259,7 +1258,7 @@ func _explain_resource(type: String) -> Tip:
 func _build_minimap_panel() -> void:
 	var panel := _add_console_panel(SIDE_HEIGHT)
 	_minimap_panel = panel
-	panel.offset_left = -BEYOND
+	panel.offset_left = EDGE
 	_minimap = Minimap.new()
 	_minimap.position = Vector2(MARGIN, MARGIN)
 	_minimap.location_picked.connect(func(pos: Vector3) -> void: location_picked.emit(pos))
@@ -1272,8 +1271,8 @@ func _build_minimap_panel() -> void:
 	_idle_button.size = Vector2(52.0, 40.0)
 	_idle_button.anchor_top = 1.0
 	_idle_button.anchor_bottom = 1.0
-	_idle_button.offset_left = 4.0
-	_idle_button.offset_right = 56.0
+	_idle_button.offset_left = EDGE
+	_idle_button.offset_right = EDGE + 52.0
 	_idle_button.visible = false
 	_idle_button.pressed.connect(func() -> void: idle_worker_requested.emit())
 	_attach_tip(_idle_button, func() -> Tip:
@@ -1315,6 +1314,8 @@ func _build_info_panel() -> void:
 	_facts = AmountRow.new()
 	_facts.position = Vector2(12.0, STATS_TOP + 4.0)
 	_facts.anchor_right = 1.0
+	_facts.offset_right = -6.0
+	_facts.wraps = true
 	screen.add_child(_facts)
 	_stats_label = UiArt.label("", UiArt.GOLD)
 	_stats_label.add_theme_constant_override("line_spacing", 0)
@@ -1415,8 +1416,8 @@ func _build_command_panel() -> void:
 	_command_panel = panel
 	panel.anchor_left = 1.0
 	panel.anchor_right = 1.0
-	panel.offset_left = -CARD_WIDTH
-	panel.offset_right = BEYOND
+	panel.offset_left = -EDGE - CARD_WIDTH
+	panel.offset_right = -EDGE
 	panel.screens = [Rect2(MARGIN, MARGIN + HEAD_ROOM, -MARGIN, -MARGIN)]
 	var sockets := Control.new()
 	sockets.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1477,8 +1478,8 @@ func _build_messages() -> void:
 	_message_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_message_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	_message_label.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_message_label.offset_top = -CONSOLE_HEIGHT - 32.0
-	_message_label.offset_bottom = -CONSOLE_HEIGHT - 8.0
+	_message_label.offset_top = -covered_bottom() - 32.0
+	_message_label.offset_bottom = -covered_bottom() - 8.0
 	_root.add_child(_message_label)
 
 
@@ -1489,8 +1490,8 @@ func _build_tracker() -> void:
 	_tracker.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_tracker.anchor_left = 1.0
 	_tracker.anchor_right = 1.0
-	_tracker.offset_left = -TRACKER_WIDTH - 6.0
-	_tracker.offset_right = -6.0
+	_tracker.offset_left = -TRACKER_WIDTH - EDGE
+	_tracker.offset_right = -EDGE
 	_tracker.offset_top = TOP_HEIGHT + 6.0
 	_tracker.visible = false
 	_root.add_child(_tracker)
@@ -1506,7 +1507,7 @@ func _build_tracker() -> void:
 ## Who talks to the player at the top left, and what they are to do.
 func _build_task() -> void:
 	comms = CommsPanel.new()
-	comms.position = Vector2(6.0, TOP_HEIGHT + 6.0)
+	comms.position = Vector2(EDGE, TOP_HEIGHT + 6.0)
 	_root.add_child(comms)
 	_task_overlay = TaskOverlay.new()
 	_task_overlay.offset_top = TOP_HEIGHT + 42.0   # below the word that time stands still
@@ -1573,8 +1574,8 @@ func _add_console_panel(height: float) -> FramedPanel:
 	var panel := FramedPanel.new()
 	panel.anchor_top = 1.0
 	panel.anchor_bottom = 1.0
-	panel.offset_top = -height
-	panel.offset_bottom = BEYOND
+	panel.offset_top = -EDGE - height
+	panel.offset_bottom = -EDGE
 	_root.add_child(panel)
 	return panel
 
@@ -1619,17 +1620,17 @@ func _show_tip(tip: Tip) -> void:
 	_pointed_price = tip.price
 	_refresh_left = 0.0
 	var on := _tooltip_owner.get_global_rect()
-	var most_left := _root.size.x - _tooltip.size.x - 4.0
+	var most_left := _root.size.x - _tooltip.size.x - EDGE
 	if on.position.y < TOP_HEIGHT:
 		_tooltip.position = Vector2(minf(on.position.x, most_left), TOP_HEIGHT + 4.0)
 	elif _command_panel.is_ancestor_of(_tooltip_owner):
-		_tooltip.position = Vector2(most_left, _root.size.y - COMMANDS_HEIGHT - _tooltip.size.y - 4.0)
+		_tooltip.position = Vector2(most_left, _command_panel.global_position.y - _tooltip.size.y - 4.0)
 	else:
 		var top := (
 			_info_panel.global_position.y if _info_panel.is_ancestor_of(_tooltip_owner)
 			else on.position.y)
 		_tooltip.position = Vector2(
-			clampf(roundf(on.get_center().x - _tooltip.size.x * 0.5), 4.0, most_left),
+			clampf(roundf(on.get_center().x - _tooltip.size.x * 0.5), EDGE, most_left),
 			top - _tooltip.size.y - 4.0)
 
 
@@ -1693,7 +1694,7 @@ func refresh() -> void:
 
 	var window_height := _root.size.y
 	_minimap.view_top = TOP_HEIGHT / window_height
-	_minimap.view_bottom = 1.0 - CONSOLE_HEIGHT / window_height
+	_minimap.view_bottom = 1.0 - covered_bottom() / window_height
 
 	var counts: Array[int] = [
 		_unit_manager.units.size(), _horde_manager.raider_count(), _kill_count]
@@ -1936,7 +1937,7 @@ func _refresh_info() -> void:
 		_health_bar.visible = false
 	_show_tiles(placing == null and _selection.all().size() == 1)
 	_icons.visible = placing == null and _selection.all().size() > 1
-	_stats_label.position = Vector2(12.0, STATS_TOP + (FACTS_ROOM if _facts.visible else 0.0))
+	_stats_label.position = Vector2(12.0, STATS_TOP + (_facts.height() + 4.0 if _facts.visible else 0.0))
 	if _icons.visible:
 		_health_bar.visible = false
 		_health_label.visible = false
@@ -2317,7 +2318,7 @@ func _is_standing() -> bool:
 ## The description starts right below the stats, which can take two lines.
 func _show_stats(text: String) -> void:
 	_stats_label.text = text
-	_description_label.offset_top = STATS_TOP + FACTS_ROOM + 2.0 + (
+	_description_label.offset_top = STATS_TOP + _facts.height() + 6.0 + (
 		0.0 if text == "" else _stats_label.get_line_count() * STATS_LINE)
 
 

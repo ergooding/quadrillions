@@ -67,11 +67,11 @@ class Tile extends Control:
 		elif size.x >= ROOM_FOR_SMALL_ICON:
 			var small := Vector2(UiArt.ICON_SIZE)
 			draw_texture_rect(_icon, Rect2(Vector2(size.x - small.x - 4.0, 5.0), small), false)
-		# A word may need smaller letters than a number.
+		# What doesn't fit gets smaller letters.
 		var room := size.x - x - 4.0 - (
 			UiArt.ICON_SIZE.x + 4.0 if size.x < ROOM_FOR_ICON and size.x >= ROOM_FOR_SMALL_ICON else 0.0)
 		var scale := 3.0
-		while scale > 1.5 and _value.to_int() == 0 and UiArt.text_width(_value, scale) > room:
+		while scale > 1.5 and UiArt.text_width(_value, scale) > room:
 			scale -= 0.5
 		UiArt.draw_text(self, _value, Vector2(x, 27.0), UiArt.TEXT, scale)
 		if _note != "":
@@ -160,13 +160,7 @@ static func _stats_of_building(building: Node3D) -> Array[Dictionary]:
 				"note": "of hits", "what": fire,
 			})
 	result.append_array(_other_stats(data.abilities, data.abilities, false))
-	var stomp := StompAbility.of(data)
-	if stomp != null:
-		result.append({
-			"title": "Stomp", "icon": "blast", "value": UiArt.number(stomp.damage * force),
-			"note": "in %ss" % UiArt.number(stomp.interval),
-			"help": "Hits everybody around its feet.",
-		})
+	_add_ways(result, attack != null, Facts.other_ways(data.abilities, force))
 	return result
 
 
@@ -181,6 +175,8 @@ static func _stats_of_unit(unit: PlayerUnit, work_time: float) -> Array[Dictiona
 			result.remove_at(2)   # hand to hand
 	result.append_array(_other_stats(
 		Progress.parts_of(unit.data), unit.data.abilities, BuildGrid.has_stand(unit)))
+	_add_ways(result, unit.weapon != null, Facts.other_ways(
+		Progress.parts_of(unit.data), Progress.factor(StatBonus.Stat.UNIT_DAMAGE)))
 	var gather: GatherAbility = _find(unit.data.abilities, GatherAbility)
 	if gather != null:
 		result.append({
@@ -189,6 +185,25 @@ static func _stats_of_unit(unit: PlayerUnit, work_time: float) -> Array[Dictiona
 			"help": "%s for each trip." % Economy.display_name(gather.resource),
 		})
 	return result
+
+
+## Damage has one tile, for the way that is used the most: the attack, or else the first of the others.
+## The rest are in its tooltip.
+static func _add_ways(stats: Array[Dictionary], has_attack: bool, ways: Array[Array]) -> void:
+	if ways.is_empty():
+		return
+	if not has_attack:
+		var main: Array = ways.pop_front()
+		stats.push_front({
+			"title": "Damage", "icon": "blast", "value": Facts.damage_text(main[1]),
+			"rows": [Facts.matches_of(main[3])], "help": "%s, %s." % [main[0], main[2]],
+		})
+	for way: Array in ways:
+		var note := Tip.Fact.new("", way[2], UiArt.TEXT_DIM)
+		note.is_small = true
+		stats[0].rows.append([
+			Tip.Fact.new("blast", "%s %s" % [way[0], Facts.damage_text(way[1])], UiArt.GOLD), note])
+		stats[0].rows.append(Facts.matches_of(way[3]))
 
 
 ## Damage, attacks a second and range, in this order.
@@ -205,7 +220,7 @@ static func _stats_of_attack(
 		note = "area %s" % UiArt.number(attack.splash)
 	return [
 		{
-			"title": "Damage", "icon": "heavy_shot", "value": UiArt.number(damage), "note": note,
+			"title": "Damage", "icon": "heavy_shot", "value": Facts.damage_text(damage), "note": note,
 			"gain": _gain(damage, plain.damage),
 			"rows": _damage_rows(attack, stat),
 			"help": "Hits everybody in front." if attack.is_sweep()
@@ -273,15 +288,6 @@ static func _other_stats(
 			"title": "Heals", "icon": "heart", "value": UiArt.number(mend.amount),
 			"note": "in %ss" % UiArt.number(mend.interval),
 			"gain": 0 if before == null else _gain(mend.amount, before.amount),
-		})
-	var burst: BurstAbility = _find(parts, BurstAbility)
-	if burst != null:
-		var before: BurstAbility = _find(plain, BurstAbility)
-		result.append({
-			"title": "Burst", "icon": "blast",
-			"value": UiArt.number(burst.damage * Progress.factor(StatBonus.Stat.UNIT_DAMAGE)),
-			"note": "area %s" % UiArt.number(burst.radius),
-			"gain": 0 if before == null else _gain(burst.damage, before.damage),
 		})
 	return result
 

@@ -70,9 +70,9 @@ func _ready() -> void:
 
 	anchor_left = 1.0
 	anchor_right = 1.0
-	offset_left = -WIDTH - HUD.MARGIN
-	offset_right = -HUD.MARGIN
-	offset_top = HUD.TOP_HEIGHT + HUD.MARGIN
+	offset_left = -WIDTH - HUD.EDGE
+	offset_right = -HUD.EDGE
+	offset_top = HUD.TOP_HEIGHT + 6.0
 	offset_bottom = offset_top + _next_y + 14.0
 
 

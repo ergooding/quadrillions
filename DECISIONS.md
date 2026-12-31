@@ -20,6 +20,11 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
   - Gone are a spike and a spare mouth from the Mauler's upgrades, a rod from the Stalker's Keen Eyes, and balls of goo at the Strider's knees.
 - **Open:** the small hooked legs along the Stalker's tail touch nothing. They stayed, because Evan likes how the Stalker looks. Buildings and units that are set aside were not checked.
 
+### Damage is one number, and the interface keeps away from the edges
+- **Decided by Evan:** what does damage in several ways shows the one that is primarily used as its Damage, and the others in the tooltip of that. And the interface gets a bit of room at the edges and corners of the screen, because it felt crowded there.
+- **Result:** in `main`. Stomps, bursts, thorns, landing on somebody and the attack for up close are in the tooltip, each with how often and how far. This replaces the tiles for them in the entry about a tile per stat, and that the panels stand at the edge of the window with part of their frame beyond it.
+- **Unconfirmed:** that the attack always counts as the primary one, also for the Martyr. That there are 12 units of room, with the map behind them. At 1280 units, the narrowest window, what is selected has less room for it: eight icons in a row and not nine. The sector screen of the campaign still reaches the edges.
+
 ### Tubes have a clear start and end
 - **Decided by Evan:** tubes that are meant to connect to something have a clearly defined start and end point.
 - **Result:** in `main`, for the units in use and the Mauler, upgrades included. Hoses go from one chrome socket to another, and each socket sits on the part it moves with. The rule is in "Hoses have two ends" in `art/CLAUDE.md`.
@@ -894,9 +899,9 @@ City-states hold together, kingdoms charge and industrial nations shoot, so each
 
 ### Groups arrange themselves
 Units that are sent somewhere together line up by what they do: those who fight hand to hand in front, those who shoot behind them.
-- **Decided by Evan:** that units organize themselves in sensible ways, such as melee first and ranged at the back.
+- **Decided by Evan:** that units organize themselves in sensible ways, such as melee first and ranged at the back. Wardens have shields and go first, and Grinders count as ranged and go behind them.
 - **Result:** in `main`, for Move, Attack and Patrol. See "Armies" in `DESIGN.md`.
-- **Unconfirmed:** the five rows, with those that close the way before the others of their kind, and those that can't fight last. That the front faces the natives' route after a Move, and ahead after an Attack or a Patrol. That units further back slow down, to a quarter of their speed at most, until those in front are ahead of them. That Menders and Lures now come along when the others are sent to attack a spot. Units that gather at a rally point don't arrange themselves yet.
+- **Unconfirmed:** the eight rows, with those that close the way before the others of their kind, except that Wardens stand before everybody, also when their shields are down, and those that can't fight last. That Grinders stand behind whoever fights hand to hand but ahead of those who shoot far, because their blast reaches 3.2 cells. That the front faces the natives' route after a Move, and ahead after an Attack or a Patrol. That units further back slow down, to a quarter of their speed at most, until those in front are ahead of them. That Menders and Lures now come along when the others are sent to attack a spot. Units that gather at a rally point don't arrange themselves yet.
 
 ### Scatter Towers are taller than walls
 Their barrels are above the top of a wall, and the whole tower is about as tall as a Gun Tower.
