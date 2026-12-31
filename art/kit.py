@@ -42,7 +42,7 @@ SURFACE = {
     "gold": "steel", "violet": "canvas", "glass": "steel", "bone": "clay", "flesh": "wet", "slime": "wet", "pus": "wet", "skin": "clay",
     "suit": "canvas", "chrome": "steel", "hose": "wet",
     # cult.py
-    "tskin": "clay", "hide": "clay", "pink": "clay", "greyhide": "clay", "sallow": "clay", "gum": "wet", "pit": "clay",
+    "tskin": "clay", "hide": "clay", "pink": "clay", "greyhide": "clay", "sallow": "clay", "gum": "wet", "pit": "clay", "sinew": "clay", "deep": "clay", "paunch": "clay", "cleft": "wet",
     "chromium": "steel", "bright": "steel", "night": "rivets", "old": "clay",
     # what shines by itself
     "core": "slime", "fluid": "slime", "goo": "slime",

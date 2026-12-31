@@ -70,7 +70,7 @@ shares = {
 "marksman": {"flesh": 0.58, "metal": 0.42},
 "martyr": {"metal": 0.55, "flesh": 0.45},
 "masons_cloister": {"metal": 1.00},
-"mauler": {"flesh": 0.58, "metal": 0.37, "wood": 0.03, "cloth": 0.03},
+"mauler": {"flesh": 0.68, "metal": 0.30, "cloth": 0.02},
 "mender": {"metal": 0.78, "flesh": 0.22},
 "mortar": {"metal": 1.00},
 "palace": {"metal": 0.79, "flesh": 0.19, "wood": 0.01, "cloth": 0.01},
