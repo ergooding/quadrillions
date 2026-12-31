@@ -117,6 +117,7 @@ func follow(material: ShaderMaterial) -> ShaderMaterial:
 	material.set_shader_parameter("weather_start", WeatherMaps.START)
 	material.set_shader_parameter("weather_size", WeatherMaps.TILES * WeatherMaps.TILE_SIZE)
 	material.set_shader_parameter("weather_noise", _noise)
+	material.set_shader_parameter("land_size", float(BuildGrid.GRID_SIZE))
 	_set_maps(material)
 	return material
 

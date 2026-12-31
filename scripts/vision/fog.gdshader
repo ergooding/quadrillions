@@ -4,11 +4,11 @@ render_mode unshaded, blend_mul, depth_draw_never, depth_test_disabled, cull_dis
 
 #include "res://scripts/vision/fog.gdshaderinc"
 
-// One pixel per cell, as dark as its alpha: 1 is unexplored, 0.86 explored and 0 in sight. See Vision.
+// One pixel per cell, as dark as its alpha: 1 is unexplored, 0.52 explored and 0 in sight. See Vision.
 uniform sampler2D fog : filter_linear, repeat_disable, hint_default_transparent;
 
-const vec3 NOT_NOW = vec3(0.085, 0.10, 0.15);
-const float OUT_OF_SIGHT = 0.86;
+const vec3 NOT_NOW = vec3(0.36, 0.39, 0.46);
+const float OUT_OF_SIGHT = 0.52;
 // How far the edge is blurred, in cells.
 const float SOFT = 1.5;
 

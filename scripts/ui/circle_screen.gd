@@ -43,7 +43,7 @@ func _ready() -> void:
 	_panel = LandingPanel.create("Choose where to go down", HINT, PANEL_HEIGHT, note, speaker)
 	_panel.leave_requested.connect(func() -> void: leave_requested.emit())
 	add_child(_panel)
-	# The border of the map, because mist looks the same beyond it.
+	# The border of the map, because the mist is only slightly darker beyond it.
 	var size := float(BuildGrid.GRID_SIZE)
 	for side: int in range(4):
 		var bar := BoxMesh.new()

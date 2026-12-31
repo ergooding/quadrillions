@@ -15,7 +15,7 @@ const SIZE: int = BuildGrid.GRID_SIZE
 const INTERVAL: float = 0.15
 ## How dark a cell is in the texture, as its alpha. Nothing shows through the first.
 const UNEXPLORED := Color(0.0, 0.0, 0.0, 1.0)
-const EXPLORED := Color(0.0, 0.0, 0.0, 0.86)
+const EXPLORED := Color(0.0, 0.0, 0.0, 0.52)
 const IN_SIGHT := Color(0.0, 0.0, 0.0, 0.0)
 ## How far beyond the area where it lets the player build a building sees, in cells.
 const BEYOND_TERRITORY: float = 2.0
@@ -61,7 +61,8 @@ static var _circles: Dictionary = {}
 func _ready() -> void:
 	_explored = picture_of(known_before, EXPLORED)
 	if not saved.is_empty():
-		_explored = Image.create_from_data(SIZE, SIZE, false, Image.FORMAT_LA8, saved["explored"])
+		_explored = Image.create_from_data(
+			SIZE, SIZE, false, Image.FORMAT_LA8, _as_dark_as_now(saved["explored"]))
 		for i: int in saved["found"]:
 			_found[map.settlements[i]] = true
 		saved = {}
@@ -103,6 +104,14 @@ func cells_in_sight() -> PackedByteArray:
 func has_explored(cell: Vector2i) -> bool:
 	return not enabled or (
 		BuildGrid.contains(cell) and _cells[(cell.y * SIZE + cell.x) * 2 + 1] < 255)
+
+
+## What an older game saved as explored can be darker than it is now.
+static func _as_dark_as_now(cells: PackedByteArray) -> PackedByteArray:
+	for i: int in range(1, cells.size(), 2):
+		if cells[i] < 255:
+			cells[i] = EXPLORED.a8
+	return cells
 
 
 ## A picture of the map like the texture, with everything unexplored but the given parts.
