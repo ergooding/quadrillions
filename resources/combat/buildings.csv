@@ -1,7 +1,7 @@
 type,size,job,health,damage_type,damage,interval,range,full_range,far_share,least_range,goes_through,targets,cone,rounds,reload,to_medium,to_heavy,near_to_medium,near_to_heavy,blast_radius,blast_edge,blast_spent,throw_radius,stomp_type,stomp_damage,stomp_interval,stomp_radius,stomp_throw_radius,heal_amount,heal_interval,heal_radius,speed,armor_type,against_generic,against_piercing,against_explosive,against_slash,against_pierce,against_crush,fluids
 wall,,,4000,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
 tower,,,4000,generic,60,1.6,8,,,,0.5,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
-scatter_tower,,,4000,generic,20,0.7,5,2,0.2,,,,,,,,,4,5,2,,0.2,,,,,,,,,,,,,,,,,,
+scatter_tower,,,4000,generic,20,0.7,5,2,0.2,,,,,,,,,4,5,2,,0.15,,,,,,,,,,,,,,,,,,
 mortar,,,4000,explosive,200,3.2,13,,,4.5,,,,,,,,,,3.5,0.15,0.45,4,,,,,,,,,,,,,,,,,
 gazer,,,4000,generic,10,0.1,7,,,,,3,5,24,1.6,0.2,0.1,,,,,,,,,,,,,,,,,,,,,,,
 juggernaut,medium-large,line,,generic,,1.2,7,,,,,,,,,,,,,,,,,,,,,,,,,1.6,,,,,,,,

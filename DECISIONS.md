@@ -21,6 +21,11 @@ The third of the older towers to be reworked towards Evan's vision, after the Sc
   - Damage: tusks, horns and sinew, and rounds with bands, then spikes, then a glowing core. Speed: a bellows on each shoulder, then a heart. Range: one more piece of neck per level, with an eye on it.
   - That it is taller than before, about twice the height of a wall, and gets taller with range.
 
+### The Scatter Tower is a little better against crowds
+- **Decided by Evan:** after playing the new towers, "much more of a challenge, a big improvement", the Scatter Tower should be better against crowds, "but not by much".
+- **Result:** in `main` ([#106](https://github.com/ergooding/quadrillions/issues/106)). This replaces the 20% in "Towers get the roles Evan gave them".
+- **Unconfirmed:** the number. Its blast loses 15% of its force with everybody it hits (was 20%). In the scripted lane, 19 of them without upgrades hold 960 runners (was 807 in the same test), and as many throwers as before. Of a mixed wave of 400, 13 get through (was 21).
+
 ### Giants are hard barriers for each other
 - **Decided by Evan:** "my giants all seem to be able to stand on top of each other without any penalty while they attack. i'd like them to be hard barriers for each other, but not light units".
 - **Result:** in `main` ([#103](https://github.com/ergooding/quadrillions/issues/103)). Giants go around those of their kind who fight or stand, and wait behind them if there is no way.
