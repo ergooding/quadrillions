@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=17 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=18 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/industry_leader.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/hordes/enemy_data.gd" id="enemy_data"]
@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="Resource" path="res://resources/shot_looks/shell.tres" id="look"]
 [ext_resource type="Resource" path="res://resources/sound_data/sets/industry_machine.tres" id="sound_set"]
+[ext_resource type="Resource" path="res://resources/death_looks/local_tank.tres" id="death"]
 
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move_ability")
@@ -56,6 +57,7 @@ terrain_sensitivity = 0.3
 wander = 0.3
 radius = 1.445
 model = ExtResource("model")
+death = ExtResource("death")
 height = 3.46
 size = 1.9
 variety = 0.05

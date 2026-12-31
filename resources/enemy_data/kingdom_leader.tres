@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=19 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=20 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/kingdom_leader.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/hordes/enemy_data.gd" id="enemy_data"]
@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="Script" path="res://scripts/abilities/shield_ability.gd" id="shield_ability"]
 [ext_resource type="Resource" path="res://resources/sound_data/sets/kingdom_ram.tres" id="sound_set"]
+[ext_resource type="Resource" path="res://resources/death_looks/local_ram.tres" id="death"]
 
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move_ability")
@@ -57,6 +58,7 @@ terrain_sensitivity = 0.3
 wander = 0.3
 radius = 1.445
 model = ExtResource("model")
+death = ExtResource("death")
 height = 3.58
 size = 1.9
 variety = 0.05

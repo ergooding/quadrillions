@@ -2,7 +2,8 @@
 // COLOR = square root of the color, UV = (light, gloss), UV2 = (tinted, alive).
 // Flesh has 1 for alive, and slime a little less, so that it has no veins.
 // COLOR.a = the tile of its texture, from 100 on one of the four materials in
-// materials.gdshaderinc, or 255 for none, and CUSTOM0 = the spot on that tile.
+// materials.gdshaderinc, or 255 for none, and CUSTOM0 = the spot on that tile. Its third number is
+// the harm from which this part has come off, or below 0 for what shows from then on.
 shader_type spatial;
 render_mode cull_disabled;
 
@@ -95,6 +96,17 @@ void vertex() {
 	} else if (layer > LAST_WOOD) {
 		// Cloth stirs in the wind.
 		VERTEX += 0.012 * vec3(sin(TIME * 3.1 + VERTEX.y * 6.0), 0.0, sin(TIME * 2.3 + VERTEX.x * 7.0 + VERTEX.y * 4.0));
+	}
+	float loose = CUSTOM0.z;
+	if (loose != 0.0) {
+		if ((hurt.x > abs(loose) - 0.0005) == (loose > 0.0)) {
+			VERTEX = vec3(0.0);   // nothing is left to draw
+		} else if (loose > 0.0 && loose < 0.99 && hurt.x > loose - 0.10) {
+			// It is about to: it hangs down and rattles.
+			float slack = (hurt.x - loose + 0.10) * 10.0;
+			VERTEX.y -= 0.05 * slack;
+			VERTEX += 0.018 * slack * sin(vec3(31.0, 37.0, 29.0) * TIME + loose * 90.0);
+		}
 	}
 	at = vec3(VERTEX.x, VERTEX.y * stretch + lift, VERTEX.z);
 	place = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;

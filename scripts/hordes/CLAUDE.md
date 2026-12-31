@@ -17,7 +17,8 @@ This needs no code if the parts exist: armor, shields, charges, shooting, mendin
 - **Waves and groups name roles**, not types, so that they work for every civilization. Texts that are about all natives do so too: "heavy troops", "main hall".
 - `EnemyData` holds what a type shares besides its parts, `HordeUnit` what one enemy is doing, and `HordeManager` does the rest.
 - **Movement is not here.** Enemies move with `FlowField.move`, and `RoutePreview` goes the same steps with `follow`. See [navigation](../navigation/CLAUDE.md).
-- **Pass the way of a hit** to `damage_unit`, because the dead fall that way. Set `splats` in the data of a type that is too small to fall over.
+- **Pass the way of a hit** to `damage_unit`, because the dead fall that way, and the kinds of damage, because they say how it dies. Set `splats` in the data of a type that is too small to fall over. For one that is to die in its own way, set its `death` to a `DeathLook`.
+- **Something large shows its health by what it has lost.** Give a new giant parts that come loose (`breaks`, see [art](../../art/CLAUDE.md)) and a `DeathLook` of its own.
 - An enemy with a `flight` is being thrown and does nothing else. Whatever gives enemies something to do must skip it.
 - **What enemies go for** is decided by the flow alone: the Town Hall, and other buildings by their `target_distance`. Don't pick targets per enemy, or the preview would be wrong.
 - **Enemies of a wave don't leave their way** to fight the player's units. They fight what comes within `unit_reach` and go on. Otherwise the preview would be wrong. The one exception is `Holding`: a unit near the way draws a few of them, as many as it `holds` if it closes the way, or else as it `draws`. Start a fight only through `engage`, which keeps to that number.

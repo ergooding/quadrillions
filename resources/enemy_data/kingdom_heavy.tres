@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=17 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=18 format=3]
 
 [ext_resource type="PackedScene" path="res://resources/models/kingdom_heavy.glb" id="model"]
 [ext_resource type="Script" path="res://scripts/hordes/enemy_data.gd" id="enemy_data"]
@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://scripts/abilities/push.gd" id="push"]
 [ext_resource type="Script" path="res://scripts/abilities/charge_ability.gd" id="charge_ability"]
 [ext_resource type="Resource" path="res://resources/sound_data/sets/kingdom_horse.tres" id="sound_set"]
+[ext_resource type="Resource" path="res://resources/death_looks/local_rider.tres" id="death"]
 
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move_ability")
@@ -57,6 +58,7 @@ terrain_sensitivity = 0.4
 wander = 0.3
 radius = 0.676
 model = ExtResource("model")
+death = ExtResource("death")
 height = 2.79
 size = 1.45
 variety = 0.1

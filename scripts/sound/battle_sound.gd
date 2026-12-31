@@ -62,6 +62,9 @@ func _ready() -> void:
 		voices.hear(recipe.explosion, at, push.radius))
 	horde_manager.burst.connect(func(at: Vector3, _radius: float, _color: Color) -> void:
 		voices.hear(recipe.burst, at))
+	horde_manager.deaths.came_off.connect(_on_came_off)
+	horde_manager.deaths.came_down.connect(func(at: Vector3, _radius: float) -> void:
+		voices.hear(recipe.landing, at))
 	horde_manager.wave_started.connect(_on_wave_started)
 	unit_manager.unit_lost.connect(func(unit: PlayerUnit) -> void:
 		alerts.raise(recipe.unit_lost, unit.position))
@@ -144,6 +147,12 @@ func unit_hit(data: UnitData, at: Vector3, is_dead: bool) -> void:
 	else:
 		_hear_blow(data, at)
 	music.stir()
+
+
+## A part of a large local fell off.
+func _on_came_off(data: EntityData, at: Vector3) -> void:
+	voices.hear(recipe.landing, at)
+	_hear_blow(data, at)
 
 
 func _hear_blow(data: EntityData, at: Vector3) -> void:

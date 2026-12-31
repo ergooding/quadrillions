@@ -66,6 +66,9 @@ var breaks_walls: bool = false
 ## at size 1.
 @export var stride: float = 1.0
 
+## How a unit or enemy dies, or null for what is usual for its size. See DeathLook.
+@export var death: DeathLook = null
+
 ## What it can do, at most one of each kind. Empty = nothing, like a wall.
 @export var abilities: Array[Ability] = []
 

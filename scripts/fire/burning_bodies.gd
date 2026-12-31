@@ -195,9 +195,8 @@ func step(time: float) -> void:
 		var at := torch.spot()
 		torch.left -= time * lerpf(1.0, recipe.rain_quench, recipe.soaked(weather.at(at)))
 		if torch.native != null:
-			horde_manager.damage_unit(
-				torch.native, time * recipe.body_damage_to(torch.data().max_health),
-				Vector3.ZERO)
+			horde_manager.burn(
+				torch.native, time * recipe.body_damage_to(torch.data().max_health))
 		else:
 			unit_manager.damage(
 				torch.unit, time * recipe.body_damage_to(
@@ -208,7 +207,7 @@ func step(time: float) -> void:
 	_forget_the_dead()
 
 
-## The body of a native burns on until it is gone. How the player's units die, UnitDeaths shows.
+## The body of a native burns on until it is gone. How the player's units die, Deaths shows.
 func _forget_the_dead() -> void:
 	for body: RefCounted in _torches.keys():
 		var torch: Torch = _torches[body]

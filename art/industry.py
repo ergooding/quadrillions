@@ -43,7 +43,7 @@ def leader(p):
         pts = [(-1.02, .52), (-.72, .16 - .13), (.70, .03), (1.00, .34), (.78, .74), (-.66, .92)]
         for x, w, m, g in ((s * .50, .30, iron2, 1.0), (s * .50, .34, painted, .82)):
             v = [(x + o * w / 2, y * g, .46 + (z - .46) * g) for o in (-1, 1) for y, z in pts]
-            mesh("track", v, [(0, 1, 2, 3, 4, 5), (11, 10, 9, 8, 7, 6)] + [(i, (i + 1) % 6, 6 + (i + 1) % 6, 6 + i) for i in range(6)], m)
+            with p.breaks(0 if m is iron2 else .52 if s > 0 else .74): mesh("track", v, [(0, 1, 2, 3, 4, 5), (11, 10, 9, 8, 7, 6)] + [(i, (i + 1) % 6, 6 + (i + 1) % 6, 6 + i) for i in range(6)], m)
         per = []
         for i in range(6): per.append((V((0, *pts[i])), V((0, *pts[(i + 1) % 6]))))
         L = [(q - a).length for a, q in per]; tot = sum(L)
@@ -53,16 +53,25 @@ def leader(p):
             a, q = per[j]; e = (q - a).normalized(); c = a + e * u; out = V((0, e.z, -e.y))
             rod(iron, c + out * .02 + V((s * .34, 0, 0)), c + out * .02 + V((s * .66, 0, 0)), .035, n=5)
         for i in range(4): ring(brass, (s * .665, -.48 + i * .33, .46), (s, 0, 0), .075, .03, 8)
-        ball(painted, s * .66, -.10, .60, .20, (1, 1.2, .9), seg=9); rod(iron2, (s * .74, -.22, .60), (s * .82, -.62 + .08 * p.hit, .60), .045, n=7)
-    box(painted, 0, -.02, .34, .72, 1.50, .52, .0, topy=.86); box(iron, 0, -.70, .44, .66, .14, .34, 0, (-.2, 0, 0))
-    for s in (-1, 1): box(window, s * .17, -.79, .64, .14, .04, .06, 0)
-    cyl(painted, 0, -.24, .86, .33, .30, .29, n=10, bevel=0, smooth=False); cyl(iron2, 0, -.24, 1.16, .30, .04, n=10, bevel=0)
+        with p.breaks(.30 if s > 0 else .60): ball(painted, s * .66, -.10, .60, .20, (1, 1.2, .9), seg=9); rod(iron2, (s * .74, -.22, .60), (s * .82, -.62 + .08 * p.hit, .60), .045, n=7)
+    box(painted, 0, -.02, .34, .72, 1.50, .52, .0, topy=.86)
+    with p.breaks(.44):
+        box(iron, 0, -.70, .44, .66, .14, .34, 0, (-.2, 0, 0))
+        for s in (-1, 1): box(window, s * .17, -.79, .64, .14, .04, .06, 0)
+    with p.breaks(-.44): box(black, 0, -.70, .46, .44, .10, .30, 0); ball(fire, 0, -.72, .60, .09, seg=7); rod(iron2, (-.2, -.77, .56), (.2, -.75, .72), .02, n=4)
+    cyl(iron2, 0, -.24, .86, .25, .26, .23, n=8, bevel=0, smooth=False)
+    with p.breaks(.84): cyl(painted, 0, -.24, .86, .33, .30, .29, n=10, bevel=0, smooth=False)
+    with p.breaks(.66): cyl(iron2, 0, -.24, 1.16, .30, .04, n=10, bevel=0)
+    with p.breaks(-.66): head(V((0, -.24, 1.22)))     # the captain
     kk = .12 * max(0, p.hit); rod(iron2, (0, -.50, 1.02), (0, -1.16 + kk, 1.08), .075, n=9); rod(brass, (0, -1.06 + kk, 1.07), (0, -1.20 + kk, 1.084), .10, n=9)
     if p.hit > .7: ball(fire, 0, -1.34, 1.09, .15, (1, 1.5, 1), seg=8)
-    rod(brass, (0, .10, 1.02), (0, .74, 1.02), .24, n=12)          # the boiler
-    for y in (.16, .42, .68): rod(iron2, (0, y, 1.02), (0, y + .05, 1.02), .26, n=12)
-    for s in (-1, 1): cyl(iron2, s * .17, .60, 1.16, .07, .62, .06, n=8, bevel=0); cyl(iron, s * .17, .60, 1.72, .10, .09, n=8, bevel=0); cyl(fire, s * .17, .60, 1.80, .07, .02, n=8, bevel=0)
-    rod(wood, (-.30, .74, .86), (-.30, .74, 1.75), .018, n=5); flag(cloth, -.30, .74, 1.74, -.34, .24)
+    rod(iron2, (0, .12, 1.0), (0, .72, 1.0), .17, n=8); rod(fire, (0, .14, 1.02), (0, .70, 1.02), .175, n=8)
+    for y, off in ((.10, .58), (.42, .80)):   # the boiler, with the fire in it
+        with p.breaks(off): rod(brass, (0, y, 1.02), (0, y + .32, 1.02), .24, n=12); rod(iron2, (0, y + .06, 1.02), (0, y + .11, 1.02), .26, n=12); rod(iron2, (0, y + .24, 1.02), (0, y + .29, 1.02), .26, n=12)
+    for s in (-1, 1):
+        with p.breaks(.22 if s > 0 else .72): cyl(iron2, s * .17, .60, 1.16, .07, .62, .06, n=8, bevel=0); cyl(iron, s * .17, .60, 1.72, .10, .09, n=8, bevel=0); cyl(fire, s * .17, .60, 1.80, .07, .02, n=8, bevel=0)
+    with p.breaks(.12):
+        rod(wood, (-.30, .74, .86), (-.30, .74, 1.75), .018, n=5); flag(cloth, -.30, .74, 1.74, -.34, .24)
 
 
 def hall():
@@ -150,22 +159,28 @@ def heavy(p):
         rod(iron, hip.lerp(k, .3) + V((0, -.12, 0)), k.lerp(foot, .6) + V((0, -.08, 0)), .035, n=6)
         box(iron, foot.x, foot.y - .02, foot.z - .10, .28, .46, .10, 0, top=.8)
     box(iron2, 0, .04, .78 + b, .46, .34, .16, 0)
-    box(painted, 0, .0 + d * .5, .92 + b, .76, .62, .62, 0, top=.9, topy=.85); box(iron, 0, -.30 + d * .5, .96 + b, .62, .08, .22, 0)
-    for s in (-1, 1): ring(brass, (s * .22, -.345 + d * .5, 1.07 + b), (0, -1, 0), .045, .03, 7)
+    box(painted, 0, .0 + d * .5, .92 + b, .76, .62, .62, 0, top=.9, topy=.85)
+    with p.breaks(.48):
+        box(iron, 0, -.30 + d * .5, .96 + b, .62, .08, .22, 0)
+        for s in (-1, 1): ring(brass, (s * .22, -.345 + d * .5, 1.07 + b), (0, -1, 0), .045, .03, 7)
     box(eye, 0, -.255 + d * .5, 1.24 + b, .40, .07, .20, 0); rod(iron2, (0, -.30 + d * .5, 1.23 + b), (0, -.29 + d * .5, 1.45 + b), .018, n=4)
-    ball(painted, 0, .02 + d * .5, 1.52 + b, .30, (1.1, .95, .5), seg=11); cyl(brass, 0, .0 + d * .5, 1.64 + b, .12, .05, n=9, bevel=0)
+    with p.breaks(.38): ball(painted, 0, .02 + d * .5, 1.52 + b, .30, (1.1, .95, .5), seg=11); cyl(brass, 0, .0 + d * .5, 1.64 + b, .12, .05, n=9, bevel=0)
+    with p.breaks(-.38): head(V((0, -.02 + d * .5, 1.66 + b)))      # the driver
     rod(brass, (0, .34 + d * .5, .92 + b), (0, .40 + d * .5, 1.56 + b), .22, n=11)
     for z in (1.02, 1.36): cyl(iron2, 0, .36 + d * .5, z + b, .235, .05, n=11, bevel=0, smooth=False)
-    for s in (-1, 1): cyl(iron2, s * .13, .44 + d * .5, 1.50 + b, .06, .42, .05, n=7, bevel=0); cyl(fire, s * .13, .44 + d * .5, 1.91 + b, .045, .02, n=7, bevel=0)
     for s in (-1, 1):
-        sh = V((s * .46, .0 + d * .6, 1.34 + b)); ball(brass, *sh, .15, seg=9)
+        with p.breaks(.24 if s > 0 else .62): cyl(iron2, s * .13, .44 + d * .5, 1.50 + b, .06, .42, .05, n=7, bevel=0); cyl(fire, s * .13, .44 + d * .5, 1.91 + b, .045, .02, n=7, bevel=0)
+    for s in (-1, 1):
+        sh = V((s * .46, .0 + d * .6, 1.34 + b)); ball(iron2, *sh, .10, seg=7)
+        with p.breaks(.56 if s > 0 else .78): ball(brass, *sh, .15, seg=9)
         rest = V((s * .56, -.30 + s * .06 * p.sway(), .82 + b + (.20 * p.do(0, None, TAP) if s < 0 else 0))); hand = p.reach((s * .56, .16, 1.05), rest, (s * .26, -.80, .84)) if s > 0 else rest
         k = bend(sh, hand, .36, .36, (s, .7, -.2)); rod(iron2, sh, k, .075, n=7); rod(painted, k, hand, .10, .12, n=8); ball(brass, *k, .09, seg=8)
         if s > 0:                             # a drill
             w = p.aim(V((0, -1, -.25)), V((0, -1, .0))); rod(iron, hand, hand + w * .14, .15, n=9); rod(iron, hand + w * .14, hand + w * .56, .13, .01, n=8)
             for i in range(3): rod(iron2, hand + w * (.18 + i * .11), hand + w * (.22 + i * .11), .135 - i * .032, .125 - i * .032, n=8)
         else:                                 # a claw
-            for a in (-1, 0, 1): tube(iron, [hand, hand + V((a * .13, -.16, .06)), hand + V((a * .05, -.32, 0))], [.05, .045, .015], 5)
+            for a in (-1, 0, 1):
+                with p.breaks({-1: .70, 0: 0, 1: .84}[a]): tube(iron, [hand, hand + V((a * .13, -.16, .06)), hand + V((a * .05, -.32, 0))], [.05, .045, .015], 5)
 
 
 # --- buildings ---------------------------------------------------------------------

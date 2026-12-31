@@ -37,7 +37,7 @@ If a type seems to need code of its own, what it does is probably a part that do
 - **An army that digs in** gets a `DigInPlan` for all of its units at once. Units in one have the same `camp`; call `leave_camp` to take one out. A type that fights or helps those who do has the shared part `resources/parts/dig_in.tres`. Use `PlayerUnit.attack()` for its attack as it is now, because digging in changes it.
 - **A type with `members` is a squad.** Use `PlayerUnit.bodies`, `nearest_spot` and `distance_to` instead of its `position` wherever its real extent counts, such as damage, clicks and range. Members hit through their own `Weapon`.
 - A unit or member with a `flight` is being thrown and does nothing else until it stands again.
-- **Whoever hurts a unit passes a `Blow`** to `UnitManager.damage`, which says how it dies. `UnitDeaths` shows it, for any model. For a type that is to die in its own way, set its `death` to a `DeathLook`.
+- **Whoever hurts a unit passes a `Blow`** to `UnitManager.damage`, which says how it dies. `Deaths` shows it, for any model. For a type that is to die in its own way, set its `death` to a `DeathLook`.
 - A weapon can be missing: `PlayerUnit.weapon` is null for a unit that can't attack. A `Mover` is always there, but `can_move` may be false.
 - **A unit that is hurt and fights nobody goes after its attacker** (`PlayerUnit.assailant`), by Evan's decision, whatever its type. `UnitManager.damage` takes that one from `HordeManager.attacker_id`, so set it before anything of the natives hurts a unit.
 - **Work goes through tasks.** A system that puts units to work uses `UnitManager.send`, `hold` and `release`, as `Construction`, `Forestry` and `Gathering` do. Give work only to a unit that `takes_work()`, and respect `was_sent`.

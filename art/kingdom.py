@@ -50,24 +50,32 @@ def leader(p):
     """A ram under a roof on wheels, which its crew pushes from inside."""
     t = 0 if p.walk is None else -p.walk * T / 3 * 1
     for s in (-1, 1):
-        for y in (-.52, .52): wheel(s * .42, y, .30, .30, iron2, t)
+        for y in (-.52, .52):
+            with p.breaks({(1, -.52): .68, (-1, .52): .86}.get((s, y), 0)): wheel(s * .42, y, .30, .30, iron2, t)
     for s in (-1, 1): box(wood2, s * .38, 0, .34, .10, 1.62, .13, .0)
     for y in (-.70, 0, .70):
         for s in (-1, 1): rod(wood, (s * .38, y, .42), (s * .34, y, 1.22), .05, n=6)
     for s in (-1, 1):
         for i in range(4):                    # shingles
             t0 = i / 4; x0, z0 = .62 - .60 * t0, 1.02 + .66 * t0
-            box(painted if i == 1 else slate, s * (x0 - .08), 0, z0, .22, 1.86 - .02 * i, .05, 0, (0, s * .83, 0))
+            for y, off in ((-.62, .24 if s > 0 else .60), (0, .52 if s > 0 else .36), (.62, .44 if s > 0 else .76)):
+                with p.breaks(off): box(painted if i == 1 else slate, s * (x0 - .08), y, z0, .22, .615, .05, 0, (0, s * .83, 0))
         for i in range(3): box(iron, s * .30, -.62 + i * .62, 1.30, .60, .05, .06, 0, (0, s * .83, 0))
+        for y in (-.42, .30):                 # its crew, once the roof is gone
+            k = V((s * .20, y + .05 * p.sway(y), 1.10))
+            with p.breaks(-.20): box(cloth, k.x, k.y, .62, .24, .22, .38, 0, top=.75); head(k); ball(iron, k.x, k.y + .01, k.z + .02, .15, (1, 1.05, 1), seg=8, cut=.12); rod(linen, k + V((0, 0, -.16)), (s * .06, y - .16, .92), .045, n=5)
     rod(wood2, (0, -.95, 1.70), (0, .95, 1.70), .05, n=6); 
-    for s in (-1, 1): box(wood, s * .43, .1, .52, .05, 1.35, .36, 0); 
-    for i in range(3): ring(cloth if i % 2 else linen, (.46, -.35 + i * .45, .72), (1, 0, .1), .17, .03, 10); ring(cloth if i % 2 else linen, (-.46, -.35 + i * .45, .72), (-1, 0, .1), .17, .03, 10)
+    for s in (-1, 1):
+        with p.breaks(.44 if s > 0 else .68):
+            box(wood, s * .43, .1, .52, .05, 1.35, .36, 0)
+            for i in range(3): ring(cloth if i % 2 else linen, (s * .46, -.35 + i * .45, .72), (s, 0, .1), .17, .03, 10)
     o = .34 * -p.hit; c = -1.12 + o
     rod(wood, (0, c, .84), (0, .75 + o, .84), .13, n=9)
     for y in (.05, .5): rod(iron2, (0, c + y, .84), (0, c + y + .07, .84), .15, n=9)
     rod(iron, (0, c + .05, .84), (0, c - .20, .84), .19, .16, n=8); rod(iron, (0, c - .20, .84), (0, c - .36, .84), .16, .05, n=8); rod(brass, (0, c - .16, .84), (0, c - .20, .84), .19, n=8)
     for y in (-.4, .3): rod(leather, (0, y, .9), (0, y, 1.6), .02, n=5)
-    rod(wood, (0, .85, 1.6), (0, .85, 2.35), .025, n=6); flag(cloth, 0, .85, 2.33, .52, .36); flag(linen, 0.02, .845, 2.22, .47, .10)
+    with p.breaks(.14):
+        rod(wood, (0, .85, 1.6), (0, .85, 2.35), .025, n=6); flag(cloth, 0, .85, 2.33, .52, .36); flag(linen, 0.02, .845, 2.22, .47, .10)
 
 
 def battlements(x, y, z, w, d, m, n=4):
@@ -162,27 +170,37 @@ def heavy(p):
         if i == 0: up += p.do(0, None, [(0, 0), (.30, 0), (.38, .26), (.46, .02, "in"), (.54, .26), (.62, 0, "in")]); f -= p.do(0, None, [(0, 0), (.30, 0), (.38, .16), (.46, -.06), (.54, .16), (.62, 0)])
         limb(iron2, (x, y, .74 + b), (x, y + f, .08 + up), .38, .36, (0, -1 if y < 0 else 1, 0), .085, .055, n=7); cyl(iron, x, y + f, .0 + up, .085, .10, .06, n=8, bevel=0)
     tube(leather, [(0, .62 + d, .84 + b), (0, .30 + d, .90 + b), (0, -.20 + d, .88 + b), (0, -.52 + d, .92 + b)], [.20, .27, .27, .20], 11)
-    for y, w, l in ((.36, .60, .56), (-.34, .56, .46)): box(cloth, 0, y + d, .56 + b, w * 1.08, l, .52, 0, top=.72)          # its cloth and plates
-    for y in (.36, -.34): box(linen, 0, y + d, .60 + b, .64, .05, .10, 0)
-    box(iron, 0, -.60 + d, .72 + b, .36, .10, .34, 0, (.15, 0, 0), top=.8)
+    for y, w, l in ((.36, .60, .56), (-.34, .56, .46)):
+        with p.breaks(.50): box(cloth, 0, y + d, .56 + b, w * 1.08, l, .52, 0, top=.72)          # its cloth and plates
+    with p.breaks(.50):
+        for y in (.36, -.34): box(linen, 0, y + d, .60 + b, .64, .05, .10, 0)
+    with p.breaks(.36):
+        box(iron, 0, -.60 + d, .72 + b, .36, .10, .34, 0, (.15, 0, 0), top=.8)
     n0, n1 = V((0, -.52 + d, 1.00 + b)), V((0, -.80 + d, 1.36 + b)); rod(iron, n0, n1, .17, .11, n=9)
-    rod(leather, n1 + V((0, .06, .02)), n1 + V((0, -.32, -.16)), .115, .075, n=8); mesh("face", [n1 + V(q) for q in ((-.10, -.02, .12), (.10, -.02, .12), (.07, -.34, -.07), (-.07, -.34, -.07), (0, -.16, .08))], [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)], iron)
+    rod(leather, n1 + V((0, .06, .02)), n1 + V((0, -.32, -.16)), .115, .075, n=8)
+    with p.breaks(.62): mesh("face", [n1 + V(q) for q in ((-.10, -.02, .12), (.10, -.02, .12), (.07, -.34, -.07), (-.07, -.34, -.07), (0, -.16, .08))], [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)], iron)
     for s in (-1, 1): spike(leather, n1 + V((s * .06, .04, .08)), n1 + V((s * .08, .05, .25)), .035); ball(black, s * .095, n1.y - .10, n1.z + .02, .025, seg=6)
     tube(black, [(0, .72 + d, .94 + b), (0, .92 + d, .80 + b), (.04 * p.sway(), .94 + d, .42 + b)], [.05, .07, .02], 6)
     o = V((0, .10 + d, 1.10 + b))             # the rider
     box(leather, 0, o.y + .04, o.z - .04, .34, .44, .10, 0)
     for s in (-1, 1): limb(iron, o + V((s * .12, 0, .02)), o + V((s * .34, -.12, -.44)), .30, .28, (s, -1, 0), .085, .06, n=7); ball(iron, s * .34, o.y - .16, o.z - .46, .07, (.8, 1.6, .7), seg=7)
     cyl(iron, 0, o.y, o.z + .02, .15, .40, .19, n=10, bevel=0, smooth=False); box(cloth, 0, o.y - .02, o.z + .02, .25, .37, .36, 0, top=1.05); box(linen, 0, o.y - .22, o.z + .14, .10, .03, .10, 0, (0, T / 8, 0))
-    c = o + V((0, -.02, .60)); ball(iron, *c, .165, (1, 1.05, 1.15), seg=10); box(black, 0, c.y - .165, c.z - .0, .20, .04, .035, 0)
-    for s in (-1, 1): ball(iron, s * .23, o.y, o.z + .38, .115, (1, 1, .8), seg=8); ball(eye, s * .055, c.y - .17, c.z + .018, .022, seg=6)
-    feather(c + V((0, .02, .16)), c + V((0, .38, .36)), .10, cloth); feather(c + V((0, -.02, .17)), c + V((0, .18, .50)), .08, cloth)
+    c = o + V((0, -.02, .60))
+    with p.breaks(.76):                       # his helmet, and the head in it
+        ball(iron, *c, .165, (1, 1.05, 1.15), seg=10); box(black, 0, c.y - .165, c.z - .0, .20, .04, .035, 0)
+        for s in (-1, 1): ball(eye, s * .055, c.y - .17, c.z + .018, .022, seg=6)
+    with p.breaks(-.76): head(c)
+    for s in (-1, 1):
+        with p.breaks(.62 if s > 0 else .36): ball(iron, s * .23, o.y, o.z + .38, .115, (1, 1, .8), seg=8)
+    with p.breaks(.22):
+        feather(c + V((0, .02, .16)), c + V((0, .38, .36)), .10, cloth); feather(c + V((0, -.02, .17)), c + V((0, .18, .50)), .08, cloth)
     w = p.aim(V((0, -1, .55)), V((0, -1, -.10))); hand = o + V((.28, -.12 - .34 * p.hit if p.hit > 0 else -.12 - .20 * p.hit, .12))
     limb(iron, o + V((.23, 0, .36)), hand, .24, .24, (1, .5, -.4), .06, .045, 6); rod(cloth, hand - w * .40, hand + w * 1.0, .045, .03, n=7); rod(linen, hand + w * .30, hand + w * .42, .046, n=7); rod(iron, hand + w * .10, hand + w * .02, .05, .13, n=9); spike(iron, hand + w * .98, hand + w * 1.24, .035)
     hand = o + V((-.32, -.20, .10)); limb(iron, o + V((-.23, 0, .36)), hand, .24, .24, (-1, .5, -.4), .06, .045, 6)
     pts = [(-.19, .24), (.19, .24), (.19, -.02), (0, -.32), (-.19, -.02)]
     for k, m, q in ((1.1, iron, 0), (1.0, painted, .02)):
         a = hand + V((-.06 - q, -.02, .02)); v = [a + V((-abs(x) * -.2, x * k, z * k)) for x, z in pts] + [a + V((.04 + abs(x) * .2, x * k, z * k)) for x, z in pts]
-        mesh("shield", v, [(4, 3, 2, 1, 0), (5, 6, 7, 8, 9)] + [(i, 5 + i, 5 + (i + 1) % 5, (i + 1) % 5)[::-1] for i in range(5)], m)
+        with p.breaks(.48): mesh("shield", v, [(4, 3, 2, 1, 0), (5, 6, 7, 8, 9)] + [(i, 5 + i, 5 + (i + 1) % 5, (i + 1) % 5)[::-1] for i in range(5)], m)
 
 
 # --- buildings ---------------------------------------------------------------------

@@ -97,7 +97,10 @@ var units: Array[HordeUnit] = []
 ## Health, when they were unhurt, of all that were killed so far.
 var felled: float = 0.0
 
-## The dead who are still flying, falling or lying there. They are only drawn.
+## Shows how they die, and what falls off the largest before.
+var deaths := Deaths.new()
+## The dead who are still flying, falling or lying there, once deaths is done with them. They are
+## only drawn.
 var _bodies: Array[HordeUnit] = []
 ## Organic material from bonuses that wasn't paid out yet, less than one.
 var _organic_rest: float = 0.0
@@ -157,7 +160,10 @@ var can_call_waves: bool = false
 ## Set by main.gd. Knows the player's units, for enemies that hurt several at once.
 var unit_manager: UnitManager = null
 ## Draws the shots of enemies. Set by main.gd.
-var shots: Shots = null
+var shots: Shots = null:
+	set(value):
+		shots = value
+		deaths.shots = value
 
 ## The spots that the smallest leave when they die, and the player's units.
 var splats: Splats = null
@@ -179,6 +185,8 @@ var vision: Vision = null
 
 ## Writes down every hit. Set by main.gd, or null.
 var recorder: FightRecorder = null
+## True while fire is what hurts somebody.
+var _is_fire: bool = false
 ## Hears the fights, or null. Set by main.gd, like the recorder once everything else is there.
 var sounds: BattleSound = null
 ## The type of whoever hurts the player's side now. Set right before a native does.
@@ -215,6 +223,10 @@ func _ready() -> void:
 	_build_spawner()
 	splats = Splats.new()
 	add_child(splats)
+	deaths.splats = splats
+	deaths.take_back = _take_back
+	deaths.blew_up.connect(exploded.emit)
+	add_child(deaths)
 	_make_grounds()
 	_need_types_of(wave_plan.wave(0))
 	_crowds = _spawner.crowds_of(wave_plan.wave(0))
@@ -254,6 +266,7 @@ func _physics_process(delta: float) -> void:
 		at = Telemetry.lap(&"HordeManager/moving and fighting", at)
 		_compact_dead_units()
 	_update_bodies(delta)
+	deaths.update(delta)
 	at = Telemetry.lap(&"HordeManager/the dead", at)
 	index.fill(native_buildings.standing)
 	at = Telemetry.lap(&"HordeManager/index", at)
@@ -348,6 +361,7 @@ func _get_ready_for(data: EnemyData) -> void:
 		return
 	_models[data] = PoseModel.new(data, crowd_shade)
 	add_child(_models[data])
+	deaths.prepare(data, _models[data])
 	data.look_up_parts()
 	_kinds[data] = _kinds.size()
 	swarm.set_look(_kinds[data], (_models[data] as PoseModel).described())
@@ -364,6 +378,7 @@ func clear_units() -> void:
 		u.flight = null
 	_compact_dead_units()
 	_bodies.clear()
+	deaths.clear()
 	splats.clear()
 	_draw_units(true)
 
@@ -614,22 +629,26 @@ func _update_bodies(delta: float) -> void:
 			return u.flight.is_body_there() and (u.flight.is_flying() or not u.data.splats))
 
 
-## The body of one who dies on its feet. way is where it was hit towards, or nothing if
-## nobody hit it, as with fire.
-func _leave_body(u: HordeUnit, way: Vector3) -> void:
-	way.y = 0.0
-	way = way.normalized()
-	if u.data.splats:
-		_splat(u, way)
+## What is left of one who dies. blow is the last hit, and lost the share of its health that it had
+## lost before.
+func _leave_body(u: HordeUnit, blow: Blow, lost: float) -> void:
+	if deaths.add_native(u, blow, lost) or u.flight != null:
 		return
-	if way == Vector3.ZERO:
-		way = u.facing.rotated(Vector3.UP, randf_range(-1.0, 1.0))
+	if u.data.splats:
+		_splat(u, blow.way)
+		return
 	u.position = u.drawn_position()   # it falls where it is seen
 	u.lateral_offset = Vector3.ZERO
 	u.flight = Flight.fall(
-		way.rotated(Vector3.UP, randf_range(-0.3, 0.3)), u.data.height * u.size, u.data.weight,
+		blow.way.rotated(Vector3.UP, randf_range(-0.3, 0.3)), u.data.height * u.size, u.data.weight,
 		FlowField.MARGIN
 	)
+
+
+## One whom deaths had for a moment falls over now.
+func _take_back(u: HordeUnit) -> void:
+	u.is_dying = false
+	_bodies.append(u)
 
 
 func _splat(u: HordeUnit, way: Vector3) -> void:
@@ -922,7 +941,7 @@ func _compact_dead_units() -> void:
 	if places.is_empty():
 		return
 	for i: int in places:
-		if units[i].flight != null:
+		if units[i].flight != null and not units[i].is_dying:
 			_bodies.append(units[i])
 	if _bodies.size() > MOST_BODIES:
 		_bodies = _bodies.slice(-MOST_BODIES)
@@ -946,7 +965,8 @@ func _draw_units(everywhere: bool = false) -> void:
 	if not get_tree().paused:
 		_clock += now - _looked_at
 	_looked_at = now
-	swarm.look(_bodies, area, vision.cells_in_sight(), _clock, now * KICKS)
+	deaths.in_view = area
+	swarm.look(_bodies + deaths.natives(), area, vision.cells_in_sight(), _clock, now * KICKS)
 	for data: EnemyData in _kinds:
 		(_models[data] as PoseModel).draw(swarm, _kinds[data])
 
@@ -1293,6 +1313,7 @@ func damage_unit(
 		recorder.dealt(count, unit.data, minf(taken, unit.hp), taken >= unit.hp, unit.position)
 	if sounds != null:
 		sounds.native_hit(unit.data, unit.drawn_position(), way, attack)
+	var lost := 1.0 - unit.hp / unit.most_hp
 	unit.hp -= taken
 	if unit.hp <= 0.0:
 		felled += unit.data.max_health
@@ -1307,7 +1328,31 @@ func damage_unit(
 	elif unit.hp <= 0.0:
 		if count != null:
 			count.kills += 1
-		_die(unit, true, way)
+		_die(unit, true, _blow_of(
+			unit, way, taken, attack.types if attack != null else types), lost)
+	else:
+		deaths.hurt(unit)
+
+
+## Hurt one that is on fire, or stands in it.
+func burn(unit: HordeUnit, amount: float) -> void:
+	_is_fire = true
+	damage_unit(unit, amount)
+	_is_fire = false
+
+
+## The hit that killed one, for Deaths.
+func _blow_of(unit: HordeUnit, way: Vector3, taken: float, types: PackedInt32Array) -> Blow:
+	var cause := Blow.Cause.HIT
+	if _is_fire:
+		cause = Blow.Cause.FIRE
+	elif types.has(ArmorAbility.Damage.EXPLOSIVE):
+		cause = Blow.Cause.BLAST
+	var result := Blow.new(cause, way)
+	result.force = taken / unit.data.max_health
+	result.cuts = types.has(ArmorAbility.Damage.SLASH)
+	result.is_blunt = types.has(ArmorAbility.Damage.CRUSH)
+	return result
 
 
 ## The share of a direct shot at a native that the shields around it stop.
@@ -1347,7 +1392,7 @@ func _yield(unit: HordeUnit) -> void:
 
 
 ## looted is false if it did that itself, which yields nothing.
-func _die(unit: HordeUnit, looted: bool, way: Vector3 = Vector3.ZERO) -> void:
+func _die(unit: HordeUnit, looted: bool, blow: Blow = null, lost: float = 0.0) -> void:
 	unit.state = HordeUnit.State.DEAD
 	unit.unit_target = null
 	unit.attack_target = null
@@ -1363,12 +1408,15 @@ func _die(unit: HordeUnit, looted: bool, way: Vector3 = Vector3.ZERO) -> void:
 			spawn(crew.enemy, unit.position, unit.territory)
 	var ability := BurstAbility.of(unit.data)
 	if ability != null:
-		unit.flight = null   # nothing is left of it
+		var torn := Blow.new(Blow.Cause.BLAST)
+		torn.force = 1.0
+		deaths.add_native(unit, torn, lost)
+		unit.flight = null   # nothing else is left of it
 		attacker = unit.data
 		attacker_id = unit.get_instance_id()
 		_go_off(at, ability)
-	elif unit.flight == null:
-		_leave_body(unit, way)
+	else:
+		_leave_body(unit, blow if blow != null else Blow.new(), lost)
 
 
 ## An enemy bursts, and hurts what the player has around it.

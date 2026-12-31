@@ -81,7 +81,7 @@ var trial: DigInPlan = null
 var _models: Dictionary = {}   # UnitData -> PoseModel
 
 ## Shows how units die.
-var deaths := UnitDeaths.new()
+var deaths := Deaths.new()
 ## Set when buildings came or went, which may be where units stand.
 var _check_stands: bool = false
 var _traits: UnitTraits = null

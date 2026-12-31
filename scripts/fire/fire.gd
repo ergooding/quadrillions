@@ -232,7 +232,7 @@ func _burn_those_inside(time: float) -> void:
 		return
 	for enemy: HordeUnit in horde_manager.units:
 		if _is_on_fire(BuildGrid.world_to_cell(enemy.drawn_position())):
-			horde_manager.damage_unit(enemy, recipe.damage * time)
+			horde_manager.burn(enemy, recipe.damage * time)
 			bodies.try_native(enemy, recipe.body_catches * time, _chance)
 	for unit: PlayerUnit in unit_manager.units:
 		# A copy, because whoever dies leaves the squad.

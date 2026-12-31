@@ -17,6 +17,17 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-30
 
+### Locals die dramatically, and giants fall apart as they get hurt
+- **Decided by Evan:** every enemy, light and giant, dies as extravagantly as the player's units do, whatever kills it. Deaths by explosives and by other weapons must be clearly different (#69). One can see the very large enemies fall apart as they get closer to death.
+- **Result:** in `main`, for all 24 kinds. Explosions tear them into charred pieces that fly far and trail smoke. Other weapons make them spin, fall, lose their head, fly off or come apart in two halves, with fluid instead of smoke. Those on fire flail about. The ram, the Sun Mirror, the Steam Tank, the knight, the automaton and the walker lose their parts one by one while they fight, down to the crew inside, then smoke and burn. Machines blow up in the end.
+- **Replaces** the part of "Units no longer just disappear" that left locals out.
+- **Unconfirmed:**
+  - Which weapon does what: cuts halve, blunt blows launch, shots spin or take off heads, and how often. That most still only fall, so that the rest stands out.
+  - Which parts come off, and at which share of the health lost. That one who is healed gets them back, because the look follows the health it has.
+  - That the explosion of a dying machine is only a look and hurts nobody.
+  - The limits: at most 16 locals in one tick die the long way, or 32 in an explosion, 50 at a time, and 240 pieces lie around. Beyond that they fall or splat as before, and so do those out of sight.
+- **Cost:** in the siege with 5,000 locals the frame rate is the same as before, about 80 per second. The worst frame is 37 ms instead of 33.
+
 ### Infrastructure costs more, and every shipping mission asks for more
 Follows from "Harvest asks for far more, and rockets keep going by themselves".
 - **Decided by Evan:** what a mission ships still lands in the stockpile, and infrastructure gets more expensive instead. Quarry and Flesh Trade go up as well.
@@ -807,6 +818,7 @@ The player's people are not human, and not even one species. They are adherents 
 Units no longer just disappear. How one dies depends on what killed it: it falls over, swells up and bursts, is torn into pieces of its own model, or flails about in flames. Vehicles and giants stagger while parts fly off, and crash down so that the ground shakes.
 - **Decided by Evan:** a more dynamic and dramatic death system for units. No reason recorded.
 - **Result:** in `main`, for every unit, with whatever model and grafts it has. It is only a look: a unit is gone from the game as soon as it has no health, as before.
+- **Status:** locals die like this too since 2026-12-30, see "Locals die dramatically, and giants fall apart as they get hurt". At most 240 pieces are there at once since then.
 - **Unconfirmed:** that "units" means the player's, so that natives still fall or splat as before. All kinds of deaths and their settings: that 45% of those killed by an ordinary hit burst, that a blow of half the health tears one apart, and that explosions tear most apart. The magenta fluid. That bodies lie for 5 seconds, giants for 9, and pieces for up to 6, with at most 120 bodies and 220 pieces at once. That doubles still just disappear.
 
 ### What is gained adds up in faint counters

@@ -58,28 +58,39 @@ def leader(p):
     """The Sun Mirror: a dish of polished bronze on a geared mount, that gathers sunlight."""
     t = 0 if p.walk is None else -p.walk * T / 3; up = .10 * p.hit
     for s in (-1, 1):
-        for y in (-.50, .56): wheel(s * .44, y, .32, .32, brass, t)
-    box(wood, 0, .03, .38, .78, 1.72, .13, 0); box(tile, 0, .03, .43, .82, 1.76, .05, 0)
+        for y in (-.50, .56):
+            with p.breaks({(-1, -.50): .62, (1, .56): .84}.get((s, y), 0)): wheel(s * .44, y, .32, .32, brass, t)
+    box(wood, 0, .03, .38, .78, 1.72, .13, 0)
+    for y, off in ((-.55, .36), (.03, 0), (.61, .72)):
+        with p.breaks(off): box(tile, 0, y, .43, .82, .58, .05, 0)
     for y in (-.86, .92): box(brass, 0, y, .38, .66, .05, .15, 0)
     cyl(brass, 0, -.05, .50, .34, .10, n=16, bevel=0, smooth=False)
-    for i in range(12): c = around(.36, i * T / 12 + t); box(brass, c.x, c.y - .05, .51, .07, .07, .08, 0, (0, 0, i * T / 12 + t))
+    with p.breaks(.52):
+        for i in range(12): c = around(.36, i * T / 12 + t); box(brass, c.x, c.y - .05, .51, .07, .07, .08, 0, (0, 0, i * T / 12 + t))
     for s in (-1, 1): rod(wood2, (s * .30, -.05, .58), (s * .42, -.10, 1.44), .055, n=7); cyl(brass, s * .40, -.10, 1.44, .10, .10, n=10, bevel=0, rot=(0, s * math.pi / 2, 0)); ball(tile, s * .52, -.10, 1.44, .07, seg=8)
     look = V((0, -1, .22 - up)).normalized(); c0 = V((0, -.02, 1.46)); q = look.to_track_quat("Z", "Y")
-    n, rows = 20, [(.0, -.06), (.36, -.01), (.66, .10), (.80, .20)]     # the dish
-    v = [c0 + q @ V((r * math.cos(i * T / n), r * math.sin(i * T / n), z)) for r, z in rows[1:] for i in range(n)] + [c0 + q @ V((0, 0, -.06))]
-    f = [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(2) for i in range(n)] + [(3 * n, (i + 1) % n, i) for i in range(n)]
-    N = len(v); rim = [(2 * n + i, 2 * n + (i + 1) % n, N + 2 * n + (i + 1) % n, N + 2 * n + i) for i in range(n)]
-    o = mesh("dish", v + [x - look * .05 for x in v], f + [tuple(N + i for i in reversed(q)) for q in f] + rim, brass); o.data.materials.append(gold)
-    for i, face in enumerate(o.data.polygons): face.material_index = 1 if i < len(f) else 0
-    tube(brass, [c0 + q @ V((.81 * math.cos(i * T / n), .81 * math.sin(i * T / n), .20)) for i in range(n + 1)], [.04] * (n + 1), 6)
-    for i in range(8): e = c0 + q @ V((.80 * math.cos(i * T / 8), .80 * math.sin(i * T / 8), .20)); o = (e - c0 - look * .2).normalized(); spike(tile, e, e + o * .20, .06, 5)
+    n, rows = 20, [(.0, -.06), (.36, -.01), (.66, .10), (.80, .20)]     # the dish, in five shards
+    at = lambda r, i, z: c0 + q @ V((r * math.cos(i * T / n), r * math.sin(i * T / n), z))
+    for k, off in enumerate((.46, .24, .72, .60, 0)):
+        with p.breaks(off):
+            turns = range(k * 4, k * 4 + 5)
+            v = [at(r, i, z) for r, z in rows for i in turns]; N = len(v)
+            f = [(j * 5 + i, j * 5 + i + 1, j * 5 + i + 6, j * 5 + i + 5) for j in range(3) for i in range(4)]
+            edge = [(15 + i, 16 + i, N + 16 + i, N + 15 + i) for i in range(4)] + [(j * 5 + e, j * 5 + 5 + e, N + j * 5 + 5 + e, N + j * 5 + e)[::1 if e else -1] for j in range(3) for e in (0, 4)]
+            o = mesh("dish", v + [x - look * .05 for x in v], f + [tuple(N + i for i in reversed(g)) for g in f] + edge, brass); o.data.materials.append(gold)
+            for i, face in enumerate(o.data.polygons): face.material_index = 1 if i < len(f) else 0
+            tube(brass, [at(.81, i, .20) for i in turns], [.04] * 5, 6)
+            for i in (k * 4 + 1, k * 4 + 3): e = at(.80, i, .20); w = (e - c0 - look * .2).normalized(); spike(tile, e, e + w * .20, .06, 5)
+    with p.breaks(-.40):                      # the frame that held it
+        for i in range(4): rod(iron2, c0, at(.78, i * 5 + 2, .17), .022, n=4)
     for i in range(3): rod(brass, c0 + q @ V((.72 * math.cos(i * T / 3 + .5), .72 * math.sin(i * T / 3 + .5), .16)), c0 + look * .72, .014, n=5)
     ball(eye, *(c0 + look * .72), .085, seg=9)
     if p.hit > .7: rod(fire, c0 + look * .78, c0 + look * 1.5, .06, .01, n=7)
     box(cloth, 0, .72, .56, .56, .26, .30, 0, topy=.8); star((0, .60, .72), .10, brass)       # its keeper
     ball(linen, 0, .74, .96, .15, (1, .8, 1.3), seg=9); ball(folk, 0, .72, 1.18, .12, seg=9); ball(tile, 0, .73, 1.21, .13, (1, 1, .9), seg=9, cut=.05)
     for s in (-1, 1): ball(eye, s * .055, .62, 1.18, .030, seg=7)
-    for s in (-1, 1): rod(wood, (s * .34, .86, .5), (s * .34, .86, 1.85), .02, n=5); flag(cloth, s * .34, .86, 1.84, s * .28, .52)
+    for s in (-1, 1):
+        with p.breaks(.14 if s > 0 else .36): rod(wood, (s * .34, .86, .5), (s * .34, .86, 1.85), .02, n=5); flag(cloth, s * .34, .86, 1.84, s * .28, .52)
 
 
 def hall():
@@ -169,22 +180,29 @@ def heavy(p):
         k = bend((s * .20, .03, .82 + b), foot, .40, .40, (0, -1, .1)); rod(brass, (s * .20, .03, .82 + b), k, .13, .10, n=9); rod(brass, k, foot, .10, .14, n=9); ball(tile, *k, .12, seg=9)
         box(brass, foot.x, foot.y - .05, foot.z - .10, .26, .38, .13, 0, top=.8)
     cyl(tile, 0, .02, .74 + b, .26, .14, .24, n=12, bevel=0, smooth=False)
-    cyl(brass, 0, .02 + d * .4, .86 + b, .25, .42, .40, n=12, bevel=0, smooth=False); ball(brass, 0, .02 + d * .6, 1.28 + b, .40, (1, .92, .55), seg=14)
+    cyl(brass, 0, .02 + d * .4, .86 + b, .25, .42, .40, n=12, bevel=0, smooth=False); ball(iron2, 0, .02 + d * .6, 1.26 + b, .33, (1, .92, .5), seg=10)
+    with p.breaks(.55): ball(brass, 0, .02 + d * .6, 1.28 + b, .40, (1, .92, .55), seg=14)
+    with p.breaks(-.55):                      # its works
+        for x, z, r in ((-.14, 1.44, .15), (.13, 1.42, .12), (0, 1.46, .09)): ring(brass, (x, .0 + d * .6, z + b), (.3 * x, -.4, 1), r, .04, 9); ring(gold, (x, -.01 + d * .6, z + .03 + b), (.3 * x, -.4, 1), r * .5, .03, 7)
     ring(tile, (0, -.29 + d * .5, 1.06 + b), (0, -1, -.15), .19, .05, 12); ring(fire, (0, -.335 + d * .5, 1.05 + b), (0, -1, -.15), .13, .02, 10)
     for i in range(4): rod(brass, (-.10 + i * .067, -.37 + d * .5, .94 + b), (-.10 + i * .067, -.40 + d * .5, 1.17 + b), .014, n=4)
-    c = V((0, -.10 + d, 1.60 + b)); cyl(brass, *(c + V((0, .04, -.16))), .13, .10, n=10, bevel=0); ball(brass, *c, .19, (1, 1.05, 1.1), seg=11)
-    box(black, 0, c.y - .185, c.z - .01, .26, .05, .08, 0)
-    for s in (-1, 1): ball(eye, s * .065, c.y - .20, c.z + .03, .034, seg=7)
-    ring(painted, c + V((0, .06, .20)), (0, -1, 0), .20, .04, 14); ring(brass, c + V((0, .01, .20)), (0, -1, 0), .14, .04, 12); star(c + V((0, -.02, .20)), .11, tile)
+    c = V((0, -.10 + d, 1.60 + b))
+    with p.breaks(.80):                       # its head, and the spring under it
+        cyl(brass, *(c + V((0, .04, -.16))), .13, .10, n=10, bevel=0); ball(brass, *c, .19, (1, 1.05, 1.1), seg=11)
+        box(black, 0, c.y - .185, c.z - .01, .26, .05, .08, 0)
+        for s in (-1, 1): ball(eye, s * .065, c.y - .20, c.z + .03, .034, seg=7)
+    with p.breaks(-.80): tube(iron, [c + V((.07 * math.cos(i), .07 * math.sin(i), -.16 + .012 * i)) for i in range(20)], [.018] * 20, 4)
+    with p.breaks(.22): ring(painted, c + V((0, .06, .20)), (0, -1, 0), .20, .04, 14); ring(brass, c + V((0, .01, .20)), (0, -1, 0), .14, .04, 12); star(c + V((0, -.02, .20)), .11, tile)
     for s in (-1, 1):
-        sh = V((s * .44, .02 + d * .6, 1.28 + b)); ball(tile, *sh, .17, seg=10); ring(brass, sh, (s, 0, 0), .10, .19, 8)
+        sh = V((s * .44, .02 + d * .6, 1.28 + b)); ball(iron2, *sh, .12, seg=8)
+        with p.breaks(.42 if s > 0 else .68): ball(tile, *sh, .17, seg=10); ring(brass, sh, (s, 0, 0), .10, .19, 8)
         rest = V((s * .56, -.28 + s * .06 * p.sway(), .74 + b + (.16 * p.do(0, None, TAP) if s > 0 else 0))); hand = p.reach((s * .52, .05, 1.85), rest, (s * .20, -.76, .72)) if s > 0 else rest
         k = bend(sh, hand, .36, .36, (s, .6, -.2)); rod(brass, sh, k, .10, .085, n=8); rod(brass, k, hand, .085, .12, n=8); ball(tile, *k, .10, seg=8); ball(brass, *hand, .125, seg=9)
         if s > 0:                             # a hammer
             w = p.aim(V((0, -.35, 1)), V((0, -1, -.15)))
             rod(wood2, hand - w * .30, hand + w * .62, .04, n=7); e = hand + w * .62; q = V((1, 0, 0)).cross(w); rod(brass, e - q * .24, e + q * .24, .15, n=8); rod(tile, e - q * .06, e + q * .06, .17, n=8)
         else:
-            ring(brass, hand + V((-.10, -.10, .06)), (-.5, -1, 0), .40, .05, 16); ring(painted, hand + V((-.12, -.14, .06)), (-.5, -1, 0), .33, .03, 14); star(hand + V((-.135, -.175, .06)), .26, brass, (-.5, -1, 0))
+            with p.breaks(.34): ring(brass, hand + V((-.10, -.10, .06)), (-.5, -1, 0), .40, .05, 16); ring(painted, hand + V((-.12, -.14, .06)), (-.5, -1, 0), .33, .03, 14); star(hand + V((-.135, -.175, .06)), .26, brass, (-.5, -1, 0))
 
 
 # --- buildings ---------------------------------------------------------------------

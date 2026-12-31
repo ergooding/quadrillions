@@ -42,6 +42,7 @@ class Pose:
         self.gait, self.walk, self.hit = gait, walk, hit
         self.grafts = {}                      # name of an upgrade -> what it adds
         self.stands = walk is None
+        self.head = None                      # where it is and how it is turned, see person in peoples.py
         self.act = self.idle = None           # how far through a whole blow or work, or a round of idling
 
     def do(self, rest, act=None, idle=None):
@@ -68,6 +69,19 @@ class Pose:
         for o in bpy.data.objects:
             if o not in before:
                 o.matrix_basis = about @ o.matrix_basis
+                if self.head and c is self.head[0]:
+                    o["loose"] = 1.0          # the head comes off with all that is on it
+
+    @contextlib.contextmanager
+    def breaks(self, share):
+        """What is made inside it falls off once that share of the health is lost, from 0 to 1. 1 is
+        for what only the dead lose. The game throws it as one piece, or up to three if it has many
+        shapes. Below 0 it only shows from then on: what was behind the rest."""
+        before = set(bpy.data.objects)
+        yield
+        for o in bpy.data.objects:
+            if o not in before and "loose" not in o:
+                o["loose"] = float(share)
 
     def foot(self, off=0.0):
         return (0.0, 0.0) if self.walk is None else step(self.walk + off, *self.gait)

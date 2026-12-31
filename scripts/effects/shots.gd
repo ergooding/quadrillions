@@ -352,6 +352,27 @@ func drip(from: Vector3, velocity: Vector3, size: float, color: Color) -> void:
 	_add(Bit.CHUNK, from, velocity + _anywhere(0.4), size, size * 0.3, 10.0, 0.0, 0.4, color)
 
 
+## A puff of smoke and an ember behind something that an explosion threw.
+func trail(from: Vector3, size: float) -> void:
+	_add(Bit.SMOKE, from, _anywhere(0.3), size * 0.5, size * 1.3, -0.2, 0.0, randf_range(0.35, 0.7),
+		Color(0.10, 0.09, 0.085))
+	if randf() < 0.4:
+		_add(Bit.CHUNK, from, _anywhere(0.8), size * 0.25, size * 0.08, 6.0, 0.0, 0.4, Color(1.0, 0.5, 0.1))
+
+
+## Sparks that fly out of something broken, height included.
+func sparks(from: Vector3, count: int, size: float) -> void:
+	for i: int in range(count):
+		_add(Bit.STREAK, from, _anywhere(3.0) + Vector3.UP * randf_range(1.0, 4.5), 0.03 * size, 0.35 * size,
+			12.0, randf() * 0.06, randf_range(0.2, 0.45), Color(1.0, 0.72, 0.25))
+
+
+## Steam or smoke that shoots out of a leak, height included.
+func leak(from: Vector3, way: Vector3, size: float, color: Color) -> void:
+	_add(Bit.SMOKE, from, way * randf_range(2.0, 3.5) + _anywhere(0.4), size * 0.3, size * randf_range(0.9, 1.4),
+		-0.4, 0.0, randf_range(0.5, 0.9), color)
+
+
 ## Something bursts open: a cloud of fluid, height included.
 func pop(from: Vector3, size: float, color: Color) -> void:
 	_add(Bit.FLASH, from, Vector3.ZERO, size * 0.9, size * 0.4, 0.0, 0.0, 0.1, color)

@@ -473,7 +473,7 @@ def _shade(verts, faces, ground):
 
 def _join(p, scale, ground):
     deps = bpy.context.evaluated_depsgraph_get()
-    verts, faces, smooth, paints, spots = [], [], [], [], []
+    verts, faces, smooth, paints, spots, loose = [], [], [], [], [], []
     back = Vector() if p.own_space else -p.pivot
     for o in p.objects:
         e = o.evaluated_get(deps)
@@ -484,6 +484,7 @@ def _join(p, scale, ground):
             faces.append([start + i for i in f.vertices])
             smooth.append(f.use_smooth)
             paints.append(me.materials[f.material_index].name)
+            loose.append(o.get("loose", 0.0))
             spots += [tuple(c * scale * p.size / TILE for c in me.uv_layers["tile"].data[k].uv) for k in f.loop_indices]
         e.to_mesh_clear()
     me = bpy.data.meshes.new(p.name)
@@ -493,8 +494,10 @@ def _join(p, scale, ground):
     colors = me.color_attributes.new("Color", "FLOAT_COLOR", "CORNER")
     look, kind = me.uv_layers.new(name="look"), me.uv_layers.new(name="kind")
     tile = me.uv_layers.new(name="tile")
+    # When it falls off, see breaks in motion.py. Only for those of which something does.
+    off = me.uv_layers.new(name="loose") if any(loose) else None
     k = 0
-    for f, name in zip(faces, paints):
+    for f, name, when in zip(faces, paints, loose):
         which = 255 if SHOWS[name] is None else 100 + MADE.index(SHOWS[name]) if SHOWS[name] in MADE else SKINS.index(SHOWS[name])
         color, light, rough, tinted, alive = MATS[name]
         for _ in f:
@@ -504,6 +507,7 @@ def _join(p, scale, ground):
             look.data[k].uv = (light, 1 - rough)
             kind.data[k].uv = (float(tinted), 1 - float(alive))
             tile.data[k].uv = spots[k]
+            if off: off.data[k].uv = (when, 0)
             k += 1
     me.color_attributes.active_color = colors
     return me

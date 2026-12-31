@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DeathLook" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/effects/death_look.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+fluid = Color(0, 0, 0, 0)
+pool = 0.8
+pieces = 10
+torn_from = 0.8
+burst_speed = 4.5
+throes = 1.1
+is_giant = true
+lies = 6.0

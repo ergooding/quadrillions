@@ -47,7 +47,7 @@ def turned(yaw):
 def person(p, legs, boots, coat, belt, chest, lean=0.0):
     """One of the natives, who are upright and have blue skin and large, warm eyes. Returns where
     the head is, how far the body is up, and how far it leans forward. The head looks around, so
-    make everything that is on it inside `with p.on(*p.head):`."""
+    make everything that is on it inside `with p.on(*p.head):`, and it also comes off with it."""
     b = .025 * p.sway(0, 2) - lean * .3; d = -.09 * max(0, p.hit) - lean
     for s in (-1, 1):
         f, up = p.foot(0 if s < 0 else .5)
@@ -57,6 +57,7 @@ def person(p, legs, boots, coat, belt, chest, lean=0.0):
     cyl(belt, 0, .02, .57 + b, .145, .05, n=9, bevel=0, smooth=False)
     tube(chest, [(0, .02, .58 + b), (0, .02 + d * .5, .76 + b), (0, .0 + d, .90 + b)], [.14, .175, .10], 9)
     h = V((0, -.05 + d, 1.05 + b)); p.head = h, turned(p.do(0, None, LOOK))
+    with p.breaks(-1): ball(cloth, 0, d, .93 + b, .085, (1, 1, .7), seg=8)      # what shows without it
     with p.on(*p.head):
         head(h); ball(folk, h.x, h.y - .09, h.z - .045, .07, (1, .9, .8), seg=8)
     return h, b, d
@@ -80,6 +81,7 @@ def hulk(p, legs, boots, coat, belt, chest, sleeve):
     cyl(coat, 0, .02, .34 + b, .30, .32, .25, n=10, bevel=0, smooth=False); cyl(belt, 0, .02, .62 + b, .262, .07, n=10, bevel=0, smooth=False)
     tube(chest, [(0, .02, .62 + b), (0, .02 + d * .5, .86 + b), (0, d, 1.08 + b)], [.25, .34, .20], 10)
     h = V((0, -.09 + d, 1.20 + b)); p.head = h, turned(p.do(0, None, LOOK))
+    with p.breaks(-1): ball(coat, 0, d, 1.08 + b, .13, (1, 1, .7), seg=8)      # what shows without it
     with p.on(*p.head):
         head(h); ball(folk, h.x, h.y - .08, h.z - .06, .085, (1.15, .9, .8), seg=8)
     left = V((-.42, -.30 + d + .05 * p.sway(), .72 + b)); back = V((.24, .30 + d, 1.10 + b)); rest = V((.44, -.24 - .08 * p.sway(), .78 + b + .10 * p.do(0, None, TAP)))

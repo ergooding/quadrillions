@@ -67,6 +67,9 @@ var weapon: Weapon = null:
 		weapon = value
 		arm = value
 
+## Dead, and Deaths shows how. It isn't one of the bodies yet.
+var is_dying: bool = false
+
 ## Set while an explosion throws it. It does nothing else then.
 var flight: Flight = null:
 	set(value):

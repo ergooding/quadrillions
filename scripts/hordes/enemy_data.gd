@@ -51,7 +51,8 @@ extends EntityData
 ## Radius of its body, and of the capsule it is without a model.
 @export var radius: float = 0.3
 
-## It bursts into a splat when it dies, instead of falling over. For the smallest, who come
+## It bursts into a splat when it dies, where others fall over. What else can happen to it is in
+## its DeathLook. For the smallest, who come
 ## in such numbers that their bodies would cover the ground.
 @export var splats: bool = false
 

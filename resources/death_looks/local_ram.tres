@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="DeathLook" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/effects/death_look.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/push.gd" id="2"]
+
+[sub_resource type="Resource" id="end"]
+script = ExtResource("2")
+speed = 6.5
+lift = 6.0
+radius = 3.0
+
+[resource]
+script = ExtResource("1")
+is_machine = true
+is_giant = true
+pieces = 14
+torn_from = 0.8
+burst_speed = 5.5
+fluid = Color(0.10, 0.06, 0.03, 1)
+steam = Color(0.42, 0.34, 0.24, 1)
+pool = 0.6
+throes = 1.8
+cooks_off = SubResource("end")

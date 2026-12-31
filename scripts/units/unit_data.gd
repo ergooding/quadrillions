@@ -35,9 +35,6 @@ extends EntityData
 ## Radius of its body, and of the capsule it is without a model.
 @export var radius: float = 0.35
 
-## How it dies, or null for what is usual for its size. See DeathLook.
-@export var death: DeathLook = null
-
 ## Its upgrades, and the id of the building that researches them, or "" for where it is trained.
 @export var upgrades: Array[UnitUpgradeData] = []
 @export var upgrades_at: String = ""
