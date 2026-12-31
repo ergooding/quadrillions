@@ -161,7 +161,7 @@ Rationale:
 - A material is a `Substance` (`resources/materials/`), because Godot has a `Material` of its own. Kinds of ground have one too. `EntityData.made_of()` says what a building, unit or local is made of: `MadeOf` looks it up in `made_of.tres`, which `art/made_of.py` measures from the models after every export. Rules ask for a property, such as `is_liquid` or `flammability`, not for the material.
 
 ### Waves
-- A `WaveSchedule` (`resources/wave_data/`) has the rules, and a `WavePlan` makes the waves of a run from it, the seed and the danger. A wave is always the same when it is asked for again, so the preview can show the next one. `WaveSpawner` counts the seconds until the first contact, and `set_wait` then moves all waves ahead by them, once.
+- A `WaveSchedule` (`resources/wave_data/`) has the rules, and a `WavePlan` makes the waves of a run from it, the seed and the danger. A wave is always the same when it is asked for again, so the preview can show the next one. `WaveSpawner` counts the seconds until the first contact, and `set_wait` then moves all waves ahead by them, once. A `WaveOption` with an `always_share` is in every wave from `always_from` on, whatever is picked, and one with `leads_every` comes in numbers that go by how often it led in this run (`first_leaders`, `more_leaders`), not by how strong the wave is.
 - The `GameMode` adds light troops on top of the schedule (`more_light_troops` and what follows it) and says whether waves can be called (`WaveSpawner.call_next_wave`). So one kind of world has different waves in each mode.
 
 ### Progress, missions and government

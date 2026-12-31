@@ -5,11 +5,11 @@ class_name Civilization
 extends Resource
 
 ## What somebody does in an army.
-enum Role { RUNNER, SOLDIER, SHOOTER, BOMBER, MEDIC, HEAVY, LEADER }
+enum Role { RUNNER, SOLDIER, SHOOTER, BOMBER, MEDIC, HEAVY, LEADER, THROWER }
 
 const ROLE_NAMES: Array[String] = [
 	"Light troops", "Foot soldiers", "Shooters", "Fire carriers", "Medics", "Heavy troops",
-	"War machines",
+	"War machines", "Throwers",
 ]
 ## Every one there is, from the earliest technology to the latest.
 const ALL: Array[String] = [

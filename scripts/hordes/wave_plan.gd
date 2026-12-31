@@ -6,6 +6,9 @@ extends RefCounted
 
 ## More than any map has.
 const ALL_SETTLEMENTS: int = 99
+## How much of a wave its leaders can be, and how many of them.
+const LEADERS_SHARE: float = 0.25
+const MOST_LEADERS: int = 12
 
 ## Number of waves, of which the last is the final assault. 0 goes on forever.
 var count: int = 0
@@ -93,24 +96,40 @@ func _make_wave(index: int) -> WaveData:
 		_schedule.first_strength + _schedule.more_each_wave * stage
 		+ _schedule.more_squared * stage * stage
 	)
-	var number := floori(stage) + 1   # what kinds it has goes by this
+	var number := _number_of(index)   # what kinds it has goes by this
 	if assault:
 		strength *= _schedule.assault_strength
 	var result := WaveData.new()
 	var left := strength
 
-	# Leaders come on top of the plain ones, but can't make up the whole wave.
+	# Leaders come on top of the plain ones, but can't make up the whole wave. The first time it is
+	# only one or so. What is missing up to their share goes to those just below them in size.
 	var choices: Array[WaveOption] = []
+	var steady: Array[WaveOption] = []
+	var steady_share := 0.0
+	var unled := 0.0
 	for option: WaveOption in _schedule.options:
+		if option.always_share > 0.0 and number >= option.always_from:
+			steady.append(option)
+			steady_share += option.always_share
 		if number < option.from_wave:
 			continue
 		if option.leads_every == 0:
-			choices.append(option)
+			if option.weight > 0.0:
+				choices.append(option)
 		elif assault or number % option.leads_every == 0:
-			var leaders := clampi(roundi(strength * 0.25 / _worth_of(option)), 1, 12)
-			left -= _add(result, option, leaders)
+			var most := clampi(roundi(strength * LEADERS_SHARE / _worth_of(option)), 1, MOST_LEADERS)
+			var led := _add(result, option, mini(most, _leaders_at(option, index)))
+			left -= led
+			unled += maxf(most * _worth_of(option) - led, 0.0)
 
-	var special := minf(strength * (1.0 - _schedule.plain_share), maxf(left, 0.0))
+	var special := strength * (1.0 - _schedule.plain_share)
+	for option: WaveOption in steady:
+		var share := (strength + unled / steady_share) * option.always_share
+		var added := _add(result, option, maxi(roundi(share / _worth_of(option)), 1))
+		left -= added
+		special -= strength * option.always_share
+	special = clampf(special, 0.0, maxf(left, 0.0))
 	var kinds := mini(rng.randi_range(1, _schedule.most_kinds), choices.size())
 	if assault:
 		kinds = choices.size()
@@ -135,6 +154,22 @@ func _make_wave(index: int) -> WaveData:
 	elif assault:
 		result.delay_before = _schedule.assault_delay
 	return result
+
+
+## Which wave it would have been without a head start, counted from 1.
+func _number_of(index: int) -> int:
+	return floori(index + _head_start) + 1
+
+
+## How many lead a wave at most: a few more each time that they came before in this run, however
+## late in the schedule the run began. The final assault brings twice as many.
+func _leaders_at(option: WaveOption, index: int) -> int:
+	var before := 0
+	for i: int in range(index):
+		if _number_of(i) >= option.from_wave and _number_of(i) % option.leads_every == 0:
+			before += 1
+	var result := option.first_leaders + option.more_leaders * before
+	return result * 2 if is_assault(index) else result
 
 
 ## How much strength one of a role takes up.

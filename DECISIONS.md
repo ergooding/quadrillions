@@ -10,6 +10,17 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-30
 
+### A gentler step up to the locals that tear down walls
+- **Decided by Evan:** the way in size and difficulty from the weakest locals to those that tear down walls is more gradual. More locals that withstand fire and hit walls and towers come early, as a cue to strengthen the defenses. The hard part comes later, when there is more of a maze. More variety in size also looks better.
+- **Why:** they went from none to several war machines at once and weren't prepared. In the record of that game the second wave had seven Covered Rams, nothing of a size in between, and the towers killed none of them.
+- **Result:** in `main`. This changes how many war machines lead a wave, which went by its strength alone, up to twelve the first time.
+- **Unconfirmed:**
+  - A new role, the throwers: the Discus Thrower, the Quarryman and the Grenadier. They are of medium size, take 16 shots of a Gun Tower where a foot soldier takes 4 to 6, and throw at what is beside their way from up to 4 cells. One alone can't bring down a wall, two can. Their names, looks, stories and loot.
+  - Throwers are in every wave from the second on, for 12% of its strength (10% in the Barrens), and heavy troops from the third on, for 5 to 10%, also in the Barrens and the Fenland, which had none.
+  - One war machine the first time, one more each time after that, and twice as many in the final assault. The rest of their quarter goes to throwers and heavy troops, so a wave is as strong as before.
+  - Light troops and shooters are a little smaller. The others are larger, heavy troops and war machines by a tenth. Those of one type differ by up to 20% for light troops and 5% for war machines. Only the looks change.
+  - They borrow the voices of their people, and a sling for the throw.
+
 ### Tooltips show facts, and the build menu has tabs
 Evan found the menu at the bottom right "functional but not nice to use", and the tooltips "full of LLM-flavored over-explanation instead of the clear, icon and color assisted descriptions elsewhere". The Worker's description in the panel of what is selected was "way too much information", and "not useful for anyone who has played the game even one session".
 - **Decided by Evan:** both get cleaned up. Tooltips are clear and use icons and color, and what is selected isn't explained in sentences.

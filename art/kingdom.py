@@ -139,6 +139,21 @@ def medic(p):
     arm(linen, 1, V((.20, -.24 + d, .62 + b)), b, d)
 
 
+def thrower(p):
+    """A quarryman with a rack of dressed stone on the back, and a mallet."""
+    h, b, d, hand, full, left = hulk(p, leather, iron2, cloth, leather, cloth, cloth2)
+    box(leather, 0, -.27 + d * .4, .24 + b, .34, .06, .66, 0, top=.8)
+    for s in (-1, 1): ball(iron, s * .36, d, 1.05 + b, .19, (1, 1.05, .8), seg=9); rod(leather, (s * .20, d - .16, 1.12 + b), (s * .13, d * .6 - .33, .84 + b), .03, n=5)
+    with p.on(*p.head):
+        ball(iron, h.x, h.y + .01, h.z + .02, .165, (1, 1.05, 1.1), seg=10, cut=.12); cyl(iron, h.x, h.y, h.z + .04, .27, .04, .17, n=12, bevel=0, smooth=False)
+    for s in (-1, 1): rod(wood, (s * .24, .36 + d * .5, .50 + b), (s * .24, .36 + d * .5, 1.36 + b), .03, n=5)
+    for z in (.56, .98): rod(wood2, (-.28, .38 + d * .5, z + b), (.28, .38 + d * .5, z + b), .028, n=5)
+    for x, z in ((-.12, .60), (.13, .60), (-.12, 1.01), (.13, 1.01))[:4 if full else 3]: box(stone, x, .50 + d * .5, z + b, .23, .23, .25, .02, (0, 0, x * .5))
+    if full:
+        box(stone, hand.x, hand.y - .10, hand.z + .02, .30, .27, .27, .02, (.2 * p.hit, .1, .2)); box(painted, hand.x, hand.y - .245, hand.z + .10, .11, .02, .11, 0, (0, .6, .2))
+    w = V((-.12, -.45, 1)).normalized(); rod(wood, left - w * .24, left + w * .44, .032, n=6); e = left + w * .46; q = V((0, 1, .45)).normalized(); rod(iron, e - q * .17, e + q * .17, .115, n=8)
+
+
 def heavy(p):
     """A knight with a lance, on a horse in armor."""
     b = .03 * p.sway(0, 2); d = -.14 * max(0, p.hit)
@@ -246,5 +261,5 @@ def square():
 civilization("kingdom", {
     "runner": (runner, RUN_GAIT), "soldier": (soldier, WALK_GAIT), "shooter": (shooter, WALK_GAIT),
     "bomber": (bomber, WALK_GAIT), "medic": (medic, WALK_GAIT), "heavy": (heavy, (.24, .60, .12)),
-    "leader": (leader, ROLL),
+    "leader": (leader, ROLL), "thrower": (thrower, HULK_GAIT),
 }, [hall, tower, healer, guard, house, square])
