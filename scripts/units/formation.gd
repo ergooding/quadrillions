@@ -1,11 +1,17 @@
-## Formation — how a group that is sent somewhere together arranges itself: who fights hand to
-## hand in front, who shoots behind them, and who doesn't fight last. UnitOrders makes one for
+## Formation — how a group that is sent somewhere together arranges itself: who has a shield and who
+## fights hand to hand in front, who shoots behind them, and who doesn't fight last. UnitOrders makes one for
 ## each order. On the way, a March keeps the same order.
 class_name Formation
 extends RefCounted
 
-## From the front to the back. Within the first and the third, those that close the way.
-enum Row { MELEE_LINE, MELEE, SHOOTER_LINE, SHOOTERS, HELPERS }
+## From the front to the back: whoever has a shield, in a shield wall or loose, then who fights hand
+## to hand, then who shoots, those that blast and don't reach far before the rest.
+enum Row {
+	SHIELD_WALL, SHIELDS, MELEE_LINE, MELEE, BLAST_LINE, SHOOTER_LINE, SHOOTERS, HELPERS,
+}
+
+## In these, everybody closes the way.
+const LINES: Array[Row] = [Row.SHIELD_WALL, Row.MELEE_LINE, Row.BLAST_LINE, Row.SHOOTER_LINE]
 
 ## Room between two rows, and between two in a row that don't close the way, in cells.
 const GAP: float = 0.5
@@ -181,7 +187,7 @@ func _init(group: Array[PlayerUnit], at: Vector3, p_front: Vector3) -> void:
 		for unit: PlayerUnit in order:
 			_spots[unit] = at if unit.block != null else places[loose.find(unit)]
 		# Lines stand beside each other, and all others around the spot.
-		var is_line := rows.has(Row.MELEE_LINE) or rows.has(Row.SHOOTER_LINE)
+		var is_line := LINES.has(rows.keys()[0]) if not rows.is_empty() else false
 		_depth = 0.5 if is_line or order.is_empty() else sqrt(order.size()) * SPACING
 		for unit: PlayerUnit in order:
 			_depth = maxf(_depth, unit.width() * 0.5)
@@ -193,7 +199,7 @@ func _init(group: Array[PlayerUnit], at: Vector3, p_front: Vector3) -> void:
 		if not rows.has(row):
 			continue
 		var members: Array = rows[row]
-		var is_line: bool = row in [Row.MELEE_LINE, Row.SHOOTER_LINE]
+		var is_line := LINES.has(row)
 		var thick := 1.0
 		if is_line:
 			for unit: PlayerUnit in members:
@@ -224,9 +230,12 @@ static func row_of(unit: PlayerUnit) -> Row:
 	var attack := AttackAbility.of(unit.data)
 	if attack == null:
 		return Row.HELPERS
+	if unit.wall != null:
+		return Row.SHIELD_WALL if unit.block != null else Row.SHIELDS
+	var is_blast := attack.is_sweep() and attack.look != null
 	if unit.block != null:
-		return Row.SHOOTER_LINE if attack.is_ranged() else Row.MELEE_LINE
-	return Row.SHOOTERS if attack.is_ranged() else Row.MELEE
+		return Row.BLAST_LINE if is_blast else Row.SHOOTER_LINE if attack.is_ranged() else Row.MELEE_LINE
+	return Row.SHOOTERS if attack.is_ranged() or is_blast else Row.MELEE
 
 
 ## Lines go on beside each other by themselves, see StandPlanner. Squares stand at their ends.

@@ -55,7 +55,7 @@ Buildings are clean colony machines, onto which bone and flesh are grafted as th
 
 ### Muscle against globs
 
-Evan likes globby units, and wants some of them to have clear muscles beside that. The Stalker does it by its proportions, the Mauler by muscles one can count. Why: "Clear muscles beside the globs" in [DECISIONS.md](../DECISIONS.md). What worked on the Mauler:
+Evan likes globby units, and wants clear muscles beside that. The Stalker does it by its proportions, and all other units in use by muscles one can count. Why: "Clear muscles beside the globs" in [DECISIONS.md](../DECISIONS.md). What worked on the Mauler:
 
 - **Choose what is soft and what works.** One soft glob, such as a belly or a sac, and muscles on what lifts and hits. Lumps everywhere hide both.
 - **Change the color at every joint**, as the Stalker does: raw red upper arm, forearm in the color of the type. A darker shade of the same color was not enough from the game's camera, and red beside purple was.
@@ -65,8 +65,21 @@ Evan likes globby units, and wants some of them to have clear muscles beside tha
 - **Few and large where the camera looks.** From 55 degrees up that is the shoulders and the upper back: three muscles a side still show at the usual distance, and those of the forearm only up close.
 - **The one that works swells.** `brawn` makes the front of the upper arm thicker as the elbow bends, and the back as it stretches.
 - **Clear the way.** The Mauler had a beam, a sling and two sacs over its back, which hid its best part. What an upgrade adds there follows the muscles, as its Hide does, or sits between them.
-- **It costs triangles**: about 50 for a muscle of 6 sides. Take them from rings, belts and mouths, which are made of tubes and cost 200 to 300 each.
+- **Use the shared parts** in `cult.py`: `thorax` for chest and back, `brawn` for an arm (`few` for a small unit), `cut` of `leg`, and `bundle` for any other limb.
+- **Pick the red by the type's color.** `gum` is lost beside orange and red, so those types have the darker `lean`.
+- **Not every body needs it.** On the Grinder the body stays soft and only the arms that work are muscled.
+- **It costs triangles**: about 50 for a muscle of 6 sides. Take them from what is made of tubes: `bead` is a small ball for a third of the price, `ring` a closed ring, and `steps=1` or `2` makes a `tube` cheaper.
 - Look at it from three sides, front, back and from 22 away, next to the Stalker. What only shows up close is not worth its triangles.
+
+### Hoses have two ends
+
+A tube that connects things shows where it starts and where it ends. Why: "Tubes have a clear start and end" in [DECISIONS.md](../DECISIONS.md).
+
+- Use `feed(a, b)` in `cult.py`. It puts a socket at both ends, and the hose leaves one and enters the other straight. `slop`, the older hose, does not, and only units that are set aside still have it.
+- An end is a spot on a surface and the way that faces. `sac` returns the one on its cap, `cuff` puts a band around a limb, and `land` finds the outside of a shape. For a machine, give the spot and the way yourself.
+- Both ends move with the part they are on, so make them with `B.c`, `B.way`, `q` and `H`, never with a bare `V((...))` added.
+- Choose ends that say what it does: from a tank to the arm it drives.
+- Tongues, feelers, tails and drips are not hoses, and may end in a point.
 
 ## Rules
 

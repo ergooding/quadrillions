@@ -44,4 +44,4 @@ def person(unit, build, gait, act="attack", walk=12, acts=10, stride=None, scale
 
 # The script takes it from there, in place of the one that makes every pose.
 cult.person = person
-exec(compile(open(script + ".py").read(), script + ".py", "exec"))
+exec(compile(open(script + ".py").read(), script + ".py", "exec"), {})   # names of its own, because it may have a "name" too

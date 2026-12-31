@@ -221,11 +221,12 @@ def ball(m, x, y, z, r, scale=(1, 1, 1), rot=(0, 0, 0), lump=0.0, seg=24, cut=No
     return o
 
 
-def tube(m, pts, radii, n=12, knob=0.0):
-    """A smooth tube through pts, with a radius for each; knob adds knuckles along it."""
+def tube(m, pts, radii, n=12, knob=0.0, steps=None):
+    """A smooth tube through pts, with a radius for each; knob adds knuckles along it. steps: how many
+    pieces lie between two points, fewer for a shape that costs less."""
     P = [Vector(p) for p in pts]
     n = max(5, round(n * .75 * DETAIL))
-    steps = max(3, round((8 if knob else 5) * DETAIL))
+    steps = steps or max(3, round((8 if knob else 5) * DETAIL))
     cen, rad = [], []
     for i in range(len(P) - 1):
         p0, p1, p2, p3 = P[max(i - 1, 0)], P[i], P[i + 1], P[min(i + 2, len(P) - 1)]
