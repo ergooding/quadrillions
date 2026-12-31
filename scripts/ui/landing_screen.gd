@@ -126,6 +126,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _is_descending or not event.is_pressed():
 		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if not _panel.takes_clicks():
+			return
 		_point_at(event.position)
 		if _problem == "":
 			_is_held = true

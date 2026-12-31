@@ -56,6 +56,9 @@ var _wetness: PackedFloat32Array = PackedFloat32Array()
 var _steps: PackedInt32Array = PackedInt32Array()
 ## The middle of where a run starts, in cells: the middle of the map, until settle_around.
 var _start: Vector2 = Vector2.ONE * SIZE * 0.5
+## The cell from which _find_reach walks: the middle of the map, unless something there is in the
+## way by now.
+var _reach_from: Vector2i = Vector2i.ONE * (SIZE / 2)
 ## The scenery and its types before the starting deposits and everything that natives do.
 var _wild: PackedByteArray = PackedByteArray()
 var _wild_types: Array[SceneryData] = []
@@ -100,7 +103,8 @@ func settle_around(start: Vector2) -> void:
 		_map.settlements.clear()
 		_map.territories.clear()
 		_map.deposits.clear()
-		_inhabit(leniency)
+		_reach_from = Vector2i.ONE * (SIZE / 2)
+		_inhabit(leniency, true)
 		if _map.settlements.size() >= _least_settlements:
 			return
 	push_warning("MapGenerator: too few settlements for seed %d" % _map.run_seed)
@@ -137,12 +141,16 @@ func _try(recipe: MapRecipe, civilization: Civilization, run_seed: int, attempt:
 
 
 ## The layers that depend on where the run starts. leniency goes from 0 to 1, see settle_around.
-func _inhabit(leniency: float = 0.0) -> void:
+## With keeps_land, a starting deposit on the middle of the map doesn't cut off all the rest.
+func _inhabit(leniency: float = 0.0, keeps_land: bool = false) -> void:
 	_find_reach()
 	_add_starting_deposit(DENSE_ROCKS, 5)
 	_add_starting_deposit(DENSE_TREES, 6)
 	# Those are in the way too.
-	_find_reach()
+	if keeps_land:
+		_find_reach_within(_map.reachable.duplicate())
+	else:
+		_find_reach()
 	_make_settlements(leniency)
 	_make_territories()
 	_make_finds()
@@ -155,6 +163,7 @@ func _inhabit(leniency: float = 0.0) -> void:
 static func move_home(map: MapData, home: Vector2i) -> void:
 	var generator := MapGenerator.new()
 	generator._map = map
+	generator._reach_from = home
 	map.home = home
 	generator._find_reach()
 	generator._measure_settlements()
@@ -480,14 +489,35 @@ func _grow(loose: int, dense: int, cell: Vector2i, density: float, chance: float
 		_put(loose, cell)
 
 
-## Walk outwards from the Town Hall to every cell that has a way there.
+## The same as _find_reach, but from any cell of the land that could be reached before from which
+## most of it still can be.
+func _find_reach_within(land: PackedByteArray) -> void:
+	var enough := land.count(1) / 2
+	_find_reach()
+	if _map.reachable.count(1) >= enough:
+		return
+	var tried := _map.reachable.duplicate()
+	for i: int in range(land.size()):
+		var cell := Vector2i(i % SIZE, i / SIZE)
+		if land[i] == 0 or tried[i] == 1 or _map.is_closed(cell):
+			continue
+		_reach_from = cell
+		_find_reach()
+		if _map.reachable.count(1) >= enough:
+			return
+		for j: int in range(tried.size()):
+			tried[j] |= _map.reachable[j]
+
+
+## Walk outwards from _reach_from, which is the Town Hall once it has landed, to every cell that
+## has a way there.
 func _find_reach() -> void:
 	_map.reachable.resize(SIZE * SIZE)
 	_map.reachable.fill(0)
 	_steps.resize(SIZE * SIZE)
 	_steps.fill(0)
 	var closed := _map.closed_cells()
-	var next := PackedInt32Array([_map.home.y * SIZE + _map.home.x])
+	var next := PackedInt32Array([_reach_from.y * SIZE + _reach_from.x])
 	_map.reachable[next[0]] = 1
 	var at := 0
 	while at < next.size():

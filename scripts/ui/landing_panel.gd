@@ -9,6 +9,9 @@ signal leave_requested
 
 const WIDTH: float = 490.0
 const EDGE: float = 20.0
+## Seconds after a step has shown up in which a click doesn't count. It was meant for what was
+## there before, such as the second one of a double click, or came while the game was loading.
+const SETTLE_TIME: float = 0.4
 ## How far the view moves to the left, as a share of the distance of the camera, so that what is
 ## in the middle shows beside the box.
 const SIDESTEP: float = 0.25
@@ -24,6 +27,10 @@ var problem: String = "":
 		problem = value
 		_problem.text = value
 
+## Pictures and milliseconds since it can be seen.
+var _pictures: int = 0
+var _seen_since: int = 0
+
 var _facts: Label = null
 var _problem: Label = null
 
@@ -34,6 +41,18 @@ static func create(
 	var result := LandingPanel.new()
 	result._build(title, hint, height, note, speaker)
 	return result
+
+
+func _process(_delta: float) -> void:
+	_pictures += 1
+	# The first ones take as long as the loading did.
+	if _pictures <= 3:
+		_seen_since = Time.get_ticks_msec()
+
+
+## True once a click is meant for this step.
+func takes_clicks() -> bool:
+	return _pictures > 3 and Time.get_ticks_msec() - _seen_since >= SETTLE_TIME * 1000.0
 
 
 ## Look at a spot from a distance, with room for the box.

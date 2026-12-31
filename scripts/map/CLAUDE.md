@@ -12,7 +12,7 @@
 - **Settlements lie far out** (`settlement_distance`), so that exploring takes time. Territories come after them, and both must keep clear of wherever the Town Hall can land.
 - **Deposits hold amounts**, one per cell in `MapData` and added up per `Deposit`. Take from them only with `Terrain.take`, which clears a cell once it is empty. What a type of scenery holds is in its `DepositAbility`.
 - **Finds** (scenery with a `FindAbility`) are listed in the recipe, loose or guarded. Give a new one a model that can be told from rocks from far away, `remains`, and the gold color for the minimap.
-- **What natives do, and all that depends on where a run starts, belongs in `MapGenerator._inhabit`.** It runs again once the player has picked the landing circle, with `_start` as its middle, so those layers measure with `_from_start` and never change anything before them. The land itself uses `_from_middle`.
+- **What natives do, and all that depends on where a run starts, belongs in `MapGenerator._inhabit`.** It runs again once the player has picked the landing circle, with `_start` as its middle, so those layers measure with `_from_start` and never change anything before them. A deposit may then close the middle of the map, so nothing after it may take for granted that one can walk from there. The land itself uses `_from_middle`.
 - **The Town Hall is at `MapData.home`, not in the middle of the map.** The player only lands after the map is made. Whatever depends on where the Town Hall is belongs in `MapGenerator.move_home`.
 - **Settings go in `MapRecipe`**, with a comment that says what a higher number does.
 - **What a kind of ground does is in its `TerrainType`**, such as `drag`, `slide` and `is_closed`. Rules ask for those, not for the kind.
