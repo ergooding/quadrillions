@@ -45,7 +45,7 @@ If a type seems to need code of its own, what it does is probably a part that do
 - **`UnitOrders` also sends walking buildings** that are selected with units, through `WalkingBuildings.order_all`. A new order must say in `walkers_for` whether they take part.
 - **Places come from `Shelter`**, or units end up on the other side of a wall. Don't pick a spot near another by distance alone.
 - **Moving a flag doesn't move units.** It only says where the next ones go, and for woodcutters which forest they clear.
-- **Who stands in front is decided by parts**, in `Formation.row_of`: whether a type closes the way, can form a shield wall, attacks, blasts and shoots. A new type falls into a row by itself. Don't check for its id. The rows also say who passes whom on the way, in `Passing`.
+- **Who stands in front is decided by parts**, in `Formation.row_of`: whether a type closes the way, can form a shield wall, attacks, blasts and shoots. A new type falls into a row by itself. Don't check for its id. The rows also say who passes whom on the way, in `Passing`, and who goes first through a narrow passage, in `Queueing`.
 - Whoever keeps a list of units must drop the dead ones, and use `release` on a unit whose work is done.
 - Units look around and find paths only in `_think`, every quarter of a second. Don't search for paths every frame.
 - Units on foot walk on the navmesh, and all others on a `WayGrid`; see [navigation](../navigation/CLAUDE.md). Both have the same walls and gaps as the enemies' flow. Find new paths after `NavManager.navmesh_updated`, not after `BuildGrid.buildings_changed`.

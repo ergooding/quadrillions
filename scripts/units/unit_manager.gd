@@ -1225,7 +1225,10 @@ func _separate(delta: float) -> void:
 				if offset.length_squared() < 0.0001:
 					continue
 			push += offset.normalized()
-		if push == Vector3.ZERO:
+		if unit.march != null and unit.march.queueing.is_waiting(unit):
+			# Nobody is pushed into a passage before its turn.
+			push -= unit.mover.facing * maxf(push.dot(unit.mover.facing), 0.0)
+		if push.length_squared() < 0.0001:
 			continue
 		var moved := unit.position + push.normalized() * SEPARATION_SPEED * delta
 		# Leave the same room to buildings as the navmesh does.

@@ -610,7 +610,7 @@ Units are obstacles that walk, so that the player can rebuild the enemies' way a
 - Stalkers stand alone and never close the way.
 
 ## Armies
-An army is whatever is selected, or kept under a number. Units that are ordered to move, attack a spot, patrol or dig in together walk at the pace of the slowest, once they are in their order.
+An army is whatever is selected, or kept under a number. Units that are ordered to move, attack a spot, patrol or dig in together walk at the pace of the slowest, once they are in their order. Before a passage of one or two cells they line up, and go through one after the other in that order.
 
 - **Walking buildings can be part of an army**, such as the Juggernaut. Units don't mix with other buildings. It gets Move, Attack, Stop and Hold along with the units, and stands behind them. With Attack it stops on the way while it can shoot at something. It doesn't patrol or dig in. Tab goes to its own actions.
 - **They stop on the side of the walls they were sent to.** If it gets tight, they stand closer together, and only go through a gap or around a wall once there is no room left. A click on a wall means the side that is closer to the cursor.

@@ -10,6 +10,16 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-31
 
+### Groups go through narrow passages in their order
+This adds to "Melee units pass ranged ones when a group turns": in a passage nobody passes anybody, so the order is made before it.
+- **Decided by Evan:** "i'd like each set to move through smoothly in the order they'd be in if they stopped", about 6 Grinders, 7 Wardens and 8 Marksmen in corridors one cell wide.
+- **Result:** in `main`. Before a passage the group lines up by its rows, and goes through one after the other at the pace of the slowest: Wardens, Grinders, then Marksmen.
+- **Unconfirmed:**
+  - A passage is up to two cells wide. They begin to line up nine cells before it.
+  - Whoever is too early waits before the passage. A big group takes longer that way: 100 units needed about 35 seconds instead of 16 for a corridor of 13 cells, because they no longer walk through each other.
+  - Whoever is in a passage already, in front of others whose turn is earlier, goes with them instead of blocking the way.
+  - Nobody waits for one that fights, or that got no closer for five seconds.
+
 ### No two light units in one spot, unless they swarm
 This replaces the two units to a spot under "Two light units fill a spot like a medium one" and "Locals need room to fight too".
 - **Decided by Evan:** "maybe i don't want any light units to be able to occupy the same place unless they're swarming".
