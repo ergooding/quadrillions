@@ -343,9 +343,12 @@ static func _numbers(data: EntityData) -> String:
 				_number(attack.close_against_heavy)])
 		if attack.splash > 0.0:
 			lines.append("Hits everything within %s of its target" % _number(attack.splash))
-		if attack.fades():
-			lines.append("Does less further from the target, down to %d%% at the edge, and %d%% less with everybody it has hit, so a dense crowd stops it" % [
-				roundi(attack.splash_edge * 100.0), roundi(attack.splash_spent * 100.0)])
+		if attack.splash > 0.0 and attack.splash_edge < 1.0:
+			lines.append("Does less further from the target, down to %d%% at the edge" % roundi(
+				attack.splash_edge * 100.0))
+		if attack.splash > 0.0 and attack.splash_spent > 0.0:
+			lines.append("Does %d%% less with everybody it has hit, so a dense crowd stops it" % roundi(
+				attack.splash_spent * 100.0))
 		if attack.push != null:
 			lines.append(_push_line(attack.push))
 		if attack.is_lobbed:
@@ -354,6 +357,9 @@ static func _numbers(data: EntityData) -> String:
 			lines.append("Does %s times the damage to the locals' buildings" % _number(attack.against_buildings))
 		if attack.line > 0.0:
 			lines.append("Hits everybody in the line of its shot")
+		if attack.goes_through > 0.0:
+			lines.append("Its shot goes on through those in line behind its target, with %d%% of its damage left each time" % roundi(
+				attack.goes_through * 100.0))
 		if attack.builds_up > 0.0:
 			lines.append("Does more damage the longer it stays on one target, up to %s times as much" % _number(attack.most_built_up))
 		if attack.salvo > 1:

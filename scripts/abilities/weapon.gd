@@ -185,11 +185,18 @@ func attack(
 	var others := (horde.others_in_reach(muzzle, enemy, using) if using.cone <= 0.0
 		else horde.others_in_cone(muzzle if from == Vector3.INF else from, enemy, using))
 	horde.strike(enemy, at, damage(), using, at - muzzle, count, from)
+	if using.goes_through > 0.0:
+		var end := horde.go_through(
+			enemy, muzzle if from == Vector3.INF else from, at, damage(), using, count)
+		if end != at:   # it is drawn as far as it flies
+			at = end
+			enemy = null
+	var hit := at if enemy == null else at - enemy.facing * enemy.backed
 	if using.is_ranged() and not barrels.is_empty():
-		shots.fire_in_turn(barrels, barrel_gap, at - enemy.facing * enemy.backed, using, is_heard)
+		shots.fire_in_turn(barrels, barrel_gap, hit, using, is_heard)
 	elif using.is_ranged():
 		shots.fire(
-			muzzle, at - enemy.facing * enemy.backed, using, side, Shots.HIT_HEIGHT, is_heard)
+			muzzle, hit, using, side, Shots.HIT_HEIGHT, is_heard)
 	elif using.impact_look() != null:
 		horde.show_blow(enemy, at, at - muzzle, using, muzzle.y)
 	for i: int in range(others.size()):

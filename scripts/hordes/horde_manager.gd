@@ -1569,6 +1569,44 @@ func pierce(
 	return Vector3(end.x, Terrain.ground_height(end) + 0.5, end.z)
 
 
+## A shot from a spot has hit a native at another, and goes on through those behind. Returns the spot
+## of the last one it hits. See AttackAbility.goes_through.
+func go_through(
+		first: HordeUnit, from: Vector3, at: Vector3, damage: float, attack: AttackAbility,
+		count: KillCount = null) -> Vector3:
+	var start := Vector3(from.x, 0.0, from.z)
+	var way := (Vector3(at.x, 0.0, at.z) - start).normalized()
+	var hit_at := start.distance_to(Vector3(at.x, 0.0, at.z))
+	var height := Terrain.ground_height(start)
+	var further := attack.longest_reach(height) - hit_at
+	if first.is_building() or further <= 0.0:
+		return at
+	var behind: Array = []   # [distance, native]
+	for unit: HordeUnit in index.around(start + way * (hit_at + further * 0.5), further * 0.5):
+		var out := unit.position - start
+		out.y = 0.0
+		var distance := out.dot(way)
+		if unit != first and unit.state != HordeUnit.State.DEAD and distance > hit_at and (
+			(out - way * distance).length() <= maxf(AttackAbility.THROUGH_WIDTH, unit.data.radius)
+		) and attack.can_reach(start, height, unit.position):
+			behind.append([distance, unit])
+	behind.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	var left := 1.0
+	var end := at
+	_is_along = true   # one shot jumps on once
+	for one: Array in behind:
+		left *= attack.goes_through
+		if left < AttackAbility.LEAST_THROUGH:
+			break
+		var unit: HordeUnit = one[1]
+		end = unit.position
+		strike(unit, end, damage * left, attack, way, count, from)
+		if unit.is_building():
+			break
+	_is_along = false
+	return end
+
+
 ## Those that an attack from a spot can hit towards a side, within a cone of so many degrees, closest
 ## first. No more than so many. It looks along the way in small steps, which is quick in a dense crowd.
 func in_cone(

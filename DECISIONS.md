@@ -10,6 +10,20 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-31
 
+### Towers get the roles Evan gave them
+- **Decided by Evan:** what each tower is for, and that the three that missed it are changed ([issue #104](https://github.com/ergooding/quadrillions/issues/104)):
+  - Gun Tower: "Low rate of fire, high damage and penetration. Ideal for single targets with high armor. Penetration makes it suitable for crowds as well, but considerably less effective than the other towers."
+  - Mortar: "Devastating on point of impact, quick damage falloff from point of impact, large force impact that knocks smaller units away. Good for crowd control and armor."
+  - Gazer: "High rate of fire in a tight cone for setting up area denial on light armor units. Nearly useless on heavy armor outside of elemental applications"
+  - Scatter Tower: "Devastating close range against all targets. High damage falloff means placement is important, but it can be used to manage any armor levels."
+- **Result:** in `main`. A limit on the Scatter Tower's blast in crowds and more damage up close, a far stronger direct hit for the Mortar, and bullets of the Gun Tower that go through several locals, `goes_through` in the combat tables. The Gazer stays as it is. This replaces the Mortar's 60 damage in "The Mortar disperses crowds more than it kills", its falloff in "A Mortar's shell runs out in a dense crowd" and the Scatter Tower's shares in "Gazers are for light armor, and Scatter Towers break armor up close".
+- **Unconfirmed:** all numbers, and what follows from them:
+  - Gun Tower: 60 damage every 1.6 seconds (was 30 every 0.8), so its damage per second, by which everybody is measured, is the same. The bullet does half as much to each one behind its target, up to four in all, and never hits whoever stands in front of the target.
+  - Mortar: 200 damage (was 60), 15% left at the edge (was 25%), and 45% less for everybody hit before (was 30%). A direct hit kills a light local again. How far it throws is as before.
+  - Scatter Tower: within its inner line 4 times its damage to medium (was 1.5) and 5 times to heavy armor (was twice), and 20% less for everybody hit before (was nothing).
+  - In a scripted straight lane at about the same price, without upgrades, the largest wave held before and now: 22 Gun Towers 339 and 440 runners, 37 and 44 heavy troops. 19 Scatter Towers over 5,000 and 740 runners, 44 and 88 throwers. 6 Mortars about as many runners, 10 and 29 heavy troops, 0 and 3 war machines.
+  - With all upgrades at level III they are stronger than before against armor: 19 Scatter Towers stop 76 war machines (was 16), 6 Mortars 13 (was 6). How steep upgrades are is still open in [#101](https://github.com/ergooding/quadrillions/issues/101).
+
 ### Seven size categories, from Tiny to Behemoth
 How large bodies should be, beside the sizes that say how strong somebody is.
 - **Decided by Evan:** the categories Tiny, Small, Medium, Large, Huge, Gargantuan and Behemoth. That each has a range of sizes, that all units are sorted into them, and that it is written down what is missing. No reason recorded.
@@ -75,6 +89,8 @@ In the vein of the Gazer. The first of the older towers to be reworked towards E
   - Fire still burns at the corners of the mouth.
 
 ### Gazers are for light armor, and Scatter Towers break armor up close
+(The Scatter Tower's numbers were **replaced** later that day, see "Towers get the roles Evan gave them".)
+
 - **Decided by Evan:** the Gazer does less damage to medium armor and above. The Scatter Tower does more, but only to those within its close range. Evan had it built with the numbers of [issue #98](https://github.com/ergooding/quadrillions/issues/98): the Gazer does 20% of its damage to medium and 10% to heavy armor (was 40% and 25%), and the Scatter Tower 1.5 times and twice its damage to them within the inner line on the ground, 2 cells without upgrades. All of it before the armor takes off its share.
 - **Result:** in `main`. `near_to_medium` and `near_to_heavy` in the combat tables, which any attack with a `full_range` can have. This replaces those shares in "The Gazer, an eyeball with miniguns in its pupil".
 - **Unconfirmed:**
@@ -551,6 +567,8 @@ Light units still move freely past each other. But two in a single space act lik
 - **Unconfirmed:** that clay stands for flesh, bone, brick and stone. How much of the player's chrome became wood, such as the plates of walls (since changed, see "Buildings are metal, wood is dark and oiled, and clay is modeled"). That metal is worn bare along its edges, that cloth stirs in the wind, and that clay moves a little as if it were touched between frames. That machines and shields of the locals are painted metal in their color, and only clothes, flags and awnings are cloth. That trees, rocks and the ground keep their old textures.
 
 ### The Mortar disperses crowds more than it kills
+(Its damage of 60 was **replaced** by 200 on 2026-12-31, see "Towers get the roles Evan gave them".)
+
 - **Decided by Evan:** the damage of Mortars was "still too high given how effective they are at dispersing crowds".
 - **Result:** in `main`. 60 damage (was 120). How they throw a crowd, their splash and how it falls off stay as they were.
 - **Unconfirmed:**

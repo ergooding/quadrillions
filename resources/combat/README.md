@@ -49,7 +49,8 @@ Distances are in cells, times in seconds. **An empty cell means that it doesn't 
 | `full_range` | It does all of its damage up to this close, and less and less beyond. Empty is the same everywhere |
 | `far_share` | The share of its damage that is left at the end of its range, from 0 to 1 |
 | `least_range` | It can't hit anything closer than this |
-| `targets` | How many it hits at once, each with its whole damage. Only in `buildings.csv`, as are the next seven. Empty is 1 |
+| `goes_through` | Its shot goes on through those in line behind its target, and this share of its damage is left each time, from 0 to 1. With 0.5 the second takes 50% and the third 25%. Empty stops at the target. Only for towers |
+| `targets` | How many it hits at once, each with its whole damage. Only in `buildings.csv`, as are the next seven, and `goes_through`. Empty is 1 |
 | `cone` | All that it hits at once is within so many degrees, half of them on each side of its target. Empty is all around |
 | `rounds`, `reload` | It fires so many times, `interval` apart, and then loads for so many seconds. Empty never has to |
 | `to_medium`, `to_heavy` | How many times its damage it does to natives with this armor, before the armor takes off its share. Empty is 1 |

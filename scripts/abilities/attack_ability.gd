@@ -91,6 +91,11 @@ const USUAL_REACH: float = 1.2
 ## whom it hits. For the player's units only, as are the next two.
 @export var line: float = 0.0
 
+## A shot goes on behind whom it was aimed at, and this share of its damage is left with everybody it
+## goes through. Whoever stands in front of its target isn't hit. 0 stops at the target. For
+## towers only.
+@export_range(0.0, 1.0) var goes_through: float = 0.0
+
 ## So many are hit at once: the target, and the nearest others in reach.
 @export var salvo: int = 1
 
@@ -165,6 +170,10 @@ const USUAL_REACH: float = 1.2
 ## A target this much higher than the attacker is behind the edge of a cliff, if one lies
 ## between them.
 const CLIFF_RISE: float = 1.5
+## How far from the line of a shot that goes through somebody others are still hit.
+const THROUGH_WIDTH: float = 0.4
+## Such a shot ends when less than this share of its damage is left.
+const LEAST_THROUGH: float = 0.1
 ## A splash ends when less than this share of its force is left.
 const LEAST_SPLASH: float = 0.001
 ## The least that is left of a hit after climbing.
