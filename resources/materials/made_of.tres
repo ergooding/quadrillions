@@ -94,7 +94,7 @@ shares = {
 "stone_cutter": {"metal": 0.88, "flesh": 0.12},
 "strider": {"metal": 0.53, "flesh": 0.47},
 "supply_pod": {"metal": 1.00},
-"tower": {"metal": 0.99, "wood": 0.01},
+"tower": {"metal": 0.82, "flesh": 0.18},
 "town_hall": {"metal": 0.97, "wood": 0.02},
 "town_hall_2": {"metal": 0.71, "flesh": 0.27, "wood": 0.02},
 "town_hall_3": {"metal": 0.61, "flesh": 0.38, "wood": 0.01},

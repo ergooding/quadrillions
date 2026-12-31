@@ -261,7 +261,7 @@ func fire_in_turn(
 		var after := gap * barrel
 		_flash(muzzle, way, look, attack.shot_color, after)
 		var time := muzzle.distance_to(hit) / look.speed
-		for i: int in range(barrel, look.count, muzzles.size()):
+		for i: int in range(barrel, maxi(look.count, muzzles.size()), muzzles.size()):
 			var to := hit + _anywhere(look.scatter) * Vector3(1.0, 0.0, 1.0)
 			_add(Bit.STREAK, muzzle, (to - muzzle) / time, look.width, look.length, 0.0, after, time,
 				attack.shot_color)

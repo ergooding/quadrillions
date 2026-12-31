@@ -9,6 +9,8 @@
 ##                          moves it. With barrel_2 and on, they can go off one after the other
 ##   eye, housing, shutter_1,
 ##   pupil, gun_1 ...       an eye with guns in its pupil; see EyeLook
+##   waist, head, lane_1,
+##   arm_1_upper ...        a torso with guns for a head; see TorsoLook
 ##   spin                   looks around: turns, holds still, and turns on
 ##   post, arm, diagonal,
 ##   straight               a building that joins up with its neighbors, like a wall
@@ -141,6 +143,7 @@ var _built: float = 1.0
 var _next: BuildingLook = null
 var _legs: WalkerLegs = null
 var _eye: EyeLook = null
+var _torso: TorsoLook = null
 var _harm: int = 0                      # in steps
 var _pattern: int = randi() % HARM_PATTERNS
 var _smoke: DamageSmoke = null
@@ -178,13 +181,15 @@ func _build() -> void:
 	_model.rotation.y += BuildingData.angle_of(facing)
 	_legs = WalkerLegs.of(_model)
 	_eye = EyeLook.of(_model)
+	_torso = TorsoLook.of(_model)
 	_mover = _model.get_node_or_null("AnimationPlayer")
 	if _mover != null:
 		# _process moves it on, so that it stops with the game.
 		_mover.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	for part: Node3D in _parts(_model):
 		if part.name.begins_with("turret"):
-			_turrets.append(part)
+			if _torso == null:
+				_turrets.append(part)
 		elif part.name.begins_with("barrel"):
 			_barrels[part] = part.position
 		elif part.name.begins_with("spin"):
@@ -257,8 +262,8 @@ func _build_stand_in() -> void:
 	if AttackAbility.of(data) != null:
 		screen.visible = false
 		var gun := (load(STAND_IN_GUN) as PackedScene).instantiate()
-		var turret := gun.get_node("turret") as Node3D
-		gun.remove_child(turret)
+		var turret := gun.get_node("waist/turret") as Node3D
+		turret.get_parent().remove_child(turret)
 		_disown(turret)
 		gun.queue_free()
 		turret.position = (_model.get_node("roof") as Node3D).position
@@ -381,6 +386,8 @@ func show_levels(levels: Dictionary) -> void:
 			part.visible = reached.get(id, 0) >= int(String(part.name).get_slice("_", 1))
 	if _eye != null:
 		_eye.show_level(reached.get("speed", 0), not is_inside_tree())
+	if _torso != null:
+		_torso.show_level(reached.get("speed", 0), not is_inside_tree())
 
 
 func _improvement_of(part: String) -> String:
@@ -522,6 +529,8 @@ func shoot_at(target: Vector3, haste: float = 1.0) -> void:
 		return
 	var speed := maxf(1.0, _seconds_of("fire") * haste / Improvements.attack_of(get_parent()).interval)
 	_shot_time = _seconds_of("fire") / speed
+	if _torso != null:
+		_torso.shoot_at(target, barrel_gap(), _shot_time, _shot.rock)
 	_play("fire", speed)
 	if _next != null:
 		_next._aim = _aim
@@ -674,9 +683,16 @@ func barrels_in_turn() -> PackedVector3Array:
 	var result := PackedVector3Array()
 	if _shot.in_turn > 0.0:
 		for barrel: Node3D in _barrels:
+			var holder := barrel.get_parent() as Node3D
+			if not holder.visible:
+				continue   # it comes with an improvement
 			var box := (barrel as MeshInstance3D).get_aabb()
-			result.append((barrel.get_parent() as Node3D).global_transform * (
-				_barrels[barrel] + Vector3(box.get_center().x, box.get_center().y, box.end.z)))
+			var end := box.end.z
+			for part: Node in barrel.get_children():
+				if part is MeshInstance3D and part.visible:
+					end = maxf(end, (part.transform * (part as MeshInstance3D).get_aabb()).end.z)
+			result.append(holder.global_transform * (
+				_barrels[barrel] + Vector3(box.get_center().x, box.get_center().y, end)))
 	return result
 
 
@@ -818,7 +834,7 @@ func jolt(by: Vector3) -> void:
 ## Only looks with moving parts need to do something every frame.
 func _rest() -> void:
 	set_process(
-		not _turrets.is_empty() or _eye != null or not _spinners.is_empty() or _legs != null
+		not _turrets.is_empty() or _eye != null or _torso != null or not _spinners.is_empty() or _legs != null
 		or (_mover != null and _mover.is_playing()) or _jolt_left > 0.0)
 
 
@@ -837,6 +853,12 @@ func _process(delta: float) -> void:
 			_go_on()
 		elif _own_materials.is_empty():
 			_rest()
+	if _torso != null:
+		var is_calm := _calm > CALM_AFTER and _built >= 1.0
+		if is_calm:
+			var ahead := _turn_of(_model.get_node("waist")) if _aim != Vector3.ZERO else 0.0
+			_torso.look_to(ahead + _scan(fposmod(_clock / SCAN_TIME, 1.0)) * SCAN_REACH)
+		_torso.update(delta, is_calm)
 	if _jolt_left > 0.0:
 		_jolt_left = maxf(_jolt_left - delta, 0.0)
 		var left := _jolt_left / JOLT_TIME

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ShotLook" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/effects/shot_look.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/sound_data/gun.tres" id="sound"]
+
+[resource]
+script = ExtResource("1")
+speed = 85.0
+length = 2.2
+width = 0.09
+flash = 0.8
+light = 1.0
+smoke = 2
+barrels = 4
+in_turn = 0.17
+kick = 0.0
+rock = 5.0
+impact = 0.85
+sparks = 10
+sound = ExtResource("sound")

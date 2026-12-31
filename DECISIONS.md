@@ -10,6 +10,19 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-31
 
+### The Gun Tower is a torso with guns for a head
+In the vein of the Gazer. The second of the older towers to be reworked towards Evan's vision.
+- **Decided by Evan:** it is a torso whose head is a gun. Each speed upgrade adds one more barrel, all in the same row. They fire one after the other and recoil like those of the Scatter Tower. Damage combines monstrous sinew and horns with more elaborate barrels, and range adds cybernetic arrays of lenses on stalks over the barrels. The torso can turn a little and the rest of the tower follows late, like the eye of the Gazer, and it can point anywhere within 5 degrees. It has arms with fists that clench and punch as it fires.
+- **Result:** in `main`. For this tower it replaces what "Upgrades of towers show what they do" says. Only the looks: damage, range, pace and whom it hits are as before.
+- **Unconfirmed:**
+  - That it begins with one barrel, so there are two, three and four with the upgrades. It had two from the start before.
+  - That the 5 degrees are how far the guns turn on the torso by themselves, half of it to each side. Whoever moves within them is followed by the guns alone, and beyond that by the torso. It still fires at one local at a time, on any side.
+  - That the torso is at its target at once, and the waist goes along when it would be more than about 50 degrees behind. Up to 24 degrees of that it catches up slowly.
+  - That all barrels of a shot share its damage, which lands with the first one, and that there is one bang for all of them, both as at the Scatter Tower.
+  - The arms punch by turns, one for each barrel, if they are back by then. With nobody there, the torso looks around and a hand makes a fist now and then.
+  - The design: flesh from the start, in a steel harness, with a belt of rounds from a drum on its back. A pair of horns per level: up from the shoulders, forward around them, and high behind the guns. The barrels get a brake with slots, then sinew and fangs, then a glowing crown with horns of its own.
+  - Range: a cluster of three lenses, a ring of seven, and a bar of five with antennas. The barrels don't get longer any more.
+
 ### Elevators have no greatest height
 This replaces "reaches up to two levels" in "Elevators carry units between levels".
 - **Decided by Evan:** elevators have no maximum height. No reason recorded.
