@@ -10,6 +10,12 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-31
 
+### The quips after a research are darker, and full of puns
+This changes the tone of the lines under "A quip after every research".
+- **Decided by Evan:** the quips should be a bit more ominous and "crypt-keeper-punny".
+- **Result:** in `main`. About two thirds of the lines are new, for every technology and every upgrade of a unit. How to write them is under "Comms lines" in `scripts/help/CLAUDE.md`.
+- **Unconfirmed:** each of the lines. That it is still the quartermaster, who doesn't notice the puns, instead of a cackling host. That about a third of the old lines stay, those that say what the research does and those that were already grim. That the tutorial, the landing, the sector and the stories in the Handbook keep their tone.
+
 ### What missions ship ramps up through the campaign
 This changes "Infrastructure costs more, and every shipping mission asks for more" for the outer rings.
 - **Decided by Evan:** the amounts to send to orbit are better now late in the campaign, but too high early on, so they get a ramp too.
