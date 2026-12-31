@@ -4,7 +4,7 @@ The numbers that decide fights, side by side. Open a table in Excel or any text 
 
 | Table | One row is |
 |---|---|
-| [sizes.csv](sizes.csv) | a size: what it is worth in Gun Towers, its kind of armor, whether it breaks walls alone, and `shares` if it isn't the one of its armor |
+| [sizes.csv](sizes.csv) | a size: what it is worth in Gun Towers, its kind of armor, whether it breaks walls alone, `shares` if it isn't the one of its armor, and for locals how many cells wide a gap must be (`needs_gap`) and how wide they like it (`likes_gap`) |
 | [jobs.csv](jobs.csv) | a job, which goes on top of a size |
 | [armor.csv](armor.csv) | a kind of armor, with what it takes off each type of damage, and the cells it closes |
 | [units.csv](units.csv) | a unit the player trains |

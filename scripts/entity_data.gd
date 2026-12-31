@@ -48,6 +48,10 @@ var _made_of: Substance = null
 ## one alone can break a wall. CombatTables sets both, from the size and the job.
 var worth: float = 0.0
 var breaks_walls: bool = false
+## How many cells wide a gap between buildings must be for a local, and how wide it likes one to be.
+## From its size too.
+var needs_gap: int = 1
+var likes_gap: int = 1
 
 ## Its model, made by the scripts in art/. Without one, a building gets a stand-in with its
 ## icon, and everything else a capsule.

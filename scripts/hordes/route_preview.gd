@@ -40,6 +40,8 @@ var route_colors: Array[Color] = []
 ## The building enemies will attack because the way is closed: where it is, or an
 ## empty area if the way is open.
 var breach: Rect2i = Rect2i()
+## True if others get in, and only the large ones have too little room.
+var is_only_narrow: bool = false
 ## The other buildings that enemies go for before the Town Hall.
 var targets: Array[Rect2i] = []
 
@@ -146,7 +148,7 @@ func _process(delta: float) -> void:
 
 func _clear() -> void:
 	routes = []
-	_set_breach(Rect2i())
+	_set_breach(Rect2i(), false)
 	_set_targets([])
 
 
@@ -225,7 +227,7 @@ func _start() -> void:
 		streams.append({
 			"ground": horde_manager.ground_for(enemy), "starts": starts, "color": enemy.route_color,
 			"speed": MoveAbility.of(enemy).speed, "reach": AttackAbility.of(enemy).reach,
-			"lanes": lines, "lines": [], "ends": [], "targets": [],
+			"lanes": lines, "lines": [], "ends": [], "targets": [], "needs_gap": enemy.needs_gap,
 		})
 	_working_on = {"layout": layout, "footprints": footprints, "streams": streams}
 	if streams.is_empty():
@@ -277,10 +279,17 @@ func _finish() -> void:
 		var hits: Dictionary = {}
 		var most := Rect2i()
 		var aimed: Dictionary = {}
+		var small_ones_shut_in := false
+		var large_ones_shut_in := false
 		for stream: Dictionary in _working_on.streams:
 			for line: PackedVector3Array in stream.lines:
 				routes.append(line)
 				route_colors.append(stream.color)
+			if not stream.ends.is_empty():
+				if stream.needs_gap > 1:
+					large_ones_shut_in = true
+				else:
+					small_ones_shut_in = true
 			for cell: Vector2i in stream.ends:
 				var area: Rect2i = _working_on.footprints[cell]
 				hits[area] = hits.get(area, 0) + 1
@@ -289,7 +298,7 @@ func _finish() -> void:
 			for cell: Vector2i in stream.targets:
 				var area: Rect2i = _working_on.footprints[cell]
 				aimed[area] = aimed.get(area, 0) + 1
-		_set_breach(most)
+		_set_breach(most, large_ones_shut_in and not small_ones_shut_in)
 		var most_first := aimed.keys()
 		most_first.sort_custom(func(a: Rect2i, b: Rect2i) -> bool: return aimed[a] > aimed[b])
 		_set_targets(most_first)
@@ -323,10 +332,11 @@ func _draw_routes() -> void:
 	_arrows.visible_instance_count = count
 
 
-func _set_breach(area: Rect2i) -> void:
-	if area == breach:
+func _set_breach(area: Rect2i, only_narrow: bool) -> void:
+	if area == breach and only_narrow == is_only_narrow:
 		return
 	breach = area
+	is_only_narrow = only_narrow
 	if _breach_marker != null:
 		_breach_marker.queue_free()
 		_breach_marker = null
@@ -337,7 +347,9 @@ func _set_breach(area: Rect2i) -> void:
 	_breach_marker.position = BuildGrid.cell_to_world_center(area.position, area.size)
 	add_child(_breach_marker)
 	_breach_label.show_at(
-		Terrain.lift(_breach_marker.position + Vector3(0.0, 0.0, -1.6)), "No way in: they break through here"
+		Terrain.lift(_breach_marker.position + Vector3(0.0, 0.0, -1.6)),
+		"Too narrow for the large ones: they break through here" if only_narrow else (
+			"No way in: they break through here")
 	)
 
 

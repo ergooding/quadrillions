@@ -95,6 +95,8 @@ var territory: Territory = null:
 	set(value):
 		territory = value
 		is_at_home = value != null
+		if is_at_home:
+			crowds = 1.0   # only the light troops of a wave swarm
 ## Where it stands guard there, how it walks, and seconds until it looks around again.
 var post: Vector3 = Vector3.ZERO
 var mover: Mover = null

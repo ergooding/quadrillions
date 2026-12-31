@@ -54,6 +54,8 @@ const FAR_OFF: float = 3.0
 
 ## How fast units that overlap move apart, in units/second.
 const SEPARATION_SPEED: float = 1.5
+## How far apart those stay who walk the same way.
+const ROOM_ON_THE_WAY: float = 0.8
 
 ## The room a thrown unit keeps to walls. A little less than on the navmesh, on whose very
 ## edge it may stand.
@@ -1171,7 +1173,7 @@ func _go_to_room(unit: PlayerUnit, delta: float) -> void:
 ## Units standing at their post stay where they are, and so do those holding theirs.
 func _separate(delta: float) -> void:
 	# Who is where, so that nobody has to look at everybody.
-	var side := 1.0
+	var side := maxf(1.0, ROOM_ON_THE_WAY)
 	for unit: PlayerUnit in units:
 		if unit.squad == null:
 			side = maxf(side, unit.data.radius * 2.0)
@@ -1202,6 +1204,10 @@ func _separate(delta: float) -> void:
 				continue
 			var offset := unit.position - units[j].position
 			var room := unit.data.radius + units[j].data.radius
+			# Those who go the same way each keep a spot of their own. Others only pass.
+			var goes_along := _goes_along(unit, units[j])
+			if goes_along:
+				room = maxf(room, ROOM_ON_THE_WAY)
 			if offset.length_squared() >= room * room:
 				continue
 			# Heavier armor stands its ground: the lighter one makes room.
@@ -1209,7 +1215,7 @@ func _separate(delta: float) -> void:
 				continue
 			if offset.length_squared() < 0.0001:
 				offset = Vector3.RIGHT.rotated(Vector3.UP, i * 2.4)
-			if (ArmorAbility.kind_of(unit.data) == ArmorAbility.Kind.LIGHT and unit.mover.is_walking()) or (
+			if (ArmorAbility.kind_of(unit.data) == ArmorAbility.Kind.LIGHT and unit.mover.is_walking() and not goes_along) or (
 				unit.march != null and unit.march == units[j].march and (
 					Formation.row_of(unit) != Formation.row_of(units[j])
 				)
@@ -1226,6 +1232,15 @@ func _separate(delta: float) -> void:
 		var margin := push.normalized() * 0.25
 		if BuildGrid.is_free(BuildGrid.world_to_cell(moved + margin)):
 			unit.position = moved
+
+
+## True if two in light armor walk in about the same direction.
+static func _goes_along(one: PlayerUnit, other: PlayerUnit) -> bool:
+	return (
+		one.mover.is_walking() and other.mover.is_walking()
+		and ArmorAbility.kind_of(one.data) == ArmorAbility.Kind.LIGHT
+		and ArmorAbility.kind_of(other.data) == ArmorAbility.Kind.LIGHT
+		and one.mover.facing.dot(other.mover.facing) > 0.5)
 
 
 func _on_navmesh_updated() -> void:

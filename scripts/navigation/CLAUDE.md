@@ -22,6 +22,7 @@ Enemies and the player's units find their way differently, but obey the same wal
 - **The numbers of the movement are in `flow_field.gd`**, which hands them to `FlowCore`. Changing one needs no compiler.
 - The same map, seed, enemy type and buildings must always give the same streams.
 - **Standing units close cells too**, through the stands of `BuildGrid`. Whatever makes a `FlowLayout` must pass them, and the preview the planned ones.
+- **Large locals need wider gaps** (`needs_gap` in `sizes.csv`). Only what can be broken may make a way too narrow for somebody, never the terrain, or they would be stuck. The building that they break must be one that they can reach from where they stop. A type that needs three cells can still dither among scattered single rocks and walls: solve that before adding one.
 - **Lowered walls close nothing.** Whatever makes a `FlowLayout` for a plan must pass those that will be lowered, as `RoutePreview` does.
 - **Fields are made in the background.** Never change a `FlowGround` or `FlowLayout` that is in use. Make a changed copy, as `with_changed` does.
 - Many fields can be needed at once, one per type. Start their tasks with high priority, as the navmesh is baked in the same pool.

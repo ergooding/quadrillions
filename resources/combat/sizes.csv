@@ -1,8 +1,8 @@
-size,worth,armor_type,breaks_walls,shares
-small,0.01,light,,4
-small-medium,0.02,light,,
-medium,0.1,medium,,
-medium-large,0.2,medium,,
-large,1,heavy,,
-large-huge,5,heavy,yes,
-huge,10,heavy,yes,
+size,worth,armor_type,breaks_walls,shares,needs_gap,likes_gap
+small,0.01,light,,4,1,1
+small-medium,0.02,light,,,1,1
+medium,0.1,medium,,,1,2
+medium-large,0.2,medium,,,1,2
+large,1,heavy,,,2,2
+large-huge,5,heavy,yes,,3,3
+huge,10,heavy,yes,,3,3
