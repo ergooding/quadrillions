@@ -19,6 +19,7 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
   - The Breaker's Giant Killer and the Strider's Heavy Gun have hoses from their tanks to what these drive. The pistons at the workers' hips now reach the thighs.
   - Gone are a spike and a spare mouth from the Mauler's upgrades, a rod from the Stalker's Keen Eyes, and balls of goo at the Strider's knees.
 - **Decided by Evan:** the small hooked legs along the Stalker's tail stay, though they touch nothing: "they're a good style addition".
+- **Decided by Evan:** style additions are fine if they fit the character: "i'm not opposed to style additions that fit the character".
 - **Open:** buildings and units that are set aside were not checked.
 
 ### Damage is one number, and the interface keeps away from the edges
