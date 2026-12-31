@@ -269,6 +269,7 @@ var _pause_button: ConsoleButton = null
 var _tooltip: TipSlip = null
 ## The price in the tooltip, or null.
 var _pointed_price: Price = null
+var _amounts_differ: bool = false   # resources have changed since they were last shown
 var _refresh_left: float = 0.0
 var _tooltip_owner: Control = null
 var _tracker: FramedPanel = null
@@ -322,7 +323,7 @@ func _ready() -> void:
 	_arrange()
 	_root.resized.connect(_arrange)
 
-	Economy.changed.connect(_refresh_resources)
+	Economy.changed.connect(func() -> void: _amounts_differ = true)
 	BuildGrid.building_damaged.connect(_on_building_damaged)
 	BuildGrid.building_destroyed.connect(_on_building_destroyed)
 	_refresh_resources()
@@ -1671,6 +1672,8 @@ func _process(delta: float) -> void:
 		_message_label.modulate.a = maxf(_message_left, 0.0)
 	_refresh_left -= delta
 	if _refresh_left <= 0.0:
+		if _amounts_differ:
+			_refresh_resources()
 		refresh()
 
 
@@ -2516,7 +2519,9 @@ func _refresh_orders() -> void:
 			button.dimmed = dimmed
 
 
+## Not for every change: in a big fight, loot comes in a hundred times per tick.
 func _refresh_resources() -> void:
+	_amounts_differ = false
 	for type: String in _resource_labels:
 		var text := str(Economy.amount(type))
 		if type == Economy.SUPPLIES:

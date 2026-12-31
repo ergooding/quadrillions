@@ -30,6 +30,13 @@ func within(at: Vector3, radius: float) -> Array[HordeUnit]:
 	return result
 
 
+## The first so many of within, closest first, and any native buildings that may be.
+func closest(at: Vector3, radius: float, most: int) -> Array[HordeUnit]:
+	var result: Array[HordeUnit] = []
+	swarm.closest(result, at, radius, most)
+	return result
+
+
 ## Only the native buildings of around.
 func houses(at: Vector3, distance: float) -> Array[HordeUnit]:
 	var result: Array[HordeUnit] = []

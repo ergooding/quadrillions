@@ -69,15 +69,17 @@ void Swarm::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("set_cliffs", "cells"), &Swarm::set_cliffs);
 	ClassDB::bind_method(D_METHOD("set_look", "kind", "look"), &Swarm::set_look);
 	ClassDB::bind_method(D_METHOD("take", "units"), &Swarm::take);
+	ClassDB::bind_method(D_METHOD("add", "body"), &Swarm::add);
+	ClassDB::bind_method(D_METHOD("drop_dead"), &Swarm::drop_dead);
 	ClassDB::bind_method(D_METHOD("step", "delta", "frame", "turns", "has_field", "can_draw", "heights"), &Swarm::step);
 	ClassDB::bind_method(D_METHOD("add_mover", "body"), &Swarm::add_mover);
 	ClassDB::bind_method(D_METHOD("fly_dead", "dead", "delta", "heights"), &Swarm::fly_dead);
-	ClassDB::bind_method(D_METHOD("has_dead"), &Swarm::has_dead);
 	ClassDB::bind_method(D_METHOD("at_home", "into"), &Swarm::at_home);
 	ClassDB::bind_method(D_METHOD("after_units", "into"), &Swarm::after_units);
 	ClassDB::bind_method(D_METHOD("sort", "others"), &Swarm::sort);
 	ClassDB::bind_method(D_METHOD("around", "into", "at", "distance"), &Swarm::around);
 	ClassDB::bind_method(D_METHOD("within", "into", "at", "radius"), &Swarm::within);
+	ClassDB::bind_method(D_METHOD("closest", "into", "at", "radius", "most"), &Swarm::closest);
 	ClassDB::bind_method(D_METHOD("houses", "into", "at", "distance"), &Swarm::houses);
 	ClassDB::bind_method(D_METHOD("shielders", "into", "at", "distance"), &Swarm::shielders);
 	ClassDB::bind_method(D_METHOD("best_target", "from", "height", "attack", "aim", "goal"), &Swarm::best_target);
@@ -159,6 +161,26 @@ void Swarm::take(const Array &units) {
 	for (int i = 0; i < count; i++) {
 		bodies.emplace_back(Object::cast_to<SwarmBody>(units[i]));
 	}
+}
+
+void Swarm::add(const Ref<SwarmBody> &body) {
+	bodies.push_back(body);
+}
+
+// Let go of the dead. Returns their places among all, the first one first.
+PackedInt32Array Swarm::drop_dead() {
+	PackedInt32Array places;
+	for (size_t i = 0; i < bodies.size(); i++) {
+		if (bodies[i]->state == DEAD) {
+			places.push_back(int(i));
+		}
+	}
+	if (!places.is_empty()) {
+		bodies.erase(
+				std::remove_if(bodies.begin(), bodies.end(), [](const Ref<SwarmBody> &b) { return b->state == DEAD; }),
+				bodies.end());
+	}
+	return places;
 }
 
 // What everybody does by themselves in a tick. Returns whom the scripts have to take care of:
@@ -250,10 +272,6 @@ Array Swarm::fly_dead(const Array &dead, double delta, const PackedFloat32Array 
 	return Array::make(splatted, is_any_gone || !splatted.is_empty());
 }
 
-bool Swarm::has_dead() const {
-	return std::any_of(bodies.begin(), bodies.end(), [](const Ref<SwarmBody> &b) { return b->state == DEAD; });
-}
-
 // Those of a territory who are on their feet and don't fight.
 void Swarm::at_home(Array into) const {
 	for (const Ref<SwarmBody> &b : bodies) {
@@ -278,9 +296,13 @@ void Swarm::after_units(Array into) const {
 
 // Sort everybody, and native buildings, into squares of the map.
 void Swarm::sort(const Array &others) {
-	std::vector<Ref<SwarmBody>> all = bodies;
+	std::vector<SwarmBody *> all;
+	all.reserve(bodies.size() + others.size());
+	for (const Ref<SwarmBody> &b : bodies) {
+		all.push_back(b.ptr());
+	}
 	for (int i = 0; i < others.size(); i++) {
-		all.emplace_back(Object::cast_to<SwarmBody>(others[i]));
+		all.push_back(Object::cast_to<SwarmBody>(others[i]));
 	}
 	std::vector<int> square_of(all.size());
 	square_start.assign(squares * squares + 1, 0);
@@ -295,7 +317,7 @@ void Swarm::sort(const Array &others) {
 	std::vector<int> next(square_start.begin(), square_start.end() - 1);
 	sorted.assign(all.size(), Ref<SwarmBody>());
 	for (size_t i = 0; i < all.size(); i++) {
-		sorted[next[square_of[i]]++] = all[i];
+		sorted[next[square_of[i]]++] = Ref<SwarmBody>(all[i]);
 	}
 }
 
@@ -335,6 +357,26 @@ void Swarm::within(Array into, const Vector3 &at, double radius) const {
 			into.push_back(b);
 		}
 	});
+}
+
+// The first so many of within, whoever is drawn closest first, and native buildings on top.
+void Swarm::closest(Array into, const Vector3 &at, double radius, int most) const {
+	std::vector<std::pair<double, const Ref<SwarmBody> *>> found;
+	near(at, radius, [&](const Ref<SwarmBody> &b) {
+		const double distance = b->drawn().distance_to(at);
+		if (b->is_house) {
+			into.push_back(b);
+		} else if (distance <= radius) {
+			found.emplace_back(distance, &b);
+		}
+	});
+	const size_t count = std::min(found.size(), size_t(std::max(most, 0)));
+	std::partial_sort(found.begin(), found.begin() + count, found.end(), [](const auto &a, const auto &b) {
+		return a.first < b.first;
+	});
+	for (size_t i = 0; i < count; i++) {
+		into.push_back(*found[i].second);
+	}
 }
 
 void Swarm::houses(Array into, const Vector3 &at, double distance) const {

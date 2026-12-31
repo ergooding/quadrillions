@@ -6,7 +6,7 @@
 - **To look into a system**, take `Telemetry.now()` and hand it to `Telemetry.lap(&"System/part", at)` after each part. Do that per frame, never per unit: with thousands of them, measuring would be what takes the time.
 - **Work in the background or at the start** goes to `Telemetry.note`, which any thread may call.
 - **It only watches.** Nothing in the game may depend on what it finds.
-- **Before and after a change for speed**, run the [benchmark](benchmark.gd) on the same computer, with nothing else running, and give both numbers. Its first lines say how. For big waves, run the [siege](siege.gd) too, in which 3,000 natives and 50 towers fight all the time.
+- **Before and after a change for speed**, run the [benchmark](benchmark.gd) on the same computer, with nothing else running, and give both numbers. Its first lines say how. For big waves, run the [siege](siege.gd) too, in which 5,000 natives and 50 towers fight all the time.
 
 ## Reading the files
 

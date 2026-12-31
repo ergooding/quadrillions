@@ -8,6 +8,13 @@ What was decided, when and why, newest first.
 
 Add an entry when a choice is made. If a later choice replaces it, add a new entry and note that on the old one, rather than rewriting it. Entries are Evan's decisions, or suggestions Evan agreed to. Details Claude picked that Evan hasn't confirmed are marked **Unconfirmed**.
 
+## 2026-12-31
+
+### Up to 5,000 locals at once
+- **Decided by Evan:** the most should be around 5,000. That is read as the locals alive at once. The player's own units keep their limit of 200.
+- **Result:** in `main`. The scripts were made quicker first, so that 5,000 cost less than 3,000 did before. Waves are as large as they were; more of a big one can be alive at once.
+- **Unconfirmed:** a splash that loses force with everybody it hits ends when less than 0.1% is left. Resources in the top bar are up to 0.1 s behind in a fight, like the rest of the interface.
+
 ## 2026-12-30
 
 ### Tooltips show facts, and the build menu has tabs
@@ -109,6 +116,8 @@ Light units still move freely past each other. But two in a single space act lik
 - **Unconfirmed:** its one eye is the scope, and its mouth is the muzzle. The right hand lets go to load.
 
 ### Up to 3,000 locals at once
+**Replaced on 2026-12-31** by "Up to 5,000 locals at once".
+
 - **Decided by Evan:** around 3,000 locals is where the game starts to feel right, but it got slow there. Evan chose to put the faster swarm code into the game and to raise the limit to 3,000 (was 2,000). This replaces "Up to 2000 natives at once".
 - **Why it was slow:** the scripts, not the graphics card. What every local does in every tick is now in C++.
 - **Result:** in `main`. Locals take exactly the same ways as before, and fights end the same. Big waves are denser, because more of them can be alive at once. Waves themselves are as large as they were.

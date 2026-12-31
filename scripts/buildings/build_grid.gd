@@ -56,6 +56,10 @@ const CELL_SIZE: float = 1.0
 # Key is Vector2i grid coordinate.
 var _occupied: Dictionary = {}
 
+## The same by squares of SQUARE cells, to find what is around a spot: Vector2i -> Array of nodes.
+const SQUARE: int = 4
+var _by_square: Dictionary = {}
+
 # The first cell of every building that stands on the grid: building_node -> Vector2i
 var _first_cells: Dictionary = {}
 
@@ -380,7 +384,7 @@ func fits(cell: Vector2i, footprint: Vector2i, ignored: Node3D = null) -> bool:
 func place_building(cell: Vector2i, footprint: Vector2i, building_node: Node, data: BuildingData) -> void:
 	for dx: int in range(footprint.x):
 		for dy: int in range(footprint.y):
-			_occupied[Vector2i(cell.x + dx, cell.y + dy)] = building_node
+			_occupy(Vector2i(cell.x + dx, cell.y + dy), building_node)
 	_first_cells[building_node] = cell
 	if data.unique:
 		_unique_placed[data.id] = building_node
@@ -426,7 +430,7 @@ func settle_building(building: Node3D, cell: Vector2i) -> void:
 	var size := size_of(building)
 	for dx: int in range(size.x):
 		for dy: int in range(size.y):
-			_occupied[cell + Vector2i(dx, dy)] = building
+			_occupy(cell + Vector2i(dx, dy), building)
 	_first_cells[building] = cell
 	building.position = cell_to_world_center(cell, size)
 	building_settled.emit(building, data, cell)
@@ -476,19 +480,20 @@ func closest_spot(building: Node3D, at: Vector3) -> Vector3:
 func buildings_around(
 		at: Vector3, distance: float, with_lowered: bool = false) -> Array[Node3D]:
 	var result: Array[Node3D] = []
-	var from := world_to_cell(at - Vector3(distance, 0.0, distance))
-	var to := world_to_cell(at + Vector3(distance, 0.0, distance))
-	for x: int in range(from.x, to.x + 1):
-		for y: int in range(from.y, to.y + 1):
-			var building: Node3D = _occupied.get(Vector2i(x, y))
-			if building != null and building not in result and (
-				with_lowered or not _lowered.has(building)
-			):
-				result.append(building)
+	var last := Vector2i.ONE * (GRID_SIZE - 1)
+	var from := world_to_cell(at - Vector3(distance, 0.0, distance)).clamp(Vector2i.ZERO, last)
+	var to := world_to_cell(at + Vector3(distance, 0.0, distance)).clamp(Vector2i.ZERO, last)
+	for x: int in range(from.x / SQUARE, to.x / SQUARE + 1):
+		for y: int in range(from.y / SQUARE, to.y / SQUARE + 1):
+			for building: Node3D in _by_square.get(Vector2i(x, y), []):
+				if distance_to_building(building, at) <= distance and building not in result and (
+					with_lowered or not _lowered.has(building)
+				):
+					result.append(building)
 	for walking: Node3D in _walking:
-		result.append(walking)
-	return result.filter(func(building: Node3D) -> bool:
-		return distance_to_building(building, at) <= distance)
+		if distance_to_building(walking, at) <= distance:
+			result.append(walking)
+	return result
 
 
 ## The nearest building within a distance of a spot, lowered or not, or null.
@@ -509,6 +514,15 @@ func _area_of(building: Node3D) -> Rect2:
 	return Rect2(Vector2(building.position.x, building.position.z) - size * 0.5, size)
 
 
+func _occupy(cell: Vector2i, building: Node3D) -> void:
+	_occupied[cell] = building
+	var square := cell / SQUARE
+	if not _by_square.has(square):
+		_by_square[square] = []
+	if building not in _by_square[square]:
+		_by_square[square].append(building)
+
+
 func _clear_cells(building_node: Node) -> void:
 	var to_remove: Array = []
 	for cell: Vector2i in _occupied:
@@ -516,6 +530,7 @@ func _clear_cells(building_node: Node) -> void:
 			to_remove.append(cell)
 	for cell: Vector2i in to_remove:
 		_occupied.erase(cell)
+		_by_square[cell / SQUARE].erase(building_node)
 	_first_cells.erase(building_node)
 
 
@@ -626,6 +641,7 @@ func restore_health(building_node: Node3D, hp: float) -> void:
 ## by Godot during scene teardown; we just drop references and clear keys.
 func reset() -> void:
 	_occupied.clear()
+	_by_square.clear()
 	_unique_placed.clear()
 	_health.clear()
 	_walking.clear()

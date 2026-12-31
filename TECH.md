@@ -84,7 +84,7 @@ Rationale:
 
 ### Native buildings and territories
 - A `Settlement` has a list of `NativeBuilding`s, which `HordeManager` keeps among its units, so that towers and units hit them like natives. `NativeBuildings` does what their parts say, and `SettlementField` draws them.
-- `Territories` moves the natives with a `territory` instead of the flow. `HordeUnit.chase_left` says how long one goes on after the player. They count towards the 3000, but not as raiders (`HordeManager.raider_count`).
+- `Territories` moves the natives with a `territory` instead of the flow. `HordeUnit.chase_left` says how long one goes on after the player. They count towards the 5000, but not as raiders (`HordeManager.raider_count`).
 - 1,900 natives with fog on took 20 to 23 ms at worst per physics step on the slow cloud machine once they had set out, and up to about 90 ms in the first moments.
 
 ### Natives that leave the way for a unit
@@ -92,7 +92,7 @@ Rationale:
 
 ### Horde rendering/perf
 - Horde units are data (position, health, state) driving `MultiMeshInstance3D` transforms — not one scene-tree node per unit — to keep hundreds/thousands of units cheap.
-- `HordeManager.MAX_UNITS` is 3000. Above `MOVED_AT_ONCE` (600), enemies take turns and move by a longer step. All attackers find enemies through a grid of buckets, never by going through the list.
+- `HordeManager.MAX_UNITS` is 5000. Above `MOVED_AT_ONCE` (600), enemies take turns and move by a longer step. All attackers find enemies through a grid of buckets, never by going through the list.
 - Moving enemies in threads was tried and was no faster, because GDScript threads wait for each other. So what all of them do in every tick is in C++. `Swarm` holds the numbers of every native (`SwarmBody`, which `HordeUnit` extends by way of `FlowBody`), and `FlowCore.move_swarm` moves all of a type in one call. `Swarm` also runs the clocks of the weapons, finds targets for natives and towers, moves the thrown and the dead (`FlightCore`), and writes the pictures for the graphics card. GDScript goes through those that something happens to: who strikes, shoots, mends, bursts or dies.
 - **A native that attacks a building** looks for a better target every 8th tick, or when it can strike, not in every tick.
 - **`max_physics_steps_per_frame` is 2** (was 8). Once a tick takes longer than 16 ms, Godot makes up for lost time with more ticks per picture, which makes the next picture later still. With 8 that ended at 3 to 6 pictures per second. With 2 the game slows down instead.
@@ -103,7 +103,8 @@ Rationale:
 
 ### Telemetry
 - `Telemetry` (`scripts/telemetry/`) puts a `TelemetryMark` behind every system, and the time between two marks belongs to the system between them. `TelemetryView` (F4) shows it, and `telemetry/*.jsonl` has every second of the last 20 runs. How to read those is in [its rules](scripts/telemetry/CLAUDE.md).
-- `scenes/benchmark.tscn` plays the same scenes every time and prints what they cost. `scenes/siege.tscn` is one long fight of 3,000 natives against 50 towers.
+- `scenes/benchmark.tscn` plays the same scenes every time and prints what they cost. `scenes/siege.tscn` is one long fight of 5,000 natives against 50 towers.
+- On 2026-12-31, on the cloud machine, a siege by 5,000 took 16.8 ms of scripts per tick, with single frames of 130 ms and more. Now it takes 10.4 ms and 32 ms at worst, and one by 3,000 7.2 ms (was 12.5). What helped: the interface showed the resources anew for every kill (0.7 ms each), splashes went through everybody in a crowd after their force was spent (`AttackAbility.LEAST_SPLASH`), a wall looked at all who had hit it lately for every blow, and `BuildGrid.buildings_around` looked at every cell instead of squares of four.
 - On 2026-12-30, a siege by 3,000 on a gaming PC (i7-13700K, without a window) took 48.8 ms of scripts per tick before `Swarm` and 12.3 ms after, the towers 24.4 and 1.2 ms. The game ran at 36% of its speed before, and at full speed after. That was before thrown natives moved to C++ too. The graphics card took 5.4 ms per picture. Single frames of 55 to 61 ms were left.
 - On 2026-12-28, on a slow cloud machine, scripts took about 0.6 ms per frame without natives, 8 ms with 2,000 on their way, and 24 to 30 ms with 2,000 in a fight. Before the ten changes of issue #45 it was 1, 19 to 25, and 32 to 41 ms. In a fight, about 11 ms are moving and fighting and 7 ms handing them to the graphics card.
 - The picture has 1.4 to 2 million triangles and 2,400 to 2,900 draw calls, before those changes 2.7 to 3.3 million and 3,300 to 4,400. How long a real graphics card takes for it was not measured.

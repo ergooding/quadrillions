@@ -37,7 +37,7 @@ signal exploded(position: Vector3, push: Push, color: Color)
 # ---------------------------------------------------------------------------
 
 ## Hard cap on units alive at once, across all types.
-const MAX_UNITS: int = 3000
+const MAX_UNITS: int = 5000
 
 ## Up to this many enemies are all moved in every physics frame. With more, they take turns:
 ## with twice as many each moves every other frame, and so on. In between they are drawn
@@ -75,6 +75,8 @@ const WALLS_LAST: float = 1000.0
 const WALL_HOLDS: float = 0.1
 const TOGETHER: float = 4.0
 const WALL_HITS: StringName = &"wall_hits"
+## From so many on that die in one tick, the list of the living is made anew.
+const MANY_DEAD: int = 40
 ## Shields that stop at least this share of a shot glint.
 const SHOWN_COVER: float = 0.3
 
@@ -325,6 +327,7 @@ func spawn(data: EnemyData, spawn_pos: Vector3, territory: Territory = null) -> 
 	u.mend_left = randf() * 2.0
 	u.floor_height = Terrain.height_at(spawn_pos)
 	units.append(u)
+	swarm.add(u)
 	if territory != null:
 		u.territory = territory
 		u.post = spawn_pos
@@ -355,7 +358,6 @@ func _get_ready_for(data: EnemyData) -> void:
 
 ## Take all enemies off the map, without loot.
 func clear_units() -> void:
-	swarm.take(units)
 	for u: HordeUnit in units:
 		u.state = HordeUnit.State.DEAD
 		u.unit_target = null
@@ -475,7 +477,6 @@ static func _make_field(
 
 func _update_units(delta: float) -> void:
 	var turns := 1 + units.size() / MOVED_AT_ONCE
-	swarm.take(units)
 	_holding.count(swarm, unit_manager.units, delta)
 	var has_field := PackedByteArray()
 	for data: EnemyData in _kinds:
@@ -831,13 +832,14 @@ func hit_building(building: Node3D, damage: float, types: PackedInt32Array) -> v
 ## True if whoever attacks a wall now can bring it down: by itself, or because somebody else has hit
 ## it a moment ago.
 func _can_break(wall: Node3D) -> bool:
-	var hits: Dictionary = wall.get_meta(WALL_HITS, {})   # instance id of an attacker -> when
-	for id: int in hits.keys():
-		if _time - hits[id] > TOGETHER:
-			hits.erase(id)
-	hits[attacker_id] = _time
+	# Who hit it last, when that was, and when somebody else did before.
+	var hits: Array = wall.get_meta(WALL_HITS, [attacker_id, _time, -INF])
+	if hits[0] != attacker_id:
+		hits[2] = hits[1]
+		hits[0] = attacker_id
+	hits[1] = _time
 	wall.set_meta(WALL_HITS, hits)
-	return hits.size() > 1 or attacker == null or attacker.breaks_walls
+	return _time - hits[2] <= TOGETHER or attacker == null or attacker.breaks_walls
 
 
 func _bursts_on_contact(u: HordeUnit) -> bool:
@@ -916,17 +918,19 @@ func _enter_attack(u: HordeUnit, target: Node3D) -> void:
 # ---------------------------------------------------------------------------
 
 func _compact_dead_units() -> void:
-	if not swarm.has_dead():
+	var places := swarm.drop_dead()
+	if places.is_empty():
 		return
-	var is_dead := func(u: HordeUnit) -> bool: return u.state == HordeUnit.State.DEAD
-	if units.any(is_dead):
-		for u: HordeUnit in units:
-			if u.state == HordeUnit.State.DEAD and u.flight != null:
-				_bodies.append(u)
-		if _bodies.size() > MOST_BODIES:
-			_bodies = _bodies.slice(-MOST_BODIES)
+	for i: int in places:
+		if units[i].flight != null:
+			_bodies.append(units[i])
+	if _bodies.size() > MOST_BODIES:
+		_bodies = _bodies.slice(-MOST_BODIES)
+	if places.size() > MANY_DEAD:
 		units = units.filter(func(u: HordeUnit) -> bool: return u.state != HordeUnit.State.DEAD)
-	swarm.take(units)
+		return
+	for i: int in range(places.size() - 1, -1, -1):
+		units.remove_at(places[i])
 
 
 # ---------------------------------------------------------------------------
@@ -938,8 +942,6 @@ func _draw_units(everywhere: bool = false) -> void:
 	var area := (
 		Rect2(0.0, 0.0, BuildGrid.GRID_SIZE, BuildGrid.GRID_SIZE).grow(OFF_SCREEN) if everywhere
 		else camera_rig.area_in_view(TALLEST, OFF_SCREEN))
-	if everywhere:
-		swarm.take(units)
 	var now := Time.get_ticks_msec() * 0.001
 	if not get_tree().paused:
 		_clock += now - _looked_at
@@ -1122,14 +1124,15 @@ func _strike_fading(
 		unit: HordeUnit, at: Vector3, damage: float, attack: AttackAbility, way: Vector3,
 		count: KillCount, from: Vector3) -> void:
 	var hit: Array = []   # [distance, native]
-	for other: HordeUnit in index.within(at, attack.splash):
+	var most := attack.most_hit()
+	for other: HordeUnit in index.closest(at, attack.splash, most):
 		var distance := other.spot_towards(at).distance_to(at)
 		if other != unit and distance <= attack.splash:
 			hit.append([distance, other])
 	hit.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
 	if unit != null:
 		hit.push_front([0.0, unit])
-	for i: int in hit.size():
+	for i: int in mini(hit.size(), most):
 		var other: HordeUnit = hit[i][1]
 		damage_unit(
 			other,
@@ -1437,6 +1440,7 @@ func bring_back(saved: Dictionary, links: SaveLinks) -> void:
 			u.mover = Mover.new(MoveAbility.of(data))
 			u.territory.natives.append(u)
 		units.append(u)
+		swarm.add(u)
 		links.set_number(u, row["link"])
 	_fields_outdated = true
 
@@ -1449,6 +1453,5 @@ func restore(saved: Dictionary, links: SaveLinks) -> void:
 
 ## Draw everybody now, for a game that is loaded while time stands still.
 func show_all() -> void:
-	swarm.take(units)
 	index.fill(native_buildings.standing)
 	_draw_units(true)

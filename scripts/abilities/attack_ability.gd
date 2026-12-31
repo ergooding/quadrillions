@@ -100,6 +100,8 @@ const SHOT_RANGE: float = 2.0
 ## A target this much higher than the attacker is behind the edge of a cliff, if one lies
 ## between them.
 const CLIFF_RISE: float = 1.5
+## A splash ends when less than this share of its force is left.
+const LEAST_SPLASH: float = 0.001
 ## The least that is left of a hit after climbing.
 const LEAST_FORCE: float = 0.5
 
@@ -185,6 +187,13 @@ func fades() -> bool:
 func splash_share(distance: float, closer: int) -> float:
 	return lerpf(1.0, splash_edge, clampf(distance / splash, 0.0, 1.0)) * pow(
 		1.0 - splash_spent, closer)
+
+
+## How many a splash hits before so little is left of its force that it no longer matters.
+func most_hit() -> int:
+	if splash_spent <= 0.0:
+		return HordeManager.MAX_UNITS
+	return ceili(log(LEAST_SPLASH) / log(1.0 - minf(splash_spent, 0.999)))
 
 
 ## What is left of an enemy's hit after climbing this much to what it attacks, from 0 to 1.

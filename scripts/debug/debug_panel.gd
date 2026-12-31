@@ -16,7 +16,7 @@ const WIDTH: float = 284.0
 const EDGE: float = 18.0
 const ROW: float = 30.0
 const RATES: Array[float] = [0.5, 1.0, 2.0, 5.0, 10.0, 20.0]
-const BATCHES: Array[int] = [10, 25, 50, 100, 200, 500, 1000, 2000, 3000]
+const BATCHES: Array[int] = [10, 25, 50, 100, 200, 500, 1000, 2000, 3000, 5000]
 
 ## Set before add_child.
 var enemy_types: Array[EnemyData] = []

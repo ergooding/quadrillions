@@ -106,18 +106,20 @@ public:
 	void set_look(int kind, const godot::Dictionary &look);
 
 	void take(const godot::Array &units);
+	void add(const godot::Ref<SwarmBody> &body);
+	godot::PackedInt32Array drop_dead();
 	godot::Array step(
 			double delta, int frame, int turns, const godot::PackedByteArray &has_field,
 			bool can_draw, const godot::PackedFloat32Array &heights);
 	void add_mover(const godot::Ref<SwarmBody> &body);
 	godot::Array fly_dead(const godot::Array &dead, double delta, const godot::PackedFloat32Array &heights);
-	bool has_dead() const;
 	void at_home(godot::Array into) const;
 	void after_units(godot::Array into) const;
 
 	void sort(const godot::Array &others);
 	void around(godot::Array into, const Vector3 &at, double distance) const;
 	void within(godot::Array into, const Vector3 &at, double radius) const;
+	void closest(godot::Array into, const Vector3 &at, double radius, int most) const;
 	void houses(godot::Array into, const Vector3 &at, double distance) const;
 	void shielders(godot::Array into, const Vector3 &at, double distance) const;
 	godot::Ref<SwarmBody> best_target(

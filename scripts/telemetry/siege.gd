@@ -5,7 +5,7 @@
 ##   Godot --headless --fixed-fps 60 --path . res://scenes/siege.tscn
 ##
 ## With --fixed-fps 60 it measures what a tick takes. Without it, in real time, it shows whether the
-## game keeps up ("speed"). After "--" it takes natives=3000, ticks=240 (how long to measure), and
+## game keeps up ("speed"). After "--" it takes natives=5000, ticks=240 (how long to measure), and
 ## steps=8 (how many ticks the game may catch up on per picture).
 extends Node
 

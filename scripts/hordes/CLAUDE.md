@@ -24,7 +24,7 @@ This needs no code if the parts exist: armor, shields, charges, shooting, mendin
 - **Only `HitEffect.frightens` makes natives of a wave run off their way** besides that. Keep it short and for small ones.
 - **Every native must be able to attack every unit and building**, and to look for another target when it can't get to one. Test a new type of native, unit or building for it, wide and climbing ones too.
 - Add enemies only with `HordeManager.spawn`, as the waves and debug mode do.
-- `PoseModel` draws them, with one `MultiMesh` per type and pose. Keep a pose near 1,000 triangles, because 3,000 enemies can be on screen.
+- `PoseModel` draws them, with one `MultiMesh` per type and pose. Keep a pose near 1,000 triangles, because 5,000 enemies can be on screen.
 - `CrowdShade` darkens the ground and the bodies in a crowd. A new material that should show it includes `crowd_shade.gdshaderinc` and is passed to `CrowdShade.follow`.
 - `HordeUnit.size` and `radius` are only looks. Where an enemy goes and what it reaches must not depend on them.
 - **Waves come from rules**, not from lists. `WavePlan` must give the same waves for the same seed and danger. It must not use the global `randf()`.
@@ -42,4 +42,5 @@ This needs no code if the parts exist: armor, shields, charges, shooting, mendin
 - **Groups that hold a post** are files in `resources/native_groups/`. One with heavy troops or a war machine needs a `home_distance`, so that it isn't near the start.
 - **Natives of a territory chase** the player beyond it (`pursuit_range` and `pursuit_time` in `EnemyData`), so that they can be pulled towards defenses. Don't hold them back at its edge.
 - Look up enemies near a spot with `HordeManager`'s buckets.
-- **What every native does in every tick is in `Swarm`** ([native](../../native/CLAUDE.md)): moving, the clock of its weapon, being thrown, the grid of buckets and the pictures. `HordeUnit` keeps its numbers there, in `SwarmBody`. GDScript only gets those that something happens to. Call `swarm.take(units)` after changing the list of units outside of a tick, or the dead stay in it.
+- **What every native does in every tick is in `Swarm`** ([native](../../native/CLAUDE.md)): moving, the clock of its weapon, being thrown, the grid of buckets and the pictures. `HordeUnit` keeps its numbers there, in `SwarmBody`. GDScript only gets those that something happens to. It has the same natives in the same order as `units`: whoever adds one there calls `swarm.add` too, and the dead leave both in `_compact_dead_units`.
+- **What happens per hit or per kill must be quick**, because a volley into a crowd kills a hundred in one tick. Write it down, and work it out once per picture.
