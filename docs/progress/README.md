@@ -54,6 +54,11 @@ Everything built and everybody alive is made of four materials that each take th
 
 ![A kingdom charges walls of wooden plates, under towers and past a Behemoth of clay](clips/2026-12-30-four-materials.webp)
 
+## 2026-12-31: An 80s computer
+The interface is a bunker console now, with green screens, brown keys and a large key for Pause. Blows of giants show where they land. (`c071a18`)
+
+![Knights and a giant reach the walls, seen past a metal case with green screens and brown keys](clips/2026-12-31-80s-computer.webp)
+
 ## Adding a clip
 
 Add one when the game looks or plays visibly different from the last clip, and at most one a day. Leave old clips as they are.
