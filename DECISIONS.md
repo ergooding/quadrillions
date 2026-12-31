@@ -18,7 +18,8 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
   - The Marksman's four thin arms hold spare shells. The Stalker has an eye at the end of its tail, to look over walls. The Warden's second head looks backwards.
   - The Breaker's Giant Killer and the Strider's Heavy Gun have hoses from their tanks to what these drive. The pistons at the workers' hips now reach the thighs.
   - Gone are a spike and a spare mouth from the Mauler's upgrades, a rod from the Stalker's Keen Eyes, and balls of goo at the Strider's knees.
-- **Open:** the small hooked legs along the Stalker's tail touch nothing. They stayed, because Evan likes how the Stalker looks. Buildings and units that are set aside were not checked.
+- **Decided by Evan:** the small hooked legs along the Stalker's tail stay, though they touch nothing: "they're a good style addition".
+- **Open:** buildings and units that are set aside were not checked.
 
 ### Damage is one number, and the interface keeps away from the edges
 - **Decided by Evan:** what does damage in several ways shows the one that is primarily used as its Damage, and the others in the tooltip of that. And the interface gets a bit of room at the edges and corners of the screen, because it felt crowded there.
