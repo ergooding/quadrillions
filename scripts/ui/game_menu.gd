@@ -11,8 +11,10 @@ signal end_lesson_requested
 signal restart_requested(run_seed: int)
 ## Back to the main menu, or to the sector.
 signal leave_requested
+## Quit the game. Whoever answers calls ask_to_exit if something would be lost.
+signal exit_requested(menu: GameMenu)
 
-const WINDOW_SIZE := Vector2(640.0, 440.0)
+const WINDOW_SIZE := Vector2(640.0, 476.0)
 const LEFT_WIDTH: float = 252.0
 const BUTTON_HEIGHT: float = 32.0
 const ROW: float = 27.0
@@ -59,10 +61,11 @@ func _ready() -> void:
 		_add_number()
 		_add_choice("Start this map", _start_typed)
 		_add_choice("Start a new map", _restart.bind(0))
-	_next_y = WINDOW_SIZE.y - EDGE - BUTTON_HEIGHT - 12.0
+	_next_y = WINDOW_SIZE.y - EDGE - BUTTON_HEIGHT * 2.0 - 16.0
 	_add_choice("Back to the sector" if GameRun.setup.is_expedition else "Main menu", func() -> void:
 		leave()
 		leave_requested.emit())
+	_add_choice("Exit to desktop", func() -> void: exit_requested.emit(self))
 
 	var x := EDGE * 2.0 + LEFT_WIDTH + 16.0
 	for i: int in range(KEYS.size()):
@@ -96,6 +99,13 @@ func _ask_to_end_lesson() -> void:
 		"End them", "Go on with them", func() -> void:
 			end_lesson_requested.emit()
 			close()))
+
+
+## Ask before the game quits, because of what the player would lose.
+func ask_to_exit(lost: String) -> void:
+	_step_aside_for(ConfirmWindow.ask(
+		get_parent(), "Exit to desktop?", lost, "Exit", "Stay",
+		func() -> void: get_tree().quit()))
 
 
 ## Which map this is. Another number can be typed in.

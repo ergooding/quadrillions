@@ -1056,6 +1056,7 @@ func _wire_signals() -> void:
 		GameRun.restart(get_tree(), run_seed))
 	_hud.saves_requested.connect(_open_saved_games)
 	_hud.menu_requested.connect(_leave)
+	_hud.exit_requested.connect(_exit_to_desktop)
 	_repairs.ran_out.connect(func(building: Node3D, missing: PackedStringArray) -> void:
 		_hud.show_message("Not enough %s to repair the %s." % [
 			" or ".join(missing), (building.get_meta("building_data") as BuildingData).display_name
@@ -1151,6 +1152,16 @@ func _leave() -> void:
 		GameRun.open_sector(get_tree())
 	else:
 		GameRun.open_menu(get_tree())
+
+
+## Quit the game. Asks first if the run couldn't be saved, or autosave is off.
+func _exit_to_desktop(menu: GameMenu) -> void:
+	_save_before_leaving()
+	var lost := _lost_by_loading()
+	if lost == "":
+		get_tree().quit()
+	else:
+		menu.ask_to_exit(lost)
 
 
 func _on_build_requested(data: BuildingData) -> void:
@@ -2009,7 +2020,7 @@ func _load_quicksave() -> void:
 			_hud.show_message(problem, UiArt.RED))
 
 
-## What the player loses of this run by loading another one, as a sentence, or "".
+## What the player loses of this run by loading another one or quitting now, as a sentence, or "".
 func _lost_by_loading() -> String:
 	if not _is_ready or _is_over or _played - _saved_at < JUST_SAVED:
 		return ""

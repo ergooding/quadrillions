@@ -27,6 +27,8 @@ signal selection_picked(things: Array, with_shift: bool)
 signal pause_requested
 ## The player wants to start over; see GameMenu.
 signal restart_requested(run_seed: int)
+## The player wants to quit the game; see GameMenu.
+signal exit_requested(menu: GameMenu)
 ## The player wants to leave the run.
 signal menu_requested
 signal saves_requested
@@ -1312,6 +1314,7 @@ func open_menu() -> void:
 	menu.end_lesson_requested.connect(end_lesson_requested.emit)
 	menu.restart_requested.connect(restart_requested.emit)
 	menu.leave_requested.connect(menu_requested.emit)
+	menu.exit_requested.connect(exit_requested.emit)
 	add_child(menu)
 
 

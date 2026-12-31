@@ -1,5 +1,5 @@
 ## MainMenu — the first screen: continue the campaign or begin a new one, start a run on its
-## own in one of the two modes or in debug mode, or quit.
+## own in one of the two modes or in debug mode, or exit to the desktop.
 extends Control
 
 const PLATE_SIZE := Vector2(400.0, 570.0)
@@ -71,7 +71,7 @@ func _ready() -> void:
 		plate, "Settings", 438.0, func() -> void: SettingsWindow.open(get_tree()))
 	settings.size = half
 	settings.position.x += half.x + 8.0
-	_add_button(plate, "Quit", 492.0, func() -> void: get_tree().quit())
+	_add_button(plate, "Exit to desktop", 492.0, func() -> void: get_tree().quit())
 	var update := UpdateSlip.new()
 	update.left = PLATE_SIZE.x * 0.5 + 16.0
 	update.top = PLATE_TOP
