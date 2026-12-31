@@ -31,6 +31,8 @@ signal drawn
 const SIZE: int = BuildGrid.GRID_SIZE
 ## Corners along each side.
 const CORNERS: int = SIZE + 1
+## How far below its shore a lake is drawn.
+const WATER_DROP: float = 0.30
 ## How many cells around a building the ground takes to get back to its own height.
 const RING: int = 3
 
@@ -310,6 +312,12 @@ func height_at(at: Vector3) -> float:
 ## The heights of all corners as they are drawn, for FlowCore, which works out many at once.
 func shown_heights() -> PackedFloat32Array:
 	return _shown
+
+
+## How much higher than the ground the water is drawn, which is less than 0, where it is so deep. The
+## same as bank in ground.gdshader.
+static func water_level(depth: float) -> float:
+	return -WATER_DROP * smoothstep(0.35, 0.95, depth)
 
 
 ## A spot on flat ground, moved to where it is drawn.

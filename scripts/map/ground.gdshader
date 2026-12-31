@@ -31,9 +31,9 @@ uniform sampler2D shore : filter_linear, repeat_disable, hint_default_black;
 // The world's tint of what grows on the ground.
 uniform vec3 ground_tint = vec3(1.0);
 uniform float map_size = 64.0;
-// Giants wade through water up to this deep. It gets one deeper with every cell.
+// Units wade through water up to this deep. It gets one deeper with every cell.
 uniform float wadeable = 2.0;
-// How far below its shore a lake lies. It is only a look.
+// How far below its shore a lake lies. It is only a look. Terrain.WATER_DROP sets it.
 uniform float water_drop = 0.30;
 // How far down the sides of the map go.
 uniform float side_depth = 8.0;
@@ -301,7 +301,7 @@ void fragment() {
 		vec3 depths = texture(terrain_tint, clamp(cell, vec2(0.01), vec2(map_size - 0.01)) / map_size).rgb;
 		// Shallow by the shore, and deep further out.
 		float deep = stepped(smoothstep(0.1, 2.6, in_water + (noise(fine * 0.8) - 0.5) * 0.8), 6.0, grain);
-		// While planning, the cells that giants can't wade through are the dark ones.
+		// While planning, the cells that units can't wade through are the dark ones.
 		float depth = texelFetch(shore, ivec2(clamp(cell, vec2(0.0), vec2(map_size - 1.0))), 0).r + 0.5;
 		deep = mix(deep, step(wadeable + 0.01, depth), step(0.5, planning));
 		vec3 lake = mix(vec3(0.060, 0.170, 0.150), depths, deep);

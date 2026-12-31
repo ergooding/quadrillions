@@ -6,8 +6,9 @@
 script = ExtResource("travel")
 id = "foot"
 display_name = "On foot"
-limits = "Cliffs, lakes and dense forest stop those on foot."
+limits = "Cliffs, deep water and dense forest stop those on foot."
 width = 1
-paces = {"mire": 0.5}
+paces = {"lake": 0.6, "mire": 0.5}
 climbs = 0.0
+wades = 2.0
 breaks = {}

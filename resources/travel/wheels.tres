@@ -6,8 +6,9 @@
 script = ExtResource("travel")
 id = "wheels"
 display_name = "On wheels"
-limits = "Wheels need room for two cells and don't cross mire."
+limits = "Wheels need room for two cells and don't cross mire or deep water."
 width = 2
-paces = {"mire": 0.0, "ramp": 0.5}
+paces = {"lake": 0.6, "mire": 0.0, "ramp": 0.5}
 climbs = 0.0
+wades = 2.0
 breaks = {}

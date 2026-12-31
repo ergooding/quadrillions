@@ -136,6 +136,8 @@ func attack(
 	horde.strike(enemy, at, damage(), ability, at - muzzle, count, from)
 	if ability.is_ranged():
 		shots.fire(muzzle, at - enemy.facing * enemy.backed, ability, side)
+	elif ability.impact_look() != null:
+		horde.show_blow(enemy, at, at - muzzle, ability, muzzle.y)
 	for other: HordeUnit in others:
 		var spot := other.spot_towards(muzzle)
 		horde.strike(other, spot, damage(), ability, spot - muzzle, count, from)

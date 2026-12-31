@@ -5,6 +5,14 @@ extends Ability
 
 ## Attacks that reach this far are drawn as shots.
 const SHOT_RANGE: float = 2.0
+## How blows by hand look that have no `impact` of their own, by the type of their damage.
+const BLOWS: Dictionary = {
+	ArmorAbility.Damage.SLASH: preload("res://resources/impact_looks/slash.tres"),
+	ArmorAbility.Damage.PIERCE: preload("res://resources/impact_looks/pierce.tres"),
+	ArmorAbility.Damage.CRUSH: preload("res://resources/impact_looks/crush.tres"),
+}
+## The reach that these are made for.
+const USUAL_REACH: float = 1.2
 
 ## Damage dealt per attack, and seconds between attacks.
 @export var damage: float = 5.0
@@ -29,7 +37,8 @@ const SHOT_RANGE: float = 2.0
 ## What its shots look like, or null for a plain one.
 @export var look: ShotLook = null
 
-## What one sees where its blow lands, or null for nothing. For large ones that strike by hand.
+## What one sees where its blow lands, for large ones that strike by hand. null is what its type of
+## damage has, see impact_look.
 @export var impact: ImpactLook = null
 
 ## Color of its shots.
@@ -152,6 +161,21 @@ func is_ranged() -> bool:
 
 func is_sweep() -> bool:
 	return arc > 0.0
+
+
+## What one sees where a blow of it lands, or null: shots and sprays have a look of their own.
+func impact_look() -> ImpactLook:
+	if impact != null or is_ranged() or look != null:
+		return impact
+	for type: int in types:
+		if BLOWS.has(type):
+			return BLOWS[type]
+	return null
+
+
+## How large that is drawn. Whoever reaches further is larger.
+func impact_size() -> float:
+	return 1.0 if impact != null else clampf(reach / USUAL_REACH, 0.8, 1.5)
 
 
 ## The reach to ground that lies this much lower. Higher ground doesn't shorten it.

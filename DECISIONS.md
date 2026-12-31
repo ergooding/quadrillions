@@ -27,11 +27,34 @@ This adds to "Buildings are metal, wood is dark and oiled, and clay is modeled".
   - The looks: plated steel cables at first, wound in flesh with spurs of bone from II on, with armor on the Citadel and gold on the Governor's Palace. That the first level still has no flesh.
   - That thin tips reach up to three quarters of a cell past the building. One can walk and build there as before.
   - That other buildings keep their slab.
+
+### Every blow by hand shows where it lands
+This extends "Blows of giants land on what they hit" to everybody who fights hand to hand.
+- **Decided by Evan:** all melee units need impact indicators too, "so it doesn't look like they're just swinging".
+- **Result:** in `main`, for the player's units and the locals, against units and buildings. A blade leaves a bright cut, a spear a stab, and a hammer a burst. Pieces or sparks of what was hit fly off, as with the giants.
+- **Unconfirmed:**
+  - The three looks, one per type of damage, and that they grow with the reach of whoever strikes.
+  - That a few are left out in a crowd: five new ones at most in a sixtieth of a second, one per half cell in 0.15 seconds. Those of giants always show.
+  - That they are drawn a little closer to the camera than they land, because bodies in a crowd hid them.
+  - That the Grinder has none, because its spray already shows what it hits.
+  - Arrows are now thin streaks. They were drawn as balls that grew as they flew, which was a mistake.
+
 ### The quips after a research are darker, and full of puns
 This changes the tone of the lines under "A quip after every research".
 - **Decided by Evan:** the quips should be a bit more ominous and "crypt-keeper-punny".
 - **Result:** in `main`. About two thirds of the lines are new, for every technology and every upgrade of a unit. How to write them is under "Comms lines" in `scripts/help/CLAUDE.md`.
 - **Unconfirmed:** each of the lines. That it is still the quartermaster, who doesn't notice the puns, instead of a cackling host. That about a third of the old lines stay, those that say what the research does and those that were already grim. That the tutorial, the landing, the sector and the stories in the Handbook keep their tone.
+
+### All units wade through shallow water
+This extends "Giants wade through shallow water" to everybody the player commands (#88).
+- **Decided by Evan:** all units can walk through shallow water, and the water shows effects as they move through it.
+- **Result:** in `main`.
+- **Unconfirmed:**
+  - "All units" means the player's, workers included. Locals still go around, so lakes keep splitting the swarms, and the Juggernaut is a building and stays out.
+  - The limits are those of the giants: up to 2 deep, at 60% speed. Whoever is sent somewhere ends on the shore.
+  - Units on foot only go through water when that is quicker than around it.
+  - They can shoot from the water, where locals who fight hand to hand can't follow. Stopped there, they walk ashore, unless they are fighting.
+  - The look: they sink in up to the waist, rings spread from their steps and add up to a wake, and drops fly up, more from larger ones. There is no sound for it yet.
 
 ### What missions ship ramps up through the campaign
 This changes "Infrastructure costs more, and every shipping mission asks for more" for the outer rings.

@@ -14,7 +14,7 @@ enum Order {
 	HOLD,     ## fight what it can reach, but never leave its post
 }
 
-## Those who wade sink in no further than this share of their height.
+## Those who wade sink in no further than this share of their height, from the surface.
 const UNDER_WATER: float = 0.45
 
 ## What a saved game has of it as it is. save adds the rest.
@@ -128,6 +128,8 @@ var walked: float = 0.0
 var worked: float = 0.0
 var pose: int = 0
 var drawn_at: Vector3 = Vector3.INF
+## How far under water the ground is where one of it was drawn last.
+var depth: float = 0.0
 
 ## Set while an explosion throws it. In a squad every member has its own instead.
 var flight: Flight = null
@@ -305,11 +307,14 @@ func is_winding_up() -> bool:
 
 ## Where it is drawn: on the ground, or on the platform of an elevator.
 func shown_at(spot: Vector3) -> Vector3:
+	depth = 0.0
 	if ride != null and ride.is_aboard:
 		return Vector3(spot.x, ride.height, spot.z)
 	var result := Terrain.lift(spot)
 	if travel != null and travel.wades > 0.0:
-		result.y -= minf(Terrain.map.depth_near(spot), data.height * UNDER_WATER)
+		depth = Terrain.map.depth_near(spot)
+		if depth > 0.0:
+			result.y += Terrain.water_level(depth) - minf(depth, data.height * UNDER_WATER)
 	return result
 
 
