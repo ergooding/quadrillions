@@ -67,6 +67,7 @@ void FluidCore::setup(int p_size, int p_detail, const Dictionary &numbers) {
 	share = numbers["share"];
 	holds = numbers["holds"];
 	dries = numbers["dries"];
+	soaks = numbers["soaks"];
 	thins = numbers["thins"];
 	deepest = numbers["deepest"];
 	flow_every = numbers["flow_every"];
@@ -623,6 +624,7 @@ void FluidCore::flow() {
 
 void FluidCore::dry(float delta) {
 	const float less = dries * delta;
+	const float kept = std::max(0.0f, 1.0f - soaks * delta);
 	const float left = std::max(0.0f, 1.0f - thins * delta);
 	for (int tile = 0; tile < tiles * tiles; tile++) {
 		if (!damp[tile]) {
@@ -637,7 +639,7 @@ void FluidCore::dry(float delta) {
 				if (now <= 0.0f) {
 					continue;
 				}
-				const float after = lake[first + y * row + x] ? now * left - less : now - less;
+				const float after = lake[first + y * row + x] ? now * left - less : now * kept - less;
 				if (after <= NOTHING) {
 					spot = Four{ 0, 0, 0, 0 };
 				} else {

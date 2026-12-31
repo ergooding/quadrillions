@@ -83,7 +83,7 @@ private:
 
 	// Set by setup, see NUMBERS in fluids.gd.
 	int most_drops = 0;
-	float gravity = 0, drag = 0, film = 0, pull = 0, share = 0, holds = 0, dries = 0, thins = 0, deepest = 0, flow_every = 0,
+	float gravity = 0, drag = 0, film = 0, pull = 0, share = 0, holds = 0, dries = 0, soaks = 0, thins = 0, deepest = 0, flow_every = 0,
 			wall_height = 0, runs_down = 0, wall_dries = 0, wall_takes = 0, stirred = 0, kicks = 0, thrown = 0;
 
 	float chance();   // from 0 to 1
