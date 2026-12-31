@@ -55,7 +55,7 @@ Read [scripts/sound](../../../scripts/sound/CLAUDE.md). Every sound models sever
 
 Read [art](../../../art/CLAUDE.md) and [the style guide of the materials](../../../resources/materials/CLAUDE.md). The function for the unit goes into `art/grafted.py`, with `person` from `cult.py`.
 
-- **What Evan likes:** more metal than wood, dark oiled wood, very little cloth, chunky clay for flesh, tubes and pistons, original designs only.
+- **What Evan likes:** more metal than wood, dark oiled wood, very little cloth, chunky clay for flesh, tubes and pistons, original designs only. Globs with some clear muscle beside them, see [Muscle against globs](../../../art/CLAUDE.md#muscle-against-globs).
 - Flesh is the color of flesh unless Evan says otherwise. What is sewn on from others has colors that clearly differ from it.
 - It has to be known from above and far away. Give it one large shape that no other unit has.
 - Every movement says what it does. For anyone who shoots, reloading fills the time between two shots.

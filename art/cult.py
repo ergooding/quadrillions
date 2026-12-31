@@ -15,11 +15,15 @@ TAU = math.tau
 V = Vector
 
 tskin = mat("tskin", (0.95, 0.85, 0.80), 0.3, tinted=True, alive=1.0)     # in the color of its type
+deep = mat("deep", (0.26, 0.20, 0.30), 0.3, tinted=True, alive=1.0)      # the same skin, where it lies lower
+paunch = mat("paunch", (0.78, 0.50, 0.46), 0.2, alive=1.0)                # soft bellies
 hide = mat("hide", (0.62, 0.30, 0.26), 0.2, alive=1.0)
 pink = mat("pink", (0.80, 0.40, 0.38), 0.15, alive=1.0)
 grey = mat("greyhide", (0.36, 0.33, 0.40), 0.25, alive=1.0)
 sallow = mat("sallow", (0.62, 0.58, 0.36), 0.2, alive=1.0)
 gum = mat("gum", (0.42, 0.05, 0.09), 0.1, alive=1.0)                      # hoses and raw muscle
+sinew = mat("sinew", (0.86, 0.74, 0.62), 0.3)                             # what ties a muscle to its bone
+cleft = mat("cleft", (0.10, 0.015, 0.04), 0.5)                            # what one sees between muscles
 goo = mat("goo", (0.45, 1.0, 0.12), light=0.75, alive=True)
 eye = mat("eye", (1.0, 0.72, 0.10), light=0.95)
 pit = mat("pit", (0.02, 0.0, 0.01), 0.4)
@@ -273,6 +277,84 @@ def muscle(m, a, c, r0, fat, r1, at=.38):
     tube(m, [a, a.lerp(c, at), a.lerp(c, .78), c], [r0 * 1.06, fat * 1.13, (fat + r1) * .50, r1 * 1.08], 9)
 
 
+def strand(m, a, c, r, out, flat=.72, arch=.25, at=.45, end=.25, n=6, rings=5):
+    """One muscle from a to c: thick at `at`, thin where it is tied down, and flat against what lies
+    below it. out is where it bulges to. Two of them side by side leave a groove."""
+    a, c = V(a), V(c)
+    d = (c - a).normalized()
+    o = V(out); o = (o - d * o.dot(d)).normalized(); s = d.cross(o)
+    warp, long = math.log(.5) / math.log(at), (c - a).length
+    v, f, wrap = [], [], []
+    for i in range(rings):
+        t = i / (rings - 1)
+        k = math.sin(math.pi * t ** warp) ** .85 if 0 < i < rings - 1 else 0.0
+        q = r * (end + (1 - end) * k)
+        mid = a.lerp(c, t) + o * r * arch * k
+        for j in range(n):
+            g = j * TAU / n
+            v.append(mid + (s * math.cos(g) + o * math.sin(g) * flat) * q)
+            wrap.append((abs(j / n - .5) * TAU * r, t * long))
+    f = [(i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j) for i in range(rings - 1) for j in range(n)]
+    f += [tuple(range(n)), tuple(range(len(v) - n, len(v)))]
+    return mesh("strand", v, f, m, smooth=True, wrap=wrap)
+
+
+def across(way, to):
+    """What of to is at a right angle to way."""
+    way, to = V(way).normalized(), V(to)
+    return (to - way * to.dot(way)).normalized()
+
+
+def brawn(m, sh, wrist, l1, l2, way, r, out, under=None, cap=None, fore=None, steel=True):
+    """An arm like arm, but of muscles one can count: a shoulder of three, one that bends the elbow and
+    two that stretch it, and a forearm of four that end in sinews. The one that works is the thick
+    one. out is where the shoulder points, away from the body. under is what the muscles are of that
+    stretch the arm, which lie lower, and fore what the forearm is of."""
+    sh, wrist = V(sh), V(wrist)
+    e = bend(sh, wrist, l1, l2, way)
+    u, w = (e - sh).normalized(), (wrist - e).normalized()
+    ax = u.cross(w)
+    ax = ax.normalized() if ax.length > 1e-3 else V((1, 0, 0))
+    inn, lat = across(u, w), ax if ax.dot(V(out)) > 0 else -ax
+    bent = (1 - u.dot(w)) / 2
+    rod(cleft, sh, e, r * .62, r * .50, n=5); rod(cleft, e, wrist, r * .60, r * .36, n=5)
+    strand(m, sh + u * l1 * .22 + inn * r * .45, e + inn * r * .15 - u * r * .1, r * (.62 + .55 * bent), inn, .95, .35, .50)
+    for t in (-1, 1):
+        strand(under or m, sh + u * l1 * .12 - inn * r * .45 + lat * t * r * .4, e - inn * r * .35 + lat * t * r * .15, r * (.72 - .20 * bent), -inn + lat * t * .7, .85, .25, .42)
+    top = across(u, V(out) + V((0, 0, .5)))
+    side = u.cross(top)
+    for t in (-1, 1, 0):
+        strand(cap or m, sh - u * r * .75 + side * t * r * .85, sh + u * l1 * .56 + top * r * .45, r * (.86 if t == 0 else .74), top + side * t * 1.1, .85, .55 if t == 0 else .40, .40, .30, n=7)
+    a, b = across(w, -u), w.cross(across(w, -u))
+    for i in range(4):
+        g = i * TAU / 4 + .5
+        o = a * math.cos(g) + b * math.sin(g)
+        strand(fore or m, e + o * r * .40 - w * r * .10, e + w * l2 * .74 + o * r * .32, r * .66, o, .80, .25, .36, .20, rings=4)
+        rod(sinew, e + w * l2 * .62 + o * r * .42, wrist + o * r * .34, r * .13, r * .09, n=4)
+    if steel:
+        hinge(e, ax, r * .60, r * 1.9)
+    else:
+        ball(sinew, *(e - inn * r * .25), r * .50, seg=8)
+    return e, w, ax
+
+
+def thews(m, hip, k, ankle, r, s, calf=None):
+    """The muscles of a leg on side s: two before the thigh and one behind it, and a calf that ends
+    in one thick sinew. calf is what that is of."""
+    hip, k, ankle = V(hip), V(k), V(ankle)
+    u, w = (k - hip).normalized(), (ankle - k).normalized()
+    ahead, back = across(u, (0, -1, .2)), across(w, (0, 1, .1))
+    x = u.cross(ahead); x = x if x.x * s > 0 else -x
+    rod(cleft, hip, k, r * .75, r * .50, n=5); rod(cleft, k, ankle, r * .50, r * .36, n=5)
+    for o, far, thick, at in ((ahead + x * 1.3, .94, .80, .48), (ahead - x * 1.2, .98, .72, .66), (-ahead, .95, .85, .42)):
+        o = o.normalized()
+        strand(m, hip + o * r * .30, hip.lerp(k, far) + o * r * .28, r * thick, o, .85, .35, at, .3)
+    y = w.cross(back)
+    for t in (-1, 1):
+        strand(calf or m, k + (back * .3 + y * t * .35) * r, k.lerp(ankle, .72) + back * r * .25, r * .60, back + y * t * .8, .9, .35, .34, .2, 6)
+    rod(sinew, k.lerp(ankle, .60) + back * r * .42, ankle + back * r * .35, r * .17, r * .20, n=5)
+
+
 def maw(c, out, r, teeth=9, wide=1.0, m=bone, inner=goo, up=(0, 0, 1)):
     """The mark of their god: a round mouth. wide goes from 0, as good as closed, to 1.2."""
     o, x, y, z, _ = frame(c, out, up)
@@ -340,10 +422,11 @@ def hang(p, s, sh, out, fwd, down, much):
     return V(sh) + V((s * out, -fwd + g * much, -down + abs(p.c) * much * .22 - g * much * .25))
 
 
-def leg(p, s, hip, x, y, l1, l2, r, m, size=.24, shin=False, high=False, boot=True, raised=0.0):
+def leg(p, s, hip, x, y, l1, l2, r, m, size=.24, shin=False, high=False, boot=True, raised=0.0, cut=None):
     """Thigh, knee, shin and ankle, down to toes at x and y. The heel rises before the foot leaves
     the ground, and the foot lands on its heel. shin: of chrome, with a piston behind it.
-    high: walks on its toes, on one more bone. boot: has feet of chrome. Returns knee and ankle."""
+    high: walks on its toes, on one more bone. boot: has feet of chrome. cut: of muscles
+    that one can count, with the calf of this. Returns knee and ankle."""
     off = 0 if s < 0 else .5
     back, up = p.foot(off)
     up += raised
@@ -365,11 +448,14 @@ def leg(p, s, hip, x, y, l1, l2, r, m, size=.24, shin=False, high=False, boot=Tr
         ankle = toe + V((0, long * math.cos(lift), long * math.sin(max(lift, 0)) + .05 - tiptoe))
     k = bend(hip, ankle, l1, l2, (s * .22, -1, .1))
     u, w, ax = (k - V(hip)).normalized(), (ankle - k).normalized(), V((1, 0, 0))
-    muscle(m, hip, k - u * r * .2, r * 1.05, r * 1.22, r * .72)
+    if cut:
+        thews(m, hip, k, ankle, r, s, cut)
+    else:
+        muscle(m, hip, k - u * r * .2, r * 1.05, r * 1.22, r * .72)
     if shin:
         b = V((0, r * .75, 0))
         rod(chrome, k, ankle, r * .52, r * .34, n=6); piston(k + b * .7 + w * l2 * .12, ankle + b * .35, r * .30)
-    else:
+    elif not cut:
         muscle(m, k, ankle, r * .66, r * .92, r * .46, .32)
     hinge(k, ax, r * .62, r * 1.75)
     if high:

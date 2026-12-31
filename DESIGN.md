@@ -302,7 +302,7 @@ Selecting a building puts its own actions in place of the build menu. They follo
 | Barracks, Factory | Train units, upgrade types of units, repair |
 | Stone Cutter, Forestry Station | Train gatherers, upgrade gathering, repair |
 | Laboratory, Chapel of Trajectories, Masons' Cloister | Research, repair; the Chapel also upgrades types of units that shoot |
-| Launch Pad | Send resources up or bring them down, and repair |
+| Launch Pad | Send resources up or bring them down, keep sending some up, and repair |
 | Towers | Upgrade damage, speed or range, choose a target, repair |
 | Walls | Lower and raise, once that is researched, and repair |
 | Everything else | Repair |
@@ -380,7 +380,7 @@ Every mission is played in one of two modes:
 The goals:
 
 - **Survive** a number of waves, of which the last is the final assault. A skirmish asks for eight.
-- **Export** resources with a Launch Pad.
+- **Export** resources with a Launch Pad. Harvest asks for so much that its rockets should go by themselves, see "Orbit" under the campaign.
 - Where a mission doesn't end by itself, waves keep coming and growing, so that waiting doesn't pay.
 - **Destroy** one or all local settlements. The tracker counts them, but doesn't say where they are.
 - Losing the Town Hall loses the run in every mission.
@@ -677,7 +677,7 @@ Between runs the player looks at a sector of thirteen worlds: four rings of thre
 - **A captured world** yields resources to the stockpile after every expedition, and has room for one piece of infrastructure: an Orbital Dock, Refinery, Gene Archive or Garrison.
 - **Doctrines**: after each capture, the player picks one of three. They last for the campaign, and most give something and take something, a few percent each. One that the player has can be offered again, up to three picks in all: each adds as much as the first, and what it takes stays the same. The offer shows what the pick would make of it.
 - **Kept technologies**: after every expedition that is won, a defended uprising included, the player keeps one technology that was researched on it. Every later expedition of the campaign knows it from the start. It can only be one whose requirements are all kept already, so the tree is climbed in its order here too. One that needs a level of the Town Hall waits for that level on every world. Upgrades of units can't be kept, and a new campaign starts with none.
-- **Orbit**: the Launch Pad sends resources from a world up to the stockpile and brings them down. What was sent up is safe, even if the world is lost. That is also how a skirmish can save up for an emergency.
+- **Orbit**: the Launch Pad sends resources from a world up to the stockpile and brings them down. It can also keep sending: every resource that is switched on takes its turn, again and again until it is switched off, and what there isn't enough of is passed over until there is. What was sent up is safe, even if the world is lost. That is also how a skirmish can save up for an emergency.
 - **Uprisings**: after an expedition, the locals of a held world may rise up. The next expedition can defend it, with the whole map in view and 7 or 10 waves to hold out, for a reward. If the player goes elsewhere or fails, the world and its infrastructure are lost, but no charter. It can be captured again.
 - **Losing**: a lost expedition to a new world costs what was taken along and one of three charters. One that was left can be gone on with where it was saved, or started over as it was sent. Without charters the campaign is over. Taking the Cradle wins it.
 - Worlds that are held don't run on their own.

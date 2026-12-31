@@ -176,7 +176,7 @@ Rationale:
 - `Campaign.doctrines` lists every pick, so a doctrine can be in it more than once. `held_doctrines` has each once, as the copy that `FactionAsset.at_pick` makes. Such a copy is no data file: `RunSetup` saves its `original` and the number of picks.
 - `Campaign.finish` gets what the run knew and keeps the part that is new in `researched` until `keep` picks one. While that waits, no expedition can leave. `RunSetup.kept` hands the picks to `Progress.bring`, and `Progress.learn_kept` learns those that waited for a level when a building was upgraded.
 - With `Campaign.has_tutorial`, `lesson()` is the world whose type and mission are replaced by `CampaignRecipe.tutorial_world`. Others are out of reach until it `was_captured`. `RunSetup.is_lesson` then has `main.gd` make a `Tutorial`, which checks the steps of a `TutorialData`, hands the HUD each as a `PlayerTask` (`HUD.task`) and has the quartermaster talk through `HUD.comms`, a `CommsPanel`. `LandingScreen` and `SectorScreen` show single steps of it.
-- `Orbit` moves resources between a run and `RunSetup.stockpile`, which goes back to the campaign when the run ends.
+- `Orbit` moves resources between a run and `RunSetup.stockpile`, which goes back to the campaign when the run ends. A pad with a schedule (`Orbit.set_schedule`) launches the next resource on it that can be paid for whenever its rocket is there. Its buttons are `ShipmentData` with `repeats`, and so are the shipments that leave because of it.
 
 ### Handbook
 - `Handbook` makes an article for every data file in its `FOLDERS` with `HandbookTexts`, so numbers always match the game, and adds the written ones from `resources/handbook/`. It makes the links itself, by looking for the names of articles in every text.
