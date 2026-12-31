@@ -17,13 +17,15 @@ const INSIDE: float = 0.75
 ## get to look at a time.
 const LOOKS_FOR: float = 4.0
 const RING: float = 0.5
-const SEARCHES: int = 4
+const SEARCHES: int = 8
 ## Side of the squares by which it finds the spots around a place. What matters there must be
 ## in the next square at most.
 const SQUARE: float = 1.5
 ## Seconds in which it would rather fight somebody else, after there was no room at an enemy.
 const AVOIDS_FOR: float = 2.0
 const NOBODY: Array = []
+## It counts as standing there once it is this close to where it can strike.
+const ARRIVES: float = 1.5
 ## It no longer waits for room at an enemy that is further away than this.
 const LETS_GO: float = 6.0
 
@@ -89,11 +91,11 @@ static func _place_of(unit: PlayerUnit) -> Vector3:
 	return unit.position if unit.room_at == Vector3.INF else unit.room_at
 
 
-## Light ones do, unless something else says where they are.
+## Everybody does, unless something else says where they are, such as the cells that they close.
 static func _gives_way(unit: PlayerUnit) -> bool:
 	var armor := ArmorAbility.of(unit.data)
 	return (
-		armor != null and armor.shares > 0 and unit.block == null and unit.camp == null
+		armor != null and armor.shares > 0 and not BuildGrid.has_stand(unit) and unit.camp == null
 		and unit.width() <= 1 and unit.mover.can_move() and not unit.has_task
 		and not unit.is_climbing()
 	)
@@ -108,6 +110,11 @@ static func _stands(unit: PlayerUnit) -> bool:
 	):
 		# On a Move it goes past them.
 		return not (unit.is_under_way and unit.order == PlayerUnit.Order.MOVE)
+	# Those who are about to strike look for room before they get there.
+	if unit.target != null and unit.weapon != null and not unit.weapon.ability.is_ranged() and (
+		unit.position.distance_to(unit.target.spot_towards(unit.position)) < unit.weapon.ability.reach + ARRIVES
+	):
+		return true
 	return not unit.mover.is_walking() and not unit.needs_path
 
 
@@ -135,12 +142,15 @@ func _join(at: Vector3, unit: PlayerUnit) -> bool:
 				if distance < closest:
 					closest = distance
 					joined = spot
+	var shares := ArmorAbility.of(unit.data).shares
+	if joined != null and joined.who >= shares:
+		return false   # it needs a spot of its own
 	if joined == null:
-		_add(at, ArmorAbility.of(unit.data).shares <= 1)
+		_add(at, shares <= 1)
 		return true
 	joined.middle = (joined.middle * joined.who + at) / (joined.who + 1)
 	joined.who += 1
-	joined.is_full = joined.who >= ArmorAbility.of(unit.data).shares
+	joined.is_full = joined.who >= shares
 	return true
 
 

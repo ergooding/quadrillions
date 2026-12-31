@@ -4,7 +4,7 @@ The numbers that decide fights, side by side. Open a table in Excel or any text 
 
 | Table | One row is |
 |---|---|
-| [sizes.csv](sizes.csv) | a size: what it is worth in Gun Towers, its kind of armor, and whether it breaks walls alone |
+| [sizes.csv](sizes.csv) | a size: what it is worth in Gun Towers, its kind of armor, whether it breaks walls alone, and `shares` if it isn't the one of its armor |
 | [jobs.csv](jobs.csv) | a job, which goes on top of a size |
 | [armor.csv](armor.csv) | a kind of armor, with what it takes off each type of damage, and the cells it closes |
 | [units.csv](units.csv) | a unit the player trains |
@@ -30,7 +30,7 @@ So `siege_time` is the dial between tough and slow (300) and frail and quick (60
 | `breaks_walls` | `yes` if one alone can break a wall |
 | `heavier` | So many kinds of armor heavier than its size says |
 
-In `armor.csv` and in the `against_...` columns, 25 means a quarter less damage and -25 a quarter more. `closes` is how many cells wide somebody blocks the way, and `holds` how many locals fight it at a time. Both only count for units that have no `BlockAbility` in their file. `shares` is how many of the player's units who stand together fill a spot, so that nobody else stands there; 0 leaves that out.
+In `armor.csv` and in the `against_...` columns, 25 means a quarter less damage and -25 a quarter more. `closes` is how many cells wide somebody blocks the way, and `holds` how many locals fight it at a time. Both only count for units that have no `BlockAbility` in their file. `shares` is how many units or locals who stand together fill a spot, so that nobody else stands there; 0 leaves that out.
 
 ## Columns
 

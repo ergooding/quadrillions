@@ -10,6 +10,31 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-31
 
+### Tubes have a clear start and end
+- **Decided by Evan:** tubes that are meant to connect to something have a clearly defined start and end point.
+- **Result:** in `main`, for the units in use and the Mauler, upgrades included. Hoses go from one chrome socket to another, and each socket sits on the part it moves with. The rule is in "Hoses have two ends" in `art/CLAUDE.md`.
+- **Unconfirmed:** what each hose connects, such as a tank and the arm it drives, and that some units have one hose less than before. Units that are set aside still have the old hoses.
+
+### All units in use get clear muscles
+- **Decided by Evan:** the Mauler's new look is fun, and the other units in use are reworked with the same principles.
+- **Result:** in `main`, for the Breaker, Strider, Warden, Grinder, Marksman, worker, woodcutter and quarrier.
+- **Unconfirmed:**
+  - The Stalker keeps its look, because Evan called it very successful. Only its hose changed.
+  - The Grinder's body stays soft, and only its three borrowed arms and its legs are muscled.
+  - The Breaker's and the Strider's raw muscle is a darker red, because the usual one was lost beside orange. The Strider's four legs are of muscle instead of grey, and the Marksman's legs are in its color.
+
+### Locals need room to fight too
+This changes "Two light units fill a spot like a medium one", where it said that it doesn't count for locals.
+- **Decided by Evan:** melee units could still stack up in a single spot, and the limit was meant for the enemies as well.
+- **Result:** in `main`. Two foot soldiers fill a cell where they fight, and larger locals need one of their own. Whoever finds it full goes to the nearest cell from where it can hit, or waits behind the others. Before, more than 80 soldiers or 300 light troops could stand in one cell at a wall. Of the player's units, those in medium armor that don't close the way (Lures, Revenants, Martyrs) no longer stack either, and those who run at an enemy look for room before they get there.
+- **Unconfirmed:**
+  - Four light troops fill a cell instead of two (`shares` in `sizes.csv`), so that they stay the dense swarm.
+  - It only counts where they stand. On their way they still pass through each other, so a wave takes the same ways, and a narrow gap doesn't slow it down.
+  - Those who wait at a building press on from behind, with 70% of their damage, and shooters shoot over the others. Otherwise a closed ring of walls would hold against almost anybody. With it, a wall falls about as fast as before: 88 s for 300 soldiers both times, and 84 s for 600 light troops, which was 64 s.
+  - Those who wait for room at one of the player's units do nothing until they have it. Those at a wall may turn to the wall beside it.
+  - If there is no room anywhere near, they stand closer together.
+- **What follows from it:** towers with a splash hit fewer at a time, because there are no heaps any more. In a siege by 5,000, with 50 towers, 66 locals fell in 4 seconds instead of 660. With ten towers and a wave of 400 to 700, all of them fell in about the same time as before, spread more evenly.
+
 ### Up to 5,000 locals at once
 - **Decided by Evan:** the most should be around 5,000. That is read as the locals alive at once. The player's own units keep their limit of 200.
 - **Result:** in `main`. The scripts were made quicker first, so that 5,000 cost less than 3,000 did before. Waves are as large as they were; more of a big one can be alive at once.
@@ -52,7 +77,7 @@ Follows from "Harvest asks for far more, and rockets keep going by themselves".
 ### Clear muscles beside the globs
 - **Decided by Evan:** the globby look of the units stays, with some contrast from well-defined, clear musculature, which makes designs pop. The Stalker is very successful at it. The Mauler gets it next, and what is learned from it is written down for later models.
 - **Result:** in `main`, for the Mauler and what its upgrades add. The tips are in "Muscle against globs" in `art/CLAUDE.md`.
-- **Unconfirmed:** the design. That its shoulder blades, one upper arm and its calves are raw and red, that its belly is soft and pale, and that its legs are in its color instead of grey. That the wooden beam, the sling and one of the two sacs are gone, because they hid its back. That Hide lies along the muscles, and Wall of Flesh only adds soft flesh around its waist, with one mouth instead of two. Which units follow.
+- **Unconfirmed:** the design. That its shoulder blades, one upper arm and its calves are raw and red, that its belly is soft and pale, and that its legs are in its color instead of grey. That the wooden beam, the sling and one of the two sacs are gone, because they hid its back. That Hide lies along the muscles, and Wall of Flesh only adds soft flesh around its waist, with one mouth instead of two. (Which units follow is since settled, see "All units in use get clear muscles".)
 
 ### Harvest asks for far more, and rockets keep going by themselves
 - **Decided by Evan:** what has to be sent to orbit to complete a Harvest mission goes up 10 to 20 times. Rockets can be scheduled to go again and again, instead of being launched by hand each time.
@@ -109,7 +134,7 @@ Debug mode has no resource constraints and no prerequisites.
 Light units still move freely past each other. But two in a single space act like a unit in medium armor stands there, so no third one stands with them.
 - **Why:** they could compress too much, a huge number in a very small space. This should help with positioning in combat.
 - **Result:** in `main`, for the player's units.
-- **Unconfirmed:** that it is about room only, so the two keep their light armor and don't close the way for locals. That it doesn't count for locals, whose dense swarms Evan likes. That a spot is as large as a cell, that whoever stood there first stays, and that one without room at its enemy goes for another one or waits right behind. That it doesn't count for those at work or dug in.
+- **Unconfirmed:** that it is about room only, so the two keep their light armor and don't close the way for locals. That it doesn't count for locals, whose dense swarms Evan likes (since replaced, see "Locals need room to fight too"). That a spot is as large as a cell, that whoever stood there first stays, and that one without room at its enemy goes for another one or waits right behind. That it doesn't count for those at work or dug in.
 
 ### The faction keeps one technology after every world
 - **Decided by Evan:** as a bonus at the end of a round, the player picks one technology they researched and brings it forward. It can't be used to leapfrog: everything a technology needs must have been kept before. It lasts for the campaign and no longer.

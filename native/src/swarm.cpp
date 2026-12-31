@@ -43,6 +43,13 @@ void SwarmBody::_bind_methods() {
 	BIND_FIELD(SwarmBody, INT, pose)
 	BIND_FIELD(SwarmBody, BOOL, is_seen)
 	BIND_FIELD(SwarmBody, BOOL, is_affected)
+	BIND_FIELD(SwarmBody, FLOAT, crowds)
+	BIND_FIELD(SwarmBody, FLOAT, reach)
+	BIND_FIELD(SwarmBody, VECTOR3, foe_at)
+	BIND_FIELD(SwarmBody, INT, foe_cell)
+	BIND_FIELD(SwarmBody, BOOL, has_no_room)
+	BIND_FIELD(SwarmBody, BOOL, is_moving_up)
+	BIND_FIELD(SwarmBody, BOOL, is_in_line)
 	BIND_FIELD(SwarmBody, INT, kind)
 	BIND_FIELD(SwarmBody, FLOAT, radius)
 	BIND_FIELD(SwarmBody, FLOAT, stride)
@@ -74,6 +81,9 @@ void Swarm::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("step", "delta", "frame", "turns", "has_field", "can_draw", "heights"), &Swarm::step);
 	ClassDB::bind_method(D_METHOD("add_mover", "body"), &Swarm::add_mover);
 	ClassDB::bind_method(D_METHOD("fly_dead", "dead", "delta", "heights"), &Swarm::fly_dead);
+	ClassDB::bind_method(
+			D_METHOD("settle", "closed_ground", "building_cells", "building_ids", "stands", "units_at", "units_crowd"),
+			&Swarm::settle);
 	ClassDB::bind_method(D_METHOD("at_home", "into"), &Swarm::at_home);
 	ClassDB::bind_method(D_METHOD("after_units", "into"), &Swarm::after_units);
 	ClassDB::bind_method(D_METHOD("sort", "others"), &Swarm::sort);
@@ -104,6 +114,9 @@ void Swarm::set_numbers(int p_size, const Dictionary &numbers) {
 	idle_time = numbers["idle_time"];
 	at_rest = numbers["at_rest"];
 	longest_swing = numbers["longest_swing"];
+	rings = numbers["rings"];
+	line_patience = numbers["line_patience"];
+	line_break = numbers["line_break"];
 	squares = (size + square - 1) / square;
 }
 
@@ -202,8 +215,13 @@ Array Swarm::step(
 			if (!b.flying->is_going_on()) {
 				landed.push_back(bodies[i]);
 			}
+			b.leave_place();
 			continue;
 		}
+		if (b.is_moving_up) {
+			move_up(b, delta, shown_ground);
+		}
+		b.impatient_for = std::max(b.impatient_for - delta, 0.0);
 		if (b.is_affected || b.is_after || b.is_at_home || b.is_mender || b.is_at_unit) {
 			special.push_back(i);
 			continue;
@@ -235,7 +253,7 @@ Array Swarm::step(
 				const Vector3 at = b.drawn();
 				b.floor_height = height_in(shown_ground, size, at.x, at.z);
 			}
-			if (looks_now || b.arm->is_ready()) {
+			if ((looks_now && !b.has_no_room) || b.arm->is_ready()) {
 				striking.push_back(bodies[i]);
 			}
 		}
@@ -288,6 +306,220 @@ void Swarm::after_units(Array into) const {
 			into.push_back(b);
 		}
 	}
+}
+
+// ---------------------------------------------------------------------------
+// Room to stand
+// ---------------------------------------------------------------------------
+
+// Those who wait look for room every so many times that everybody settles.
+constexpr int LOOKS = 4;
+// They only go to another place for being this much closer.
+constexpr double CLOSER = 0.5;
+
+int Swarm::cell_of(const Vector3 &at) const {
+	return std::clamp(int(std::floor(at.z)), 0, size - 1) * size + std::clamp(int(std::floor(at.x)), 0, size - 1);
+}
+
+bool Swarm::is_open_line(const Vector3 &from, const Vector3 &to) const {
+	const int own = cell_of(from), steps = int(std::ceil(from.distance_to(to) / 0.2));
+	for (int i = 1; i <= steps; i++) {
+		const int cell = cell_of(from.lerp(to, float(double(i) / steps)));
+		if (cell != own && shut[cell] != 0) {
+			return false;
+		}
+	}
+	return true;
+}
+
+// Whether a native can hit what it attacks from a cell, and the best spot there for that. foe
+// becomes the cell of the building, which can be another one if it attacks a wall.
+bool Swarm::can_hit_from(const SwarmBody &b, int cell, Vector3 &at, int &foe) const {
+	const int x = cell % size, y = cell / size;
+	// Those who share a cell don't stand in the same spot.
+	const float side = float(b.lane - 0.5) * 0.5f, back = float(b.spill - 0.5) * 0.5f;
+	at = Vector3(x + 0.5f + side, 0.0f, y + 0.5f + back);
+	if (b.is_at_unit) {
+		if (at.distance_to(b.foe_at) > b.reach) {
+			at.x = std::clamp(b.foe_at.x + side, x + 0.2f, x + 0.8f);
+			at.z = std::clamp(b.foe_at.z + back, y + 0.2f, y + 0.8f);
+		}
+		return at.distance_to(b.foe_at) <= b.reach;
+	}
+	if (b.foe_cell < 0) {
+		return false;
+	}
+	const int id = owner[b.foe_cell];
+	const int ways[4][2] = {{0, -1}, {0, 1}, {-1, 0}, {1, 0}};
+	for (const int *way : ways) {
+		const int to_x = x + way[0], to_y = y + way[1];
+		if (to_x < 0 || to_y < 0 || to_x >= size || to_y >= size) {
+			continue;
+		}
+		const int there = owner[to_y * size + to_x];
+		// Walls have ids below 0, and one is as good as another.
+		if (there != 0 && (there == id || (there < 0 && id < 0))) {
+			foe = there == id ? b.foe_cell : to_y * size + to_x;
+			// Close to it, beside each other.
+			at.x = x + 0.5f + (way[0] != 0 ? way[0] * (0.15f - back * 0.4f) : side * 1.2f);
+			at.z = y + 0.5f + (way[1] != 0 ? way[1] * (0.15f - back * 0.4f) : side * 1.2f);
+			return true;
+		}
+	}
+	return false;
+}
+
+// Lead one to the nearest cell with room from where it can hit, or else let it wait in the nearest
+// one with room, which may be its own.
+void Swarm::find_room(SwarmBody &b, Array &others) {
+	const int start = cell_of(b.position);
+	const bool attacks = b.state == ATTACKING;
+	std::vector<int> open = {start};
+	std::vector<int> depth = {0};
+	search++;
+	seen[start] = search;
+	int behind = -1, emptiest = start;
+	const auto middle_of = [&](int cell) { return Vector3(cell % size + 0.5f, 0.0f, cell / size + 0.5f); };
+	const Vector3 foe_at = b.is_at_unit || b.foe_cell < 0 ? b.foe_at : middle_of(b.foe_cell);
+	double least = std::numeric_limits<double>::infinity();
+	for (size_t next = 0; next < open.size(); next++) {
+		const int cell = open[next];
+		if (filled[cell] + b.crowds <= 1.01) {
+			Vector3 at;
+			int foe = -1;
+			if (attacks && can_hit_from(b, cell, at, foe) && is_open_line(b.position, at)) {
+				filled[cell] += float(b.crowds);
+				b.has_no_room = false;
+				b.is_moving_up = true;
+				b.place = at;
+				if (!b.is_at_unit && foe != b.foe_cell) {
+					b.foe_cell = foe;
+					others.push_back(Ref<SwarmBody>(&b));
+				}
+				return;
+			}
+			// The nearest, or for one who attacks, the one closest to whom it does.
+			const double off = attacks ? middle_of(cell).distance_to(foe_at) : 0.0;
+			if (off < least - CLOSER && is_open_line(b.position, middle_of(cell))) {
+				behind = cell;
+				least = off;
+				if (!attacks) {
+					break;
+				}
+			}
+		}
+		if (behind < 0 && filled[cell] + b.crowds < filled[emptiest] &&
+				is_open_line(b.position, middle_of(cell))) {
+			emptiest = cell;
+		}
+		if (depth[next] >= rings) {
+			continue;
+		}
+		const int x = cell % size, y = cell / size;
+		const int sides[4] = {x > 0 ? cell - 1 : -1, x < size - 1 ? cell + 1 : -1, y > 0 ? cell - size : -1, y < size - 1 ? cell + size : -1};
+		for (int side : sides) {
+			if (side >= 0 && seen[side] != search && shut[side] == 0) {
+				seen[side] = search;
+				open.push_back(side);
+				depth.push_back(depth[next] + 1);
+			}
+		}
+	}
+	b.has_no_room = attacks;
+	if (behind < 0) {
+		behind = emptiest;   // everything is full, so they stand a little closer everywhere
+	}
+	filled[behind] += float(b.crowds);
+	if (behind != start) {
+		b.is_moving_up = true;
+		b.place = Vector3(
+				behind % size + 0.5f + float(b.lane - 0.5) * 0.5f, 0.0f,
+				behind / size + 0.5f + float(b.spill - 0.5) * 0.5f);
+	}
+}
+
+// Give everybody who stands and fights, or waits for that, room of their own. The first stays, and
+// whoever finds the place full gets another. Returns those who attack another wall from now on:
+// it is the one on their foe_cell.
+Array Swarm::settle(
+		const PackedByteArray &closed_ground, const PackedInt32Array &building_cells,
+		const PackedInt32Array &building_ids, const PackedInt32Array &stands,
+		const PackedVector3Array &units_at, const PackedFloat32Array &units_crowd) {
+	Array others;
+	const int count = size * size;
+	filled.assign(count, 0.0f);
+	jams.assign(count, 0);
+	shut.assign(count, 0);
+	owner.assign(count, 0);
+	seen.resize(count, 0);
+	if (closed_ground.size() == count) {
+		std::copy(closed_ground.ptr(), closed_ground.ptr() + count, shut.begin());
+	}
+	for (int i = 0; i < building_cells.size(); i++) {
+		owner[building_cells[i]] = building_ids[i];
+		shut[building_cells[i]] = 1;
+	}
+	for (int i = 0; i < stands.size(); i++) {
+		shut[stands[i]] = 1;
+	}
+	for (int i = 0; i < units_at.size(); i++) {
+		filled[cell_of(units_at[i])] += units_crowd[i];
+	}
+	std::vector<SwarmBody *> standing, left;
+	for (const Ref<SwarmBody> &body : bodies) {
+		SwarmBody &b = **body;
+		if (b.is_thrown() || b.state == DEAD || !(b.state == ATTACKING || b.is_in_line)) {
+			b.leave_place();
+			continue;
+		}
+		b.stood++;
+		standing.push_back(&b);
+	}
+	std::stable_sort(standing.begin(), standing.end(), [](const SwarmBody *a, const SwarmBody *b) {
+		return a->has_no_room != b->has_no_room ? b->has_no_room : a->stood > b->stood;
+	});
+	for (SwarmBody *b : standing) {
+		int cell = cell_of(b->is_moving_up ? b->place : b->drawn());
+		if (shut[cell] != 0) {
+			cell = cell_of(b->position);
+		}
+		if (b->has_no_room || filled[cell] + b->crowds > 1.01) {
+			left.push_back(b);
+		} else {
+			filled[cell] += float(b->crowds);
+		}
+	}
+	// Those who wait and stand well only look around now and then.
+	settled++;
+	for (size_t i = 0; i < left.size(); i++) {
+		SwarmBody &b = *left[i];
+		const int cell = cell_of(b.is_moving_up ? b.place : b.position);
+		if (b.has_no_room && (int(b.lane * 997.0) + settled) % LOOKS != 0 && filled[cell] + b.crowds <= 1.01) {
+			filled[cell] += float(b.crowds);
+		} else {
+			find_room(b, others);
+		}
+	}
+	for (SwarmBody *b : standing) {
+		if (!b->is_at_unit) {
+			const int cell = cell_of(b->is_moving_up ? b->place : b->position);
+			jams[cell] = filled[cell] > 0.7f ? 1 : 0;
+		}
+	}
+	return others;
+}
+
+void Swarm::move_up(SwarmBody &b, double delta, const float *heights) const {
+	const Vector3 from = b.position;
+	b.position = moved_toward(from, b.place, b.speed * delta);
+	b.lateral_offset = moved_toward(b.lateral_offset, Vector3(), spread_speed * delta);
+	b.velocity = Vector3();
+	b.walked += b.speed * delta;
+	if (b.position != from) {
+		b.facing = (b.position - from).normalized();
+	}
+	b.floor_height = height_in(heights, size, b.position.x + b.lateral_offset.x, b.position.z + b.lateral_offset.z);
+	b.is_moving_up = b.position != b.place || b.lateral_offset != Vector3();
 }
 
 // ---------------------------------------------------------------------------
@@ -451,13 +683,16 @@ int Swarm::pose_of(const SwarmBody &b, const Look &it, double clock, double kick
 		return b.flying->is_flying() ? pose_in(it.walk, it.walks, kicking + who) : it.idle;
 	}
 	const auto idling = [&]() { return pose_in(it.idle, it.idles, clock / idle_time + who * 0.37); };
+	if (b.state == ATTACKING && b.is_moving_up) {
+		return pose_in(it.walk, it.walks, b.walked / (b.stride * b.size) + who);
+	}
 	if (b.state != ATTACKING) {
 		// Everybody is at another point of their stride.
 		const double pace = b.velocity.length();
 		return pace < standing ? idling() : pose_in(it.walk, it.walks, (b.walked + pace * b.waited) / (b.stride * b.size) + who);
 	}
 	const WeaponCore &arm = **b.arm;
-	if (arm.is_ready() || it.attacks == 0) {
+	if (arm.is_ready() || it.attacks == 0 || b.has_no_room) {
 		return idling();
 	}
 	const double since = arm.interval - arm.cooldown;

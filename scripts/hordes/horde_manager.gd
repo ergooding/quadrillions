@@ -63,6 +63,20 @@ const BESIDE: float = 2.0
 ## How quickly units close up or spread out around buildings, in units/second.
 const SPREAD_SPEED: float = 2.0
 
+## Frames between two looks at who has room where they fight, how many cells away they find some,
+## and how far from whom they attack they still wait for it.
+const FRAMES_PER_SETTLING: int = 10
+const ROOM_RINGS: int = 11
+const WAITS_WITHIN: float = 16.0
+## The share of their damage to a building that those do who press on from behind.
+const PRESSES: float = 0.7
+## They do so in one blow for every so many, because there are thousands of them.
+const BLOWS_IN_ONE: int = 3
+## Seconds that somebody stands in line behind them, and for how long they then go on anyway, so
+## that nobody can wait for each other forever.
+const LINE_PATIENCE: float = 30.0
+const LINE_BREAK: float = 2.0
+
 ## A unit being fought gets away once it is this much further off than it had to
 ## be to start the fight.
 const LET_GO_FACTOR: float = 1.25
@@ -118,6 +132,11 @@ var _task: int = -1
 var _needed: Dictionary = {}   # EnemyData -> true
 ## How many enemies come from where, in the wave that is on its way or else the next one.
 var _crowds: Array[Dictionary] = []
+## The cells of all buildings that stand in the way, as Swarm.settle needs them, and for each the
+## number of its building, below 0 for walls.
+var _building_cells := PackedInt32Array()
+var _building_ids := PackedInt32Array()
+var _walls_outdated: bool = true
 ## True if buildings have changed since that task started.
 ## Set when the player lowered something, and for fields that are made after that.
 var _way_opened: bool = false
@@ -213,6 +232,7 @@ func _ready() -> void:
 		"cliff_rise": AttackAbility.CLIFF_RISE, "spread_speed": SPREAD_SPEED,
 		"standing": STANDING_SPEED, "idle_time": PoseModel.IDLE_TIME,
 		"at_rest": PoseModel.AT_REST, "longest_swing": PoseModel.LONGEST_SWING,
+		"rings": ROOM_RINGS, "line_patience": LINE_PATIENCE, "line_break": LINE_BREAK,
 	})
 	swarm.set_cliffs(Terrain.cells_that_stop_shots())
 	native_buildings = NativeBuildings.new()
@@ -427,6 +447,7 @@ func _on_opened(cells: Array[Vector2i]) -> void:
 
 
 func _on_layout_changed() -> void:
+	_walls_outdated = true
 	_fields_outdated = true
 
 
@@ -515,6 +536,50 @@ func _update_units(delta: float) -> void:
 	for data: EnemyData in _kinds:
 		if _fields.has(data):
 			_move(_kinds[data], _fields[data])
+	if _frame % FRAMES_PER_SETTLING == 0:
+		_settle()
+
+
+## Give those who stand and fight room of their own, and have the others wait behind them. The
+## player's units fill the ground as well. Where somebody walks past, nobody is in the way.
+func _settle() -> void:
+	var fighters: Array[HordeUnit] = []
+	swarm.after_units(fighters)
+	for u: HordeUnit in fighters:
+		if u.unit_target != null and u.unit_target.is_alive():
+			u.foe_at = u.unit_target.nearest_spot(u.drawn_position())
+	if _walls_outdated:
+		_walls_outdated = false
+		_building_cells.clear()
+		_building_ids.clear()
+		var ids: Dictionary = {}   # Node3D -> its number
+		for cell: Vector2i in BuildGrid.occupied_cells():
+			var building := BuildGrid.get_building(cell)
+			if building == null or BuildGrid.is_lowered(building):
+				continue
+			if not ids.has(building):
+				var is_wall := (building.get_meta("building_data") as BuildingData).is_wall()
+				ids[building] = (ids.size() + 1) * (-1 if is_wall else 1)
+			_building_cells.append(cell.y * BuildGrid.GRID_SIZE + cell.x)
+			_building_ids.append(ids[building])
+	var stands := PackedInt32Array()
+	for unit: PlayerUnit in BuildGrid.stands():
+		for cell: Vector2i in BuildGrid.stands()[unit]:
+			stands.append(cell.y * BuildGrid.GRID_SIZE + cell.x)
+	var units_at := PackedVector3Array()
+	var units_crowd := PackedFloat32Array()
+	for unit: PlayerUnit in unit_manager.units:
+		if unit.is_alive() and unit.squad == null and unit.flight == null and not unit.mover.is_walking():
+			var armor := ArmorAbility.of(unit.data)
+			units_at.append(unit.position)
+			units_crowd.append(1.0 / maxi(armor.shares if armor != null else 1, 1))
+	for u: HordeUnit in swarm.settle(
+		BuildGrid.closed_ground, _building_cells, _building_ids, stands, units_at, units_crowd
+	):
+		var cell := Vector2i(u.foe_cell % BuildGrid.GRID_SIZE, u.foe_cell / BuildGrid.GRID_SIZE)
+		var wall := BuildGrid.get_building(cell)
+		if wall != null:
+			u.attack_target = wall
 
 
 ## One who is under the effect of a hit, goes for a unit or fights one, lives in a territory or
@@ -591,7 +656,12 @@ func _move(kind: int, field: FlowField) -> void:
 		var stander := BuildGrid.stand_at(held[u])
 		if building != null and BuildGrid.is_lowered(building):
 			building = null
-		if building == null and stander == null:
+		if u.has_no_room:
+			u.has_no_room = building != null
+			if building != null:
+				_enter_attack(u, building)   # from behind those who are there
+			u.waited = 0.0
+		elif building == null and stander == null:
 			u.waited = 0.0   # it fell a moment ago, and the field doesn't know yet
 		elif building == null and stander.distance_to(u.position) <= u.weapon.ability.reach:
 			u.waited = 0.0
@@ -789,6 +859,15 @@ func _update_attacking(u: HordeUnit) -> void:
 		_stop_attacking(u)
 		return
 
+	if u.has_no_room or u.is_moving_up:
+		if BuildGrid.is_lowered(u.attack_target) or (
+			BuildGrid.distance_to_building(u.attack_target, u.position) > WAITS_WITHIN
+		):
+			_stop_attacking(u)
+		elif u.has_no_room and not u.is_moving_up and u.weapon.is_ready():
+			_press_on(u)
+		return
+
 	if BuildGrid.is_walking(u.attack_target) and (
 		BuildGrid.distance_to_building(u.attack_target, u.drawn_position())
 		> u.data.unit_reach * LET_GO_FACTOR
@@ -819,6 +898,25 @@ func _update_attacking(u: HordeUnit) -> void:
 			u.weapon.damage() * _charge_force(u) * attack.climb_force(_climb_to(u, u.attack_target)),
 			attack)
 		# hit_building may have freed the node; guard below catches it next tick.
+
+
+## One who waits for room at a building shoots over the others, or presses on from behind.
+func _press_on(u: HordeUnit) -> void:
+	var attack := u.weapon.ability
+	var spot := BuildGrid.closest_spot(u.attack_target, u.position)
+	if _bursts_on_contact(u) or attack.is_ranged() and not attack.can_reach(
+		u.position, Terrain.ground_height(u.position), spot
+	):
+		return
+	u.weapon.use_on(u.attack_target)
+	attacker = u.data
+	attacker_id = u.get_instance_id()
+	if attack.is_ranged():
+		shots.fire(_muzzle_of(u, u.attack_target.position), u.attack_target.position, attack)
+		_hit_or_splash(u.attack_target, spot, u.weapon.damage(), attack)
+	else:
+		u.weapon.cooldown *= BLOWS_IN_ONE
+		hit_building(u.attack_target, u.weapon.damage() * PRESSES * BLOWS_IN_ONE, attack.types)
 
 
 ## How many times its damage a blow does after a charge. That ends it, and throws the units in
@@ -884,13 +982,16 @@ func _stop_attacking(u: HordeUnit) -> void:
 ## carry on with whatever it was doing before.
 func _update_fighting(u: HordeUnit) -> void:
 	if not u.unit_target.is_alive() or (
-		u.unit_target.distance_to(u.drawn_position()) > u.data.unit_reach * LET_GO_FACTOR
+		u.unit_target.distance_to(u.drawn_position()) > (
+			WAITS_WITHIN if u.has_no_room or u.is_moving_up else u.data.unit_reach * LET_GO_FACTOR)
 	):
 		u.unit_target = null
 		if u.attack_target == null:
 			u.state = HordeUnit.State.MOVING
 		return
 
+	if u.has_no_room or u.is_moving_up:
+		return
 	var spot := u.unit_target.nearest_spot(u.drawn_position())
 	var offset := spot - u.drawn_position()
 	if offset.length_squared() > 0.0001:

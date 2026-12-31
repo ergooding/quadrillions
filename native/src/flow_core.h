@@ -130,6 +130,7 @@ private:
 	Vector2 down_at(const Vector2 &at, int own, const Surface &surface, bool is_tight) const;
 	void round_corner(Body &body, int own, double distance);
 	void step_out(Body &body, double delta) const;
+	bool waits_in_line(SwarmBody &native, const Swarm &swarm, int &building);
 	void carry(SwarmBody &native, const float *heights, double spread_speed);
 };
 

@@ -475,6 +475,16 @@ func closest_spot(building: Node3D, at: Vector3) -> Vector3:
 	return Vector3(spot.x, 0.0, spot.y)
 
 
+## The number of the cell of a building that is closest to a spot, row by row over the map, or -1
+## for one that walks.
+func nearest_cell_of(building: Node3D, from: Vector3) -> int:
+	if is_walking(building):
+		return -1
+	var area := footprint_of(building)
+	var cell := world_to_cell(closest_spot(building, from)).clamp(area.position, area.end - Vector2i.ONE)
+	return cell.y * GRID_SIZE + cell.x
+
+
 ## The buildings with any part within a distance of a spot, walking ones included. Lowered ones
 ## are out of harm's way, so they only count if asked for.
 func buildings_around(
