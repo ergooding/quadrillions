@@ -10,6 +10,14 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-31
 
+### Gazers are for light armor, and Scatter Towers break armor up close
+- **Decided by Evan:** the Gazer does less damage to medium armor and above. The Scatter Tower does more, but only to those within its close range. Evan had it built with the numbers of [issue #98](https://github.com/ergooding/quadrillions/issues/98): the Gazer does 20% of its damage to medium and 10% to heavy armor (was 40% and 25%), and the Scatter Tower 1.5 times and twice its damage to them within the inner line on the ground, 2 cells without upgrades. All of it before the armor takes off its share.
+- **Result:** in `main`. `near_to_medium` and `near_to_heavy` in the combat tables, which any attack with a `full_range` can have. This replaces those shares in "The Gazer, an eyeball with miniguns in its pupil".
+- **Unconfirmed:**
+  - That "more" is about medium and heavy armor, and light armor takes the same as before.
+  - That it stops at the line instead of fading out. Everybody in the splash is measured by their own distance from the tower.
+  - In scripted fights at the same price, all upgrades at level III, kills a second before and now: 10 Scatter Towers against throwers 3.7 and 5.1, against Knights 2.0 and 2.6. 4 Gazers against them 2.7 and 1.3, and 1.2 and 0.3. 11 Gun Towers make 3.3 and 1.8.
+
 ### Doctrines that make two elements react
 - **Decided by Evan:** some doctrines are elemental synergies that the player can unlock, "like stunning a burning unit using electricity causes it to explode". Evan picked all four of [issue #95](https://github.com/ergooding/quadrillions/issues/95): burning and stunned by lightning explodes, poisoned and set on fire bursts into a cloud, a bolt goes on through the slowed, and the slowed shatter when an explosion kills them.
 - **Result:** in `main`, as Spark and Tallow, Foul Incense, The Long Handshake and Breaking Bread.
@@ -39,7 +47,7 @@ This adds a fourth kind to the three towers.
   - That the eye shuts when it gets one more gun, and opens with the wider pupil.
   - The name, the key Z, the price (90 money, 40 stone, 40 timber), and that it needs a technology of its own, Rotary Barrels, after Quick Loaders.
   - The numbers: 24 volleys in 2.4 seconds, 1.6 seconds of reloading, three locals per volley, range 7. Speed upgrades fit more volleys into the same time, and the blink stays as long.
-  - That it does 40% of its damage to medium and 25% to heavy armor, before the armor counts. At the same price it kills light troops about 2.5 times as fast as Gun Towers, and is worse than them against Knights.
+  - That it does 40% of its damage to medium and 25% to heavy armor, before the armor counts. **Replaced** by "Gazers are for light armor, and Scatter Towers break armor up close". At the same price it kills light troops about 2.5 times as fast as Gun Towers, and is worse than them against Knights.
   - That only every sixth volley carries an element, with the force of all six, or it would stun and burn all the time.
   - The other upgrades: thicker muzzles, gums and fangs around the eyelid and a throat on top for damage, more eyes on stalks for range. That it looks around and blinks now and then when nobody is there.
   - The sounds.

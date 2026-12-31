@@ -1393,11 +1393,12 @@ func strike(
 			if other != unit and other.spot_towards(at).distance_to(at) <= attack.splash:
 				# What explodes knocks everybody away from it.
 				damage_unit(
-					other, damage * attack.share_at(from, other.spot_towards(from)),
+					other, damage * attack.share_at(from, other.spot_towards(from), other.data),
 					way if attack.push == null else other.drawn_position() - at, attack, count)
 	if unit != null:
 		damage_unit(
-			unit, damage * attack.share_at(from, unit.spot_towards(from)), way, attack, count)
+			unit, damage * attack.share_at(from, unit.spot_towards(from), unit.data),
+			way, attack, count)
 	for element: Element in attack.elements:
 		var effect := element.of_hit()
 		if effect != null and effect.jumps > 0 and not _is_along:
@@ -1535,7 +1536,8 @@ func _strike_fading(
 		var other: HordeUnit = hit[i][1]
 		damage_unit(
 			other,
-			damage * attack.splash_share(hit[i][0], i) * attack.share_at(from, other.spot_towards(from)),
+			damage * attack.splash_share(hit[i][0], i) * attack.share_at(
+				from, other.spot_towards(from), other.data),
 			way if other == unit or attack.push == null else other.drawn_position() - at, attack,
 			count)
 
@@ -1637,7 +1639,9 @@ func sweep(
 		if attack.is_in_sweep(from, facing, spot):
 			if attack.impact_look() != null:
 				show_blow(unit, spot, spot - from, attack)
-			damage_unit(unit, damage * attack.share_at(from, spot), unit.drawn_position() - from, attack, count)
+			damage_unit(
+				unit, damage * attack.share_at(from, spot, unit.data), unit.drawn_position() - from,
+				attack, count)
 
 
 ## Hurt every enemy around a spot.

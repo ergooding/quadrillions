@@ -38,6 +38,8 @@ static var _columns: Dictionary = {
 	"reload": [AttackAbility, "reload", 0.0],
 	"to_medium": [AttackAbility, "against_medium", 1.0],
 	"to_heavy": [AttackAbility, "against_heavy", 1.0],
+	"near_to_medium": [AttackAbility, "close_against_medium", 1.0],
+	"near_to_heavy": [AttackAbility, "close_against_heavy", 1.0],
 	"against_buildings": [AttackAbility, "against_buildings", 1.0],
 	"close_damage": [AttackAbility, "at_close:damage"],
 	"close_interval": [AttackAbility, "at_close:interval"],

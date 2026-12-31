@@ -287,7 +287,7 @@ static func _stats_of_attack(
 
 ## What the damage is good and bad against, and what is counted in.
 static func _damage_rows(attack: AttackAbility, stat: StatBonus.Stat) -> Array:
-	var rows: Array = [Facts.matches_of(attack.types)]
+	var rows: Array = Facts.matches_of_attack(attack)
 	for source: String in Progress.sources_of(stat):
 		rows.append([Tip.Fact.new("", source, UiArt.RED if "-" in source else UiArt.GREEN)])
 	return rows

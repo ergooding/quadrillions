@@ -18,9 +18,7 @@ static func of(data: EntityData) -> Array[Array]:
 		result.append(numbers.filter(func(fact: Tip.Fact) -> bool: return fact.icon in OF_ATTACK))
 	result.append(body)
 	if attack != null:
-		var matches := matches_of(attack.types)
-		if not matches.is_empty():
-			result.append(matches)
+		result.append_array(matches_of_attack(attack))
 	return result
 
 
@@ -106,11 +104,31 @@ static func changes(now: EntityData, next: EntityData) -> Array:
 	return result
 
 
-## Which kinds of armor these types of damage do more or less to.
-static func matches_of(types: PackedInt32Array) -> Array:
+## What an attack is good and bad against, and a second row for up close if that is different there.
+static func matches_of_attack(attack: AttackAbility) -> Array[Array]:
+	var result: Array[Array] = []
+	var matches := matches_of(attack.types, attack)
+	if not matches.is_empty():
+		result.append(matches)
+	if attack.is_better_close():
+		var close: Array = []
+		_add(close, "far_shot", "within %s" % UiArt.number(attack.full_reach))
+		result.append(close + matches_of(attack.types, attack, true))
+	return result
+
+
+## Which kinds of armor these types of damage do more or less to. With an attack, what that does more
+## or less to them counts too, and for is_close what it does up close.
+static func matches_of(
+		types: PackedInt32Array, attack: AttackAbility = null, is_close: bool = false) -> Array:
 	var result: Array = []
 	for kind: int in [ArmorAbility.Kind.LIGHT, ArmorAbility.Kind.MEDIUM, ArmorAbility.Kind.HEAVY]:
 		var more := CombatTables.extra_damage(types, kind)
+		if attack != null:
+			var force := attack.force_against(kind)
+			if is_close:
+				force *= attack.close_force_against(kind)
+			more = roundi((100.0 + more) * force) - 100
 		if more != 0:
 			_add(result, "" if not result.is_empty() else "plate",
 				"%s %+d%%" % [ArmorAbility.KIND_NAMES[kind], more],

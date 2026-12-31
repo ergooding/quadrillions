@@ -108,6 +108,10 @@ const USUAL_REACH: float = 1.2
 @export var against_medium: float = 1.0
 @export var against_heavy: float = 1.0
 
+## The same, but only for those who are within full_reach.
+@export var close_against_medium: float = 1.0
+@export var close_against_heavy: float = 1.0
+
 ## Every further hit on the same target does this share of its damage more, up to so many times
 ## as much. Whoever has to do something else starts over. For enemies only, as is the next one.
 @export var builds_up: float = 0.0
@@ -201,8 +205,9 @@ func weakens() -> bool:
 
 
 ## The share of its damage that it does to somebody at a spot. Shots that reach further down a
-## slope also keep their damage for longer, and some gain by the height.
-func share_at(from: Vector3, spot: Vector3) -> float:
+## slope also keep their damage for longer, and some gain by the height. whom is who stands there, for
+## attacks that are better against some armor up close.
+func share_at(from: Vector3, spot: Vector3, whom: EntityData = null) -> float:
 	var force := 1.0
 	if height_damage > 0.0:
 		force += height_damage * maxf(
@@ -212,8 +217,12 @@ func share_at(from: Vector3, spot: Vector3) -> float:
 	var way := spot - from
 	way.y = 0.0
 	var stretch := reach_down(Terrain.ground_height(from) - Terrain.ground_height(spot)) / reach
+	var distance := way.length() / stretch
+	if distance <= full_reach:
+		return force * (1.0 if whom == null or not is_better_close()
+			else close_force_against(ArmorAbility.kind_of(whom)))
 	return force * lerpf(1.0, far_share, clampf(
-		(way.length() / stretch - full_reach) / (reach - full_reach), 0.0, 1.0))
+		(distance - full_reach) / (reach - full_reach), 0.0, 1.0))
 
 
 ## The furthest it reaches from a height. No ground is lower than 0.
@@ -266,6 +275,21 @@ func force_against(kind: ArmorAbility.Kind) -> float:
 		ArmorAbility.Kind.HEAVY:
 			return against_heavy
 	return 1.0
+
+
+## What it multiplies its damage with against this kind of armor within full_reach, on top of that.
+func close_force_against(kind: ArmorAbility.Kind) -> float:
+	match kind:
+		ArmorAbility.Kind.MEDIUM:
+			return close_against_medium
+		ArmorAbility.Kind.HEAVY:
+			return close_against_heavy
+	return 1.0
+
+
+## True if it does more to armor within full_reach than its damage says.
+func is_better_close() -> bool:
+	return weakens() and (close_against_medium != 1.0 or close_against_heavy != 1.0)
 
 
 ## True if a splash doesn't do the same to everybody in it.

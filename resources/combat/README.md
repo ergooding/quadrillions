@@ -49,9 +49,10 @@ Distances are in cells, times in seconds. **An empty cell means that it doesn't 
 | `full_range` | It does all of its damage up to this close, and less and less beyond. Empty is the same everywhere |
 | `far_share` | The share of its damage that is left at the end of its range, from 0 to 1 |
 | `least_range` | It can't hit anything closer than this |
-| `targets` | How many it hits at once, each with its whole damage. Only in `buildings.csv`, as are the next four. Empty is 1 |
+| `targets` | How many it hits at once, each with its whole damage. Only in `buildings.csv`, as are the next six. Empty is 1 |
 | `rounds`, `reload` | It fires so many times, `interval` apart, and then loads for so many seconds. Empty never has to |
 | `to_medium`, `to_heavy` | How many times its damage it does to natives with this armor, before the armor takes off its share. Empty is 1 |
+| `near_to_medium`, `near_to_heavy` | The same, but only for those within `full_range`, so it needs that and `far_share` |
 | `blast_radius` | Everybody this close to what was hit takes the same damage, unless the next two say otherwise |
 | `blast_edge` | The share of the damage that is left at the edge of the blast, from 0 to 1. Empty is 1, the same everywhere. Only in `buildings.csv`, as is the next one |
 | `blast_spent` | The share of its force that a blast loses with everybody it hits, from the middle outwards, from 0 to 1. With 0.3 the second takes 70%, the third 49% and so on. Empty is 0 |
