@@ -20,5 +20,5 @@ extends Resource
 ## Notices that it is done.
 @export var check: TutorialCheck = null
 
-## An arrow leads to the button of this building or unit. May be null.
+## An arrow leads to the button of this building, unit, technology or improvement. May be null.
 @export var points_to: EntityData = null

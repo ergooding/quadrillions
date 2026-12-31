@@ -1016,6 +1016,10 @@ func _refresh_task() -> void:
 		button = _way_to_action(what)
 		if button == null and not _placer.is_placing():
 			spot = _first_that(func(data: BuildingData) -> bool: return _researches(data, what))
+	elif what is ImprovementData:
+		button = _way_to_action(what)
+		if button == null and not _placer.is_placing():
+			spot = _first_that(func(data: BuildingData) -> bool: return what in data.improvements)
 	_arrow.camera = _camera_rig.get_camera()
 	_arrow.placer = _placer
 	_arrow.point_at(button, spot)
