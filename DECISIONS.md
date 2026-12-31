@@ -10,6 +10,11 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-31
 
+### The title and the map of the sector are on the drone feed
+- **Decided by Evan:** the TERRORTOPIA title and the planet map on the campaign screen get the VHS effect.
+- **Result:** in `main`. It is the same effect as over the world, bent glass included, and clicks on worlds are corrected for that.
+- **Unconfirmed:** that it follows the settings of the drone feed, so F3 turns it off there too. That the background of the main menu has it as well, and that names of worlds are on the map and so get it, while panels and buttons stay sharp.
+
 ### Each unit has a hide of its own
 This adds to "Buildings are metal, wood is dark and oiled, and clay is modeled". Skin is still clay, and the light and the outlines stay.
 - **Decided by Evan:** what is missing from the units are textures, and they should be built now. (#89)

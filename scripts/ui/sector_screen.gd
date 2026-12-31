@@ -60,11 +60,15 @@ func _ready() -> void:
 		Campaign.begin_new()
 	_campaign = Campaign.current
 
+	# The map is on the drone feed, below the panels, so clicks on it must get through to there.
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var feed := DroneFeed.make_picture_layer()
+	add_child(feed)
 	var back := ColorRect.new()
 	back.color = UiArt.SCREEN
 	back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(back)
+	feed.add_child(back)
 
 	_map = Control.new()
 	_map.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -73,7 +77,7 @@ func _ready() -> void:
 	_map.offset_bottom = -BOTTOM_HEIGHT
 	_map.draw.connect(_draw_map)
 	_map.gui_input.connect(_on_map_input)
-	add_child(_map)
+	feed.add_child(_map)
 	_news = Control.new()
 	_news.position = Vector2(EDGE, TOP_HEIGHT + 10.0)
 	_news.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -766,8 +770,9 @@ func _draw_map() -> void:
 func _on_map_input(event: InputEvent) -> void:
 	if not event is InputEventMouseButton or not event.pressed:
 		return
+	var at := TubeGlass.to_picture(event.global_position) - _map.global_position
 	for world: World in _campaign.worlds:
-		if _place_of(world).distance_to(event.position) <= WORLD_RADIUS * 1.8:
+		if _place_of(world).distance_to(at) <= WORLD_RADIUS * 1.8:
 			_choose(world)
 			return
 

@@ -14,10 +14,13 @@ var _saved: Campaign = null
 
 func _ready() -> void:
 	MenuMusic.begin(get_tree())
+	# The title is on the drone feed, and the menu lies over it.
+	var feed := DroneFeed.make_picture_layer()
+	add_child(feed)
 	var back := ColorRect.new()
 	back.color = UiArt.SCREEN
 	back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(back)
+	feed.add_child(back)
 
 	var title := UiArt.label("TERRORTOPIA", UiArt.INK, 8)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -25,7 +28,7 @@ func _ready() -> void:
 	title.anchor_top = 0.5
 	title.anchor_bottom = 0.5
 	title.offset_top = -337.0
-	add_child(title)
+	feed.add_child(title)
 
 	var plate := FramedPanel.new()
 	plate.set_anchors_preset(Control.PRESET_CENTER)

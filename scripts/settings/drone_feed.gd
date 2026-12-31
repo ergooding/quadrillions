@@ -10,6 +10,8 @@ extends CanvasLayer
 
 ## Right over the world, below everything of the interface.
 const UNDER_INTERFACE: int = -1
+## Below that, for pictures that aren't the world, see make_picture_layer.
+const PICTURE: int = -3
 ## Over every window.
 const OVER_INTERFACE: int = 100
 
@@ -64,6 +66,15 @@ func _ready() -> void:
 	add_child(_sheet)
 	Settings.changed.connect(_refresh)
 	_refresh()
+
+
+## A layer for something that the feed shows in place of the world, such as the map of the sector.
+## Everything on it looks like the feed, and the rest of the screen stays sharp. Whatever is
+## clicked on it needs TubeGlass.to_picture, like the world.
+static func make_picture_layer() -> CanvasLayer:
+	var result := CanvasLayer.new()
+	result.layer = PICTURE
+	return result
 
 
 ## Viewports in the tree are drawn before the window, so this holds the frame before, effect

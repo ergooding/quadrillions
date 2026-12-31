@@ -106,6 +106,7 @@ The game looks like a comic: light in hard steps, cool shade, strong colors and 
 ### The drone feed
 The game can look as if a drone sent it by antenna to a television of the 1980s: tape with bleeding colors, snow, echoes and torn lines, on a tube with visible lines and dark, rounded corners. Bright things glow, what moves leaves a short afterimage, the picture is a little soft, and the tube has a bowed rim with a reflection. Towards the rim its thick glass warps the picture: shapes stretch and then get squeezed together, edges get red and blue fringes, colors drift and it gets a little less sharp. The middle stays straight. At first only the world looks like that, and not the interface. A readout, which can be turned off, shows whether it records or is paused, the time, and the heading and height of the camera.
 - **Explosions upset the reception**, the more the bigger they are and the closer to the camera: for up to about a second lines tear and jump around the height where it went off, it snows, and colors turn and get lost. In a long barrage each does less.
+- **The title of the main menu and the map of the sector are on it too**, with the same settings. The panels and buttons around them stay sharp.
 - **F3 turns it on and off**, and its strength fades it in and out.
 - It changes nothing about the game. Clicks land on what is seen under the cursor, also where the picture is bent. Over the interface only the colors warp and not the shapes, so that buttons stay where they seem to be.
 
