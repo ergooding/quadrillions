@@ -64,3 +64,15 @@ func add_problem(problem: String) -> Tip:
 
 func add_refund() -> Tip:
 	return add("", "Full refund", UiArt.GREEN)
+
+
+## Changes whenever it says something else. PriceRow sees by itself what the player can afford.
+func signature() -> String:
+	var parts := PackedStringArray([title, key, text])
+	if price != null:
+		parts.append(str([price.cost, price.population, price.time, price.upkeep]))
+	for row: Array in rows:
+		parts.append("-")
+		for fact: Fact in row:
+			parts.append(str([fact.icon, fact.text, fact.color, fact.is_small]))
+	return "|".join(parts)

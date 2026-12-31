@@ -17,6 +17,8 @@ The drone feed is only a look. Nothing about the game changes with it.
 
 Sound has the volume, and that of the music and the alerts. The drone microphone is how tinny the battle sounds and how much of it gets lost from high up. The direct feed lets you hear what you select from up close.
 
+Towers is what new towers of each kind aim at. Those that stand already keep their target.
+
 Interface size makes the panels and letters smaller, so that you see more of the map.
 
 Look for updates asks GitHub for a newer version when the game starts, and the main menu tells you if there is one. Nothing is installed unless you say so.

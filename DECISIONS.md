@@ -10,6 +10,12 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-31
 
+### New towers aim at what the settings say
+- **Decided by Evan:** the settings have defaults for what towers aim at, such as Toughest for Gun Towers and Nearest for Scatter Towers. (#93) The tooltip of the target button changes with each click, without moving the cursor off and on again. (#92)
+- **Result:** in `main`. F10 has a page "Towers" with the Gun Tower, the Scatter Tower and the Mortar. Every open tooltip now follows the game, not just this one.
+- **Evan agreed to:** all three start at nearest until the player changes them, and a default counts for towers built afterwards. Those that stand keep their target, also through upgrades and in saved runs.
+- **Unconfirmed:** that the Juggernauts and the Citadel have no default of their own and start at nearest.
+
 ### The title and the map of the sector are on the drone feed
 - **Decided by Evan:** the TERRORTOPIA title and the planet map on the campaign screen get the VHS effect.
 - **Result:** in `main`. It is the same effect as over the world, bent glass included, and clicks on worlds are corrected for that.

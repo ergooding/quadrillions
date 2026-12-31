@@ -129,6 +129,7 @@ The player hears the battle through the microphone of the drone that films it. I
 F10 or the menu open the settings, which pause the game. They take effect at once, and are kept for the next time.
 - **Drone feed**: on or off, strength, interference (how bad the reception is), glow, afterimage, softness, glass, how much explosions upset it, how much the camera wobbles, the readout, and whether it lies over the interface or only over the world. The wobble is like that of a drone: the camera leans into each movement and swings for about a second where it stops. While the ground is dragged along it stays under the cursor. Big explosions shove it away and rattle it, the more the closer they are. Without the drone feed the camera is steady.
 - **Microphone**: how tinny the battle sounds, how loud the crackle is, how often it snaps, how much more it does in a fight, how much loud sounds break up, and the hiss. While this page is open, single shots, blows and explosions are heard, to try it out.
+- **Towers**: what new Gun Towers, Scatter Towers and Mortars aim at. Towers that already stand, also in saved games, keep their target.
 - **Interface size**: from 100% down to 60%, so that panels and letters take less of the window and more of the map shows.
 - **Saving, updates, window and camera**: whether runs save themselves, whether the game looks for updates, full screen, whether the edges of the window move the camera, and how fast it moves.
 - **Sound**: the volume, that of alerts, how much the drone's microphone does, and whether the direct feed is on.
@@ -314,7 +315,7 @@ Selecting a building puts its own actions in place of the build menu. They follo
 - If there is more than fits, some buttons open a page of their own, and Back leads back.
 - **Damage shows.** Buildings get soot, scratches and holes as they lose health, their lights go out, and from half of their health on they smoke (walls don't). Units and locals get wounds. Repairing or healing takes it away.
 - **Repair** restores a damaged building bit by bit, for up to half of what it cost. It takes at least one worker beside the building, and more are faster. Free workers come by themselves; a right click on a damaged building sends the selected ones. It stops if resources run out.
-- **Target**: a tower shoots at the nearest local, the toughest, the weakest, or the one closest to the Town Hall. Pick off medics and war machines with it.
+- **Target**: a tower shoots at the nearest local, the toughest, the weakest, or the one closest to the Town Hall. Pick off medics and war machines with it. The settings say what new Gun Towers, Scatter Towers and Mortars start with.
 
 ## Towers
 Three kinds, each bad at what another is good at. All are on the Defensive page and take one cell.

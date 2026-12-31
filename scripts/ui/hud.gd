@@ -287,6 +287,8 @@ var _pointed_price: Price = null
 var _amounts_differ: bool = false   # resources have changed since they were last shown
 var _refresh_left: float = 0.0
 var _tooltip_owner: Control = null
+## Makes the Tip of _tooltip_owner.
+var _tooltip_explain: Callable
 var _tracker: FramedPanel = null
 var _minimap_panel: FramedPanel = null
 var _command_panel: FramedPanel = null
@@ -1710,11 +1712,14 @@ static func _place_of(slot: int) -> Vector2:
 		Vector2(SIDE_GAP - BUTTON_GAP, 0.0) if slot >= BUILD_SLOTS else Vector2.ZERO)
 
 
-## Explain a control while the cursor is on it. explain returns a Tip, or null for nothing.
+## Explain a control while the cursor is on it. explain returns a Tip, or null for nothing. It is
+## asked again at every refresh, so that the tooltip follows clicks and the game.
 func _attach_tip(control: Control, explain: Callable) -> void:
 	control.mouse_entered.connect(func() -> void:
 		_tooltip_owner = control
-		_show_tip(explain.call()))
+		_tooltip_explain = explain
+		_show_tip(explain.call())
+		_refresh_left = 0.0)
 	control.mouse_exited.connect(func() -> void:
 		if _tooltip_owner == control:
 			_tooltip.visible = false)
@@ -1727,7 +1732,6 @@ func _show_tip(tip: Tip) -> void:
 	if not _tooltip.visible:
 		return
 	_pointed_price = tip.price
-	_refresh_left = 0.0
 	var on := _tooltip_owner.get_global_rect()
 	var most_left := _root.size.x - _tooltip.size.x - EDGE
 	if on.position.y < TOP_HEIGHT:
@@ -2497,6 +2501,10 @@ func _refresh_commands() -> void:
 	if _tooltip.visible:
 		var hovered := _root.get_viewport().gui_get_hovered_control()
 		_tooltip.visible = hovered == _tooltip_owner and hovered.is_visible_in_tree()
+	if _tooltip.visible:
+		var tip: Tip = _tooltip_explain.call()
+		if tip == null or tip.signature() != _tooltip.tip.signature():
+			_show_tip(tip)
 
 
 func _refresh_actions() -> void:
@@ -2528,8 +2536,6 @@ func _refresh_actions() -> void:
 			button.hotkey = key
 			button.active = active
 			button.dimmed = dimmed
-			if _tooltip.visible and _tooltip_owner == button:
-				button.mouse_entered.emit()   # it says something else now
 
 
 func _icon_of(action: EntityData) -> String:

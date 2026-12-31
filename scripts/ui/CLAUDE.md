@@ -25,6 +25,7 @@ The style is a computer of the 1980s in a bunker: metal cases, green screens and
 - **Something to tick** is a `ConsoleCheck`. Settings that are on or off have a button instead.
 - **Before something that can't be taken back**, ask with `ConfirmWindow.ask`. Name what is lost, and label the buttons with what they do.
 - **Tooltips are facts, not explanations.** Make a `Tip`: icons with numbers from `Facts`, green for what helps and red for what hurts or is missing. Below that comes at most one line of a few words, and only for what no number shows. Leave out what the name or picture says already, how to click, and what everybody knows after one run. The same goes for `description` in data files and for the panel of what is selected. What needs more words goes in the [handbook](../help/CLAUDE.md), which F1 opens at what the cursor is on. The title of a tooltip must name the thing for that.
+- **A tooltip stays true while it is open.** The HUD makes the `Tip` again at every refresh, so the function given to `_attach_tip` must be quick and only read.
 - **What is left in deposits** is drawn by `DepositLabels`, at the cursor, while Alt is held, and for what is being placed or selected.
 - When something isn't possible, say why. Keep the button clickable but `dimmed`.
 - **Icons:** add the `id` to `IconArt.PICTURES`, and also to `THINGS` if it is a picture of a thing, which keeps its colors on a key. Without one, a plain colored block is shown.
