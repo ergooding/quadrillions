@@ -15,6 +15,15 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 - **Result:** in `main`. It is the same effect as over the world, bent glass included, and clicks on worlds are corrected for that.
 - **Unconfirmed:** that it follows the settings of the drone feed, so F3 turns it off there too. That the background of the main menu has it as well, and that names of worlds are on the map and so get it, while panels and buttons stay sharp.
 
+### Water keeps its look while planning
+This changes how planning shows water in "Giants wade through shallow water". The rest of the ground still shows its true cells.
+- **Decided by Evan:** the nice look of the water should persist at least somewhat while paused, instead of turning into tiles of colored blocks. (#90)
+- **Result:** in `main`.
+- **Unconfirmed:**
+  - The natural shore, sand, foam and depths all stay. A pale line along the cells shows the true shore, and a blue one where water gets too deep to wade.
+  - Water that is too deep is also darker, cell by cell. The checkerboard is gone from water, and the grid stays.
+  - The painted shore can stray from the line by up to about a cell. The line is what counts.
+
 ### Each unit has a hide of its own
 This adds to "Buildings are metal, wood is dark and oiled, and clay is modeled". Skin is still clay, and the light and the outlines stay.
 - **Decided by Evan:** what is missing from the units are textures, and they should be built now. (#89)

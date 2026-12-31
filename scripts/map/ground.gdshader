@@ -2,6 +2,7 @@
 // has DETAIL points per cell, and the colors PIXELS per cell, with ragged edges between
 // kinds of ground. Every color is worked out for a whole such pixel, with hard steps instead of
 // blends, so that nothing looks smoothed. Water moves with the wind. While the player is planning, the true cells and a grid show.
+// Water keeps its look then, and lines along the cells show where it really begins and gets too deep.
 shader_type spatial;
 
 const float DETAIL = 4.0;
@@ -45,6 +46,11 @@ const float SOIL = 2.0;
 const float CLIFF = 3.0;
 // Cells that a tile covers.
 const float TILE = 16.0;
+
+// The lines that show the true water while planning, and how much darker deep cells are.
+const vec3 SHORE_LINE = vec3(0.62, 0.80, 0.74);
+const vec3 DEEP_LINE = vec3(0.020, 0.300, 0.620);
+const float DEEP_SHADE = 0.45;
 
 #include "res://scripts/map/ground_heights.gdshaderinc"
 #include "res://scripts/weather/weather.gdshaderinc"
@@ -174,6 +180,30 @@ float area_line(vec2 at) {
 	return max(line, step(1.0 - part.y, width) * step(0.5, here - area_at(at + vec2(0.0, 1.0))));
 }
 
+// What a cell is for somebody who walks: 0 land, 1 water to wade through, 2 water that is too deep.
+float water_level_at(vec2 at) {
+	float depth = texelFetch(shore, ivec2(clamp(at, vec2(0.0), vec2(map_size - 1.0))), 0).r;
+	return step(0.0, depth) + step(wadeable + 0.01, depth + 0.5);
+}
+
+// The lines along the edges of the cells where water begins (x) and where it gets too deep (y).
+// Both are drawn on the deeper side.
+vec2 water_lines(vec2 at) {
+	float here = water_level_at(at);
+	if (here < 0.5) {
+		return vec2(0.0);
+	}
+	float width = max(0.07, 1.3 * max(fwidth(at.x), fwidth(at.y)));
+	vec2 part = fract(at);
+	vec4 near = step(vec4(part.x, 1.0 - part.x, part.y, 1.0 - part.y), vec4(width));
+	vec4 around = vec4(water_level_at(at - vec2(1.0, 0.0)), water_level_at(at + vec2(1.0, 0.0)),
+		water_level_at(at - vec2(0.0, 1.0)), water_level_at(at + vec2(0.0, 1.0)));
+	vec4 begins = near * step(around, vec4(0.5));
+	vec4 deepens = near * step(around, vec4(1.5)) * step(1.5, here);
+	return vec2(max(max(begins.x, begins.y), max(begins.z, begins.w)),
+		max(max(deepens.x, deepens.y), max(deepens.z, deepens.w)));
+}
+
 // The gradients come from the smooth position, as the one in pixels jumps.
 vec3 paint(float which, vec2 at, vec2 across, vec2 down) {
 	return textureGrad(painted, vec3(at / TILE, which), across / TILE, down / TILE).rgb * 2.0;
@@ -196,7 +226,6 @@ void fragment() {
 	// Water has its own edge. What is ragged into it, or out of it, is its shore.
 	float in_water = shore_at(fine) + (noise(fine * 0.8 + 3.0) - 0.5) * 0.45;
 	float is_water = step(0.14 + 0.06 * noise(fine * 4.0), in_water);
-	is_water = mix(is_water, texture(terrain_traits, clamp(cell, vec2(0.01), vec2(map_size - 0.01)) / map_size).g, step(0.5, planning));
 	float is_shore = step(-0.45, in_water + (noise(fine * 2.6) - 0.5) * 0.7 + (grain - 0.5) * 0.12);
 	tint.a *= 1.0 - traits.g;
 	traits.r *= 1.0 - traits.g;
@@ -285,7 +314,7 @@ void fragment() {
 	}
 	// The shore is sand, which is dark where it is wet.
 	vec3 sand = vec3(0.150, 0.118, 0.075) * (0.85 + 0.3 * noise(fine * 5.0) + (random(pixel) - 0.5) * 0.25 * seen);
-	ground = mix(ground, sand * mix(1.0, 0.50, step(-0.04, in_water)), is_shore * (1.0 - planning));
+	ground = mix(ground, sand * mix(1.0, 0.50, step(-0.04, in_water)), is_shore);
 
 	// Rain makes everything darker and a little shiny.
 	float rain = weather_at(cell).g;
@@ -301,20 +330,19 @@ void fragment() {
 		vec3 depths = texture(terrain_tint, clamp(cell, vec2(0.01), vec2(map_size - 0.01)) / map_size).rgb;
 		// Shallow by the shore, and deep further out.
 		float deep = stepped(smoothstep(0.1, 2.6, in_water + (noise(fine * 0.8) - 0.5) * 0.8), 6.0, grain);
-		// While planning, the cells that units can't wade through are the dark ones.
-		float depth = texelFetch(shore, ivec2(clamp(cell, vec2(0.0), vec2(map_size - 1.0))), 0).r + 0.5;
-		deep = mix(deep, step(wadeable + 0.01, depth), step(0.5, planning));
 		vec3 lake = mix(vec3(0.060, 0.170, 0.150), depths, deep);
 		lake *= 0.85 + 0.35 * here;
+		// While planning, the cells that units can't wade through are a little darker.
+		lake *= 1.0 - DEEP_SHADE * planning * step(1.5, water_level_at(cell));
 		// Crests catch the light.
 		lake += vec3(0.05, 0.09, 0.10) * step(0.72, here) * clamp(wind * 0.25, 0.2, 1.0);
 		// Foam, which washes up and down the shore.
 		float wash = 0.22 + 0.07 * sin(weather_time * 1.1 + noise(fine * 0.6) * 9.0);
 		float foam = step(in_water, wash + 0.06 - (noise(fine * 5.0 + weather_time * 0.2) - 0.5) * 0.18);
 		foam = max(foam, 0.6 * step(abs(in_water - wash - 0.32 - (noise(fine * 1.7) - 0.5) * 0.35), 0.03));
-		lake = mix(lake, vec3(0.42, 0.52, 0.50), foam * 0.7 * (1.0 - planning));
+		lake = mix(lake, vec3(0.42, 0.52, 0.50), foam * 0.7);
 		vec3 pool = vec3(0.022, 0.040, 0.042) * (0.8 + 0.5 * here);
-		vec3 surface = mix(pool, lake, is_water) * mix(1.0, 1.10, checker);
+		vec3 surface = mix(pool, lake, is_water);
 		// Rings where drops fall.
 		if (rain > 0.05 && seen > 0.0) {
 			vec2 spot = floor(fine * 3.0);
@@ -337,6 +365,11 @@ void fragment() {
 	float line = lines(cell, 0.04) * 0.30;
 	line = max(line, lines(cell / major_every, 0.08 / major_every) * 0.60);
 	vec3 shown = mix(ground, line_color, line * planning);
+	if (planning > 0.0) {
+		vec2 edges = water_lines(cell);
+		shown = mix(shown, DEEP_LINE, edges.y * 0.80 * planning);
+		shown = mix(shown, SHORE_LINE, edges.x * 0.85 * planning);
+	}
 	if (planning > 0.0 || placing > 0.0) {
 		float area = area_at(clamp(cell, vec2(0.01), vec2(map_size - 0.01)));
 		vec3 dimmed = mix(vec3(dot(shown, vec3(0.3, 0.5, 0.2))), shown, 0.35) * 0.38;

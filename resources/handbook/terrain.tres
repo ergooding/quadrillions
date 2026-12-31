@@ -12,7 +12,7 @@ text = "What your units can cross depends on how they move.
 - On foot, as Stalkers, Marksmen, Wardens, Breakers, Grinders and everybody who works: ramps are no trouble, mire takes twice as long, and they wade through shallow water.
 - On legs, as the Strider: ramps and mire are no trouble, and it climbs cliffs of one level, slowly. While it climbs it can't fight. It wades, too. It needs gaps of two cells.
 
-Water gets deeper with every cell from the shore, and is shallow for the first two. While you plan, the pale water is shallow and the dark water is too deep. All of your units wade, slowly, and those on foot only where it is quicker than walking around. They can fight in water, but end their way on the shore. The locals never follow.
+Water gets deeper with every cell from the shore, and is shallow for the first two. While you plan, a pale line marks the shore, and a blue line runs around the dark water that is too deep. All of your units wade, slowly, and those on foot only where it is quicker than walking around. They can fight in water, but end their way on the shore. The locals never follow.
 
 Nobody crosses deep water, solid rock or cliffs of two levels. An Elevator gets everybody up and down a cliff, if there is room at both ends. Units take it by themselves when that is shorter.
 

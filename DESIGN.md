@@ -55,7 +55,7 @@ Every run gets a new map of 192 by 192 cells, made from a number. The number is 
 - **Kinds of trees**: loose trees are broad with flat caps, and dense forests are tall spires. So one can tell from above what blocks the way.
 - **Loose trees and rocks** don't stop anybody and can be built over. Dense forest and solid rock are gathered from at their edge. Within 14 cells of the middle of the map only the starting deposits are in the way.
 - **Dense forest can be cleared** by woodcutters; see below. That opens it for good, for enemies too. Rock outcrops can't be cleared, only used up.
-- **The ground looks finer than its cells**: colors have sixteen hard pixels per cell and ragged edges, without soft blends, and hills are smooth curves. While planning, the exact cells and the grid show.
+- **The ground looks finer than its cells**: colors have sixteen hard pixels per cell and ragged edges, without soft blends, and hills are smooth curves. While planning, the exact cells and the grid show. Water keeps its shores and foam, and lines show its exact cells.
 - **Buildings flatten the ground.** A building stands on a level plane, at the median height of the cells under it before anything was built. Over three cells around it, the ground slopes back to its natural height, but not beyond a cliff or a lake: a tower on a cliff leaves the ground below alone. A line of walls steps down a hill, because each wall has its own plane.
 - The shape only depends on which buildings stand, not on their order. Removing a building brings the ground back. The ground is prepared as soon as a site is marked, and a planned building already shows it.
 - Flattening never changes cliffs and lakes, so it can't open a way through.
@@ -589,7 +589,7 @@ Nothing makes a unit as tough as a wall: 95% of one is the most.
 | Legs | Strider | Yes | Climbs one level, slowly and without fighting | Up to 2 deep, at 60% speed | No | 2 cells |
 | Giant | Behemoth | Yes | No | Up to 2 deep, at 60% speed | Tramples a way that stays open for everybody | 3 cells |
 
-- **Water gets one deeper with every cell from the shore.** While planning, water that is up to 2 deep is pale, and deeper water is dark. All units wade through the pale water, but locals never follow. Those on foot do it when it is quicker than going around. They sink in and can fight there, but don't stay: whoever is sent somewhere or stopped ends on the shore.
+- **Water gets one deeper with every cell from the shore.** While planning, a pale line follows the exact shore, and a blue line runs around the darker water that is more than 2 deep. All units wade through the water between the two, but locals never follow. Those on foot do it when it is quicker than going around. They sink in and can fight there, but don't stay: whoever is sent somewhere or stopped ends on the shore.
 - **Wading shows**: rings spread from every step and add up to a wake, and drops fly up. Larger units stir up more.
 - Units that are sent together take a way that all of them can take, if there is one.
 - If somebody can't get all the way, a message says so and what stops them.

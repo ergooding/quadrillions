@@ -25,7 +25,7 @@
 ## Must stay in sync
 
 - `Terrain._height_in` and `ground_heights.gdshaderinc` are the same formula. Change both.
-- `MapData.depth_at` and the `shore` texture of the ground both come from `MapData.distances`. While planning, `ground.gdshader` draws water darker where it is deeper than `Travel.wades` of the giant. Everybody who wades must have the same limit, or that is wrong for somebody.
+- `MapData.depth_at` and the `shore` texture of the ground both come from `MapData.distances`. While planning, `ground.gdshader` draws a blue line around water, and darkens it, where it is deeper than `Travel.wades` of the giant. Everybody who wades must have the same limit, or that is wrong for somebody.
 - `Terrain.water_level` and `bank` in `ground.gdshader` are the same curve, once by depth and once by the distance to the shore, which is half a cell less.
 - `DETAIL` in `ground_field.gd` and `DETAIL` in `ground.gdshader` are the same number.
 - **The terrain only changes through `Terrain.clear`.** Whatever keeps a copy must listen to `Terrain.cleared` for what stands there (`Economy`, the ground's textures, `SceneryField`, the minimap), or `Terrain.opened` for where one can walk (the navmesh, `FlowGround`).
@@ -39,4 +39,4 @@
 - **What gets removed leaves something behind**: the `remains` of a `SceneryData`, a type of its own that is only a look. Every type that holds a deposit needs one. `SceneryField` draws it where the thing was.
 - **Clutter** (grass, reeds, pebbles, crags) is only a look, and is set in the `TerrainType`, as are `puddles` and `stones`. It must not look like something to collect.
 - **The ground is made of hard pixels.** In `ground.gdshader`, work with `fine`, not `cell`, and use `step` or `stepped` instead of `smoothstep` between colors. Only what `paint` takes from `ground.png` goes by `cell`, because that texture has hard pixels of its own, twice as fine.
-- **The look may round things off, but planning must show the true cells.** The ragged shores in `ground.gdshader` become cells while `planning` is 1. Do the same with whatever you add.
+- **The look may round things off, but planning must show the true cells.** The ragged shores in `ground.gdshader` become cells while `planning` is 1. Water keeps its natural look then, and `water_lines` draws the true edges over it. Do one or the other with whatever you add.
