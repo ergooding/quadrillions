@@ -17,6 +17,10 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-30
 
+### The first harvest of a world is brutal, and then it trickles
+- **Decided by Evan:** the first harvest of a world is brutal and exhausting. From then on it is a slow trickle, while the world is subjugated. So what held worlds bring in stays small and doesn't go up with the amounts that missions ship.
+- **Why:** the larger amounts are there to balance the higher number of locals.
+
 ### Locals die dramatically, and giants fall apart as they get hurt
 - **Decided by Evan:** every enemy, light and giant, dies as extravagantly as the player's units do, whatever kills it. Deaths by explosives and by other weapons must be clearly different (#69). One can see the very large enemies fall apart as they get closer to death.
 - **Result:** in `main`, for all 24 kinds. Explosions tear them into charred pieces that fly far and trail smoke. Other weapons make them spin, fall, lose their head, fly off or come apart in two halves, with fluid instead of smoke. Those on fire flail about. The ram, the Sun Mirror, the Steam Tank, the knight, the automaton and the walker lose their parts one by one while they fight, down to the crew inside, then smoke and burn. Machines blow up in the end.

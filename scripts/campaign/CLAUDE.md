@@ -12,5 +12,6 @@
 - **A new world is explored, and a held one defended.** Missions of a kind of world must use a mode that `waits_for_contact`, and the `uprisings` of the recipe one that doesn't.
 - **Dice have their own seeds.** Don't draw from those of `_make_sector` for something new, or saved sectors change.
 - **The tutorial takes the place of one world** after all dice are rolled (`Campaign.lesson`), so the rest of a sector is the same with and without it.
+- **Held worlds only trickle**, by Evan's decision: the first harvest is what brings in a lot. Don't raise `yields` to match what missions ship.
 - **Orbit**: what was sent up is safe, and what is on its way is not. Whatever makes a pad launch goes through `Orbit.order`, by hand or by its schedule.
 - Every world must stay reachable from the outer ring, whatever the seed.
