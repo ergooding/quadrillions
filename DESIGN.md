@@ -51,7 +51,7 @@ Every run gets a new map of 192 by 192 cells, made from a number. The number is 
   6. **Local settlements**: three to five, or as many as the world of a campaign says, on level ground with many deposits around it, or on flat, firm land by a lake. They clear the ground they settle on, lie at least 75 cells from the middle of the landing circle and keep their distance from each other, and there is always a way between them and the Town Hall. The better the spot, the more buildings; see "Local buildings".
   7. **Territories** of large locals, eight in the wild and one beside about half of the settlements.
 - **Ramps are the only ways up and down**, except for elevators and units that climb. Any slope steeper than a ramp is a cliff. Ramps are brown and stony, and can be built on, so they are good places to close or to guard.
-- **Cliffs, lakes, dense forests and rock outcrops are closed** to locals and to almost all units (see "Ways to move"), and nothing can be built on them. So they split the swarms, and can be part of a maze.
+- **Cliffs, lakes, dense forests and rock outcrops are closed** to locals and to most units, though all units wade through shallow water (see "Ways to move"), and nothing can be built on them. So they split the swarms, and can be part of a maze.
 - **Kinds of trees**: loose trees are broad with flat caps, and dense forests are tall spires. So one can tell from above what blocks the way.
 - **Loose trees and rocks** don't stop anybody and can be built over. Dense forest and solid rock are gathered from at their edge. Within 14 cells of the middle of the map only the starting deposits are in the way.
 - **Dense forest can be cleared** by woodcutters; see below. That opens it for good, for enemies too. Rock outcrops can't be cleared, only used up.
@@ -583,12 +583,13 @@ Nothing makes a unit as tough as a wall: 95% of one is the most.
 ## Ways to move
 | Way | Who | Mire | Cliffs | Water | Dense forest | Needs a gap of |
 |---|---|---|---|---|---|---|
-| On foot | Squads, Stalkers, all workers | Half speed | No | No | No | 1 cell |
-| Wheels | Lobber, Impaler, Mender, Martyr | No | No, and slow on ramps | No | No | 2 cells |
+| On foot | Squads, Stalkers, all workers | Half speed | No | Up to 2 deep, at 60% speed | No | 1 cell |
+| Wheels | Lobber, Impaler, Mender, Martyr | No | No, and slow on ramps | Up to 2 deep, at 60% speed | No | 2 cells |
 | Legs | Strider | Yes | Climbs one level, slowly and without fighting | Up to 2 deep, at 60% speed | No | 2 cells |
 | Giant | Behemoth | Yes | No | Up to 2 deep, at 60% speed | Tramples a way that stays open for everybody | 3 cells |
 
-- **Water gets one deeper with every cell from the shore.** While planning, water that is up to 2 deep is pale, and deeper water is dark. Those who wade sink in and can fight, but don't stay: they stop on the shore.
+- **Water gets one deeper with every cell from the shore.** While planning, water that is up to 2 deep is pale, and deeper water is dark. All units wade through the pale water, but locals never follow. Those on foot do it when it is quicker than going around. They sink in and can fight there, but don't stay: whoever is sent somewhere or stopped ends on the shore.
+- **Wading shows**: rings spread from every step and add up to a wake, and drops fly up. Larger units stir up more.
 - Units that are sent together take a way that all of them can take, if there is one.
 - If somebody can't get all the way, a message says so and what stops them.
 

@@ -303,6 +303,7 @@ func _paint_terrain() -> void:
 	_ground_material.set_shader_parameter("terrain_tint", tint)
 	_ground_material.set_shader_parameter("terrain_traits", traits)
 	_ground_material.set_shader_parameter("shore", ImageTexture.create_from_image(_shore))
+	_ground_material.set_shader_parameter("water_drop", Terrain.WATER_DROP)
 	_ground_material.set_shader_parameter(
 		"wadeable", (load("res://resources/travel/giant.tres") as Travel).wades)
 	_ground_material.set_shader_parameter("ground_tint", _setup.world_type.ground_tint)
@@ -692,6 +693,11 @@ func _build_units() -> void:
 	_unit_manager.horde_manager = _horde_manager
 	_unit_manager.shots = _shots
 	_unit_manager.crowd_shade = _crowd_shade
+	var wading := Wading.new(_ground_material.get_shader_parameter("shore"))
+	wading.name = "Wading"
+	wading.process_mode = Node.PROCESS_MODE_PAUSABLE
+	add_child(wading)
+	_unit_manager.wading = wading
 	add_child(_unit_manager)
 	_unit_manager.deaths.came_down.connect(_camera_rig.shake)
 	_horde_manager.deaths.came_down.connect(_camera_rig.shake)

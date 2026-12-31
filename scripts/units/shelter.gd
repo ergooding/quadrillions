@@ -134,16 +134,20 @@ static func is_gap(cell: Vector2i) -> bool:
 
 
 ## How many cells it is from one closed side to the other where that is shortest, or one more than
-## most.
-static func width_at(cell: Vector2i, most: int) -> int:
-	return mini(_width_along(cell, Vector2i.RIGHT, most), _width_along(cell, Vector2i.DOWN, most))
+## most. Shallow water is only open to those who go through it.
+static func width_at(cell: Vector2i, most: int, wades: bool = false) -> int:
+	return mini(
+		_width_along(cell, Vector2i.RIGHT, most, wades),
+		_width_along(cell, Vector2i.DOWN, most, wades))
 
 
-static func _width_along(cell: Vector2i, axis: Vector2i, most: int) -> int:
+static func _width_along(cell: Vector2i, axis: Vector2i, most: int, wades: bool) -> int:
 	var wide := 1
 	for way: Vector2i in [axis, -axis]:
 		var next := cell + way
-		while wide <= most and BuildGrid.is_free(next):
+		while wide <= most and (
+			BuildGrid.is_free(next) or (wades and NavManager.is_shallow(next))
+		):
 			wide += 1
 			next += way
 	return wide

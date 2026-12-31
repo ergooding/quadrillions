@@ -63,6 +63,8 @@ class Member:
 
 var data: UnitData = null
 var members: Array[Member] = []
+## What ground they cross, or null.
+var travel: Travel = null
 
 ## What they fight with, or null.
 var _attack: AttackAbility = null
@@ -77,6 +79,8 @@ func _init(p_data: UnitData, at: Vector3, count: KillCount) -> void:
 	data = p_data
 	_count = count
 	_attack = AttackAbility.of(data)
+	var move := MoveAbility.of(data)
+	travel = move.travel if move != null else null
 	for i: int in range(data.members):
 		_add_member(at)
 
@@ -161,7 +165,7 @@ func follow(leader: Vector3) -> void:
 ## Have the whole column step to the side with its leader, except for who has no room there.
 func step_aside(step: Vector3) -> void:
 	for i: int in range(_trail.size()):
-		if NavManager.is_open_line(_trail[i] + step, _trail[i] + step):
+		if NavManager.is_open_line(_trail[i] + step, _trail[i] + step, travel):
 			_trail[i] += step
 
 
@@ -246,7 +250,7 @@ func walk(speed: float, leash: float, delta: float) -> void:
 				if not _is_in_line:
 					side = side.rotated(Vector3.UP, (i - members.size() * 0.5) * CROWD_ANGLE)
 				var out := (at + side - to).limit_length(leash)
-				if BuildGrid.is_free(BuildGrid.world_to_cell(to + out)):
+				if NavManager.is_open_to(BuildGrid.world_to_cell(to + out), travel):
 					to += out
 			_face(member, at - member.position)
 		var offset := to - member.position
@@ -255,7 +259,7 @@ func walk(speed: float, leash: float, delta: float) -> void:
 				_face(member, offset)
 			var next := member.position.move_toward(to, speed * HURRY * delta)
 			# Whoever goes at an enemy doesn't cut through walls.
-			if member.target == null or BuildGrid.is_free(BuildGrid.world_to_cell(next)):
+			if member.target == null or NavManager.is_open_to(BuildGrid.world_to_cell(next), travel):
 				member.position = next
 
 

@@ -36,6 +36,17 @@ This changes the tone of the lines under "A quip after every research".
 - **Result:** in `main`. About two thirds of the lines are new, for every technology and every upgrade of a unit. How to write them is under "Comms lines" in `scripts/help/CLAUDE.md`.
 - **Unconfirmed:** each of the lines. That it is still the quartermaster, who doesn't notice the puns, instead of a cackling host. That about a third of the old lines stay, those that say what the research does and those that were already grim. That the tutorial, the landing, the sector and the stories in the Handbook keep their tone.
 
+### All units wade through shallow water
+This extends "Giants wade through shallow water" to everybody the player commands (#88).
+- **Decided by Evan:** all units can walk through shallow water, and the water shows effects as they move through it.
+- **Result:** in `main`.
+- **Unconfirmed:**
+  - "All units" means the player's, workers included. Locals still go around, so lakes keep splitting the swarms, and the Juggernaut is a building and stays out.
+  - The limits are those of the giants: up to 2 deep, at 60% speed. Whoever is sent somewhere ends on the shore.
+  - Units on foot only go through water when that is quicker than around it.
+  - They can shoot from the water, where locals who fight hand to hand can't follow. Stopped there, they walk ashore, unless they are fighting.
+  - The look: they sink in up to the waist, rings spread from their steps and add up to a wake, and drops fly up, more from larger ones. There is no sound for it yet.
+
 ### What missions ship ramps up through the campaign
 This changes "Infrastructure costs more, and every shipping mission asks for more" for the outer rings.
 - **Decided by Evan:** the amounts to send to orbit are better now late in the campaign, but too high early on, so they get a ramp too.

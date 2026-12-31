@@ -119,7 +119,9 @@ func add(push: Vector3) -> void:
 ## Whether somebody who flies can get to a cell.
 static func _is_open(x: int, y: int, is_native: bool) -> bool:
 	var cell := Vector2i(x, y)
-	return BuildGrid.is_free(cell) and not (is_native and BuildGrid.stand_at(cell) != null)
+	if is_native:
+		return BuildGrid.is_free(cell) and BuildGrid.stand_at(cell) == null
+	return BuildGrid.is_free(cell) or NavManager.is_shallow(cell)   # units wade out again
 
 
 ## For a saved game. There is none for somebody who isn't thrown.

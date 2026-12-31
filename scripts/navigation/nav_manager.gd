@@ -3,8 +3,9 @@
 ## when buildings change. Enemies don't use it; they follow a FlowField.
 ##
 ## The mesh is flat and made straight from the grid: the open ground of the map, with
-## the buildings cut out. So units and enemies obey the same walls, gaps and cliffs. Whoever
-## can't use it, because they are wider or climb, gets a WayGrid instead: see Travel.
+## the buildings cut out. So units and enemies obey the same walls, gaps and cliffs. A second one
+## has the shallow water too, for units on foot, as natives don't wade. Whoever can't use these,
+## because they are wider or climb, gets a WayGrid instead: see Travel.
 extends Node
 
 ## Emitted once a navmesh bake fully completes.
@@ -20,6 +21,10 @@ const NEAR: float = 3.0
 const WALL_ROOM: float = 0.25
 ## A ride counts as much as walking this far, with the wait.
 const RIDE_COST: float = 9.0
+## How far apart the spots on a way are that are looked at for water, in cells.
+const LOOK_STEP: float = 0.5
+## Those on foot. How deep they wade decides which water is shallow.
+const FOOT: Travel = preload("res://resources/travel/foot.tres")
 
 ## The elevators that work now. Elevators keeps this list.
 var lifts: Array[Lift] = []
@@ -35,9 +40,18 @@ var _areas: OpenAreas = null
 ## The open ground, as triangles.
 var _ground: PackedVector3Array = PackedVector3Array()
 
+## The same for those who wade, all empty on a map without shallow water. 1 for each shallow cell.
+var _shallows: PackedByteArray = PackedByteArray()
+var _wading_ground: PackedVector3Array = PackedVector3Array()
+var _wading_mesh: NavigationMesh = null
+var _wading_map: RID = RID()
+var _wading_region: RID = RID()
+var _wading_areas: OpenAreas = null
+
 ## Debounce: avoid queuing multiple bakes in the same frame.
 var _bake_pending: bool = false
 var _is_baking: bool = false
+var _bakes_left: int = 0
 var _bake_started: int = 0
 
 ## Set when a bake is requested while another is still running. Godot rejects
@@ -55,6 +69,7 @@ func _ready() -> void:
 	Terrain.opened.connect(func(cells: Array[Vector2i]) -> void:
 		for cell: Vector2i in cells:
 			_ground.append_array(_rectangle(cell.x, cell.y, cell.x + 1, cell.y + 1))
+			_wading_ground.append_array(_rectangle(cell.x, cell.y, cell.x + 1, cell.y + 1))
 		for grid: WayGrid in _grids.values():
 			grid.open(cells))
 
@@ -65,7 +80,57 @@ func register_nav_region(region: NavigationRegion3D) -> void:
 	nav_region = region
 	_areas = null
 	_grids.clear()
-	_ground = _open_ground()
+	_ground = _open_ground(Terrain.is_closed)
+	_forget_wading()
+	_find_shallows()
+
+
+## Make what those who wade need, if there is any shallow water.
+func _find_shallows() -> void:
+	var size := BuildGrid.GRID_SIZE
+	_shallows.resize(size * size)
+	_shallows.fill(0)
+	var water := Terrain.map.water_cells()
+	for i: int in range(water.size()):
+		var cell := Vector2i(i % size, i / size)
+		if water[i] == 1 and FOOT.pace_on(cell) > 0.0:
+			_shallows[i] = 1
+	if not _shallows.has(1):
+		return
+	_wading_ground = _open_ground(func(cell: Vector2i) -> bool:
+		return Terrain.is_closed(cell) and not is_shallow(cell))
+	_wading_mesh = nav_region.navigation_mesh.duplicate()
+	_wading_map = NavigationServer3D.map_create()
+	NavigationServer3D.map_set_cell_size(_wading_map, _wading_mesh.cell_size)
+	NavigationServer3D.map_set_cell_height(_wading_map, _wading_mesh.cell_height)
+	NavigationServer3D.map_set_active(_wading_map, true)
+	_wading_region = NavigationServer3D.region_create()
+	NavigationServer3D.region_set_map(_wading_region, _wading_map)
+
+
+func _forget_wading() -> void:
+	for what: RID in [_wading_region, _wading_map]:
+		if what.is_valid():
+			NavigationServer3D.free_rid(what)
+	_wading_region = RID()
+	_wading_map = RID()
+	_wading_mesh = null
+	_wading_areas = null
+	_shallows.clear()
+	_wading_ground.clear()
+
+
+## True for water that units can wade through.
+func is_shallow(cell: Vector2i) -> bool:
+	return (
+		BuildGrid.contains(cell) and not _shallows.is_empty()
+		and _shallows[cell.y * BuildGrid.GRID_SIZE + cell.x] == 1)
+
+
+## True if somebody who travels in some way can be on a cell for a moment, also in water. Where
+## they can stay is what BuildGrid.is_free says. For those one cell wide.
+func is_open_to(cell: Vector2i, travel: Travel) -> bool:
+	return BuildGrid.is_free(cell) or (travel != null and travel.wades > 0.0 and is_shallow(cell))
 
 
 ## Trigger a navmesh bake. Debounced to one bake per frame.
@@ -87,28 +152,48 @@ func _do_bake() -> void:
 	_bake_started = Telemetry.now()
 	var source := NavigationMeshSourceGeometryData3D.new()
 	source.add_faces(_ground, Transform3D.IDENTITY)
+	var wading_source := NavigationMeshSourceGeometryData3D.new()
+	if _wading_mesh != null:
+		wading_source.add_faces(_wading_ground, Transform3D.IDENTITY)
 	var closed := BuildGrid.closed_ground.duplicate()
 	closed.resize(BuildGrid.GRID_SIZE * BuildGrid.GRID_SIZE)   # it may still be empty
 	for footprint: Rect2i in BuildGrid.closing_footprints():
 		var from := footprint.position
 		var to := footprint.end
-		source.add_projected_obstruction(PackedVector3Array([
+		var outline := PackedVector3Array([
 			Vector3(from.x, 0.0, from.y), Vector3(to.x, 0.0, from.y),
 			Vector3(to.x, 0.0, to.y), Vector3(from.x, 0.0, to.y),
-		]), -1.0, 2.0, false)
+		])
+		source.add_projected_obstruction(outline, -1.0, 2.0, false)
+		if _wading_mesh != null:
+			wading_source.add_projected_obstruction(outline, -1.0, 2.0, false)
 		for y: int in range(from.y, to.y):
 			for x: int in range(from.x, to.x):
 				closed[y * BuildGrid.GRID_SIZE + x] = 1
 	var areas := OpenAreas.new(closed, BuildGrid.GRID_SIZE)
-	# This runs on a background thread.
+	var wading_areas: OpenAreas = null
+	if _wading_mesh != null:
+		var at := _shallows.find(1)
+		while at != -1:
+			closed[at] = 0
+			at = _shallows.find(1, at + 1)
+		wading_areas = OpenAreas.new(closed, BuildGrid.GRID_SIZE)
+	# These run on background threads.
+	var on_finished := _on_bake_finished.bind(nav_region, areas, wading_areas)
+	_bakes_left = 1 if _wading_mesh == null else 2
 	NavigationServer3D.bake_from_source_geometry_data_async(
-		nav_region.navigation_mesh, source, _on_bake_finished.bind(nav_region, areas)
-	)
+		nav_region.navigation_mesh, source, on_finished)
+	if _wading_mesh != null:
+		NavigationServer3D.bake_from_source_geometry_data_async(
+			_wading_mesh, wading_source, on_finished)
 
 
 ## The region has no type here: it may be freed by now, if the player left the run meanwhile, and
 ## Godot doesn't call a function at all with something freed for a typed argument.
-func _on_bake_finished(region: Variant, areas: OpenAreas) -> void:
+func _on_bake_finished(region: Variant, areas: OpenAreas, wading_areas: OpenAreas) -> void:
+	_bakes_left -= 1
+	if _bakes_left > 0:
+		return
 	_is_baking = false
 	Telemetry.note("navmesh, in the background", _bake_started)
 	if _rebake_needed:
@@ -121,19 +206,27 @@ func _on_bake_finished(region: Variant, areas: OpenAreas) -> void:
 	# Announcing it sooner lets units path through walls that were just built.
 	await get_tree().physics_frame
 	await get_tree().physics_frame
+	if nav_region != region:
+		return
+	if wading_areas != null:
+		# Taking one up is most of the work in a frame, so they take turns.
+		NavigationServer3D.region_set_navigation_mesh(_wading_region, _wading_mesh)
+		await get_tree().physics_frame
+		await get_tree().physics_frame
 	if nav_region == region:
 		_areas = areas
+		_wading_areas = wading_areas
 		navmesh_updated.emit()
 
 
 ## Two triangles for each rectangle of open cells, with as few rectangles as a simple
 ## search finds.
-func _open_ground() -> PackedVector3Array:
+func _open_ground(is_closed: Callable) -> PackedVector3Array:
 	var size := BuildGrid.GRID_SIZE
 	var done := PackedByteArray()
 	done.resize(size * size)
 	var is_open := func(x: int, y: int) -> bool:
-		return done[y * size + x] == 0 and not Terrain.is_closed(Vector2i(x, y))
+		return done[y * size + x] == 0 and not is_closed.call(Vector2i(x, y))
 	var result := PackedVector3Array()
 	for y: int in range(size):
 		for x: int in range(size):
@@ -180,17 +273,72 @@ func _find_walk(from: Vector3, to: Vector3, travel: Travel) -> PackedVector3Arra
 		return PackedVector3Array()
 	if travel != null and not travel.is_plain():
 		return _grid_for(travel).find_path(from, to)
-	var map := nav_region.get_navigation_map()
+	if not _wades(travel):
+		return _find_on_foot(from, to, false)
+	var wading := _find_on_foot(from, to, true)
+	var in_water := _length_in_water(from, wading)
+	if in_water == 0.0:
+		return wading
+	if is_shallow(BuildGrid.world_to_cell(wading[-1])):
+		# It ends as close as one gets to a spot that can't be reached. Nobody stays in water.
+		to = BuildGrid.cell_to_world_center(
+			BuildGrid.nearest_free_cell(BuildGrid.world_to_cell(wading[-1])), Vector2i.ONE)
+		wading = _find_on_foot(from, to, true)
+		in_water = _length_in_water(from, wading)
+	if is_shallow(BuildGrid.world_to_cell(from)):
+		return wading
+	# Around the water, if that is as quick.
+	var around := _find_on_foot(from, to, false)
+	if around.is_empty() or around[-1].distance_to(wading[-1]) > CLOSE:
+		return wading
+	var slower: float = 1.0 / travel.pace_on(_first_in_water(from, wading)) - 1.0
+	var is_quicker := _length_of(from, wading) + in_water * slower < _length_of(from, around)
+	return wading if is_quicker else around
+
+
+## True for those on foot who can go through shallow water, where there is any.
+func _wades(travel: Travel) -> bool:
+	return travel != null and travel.wades > 0.0 and _wading_map.is_valid()
+
+
+## How much of a way leads through water.
+func _length_in_water(from: Vector3, path: PackedVector3Array) -> float:
+	var result := 0.0
+	for point: Vector3 in path:
+		var length := from.distance_to(point)
+		var steps := ceili(length / LOOK_STEP)
+		for i: int in range(steps):
+			if is_shallow(BuildGrid.world_to_cell(from.lerp(point, (i + 0.5) / steps))):
+				result += length / steps
+		from = point
+	return result
+
+
+func _first_in_water(from: Vector3, path: PackedVector3Array) -> Vector2i:
+	for point: Vector3 in path:
+		var steps := ceili(from.distance_to(point) / LOOK_STEP)
+		for i: int in range(steps):
+			var cell := BuildGrid.world_to_cell(from.lerp(point, (i + 0.5) / steps))
+			if is_shallow(cell):
+				return cell
+		from = point
+	return BuildGrid.world_to_cell(from)
+
+
+## The shortest way over one of the two navmeshes.
+func _find_on_foot(from: Vector3, to: Vector3, wading: bool) -> PackedVector3Array:
+	var map := _wading_map if wading else nav_region.get_navigation_map()
 	if NavigationServer3D.map_get_iteration_id(map) == 0:
 		return PackedVector3Array()   # the run has only just started
 	# A building may have been placed on top of who is asking. Step out of it first.
-	var start := standable(from)
+	var start := standable(from, FOOT if wading else null)
 	# If there is no way, go to where it would end. Searching for one goes over the whole map.
-	if _areas != null:
-		var area := _areas.area_at(BuildGrid.world_to_cell(start))
-		var goal := _areas.area_at(BuildGrid.world_to_cell(to))
+	var areas := _wading_areas if wading else _areas
+	if areas != null:
+		var area := areas.area_at(BuildGrid.world_to_cell(start))
+		var goal := areas.area_at(BuildGrid.world_to_cell(to))
 		if area != OpenAreas.NONE and area != goal:
-			to = _areas.nearest_in(area, to)
+			to = areas.nearest_in(area, to)
 	var path := NavigationServer3D.map_get_path(map, start, to, true)
 	for i: int in range(path.size()):
 		path[i].y = 0.0
@@ -203,9 +351,10 @@ func _find_walk(from: Vector3, to: Vector3, travel: Travel) -> PackedVector3Arra
 ## It takes far less time than find_path. True can still mean that there is no way, and always is
 ## the answer for those who don't travel like people on foot.
 func may_reach(from: Vector3, cells: Rect2i, reach: float, travel: Travel = null) -> bool:
-	if _areas == null or (travel != null and not travel.is_plain()):
+	var areas := _wading_areas if _wades(travel) else _areas
+	if areas == null or (travel != null and not travel.is_plain()):
 		return true
-	var own := _areas.area_at(BuildGrid.world_to_cell(standable(from)))
+	var own := areas.area_at(BuildGrid.world_to_cell(standable(from, travel)))
 	if own == OpenAreas.NONE:
 		return true
 	var within := {own: true}
@@ -213,8 +362,8 @@ func may_reach(from: Vector3, cells: Rect2i, reach: float, travel: Travel = null
 	while has_grown:
 		has_grown = false
 		for lift: Lift in lifts:
-			var foot := _areas.area_at(BuildGrid.world_to_cell(lift.foot))
-			var head := _areas.area_at(BuildGrid.world_to_cell(lift.head))
+			var foot := areas.area_at(BuildGrid.world_to_cell(lift.foot))
+			var head := areas.area_at(BuildGrid.world_to_cell(lift.head))
 			if foot == OpenAreas.NONE or head == OpenAreas.NONE:
 				continue   # it stands where the navmesh doesn't know it yet
 			if within.has(foot) != within.has(head):
@@ -227,15 +376,17 @@ func may_reach(from: Vector3, cells: Rect2i, reach: float, travel: Travel = null
 			var gap := Vector2(
 				maxi(maxi(cells.position.x - x - 1, x - cells.end.x), 0),
 				maxi(maxi(cells.position.y - y - 1, y - cells.end.y), 0))
-			if gap.length() <= reach and within.has(_areas.area_at(Vector2i(x, y))):
+			if gap.length() <= reach and within.has(areas.area_at(Vector2i(x, y))):
 				return true
 	return false
 
 
 func _grid_for(travel: Travel) -> WayGrid:
-	if not _grids.has(travel.id):
-		_grids[travel.id] = WayGrid.new(travel)
-	return _grids[travel.id]
+	# A group from an older saved game may not wade yet.
+	var id := travel.id if travel.wades > 0.0 else travel.id + ", dry"
+	if not _grids.has(id):
+		_grids[id] = WayGrid.new(travel)
+	return _grids[id]
 
 
 ## The best way over any number of elevators, or the direct one if that is as good. It goes
@@ -340,7 +491,7 @@ func standable(at: Vector3, travel: Travel = null) -> Vector3:
 	if travel != null and not travel.is_plain():
 		return _grid_for(travel).standable(at)
 	var cell := BuildGrid.world_to_cell(at)
-	if BuildGrid.is_free(cell):
+	if is_open_to(cell, travel):
 		return at
 	return BuildGrid.cell_to_world_center(BuildGrid.nearest_free_cell(cell), Vector2i.ONE)
 
@@ -356,7 +507,7 @@ func is_open_line(from: Vector3, to: Vector3, travel: Travel = null) -> bool:
 		for corner: Vector3 in [
 			Vector3(1, 0, 1), Vector3(1, 0, -1), Vector3(-1, 0, 1), Vector3(-1, 0, -1)
 		]:
-			if not BuildGrid.is_free(BuildGrid.world_to_cell(at + corner * WALL_ROOM)):
+			if not is_open_to(BuildGrid.world_to_cell(at + corner * WALL_ROOM), travel):
 				return false
 	return true
 
@@ -366,6 +517,7 @@ func is_open_line(from: Vector3, to: Vector3, travel: Travel = null) -> bool:
 func reset() -> void:
 	nav_region = null
 	_areas = null
+	_forget_wading()
 	lifts.clear()
 	_grids.clear()
 	_bake_pending = false

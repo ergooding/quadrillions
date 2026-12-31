@@ -73,6 +73,8 @@ var elevators: Elevators = null
 
 ## Where the crowd darkens the ground and each other, or null.
 var crowd_shade: CrowdShade = null
+## Shows how they stir up the water, or null.
+var wading: Wading = null
 
 var units: Array[PlayerUnit] = []
 
@@ -633,7 +635,7 @@ func _begin_order(unit: PlayerUnit, order: PlayerUnit.Order) -> void:
 func _stay(unit: PlayerUnit) -> void:
 	unit.is_off_duty = true
 	if unit.block == null:
-		unit.post = unit.position
+		unit.post = Shelter.snap(unit.position)   # nobody stays in water
 	elif not BuildGrid.has_stand(unit) or unit.stand.is_empty():
 		_plan_stand(unit, unit.position)
 	unit.mover.follow(PackedVector3Array())
@@ -879,7 +881,7 @@ func _think(unit: PlayerUnit) -> void:
 		unit.prey = null
 		unit.order = unit.order_at_rest()
 		unit.is_under_way = false
-		unit.post = unit.position
+		unit.post = Shelter.snap(unit.position)
 		if unit.block != null:
 			_plan_stand(unit, unit.position)
 	_traits.think(unit)
@@ -974,7 +976,9 @@ func _choose_target(unit: PlayerUnit) -> HordeUnit:
 			in_reach_distance = distance
 		elif chases and (
 			middle.distance_squared_to(enemy.position) <= guard_sq
-			and horde_manager.may_connect(unit.position, enemy.position)
+			and (
+				horde_manager.may_connect(unit.position, enemy.position)
+				or NavManager.is_shallow(BuildGrid.world_to_cell(unit.position)))
 		):
 			near_post.append(enemy)
 	var from := unit.position
@@ -1178,9 +1182,11 @@ func _go_to_room(unit: PlayerUnit, delta: float) -> void:
 	if unit.room_at == Vector3.INF:
 		return
 	var next := unit.position.move_toward(unit.room_at, unit.mover.speed * unit.mover.ground_pace * delta)
-	if next.is_equal_approx(unit.room_at) or not BuildGrid.is_free(BuildGrid.world_to_cell(next)):
+	if next.is_equal_approx(unit.room_at) or not NavManager.is_open_to(
+		BuildGrid.world_to_cell(next), unit.travel
+	):
 		unit.room_at = Vector3.INF
-	if BuildGrid.is_free(BuildGrid.world_to_cell(next)):
+	if NavManager.is_open_to(BuildGrid.world_to_cell(next), unit.travel):
 		unit.position = next
 
 
@@ -1248,7 +1254,7 @@ func _separate(delta: float) -> void:
 		var moved := unit.position + push.normalized() * SEPARATION_SPEED * delta
 		# Leave the same room to buildings as the navmesh does.
 		var margin := push.normalized() * 0.25
-		if BuildGrid.is_free(BuildGrid.world_to_cell(moved + margin)):
+		if NavManager.is_open_to(BuildGrid.world_to_cell(moved + margin), unit.travel):
 			unit.position = moved
 
 
@@ -1333,6 +1339,8 @@ func _update_meshes(delta: float) -> void:
 		if unit.squad != null:
 			for member: Squad.Member in unit.squad.members:
 				var spot := unit.shown_at(member.position)
+				if wading != null and unit.depth > 0.0 and member.flight == null:
+					wading.wade(member, member.position, unit.depth, member.facing, unit.data.radius)
 				if member.flight != null:
 					(_models[unit.data] as PoseModel).put_flying(
 						member.pose, spot, member.flight, member.facing, 1.0, harm, pattern)
@@ -1341,6 +1349,8 @@ func _update_meshes(delta: float) -> void:
 					member.pose, spot.x, spot.y, spot.z, member.facing, 1.0, harm, pattern)
 			continue
 		var at := unit.shown_at(unit.position)
+		if wading != null and unit.depth > 0.0 and unit.flight == null:
+			wading.wade(unit, unit.position, unit.depth, unit.mover.facing, unit.data.radius)
 		if unit.flight != null:
 			(_models[unit.data] as PoseModel).put_flying(
 				unit.pose, at, unit.flight, unit.mover.facing, 1.0, harm, pattern)

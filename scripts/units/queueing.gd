@@ -174,5 +174,5 @@ static func _length_of(who: Variant) -> float:
 func _width_at(at: Vector3) -> int:
 	var cell := BuildGrid.world_to_cell(at)
 	if not _widths.has(cell):
-		_widths[cell] = Shelter.width_at(cell, NARROW)
+		_widths[cell] = Shelter.width_at(cell, NARROW, true)
 	return _widths[cell]

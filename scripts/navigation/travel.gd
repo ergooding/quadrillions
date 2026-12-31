@@ -25,7 +25,7 @@ extends Resource
 @export var climbs: float = 0.0
 
 ## Water that paces has a share for is waded through where it isn't deeper than this, in world
-## units. See MapData.depth_at.
+## units. Everybody who wades has the same limit. See MapData.depth_at.
 @export var wades: float = 0.0
 
 ## What is left of the speed through scattered things that block others, as scenery id ->
@@ -33,9 +33,10 @@ extends Resource
 @export var breaks: Dictionary = {}
 
 
-## True if the way is the same as for everybody on foot, so that the navmesh knows it.
+## True if the way is the same as for everybody on foot, so that a navmesh knows it. There is one
+## with and one without the shallow water.
 func is_plain() -> bool:
-	return width <= 1 and climbs == 0.0 and wades == 0.0 and breaks.is_empty() and not paces.values().has(0.0)
+	return width <= 1 and climbs == 0.0 and breaks.is_empty() and not paces.values().has(0.0)
 
 
 ## The share of the speed that is left on a cell of the map, or 0 if there is no way through.

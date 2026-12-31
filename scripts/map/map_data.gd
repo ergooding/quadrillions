@@ -46,6 +46,8 @@ var cleared: Dictionary = {}
 
 ## How deep the water is in every cell, worked out when it is first asked for.
 var _depths: PackedFloat32Array = PackedFloat32Array()
+## 1 for every cell with water in it or beside it.
+var _near_water: PackedByteArray = PackedByteArray()
 
 const SAVED: Array[StringName] = [
 	&"run_seed", &"home", &"heights", &"kinds", &"scenery", &"amounts", &"deposit_of",
@@ -91,12 +93,18 @@ func drop_at(cell: Vector2i) -> float:
 ## cell from the shore.
 func depth_at(cell: Vector2i) -> float:
 	if _depths.is_empty():
-		_depths = distances(water_cells(), 0)
+		_measure_water()
 	return _depths[cell.y * BuildGrid.GRID_SIZE + cell.x]
 
 
 ## The same at any spot, even between the middles of cells.
 func depth_near(at: Vector3) -> float:
+	# Every unit asks for every picture, and most are nowhere near water.
+	if _depths.is_empty():
+		_measure_water()
+	var here := BuildGrid.world_to_cell(at)
+	if not BuildGrid.contains(here) or _near_water[here.y * BuildGrid.GRID_SIZE + here.x] == 0:
+		return 0.0
 	var spot := Vector2(at.x, at.z) - Vector2.ONE * 0.5
 	var first := Vector2i(spot.floor())
 	var share := spot - Vector2(first)
@@ -106,6 +114,15 @@ func depth_near(at: Vector3) -> float:
 	return lerpf(
 		lerpf(of.call(0, 0), of.call(1, 0), share.x),
 		lerpf(of.call(0, 1), of.call(1, 1), share.x), share.y)
+
+
+func _measure_water() -> void:
+	var water := water_cells()
+	_depths = distances(water, 0)
+	var to_water := distances(water, 1)
+	_near_water.resize(water.size())
+	for i: int in range(water.size()):
+		_near_water[i] = 1 if to_water[i] < 1.5 else 0
 
 
 ## 1 for every cell under water, and 0 for the others.

@@ -48,7 +48,7 @@ If a type seems to need code of its own, what it does is probably a part that do
 - **Who stands in front is decided by parts**, in `Formation.row_of`: whether a type closes the way, can form a shield wall, attacks, blasts and shoots. A new type falls into a row by itself. Don't check for its id. The rows also say who passes whom on the way, in `Passing`, and who goes first through a narrow passage, in `Queueing`.
 - Whoever keeps a list of units must drop the dead ones, and use `release` on a unit whose work is done.
 - Units look around and find paths only in `_think`, every quarter of a second. Don't search for paths every frame.
-- Units on foot walk on the navmesh, and all others on a `WayGrid`; see [navigation](../navigation/CLAUDE.md). Both have the same walls and gaps as the enemies' flow. Find new paths after `NavManager.navmesh_updated`, not after `BuildGrid.buildings_changed`.
+- Units on foot walk on a navmesh that includes shallow water, and all others on a `WayGrid`; see [navigation](../navigation/CLAUDE.md). Both have the same walls and gaps as the enemies' flow. Find new paths after `NavManager.navmesh_updated`, not after `BuildGrid.buildings_changed`.
 - Every unit takes up supplies (`population`). `Training` counts them, including those in a queue.
 - **Gatherers go to the deposit nearest to their node first.** Only an order of the player changes that. Forestry comes before gathering, so `Gathering` lets go of a unit that has a job there.
 - **Dense forest is only cleared where the player asks for it**, because forests are part of the defenses. Two things open it besides that: gatherers who use up its last timber, and a giant on its way.
