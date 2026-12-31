@@ -363,6 +363,10 @@ static func _numbers(data: EntityData) -> String:
 				armor.standing * 100.0))
 	if data.breaks_walls:
 		lines.append("Can break a wall alone")
+	if data is EnemyData and data.needs_gap > 1:
+		lines.append("Needs a gap of %d cells between buildings, and breaks a wider one if there is none" % data.needs_gap)
+	elif data is EnemyData and data.likes_gap > 1:
+		lines.append("Fits through a gap of one cell, but rather takes one of %d if it isn't much further" % data.likes_gap)
 	var shield := ShieldAbility.of(data)
 	if shield != null:
 		lines.append("Takes %d%% off direct shots at %s within %s. Several add up to %d%% at most. Shells, explosions and blows get through" % [

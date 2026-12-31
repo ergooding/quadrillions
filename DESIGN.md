@@ -149,7 +149,7 @@ Clouds, rain and wind move across the map. They decide how fire spreads (see "Fi
 ## Planning and building
 Building relative to other buildings only works if the player can see the rules, so what is shown must come from the same code that decides what happens.
 
-- **What closes a gap**: locals fit through any gap of one cell. Buildings that touch only at a corner are closed. Walls and towers close up there with a piece of wall, and between other buildings a thin wall post is drawn to show it.
+- **What closes a gap**: most locals fit through any gap of one cell, and large ones need more (see "Room for the large ones" under "How enemies move"). Buildings that touch only at a corner are closed. Walls and towers close up there with a piece of wall, and between other buildings a thin wall post is drawn to show it.
 - **The building area**: everything must be placed within 28 cells of the Town Hall, or within 18 cells of a finished **Pilgrim's Waystation**. That is measured from the middle of the building, and all of what is placed must be inside. A Pilgrim's Waystation must be inside too, so the area grows outward step by step.
   - While planning, a blue line runs around the area. While placing, the ground outside is dark, on the minimap too, and what a Pilgrim's Waystation would add, or an unfinished one will, is tinted blue.
   - Locals go for a Pilgrim's Waystation like for other buildings. If it is lost, what was built around it stays and keeps working, but nothing new can be placed there.
@@ -391,9 +391,19 @@ The goals:
 ## How enemies move
 Enemies flow to the Town Hall like water down a drain. Every cell has a height, which is how long it takes to get to the Town Hall from there, and enemies run downhill.
 
-- **There are no dead ends.** The flow goes around buildings and through gaps, and always leads on. Walls are only attacked where every way is closed.
+- **There are no dead ends.** The flow goes around buildings and through gaps, and always leads on. Walls are only attacked where every way is closed, or too narrow for a large local.
 - **Other buildings are targets too**, at a lower priority than the Town Hall. Locals go for one if the way to it is at least 30 cells shorter than the way to the Town Hall (`target_distance` in a building's data file), and go on once it is gone. So buildings outside a long maze, or along it, need protection. The route preview outlines what they attack first. Walls are never targets, and neither are towers that are part of a wall.
 - **Weakest point**: in a closed base, the way in is the one that costs the least time, counting the full health of what stands in it. Damage doesn't change it, so the preview stays true during an attack. **Walls are stronger than any unit**, and than most buildings, so a gap closed by a unit gives way first unless it is a long way around. Towers are as strong as walls.
+- **Room for the large ones**: the size of a local says how wide a gap between buildings it needs. Everybody follows the quickest way that is wide enough, so one maze can lead the swarm and the war machines different ways.
+
+  | Size | Gap |
+  |---|---|
+  | Small, small-medium | One cell |
+  | Medium, medium-large | One cell, but it takes a gap of two if that isn't much further: each cell that is narrower counts as four more |
+  | Large | Two cells or more |
+  | Large-huge, huge | Three cells or more. No local is that large yet |
+
+  Where no way is wide enough, a large one breaks what is quickest to clear, usually a wall beside a gap, until it fits. The route preview marks the place. Only buildings and units that close the way make a gap too narrow: between cliffs, trees and water everybody fits, or somebody large could be stuck for good. One that gets walled in where it is too narrow breaks out.
 - **Momentum**: enemies take time to turn, so they swing wide around corners. Each type has its own.
 - **Terrain**: climbing takes longer, and mire is slow to cross, so streams bend around both if that is quicker. Ramps push enemies downhill. Because buildings flatten the ground, they change this too. The player's units don't feel any of it. Each enemy type can feel terrain more or less.
 - **Lanes**: every enemy keeps to a lane of its own and swings from side to side, so that a stream is several cells wide instead of a line. `spread` in an enemy's data file decides how wide. After running into something, it goes straight on for a second. The route preview shows seven of the lanes.

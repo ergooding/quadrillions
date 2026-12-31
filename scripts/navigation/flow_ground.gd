@@ -23,6 +23,9 @@ var momentum: float = 0.0
 var charge: ChargeAbility = null
 ## How far its streams spread out, in cells to each side.
 var spread: float = 0.0
+## How wide a gap between buildings must be for it, and how wide it likes one to be, in cells.
+var needs_gap: int = 1
+var likes_gap: int = 1
 
 
 var _bumps: FastNoiseLite = null
@@ -35,6 +38,8 @@ static func create(map: MapData, enemy: EnemyData, run_seed: int) -> FlowGround:
 	result.momentum = enemy.momentum
 	result.charge = ChargeAbility.of(enemy)
 	result.spread = enemy.spread
+	result.needs_gap = enemy.needs_gap
+	result.likes_gap = enemy.likes_gap
 	result.climb = CLIMB * enemy.terrain_sensitivity
 	var size := BuildGrid.GRID_SIZE
 	result._bumps = FastNoiseLite.new()
@@ -66,6 +71,8 @@ func with_changed(map: MapData, cells: Array[Vector2i]) -> FlowGround:
 	result.momentum = momentum
 	result.charge = charge
 	result.spread = spread
+	result.needs_gap = needs_gap
+	result.likes_gap = likes_gap
 	result.climb = climb
 	result.cost = cost.duplicate()
 	result.drag = drag.duplicate()

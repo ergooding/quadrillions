@@ -91,6 +91,7 @@ void FlowCore::set_numbers(int p_size, const Dictionary &numbers) {
 	longest_wait = numbers["longest_wait"];
 	most_detour = numbers["most_detour"];
 	near_goal = numbers["near_goal"];
+	squeeze = numbers["squeeze"];
 }
 
 void FlowCore::set_ground(
@@ -112,6 +113,8 @@ void FlowCore::set_ground(
 	charges = traits["charges"];
 	run_up = traits["run_up"];
 	faster = traits["faster"];
+	needs_gap = std::max(int(traits["needs_gap"]), 1);
+	likes_gap = std::max(int(traits["likes_gap"]), needs_gap);
 }
 
 // What FlowGround holds for one type of enemy: cost, drag, slide and tight for all cells. kinds says
@@ -185,11 +188,13 @@ void FlowCore::see_walls(const PackedFloat32Array &p_walls, const PackedByteArra
 
 void FlowCore::make(const PackedVector3Array &crowds_at, const PackedFloat64Array &crowd_sizes) {
 	ERR_FAIL_COND(cost == nullptr || planned_walls == nullptr || walls == nullptr);
+	find_narrow();
 	open = make_surface(false, {});
 	breach.reset();
 	detour.reset();
 	detour_share = 0.0;
 	find_reaches();
+	find_ways_out();
 	plan_detour(crowds_at, crowd_sizes);
 }
 
@@ -206,10 +211,17 @@ int FlowCore::building_ahead(const Vector3 &at) {
 }
 
 int FlowCore::building_ahead_of(int i) {
-	if (tight[i] == 0 || walls[i] > 0.0f) {
+	if ((tight[i] == 0 && !is_near_narrow(i)) || walls[i] > 0.0f) {
 		return -1;
 	}
-	const int best = lowest_neighbor(i, surface_at(i));
+	const Surface &surface = surface_at(i);
+	if (is_near_narrow(i)) {
+		const int clearing = clearing_at(i, surface);
+		if (clearing >= 0 || is_narrow(i)) {
+			return clearing;
+		}
+	}
+	const int best = lowest_neighbor(i, surface);
 	// A wall that is newer than this field may have a way around it.
 	return best < 0 || walls[best] == 0.0f || planned_walls[best] == 0.0f ? -1 : best;
 }
@@ -233,6 +245,22 @@ bool FlowCore::has_room(const Vector3 &at, const Vector3 &offset, const Vector3 
 	return true;
 }
 
+// The cell of the building that somebody here breaks to make room, because the way goes on where it
+// is too narrow, or because they are caught in such a place. Or -1.
+int FlowCore::clearing_at(int i, const Surface &surface) const {
+	int where = i;
+	if (!is_narrow(i)) {
+		where = lowest_neighbor(i, surface);
+		if (where < 0 || !is_narrow(where) || walls[where] > 0.0f) {
+			return -1;
+		}
+	} else if (way_out[i] >= 0) {
+		return -1;
+	}
+	// It may have fallen since.
+	return clears[where] >= 0 && walls[clears[where]] > 0.0f ? clears[where] : -1;
+}
+
 int FlowCore::index_of(double x, double y) const {
 	return std::clamp(int(std::floor(y)), 0, size - 1) * size + std::clamp(int(std::floor(x)), 0, size - 1);
 }
@@ -245,15 +273,20 @@ bool FlowCore::is_free(int x, int y) const {
 	return walls[i] == 0.0f && cost[i] > 0.0f;
 }
 
-// True for buildings, cliffs, lakes and everything off the map.
-bool FlowCore::is_wall(const Vector2 &at) const {
-	return !is_free(int(std::floor(at.x)), int(std::floor(at.y)));
+// Those who squeeze also go where it is too narrow for them.
+bool FlowCore::may_enter(int x, int y, bool squeezes) const {
+	return is_free(x, y) && (squeezes || !is_narrow(y * size + x));
 }
 
-bool FlowCore::fits(const Vector2 &at) const {
+// True for buildings, cliffs, lakes and everything off the map.
+bool FlowCore::is_wall(const Vector2 &at, bool squeezes) const {
+	return !may_enter(int(std::floor(at.x)), int(std::floor(at.y)), squeezes);
+}
+
+bool FlowCore::fits(const Vector2 &at, bool squeezes) const {
 	const float by = float(margin);
-	return !(is_wall(at + Vector2(-by, -by)) || is_wall(at + Vector2(-by, by)) ||
-			is_wall(at + Vector2(by, -by)) || is_wall(at + Vector2(by, by)));
+	return !(is_wall(at + Vector2(-by, -by), squeezes) || is_wall(at + Vector2(-by, by), squeezes) ||
+			is_wall(at + Vector2(by, -by), squeezes) || is_wall(at + Vector2(by, by), squeezes));
 }
 
 // How much the ground rises in a cell, and which way.
@@ -445,10 +478,23 @@ void FlowCore::step(Body &body, double delta) {
 	Vector2 at = body.at;
 	const Surface &surface = surface_for(body, i);
 	// Far from anything to run into, most of the checks below aren't needed.
-	const bool is_tight = tight[i] == 1 || ground_tight[i] == 1;
-	Vector2 down = down_at(at, i, surface, is_tight);
+	const bool is_tight = tight[i] == 1 || ground_tight[i] == 1 || is_near_narrow(i);
+	// Whoever breaks a building to make room goes straight for it.
+	const int clearing = is_near_narrow(i) ? clearing_at(i, surface) : -1;
+	const bool squeezes = clearing >= 0 || is_narrow(i);
+	Vector2 down = down_at(at, i, surface, is_tight, squeezes);
+	if (clearing >= 0 && !is_narrow(i)) {
+		// First into the narrow cell, or the way there could lead through others that aim elsewhere.
+		const int next = lowest_neighbor(i, surface);
+		down = (Vector2(next % size + 0.5f, next / size + 0.5f) - at).normalized();
+	} else if (clearing >= 0) {
+		const Vector2 corner(float(clearing % size), float(clearing / size));
+		down = (at.clamp(corner, corner + Vector2(1.0f, 1.0f)) - at).normalized();
+	} else if (is_narrow(i) && way_out[i] >= 0) {
+		down = (Vector2(way_out[i] % size + 0.5f, way_out[i] / size + 0.5f) - at).normalized();
+	}
 	body.steady = std::max(body.steady - delta, 0.0);
-	const bool strays = body.steady == 0.0;
+	const bool strays = body.steady == 0.0 && !squeezes;
 	const double height = surface.height[i];
 	if (strays && std::isfinite(height)) {
 		const double bend = std::min(spread / lane_length, max_bend) * std::min(height / lane_fade, 1.0);
@@ -479,25 +525,25 @@ void FlowCore::step(Body &body, double delta) {
 	// Slide along buildings: try each direction on its own.
 	bool caught = false;
 	const Vector2 by_x(float(at.x + velocity.x * delta), at.y);
-	if (fits(by_x)) {
+	if (fits(by_x, squeezes)) {
 		at.x = by_x.x;
 	} else {
-		caught = !is_wall(at + Vector2(velocity.x > 0.0f ? 1.0f : (velocity.x < 0.0f ? -1.0f : 0.0f), 0.0f));
+		caught = !is_wall(at + Vector2(velocity.x > 0.0f ? 1.0f : (velocity.x < 0.0f ? -1.0f : 0.0f), 0.0f), squeezes);
 		velocity.x = 0.0f;
 		body.steady = steady_time;
 	}
 	const Vector2 by_y(at.x, float(at.y + velocity.y * delta));
-	if (fits(by_y)) {
+	if (fits(by_y, squeezes)) {
 		at.y = by_y.y;
 	} else {
-		caught = caught || !is_wall(at + Vector2(0.0f, velocity.y > 0.0f ? 1.0f : (velocity.y < 0.0f ? -1.0f : 0.0f)));
+		caught = caught || !is_wall(at + Vector2(0.0f, velocity.y > 0.0f ? 1.0f : (velocity.y < 0.0f ? -1.0f : 0.0f)), squeezes);
 		velocity.y = 0.0f;
 		body.steady = steady_time;
 	}
 	if (caught) {
 		// On the corner of a building beside an open cell, which sliding alone doesn't always get
 		// around.
-		round_corner(body, i, pace * delta);
+		round_corner(body, i, pace * delta, squeezes);
 		return;
 	}
 	body.at = at;
@@ -522,7 +568,7 @@ void FlowCore::run_on(Body &body, double delta) const {
 }
 
 // The way down at a spot, blended from the cells around it.
-Vector2 FlowCore::down_at(const Vector2 &at, int own, const Surface &surface, bool is_tight) const {
+Vector2 FlowCore::down_at(const Vector2 &at, int own, const Surface &surface, bool is_tight, bool squeezes) const {
 	const Vector2 own_down = surface.down[own];
 	const int x = own % size, y = own / size;
 	const Vector2 offset = at - Vector2(x + 0.5f, y + 0.5f);
@@ -534,7 +580,7 @@ Vector2 FlowCore::down_at(const Vector2 &at, int own, const Surface &surface, bo
 		const int next = own + side_y * size;
 		blend = row.lerp(surface.down[next].lerp(surface.down[next + side_x], weight_x), weight_y);
 	} else {
-		const bool free_x = is_free(x + side_x, y), free_y = is_free(x, y + side_y);
+		const bool free_x = may_enter(x + side_x, y, squeezes), free_y = may_enter(x, y + side_y, squeezes);
 		blend = own_down * (1.0f - weight_x) * (1.0f - weight_y);
 		if (free_x) {
 			blend += surface.down[own + side_x] * weight_x * (1.0f - weight_y);
@@ -542,7 +588,7 @@ Vector2 FlowCore::down_at(const Vector2 &at, int own, const Surface &surface, bo
 		if (free_y) {
 			blend += surface.down[own + side_y * size] * (1.0f - weight_x) * weight_y;
 		}
-		if (free_x && free_y && is_free(x + side_x, y + side_y)) {
+		if (free_x && free_y && may_enter(x + side_x, y + side_y, squeezes)) {
 			blend += surface.down[own + side_x + side_y * size] * weight_x * weight_y;
 		}
 	}
@@ -551,9 +597,9 @@ Vector2 FlowCore::down_at(const Vector2 &at, int own, const Surface &surface, bo
 }
 
 // Go to the next cell down by way of the middle line between the two, where there is always room.
-void FlowCore::round_corner(Body &body, int own, double distance) {
+void FlowCore::round_corner(Body &body, int own, double distance, bool squeezes) {
 	const int next = lowest_neighbor(own, surface_for(body, own));
-	if (next < 0 || walls[next] > 0.0f) {
+	if (next < 0 || walls[next] > 0.0f || (is_narrow(next) && !squeezes)) {
 		return;
 	}
 	const Vector2 middle(own % size + 0.5f, own / size + 0.5f);
@@ -660,15 +706,23 @@ std::unique_ptr<Surface> FlowCore::make_surface(
 			const int i = y * size + x, corner = i + y, j = (y + 1) * width + x + 1;
 			level[j] = float(per_corner * (double(corners[corner]) + corners[corner + 1] +
 											corners[corner + size + 1] + corners[corner + size + 2]));
-			if (planned_walls[i] == 0.0f) {
+			if (planned_walls[i] == 0.0f && !is_narrow(i)) {
 				takes[j] = cost[i];
 			} else if (through_buildings) {
-				takes[j] = planned_walls[i];
+				takes[j] = through.empty() ? planned_walls[i] : through[i];
 			}
 		}
 	}
 	for (const auto &[i, more] : extra) {
 		takes[padded(i)] += more;
+	}
+	if (likes_gap > needs_gap) {
+		const std::vector<uint8_t> near = near_walls(likes_gap - 1);
+		for (int i = 0; i < size * size; i++) {
+			if (near[i] == 1 && planned_walls[i] == 0.0f && !is_narrow(i) && cost[i] > 0.0f && !room_around(i, i, likes_gap).is_free) {
+				takes[padded(i)] += float(squeeze);
+			}
+		}
 	}
 
 	std::vector<std::vector<int>> steps(1);
@@ -754,9 +808,251 @@ void FlowCore::find_reaches() {
 		const int count = neighbors(found[at], sides);
 		for (int side = 0; side < count; side++) {
 			const int next = sides[side];
-			if (reaches[next] == 0 && planned_walls[next] == 0.0f && cost[next] > 0.0f) {
+			if (reaches[next] == 0 && planned_walls[next] == 0.0f && cost[next] > 0.0f && !is_narrow(next)) {
 				reaches[next] = 1;
 				found.push_back(next);
+			}
+		}
+	}
+}
+
+// ---------------------------------------------------------------------------
+// Room
+// ---------------------------------------------------------------------------
+
+// Which cells are at most so far from one with a building.
+std::vector<uint8_t> FlowCore::near_walls(int reach) const {
+	std::vector<uint8_t> result(size * size, 0);
+	for (int i = 0; i < size * size; i++) {
+		if (planned_walls[i] == 0.0f) {
+			continue;
+		}
+		const int x = i % size, y = i / size;
+		for (int row = std::max(y - reach, 0); row <= std::min(y + reach, size - 1); row++) {
+			for (int column = std::max(x - reach, 0); column <= std::min(x + reach, size - 1); column++) {
+				result[row * size + column] = 1;
+			}
+		}
+	}
+	return result;
+}
+
+// Whether a square of so many cells with both in it is free, and if none is, the one that is
+// quickest to clear. Where cliffs, trees or water leave less room than that, it is as wide as they
+// let it be: only buildings make a way too narrow, or somebody large could be stuck for good.
+// only_blocked leaves out the free ones.
+FlowCore::Room FlowCore::room_around(int a, int b, int width, bool only_blocked) const {
+	const int left = std::min(a % size, b % size), right = std::max(a % size, b % size);
+	const int top = std::min(a / size, b / size), bottom = std::max(a / size, b / size);
+	Room best;
+	best.is_free = true;
+	for (; width > 1; width--) {
+		bool has_ground = false;
+		bool is_best_near = false;
+		int best_distance = 0;
+		for (int y = std::max(bottom - width + 1, 0); y <= std::min(top, size - width); y++) {
+			for (int x = std::max(right - width + 1, 0); x <= std::min(left, size - width); x++) {
+				bool is_ground = true;
+				float sum = 0.0f;
+				int building = -1, distance = 0;
+				for (int cell = 0; cell < width * width && is_ground; cell++) {
+					const int column = x + cell % width, row = y + cell / width;
+					const int i = row * size + column;
+					is_ground = cost[i] > 0.0f;
+					if (planned_walls[i] > 0.0f) {
+						sum += planned_walls[i];
+						const int across = column - a % size, along = row - a / size;
+						const int far = across * across + along * along;
+						if (building < 0 || far < distance) {
+							building = i;
+							distance = far;
+						}
+					}
+				}
+				if (!is_ground) {
+					continue;
+				}
+				if (building < 0) {
+					if (only_blocked) {
+						continue;
+					}
+					return Room{ true, 0.0f, -1 };
+				}
+				// One beside a comes first, because whoever stands in a must get at it from there.
+				const bool is_near = distance <= 2;
+				if (!has_ground || (is_near && !is_best_near) ||
+						(is_near == is_best_near && (sum < best.cost || (sum == best.cost && distance < best_distance)))) {
+					best = Room{ false, sum, building };
+					is_best_near = is_near;
+					best_distance = distance;
+				}
+				has_ground = true;
+			}
+		}
+		if (has_ground) {
+			return best;
+		}
+	}
+	return best;
+}
+
+// True if free squares of so many cells overlap in this one, but buildings keep somebody of that size
+// from getting from one to the other, such as between two walls that stand diagonally.
+bool FlowCore::is_loose(int i, int width) const {
+	const int left = i % size - width + 1, top = i / size - width + 1;
+	// For each square with the cell in it: 0 = cliffs or trees, 1 = buildings, 2 = free.
+	std::vector<int> squares(width * width, 0);
+	for (int square = 0; square < width * width; square++) {
+		const int x = left + square % width, y = top + square / width;
+		if (x < 0 || y < 0 || x + width > size || y + width > size) {
+			continue;
+		}
+		squares[square] = 2;
+		for (int cell = 0; cell < width * width && squares[square] > 0; cell++) {
+			const int j = (y + cell / width) * size + x + cell % width;
+			if (cost[j] <= 0.0f) {
+				squares[square] = 0;
+			} else if (planned_walls[j] > 0.0f) {
+				squares[square] = 1;
+			}
+		}
+	}
+	// The middle of a free square stays open, so that no way that is wide enough is closed.
+	if (width == 3 && squares[4] == 2) {
+		return false;
+	}
+	// Whatever hangs together without the buildings must do so with them.
+	const auto parts = [&](int least) {
+		std::vector<int> part(width * width, -1);
+		for (int first = 0; first < width * width; first++) {
+			if (squares[first] < least || part[first] >= 0) {
+				continue;
+			}
+			std::vector<int> found = { first };
+			part[first] = first;
+			for (size_t at = 0; at < found.size(); at++) {
+				for (int other = 0; other < width * width; other++) {
+					const int apart = std::abs(other % width - found[at] % width) + std::abs(other / width - found[at] / width);
+					if (apart == 1 && squares[other] >= least && part[other] < 0) {
+						part[other] = first;
+						found.push_back(other);
+					}
+				}
+			}
+		}
+		return part;
+	};
+	const std::vector<int> without = parts(1), with = parts(2);
+	for (int a = 0; a < width * width; a++) {
+		for (int b = 0; b < a; b++) {
+			if (squares[a] == 2 && squares[b] == 2 && without[a] == without[b] && with[a] != with[b]) {
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
+void FlowCore::find_narrow() {
+	narrow.clear();
+	through.clear();
+	clears.clear();
+	way_out.clear();
+	near_narrow.clear();
+	if (needs_gap < 2) {
+		return;
+	}
+	const int cells = size * size;
+	narrow.assign(cells, 0.0f);
+	through.assign(planned_walls, planned_walls + cells);
+	clears.assign(cells, -1);
+	way_out.assign(cells, -1);
+	near_narrow.assign(cells, 0);
+	const std::vector<uint8_t> near = near_walls(needs_gap - 1);
+	const auto is_open = [&](int i) { return planned_walls[i] == 0.0f && cost[i] > 0.0f; };
+	const auto close = [&](int i, const Room &room) {
+		if (room.building < 0) {
+			return;
+		}
+		if (narrow[i] == 0.0f || room.cost < narrow[i]) {
+			narrow[i] = room.cost;
+			through[i] = room.cost + cost[i];
+			clears[i] = room.building;
+		}
+	};
+	std::vector<uint8_t> has_room(cells, 0);
+	for (int i = 0; i < cells; i++) {
+		if (near[i] == 0 || cost[i] == 0.0f) {
+			has_room[i] = is_open(i) ? 1 : 0;
+			continue;
+		}
+		const Room room = room_around(i, i, needs_gap);
+		if (planned_walls[i] > 0.0f) {
+			through[i] = std::max(planned_walls[i], room.cost);
+		} else if (room.is_free) {
+			has_room[i] = 1;
+		} else {
+			close(i, room);
+		}
+	}
+	// Free squares can overlap without a way from one to the other. The cell where they do is closed.
+	for (int i = 0; i < cells; i++) {
+		if (near[i] == 1 && has_room[i] == 1 && is_loose(i, needs_gap)) {
+			close(i, room_around(i, i, needs_gap, true));
+		}
+	}
+	// And two cells can each have room, but no square with both. Both are closed then. That never
+	// closes a way that is wide enough, because the middle of every free square stays open.
+	for (int i = 0; i < cells; i++) {
+		if (near[i] == 0 || has_room[i] == 0) {
+			continue;
+		}
+		for (const int next : { i % size < size - 1 ? i + 1 : -1, i + size < cells ? i + size : -1 }) {
+			if (next < 0 || has_room[next] == 0) {
+				continue;
+			}
+			const Room from_here = room_around(i, next, needs_gap);
+			if (!from_here.is_free) {
+				close(i, from_here);
+				close(next, room_around(next, i, needs_gap));
+			}
+		}
+	}
+	for (int i = 0; i < cells; i++) {
+		if (narrow[i] == 0.0f) {
+			continue;
+		}
+		way_out[i] = has_room[i] == 1 ? i : -1; // find_ways_out says where to
+		const int x = i % size, y = i / size;
+		for (int row = std::max(y - 1, 0); row <= std::min(y + 1, size - 1); row++) {
+			for (int column = std::max(x - 1, 0); column <= std::min(x + 1, size - 1); column++) {
+				near_narrow[row * size + column] = 1;
+			}
+		}
+	}
+}
+
+// Whoever stands in a closed cell that has room of its own only needs to step aside. Not where
+// somebody could come from outside, or they would slip in there.
+void FlowCore::find_ways_out() {
+	for (int i = 0; i < int(way_out.size()); i++) {
+		if (way_out[i] < 0) {
+			continue;
+		}
+		way_out[i] = -1;
+		int sides[4];
+		const int count = neighbors(i, sides);
+		for (int side = 0; side < count; side++) {
+			const int next = sides[side];
+			if (planned_walls[next] > 0.0f || cost[next] <= 0.0f || is_narrow(next)) {
+				continue;
+			}
+			if (reaches[next] == 0) {
+				way_out[i] = -1;
+				break;
+			}
+			if (way_out[i] < 0 || open->height[next] < open->height[way_out[i]]) {
+				way_out[i] = next;
 			}
 		}
 	}

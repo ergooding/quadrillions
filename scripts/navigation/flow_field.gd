@@ -18,6 +18,11 @@
 ## see _plan_detour. That follows from the size of the wave, not from who happens to be in
 ## the gap, so that the preview can show it.
 ##
+## Large types need more room. Where buildings leave a gap narrower than they need, it is closed to
+## them: they take a wider way, or break a building beside the gap if there is none. Where cliffs
+## and trees make it narrow, everybody fits. Those who only like more room count a narrow cell as
+## a longer way.
+##
 ## Movement is here too: move for the swarm and follow for the route preview run the same step, so
 ## that the preview moves exactly like enemies.
 ##
@@ -60,6 +65,9 @@ const LONGEST_WAIT: float = 40.0
 const MOST_DETOUR: float = 0.5
 ## Gaps this close to the Town Hall don't count, because everybody has to get there.
 const NEAR_GOAL: float = 5.0
+## How much longer the way seems for each cell that is narrower than a type likes, in cells of plain
+## ground.
+const SQUEEZE: float = 4.0
 
 ## How far from each other the points are that follow keeps of a line.
 const POINT_SPACING: float = 0.4
@@ -70,6 +78,7 @@ const NUMBERS: Dictionary = {
 	"lane_fade": LANE_FADE, "steady_time": STEADY_TIME, "gap_width": GAP_WIDTH,
 	"room_per_cell": ROOM_PER_CELL, "crowd_wait": CROWD_WAIT, "longest_wait": LONGEST_WAIT,
 	"most_detour": MOST_DETOUR, "near_goal": NEAR_GOAL,
+	"squeeze": SQUEEZE,
 }
 
 
@@ -93,6 +102,7 @@ func _init(ground: FlowGround, layout: FlowLayout, crowds: Array[Dictionary] = [
 		"charges": ground.charge != null,
 		"run_up": ground.charge.run_up if ground.charge != null else 0.0,
 		"faster": ground.charge.faster if ground.charge != null else 1.0,
+		"needs_gap": ground.needs_gap, "likes_gap": ground.likes_gap,
 	})
 	_core.set_layout(layout.walls, layout.corners, layout.goal, layout.targets)
 	see_walls(layout)

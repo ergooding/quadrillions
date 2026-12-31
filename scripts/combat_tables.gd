@@ -97,7 +97,7 @@ static func ensure() -> void:
 ## by then.
 static func apply() -> void:
 	problems.clear()
-	_sizes = _rows_of("sizes.csv", ["worth"])
+	_sizes = _rows_of("sizes.csv", ["worth", "needs_gap", "likes_gap"])
 	_jobs = _rows_of("jobs.csv", ["siege_time", "damage_share", "heavier"])
 	_armors = _rows_of("armor.csv", DAMAGE_TYPES + ["closes", "holds", "shares"])
 	for kind: String in ARMOR_TYPES:
@@ -205,6 +205,8 @@ static func _apply_table(table: String, folder: String) -> void:
 static func _measure(data: EntityData, row: Dictionary) -> PackedStringArray:
 	data.worth = 0.0
 	data.breaks_walls = false
+	data.needs_gap = 1
+	data.likes_gap = 1
 	if row.get("size", "") == "":
 		return []
 	if not _sizes.has(row["size"]) or not _jobs.has(row.get("job", "")):
@@ -215,6 +217,8 @@ static func _measure(data: EntityData, row: Dictionary) -> PackedStringArray:
 	var one := float(size["worth"])
 	var siege_time := float(job["siege_time"])
 	data.worth = one * (data.members if data is UnitData else 1)
+	data.needs_gap = int(size["needs_gap"])
+	data.likes_gap = int(size["likes_gap"])
 	data.breaks_walls = "yes" in [size.get("breaks_walls", ""), job.get("breaks_walls", "")]
 	if row.get("health", "") == "":
 		data.max_health = roundf(data.worth * _tower_per_second * siege_time)

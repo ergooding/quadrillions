@@ -19,6 +19,16 @@ This replaces the two units to a spot under "Two light units fill a spot like a 
   - Locals on their way still pass through each other, whatever their size, so a wave takes the same ways and the preview stays true.
   - The player's light units who walk the same way stay 0.8 cells apart. They still slip past those who stand or come towards them. A group gets through a gap of one cell about as fast as before, up to 2 seconds later.
 
+### Large locals need wider gaps
+- **Decided by Evan:** locals of different sizes prefer ways of different widths. Light ones are suited to a corridor one cell wide, a large one only fits two or wider, and a huge one three or wider. Something too big for every gap breaks its way through.
+- **Result:** in `main`, as `needs_gap` and `likes_gap` in `sizes.csv`. The route preview shows it, and says when only the large ones have too little room. This changes "locals fit through any gap of one cell".
+- **Unconfirmed:**
+  - Medium and medium-large ones (throwers and heavy troops) fit through one cell, but take a gap of two if it is at most about four cells further for each narrow cell.
+  - War machines are the only locals that are large, so they need two cells. Large-huge counts as huge, and no local is that large yet.
+  - Light ones don't look for narrow ways. They take the quickest, which is often the narrow one because the others leave it.
+  - Between cliffs, trees and water everybody fits, however narrow it is.
+  - A large one that is walled in where it is too narrow breaks out instead of squeezing on.
+
 ### Explosions upset the drone feed
 - **Decided by Evan:** explosions around the camera cause fitting problems on the VHS feed, with a setting of its own under the drone options.
 - **Result:** in `main`, as "Explosions" on the page "Drone feed".

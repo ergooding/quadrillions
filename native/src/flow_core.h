@@ -86,7 +86,7 @@ private:
 	double lane_length = 10.0, lane_fade = 12.0, steady_time = 1.0;
 	int gap_width = 4;
 	double room_per_cell = 12.0, crowd_wait = 10.0, longest_wait = 40.0, most_detour = 0.5;
-	double near_goal = 5.0;
+	double near_goal = 5.0, squeeze = 4.0;
 
 	// Godot's arrays are shared, not copied, as long as nobody writes to them.
 	godot::PackedFloat32Array cost_array, drag_array, slide_array;
@@ -95,6 +95,7 @@ private:
 	const uint8_t *ground_tight = nullptr;
 	double climb = 0.0, momentum = 0.0, spread = 0.0, run_up = 0.0, faster = 1.0;
 	bool charges = false;
+	int needs_gap = 1, likes_gap = 1; // in cells
 
 	// The walls and heights that the field was made for, and the walls that stand now.
 	godot::PackedFloat32Array planned_walls_array, corners_array, walls_array;
@@ -108,10 +109,34 @@ private:
 	std::vector<uint8_t> reaches;
 	double detour_share = 0.0;
 
+	// Where buildings leave too little room for a type that needs more than one cell. All are empty
+	// for the others. narrow has the cells that are free but too narrow, with what it takes to clear
+	// enough room there; clears the cell of the building that is broken for it; way_out the cell to
+	// step to from a narrow one at the edge of a wide place, or -1; near_narrow is like tight.
+	std::vector<float> narrow, through;
+	std::vector<int> clears, way_out;
+	std::vector<uint8_t> near_narrow;
+
+	// The best square of cells around one or two cells that lie side by side.
+	struct Room {
+		bool is_free = false;
+		float cost = 0.0f; // of breaking all buildings in it
+		int building = -1;
+	};
+	Room room_around(int a, int b, int width, bool only_blocked = false) const;
+	bool is_loose(int i, int width) const;
+	std::vector<uint8_t> near_walls(int reach) const;
+	void find_narrow();
+	void find_ways_out();
+	bool is_narrow(int i) const { return !narrow.empty() && narrow[i] > 0.0f; }
+	bool is_near_narrow(int i) const { return !near_narrow.empty() && near_narrow[i] == 1; }
+	int clearing_at(int i, const Surface &surface) const;
+
 	int index_of(double x, double y) const;
 	bool is_free(int x, int y) const;
-	bool is_wall(const Vector2 &at) const;
-	bool fits(const Vector2 &at) const;
+	bool may_enter(int x, int y, bool squeezes) const;
+	bool is_wall(const Vector2 &at, bool squeezes = true) const;
+	bool fits(const Vector2 &at, bool squeezes) const;
 	Vector2 slope_at(int i) const;
 	int neighbors(int i, int *result) const;
 	int lowest_neighbor(int i, const Surface &surface) const;
@@ -127,8 +152,8 @@ private:
 
 	void step(Body &body, double delta);
 	void run_on(Body &body, double delta) const;
-	Vector2 down_at(const Vector2 &at, int own, const Surface &surface, bool is_tight) const;
-	void round_corner(Body &body, int own, double distance);
+	Vector2 down_at(const Vector2 &at, int own, const Surface &surface, bool is_tight, bool squeezes) const;
+	void round_corner(Body &body, int own, double distance, bool squeezes);
 	void step_out(Body &body, double delta) const;
 	bool waits_in_line(SwarmBody &native, const Swarm &swarm, int &building);
 	void carry(SwarmBody &native, const float *heights, double spread_speed);
