@@ -24,8 +24,10 @@ const NUMBERS: Dictionary = {
 	"share": 0.21,
 	## So small a difference doesn't move it, because it is sticky.
 	"holds": 0.0025,
-	## How much thinner it gets in a second, and in water also by which share.
-	"dries": 0.00016,
+	## How much thinner it gets in a second, by which share on top, so that pools shrink from the start,
+	## and by which share in water. A film is gone after 40 seconds, and a pool 0.1 deep after 3 minutes.
+	"dries": 0.0002,
+	"soaks": 0.012,
 	"thins": 0.10,
 	## The thickest that shows.
 	"deepest": 0.25,
@@ -34,7 +36,7 @@ const NUMBERS: Dictionary = {
 	"wall_height": 1.5,
 	"runs_down": 0.7,
 	"wall_takes": 0.35,
-	"wall_dries": 0.0012,
+	"wall_dries": 0.0024,
 	## From how deep on it splashes when somebody walks through, and how fast.
 	"stirred": 0.022,
 	"kicks": 2.6,

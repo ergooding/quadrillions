@@ -33,13 +33,13 @@ This adds a fourth kind to the three towers.
 
 ### Big fights are wet, with a fluid engine
 This replaces the splats of "Natives fall the way they were shot, and the smallest splat". How everybody falls stays.
-- **Decided by Evan:** things should feel wet when the player goes through tons of units, with the wetness flying around and piling up. A fluid engine in C++ does it, so that it is fast. Units have a `fluids` property that says how much they give off, 1 for a small one and up to 10 for larger ones. Spurting and spraying are encouraged. (#94)
+- **Decided by Evan:** things should feel wet when the player goes through tons of units, with the wetness flying around and piling up. A fluid engine in C++ does it, so that it is fast. Units have a `fluids` property that says how much they give off, 1 for a small one and up to 10 for larger ones. Spurting and spraying are encouraged. (#94) Later the same day: it dries with time, faster than the first version did.
 - **Result:** in `main`. What comes out of units and locals sprays, spurts, hits walls and runs down them, and lies in pools that flow downhill and around buildings. In the cloud it takes about half a millisecond of a tick with 5,000 locals.
 - **Unconfirmed:**
   - The number for each size: small 1, small to medium 2, medium 4, medium to large 6, large 8, large to huge 9, huge 10. Squads have it for each member: 1 in a Mauler or Spitter squad and 2 in a Bulwark. Workers have 1.
   - That up to 45% of it comes with hits, by the health lost, and the rest at death, and that whoever burns loses most of it as steam.
   - The colors: those of the locals are the color of the type, mostly turned to blood red. Units keep the ones they had.
-  - That a thin film dries within about a minute and a deep pool takes many, and that rivers and lakes thin it out.
+  - That a thin film dries within about 40 seconds and a pool within three minutes or so. It was a minute, and more than ten for a pool, at first. That rivers and lakes thin it out.
   - That walls get splashed and whoever stands in a pool is wet up to the knees, that walking through one splashes, and that explosions throw pools up.
   - That it fades to a stain while planning, so that the cells stay readable.
   - That it is only a look: nobody slips or slows down in it. It isn't saved, so a loaded game starts dry.
