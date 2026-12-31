@@ -56,7 +56,7 @@ def shooter(p):
 
 def leader(p):
     """The Sun Mirror: a dish of polished bronze on a geared mount, that gathers sunlight."""
-    t = 0 if p.walk is None else -p.walk * T / 3; up = .10 * p.hit
+    t = 0 if p.walk is None else -p.walk * T / 3
     for s in (-1, 1):
         for y in (-.50, .56):
             with p.breaks({(-1, -.50): .62, (1, .56): .84}.get((s, y), 0)): wheel(s * .44, y, .32, .32, brass, t)
@@ -68,7 +68,7 @@ def leader(p):
     with p.breaks(.52):
         for i in range(12): c = around(.36, i * T / 12 + t); box(brass, c.x, c.y - .05, .51, .07, .07, .08, 0, (0, 0, i * T / 12 + t))
     for s in (-1, 1): rod(wood2, (s * .30, -.05, .58), (s * .42, -.10, 1.44), .055, n=7); cyl(brass, s * .40, -.10, 1.44, .10, .10, n=10, bevel=0, rot=(0, s * math.pi / 2, 0)); ball(tile, s * .52, -.10, 1.44, .07, seg=8)
-    look = V((0, -1, .22 - up)).normalized(); c0 = V((0, -.02, 1.46)); q = look.to_track_quat("Z", "Y")
+    look = V((0, -1, .22)).normalized(); c0 = V((0, -.02, 1.46)); q = look.to_track_quat("Z", "Y")
     n, rows = 20, [(.0, -.06), (.36, -.01), (.66, .10), (.80, .20)]     # the dish, in five shards
     at = lambda r, i, z: c0 + q @ V((r * math.cos(i * T / n), r * math.sin(i * T / n), z))
     for k, off in enumerate((.46, .24, .72, .60, 0)):
@@ -84,8 +84,7 @@ def leader(p):
     with p.breaks(-.40):                      # the frame that held it
         for i in range(4): rod(iron2, c0, at(.78, i * 5 + 2, .17), .022, n=4)
     for i in range(3): rod(brass, c0 + q @ V((.72 * math.cos(i * T / 3 + .5), .72 * math.sin(i * T / 3 + .5), .16)), c0 + look * .72, .014, n=5)
-    ball(eye, *(c0 + look * .72), .085, seg=9)
-    if p.hit > .7: rod(fire, c0 + look * .78, c0 + look * 1.5, .06, .01, n=7)
+    ball(eye, *(c0 + look * .72), .085 + .05 * max(0, p.hit), seg=9)      # the ray leaves it, see Shots
     box(cloth, 0, .72, .56, .56, .26, .30, 0, topy=.8); star((0, .60, .72), .10, brass)       # its keeper
     ball(linen, 0, .74, .96, .15, (1, .8, 1.3), seg=9); ball(folk, 0, .72, 1.18, .12, seg=9); ball(tile, 0, .73, 1.21, .13, (1, 1, .9), seg=9, cut=.05)
     for s in (-1, 1): ball(eye, s * .055, .62, 1.18, .030, seg=7)

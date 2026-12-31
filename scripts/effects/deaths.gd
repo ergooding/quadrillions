@@ -183,7 +183,7 @@ func add_native(u: HordeUnit, blow: Blow, lost: float) -> bool:
 	var room := MOST_AT_ONCE * (2 if blow.cause == Blow.Cause.BLAST else 1)
 	if _new > room and not _look_of(data).is_giant:
 		return false
-	var dying := _begin(data, u.drawn_position(), u.facing, blow)
+	var dying := _begin(data, u.shown_position(), u.facing, blow)
 	var look := dying.look
 	dying.native = u
 	dying.scale = u.size
@@ -267,7 +267,7 @@ func hurt(u: HordeUnit) -> void:
 	_broken[u] = lost
 	if not _is_in_view(u):
 		return
-	var dying := _begin(u.data, u.drawn_position(), u.facing, Blow.new())
+	var dying := _begin(u.data, u.shown_position(), u.facing, Blow.new())
 	dying.native = u
 	dying.scale = u.size
 	dying.height *= u.size
@@ -327,7 +327,7 @@ func update(delta: float) -> void:
 func _leak(u: HordeUnit, lost: float) -> void:
 	var look := _look_of(u.data)
 	var tall := u.data.height * u.size
-	var spot := Vector3(u.position.x, u.floor_height, u.position.z) + u.lateral_offset + Vector3(
+	var spot := u.shown_position() + Vector3.UP * u.floor_height + Vector3(
 		randf_range(-0.6, 0.6) * u.data.radius, tall * randf_range(0.35, 0.8),
 		randf_range(-0.6, 0.6) * u.data.radius)
 	if not look.is_machine:
@@ -337,7 +337,7 @@ func _leak(u: HordeUnit, lost: float) -> void:
 	elif randf() < 0.25:
 		shots.sparks(spot, 4, sqrt(tall))
 	else:
-		shots.leak(spot, (spot - u.drawn_position()).normalized(), sqrt(tall) * 0.45, look.steam)
+		shots.leak(spot, (spot - u.shown_position()).normalized(), sqrt(tall) * 0.45, look.steam)
 
 
 ## Before make_room of the models, and after it.

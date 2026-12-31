@@ -50,6 +50,9 @@ void SwarmBody::_bind_methods() {
 	BIND_FIELD(SwarmBody, BOOL, has_no_room)
 	BIND_FIELD(SwarmBody, BOOL, is_moving_up)
 	BIND_FIELD(SwarmBody, BOOL, is_in_line)
+	BIND_FIELD(SwarmBody, FLOAT, front)
+	BIND_FIELD(SwarmBody, FLOAT, arm_length)
+	BIND_FIELD(SwarmBody, FLOAT, backed)
 	BIND_FIELD(SwarmBody, INT, kind)
 	BIND_FIELD(SwarmBody, FLOAT, radius)
 	BIND_FIELD(SwarmBody, FLOAT, stride)
@@ -209,6 +212,9 @@ Array Swarm::step(
 	const float *shown_ground = heights.ptr();
 	for (int i = 0; i < int(bodies.size()); i++) {
 		SwarmBody &b = **bodies[i];
+		if (b.front > 0.0) {
+			stand_off(b, delta, shown_ground);
+		}
 		if (b.is_thrown()) {
 			b.position = b.flying->move(b.position, delta);
 			follow_flight(b, delta, shown_ground);
@@ -250,7 +256,7 @@ Array Swarm::step(
 		} else if (b.state == ATTACKING) {
 			b.arm->tick(delta);
 			if (looks_now) {
-				const Vector3 at = b.drawn();
+				const Vector3 at = b.shown();
 				b.floor_height = height_in(shown_ground, size, at.x, at.z);
 			}
 			if ((looks_now && !b.has_no_room) || b.arm->is_ready()) {
@@ -522,6 +528,34 @@ void Swarm::move_up(SwarmBody &b, double delta, const float *heights) const {
 	b.is_moving_up = b.position != b.place || b.lateral_offset != Vector3();
 }
 
+// Show a large one further back, so that its body ends at the building ahead of it, and its blows
+// land on whom it attacks instead of behind them. Where it stands and what it reaches stay the same.
+void Swarm::stand_off(SwarmBody &b, double delta, const float *heights) const {
+	const bool strikes = b.state == ATTACKING && !b.has_to_wait();
+	const double length = (strikes ? b.arm_length : b.front) * b.size;
+	const Vector3 from = b.drawn();
+	double wanted = 0.0;
+	if (b.is_thrown()) {
+		wanted = 0.0;
+	} else if (strikes && b.is_at_unit) {
+		wanted = std::max(length - from.distance_to(b.foe_at), 0.0);
+	} else if (!owner.empty()) {
+		for (double ahead = 0.0; ahead < length; ahead += 0.1) {
+			if (owner[cell_of(from + b.facing * float(ahead))] != 0) {
+				wanted = length - ahead;
+				break;
+			}
+		}
+	}
+	if (wanted == b.backed) {
+		return;
+	}
+	const double pace = (wanted > b.backed ? b.speed + spread_speed : spread_speed) * delta;
+	b.backed = wanted > b.backed ? std::min(b.backed + pace, wanted) : std::max(b.backed - pace, wanted);
+	const Vector3 at = b.shown();
+	b.floor_height = height_in(heights, size, at.x, at.z);
+}
+
 // ---------------------------------------------------------------------------
 // Who is near
 // ---------------------------------------------------------------------------
@@ -770,12 +804,13 @@ Array Swarm::buffers(int kind, const PackedInt32Array &rooms) const {
 		const float further = b.is_thrown() ? 0.0f : float(b.waited);
 		out[0] = ahead_z;
 		out[2] = ahead_x;
-		out[3] = b.position.x + b.lateral_offset.x + b.velocity.x * further;
+		const Vector3 at = b.shown();
+		out[3] = at.x + b.velocity.x * further;
 		out[5] = scaled;
 		out[7] = float(b.floor_height + it.middle * b.size);
 		out[8] = -ahead_x;
 		out[10] = ahead_z;
-		out[11] = b.position.z + b.lateral_offset.z + b.velocity.z * further;
+		out[11] = at.z + b.velocity.z * further;
 		out[12] = float(std::clamp(1.0 - b.hp / b.most_hp, 0.0, 1.0));
 		out[13] = float(b.lane);
 		out[14] = 1.0f;
@@ -804,7 +839,7 @@ void Swarm::write_flying(const SwarmBody &b, const Look &it, float *out) {
 	// It turns around its middle, which lies lower when it does.
 	const double lying = std::abs(up.y);
 	const double middle = (it.radius + (it.height * 0.5 - it.radius) * lying) * b.size + flight.height;
-	Vector3 origin = b.drawn();
+	Vector3 origin = b.shown();
 	origin.y = float(b.floor_height + middle);
 	origin += up * float((it.middle - it.height * 0.5) * b.size);
 	for (int row = 0; row < 3; row++) {
@@ -826,8 +861,9 @@ PackedFloat32Array Swarm::spots(int kind, double width, double per_cell, int roo
 		const SwarmBody &b = **body;
 		const float further = b.is_thrown() ? 0.0f : float(b.waited);
 		out[0] = out[5] = float(width * b.size);
-		out[3] = float((b.position.x + b.lateral_offset.x + b.velocity.x * further) * per_cell);
-		out[7] = float((b.position.z + b.lateral_offset.z + b.velocity.z * further) * per_cell);
+		const Vector3 at = b.shown();
+		out[3] = float((at.x + b.velocity.x * further) * per_cell);
+		out[7] = float((at.z + b.velocity.z * further) * per_cell);
 		out += NUMBERS;
 	}
 	return result;

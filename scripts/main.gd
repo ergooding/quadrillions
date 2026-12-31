@@ -694,6 +694,7 @@ func _build_units() -> void:
 	add_child(_unit_manager)
 	_unit_manager.deaths.came_down.connect(_camera_rig.shake)
 	_horde_manager.deaths.came_down.connect(_camera_rig.shake)
+	_horde_manager.struck_hard.connect(_camera_rig.shake)
 	_horde_manager.unit_manager = _unit_manager
 
 	_elevators = Elevators.new()

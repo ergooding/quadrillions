@@ -555,7 +555,7 @@ static func _joined(first: Array, others: Array) -> Array:
 ## Where the marker of something goes.
 func _ground_position(thing: Variant) -> Vector3:
 	if thing is HordeUnit:
-		return thing.drawn_position()
+		return thing.shown_position()
 	return Vector3(thing.position.x, 0.0, thing.position.z)
 
 

@@ -9,6 +9,7 @@ A building, unit, enemy or scattered thing (rocks, trees) is what its parts make
 - **Ask for the part, not the type:** `AttackAbility.of(data)` gives null if there is none. Never check an id to find out what something can do.
 - **Share code.** Buildings, units and enemies attack with `Weapon`, and buildings and units walk with `Mover`. A rule both need goes in the part itself, like `AttackAbility.can_reach`.
 - **Every attack from afar has a `look`**, a `ShotLook` from `resources/shot_looks/`. Reuse one or add a file; don't draw shots anywhere but in `Shots`.
+- **A heavy blow by hand, or a large shell, has an `impact`**, an `ImpactLook` from `resources/impact_looks/`. What flies off comes from the material that was hit, not from the look.
 - **To throw things**, give an attack or a burst a `Push`. Never move anybody yourself: `HordeManager.push` and `UnitManager.push` do it with a `Flight`, which keeps them out of walls. How heavy a type is belongs in its `MoveAbility`.
 - **A sweep** is an attack with an `arc`, which hits everybody in it when it lands, after its `wind_up`. With a `look` it is a blast, which `Shots.fan` draws and which sounds like a gun. The `build_up` of its look is heard during the `wind_up`, and `follows_target` turns it with its target until it lands. `full_range` and `far_share` make it weaker further away. `at_close` gives a unit that shoots a second attack for those next to it. Only units have either so far.
 - **Pass on the `KillCount`** of whoever attacks when something new hurts natives, or its kills are nobody's.

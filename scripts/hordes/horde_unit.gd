@@ -31,6 +31,8 @@ var data: EnemyData = null:
 		is_splat = value.splats
 		is_house = is_building()
 		reach = value.unit_reach
+		front = value.front
+		arm_length = value.arm_length
 		var armor := ArmorAbility.of(value)
 		crowds = 1.0 / maxi(armor.shares if armor != null else 1, 1)
 
@@ -55,6 +57,8 @@ var data: EnemyData = null:
 # crowds            the share of a cell that it fills where it stands. See Swarm.settle
 # foe_at, foe_cell  where the unit is that it fights, or a cell of the building
 # has_no_room       it waits behind others until it can get at whom it attacks
+# backed            how far behind where it stands it is shown, so that a large one keeps its
+#                   distance from what it attacks. See EnemyData.arm_length and shown_position
 # is_moving_up      it goes to the place that it was given, and doesn't fight yet
 # is_in_line        it stopped on its way, because those ahead of it wait for room
 #
@@ -140,6 +144,11 @@ func drawn_position() -> Vector3:
 	var result := position + lateral_offset
 	result.y = 0.0
 	return result
+
+
+## Where one sees it, which is further back for a large one that attacks. Only to draw something at it.
+func shown_position() -> Vector3:
+	return drawn_position() - facing * backed
 
 
 ## The spot of it that somebody at another spot can hit.

@@ -11,3 +11,4 @@ display_name = "Rock"
 tiles = PackedStringArray("bricks", "stones", "shingles")
 hit = ExtResource("hit")
 blow = ExtResource("blow")
+chips = Color(0.5, 0.48, 0.45, 1)

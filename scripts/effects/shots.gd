@@ -18,6 +18,8 @@ const LIGHT_TIME: float = 0.11
 const TRAIL_INTERVAL: float = 0.022
 ## How high above the ground things are hit.
 const HIT_HEIGHT: float = 0.35
+## The same for a building that locals shoot at, so that one sees where on it they do.
+const WALL_HEIGHT: float = 0.9
 ## Seconds. See _beam.
 const BEAM_AGE: float = 200.0
 const GLINT := Color(1.0, 0.85, 0.5)
@@ -152,6 +154,10 @@ func _physics_process(delta: float) -> void:
 		if shell.ability.push == null:
 			if sounds != null:
 				sounds.landed(shell.to)
+			if shell.ability.impact != null:
+				strike(
+					Terrain.lift(shell.to) + Vector3.UP * HIT_HEIGHT, Vector3.DOWN,
+					shell.ability.impact, null)
 			_hit(
 				Terrain.lift(shell.to) + Vector3.UP * HIT_HEIGHT, Vector3.DOWN,
 				_look_of(shell.ability), shell.ability.shot_color, 0.0)
@@ -166,13 +172,15 @@ func _look_of(attack: AttackAbility) -> ShotLook:
 # ---------------------------------------------------------------------------
 
 ## Show a shot that hits at once. muzzle is where it comes from, height included, and at the
-## spot on flat ground that it hits. side is the line that several barrels stand along.
-func fire(muzzle: Vector3, at: Vector3, attack: AttackAbility, side: Vector3 = Vector3.ZERO) -> void:
+## spot on flat ground that it hits, so high above it. side is the line that several barrels stand along.
+func fire(
+		muzzle: Vector3, at: Vector3, attack: AttackAbility, side: Vector3 = Vector3.ZERO,
+		height: float = HIT_HEIGHT) -> void:
 	var look := _look_of(attack)
 	var color := attack.shot_color
 	if sounds != null:
 		sounds.shot(muzzle, look)
-	var hit := Terrain.lift(at) + Vector3.UP * HIT_HEIGHT
+	var hit := Terrain.lift(at) + Vector3.UP * height
 	var way := muzzle.direction_to(hit)
 	_flash(muzzle, way, look, color)
 	var length := muzzle.distance_to(hit)
@@ -236,6 +244,12 @@ func _beam(muzzle: Vector3, hit: Vector3, way: Vector3, attack: AttackAbility) -
 	var velocity := (hit - muzzle) / BEAM_AGE
 	_add(Bit.STREAK, muzzle, velocity, look.width, look.length * muzzle.distance_to(hit), 0.0,
 		-BEAM_AGE, BEAM_AGE + time, attack.shot_color)
+	# And one the other way, because a streak is thin where it starts.
+	_add(Bit.STREAK, hit, -velocity, look.width * 0.6, look.length * muzzle.distance_to(hit), 0.0,
+		-BEAM_AGE, BEAM_AGE + time, attack.shot_color)
+	# What it is on glows and smokes for as long.
+	_add(Bit.FLASH, hit, Vector3.ZERO, look.impact * 1.3, look.impact, 0.0, 0.0, time * 1.6, attack.shot_color)
+	_add(Bit.SMOKE, hit, Vector3.UP * 2.4, look.impact * 0.3, look.impact * 1.1, -0.6, 0.0, 0.9, SMOKE.darkened(0.5))
 	_hit(hit, way, look, attack.shot_color, 0.0)
 
 
@@ -395,6 +409,37 @@ func smolder(from: Vector3, size: float) -> void:
 		size * 0.6, size * 1.7, -0.3, 0.0, randf_range(0.6, 1.1), Color(0.07, 0.06, 0.06))
 	_add(Bit.CHUNK, from, _anywhere(0.7) + Vector3.UP * randf_range(1.2, 2.4), size * 0.16, size * 0.05,
 		-0.5, 0.0, randf_range(0.4, 0.8), Color(1.0, 0.6, 0.15))
+
+
+## A heavy blow lands, height included: a flash with rays, and what comes off the material that was hit.
+## way is where the blow goes, and what is null for the ground.
+func strike(at: Vector3, way: Vector3, look: ImpactLook, what: Substance) -> void:
+	var back := (Vector3.UP * 0.35 - way).normalized()
+	at += back * 0.12   # in front of what it hit
+	var color := EARTH.lightened(0.12) if what == null else what.chips
+	var glow := GLINT if what == null or what.sparks else color.lightened(0.35)
+	_add(Bit.FLASH, at, Vector3.ZERO, look.flash, look.flash * 0.55, 0.0, 0.0, 0.2, glow)
+	var side := way.cross(Vector3.UP).normalized() if absf(way.y) < 0.9 else Vector3.RIGHT
+	var up := side.cross(way).normalized()
+	for i: int in range(look.rays):
+		var turn := (i + randf_range(-0.25, 0.25)) * TAU / look.rays
+		var out := (side * cos(turn) + up * sin(turn) + back * 0.4).normalized()
+		var length := look.flash * randf_range(0.7, 1.2)
+		_add(Bit.STREAK, at, out * length / 0.09, look.flash * 0.09, length * 0.8, 0.0, 0.0,
+			randf_range(0.10, 0.16), glow)
+	for i: int in range(look.pieces):
+		var out := (back + _anywhere(1.0) * look.spread + Vector3.UP * 0.35 * look.spread).normalized()
+		var speed := look.speed * randf_range(0.4, 1.0)
+		var after := randf() * look.lasts
+		if i % 3 != 0 and (what != null and what.sparks):
+			_add(Bit.STREAK, at, out * speed, 0.05, 0.45, 14.0, after, randf_range(0.25, 0.5), GLINT)
+		else:
+			_add(Bit.CHUNK, at, out * speed * 0.6, randf_range(0.07, 0.16), 0.05, 13.0, after,
+				randf_range(0.4, 0.75), color.lerp(color.darkened(0.5), randf()))
+	for i: int in range(look.dust):
+		_add(Bit.SMOKE, at + side * randf_range(-0.5, 0.5) * look.flash, _anywhere(1.4) + back * 1.5,
+			look.flash * 0.15, look.flash * randf_range(0.3, 0.5), 0.0, randf() * look.lasts,
+			randf_range(0.5, 0.9), EARTH.lightened(0.22))
 
 
 ## A ring of dust around where something heavy came down, at a spot on flat ground.

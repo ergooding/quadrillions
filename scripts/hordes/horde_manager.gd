@@ -31,6 +31,8 @@ signal scorched(position: Vector3, radius: float, seconds: float)
 
 ## Emitted when something has gone off, to be drawn.
 signal burst(position: Vector3, radius: float, color: Color)
+## A blow so hard that the ground shakes.
+signal struck_hard(position: Vector3, radius: float)
 ## The same for an explosion that throws things.
 signal exploded(position: Vector3, push: Push, color: Color)
 
@@ -95,6 +97,13 @@ const WALL_HITS: StringName = &"wall_hits"
 const MANY_DEAD: int = 40
 ## Shields that stop at least this share of a shot glint.
 const SHOWN_COVER: float = 0.3
+
+## How fast large ones turn to whom they attack, in radians per second, and how close below them that
+## one may be until they don't.
+const TURNS: float = 2.5
+const BELOW: float = 0.3
+## The share of the time between two blows that they take for the first one at a building.
+const FIRST_SWING: float = 0.5
 
 ## How fast somebody who is dragged is lifted off the ground.
 const PULL_LIFT: float = 4.0
@@ -717,7 +726,8 @@ func _leave_body(u: HordeUnit, blow: Blow, lost: float) -> void:
 	if u.data.splats:
 		_splat(u, blow.way)
 		return
-	u.position = u.drawn_position()   # it falls where it is seen
+	u.position = u.shown_position()   # it falls where it is seen
+	u.backed = 0.0
 	u.lateral_offset = Vector3.ZERO
 	u.flight = Flight.fall(
 		blow.way.rotated(Vector3.UP, randf_range(-0.3, 0.3)), u.data.height * u.size, u.data.weight,
@@ -788,7 +798,7 @@ func shoot(shooter: HordeUnit) -> bool:
 			shots.launch_at(
 				_muzzle_of(shooter, spot), spot, shooter.weapon.damage(), attack, shooter.data)
 			return true
-		shots.fire(_muzzle_of(shooter, building.position), building.position, attack)
+		shots.fire(_muzzle_of(shooter, spot), spot, attack, Vector3.ZERO, Shots.WALL_HEIGHT)
 		_hit_or_splash(building, spot, shooter.weapon.damage(), attack)
 	elif target != null:
 		shooter.weapon.use_on(target)
@@ -858,6 +868,10 @@ func _muzzle_of(u: HordeUnit, at: Vector3) -> Vector3:
 	var from := u.drawn_position()
 	if u.is_building():
 		return Terrain.lift(from) + Vector3.UP * u.data.height * 0.9
+	if u.data.arm_height > 0.0:
+		return (
+			u.shown_position() + u.facing * u.data.arm_length * u.size
+			+ Vector3.UP * (u.floor_height + u.data.arm_height * u.size))
 	return Vector3(from.x, u.floor_height + u.data.height * 0.75, from.z) + from.direction_to(at) * u.data.radius
 
 
@@ -895,6 +909,8 @@ func _update_attacking(u: HordeUnit) -> void:
 		_stop_attacking(u)   # something moved it off
 		return
 
+	var spot := BuildGrid.closest_spot(u.attack_target, u.position)
+	_turn_to(u, spot - u.position, FRAMES_PER_LOOK)
 	if u.weapon.is_ready():
 		u.weapon.use_on(u.attack_target)
 		if _bursts_on_contact(u):
@@ -904,19 +920,46 @@ func _update_attacking(u: HordeUnit) -> void:
 		attacker_id = u.get_instance_id()
 		var attack := u.weapon.ability
 		if attack.is_ranged():
-			shots.fire(_muzzle_of(u, u.attack_target.position), u.attack_target.position, attack)
+			shots.fire(_muzzle_of(u, spot), spot, attack, Vector3.ZERO, Shots.WALL_HEIGHT)
 		elif sounds != null:
 			sounds.struck(u, u.data, u.position)
+		if attack.impact != null:
+			_show_impact(u, spot, (u.attack_target.get_meta("building_data") as BuildingData).made_of())
+			BuildingLook.of(u.attack_target).jolt(u.facing * attack.impact.jolt)
 		var struck := u.attack_target
 		var thorns := ThornsAbility.of(struck.get_meta("building_data"))
 		_hit_or_splash(
-			u.attack_target, BuildGrid.closest_spot(u.attack_target, u.position),
+			u.attack_target, spot,
 			u.weapon.damage() * _charge_force(u) * attack.climb_force(_climb_to(u, u.attack_target)),
 			attack)
 		# hit_building may have freed the node; guard below catches it next tick.
 		if thorns != null and not attack.is_ranged():
 			damage_unit(
 				u, thorns.damage, -u.facing, null, null, 0.0, ThornsAbility.TYPES)
+
+
+## Have one face what it attacks. The large ones take their time, because their whole body swings
+## around with it (see EnemyData.arm_length), and don't turn for a unit that stands below them. frames is how
+## many have passed since the last time.
+func _turn_to(u: HordeUnit, way: Vector3, frames: int) -> void:
+	if u.data.arm_length == 0.0:
+		if way.length_squared() > 0.0001:
+			u.facing = way.normalized()
+	elif way.length() > (0.01 if u.unit_target == null else BELOW):
+		var turn := u.facing.signed_angle_to(way, Vector3.UP)
+		var most := TURNS * frames * get_physics_process_delta_time()
+		u.facing = u.facing.rotated(Vector3.UP, clampf(turn, -most, most))
+
+
+## Where a large one strikes something at a spot. what is the material of that.
+func _show_impact(u: HordeUnit, spot: Vector3, what: Substance) -> void:
+	var look := u.weapon.ability.impact
+	if shots == null:
+		return
+	var at := Vector3(spot.x, u.floor_height + u.data.arm_height * u.size, spot.z)
+	shots.strike(at, u.facing, look, what)
+	if look.shake > 0.0:
+		struck_hard.emit(spot, look.shake)
 
 
 ## One who waits for room at a building shoots over the others, or presses on from behind.
@@ -931,7 +974,7 @@ func _press_on(u: HordeUnit) -> void:
 	attacker = u.data
 	attacker_id = u.get_instance_id()
 	if attack.is_ranged():
-		shots.fire(_muzzle_of(u, u.attack_target.position), u.attack_target.position, attack)
+		shots.fire(_muzzle_of(u, spot), spot, attack, Vector3.ZERO, Shots.WALL_HEIGHT)
 		_hit_or_splash(u.attack_target, spot, u.weapon.damage(), attack)
 	else:
 		u.weapon.cooldown *= BLOWS_IN_ONE
@@ -1013,8 +1056,7 @@ func _update_fighting(u: HordeUnit) -> void:
 		return
 	var spot := u.unit_target.nearest_spot(u.drawn_position())
 	var offset := spot - u.drawn_position()
-	if offset.length_squared() > 0.0001:
-		u.facing = offset.normalized()
+	_turn_to(u, offset, 1)
 	if u.weapon.is_ready():
 		u.weapon.use_on(u.unit_target)
 		if _bursts_on_contact(u):
@@ -1031,6 +1073,8 @@ func _update_fighting(u: HordeUnit) -> void:
 			shots.fire(_muzzle_of(u, spot), spot, attack)
 		elif sounds != null:
 			sounds.struck(u, u.data, u.position)
+		if attack.impact != null:
+			_show_impact(u, spot, foe.data.made_of())
 		var force := _charge_force(u)
 		unit_manager.damage(
 			foe, u.weapon.damage() * force * attack.climb_force(rise), spot,
@@ -1049,7 +1093,9 @@ func _enter_attack(u: HordeUnit, target: Node3D) -> void:
 	u.velocity = Vector3.ZERO
 	u.waited = 0.0
 	u.attack_target = target
-	u.weapon.cooldown = 0.0   # attack immediately on first tick
+	# Attack on the first tick, but a large one swings first, so that one sees where the blow comes from.
+	var swings := u.data.arm_length > 0.0 and not u.weapon.ability.is_ranged()
+	u.weapon.cooldown = u.weapon.interval * FIRST_SWING if swings else 0.0
 
 
 # ---------------------------------------------------------------------------

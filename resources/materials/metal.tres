@@ -11,3 +11,5 @@ display_name = "Metal"
 tiles = PackedStringArray("steel", "enamel", "rivets")
 hit = ExtResource("hit")
 blow = ExtResource("blow")
+chips = Color(0.55, 0.57, 0.6, 1)
+sparks = true

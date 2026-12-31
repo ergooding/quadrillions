@@ -10,6 +10,16 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2026-12-31
 
+### Blows of giants land on what they hit
+- **Decided by Evan:** "it's hard to tell what the animations for the giant enemies are actually hitting": look at where these animations aim, and consider adding something at the point of impact for certain interactions.
+- **What was wrong:** the giants stood so close that a ram, a hammer, a lance or a drill ended behind the wall or the unit it hit. Nobody turned to the building they attacked. The Sun Mirror's ray began beside the mirror.
+- **Result:** in `main`. Heavy troops and siege engines are shown at arm's length from what they attack and turn to it, and their blows, rays and shells show an impact there: a flash with rays, sparks from metal or pieces of anything else, dust, and a building that gives way a little.
+- **Unconfirmed:**
+  - Which ones have an impact: the heavy troops and siege engines of all three civilizations. Smaller locals only turn to the building they attack.
+  - How each looks: the ram is the largest and shakes the camera a little, the hammer is a round burst, the lance a narrow one, and the drill keeps throwing sparks.
+  - That standing further back is only a look, so that what they reach, and where shots at them land, stays as it was. That their first blow at a building takes half the time between two blows, because it came without a swing.
+  - That the ram hangs lower and the lance points further down, so that both hit a wall and don't pass over it.
+
 ### Doctrines are strange rules, not percentages
 This replaces what "Policies and doctrines deepen over time" and "Policies and doctrines are small bonuses" say about doctrines. For policies both still hold.
 - **Decided by Evan:** the old doctrines were "poorly balanced and not enticing". They should "do weird specific things", such as a permanent change to one tower, rather than raise production in one place and lower it in another, because "part of the fun of a roguelike is seeing what build you end up with". And because it takes long to win some worlds, the reward for each must be significant.

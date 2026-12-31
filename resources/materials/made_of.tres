@@ -55,7 +55,7 @@ shares = {
 "kingdom_healer": {"rock": 0.90, "wood": 0.05, "cloth": 0.04},
 "kingdom_heavy": {"cloth": 0.55, "metal": 0.43, "flesh": 0.02},
 "kingdom_house": {"rock": 0.55, "flesh": 0.26, "cloth": 0.12, "wood": 0.07},
-"kingdom_leader": {"wood": 0.32, "metal": 0.30, "rock": 0.21, "cloth": 0.13, "flesh": 0.04},
+"kingdom_leader": {"wood": 0.31, "metal": 0.30, "rock": 0.21, "cloth": 0.13, "flesh": 0.04},
 "kingdom_medic": {"cloth": 0.76, "flesh": 0.10, "wood": 0.10, "metal": 0.04},
 "kingdom_runner": {"cloth": 0.80, "flesh": 0.13, "wood": 0.05, "metal": 0.03},
 "kingdom_shooter": {"cloth": 0.66, "metal": 0.18, "flesh": 0.11, "wood": 0.05},
