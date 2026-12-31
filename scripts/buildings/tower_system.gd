@@ -14,6 +14,9 @@ enum Aim { NEAREST, TOUGHEST, WEAKEST, FIRST }
 ## The same in words, for the player.
 const AIM_NAMES: Array[String] = ["nearest", "toughest", "weakest", "closest to the Town Hall"]
 
+## Where a salvo looks for its next target, in times its cone, before it chooses anew.
+const LOOKS_WIDER: Array[float] = [1.0, 4.0, 12.0]
+
 ## Seconds between two looks at what makes towers faster.
 const HASTE_INTERVAL: float = 0.25
 
@@ -58,8 +61,13 @@ func _physics_process(delta: float) -> void:
 		weapon.tick(delta)
 		if not weapon.is_ready():
 			continue
-		var enemy := _choose_enemy(building, weapon.ability)
+		var enemy := _keep_enemy(building, weapon)
+		if enemy == null:
+			enemy = _choose_enemy(building, weapon.ability)
 		if enemy != null:
+			if weapon.ability.cone > 0.0:
+				weapon.last_target = enemy.get_instance_id()
+				weapon.aim = enemy.spot_towards(building.position) - building.position
 			# First it turns there.
 			fired.emit(building, enemy.position)
 			var look := BuildingLook.of(building)
@@ -194,6 +202,26 @@ func set_aim(building: Node3D, aim: Aim) -> void:
 func has_target(building: Node3D) -> bool:
 	var weapon: Weapon = _weapons.get(building)
 	return weapon != null and _choose_enemy(building, weapon.ability) != null
+
+
+## Whom a salvo with a cone goes on at: the same as before, or else whoever is closest to that side, so
+## that the stream swings through the crowd instead of jumping around. null if it may choose anew,
+## because it begins or because nobody is left there.
+func _keep_enemy(building: Node3D, weapon: Weapon) -> HordeUnit:
+	var attack := weapon.ability
+	if attack.cone <= 0.0 or weapon.rounds_fired == 0 or _time - weapon.used_at >= attack.reload:
+		return null
+	var from := building.position
+	var last := instance_from_id(weapon.last_target) as HordeUnit
+	if last != null and last.state != HordeUnit.State.DEAD and not last.is_building() and (
+		attack.can_reach(from, Terrain.floor_height(building), last.spot_towards(from))
+	):
+		return last
+	for wider: float in LOOKS_WIDER:
+		var ahead := horde_manager.in_cone(from, weapon.aim, attack.cone * wider, attack, 1)
+		if not ahead.is_empty():
+			return ahead[0]
+	return null
 
 
 ## The enemy that a building can hit and wants to hit most, or null.

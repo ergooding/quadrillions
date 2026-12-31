@@ -94,6 +94,11 @@ const USUAL_REACH: float = 1.2
 ## So many are hit at once: the target, and the nearest others in reach.
 @export var salvo: int = 1
 
+## All shots of a salvo stay within a cone of so many degrees around its target, and those that find
+## nobody else in there hit the same again. It keeps to that side until it reloads, or nobody is left
+## there. 0 is all around. For towers only.
+@export var cone: float = 0.0
+
 ## It fires so many times, interval seconds apart, and then has to reload for so many seconds. 0 never
 ## has to. Left alone for as long, it is full again. For towers only.
 @export var rounds: int = 0

@@ -29,7 +29,7 @@ var ability: AttackAbility = null:
 				_plain.elements = []
 				_plain.ignites = 0.0
 
-## Which way a sweep that has begun goes.
+## Which way a sweep that has begun goes, or a salvo with a cone.
 var aim: Vector3 = Vector3.ZERO
 
 ## The bonus that counts for it: a StatBonus.Stat, or -1 for none.
@@ -177,7 +177,8 @@ func attack(
 		var end := horde.pierce(muzzle, at, damage(), using, count)
 		shots.fire(muzzle, end, using, side)
 		return
-	var others := horde.others_in_reach(muzzle, enemy, using)
+	var others := (horde.others_in_reach(muzzle, enemy, using) if using.cone <= 0.0
+		else horde.others_in_cone(muzzle if from == Vector3.INF else from, enemy, using))
 	horde.strike(enemy, at, damage(), using, at - muzzle, count, from)
 	if using.is_ranged():
 		shots.fire(
@@ -187,7 +188,8 @@ func attack(
 	for i: int in range(others.size()):
 		var other := others[i]
 		var spot := other.spot_towards(muzzle)
-		horde.strike(other, spot, damage(), using, spot - muzzle, count, from)
+		if other.state != HordeUnit.State.DEAD:   # hit before by the same salvo
+			horde.strike(other, spot, damage(), using, spot - muzzle, count, from)
 		if using.is_ranged():
 			shots.fire(
 				muzzle if muzzles.is_empty() else muzzles[(i + 1) % muzzles.size()], spot, using,

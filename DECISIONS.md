@@ -15,6 +15,15 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 - **Result:** in `main`. Muzzles, doorways, slots, the recesses of windows, mouths, vents, the Grinder's hopper and the gaps between muscles are of `hole` now, on the player's buildings, the nine units in use and the locals. Black that is no hole, such as stripes, cables and tires, still takes the light.
 - **Unconfirmed:** which black surfaces count as holes. That pupils and dark visors keep their glint, because they are wet or glass. That the set-aside units get this when they come back (#54).
 
+### A Gazer's stream stays within 5 degrees
+- **Decided by Evan:** the eyeball towers could spray too wide, and are limited to a cone of 5 degrees.
+- **Result:** in `main`, as `cone` in the combat tables. Before, each volley went at the three closest locals on any side, often in opposite directions.
+- **Unconfirmed:**
+  - That the 5 degrees are the whole cone, half on each side of the target, and count for each volley. The stream may still swing further during a salvo.
+  - That bullets that find nobody else in the cone hit the same local again.
+  - That a salvo stays with its target, and then goes on to whoever is closest to where it aims. The target that the player set counts again with the next salvo.
+  - In scripted fights four Gazers kill a bit less than before: 9.3 runners a second instead of 10.1, 6.0 soldiers instead of 7.1, and at level III 39 runners instead of 46.
+
 ### Terrain slows the player's units half as much
 This changes the speeds in "All units wade through shallow water", "Giants wade through shallow water" and "Units have four ways to move".
 - **Decided by Evan:** terrain-induced movement penalties are reduced by half. (#99)
