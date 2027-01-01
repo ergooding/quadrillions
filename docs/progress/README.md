@@ -59,6 +59,11 @@ The interface is a bunker console now, with green screens, brown keys and a larg
 
 ![Knights and a giant reach the walls, seen past a metal case with green screens and brown keys](clips/2026-12-31-80s-computer.webp)
 
+## 2027-01-01: Rock, paper and scissors
+Units and locals have a role now, and beat each other in a circle. Strong locals, like these knights, are larger and throw whoever stands in front of them. Raiders, pikemen and giants are new, but not in this scene. (`7292d8d`)
+
+![Large knights in red press against the walls and a Behemoth of clay](clips/2027-01-01-rock-paper-scissors.webp)
+
 ## Adding a clip
 
 Add one when the game looks or plays visibly different from the last clip, and at most one a day. Leave old clips as they are.
