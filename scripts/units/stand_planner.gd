@@ -58,9 +58,12 @@ static func find(
 	return []
 
 
-## The cells of a square near a spot, for something that wide. Empty if there is no room.
-static func find_square(at: Vector3, width: int, taken: Dictionary) -> Array[Vector2i]:
-	var shelter := Shelter.new(at, SQUARE_REACH)
+## The cells of a square near a spot, for something that wide. Empty if there is no room. With a
+## travel, only where it can go: wheels don't stand in mire.
+static func find_square(
+		at: Vector3, width: int, taken: Dictionary, travel: Travel = null) -> Array[Vector2i]:
+	var start := at if travel == null else NavManager.standable(Shelter.snap(at), travel)
+	var shelter := Shelter.new(start, SQUARE_REACH, travel)
 	var best := Rect2i()
 	var best_distance := INF
 	for cell: Vector2i in shelter.cells():
@@ -73,7 +76,7 @@ static func find_square(at: Vector3, width: int, taken: Dictionary) -> Array[Vec
 				var area := Rect2i(x, y, width, width)
 				var distance := detour + (
 					BuildGrid.cell_to_world_center(area.position, area.size).distance_to(at))
-				if distance < best_distance and _is_all_free(area, taken):
+				if distance < best_distance and _is_all_free(area, taken, travel):
 					best = area
 					best_distance = distance
 	return cells_of(best)
@@ -87,9 +90,11 @@ static func cells_of(area: Rect2i) -> Array[Vector2i]:
 	return result
 
 
-static func _is_all_free(area: Rect2i, taken: Dictionary) -> bool:
+static func _is_all_free(area: Rect2i, taken: Dictionary, travel: Travel) -> bool:
 	for cell: Vector2i in cells_of(area):
 		if taken.has(cell) or not BuildGrid.is_free(cell):
+			return false
+		if travel != null and travel.pace_on(cell) == 0.0:
 			return false
 	return true
 

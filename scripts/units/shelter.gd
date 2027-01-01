@@ -24,8 +24,8 @@ var _at: Vector3
 var _walks: Dictionary = {}   # cell -> how far it is to walk, in cells
 
 
-## Look at everything within reach of a spot, in cells.
-func _init(at: Vector3, reach: float) -> void:
+## Look at everything within reach of a spot, in cells. With a travel, only at what is open to it.
+func _init(at: Vector3, reach: float, travel: Travel = null) -> void:
 	_at = at
 	var start := BuildGrid.world_to_cell(snap(at))
 	var slots: Array[Array] = [[start]]
@@ -39,6 +39,8 @@ func _init(at: Vector3, reach: float) -> void:
 			for side: Vector2i in SIDES:
 				var next := cell + side
 				if _walks.has(next) or not BuildGrid.is_free(next) or (next - start).length() > reach:
+					continue
+				if travel != null and travel.pace_on(next) == 0.0:
 					continue
 				if not gaps.has(next):
 					gaps[next] = is_gap(next)

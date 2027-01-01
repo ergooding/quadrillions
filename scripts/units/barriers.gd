@@ -1,16 +1,21 @@
-## Barriers — keeps the player's large units out of each other, while they walk and while they
-## fight. Large is whoever is wider than a cell. Whoever walks gives way to those who fight or
-## stand, and looks for a way around them. Everybody else still passes their feet.
+## Barriers — keeps the player's large units out of each other while one of them is firm: it
+## fights, holds its position or is dug in. Large is whoever is wider than a cell. Whoever walks
+## gives way to those who fight, and looks for a way around them. On their way and past those who
+## only stand around they get through each other, or a group would hold itself up. Two who stand
+## are kept apart too. Everybody else always passes their feet.
 ## UnitManager has one, and asks it for paths around those who stand.
 class_name Barriers
 extends RefCounted
 
-## Two traded the places they are going to close.
-signal traded
-
 ## How fast somebody gets out of another one at most, in cells per second. It must be faster than
 ## anybody walks, or they could walk into each other.
 const GETS_OUT: float = 12.0
+## The same for those who are deep inside each other when a fight begins, so that nobody jumps.
+const EASES_OUT: float = 4.0
+## How fast those who walk spread to the side where there is room, to be apart before a fight.
+const SPREADS: float = 1.5
+## To see whether they can still go straight on after that, they look this far ahead.
+const LOOKS_AHEAD: float = 2.0
 ## Out of others in so many rounds a tick, because one can be pushed into the next.
 const ROUNDS: int = 3
 ## Whoever is further from touching than this can't get there in one tick.
@@ -32,19 +37,12 @@ const LOOKS_AGAIN: float = 1.0
 const STALLED: float = 0.3
 ## Once it gets on, it forgets how long it waited this much slower, because a crowd jostles.
 const FORGETS: float = 0.3
-## After so many it trades places with the one in front, if that one has nothing to do, is of its
-## type and belongs this close to where it goes. Whoever came first may close off the others.
-const TRADES_AFTER: float = 2.0
-const TRADES_WITHIN: float = 12.0
 ## After so many it stays where it is, if it is this close to where it was sent, and after more
 ## seconds also further away.
 const SETTLES_AFTER: float = 4.0
 const SETTLES_WITHIN: float = 4.0
 const SETTLES_LATE_AFTER: float = 15.0
 const SETTLES_LATE_WITHIN: float = 12.0
-## Two who have stood face to face for so long, without room to get around each other, get past.
-const LETS_BY_AFTER: float = 5.0
-
 ## So close to where it was sent it no longer gives way.
 const ARRIVES: float = 0.5
 ## Somebody is in front if this much of a step would go towards it.
@@ -62,22 +60,25 @@ class Wait:
 	var seconds: float = 0.0
 	var looks_in: float = LOOKS_AGAIN
 	var is_blocked: bool = false
-	## The one in front that stands or fights, and the one that walks. Or null.
+	## The one in front that stands or fights, or null, and if somebody in front walks.
 	var behind: PlayerUnit = null
-	var behind_walker: PlayerUnit = null
+	var is_behind_walker: bool = false
 
 
 var _large: Array[PlayerUnit] = []
 var _ranks: Array[Rank] = []
+## Whom no other large one gets through, 1 or 0 for each in _large.
+var _firm: PackedByteArray = PackedByteArray()
 ## Those close enough to touch in this tick, as places in _large.
 var _pairs: Array[Vector2i] = []
+## The same of those who may get through each other.
+var _passing: Array[Vector2i] = []
 ## Where they were after the last tick.
 var _before: Dictionary = {}   # PlayerUnit -> Vector3
 var _waits: Dictionary = {}   # PlayerUnit -> Wait
-## Who gets through others that walk, until it is out of all of them.
-var _slips: Dictionary = {}   # PlayerUnit -> true
-var _inside: Dictionary = {}   # those of them who are still in somebody
-## The same through everybody, and how long somebody has been inside another one.
+## Those who stand, fight or go for an enemy deep inside others, and get apart. They may push others on.
+var _parting: Dictionary = {}   # PlayerUnit -> true
+## Who gets out of those it is caught in, and how long somebody has been inside another one.
 var _gets_out: Dictionary = {}   # PlayerUnit -> true
 var _caught: Dictionary = {}   # PlayerUnit -> seconds
 
@@ -86,14 +87,14 @@ static func is_large(unit: PlayerUnit) -> bool:
 	return unit.width() > 1 and unit.squad == null
 
 
-## Where those are who stand in a unit's way, and in y how close to them its middle can't be.
+## Where those are whom a unit has to go around, and in y how close to them its middle can't be.
 func around(unit: PlayerUnit) -> PackedVector3Array:
 	var result := PackedVector3Array()
 	if not is_large(unit):
 		return result
 	for i: int in range(_large.size()):
 		var other := _large[i]
-		if other != unit and other.is_alive() and _ranks[i] != Rank.WALKS:
+		if other != unit and other.is_alive() and _firm[i] == 1 and _ranks[i] != Rank.WALKS:
 			result.append(Vector3(other.position.x, _room(unit, other) - TOUCHES, other.position.z))
 	return result
 
@@ -102,16 +103,19 @@ func around(unit: PlayerUnit) -> PackedVector3Array:
 func keep_apart(units: Array[PlayerUnit], fights: Callable, delta: float) -> void:
 	_large.clear()
 	_ranks.clear()
+	_firm.clear()
 	for unit: PlayerUnit in units:
 		if is_large(unit) and unit.is_alive() and unit.flight == null and unit.ride == null:
 			_large.append(unit)
 			_ranks.append(_rank_of(unit, fights))
+			_firm.append(1 if _is_firm(unit, _ranks[-1]) else 0)
 	for wait: Wait in _waits.values():
 		wait.is_blocked = false
 		wait.behind = null
-		wait.behind_walker = null
-	_inside.clear()
+		wait.is_behind_walker = false
 	_find_pairs()
+	_parting.clear()
+	_spread(delta)
 	for step: int in range(ROUNDS):
 		for pair: Vector2i in _pairs:
 			_part(pair.x, pair.y, delta, step == 0)
@@ -124,14 +128,11 @@ func keep_apart(units: Array[PlayerUnit], fights: Callable, delta: float) -> voi
 				is_done = not _step_back(pair.x, pair.y) and is_done
 		if is_done:
 			break
-	for unit: PlayerUnit in _slips.keys():
-		if not _inside.has(unit):
-			_slips.erase(unit)
 	_find_caught(delta)
 	# Wedged between two, nobody is right in front.
 	for unit: PlayerUnit in _waits:
 		var wait: Wait = _waits[unit]
-		if (wait.behind != null or wait.behind_walker != null) and _before.has(unit) and (
+		if (wait.behind != null or wait.is_behind_walker) and _before.has(unit) and (
 			_flat(unit.position, _before[unit]) < unit.mover.speed_now() * delta * STALLED
 		):
 			wait.is_blocked = true
@@ -139,8 +140,40 @@ func keep_apart(units: Array[PlayerUnit], fights: Callable, delta: float) -> voi
 	for unit: PlayerUnit in _large:
 		_before[unit] = unit.position
 	for unit: PlayerUnit in _waits.keys():
-		if _waits.has(unit):   # one that traded waits no longer
-			_wait(unit, _waits[unit], delta)
+		_wait(unit, _waits[unit], delta)
+
+
+## Those who may get through each other still spread out. Only to the side, so that nobody holds
+## anybody up.
+func _spread(delta: float) -> void:
+	var turns: Dictionary = {}   # place in _large -> to which side, and how much
+	for pair: Vector2i in _passing:
+		var one := _large[pair.x]
+		var other := _large[pair.y]
+		var offset := one.position - other.position
+		offset.y = 0.0
+		if offset.length_squared() >= _room(one, other) * _room(one, other):
+			continue
+		for i: int in [pair.x, pair.y]:
+			if _ranks[i] != Rank.WALKS:
+				continue
+			var away := offset if i == pair.x else -offset
+			var turn := away.dot(_large[i].mover.facing.cross(Vector3.UP))
+			# Right behind each other, each goes to another side.
+			if absf(turn) < 0.05:
+				turn = 1.0 if i == pair.x else -1.0
+			turns[i] = turns.get(i, 0.0) + signf(turn)
+	for i: int in turns:
+		var mover := _large[i].mover
+		if turns[i] == 0.0 or mover.next_spot() == Vector3.INF:
+			continue
+		var step := mover.facing.cross(Vector3.UP) * signf(turns[i]) * SPREADS * delta
+		# Not behind a corner that it was going around.
+		var from := _large[i].position + step
+		if NavManager.is_open_line(
+			from, from.move_toward(mover.next_spot(), LOOKS_AHEAD), _large[i].travel
+		):
+			_shift(_large[i], step)
 
 
 ## Between walls there may be no room to get out of the way. Then whoever gives way doesn't take
@@ -148,7 +181,12 @@ func keep_apart(units: Array[PlayerUnit], fights: Callable, delta: float) -> voi
 func _step_back(i: int, j: int) -> bool:
 	var one := _large[i]
 	var other := _large[j]
-	if not _is_deeper(one, other) or _slip_by(i, j):
+	if _parting.has(one) and _parting.has(other) or (
+		_ranks[i] != Rank.WALKS and _ranks[j] != Rank.WALKS
+		and (_parting.has(one) or _parting.has(other))
+	):
+		return false
+	if not _is_deeper(one, other) or _is_getting_out(one, other):
 		return false
 	var share := _share_of(i, j)
 	if share > 0.0:
@@ -179,7 +217,8 @@ func _find_caught(delta: float) -> void:
 		if _flat(one.position, other.position) >= _room(one, other) * (1.0 - CAUGHT):
 			continue
 		for i: int in [pair.x, pair.y]:
-			if _ranks[i] == Rank.WALKS:
+			# Whoever goes for an enemy is pushed out instead, or it would stay in there.
+			if _ranks[i] == Rank.WALKS and _large[i].target == null:
 				caught[_large[i]] = _caught.get(_large[i], 0.0) + delta
 	_caught = caught
 	for unit: PlayerUnit in _gets_out.keys():
@@ -190,23 +229,11 @@ func _find_caught(delta: float) -> void:
 			_gets_out[unit] = true
 
 
-## True for two on the way of whom one gets through the others.
-func _slip_by(i: int, j: int) -> bool:
-	var one := _large[i]
-	var other := _large[j]
-	if _gets_out.has(one) or _gets_out.has(other):
-		# Only out of those it was inside already.
-		return _before.has(one) and _before.has(other) and (
-			_flat(_before[one], _before[other]) < _room(one, other) * (1.0 - CAUGHT * 0.5))
-	return _ranks[i] == Rank.WALKS and _ranks[j] == Rank.WALKS and (
-		_slips.has(_large[i]) or _slips.has(_large[j]))
-
-
-## True if there is no room for another one beside it, on neither side.
-static func _is_hemmed_in(unit: PlayerUnit, away: Vector3, room: float) -> bool:
-	var side := away.cross(Vector3.UP) * room
-	return not NavManager.is_open_line(unit.position, unit.position + side, unit.travel) and (
-		not NavManager.is_open_line(unit.position, unit.position - side, unit.travel))
+## True for two who were inside each other already, of whom one is on its way out.
+func _is_getting_out(one: PlayerUnit, other: PlayerUnit) -> bool:
+	return (_gets_out.has(one) or _gets_out.has(other)) and (
+		_before.has(one) and _before.has(other)
+		and _flat(_before[one], _before[other]) < _room(one, other) * (1.0 - CAUGHT * 0.5))
 
 
 static func _flat(one: Vector3, other: Vector3) -> float:
@@ -215,6 +242,10 @@ static func _flat(one: Vector3, other: Vector3) -> float:
 
 ## How much of the way out of each other the first of two takes.
 func _share_of(i: int, j: int) -> float:
+	if _parting.has(_large[i]) and _parting.has(_large[j]) and not (
+		_is_rooted(_large[i]) or _is_rooted(_large[j])
+	):
+		return 0.5   # or one between several others could never get out
 	if _ranks[i] != _ranks[j]:
 		return 1.0 if _ranks[i] < _ranks[j] else 0.0
 	var one := _large[i]
@@ -235,21 +266,48 @@ static func _is_meeting(one: PlayerUnit, other: PlayerUnit) -> bool:
 
 func _find_pairs() -> void:
 	_pairs.clear()
+	_passing.clear()
 	for i: int in range(_large.size()):
 		for j: int in range(i + 1, _large.size()):
 			if _flat(_large[i].position, _large[j].position) < _room(_large[i], _large[j]) + CLOSE:
-				_pairs.append(Vector2i(i, j))
+				(_passing if _passes(i, j) else _pairs).append(Vector2i(i, j))
+
+
+## True if two get through each other: one of them is on its way, and neither is firm. Two who are
+## at their places are left alone as well. Those were planned side by side, and are a little
+## narrower than the widest units.
+func _passes(i: int, j: int) -> bool:
+	return _firm[i] == 0 and _firm[j] == 0 and (
+		_ranks[i] == Rank.WALKS or _ranks[j] == Rank.WALKS
+		or _is_at_post(_large[i]) and _is_at_post(_large[j]))
+
+
+static func _is_at_post(unit: PlayerUnit) -> bool:
+	return unit.position.distance_to(unit.post) < ARRIVES
+
+
+## True for somebody who fights, or is about to, and who holds its position or is dug in.
+static func _is_firm(unit: PlayerUnit, rank: Rank) -> bool:
+	if unit.is_winding_up() or unit.is_dug_in() or unit.order == PlayerUnit.Order.HOLD:
+		return true
+	return unit.target != null and (
+		rank != Rank.WALKS
+		or unit.distance_to(unit.target.drawn_position()) <= UnitManager.CHARGES_FROM)
+
+
+## True for somebody who never leaves its spot for others.
+static func _is_rooted(unit: PlayerUnit) -> bool:
+	return (
+		BuildGrid.has_stand(unit) or unit.is_dug_in() or unit.order == PlayerUnit.Order.HOLD
+		or not unit.mover.can_move())
 
 
 static func _rank_of(unit: PlayerUnit, fights: Callable) -> Rank:
-	if (
-		BuildGrid.has_stand(unit) or unit.is_winding_up() or unit.is_dug_in()
-		or unit.order == PlayerUnit.Order.HOLD or not unit.mover.can_move()
-	):
+	if unit.is_winding_up() or _is_rooted(unit):
 		return Rank.FIXED
 	if not unit.mover.is_walking() or unit.target != null and fights.call(unit, unit.target):
 		return Rank.STANDS
-	if unit.target == null and unit.position.distance_to(unit.post) < ARRIVES:
+	if unit.target == null and _is_at_post(unit):
 		return Rank.STANDS
 	return Rank.WALKS
 
@@ -267,15 +325,24 @@ func _part(i: int, j: int, delta: float, is_first: bool) -> void:
 	var room := _room(one, other)
 	if distance >= room:
 		return
-	if _slip_by(i, j):
-		_inside[one] = true
-		_inside[other] = true
+	if _is_getting_out(one, other):
 		return
 	var away := offset / distance if distance > 0.01 else Vector3.RIGHT.rotated(
 		Vector3.UP, one.place * 2.4)
 	var one_ahead := -one.mover.facing.dot(away)   # how much it walks towards the other
 	var other_ahead := other.mover.facing.dot(away)
+	var is_deep := distance < room * (1.0 - CAUGHT)
+	if is_deep and (_ranks[i] != Rank.WALKS or one.target != null) and (
+		_ranks[j] != Rank.WALKS or other.target != null
+	):
+		_parting[one] = true
+		_parting[other] = true
 	if _ranks[i] == Rank.FIXED and _ranks[j] == Rank.FIXED:
+		if not _is_rooted(one) and not _is_rooted(other):
+			# Both strike, and were in each other when that began.
+			var by := away * minf(room - distance, EASES_OUT * delta) * 0.5
+			_shift(one, by)
+			_shift(other, -by)
 		return
 	var share := _share_of(i, j)
 	if is_first and one_ahead > 0.0 and share > 0.0:
@@ -286,16 +353,7 @@ func _part(i: int, j: int, delta: float, is_first: bool) -> void:
 		_go_around(one, away, delta)
 	if is_first and _ranks[j] == Rank.WALKS and other_ahead > AHEAD and share < 1.0:
 		_go_around(other, -away, delta)
-	if (
-		_is_meeting(one, other) and _ranks[i] == Rank.WALKS and _ranks[j] == Rank.WALKS and one_ahead > AHEAD and other_ahead > AHEAD
-		and one.target == null and other.target == null
-		and (_is_hemmed_in(one, away, room) or _is_hemmed_in(other, away, room))
-		and minf(_waited(one), _waited(other)) > LETS_BY_AFTER
-	):
-		_slips[one] = true
-		_slips[other] = true
-		return
-	var gap := minf(room - distance, GETS_OUT * delta)
+	var gap := minf(room - distance, (EASES_OUT if is_deep else GETS_OUT) * delta)
 	var one_moved := _shift(one, away * gap * share)
 	var other_moved := _shift(other, -away * gap * (1.0 - share))
 	# With something behind it, the other one has to, unless that never moves.
@@ -312,7 +370,7 @@ func _note(unit: PlayerUnit, other: PlayerUnit, i: int, j: int) -> void:
 	if not _waits.has(unit):
 		_waits[unit] = Wait.new()
 	if _ranks[j] == Rank.WALKS:
-		_waits[unit].behind_walker = other
+		_waits[unit].is_behind_walker = true
 	else:
 		_waits[unit].behind = other
 
@@ -329,10 +387,6 @@ func _go_around(unit: PlayerUnit, away: Vector3, delta: float) -> void:
 		_shift(unit, -step)
 
 
-func _waited(unit: PlayerUnit) -> float:
-	return _waits[unit].seconds if _waits.has(unit) else 0.0
-
-
 ## Returns false if there is no room there, or it would get into somebody who stands.
 func _shift(unit: PlayerUnit, by: Vector3) -> bool:
 	if by.length_squared() < 0.0000001:
@@ -340,9 +394,12 @@ func _shift(unit: PlayerUnit, by: Vector3) -> bool:
 	var next := unit.position + by
 	if not NavManager.is_open_line(next, next, unit.travel):
 		return false
+	var me := _large.find(unit)
 	for i: int in range(_large.size()):
 		var other := _large[i]
-		if other == unit or _ranks[i] == Rank.WALKS:
+		if i == me or _ranks[i] == Rank.WALKS or _passes(me, i):
+			continue
+		if _parting.has(unit) and not _is_rooted(other):
 			continue
 		var distance := _flat(next, other.position)
 		if distance < _room(unit, other) - 0.01 and distance < _flat(unit.position, other.position):
@@ -364,19 +421,6 @@ func _wait(unit: PlayerUnit, wait: Wait, delta: float) -> void:
 	wait.looks_in -= delta
 	if unit.target != null:
 		return   # it looks for a way to its enemy all the time
-	if wait.behind != null and wait.seconds > TRADES_AFTER and _may_trade(unit, wait.behind):
-		_trade(unit, wait.behind)
-		_waits.erase(unit)
-		return
-	if (
-		wait.behind_walker != null and wait.seconds > TRADES_AFTER
-		and _waited(wait.behind_walker) > TRADES_AFTER
-		and _may_trade(unit, wait.behind_walker, true) and _is_shorter(unit, wait.behind_walker)
-	):
-		_trade(unit, wait.behind_walker)
-		_waits.erase(wait.behind_walker)
-		_waits.erase(unit)
-		return
 	var off := unit.position.distance_to(unit.post)
 	var is_late := wait.seconds > SETTLES_LATE_AFTER
 	if not unit.has_task and (
@@ -388,47 +432,3 @@ func _wait(unit: PlayerUnit, wait: Wait, delta: float) -> void:
 	elif wait.looks_in <= 0.0:
 		wait.looks_in = LOOKS_AGAIN
 		unit.needs_path = true
-
-
-static func _may_trade(unit: PlayerUnit, other: PlayerUnit, both_walk: bool = false) -> bool:
-	if both_walk:
-		# One of them may only be on its way back to its place.
-		if (
-			not other.queued.is_empty() or other.order == PlayerUnit.Order.PATROL
-			or other.order != unit.order and other.order != PlayerUnit.Order.GUARD
-		):
-			return false
-	elif other.is_under_way or other.order != PlayerUnit.Order.GUARD:
-		return false
-	return (
-		unit.data == other.data and other.is_alive() and other.target == null
-		and unit.target == null and not other.has_task and not unit.has_task
-		and other.camp == null and unit.camp == null
-		and unit.is_under_way and unit.order != PlayerUnit.Order.PATROL and unit.queued.is_empty()
-		and other.post.distance_to(unit.post) < TRADES_WITHIN
-	)
-
-
-## True if two have less far to go once they traded.
-static func _is_shorter(one: PlayerUnit, other: PlayerUnit) -> bool:
-	return (
-		one.position.distance_to(other.post) + other.position.distance_to(one.post) + 0.5
-		< one.position.distance_to(one.post) + other.position.distance_to(other.post))
-
-
-## The one in front goes on to where the other one was sent, and leaves it its own place.
-func _trade(unit: PlayerUnit, other: PlayerUnit) -> void:
-	var post := unit.post
-	var stand := unit.stand
-	var facing := unit.stand_facing
-	unit.post = other.post
-	unit.stand = other.stand
-	unit.stand_facing = other.stand_facing
-	other.post = post
-	other.stand = stand
-	other.stand_facing = facing
-	other.order = unit.order
-	other.is_under_way = true
-	unit.needs_path = true
-	other.needs_path = true
-	traded.emit()

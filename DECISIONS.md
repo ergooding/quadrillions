@@ -10,6 +10,16 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2027-01-01
 
+### Giants pass each other on the way, and only go where they can drive
+This changes "Giants are hard barriers for each other", which made groups hold themselves up.
+- **Decided by Evan:** "the wheeled units seem to end up blocking their own way more than successfully moving". Evan agreed to let giants overlap briefly while driving, but not while fighting, holding or dug in, and to send units only where they can drive.
+- **Result:** in `main` ([#110](https://github.com/ergooding/quadrillions/issues/110)). Giants on their way get through each other and through parked ones. Near an enemy, while one strikes, holds its position or is dug in, they are barriers as before. An Impaler gets no place in mire.
+- **Unconfirmed:**
+  - They spread out to the sides while they drive, where there is room.
+  - It counts as a fight from six cells before the enemy, and for shooters as soon as they can hit it. Those who are still inside each other then move apart, mostly within a second.
+  - A parked giant doesn't keep others out of a gap. One that holds its position does.
+  - Giants no longer trade places, because nobody closes off the others any more.
+
 ### Infrastructure costs more money too
 This changes "Infrastructure costs more, and every shipping mission asks for more", where the money stayed as it was.
 - **Decided by Evan:** the money that orbital infrastructure costs goes up as well.
@@ -86,6 +96,7 @@ The third of the older towers to be reworked towards Evan's vision, after the Sc
 - **Unconfirmed:** the number. Its blast loses 15% of its force with everybody it hits (was 20%). In the scripted lane, 19 of them without upgrades hold 960 runners (was 807 in the same test), and as many throwers as before. Of a mixed wave of 400, 13 get through (was 21).
 
 ### Giants are hard barriers for each other
+Changed by "Giants pass each other on the way, and only go where they can drive": only in a fight, while holding or dug in.
 - **Decided by Evan:** "my giants all seem to be able to stand on top of each other without any penalty while they attack. i'd like them to be hard barriers for each other, but not light units".
 - **Result:** in `main` ([#103](https://github.com/ergooding/quadrillions/issues/103)). Giants go around those of their kind who fight or stand, and wait behind them if there is no way.
 - **Unconfirmed:**

@@ -95,7 +95,6 @@ var _barriers := Barriers.new()
 
 func _ready() -> void:
 	_traits = UnitTraits.new(self, horde_manager)
-	_barriers.traded.connect(stands_planned.emit)
 	deaths.shots = shots
 	deaths.fluids = horde_manager.fluids
 	add_child(deaths)
@@ -685,7 +684,7 @@ func _plan_stand(
 	if front != Vector3.ZERO:
 		natives_go = Vector2(-front.x, -front.z)
 	if unit.block.is_square:
-		unit.stand = StandPlanner.find_square(at, length, taken)
+		unit.stand = StandPlanner.find_square(at, length, taken, unit.travel)
 		unit.post = at if unit.stand.is_empty() else _middle_of(unit.stand)
 		if natives_go != Vector2.ZERO:
 			unit.stand_facing = -Vector3(natives_go.x, 0.0, natives_go.y).normalized()
