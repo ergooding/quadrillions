@@ -15,6 +15,8 @@ extends Node3D
 const SPACING: float = 1.7
 const SPEED: float = 1.6
 const MAX_ARROWS: int = 16384
+## Numbers per arrow in the buffer of a MultiMesh: its transform, its color and its custom data.
+const ARROW_NUMBERS: int = 20
 ## Lines per place and enemy type, each in another lane. With many places and types there are
 ## fewer of each, for about MOST_LINES together.
 const LINES: int = 7
@@ -54,6 +56,7 @@ var _was_planning: bool = false
 var _extra_starts: Array[Dictionary] = []
 var _wave: WaveData = null
 var _arrows: MultiMesh = null
+var _arrow_material: ShaderMaterial = null
 var _phase: float = 0.0
 var _breach_marker: Node3D = null
 var _breach_label: MapLabel = null
@@ -65,12 +68,14 @@ func _ready() -> void:
 	_arrows = MultiMesh.new()
 	_arrows.transform_format = MultiMesh.TRANSFORM_3D
 	_arrows.use_colors = true
+	_arrows.use_custom_data = true
 	_arrows.mesh = _make_arrow()
-	_arrows.instance_count = MAX_ARROWS
-	_arrows.visible_instance_count = 0
+	_arrow_material = ShaderMaterial.new()
+	_arrow_material.shader = preload("res://scripts/hordes/route_arrows.gdshader")
+	Terrain.drape(_arrow_material)
 	var node := MultiMeshInstance3D.new()
 	node.multimesh = _arrows
-	node.material_override = Terrain.marker_material(Color.WHITE)
+	node.material_override = _arrow_material
 	node.extra_cull_margin = 20.0
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(node)
@@ -143,11 +148,12 @@ func _process(delta: float) -> void:
 		_wave = wave
 		_request_refresh()
 	_phase = fmod(_phase + SPEED * delta, SPACING)
-	_draw_routes()
+	_arrow_material.set_shader_parameter("phase", _phase / SPACING)
 
 
 func _clear() -> void:
 	routes = []
+	_show_arrows(PackedFloat32Array())
 	_set_breach(Rect2i(), false)
 	_set_targets([])
 
@@ -228,6 +234,7 @@ func _start() -> void:
 			"ground": horde_manager.ground_for(enemy), "starts": starts, "color": enemy.route_color,
 			"speed": MoveAbility.of(enemy).speed, "reach": AttackAbility.of(enemy).reach,
 			"lanes": lines, "lines": [], "ends": [], "targets": [], "needs_gap": enemy.needs_gap,
+			"arrows": PackedFloat32Array(),
 		})
 	_working_on = {"layout": layout, "footprints": footprints, "streams": streams}
 	if streams.is_empty():
@@ -259,6 +266,7 @@ static func _follow_stream(
 			elif line.is_shut_in:
 				stream.ends.append(line.end)
 		stream.lines.append(line.points)
+		stream.arrows.append_array(_arrows_along(line.points, stream.color))
 	Telemetry.note("route preview, in the background", at)
 
 
@@ -281,10 +289,12 @@ func _finish() -> void:
 		var aimed: Dictionary = {}
 		var small_ones_shut_in := false
 		var large_ones_shut_in := false
+		var arrows := PackedFloat32Array()
 		for stream: Dictionary in _working_on.streams:
 			for line: PackedVector3Array in stream.lines:
 				routes.append(line)
 				route_colors.append(stream.color)
+			arrows.append_array(stream.arrows)
 			if not stream.ends.is_empty():
 				if stream.needs_gap > 1:
 					large_ones_shut_in = true
@@ -298,6 +308,7 @@ func _finish() -> void:
 			for cell: Vector2i in stream.targets:
 				var area: Rect2i = _working_on.footprints[cell]
 				aimed[area] = aimed.get(area, 0) + 1
+		_show_arrows(arrows)
 		_set_breach(most, large_ones_shut_in and not small_ones_shut_in)
 		var most_first := aimed.keys()
 		most_first.sort_custom(func(a: Rect2i, b: Rect2i) -> bool: return aimed[a] > aimed[b])
@@ -311,25 +322,63 @@ func _finish() -> void:
 # Showing it
 # ---------------------------------------------------------------------------
 
-func _draw_routes() -> void:
-	var count := 0
-	for line: int in range(routes.size()):
-		var route := routes[line]
-		var next := _phase   # distance into the current stretch of the next arrow
-		for i: int in range(route.size() - 1):
-			var from := Vector3(route[i].x, 0.07, route[i].z)
-			var to := Vector3(route[i + 1].x, 0.07, route[i + 1].z)
-			var length := from.distance_to(to)
-			if length < 0.001:
-				continue
-			var basis := Basis.looking_at(to - from)
-			while next < length and count < MAX_ARROWS:
-				_arrows.set_instance_transform(count, Transform3D(basis, from.lerp(to, next / length)))
-				_arrows.set_instance_color(count, route_colors[line])
-				count += 1
-				next += SPACING
-			next -= length
-	_arrows.visible_instance_count = count
+func _show_arrows(arrows: PackedFloat32Array) -> void:
+	var count := mini(arrows.size() / ARROW_NUMBERS, MAX_ARROWS)
+	_arrows.instance_count = count
+	if count > 0:
+		_arrows.buffer = arrows.slice(0, count * ARROW_NUMBERS)
+
+
+## The arrows on a line, as they go into the buffer of the MultiMesh. Each gets its whole way to
+## where the next one starts, so that route_arrows.gdshader can move it and nothing has to be done
+## per arrow and frame. Runs in the background.
+static func _arrows_along(route: PackedVector3Array, color: Color) -> PackedFloat32Array:
+	# Where the line is at every half of SPACING, and once after its end, straight on.
+	const HALF: float = SPACING * 0.5
+	var spots := PackedVector2Array()
+	var total := 0.0
+	var next := 0.0   # distance into the current stretch of the next spot
+	var last_way := Vector2.ZERO
+	for i: int in range(route.size() - 1):
+		var from := Vector2(route[i].x, route[i].z)
+		var to := Vector2(route[i + 1].x, route[i + 1].z)
+		var length := from.distance_to(to)
+		if length < 0.001:
+			continue
+		last_way = (to - from) / length
+		while next < length:
+			spots.append(from + last_way * next)
+			next += HALF
+		next -= length
+		total += length
+	var result := PackedFloat32Array()
+	if spots.is_empty():
+		return result
+	var count := (spots.size() + 1) / 2
+	var end := Vector2(route[-1].x, route[-1].z)
+	for i: int in range(2):
+		spots.append(end + last_way * (next + HALF * i))
+	result.resize(count * ARROW_NUMBERS)
+	for i: int in range(count):
+		var at := spots[i * 2]
+		var middle := spots[i * 2 + 1] - at
+		var goal := spots[i * 2 + 2] - at
+		var n := i * ARROW_NUMBERS
+		result[n] = 1.0
+		result[n + 3] = at.x
+		result[n + 5] = 1.0
+		result[n + 7] = 0.07
+		result[n + 10] = 1.0
+		result[n + 11] = at.y
+		result[n + 12] = color.r
+		result[n + 13] = color.g
+		result[n + 14] = color.b
+		result[n + 15] = minf((total - i * SPACING) / SPACING, 1.0)
+		result[n + 16] = middle.x
+		result[n + 17] = middle.y
+		result[n + 18] = goal.x
+		result[n + 19] = goal.y
+	return result
 
 
 func _set_breach(area: Rect2i, only_narrow: bool) -> void:

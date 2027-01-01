@@ -26,6 +26,7 @@ This needs no code if the parts exist: armor, shields, charges, shooting, mendin
 - **What the ground does to natives** besides slowing them, such as the spikes of a wall or a Market where they stop, is in `HardGround`, by cell and not by comparing them with every building.
 - **Only `HitEffect.frightens` and a doctrine (`Creed.dread_seconds`) make natives of a wave run off their way** besides that. Keep it short and for small ones.
 - **Every native must be able to attack every unit and building**, and to look for another target when it can't get to one. Test a new type of native, unit or building for it, wide and climbing ones too.
+- **The arrows of the route preview are moved by their shader** (`route_arrows.gdshader`). There are thousands, and planning mustn't cost more than a wave. Do nothing per arrow and frame in a script.
 - Add enemies only with `HordeManager.spawn`, as the waves and debug mode do.
 - `PoseModel` draws them, with one `MultiMesh` per type and pose. Keep a pose near 1,000 triangles, because 5,000 enemies can be on screen.
 - `CrowdShade` darkens the ground and the bodies in a crowd. A new material that should show it includes `crowd_shade.gdshaderinc` and is passed to `CrowdShade.follow`.

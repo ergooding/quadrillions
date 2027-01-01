@@ -50,6 +50,8 @@ var _highest: float = 0.0
 ## Footprint -> height of its plane, for the buildings that shape the ground.
 var _planes: Dictionary = {}
 var _planned: Dictionary = {}
+## The same as _planes for the ground as it is shown, so with the planned ones.
+var _shown_planes: Dictionary = {}
 ## Footprint -> the cells whose ground it can shape. See _spread_of.
 var _spreads: Dictionary = {}
 var _outdated: bool = false
@@ -89,6 +91,7 @@ func begin_on(new_map: MapData) -> void:
 	BuildGrid.closed_ground = map.closed_cells()
 	_planes = {}
 	_planned = {}
+	_shown_planes = {}
 	_spreads = {}
 	_heights = map.heights.duplicate()
 	_shown = _heights.duplicate()
@@ -233,10 +236,7 @@ func heights_with(added: Array[Rect2i], removed: Array[Rect2i]) -> PackedFloat32
 		planes.erase(footprint)
 	for footprint: Rect2i in added:
 		planes[footprint] = plane_height(footprint)
-	var result := _heights.duplicate()
-	for footprint: Rect2i in _difference(_planes, planes):
-		_shape(result, _area_around(footprint), planes)
-	return result
+	return _heights_for(planes)
 
 
 # ---------------------------------------------------------------------------
@@ -403,17 +403,18 @@ func refresh() -> void:
 	_planes = planes
 	if changed.is_empty():
 		return
-	for footprint: Rect2i in changed:
-		_shape(_heights, _area_around(footprint), _planes)
+	_shape(_heights, changed, _planes)
 	_draw()
 	for footprint: Rect2i in changed:
 		reshaped.emit(_area_around(footprint))
 
 
 func _draw() -> void:
-	var added: Array[Rect2i] = []
-	added.assign(_planned.keys())
-	_shown = heights_with(added, [])
+	var planes := _planes.duplicate()
+	for footprint: Rect2i in _planned:
+		planes[footprint] = plane_height(footprint)
+	_shown = _heights_for(planes)
+	_shown_planes = planes
 	_texture.update(Image.create_from_data(
 		CORNERS, CORNERS, false, Image.FORMAT_RF, _shown.to_byte_array()
 	))
@@ -436,17 +437,52 @@ static func _area_around(footprint: Rect2i) -> Rect2i:
 	return footprint.grow(RING).intersection(Rect2i(0, 0, SIZE, SIZE))
 
 
-## Work out the heights of an area's corners again.
-func _shape(result: PackedFloat32Array, area: Rect2i, planes: Dictionary) -> void:
-	var near: Array[Rect2i] = []
+## The heights of all corners if exactly these buildings stood. It starts from the ground as it is or
+## as it is shown, whichever is closer: while a wall is drawn, only its end differs from the latter.
+func _heights_for(planes: Dictionary) -> PackedFloat32Array:
+	var changed := _difference(_planes, planes)
+	var changed_from_shown := _difference(_shown_planes, planes)
+	var is_shown_closer := changed_from_shown.size() < changed.size()
+	var result := (_shown if is_shown_closer else _heights).duplicate()
+	_shape(result, changed_from_shown if is_shown_closer else changed, planes)
+	return result
+
+
+## Work out the heights of all corners around some footprints again, each corner once. They follow
+## from the planes alone, not from what was there before.
+func _shape(result: PackedFloat32Array, changed: Array[Rect2i], planes: Dictionary) -> void:
+	if changed.is_empty():
+		return
+	var bounds := changed[0]
+	for footprint: Rect2i in changed:
+		bounds = bounds.merge(footprint)
+	bounds = bounds.grow(RING)
+	var candidates: Array[Rect2i] = []
 	for footprint: Rect2i in planes:
+		if footprint.grow(RING + 1).intersects(bounds):
+			candidates.append(footprint)
+	# Always add them up in the same order, so that rounding is the same too.
+	candidates.sort_custom(func(a: Rect2i, b: Rect2i) -> bool: return a.position < b.position)
+	var done := PackedByteArray()
+	done.resize(CORNERS * CORNERS)
+	for footprint: Rect2i in changed:
+		_shape_area(result, _area_around(footprint), planes, candidates, done)
+
+
+## The same for one area, leaving out the corners that are done and marking the others.
+func _shape_area(
+		result: PackedFloat32Array, area: Rect2i, planes: Dictionary, candidates: Array[Rect2i],
+		done: PackedByteArray) -> void:
+	var near: Array[Rect2i] = []
+	for footprint: Rect2i in candidates:
 		if footprint.grow(RING + 1).intersects(area):
 			near.append(footprint)
-	# Always add them up in the same order, so that rounding is the same too.
-	near.sort_custom(func(a: Rect2i, b: Rect2i) -> bool: return a.position < b.position)
 	var spreads := near.map(_spread_of)
 	for y: int in range(area.position.y, area.end.y + 1):
 		for x: int in range(area.position.x, area.end.x + 1):
+			if done[y * CORNERS + x] == 1:
+				continue
+			done[y * CORNERS + x] = 1
 			var corner := Vector2(x, y)
 			var natural := map.heights[y * CORNERS + x]
 			var lowest_plane := INF
