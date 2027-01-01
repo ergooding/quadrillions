@@ -132,7 +132,8 @@ extends Resource
 @export var own_loudness: float = -10.0
 
 @export_group("Music")
-@export var music: MusicPiece = null
+## The pieces of a run, which take turns. See MusicTurns.
+@export var music: Array[MusicPiece] = []
 ## How much is going on: every blow and death counts one, and in so many seconds a third is left.
 @export var heat_lasts: float = 6.0
 ## It never gets more than this, so that a long fight is over as soon as a short one.

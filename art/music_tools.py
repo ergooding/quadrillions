@@ -1,5 +1,5 @@
-"""What music.py and menu_music.py have in common: plucked strings, drums, echoes, and a ring that a
-piece is laid on, so that its end runs into its beginning. Call ring first."""
+"""What the scripts that make the music have in common: plucked strings, brass, drums, echoes, and a
+ring that a piece is laid on, so that its end runs into its beginning. Call ring first."""
 import os
 import subprocess
 import wave
@@ -78,3 +78,48 @@ def write(name, x):
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "s16le", "-ar", str(R), "-ac", "2", "-i", "-",
                     "-bitexact", "-c:a", "libvorbis", "-q:a", "4", f"{OUT}/{name}.ogg"], input=data, check=True)
     print(name, "%.1f dB" % (20 * np.log10(np.sqrt((np.tanh(x) ** 2).mean()) + 1e-9)))
+
+# Instruments of the later pieces.
+def swell(l, up, down):
+    """How loud a note of so many seconds is that comes in and goes."""
+    t = T(l); return np.clip(t / up, 0, 1) ** 1.3 * np.clip((l - t) / down, 0, 1)
+def voice(m, l, late=.35, wide=.14, pace=5.0):
+    """A saw that trembles once it has been held for a while."""
+    t = T(l); f = hz(m) * 2 ** (wide * np.sin(2 * np.pi * pace * t) * np.clip((t - late) / .5, 0, 1) / 12)
+    return 2 * ((np.cumsum(f) / R + rng.random()) % 1) - 1
+def horn(m, l, force=.5):
+    """Low brass. It gets brighter as it gets louder, and force says how much."""
+    x = voice(m, l) + .6 * voice(m + .05, l); e = swell(l, .09 + .12 * (1 - force), .28); f = hz(m)
+    dark = filt(x, f * .6, f * 2.2); bright = filt(x, f * .8, 900 + 2600 * force)
+    return np.tanh((dark * e + bright * e ** 3 * (.25 + .75 * force)) * .8)
+def bow(m, l, up=.25, down=.4):
+    """A bowed string, with the box that it stands on."""
+    x = sum(voice(m + d, l, .3, .2, 5.4) for d in (-.04, .05))
+    return (filt(x, 120, 1100) + .5 * filt(x, 1600, 2700)) * swell(l, up, down) * .6
+def bell(m, l, hard=.5):
+    """Glass that is struck softly."""
+    t = T(l); f = hz(m)
+    x = sum(g * np.sin(2 * np.pi * f * k * t) * np.exp(-t / d) for k, g, d in
+            ((1, 1, l / 3.2), (2.003, .35, l / 5), (3.01, .22 * hard, l / 9), (5.42, .12 * hard, .18)))
+    return x * np.clip(t / .004, 0, 1) * np.clip((l - t) / .1, 0, 1) * .6
+def organ(m, l, up=.5, down=.9):
+    t = T(l); shake = 1 + .12 * np.sin(2 * np.pi * .9 * t + rng.uniform(0, 6))
+    x = sum(g * np.sin(2 * np.pi * hz(m) * k * t + rng.uniform(0, 6)) for k, g in ((1, 1), (2, .4), (3, .18), (4, .07)))
+    return x * shake * swell(l, up, down) * .5
+def skin(m, d=.16, slap=.3):
+    """A drum played by hand. slap: how much of the edge is heard."""
+    t = T(.5); x = np.sin(2 * np.pi * np.cumsum(hz(m) * (1 + .35 * np.exp(-t / .02))) / R) * np.exp(-t / d)
+    return np.tanh(1.3 * x + slap * filt(rng.standard_normal(len(t)), 900, 4200) * np.exp(-t / .018))
+def shaker(d=.05): t = T(.2); return filt(rng.standard_normal(len(t)), 3500, 9000) * np.clip(t / .02, 0, 1) * np.exp(-t / d)
+
+def pad_chord(tr, notes, beat, l, lo, hi, loud, up=1.3, down=1.2):
+    for m in notes:
+        for pan in (-.45, .45):
+            x = sum(saw(hz(m) * 2 ** (rng.normal(0, 6) / 1200), l, rng.random()) for _ in range(2))
+            put(tr, filt(x, lo, hi) * swell(l, up, down), beat, loud, pan)
+
+def write_layers(piece, layers, level=.95):
+    """Write the layers of a piece for a run, as loud as the loudest mood of it allows."""
+    gain = level / np.percentile(abs(layers["ground"] * .8 + layers["watch"] + layers["battle"]), 99.95)
+    for name, x in layers.items():
+        write(f"{piece}_{name}", x * gain)

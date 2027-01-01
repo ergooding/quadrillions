@@ -10,6 +10,11 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2027-01-01
 
+### There is three times as much music
+- **Decided by Evan:** "let's triple the amount of music we have so there's more variation" ([#107](https://github.com/ergooding/quadrillions/issues/107)).
+- **Result:** in `main`. Three original pieces for runs instead of one, each with its own calm, watchful and battle, and three for the menu and the campaign map instead of one.
+- **Unconfirmed:** the new pieces: "Iron tide" (slow, low brass and machines) and "Thin soil" (fast, picked strings and hand drums) for runs, "Empty channel" (sparse and lonely) and "Lamplight" (warm) for the menu. That they are split evenly between runs and the menu. That which one is heard is left to chance, but never the same twice in a row, and that each is played twice, about three minutes, before the next takes over within 7 seconds. That this waits while there is a battle.
+
 ### Units and locals beat each other like rock, paper and scissors
 - **Decided by Evan:** towers stay as strong as they are, so that units can be balanced against each other in small numbers. The ideal is "the starcraft 2 rock paper scissors balance with a wide range of engagement durations". The weakest locals felt too tough beside the Warden, and there weren't enough kinds of locals. Evan agreed to the plan and to the table of who should beat whom ([#102](https://github.com/ergooding/quadrillions/issues/102)), and a fight that ends one step off what the table wants is fine.
 - **Result:** in `main`. Shock beats shooters, shooters beat the line, and the line beats shock, through bonuses in `resources/combat/`. A script fought every unit against every local of all three civilizations at equal worth, and `matches.csv` has how it ended.

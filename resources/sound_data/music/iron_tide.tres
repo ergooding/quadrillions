@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="MusicPiece" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/sound/music_piece.gd" id="music_piece"]
+[ext_resource type="Script" path="res://scripts/sound/music_layer.gd" id="music_layer"]
+[ext_resource type="AudioStream" path="res://resources/music/iron_tide_ground.ogg" id="ground"]
+[ext_resource type="AudioStream" path="res://resources/music/iron_tide_guitar.ogg" id="guitar"]
+[ext_resource type="AudioStream" path="res://resources/music/iron_tide_watch.ogg" id="watch"]
+[ext_resource type="AudioStream" path="res://resources/music/iron_tide_battle.ogg" id="battle"]
+
+[sub_resource type="Resource" id="layer_ground"]
+script = ExtResource("music_layer")
+sound = ExtResource("ground")
+calm = 1.0
+watchful = 1.0
+battle = 0.8
+
+[sub_resource type="Resource" id="layer_guitar"]
+script = ExtResource("music_layer")
+sound = ExtResource("guitar")
+calm = 1.0
+watchful = 0.6
+battle = 0.0
+
+[sub_resource type="Resource" id="layer_watch"]
+script = ExtResource("music_layer")
+sound = ExtResource("watch")
+calm = 0.0
+watchful = 1.0
+battle = 1.0
+
+[sub_resource type="Resource" id="layer_battle"]
+script = ExtResource("music_layer")
+sound = ExtResource("battle")
+calm = 0.0
+watchful = 0.0
+battle = 1.0
+
+[resource]
+script = ExtResource("music_piece")
+title = "Iron tide"
+layers = Array[ExtResource("music_layer")]([SubResource("layer_ground"), SubResource("layer_guitar"), SubResource("layer_watch"), SubResource("layer_battle")])

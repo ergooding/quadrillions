@@ -16,7 +16,7 @@ Without Blender, such as in the cloud, `pip install bpy` does the same: run a sc
 | `sounds.py` | The sounds, not in Blender either: `python3 art/sounds.py`, with numpy. See [sound](../scripts/sound/CLAUDE.md) |
 | `stacker/` | Guns, marches and footsteps, stacked from what happens in them. `sounds.py` runs it. See [sound](../scripts/sound/CLAUDE.md) |
 | `shaper/` | How Evan shapes sounds in the [unit editor](../editor/CLAUDE.md), and the scripts that put the result into the game |
-| `music.py` | The music, with numpy and ffmpeg, from the sounds that `sounds.py` made: `python3 art/music.py`, and `art/menu_music.py` for the menu. Both use `music_tools.py` |
+| `music.py` | The music, with numpy and ffmpeg, from the sounds that `sounds.py` made: `python3 art/music.py`, `music_iron_tide.py` and `music_thin_soil.py` for runs, and `menu_music.py`, `menu_music_empty_channel.py` and `menu_music_lamplight.py` for the menu. All use `music_tools.py` |
 | `icon.py` | The icon of the program: `python3 art/icon.py`, with numpy and Pillow |
 | `pack.py` | Smaller files, used by the export |
 | `made_of.py` | Measures how much of each model shows which material, which decides how it burns and sounds. `export.sh` runs it: look at what it prints |
