@@ -309,7 +309,7 @@ Selecting a building puts its own actions in place of the build menu. They follo
 | Barracks, Factory | Train units, upgrade types of units, repair |
 | Stone Cutter, Forestry Station | Train gatherers, upgrade gathering, repair |
 | Laboratory, Chapel of Trajectories, Masons' Cloister | Research, repair; the Chapel also upgrades types of units that shoot |
-| Launch Pad | Send resources up or bring them down, keep sending some up, and repair |
+| Launch Pad | Send resources up or bring them down, once or again and again, and repair |
 | Towers | Upgrade damage, speed or range, choose a target, repair |
 | Walls | Lower and raise, once that is researched, and repair |
 | Everything else | Repair |
@@ -749,7 +749,7 @@ Between runs the player looks at a sector of thirteen worlds: four rings of thre
 - **Small modifiers** come with each doctrine: two in the outer ring, up to four at the Cradle, such as Gun Towers that do 6% more damage to heavy armor. The same one can come up to three times and adds up. After a defended uprising the player picks one out of three.
 - **What a doctrine does shows where it counts**: a building or unit that one touches has a tile or a line for it, with what it comes to right now, such as how much faster this very tower fires. The Policies window and the sector list what the faction has, and pointing at one shows its rule.
 - **Kept technologies**: after every expedition that is won, a defended uprising included, the player keeps one technology that was researched on it. Every later expedition of the campaign knows it from the start. It can only be one whose requirements are all kept already, so the tree is climbed in its order here too. One that needs a level of the Town Hall waits for that level on every world. Upgrades of units can't be kept, and a new campaign starts with none.
-- **Orbit**: the Launch Pad sends resources from a world up to the stockpile and brings them down. It can also keep sending: every resource that is switched on takes its turn, again and again until it is switched off, and what there isn't enough of is passed over until there is. What was sent up is safe, even if the world is lost. That is also how a skirmish can save up for an emergency.
+- **Orbit**: the Launch Pad sends resources from a world up to the stockpile and brings them down. It can also keep sending and keep bringing down: every resource that is switched on takes its turn, again and again until it is switched off, and what there isn't enough of is passed over until there is. On one pad a resource only goes one way, so switching it on in one direction switches off the other. What is brought down is taken off what a mission counts as sent, and the tooltip says so. What was sent up is safe, even if the world is lost. That is also how a skirmish can save up for an emergency.
 - **Uprisings**: after an expedition, the locals of a held world may rise up. The next expedition can defend it, with the whole map in view and 7 or 10 waves to hold out, for a reward. If the player goes elsewhere or fails, the world and its infrastructure are lost, but no charter. It can be captured again.
 - **Losing**: a lost expedition to a new world costs what was taken along and one of three charters. One that was left can be gone on with where it was saved, or started over as it was sent. Without charters the campaign is over. Taking the Cradle wins it.
 - Worlds that are held don't run on their own.

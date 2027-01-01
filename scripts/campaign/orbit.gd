@@ -1,8 +1,8 @@
 ## Orbit — moves resources between a run and the faction's stockpile, for the buildings with
 ## an OrbitAbility. Created by main.gd and added as a scene child (NOT an autoload).
 ##
-## A building with a schedule launches by itself: whatever is on it takes turns, and what the
-## settlement can't pay for is passed over until it can.
+## A building with a schedule launches by itself, up and down: whatever is on it takes turns, and
+## what the settlement can't pay for, or orbit doesn't have, is passed over until that changes.
 ##
 ## What was sent up is safe there, even if the world is lost. In a skirmish the stockpile
 ## starts empty and only lasts for the run.
@@ -20,7 +20,7 @@ var stockpile: Dictionary = {}
 var sent: Dictionary = {}
 
 var _under_way: Dictionary = {}   # building node -> [ShipmentData, seconds left]
-var _schedules: Dictionary = {}   # building node -> resource ids, the next to go first
+var _schedules: Dictionary = {}   # building node -> [resource id, is up] of each, the next to go first
 
 
 func _ready() -> void:
@@ -57,7 +57,7 @@ func order(building: Node3D, shipment: ShipmentData) -> String:
 		return "The rocket is back in %d seconds." % ceili(time_left(building))
 	var ability := OrbitAbility.of(building.get_meta("building_data"))
 	var cost := cost_of(ability, shipment)
-	if not shipment.is_up and amount(shipment.resource) < shipment.amount:
+	if is_short(shipment):
 		return "There is not enough %s in orbit." % Economy.display_name(shipment.resource).to_lower()
 	var missing := Economy.missing(cost)
 	if not Economy.try_spend(cost):
@@ -74,43 +74,51 @@ func order(building: Node3D, shipment: ShipmentData) -> String:
 func _launch_next(building: Node3D) -> void:
 	var ability := OrbitAbility.of(building.get_meta("building_data"))
 	var schedule: Array = _schedules[building]
-	for type: String in schedule:
-		var shipment := ShipmentData.create(type, ability.capacity, true)
+	for entry: Array in schedule:
+		var shipment := ShipmentData.create(entry[0], ability.capacity, entry[1])
 		shipment.repeats = true
-		if Economy.can_afford(cost_of(ability, shipment)):
+		if not is_short(shipment) and Economy.can_afford(cost_of(ability, shipment)):
 			order(building, shipment)
-			schedule.erase(type)
-			schedule.append(type)
+			schedule.erase(entry)
+			schedule.append(entry)
 			return
 
 
-## The resources that a building keeps sending up, the next to go first.
+## True if it is to come down and there isn't enough of it in orbit.
+func is_short(shipment: ShipmentData) -> bool:
+	return not shipment.is_up and amount(shipment.resource) < shipment.amount
+
+
+## What a building keeps moving, as [resource id, is up], the next to go first.
 func schedule_of(building: Node3D) -> Array:
 	return _schedules.get(building, [])
 
 
-## Have a building keep sending these up, or nothing any more.
-func set_schedule(building: Node3D, types: Array) -> void:
-	if types.is_empty():
+## Have a building keep moving these, as in schedule_of, or nothing any more.
+func set_schedule(building: Node3D, entries: Array) -> void:
+	if entries.is_empty():
 		_schedules.erase(building)
 	else:
-		_schedules[building] = types.duplicate()
+		_schedules[building] = entries.duplicate()
 
 
-## True if all of these buildings keep sending a resource up.
-func all_repeat(buildings: Array[Node3D], type: String) -> bool:
-	return buildings.all(func(building: Node3D) -> bool: return type in schedule_of(building))
+## True if all of these buildings keep moving a resource that way.
+func all_repeat(buildings: Array[Node3D], type: String, is_up: bool) -> bool:
+	return buildings.all(
+		func(building: Node3D) -> bool: return [type, is_up] in schedule_of(building))
 
 
-## Put a resource on the schedule of these buildings, or take it off if all of them have it.
-func toggle_repeat(buildings: Array[Node3D], type: String) -> void:
-	var stops := all_repeat(buildings, type)
+## Put a resource on the schedule of these buildings, or take it off if all of them have it. It
+## only goes one way, or a pad would carry the same thing up and down.
+func toggle_repeat(buildings: Array[Node3D], type: String, is_up: bool) -> void:
+	var stops := all_repeat(buildings, type, is_up)
 	for building: Node3D in buildings:
-		var types := schedule_of(building).duplicate()
-		types.erase(type)
+		var entries := schedule_of(building).duplicate()
+		entries.erase([type, is_up])
 		if not stops:
-			types.append(type)
-		set_schedule(building, types)
+			entries.erase([type, not is_up])
+			entries.append([type, is_up])
+		set_schedule(building, entries)
 
 
 ## What a launch takes from the settlement.
@@ -165,4 +173,6 @@ func restore(saved: Dictionary, links: SaveLinks) -> void:
 		_under_way[links.building(number)] = [shipment, row[3]]
 	var schedules: Dictionary = saved.get("schedules", {})
 	for number: int in schedules:
-		set_schedule(links.building(number), schedules[number])
+		# Older saved games only have the resources, all of them on their way up.
+		set_schedule(links.building(number), schedules[number].map(
+			func(entry: Variant) -> Array: return entry if entry is Array else [entry, true]))

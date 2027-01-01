@@ -1281,7 +1281,8 @@ func _order_research(tech: TechData) -> String:
 
 func _order_shipment(shipment: ShipmentData) -> String:
 	if shipment.repeats:
-		_orbit.toggle_repeat(_selection.leading_buildings(), shipment.resource)
+		_orbit.toggle_repeat(
+			_selection.leading_buildings(), shipment.resource, shipment.is_up)
 		return ""
 	for building: Node3D in _selection.leading_buildings():
 		if not _orbit.is_busy(building):

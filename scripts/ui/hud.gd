@@ -587,6 +587,7 @@ func _explain(action: EntityData) -> Tip:
 		tip.title = "Stop: %s" % action.display_name
 		tip.text = ""
 		if action is ShipmentData and (action as ShipmentData).repeats:
+			_explain_shipment(tip, action)
 			return tip   # nothing was paid ahead
 		return tip.add_refund()
 	if action is ImprovementData:
@@ -603,7 +604,7 @@ func _explain(action: EntityData) -> Tip:
 		if action.icon == "":
 			tip.text = ""
 	elif action is ShipmentData:
-		tip.add("orbit_up", "%d in orbit" % _orbit.amount((action as ShipmentData).resource))
+		_explain_shipment(tip, action)
 	elif action is CommandData and (action as CommandData).kind == CommandData.Kind.REPAIR:
 		if not _selection.buildings.any(_repairs.is_damaged):
 			tip.text = "Nothing is damaged."
@@ -613,6 +614,12 @@ func _explain(action: EntityData) -> Tip:
 	elif action == BuildingActions.RAISE and _lowering.rest_left() > 0.0:
 		tip.add("time", "%ds" % ceili(_lowering.rest_left()), UiArt.RED)
 	return tip
+
+
+func _explain_shipment(tip: Tip, shipment: ShipmentData) -> void:
+	tip.add("orbit_up", "%d in orbit" % _orbit.amount(shipment.resource))
+	if not shipment.is_up and _mission != null and _mission.counts_shipments_of(shipment.resource):
+		tip.add("", "Taken off what the mission counts", UiArt.RED)
 
 
 ## What the next level of an improvement gives, and below that what there is now.
@@ -2219,12 +2226,16 @@ func _work_text(building: Node3D) -> String:
 		var shipment := _orbit.shipment_of(building)
 		parts.append("%s: %ds left" % [shipment.display_name, ceili(_orbit.time_left(building))])
 	var schedule := _orbit.schedule_of(building)
-	if not schedule.is_empty():
-		var names := schedule.map(
-			func(type: String) -> String: return Economy.display_name(type).to_lower())
+	for is_up: bool in [true, false]:
+		var names := schedule.filter(func(entry: Array) -> bool: return entry[1] == is_up).map(
+			func(entry: Array) -> String: return Economy.display_name(entry[0]).to_lower())
+		if names.is_empty():
+			continue
 		names.sort()   # or they would change places with every launch
-		parts.append("%s %s" % [
-			"Keeps sending" if _orbit.is_busy(building) else "Waits for", ", ".join(names)])
+		var does := "Keeps sending" if is_up else "Keeps bringing down"
+		if not _orbit.is_busy(building):
+			does = "Waits to send" if is_up else "Waits to bring down"
+		parts.append("%s %s" % [does, ", ".join(names)])
 	return "    ".join(parts)
 
 
@@ -2574,7 +2585,8 @@ func _is_active(action: EntityData) -> bool:
 		return _research.is_researching(action)
 	if action is ShipmentData and (action as ShipmentData).repeats:
 		return _orbit.all_repeat(
-			_selection.leading_buildings(), (action as ShipmentData).resource)
+			_selection.leading_buildings(), (action as ShipmentData).resource,
+			(action as ShipmentData).is_up)
 	if action is ShipmentData:
 		return _orbit.shipment_of(_selection.building) == action
 	if action is CommandData and (action as CommandData).kind == CommandData.Kind.REPAIR:
@@ -2609,7 +2621,7 @@ func _is_dimmed(action: EntityData) -> bool:
 		return (
 			_orbit.is_busy(_selection.building)
 			or not Economy.can_afford(Orbit.cost_of(ability, shipment))
-			or (not shipment.is_up and _orbit.amount(shipment.resource) < shipment.amount)
+			or _orbit.is_short(shipment)
 		)
 	if action == BuildingActions.LOWER:
 		return Progress.problem(action) != "" or _lowering.lowerable(_selection.buildings).is_empty()

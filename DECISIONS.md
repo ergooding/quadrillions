@@ -10,6 +10,15 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2027-01-01
 
+### A Launch Pad can keep bringing resources down
+- **Decided by Evan:** besides "Keep sending to orbit" there is a "Keep bringing down from orbit" ([#108](https://github.com/ergooding/quadrillions/issues/108)).
+- **Result:** in `main`, as a fourth page on the Launch Pad. It adds to "Harvest asks for far more, and rockets keep going by themselves", where only sending up could repeat.
+- **Unconfirmed:**
+  - Both directions share the turns of a pad, and a resource only goes one way on it. Two pads may still carry the same one up and down.
+  - It doesn't stop by itself, so it can empty the stockpile that pays for infrastructure and cargo. The tooltip shows how much is left in orbit.
+  - What comes down is still taken off what a mission counts, as by hand, or the same stone could count twice. The tooltip says so in red while a mission asks for that resource.
+  - The key B, and a fee and a time as by hand.
+
 ### Units and locals beat each other like rock, paper and scissors
 - **Decided by Evan:** towers stay as strong as they are, so that units can be balanced against each other in small numbers. The ideal is "the starcraft 2 rock paper scissors balance with a wide range of engagement durations". The weakest locals felt too tough beside the Warden, and there weren't enough kinds of locals. Evan agreed to the plan and to the table of who should beat whom ([#102](https://github.com/ergooding/quadrillions/issues/102)), and a fight that ends one step off what the table wants is fine.
 - **Result:** in `main`. Shock beats shooters, shooters beat the line, and the line beats shock, through bonuses in `resources/combat/`. A script fought every unit against every local of all three civilizations at equal worth, and `matches.csv` has how it ended.

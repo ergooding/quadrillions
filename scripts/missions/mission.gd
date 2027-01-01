@@ -46,6 +46,12 @@ func current_wave() -> int:
 	return horde_manager.get_wave_spawner().current_wave_index() + 1
 
 
+## True if what is sent up of a resource counts for a goal, so that bringing it down sets that back.
+func counts_shipments_of(type: String) -> bool:
+	return data.goals.any(func(goal: MissionGoal) -> bool:
+		return goal is ExportGoal and type in (goal as ExportGoal).amounts)
+
+
 ## A short line for every goal, and one for the other way to win.
 func status() -> PackedStringArray:
 	var result := PackedStringArray()

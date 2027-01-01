@@ -126,10 +126,15 @@ static func _make(data: BuildingData) -> Array[EntityData]:
 				"U" if is_up else "D",
 				shipments
 			))
-		result.append(ActionPage.create(
-			"orbit_repeat", "Keep sending to orbit", "K",
-			CARGO.map(func(type: String) -> ShipmentData:
-				return ShipmentData.create_repeating(type, orbit.capacity))))
+		for is_up: bool in [true, false]:
+			var repeating := CARGO.map(func(type: String) -> ShipmentData:
+				return ShipmentData.create_repeating(type, orbit.capacity, is_up))
+			result.append(ActionPage.create(
+				"orbit_repeat" if is_up else "orbit_repeat_down",
+				"Keep sending to orbit" if is_up else "Keep bringing down from orbit",
+				"K" if is_up else "B",
+				repeating
+			))
 	if MoveAbility.of(data) != null:
 		result.append(WALK)
 	if AttackAbility.of(data) != null:
