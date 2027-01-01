@@ -10,6 +10,12 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2027-01-01
 
+### Infrastructure costs more money too
+This changes "Infrastructure costs more, and every shipping mission asks for more", where the money stayed as it was.
+- **Decided by Evan:** the money that orbital infrastructure costs goes up as well.
+- **Result:** in `main`. An Orbital Dock costs 600 money (was 150), a Gene Archive 800 (was 200), a Garrison 500 (was 100) and a Refinery 300 (was 100). The other resources they cost stay.
+- **Unconfirmed:** all of these numbers. A mission pays 150 to 250 money, and a held world brings in at most 60 per cycle, so most pieces take money that was sent up with a Launch Pad, or several expeditions. The Refinery stays the cheapest, because it only doubles what one world brings in.
+
 ### Walls can be lowered and raised with all adjacent ones
 - **Decided by Evan:** a "Lower All Adjacent" button for raised walls, and "Raise All Adjacent".
 - **Result:** in `main`, beside Lower and Raise. It adds to "Walls can be lowered and raised, once that is researched".
@@ -498,7 +504,7 @@ This changes "Two light units fill a spot like a medium one", where it said that
 Follows from "Harvest asks for far more, and rockets keep going by themselves".
 - **Decided by Evan:** what a mission ships still lands in the stockpile, and infrastructure gets more expensive instead. Quarry and Flesh Trade go up as well.
 - **Result:** in `main`. Quarry asks for 4,000 stone instead of 300, and Flesh Trade for 4,000 organic material instead of 250, so all three missions take 80 launches. An Orbital Dock costs 1,300 stone (was 100), a Gene Archive 1,200 organic material (was 100), a Garrison 1,200 stone and 800 timber (was 100 and 60), and a Refinery 400 timber (was 80).
-- **Unconfirmed:** all of these numbers. One shipping mission pays for one to three pieces. The money they cost stayed the same, because missions don't bring in more of it. The Refinery went up less, because it only adds 60 to 80 resources per cycle, and even so it takes five or more cycles to earn back its price. What worlds bring in stayed as it was, at most 80 per cycle, which is little next to these prices.
+- **Unconfirmed:** all of these numbers. One shipping mission pays for one to three pieces. The money they cost stayed the same, because missions don't bring in more of it. (Since replaced, see "Infrastructure costs more money too".) The Refinery went up less, because it only adds 60 to 80 resources per cycle, and even so it takes five or more cycles to earn back its price. What worlds bring in stayed as it was, at most 80 per cycle, which is little next to these prices.
 
 ### A gentler step up to the locals that tear down walls
 - **Decided by Evan:** the way in size and difficulty from the weakest locals to those that tear down walls is more gradual. More locals that withstand fire and hit walls and towers come early, as a cue to strengthen the defenses. The hard part comes later, when there is more of a maze. More variety in size also looks better.

@@ -7,5 +7,5 @@ script = ExtResource("faction_asset")
 id = "refinery"
 display_name = "Refinery"
 description = "This world brings in twice as much."
-cost = {"money": 100, "timber": 400}
+cost = {"money": 300, "timber": 400}
 yield_factor = 2.0

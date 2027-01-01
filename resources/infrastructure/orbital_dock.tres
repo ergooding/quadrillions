@@ -7,5 +7,5 @@ script = ExtResource("faction_asset")
 id = "orbital_dock"
 display_name = "Orbital Dock"
 description = "Larger landers for every expedition."
-cost = {"money": 150, "stone": 1300}
+cost = {"money": 600, "stone": 1300}
 cargo = 100
