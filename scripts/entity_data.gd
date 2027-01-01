@@ -56,7 +56,6 @@ var breaks_walls: bool = false
 ## What one does in a fight, which says who is good against whom. CombatTables sets it. NONE is for
 ## whoever doesn't take part in that, such as buildings.
 enum Role { NONE, SWARM, SHOCK, LINE, SHOOTER, SIEGE }
-const ROLE_NAMES: Array[String] = ["", "swarms", "shock", "line", "shooters", "siege"]
 ## From this worth on, somebody also counts as large.
 const LARGE_FROM: float = 1.0
 var role: Role = Role.NONE

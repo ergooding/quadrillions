@@ -543,7 +543,7 @@ Units and locals are balanced against each other, and towers stand far above bot
 | Siege: made for something large | Breaker, Grinder | Fire carriers, war machines | The Breaker for war machines and giants, the Grinder for small crowds |
 | Swarm | | Light troops | Whoever shoots, in numbers |
 
-- **The table of fights** in `resources/combat/matches.csv` says for each unit and each local how a fight between equals ends, equal in Gun Towers' worth. A script fought all of them. Tooltips, the line about a selected local and the handbook show who somebody beats and loses to from there.
+- **The table of fights** in `resources/combat/matches.csv` says for each unit and each local how a fight between equals ends, equal in Gun Towers' worth. A script fought all of them. It is for balancing: the game doesn't tell the player who beats whom.
 - **It comes about through bonuses**: an attack does more or less damage to each kind (the `to_...` columns in `units.csv` and `natives.csv`), and to whoever is large, on top of armor. They count between units and locals only. Towers, walls and buildings neither have them nor feel them.
 - **Fights last from a few seconds to over a minute**, by who meets whom.
 - **Numbers still win.** Twice as many of the wrong kind can beat the right one, at twice the price.

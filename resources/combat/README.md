@@ -74,7 +74,7 @@ Distances are in cells, times in seconds. **An empty cell means that it doesn't 
 
 ## Who beats whom
 
-`matches.csv` has how a fight between equals ends: 2 is a unit that wins with more than 70% of its health left, 1 one that wins clearly, 0 even, and -1 and -2 the same for the native. Equal means the same worth in Gun Towers, and at least a fifth of one on each side. Tooltips and the Handbook read it, so **whoever changes health, damage, speed or a `to_...` of a unit or native measures its row or column again**.
+`matches.csv` has how a fight between equals ends: 2 is a unit that wins with more than 70% of its health left, 1 one that wins clearly, 0 even, and -1 and -2 the same for the native. Equal means the same worth in Gun Towers, and at least a fifth of one on each side. Nothing in the game reads or shows it, it is for balancing. **Whoever changes health, damage, speed or a `to_...` of a unit or native measures its row or column again**.
 
 The numbers in `to_...` were found by a script that fights every pair on flat ground and turns them until the fights end as the table of 2027-01-01 wants it. Some are large, because they also make up for armor and for the time it takes to get close. They say less than `matches.csv` does.
 

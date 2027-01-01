@@ -12,7 +12,8 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ### Units and locals beat each other like rock, paper and scissors
 - **Decided by Evan:** towers stay as strong as they are, so that units can be balanced against each other in small numbers. The ideal is "the starcraft 2 rock paper scissors balance with a wide range of engagement durations". The weakest locals felt too tough beside the Warden, and there weren't enough kinds of locals. Evan agreed to the plan and to the table of who should beat whom ([#102](https://github.com/ergooding/quadrillions/issues/102)), and a fight that ends one step off what the table wants is fine.
-- **Result:** in `main`. Shock beats shooters, shooters beat the line, and the line beats shock, through bonuses in `resources/combat/`. A script fought every unit against every local of all three civilizations at equal worth, and `matches.csv` has how it ended. Tooltips and the handbook say who somebody beats.
+- **Result:** in `main`. Shock beats shooters, shooters beat the line, and the line beats shock, through bonuses in `resources/combat/`. A script fought every unit against every local of all three civilizations at equal worth, and `matches.csv` has how it ended.
+- **Decided by Evan (later that day):** the interface doesn't show who beats whom. So tooltips, the line about a selected local and the handbook say nothing about it.
 - **Unconfirmed:** every cell of the table, which role somebody has, and all numbers. That bonuses never count against towers and buildings. That an Impaler loses to foot soldiers, shooters and fire carriers, because one spike kills one of them. What the script couldn't reach: a few fights end two steps off, mostly of the Grinder, the Strider and the Impaler against heavy troops and war machines.
 
 ### The Revenant and the Impaler are back

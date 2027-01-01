@@ -1926,11 +1926,6 @@ func _show_native(unit: HordeUnit) -> void:
 		doing = "Attacking."
 	elif unit.territory != null:
 		doing = "Guards its territory."
-	if not unit.is_building():
-		for good: bool in [true, false]:
-			var names := Matches.of_native(unit.data, good)
-			if not names.is_empty():
-				doing += "\n%s: %s." % ["Beats" if good else "Loses to", ", ".join(names)]
 	_description_label.text = doing
 
 
