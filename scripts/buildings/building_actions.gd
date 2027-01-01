@@ -19,6 +19,8 @@ const WALK: CommandData = preload("res://resources/command_data/walk.tres")
 const GOVERN: CommandData = preload("res://resources/command_data/govern.tres")
 const LOWER: CommandData = preload("res://resources/command_data/lower.tres")
 const RAISE: CommandData = preload("res://resources/command_data/raise.tres")
+const LOWER_JOINED: CommandData = preload("res://resources/command_data/lower_joined.tres")
+const RAISE_JOINED: CommandData = preload("res://resources/command_data/raise_joined.tres")
 
 ## Names of the branches of the tech tree, with their icon and letter.
 const BRANCHES: Dictionary = {
@@ -140,7 +142,7 @@ static func _make(data: BuildingData) -> Array[EntityData]:
 	if AttackAbility.of(data) != null:
 		result.append(AIM)
 	if LowerAbility.of(data) != null:
-		result.append_array([LOWER, RAISE])
+		result.append_array([LOWER, RAISE, LOWER_JOINED, RAISE_JOINED])
 	result.append(REPAIR)
 	if train != null:
 		result.append(RALLY)

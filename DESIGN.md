@@ -172,6 +172,7 @@ Building relative to other buildings only works if the player can see the rules,
 - Sealing the map is allowed. Enemies then break through the weakest point.
 - **Towers on walls**: a tower can be placed on a wall and becomes part of it, for its usual price. On a wall that stands it goes up without workers, and the wall keeps closing the way meanwhile. On an unfinished wall, workers build the tower instead. Undo takes the tower off again and leaves the wall.
 - **Lowering walls**: after Kneeling Walls is researched at the Masons' Cloister, L lowers the selected walls into the ground and A raises them again, also while paused, when the route preview shows the ways as they will be. It is free.
+  - **Lower All Adjacent (O) and Raise All Adjacent (E)** take every wall joined to the selected ones too, side by side or at a corner. Lowering goes on through walls that stand, and raising through lowered ones, so both stop at a gap, a tower or a wall in the other state. The tooltip shows how many walls that is. Raising them all counts as one time.
   - A lowered wall is open for everybody, locals too. It closes the way until it is all the way down (1.5 seconds), and again as soon as it starts to come up.
   - It waits to come up while a local, a unit on its way or a walking building is on it. Units that just stand there step aside.
   - Nobody attacks lowered walls, and nothing can be built on them. A tower in a wall can't be lowered.
@@ -238,6 +239,7 @@ The controls are those of Warcraft 3, with its default keys. **A letter presses 
 | D | Dig in with the selected units |
 | W | Wardens raise or lower their shield wall |
 | L, A | Lower and raise walls |
+| O, E | Lower and raise walls with all that are joined to them |
 | X, twice | Demolish |
 | Ctrl+Z, Ctrl+Y | Undo, redo |
 | Middle-drag | Turns and tilts the camera |
@@ -311,7 +313,7 @@ Selecting a building puts its own actions in place of the build menu. They follo
 | Laboratory, Chapel of Trajectories, Masons' Cloister | Research, repair; the Chapel also upgrades types of units that shoot |
 | Launch Pad | Send resources up or bring them down, once or again and again, and repair |
 | Towers | Upgrade damage, speed or range, choose a target, repair |
-| Walls | Lower and raise, once that is researched, and repair |
+| Walls | Lower and raise, alone or with all adjacent ones, once that is researched, and repair |
 | Everything else | Repair |
 
 - If there is more than fits, some buttons open a page of their own, and Back leads back.

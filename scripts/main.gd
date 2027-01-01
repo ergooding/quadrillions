@@ -1230,9 +1230,13 @@ func _on_action_requested(action: EntityData) -> void:
 			CommandData.Kind.AIM:
 				_aim()
 			CommandData.Kind.LOWER:
-				_lower()
+				_lower(_selection.buildings)
 			CommandData.Kind.RAISE:
-				_raise()
+				_raise(_selection.buildings)
+			CommandData.Kind.LOWER_JOINED:
+				_lower(_lowering.lowerable_joined(_selection.buildings))
+			CommandData.Kind.RAISE_JOINED:
+				_raise(_lowering.raisable_joined(_selection.buildings))
 			CommandData.Kind.GOVERN:
 				_open_government()
 			CommandData.Kind.RALLY:
@@ -1308,19 +1312,19 @@ func _repair() -> void:
 				else "Repairs take a worker, and all of yours were told to stay where they are.")
 
 
-func _lower() -> void:
+func _lower(buildings: Array[Node3D]) -> void:
 	var problem := Progress.problem(BuildingActions.LOWER)
-	if problem == "" and _lowering.lower(_selection.buildings) == 0:
+	if problem == "" and _lowering.lower(buildings) == 0:
 		problem = "Nothing here can be lowered now."
 	if problem != "":
 		_hud.show_message(problem, UiArt.RED)
 
 
-func _raise() -> void:
+func _raise(buildings: Array[Node3D]) -> void:
 	var problem := Progress.problem(BuildingActions.RAISE)
-	if problem == "" and _lowering.raise(_selection.buildings) == 0:
+	if problem == "" and _lowering.raise(buildings) == 0:
 		problem = "Nothing here is lowered."
-		if not _lowering.raisable(_selection.buildings).is_empty():
+		if not _lowering.raisable(buildings).is_empty():
 			problem = "The pumps need %d more seconds." % ceili(_lowering.rest_left())
 	if problem != "":
 		_hud.show_message(problem, UiArt.RED)

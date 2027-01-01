@@ -611,9 +611,20 @@ func _explain(action: EntityData) -> Tip:
 	elif action is CommandData and (action as CommandData).kind == CommandData.Kind.AIM:
 		tip.add("aim", _capital(
 			TowerSystem.AIM_NAMES[_tower_system.aim_of(_selection.building)]), UiArt.INK)
-	elif action == BuildingActions.RAISE and _lowering.rest_left() > 0.0:
+	elif action == BuildingActions.LOWER_JOINED:
+		_explain_joined(tip, _lowering.lowerable_joined(_selection.buildings).size())
+	elif action == BuildingActions.RAISE_JOINED:
+		_explain_joined(tip, _lowering.raisable_joined(_selection.buildings).size())
+	if (
+			action in [BuildingActions.RAISE, BuildingActions.RAISE_JOINED]
+			and _lowering.rest_left() > 0.0):
 		tip.add("time", "%ds" % ceili(_lowering.rest_left()), UiArt.RED)
 	return tip
+
+
+func _explain_joined(tip: Tip, count: int) -> void:
+	if count > 0:
+		tip.add("wall", "%d" % count)
 
 
 func _explain_shipment(tip: Tip, shipment: ShipmentData) -> void:
@@ -2623,9 +2634,9 @@ func _is_dimmed(action: EntityData) -> bool:
 			or not Economy.can_afford(Orbit.cost_of(ability, shipment))
 			or _orbit.is_short(shipment)
 		)
-	if action == BuildingActions.LOWER:
+	if action in [BuildingActions.LOWER, BuildingActions.LOWER_JOINED]:
 		return Progress.problem(action) != "" or _lowering.lowerable(_selection.buildings).is_empty()
-	if action == BuildingActions.RAISE:
+	if action in [BuildingActions.RAISE, BuildingActions.RAISE_JOINED]:
 		return (
 			Progress.problem(action) != "" or _lowering.rest_left() > 0.0
 			or _lowering.raisable(_selection.buildings).is_empty())

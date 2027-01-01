@@ -13,6 +13,6 @@ While you place something or are paused, arrows show the streams of the next wav
 
 - Most locals fit through any gap of one cell. Medium ones rather take a wider gap if there is one near. War machines need two cells, and break a wall beside the gap if there is no wider one. Buildings that touch only at a corner are closed.
 - If no way is open, they break through the weakest point. The preview marks it.
-- After Kneeling Walls is researched at the Masons' Cloister, L lowers selected walls so that everybody can pass, locals too, and A raises them. A wall waits to come up until nobody is on it. After walls were raised during a wave, the pumps rest for 15 seconds, and twice as long each further time.
+- After Kneeling Walls is researched at the Masons' Cloister, L lowers selected walls so that everybody can pass, locals too, and A raises them. O and E do the same for the whole stretch of walls they belong to, up to the next gap or tower. A wall waits to come up until nobody is on it. After walls were raised during a wave, the pumps rest for 15 seconds, and twice as long each further time.
 - Mire slows them down, and climbing does too.
 - A crowd that is too large for a gap spills over to the next best way."

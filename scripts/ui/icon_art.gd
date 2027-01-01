@@ -35,6 +35,8 @@ const PICTURES: Dictionary = {
 	"masons_cloister": "2 9 22 3 sand; 2 12 3 7 white; 8 12 2 7 white; 14 12 2 7 white; 21 12 3 7 white; 5 13 3 6 black!; 10 13 4 6 black!; 16 13 5 6 black!; 12 1 2 8 steel; 4 1 16 2 gold!; 5 3 1 3 dark; 3 5 5 3 stone; 17 3 3 3 dark",
 	"kneeling_walls": "2 6 5 13 stone; 18 6 5 13 stone; 2 6 5 1 white!; 18 6 5 1 white!; 7 16 11 3 steel; 7 16 11 1 white!; 11 4 3 6 lime!; 9 10 7 2 lime!; 11 12 3 2 lime!; 2 19 21 2 dark",
 	"lower": "4 14 17 5 stone; 4 14 17 1 white!; 11 2 3 6 lime!; 8 8 9 2 lime!; 10 10 5 2 lime!; 2 19 21 2 dark",
+	"lower_joined": "1 14 24 5 stone; 1 14 24 1 white!; 8 14 1 5 dark; 17 14 1 5 dark; 11 4 3 4 lime!; 10 8 5 2 lime!; 11 10 3 2 lime!; 19 4 3 4 lime!; 18 8 5 2 lime!; 19 10 3 2 lime!; 1 19 24 2 dark",
+	"raise_joined": "1 11 24 8 stone; 1 11 24 1 white!; 8 11 1 8 dark; 17 11 1 8 dark; 11 6 3 4 gold!; 10 4 5 2 gold!; 11 2 3 2 gold!; 19 6 3 4 gold!; 18 4 5 2 gold!; 19 2 3 2 gold!; 1 19 24 2 dark",
 	"raise": "4 11 17 8 stone; 4 11 17 1 white!; 11 5 3 5 gold!; 8 3 9 2 gold!; 10 1 5 2 gold!; 2 19 21 2 dark",
 	"counterweights": "5 2 16 2 steel; 6 4 1 8 dark; 19 4 1 5 dark; 3 12 7 7 stone; 3 12 7 1 white!; 16 9 7 3 gold!; 12 12 2 7 lime!; 11 13 4 1 lime!",
 	"launch_pad": "2 16 22 3 dark; 4 15 18 1 gold!; 10 4 6 11 white; 11 1 4 3 red; 8 11 2 4 red; 16 11 2 4 red; 12 6 2 2 sky!; 20 3 2 13 steel; 16 5 4 1 steel!; 16 10 4 1 steel!",

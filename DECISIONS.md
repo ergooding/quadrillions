@@ -10,6 +10,11 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2027-01-01
 
+### Walls can be lowered and raised with all adjacent ones
+- **Decided by Evan:** a "Lower All Adjacent" button for raised walls, and "Raise All Adjacent".
+- **Result:** in `main`, beside Lower and Raise. It adds to "Walls can be lowered and raised, once that is researched".
+- **Unconfirmed:** that adjacent means the whole stretch of joined walls, corners included, not just the direct neighbors. That it stops at gaps, at towers and at walls in the other state. The keys O and E, the icons, and that the tooltip counts the walls.
+
 ### A Launch Pad can keep bringing resources down
 - **Decided by Evan:** besides "Keep sending to orbit" there is a "Keep bringing down from orbit" ([#108](https://github.com/ergooding/quadrillions/issues/108)).
 - **Result:** in `main`, as a fourth page on the Launch Pad. It adds to "Harvest asks for far more, and rockets keep going by themselves", where only sending up could repeat.

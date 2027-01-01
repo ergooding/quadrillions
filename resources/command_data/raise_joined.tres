@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="CommandData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/buildings/command_data.gd" id="command_data"]
+[ext_resource type="Resource" path="res://resources/tech_data/kneeling_walls.tres" id="kneeling_walls"]
+
+[resource]
+script = ExtResource("command_data")
+id = "raise_joined"
+display_name = "Raise All Adjacent"
+description = "Up to the next gap or tower."
+hotkey = "E"
+needs_tech = ExtResource("kneeling_walls")
+kind = 8

@@ -71,18 +71,54 @@ func _physics_process(delta: float) -> void:
 
 ## Those of some buildings that can be lowered now.
 func lowerable(buildings: Array[Node3D]) -> Array[Node3D]:
-	return buildings.filter(func(building: Node3D) -> bool:
-		return (
-			_can_move(building) and not _sinking.has(building)
-			and (not BuildGrid.is_lowered(building) or _waiting.has(building))))
+	return buildings.filter(_is_lowerable)
 
 
 ## Those of some buildings that are down or going there.
 func raisable(buildings: Array[Node3D]) -> Array[Node3D]:
-	return buildings.filter(func(building: Node3D) -> bool:
-		return (
-			_sinking.has(building)
-			or (BuildGrid.is_lowered(building) and not _waiting.has(building))))
+	return buildings.filter(_is_raisable)
+
+
+## Those of some buildings that can be lowered now, with all that are joined to them by others that
+## can be, corners included.
+func lowerable_joined(buildings: Array[Node3D]) -> Array[Node3D]:
+	return _with_joined(buildings, _is_lowerable)
+
+
+## The same for those that are down or going there.
+func raisable_joined(buildings: Array[Node3D]) -> Array[Node3D]:
+	return _with_joined(buildings, _is_raisable)
+
+
+func _with_joined(buildings: Array[Node3D], belongs: Callable) -> Array[Node3D]:
+	var result: Array[Node3D] = buildings.filter(belongs)
+	var seen: Dictionary = {}
+	for building: Node3D in result:
+		seen[building] = true
+	var next := 0
+	while next < result.size():
+		var around := BuildGrid.footprint_of(result[next]).grow(1)
+		next += 1
+		for x: int in range(around.position.x, around.end.x):
+			for y: int in range(around.position.y, around.end.y):
+				var other := BuildGrid.get_building(Vector2i(x, y))
+				if other != null and not seen.has(other):
+					seen[other] = true
+					if belongs.call(other):
+						result.append(other)
+	return result
+
+
+func _is_lowerable(building: Node3D) -> bool:
+	return (
+		_can_move(building) and not _sinking.has(building)
+		and (not BuildGrid.is_lowered(building) or _waiting.has(building)))
+
+
+func _is_raisable(building: Node3D) -> bool:
+	return (
+		_sinking.has(building)
+		or (BuildGrid.is_lowered(building) and not _waiting.has(building)))
 
 
 func _can_move(building: Node3D) -> bool:

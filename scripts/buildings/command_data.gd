@@ -11,6 +11,8 @@ enum Kind {
 	GOVERN,   ## open the GovernmentWindow
 	LOWER,    ## go down into the ground, so that everybody can pass; see Lowering
 	RAISE,    ## come up again
+	LOWER_JOINED,   ## go down with all that are joined to it
+	RAISE_JOINED,   ## come up with all that are joined to it
 }
 
 @export var kind: Kind = Kind.REPAIR
