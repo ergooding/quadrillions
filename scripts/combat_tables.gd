@@ -78,8 +78,13 @@ static var _type_columns: Dictionary = {
 	"burst_type": [BurstAbility, "types"],
 	"stomp_type": [StompAbility, "types"],
 }
-## Columns that _measure reads.
-const OTHER_COLUMNS: Array[String] = ["size", "job", "armor_type"]
+## What somebody does in a fight, in the order of EntityData.Role, and how many times its damage an
+## attack does to each. Whoever is large counts as that as well.
+const ROLES: Array[String] = ["", "swarm", "shock", "line", "shooter", "siege"]
+const ROLE_COLUMNS: Array[String] = [
+	"", "to_swarm", "to_shock", "to_line", "to_shooters", "to_siege", "to_large"]
+## Columns that _measure, _set_armor and _set_role read.
+const OTHER_COLUMNS: Array[String] = ["size", "job", "armor_type", "role"]
 
 ## What is wrong in the tables, such as "units.csv, mauler, damage: "abc" isn't a number". The
 ## first one is shown when a run starts.
@@ -174,6 +179,7 @@ static func _apply_table(table: String, folder: String) -> void:
 	for i: int in range(1, header.size()):
 		if header[i] != "" and not (
 			_columns.has(header[i]) or _type_columns.has(header[i]) or header[i] in OTHER_COLUMNS
+			or header[i] in ROLE_COLUMNS
 			or header[i].trim_prefix("against_") in DAMAGE_TYPES
 		):
 			problems.append("%s: there is no column \"%s\"" % [table, header[i]])
@@ -203,6 +209,7 @@ static func _apply_table(table: String, folder: String) -> void:
 				found.append("%s: %s" % [column, problem])
 		found.append_array(_set_armor(data, row))
 		found.append_array(_measure(data, row))
+		found.append_array(_set_role(data, row))
 		for problem: String in found:
 			problems.append("%s, %s, %s" % [table, cells[0], problem])
 	for name: String in missing:
@@ -245,6 +252,30 @@ static func _measure(data: EntityData, row: Dictionary) -> PackedStringArray:
 			one * _tower_health / siege_time * float(job["damage_share"]) * attack.interval
 			/ (let_through / attack.types.size()), 0.01)
 	return []
+
+
+## What it does in a fight, and whom its attack is good against. Returns what is wrong.
+static func _set_role(data: EntityData, row: Dictionary) -> PackedStringArray:
+	var role := ROLES.find(row.get("role", ""))
+	data.role = maxi(role, 0) as EntityData.Role
+	var found := PackedStringArray()
+	if role < 0:
+		found.append("role: \"%s\" is unknown" % row["role"])
+	var forces := PackedFloat32Array([1.0])
+	var is_any := false
+	for column: String in ROLE_COLUMNS.slice(1):
+		var cell: String = row.get(column, "")
+		if cell != "" and (not cell.is_valid_float() or cell.to_float() < 0.0):
+			found.append("%s: \"%s\" isn't a number that fits" % [column, cell])
+			cell = ""
+		forces.append(cell.to_float() if cell != "" else 1.0)
+		is_any = is_any or cell != ""
+	var attack := data.find_part(AttackAbility) as AttackAbility
+	if attack != null:
+		attack.against_roles = forces if is_any else PackedFloat32Array()
+	elif is_any:
+		found.append("to_...: it has no attack that this is for")
+	return found
 
 
 ## Such as "crush+slash". Returns what is wrong, or "".

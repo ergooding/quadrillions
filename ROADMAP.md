@@ -1,6 +1,6 @@
 # Roadmap
 
-Where the game stands and what is left, as of 2026-12-31. What is planned in detail is in the [issues](https://github.com/ergooding/quadrillions/issues), what it looked like along the way in the [video record](docs/progress/README.md), and how it plays in [DESIGN.md](DESIGN.md).
+Where the game stands and what is left, as of 2027-01-01. What is planned in detail is in the [issues](https://github.com/ergooding/quadrillions/issues), what it looked like along the way in the [video record](docs/progress/README.md), and how it plays in [DESIGN.md](DESIGN.md).
 
 The game can be played from the menu to the end of a campaign. Most of it was built within a week, much of it by agents without anybody to ask, and most of the testing was scripted. So what is missing most is play: whether it is balanced, readable and fun.
 
@@ -9,8 +9,8 @@ The game can be played from the menu to the end of a campaign. Most of it was bu
 | Part | State |
 |---|---|
 | **The maze**: walls as lines and circles that can be lowered after a research, towers, a preview of the enemies' ways, planning while paused | In, and the core of the game |
-| **Swarms**: up to 5000 at once, three civilizations with seven roles each | In. A siege by 3000 ran at full speed on a gaming PC in a test without a window, and one by 5000 now costs less than that did; Evan hasn't played one that large yet |
-| **The player's side**: six kinds of units for armies in sizes up to a tower's worth, the Juggernaut up to ten towers', armies, upgrades for everything | In. Ten more kinds are set aside until each has a job |
+| **Swarms**: up to 5000 at once, three civilizations with eleven roles each, from runners to giants | In. A siege by 3000 ran at full speed on a gaming PC in a test without a window, and one by 5000 now costs less than that did; Evan hasn't played one that large yet |
+| **The player's side**: eight kinds of units for armies in sizes up to a tower's worth, the Juggernaut up to ten towers', armies, upgrades for everything | In. Eight more kinds are set aside until each has a job. Who beats whom is a table that a script has fought through, and nobody has played it yet |
 | **Damage and armor**: six physical types of damage, three kinds of armor | In, only tested by scripts. Towers and wall spikes can have fire, cold, lightning or poison since 2026-12-31. Units can't yet. The Gazer, a fourth tower against crowds in light armor, is in since the same day |
 | **Economy**: five resources, gathering, deposits that run out, upkeep | In. Income still needs balancing ([#48](https://github.com/ergooding/quadrillions/issues/48)) |
 | **Research and government** | In |

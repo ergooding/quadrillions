@@ -14,4 +14,5 @@ id = "purge"
 display_name = "Purge"
 mode = ExtResource("exploration")
 goals = Array[ExtResource("mission_goal")]([SubResource("DestroyGoal")])
+presses = 0.15
 reward = {"money": 250, "organic": 150}

@@ -18,6 +18,14 @@ extends Resource
 ## What the faction pays for it, as resource id -> amount in orbit.
 @export var reward: Dictionary = {}
 
+## Turtling doesn't last: from wave presses_from on, each wave is stronger by this share than the one
+## before, on top of what the WaveSchedule says. 0 never is. That goes into more dangerous locals, not
+## into more light ones.
+@export var presses: float = 0.0
+@export var presses_from: int = 6
+## Each settlement that is destroyed takes so many waves of that away again.
+@export var eased_by: int = 3
+
 ## No longer offered. Only runs that were saved with it still have it, and the Handbook leaves
 ## it out.
 @export var is_retired: bool = false

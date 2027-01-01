@@ -17,12 +17,12 @@ SOUNDS = os.path.join(ROOT, "resources", "sounds")
 # id of the SoundKind, or of the file for what is no kind, name, who or what makes it
 GROUPS = [
     ("Blows and hits", [
-        ("claw", "Claws", "Mauler"), ("slash", "Slash", "Revenant, Lure"), ("stalker_strike", "Stalker blow", "Stalker"),
+        ("claw", "Claws", "Mauler"), ("slash", "Slash", "Lure"), ("revenant_strike", "Revenant blow", "Revenant"), ("stalker_strike", "Stalker blow", "Stalker"),
         ("maul", "Maul", "Grinder"), ("breaker_strike", "Breaker blow", "Breaker"), ("shield", "Shield", "Bulwark"), ("slam", "Slam", "Behemoth"),
         ("piston", "Piston arm", "Nobody now"), ("strider_strike", "Strider blow", "Strider"), ("spear", "Spear", "Spear Guard and other City-States people"),
         ("sword", "Sword", "Man-at-Arms and other Kingdoms people, Warden"),
         ("butt", "Rifle butt", "Scout and other Industry people"), ("gears", "Clockwork arm", "Bronze Automaton"),
-        ("lance", "Lance", "Knight"), ("ram", "Ram", "Covered Ram"), ("steam", "Boiler arm", "Steam Walker, Steam Tank"),
+        ("lance", "Lance", "Knight"), ("colossus_strike", "Giant of bronze strikes", "Bronze Colossus"), ("procession_strike", "Barrel hammer", "Procession Giant"), ("crane_strike", "Wrecking ball", "Wrecking Crane"), ("ram", "Ram", "Covered Ram"), ("steam", "Boiler arm", "Steam Walker, Steam Tank"),
         ("squish", "Shot hits flesh", "Locals who are shot"), ("ping", "Shot hits metal", "Heavy locals who are shot"),
         ("chip", "Shot hits stone", "Local buildings that are shot"), ("splinter", "Shot hits wood", "Nothing yet"), ("flap", "Shot hits cloth", "Nothing yet"),
         ("blow_on_building", "Hit on a building", "Whatever strikes it"), ("blow_on_unit", "Hit on your unit", "Whatever strikes it")]),
@@ -31,24 +31,26 @@ GROUPS = [
         ("gazer", "Miniguns", "Gazer"), ("shutters", "Steel eyelid", "Gazer, while it loads"),
         ("grinder_build", "Meat mill, filling up", "Grinder"), ("grinder", "Meat mill, letting go", "Grinder"),
         ("mortar", "Mortar", "Mortar, Steam Tank"), ("cannon", "Cannon", "Juggernaut, Citadel"),
-        ("great_gun", "Great gun", "Siegebreaker, Worldbreaker"), ("rail", "Spike rail", "Impaler"),
+        ("great_gun", "Great gun", "Siegebreaker, Worldbreaker"), ("rail", "Spike rail", "Impaler"), ("rail_build", "Spike rail, drawn back", "Impaler"),
         ("rifle", "Rifle", "Marksman, Fusilier, Machine Gunner"), ("spit", "Spit", "Spitter"),
         ("heave", "Heave", "Lobber"), ("bow", "Bow", "Archer, Crossbowman"), ("sling", "Sling", "Stone throwers"),
         ("beam", "Sun beam", "Sun Mirror")]),
     ("Explosions and collapses", [
         ("explosion", "Explosion", "Martyr and other large blasts"), ("burst", "Small burst", "Somebody who bursts"),
         ("landing", "Shell lands", "Mortar, Lobber"), ("collapse", "Collapse", "Buildings"), ("stalker_death", "Stalker dies", "Stalker"), ("breaker_death", "Breaker dies", "Breaker"),
-        ("strider_death", "Strider dies", "Strider")]),
+        ("strider_death", "Strider dies", "Strider"), ("revenant_death", "Revenant dies", "Revenant"), ("impaler_death", "Impaler dies", "Impaler"),
+        ("colossus_death", "Giant of bronze falls", "Bronze Colossus"), ("procession_death", "Giant of wood falls", "Procession Giant"), ("crane_death", "Crane falls", "Wrecking Crane")]),
     ("Deaths", [
         ("small_death", "Small death", "Whoever has none of their own"), ("large_death", "Large death", "Your units, heavy locals"),
         ("death_city", "City-States death", "Spear Guard, Archer"), ("death_kingdom", "Kingdoms death", "Man-at-Arms, Crossbowman"),
         ("death_industry", "Industry death", "Fusilier, Scout"), ("death_clockwork", "Clockwork death", "Bronze Automaton"),
-        ("death_horse", "Horse death", "Knight"), ("death_timber", "Timber death", "Covered Ram"),
+        ("death_horse", "Horse death", "Knight and riders"), ("motor_death", "Motorbike death", "Dispatch Rider"), ("death_timber", "Timber death", "Covered Ram"),
         ("death_boiler", "Boiler death", "Steam Walker, Steam Tank")]),
     ("Steps", [
         ("step_heavy", "Heavy boots", "Mauler, Bulwark, Warden, Grinder"), ("breaker_step", "Breaker step", "Breaker"), ("step_light", "Light boots", "Marksman"),
-        ("step_claws", "Claws on the ground", "Revenant, Lure"), ("stalker_step", "Stalker step", "Stalker"), ("step_wet", "Wet feet", "Spitter"),
-        ("step_walker", "Metal legs", "Worker, Woodcutter, Quarrier"), ("step_wheel", "Wheels", "Impaler, Lobber, Martyr, Mender"),
+        ("step_claws", "Claws on the ground", "Lure"), ("revenant_step", "Revenant step", "Revenant"), ("impaler_step", "Cart wheels", "Impaler"),
+        ("colossus_step", "Bronze foot", "Bronze Colossus"), ("procession_step", "Wooden foot", "Procession Giant"), ("crane_step", "Crane tracks", "Wrecking Crane"), ("stalker_step", "Stalker step", "Stalker"), ("step_wet", "Wet feet", "Spitter"),
+        ("step_walker", "Metal legs", "Worker, Woodcutter, Quarrier"), ("step_wheel", "Wheels", "Lobber, Martyr, Mender"),
         ("servo_step", "Servo step", "Nobody now"), ("strider_step", "Strider step", "Strider"), ("servo_step_large", "Large servo step", "Behemoth"),
         ("servo_step_huge", "Huge servo step", "Juggernaut and other walking buildings"), ("giant_foot", "Giant foot", "Three or more giants")]),
     ("Crowds", [

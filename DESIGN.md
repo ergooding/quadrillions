@@ -329,7 +329,7 @@ Four kinds, each bad at what another is good at. All are on the Defensive page a
 | **Mortar** (needs Siegecraft) | whom it lands on very hard, and those around them far less, over cliffs. Throws everybody around | armor far away, and breaking up crowds for other towers to kill | killing crowds, what is closer than its least range, and fast locals |
 | **Gazer** (needs Rotary Barrels) | up to three locals at a time within 5 degrees, ten times a second for 2.4 seconds. Then it blinks for 1.6 seconds, to reload | large crowds in light armor | medium and heavy armor, and whoever comes while it blinks |
 
-- **Damage, speed and range are separate upgrades**, three levels each. Every tower gets its own, in any order, and can have all of them. Several can be worked on at once, and the tower goes on shooting. Of several selected towers, the ones with the same upgrades take the next upgrade together, and Tab goes to the others. Choosing a target is for all of them. A single tower shows a tile for each of damage, shots a second, range and element: the number as it is now with research, how much that is over a new tower, lamps for the levels, and a bar for the one being worked on. **Each has to be researched first**, at a Chapel of Trajectories: Heavy Loads for damage, Quick Loaders for speed and Long Barrels for range. Ballistics then opens level III of all three. After that, every level is paid for at every tower.
+- **Damage, speed and range are separate upgrades**, three levels each. Every tower gets its own, in any order, and can have all of them. Several can be worked on at once, and the tower goes on shooting. Of several selected towers, the ones with the same upgrades take the next upgrade together, and Tab goes to the others. Choosing a target is for all of them. A single tower shows a tile for each of damage, shots a second, range and element: the number as it is now with research, how much that is over a new tower, lamps for the levels, and a bar for the one being worked on. **Each has to be researched first**, at a Chapel of Trajectories: Heavy Loads for damage, Quick Loaders for speed and Long Barrels for range. Ballistics then opens level III of all three. After that, every level is paid for at every tower. Level III of damage and speed together is about 2.5 times a new tower.
 - **Each has its own shot**: the Gun Tower fires its barrels one after the other, the Scatter Tower a cone of pellets, and the Mortar a shell that can be seen flying. The shell follows its target and hurts only when it lands. Lobbers work the same way. All other shots hit at once.
 - **The player's units die in different ways**: they fall, swell up and burst, are torn to pieces by explosions and heavy blows, or burn. Giants stagger and come crashing down.
 - **Units and towers count their own kills.** The number stands among the stats of what is selected, and for several it is the sum. A squad counts as one. Deaths by fire are nobody's, and local buildings don't count.
@@ -341,7 +341,7 @@ Four kinds, each bad at what another is good at. All are on the Defensive page a
 - **Every tower can have one element**, chosen on a page of its own (E). Each has to be researched first, after Ballistics. Another one takes the place of the first at full price. What stands here is in `resources/elements/`:
   - **Fire** (Incendiaries): a hit has a chance of 20% to set fire to who and what is there. See "Fire".
   - **Cold** (Frost Cartridges): 25% slower for 2 seconds, on foot and in a fight. Those in heavy armor feel half. It doesn't add up.
-  - **Lightning** (Leyden Jars): each shot sends one bolt from whom it hit to up to three others, each within 2.5 cells of the last. They take 20% of its damage, past armor. Everybody it touches has a chance of 20% to be stunned for 1 second, or 2 if made of metal, and is then safe for 6.
+  - **Lightning** (Leyden Jars): each shot sends one bolt from whom it hit to up to three others, each within 2.5 cells of the last. They take 20% of its damage, past armor. Everybody it touches has a chance of 20% to be stunned for 1 second, or 2 if made of metal, and is then safe for 6. Medium armor feels half of that, and heavy armor a quarter.
   - **Poison** (Tainted Loads): half of the damage of the hit once more over 4 seconds, past armor. Every hit adds to it. It doesn't work on machines.
 - **Elements work together**, because each only knows its own effect. Locals show it: blue for cold, green for poison, flickering while stunned. None changes the way they take.
 - **A Scatter Tower is for close up.** It does all of its damage up to 2 cells away, and less and less beyond, down to a fifth at 5 cells, where its range ends. That is just past the least range of a Mortar. A second, fainter line on the ground shows where it does all of it. The range upgrade moves both lines out. Inside that line it also breaks armor: four times its damage to medium and five times to heavy armor, before the armor takes off its share. Its pellets run out in a crowd: whom it was aimed at takes all of the damage, and everybody else around them 15% less for each one hit before.
@@ -372,8 +372,8 @@ Each discipline has a building of its own. It works out one technology at a time
 
 | Building | Technologies | Units that need it |
 |---|---|---|
-| Chapel of Trajectories | Heavy Loads, Quick Loaders and Long Barrels (damage, speed and range of towers), Siegecraft (Mortar), Rotary Barrels (Gazer, after Quick Loaders), Ballistics (level III of those, second upgrades of units that shoot), then Tungsten Cores (Piercing for Gun Towers), Rangefinding, and one for each element of towers: Incendiaries, Frost Cartridges, Leyden Jars and Tainted Loads. Also the upgrades of the Marksman and the Strider | Marksman |
-| Laboratory | Grafting (Breaker, second upgrades of units that fight up close), Musculature (Strider, Juggernaut II; needs Town Hall II), Symbiosis (Siegebreaker, Living Bastion and Ravager, third upgrades of units; needs Town Hall III), Apotheosis (their last forms), and Quickening | Breaker, and all larger ones |
+| Chapel of Trajectories | Heavy Loads, Quick Loaders and Long Barrels (damage, speed and range of towers), Siegecraft (Mortar), Rotary Barrels (Gazer, after Quick Loaders), Ballistics (level III of those, second upgrades of units that shoot), then Tungsten Cores (Piercing for Gun Towers), Rangefinding, and one for each element of towers: Incendiaries, Frost Cartridges, Leyden Jars and Tainted Loads. Also the upgrades of the Marksman, the Impaler and the Strider | Marksman, Impaler (with Ballistics) |
+| Laboratory | Grafting (Breaker, Grinder, and the Revenant at a Factory; second upgrades of units that fight up close), Musculature (Strider, Juggernaut II; needs Town Hall II), Symbiosis (Siegebreaker, Living Bastion and Ravager, third upgrades of units; needs Town Hall III), Apotheosis (their last forms), and Quickening | Breaker, and all larger ones |
 | Masons' Cloister | Masonry: Dressed Stone, Buttresses and Steel Core, one after the other, Kneeling Walls after the first (walls that can be lowered), and Counterweights (faster elevators). Settlement: Supply Lines (Launch Pad), then Prefabrication, Deep Extraction and Commerce | Strider |
 
 - **Dressed Stone, Buttresses and Steel Core** make all walls and towers stronger, up to two and a half times.
@@ -430,8 +430,9 @@ Enemies flow to the Town Hall like water down a drain. Every cell has a height, 
 - **Waves come from the main halls of the local settlements**, which are outlined in red and shown on the minimap once they are known. The first two waves come from the one nearest to the Town Hall by foot, the next two from the nearest two and so on, and the final assault from all of them. Nothing can be built on a settlement. When some of its main halls are destroyed, waves get smaller by their share, and without any left, no more waves come.
 - **Time to prepare**: 120 seconds before the first wave (in Exploration, counted from finding the first settlement), 240 before each of the next and 300 before the final assault, counted from when the last enemy of a wave has set out.
 - **Calling a wave early**: in the mode Waves, the button with the red arrows beside the countdown, or F11, has the next wave set out at once. It is as large as it would have been, and the time before the one after it then runs in full. It works as soon as the last of the wave before has set out, so waves can overlap. The final assault asks first.
-- **What is in a wave** follows from rules rather than a list. Every wave has a strength, measured in Gun Towers (see "Sizes"), that grows with its number and with the danger of the world. Each local takes up what its size is worth, and fire carriers and medics twice that. In Exploration the first is small if the player found the locals early, and from the second on they are hordes that keep the towers firing: about 300 locals, then 570, then 780 and more. In the mode Waves, more light troops come on top (`resources/game_modes/waves.tres`), which makes about 120 in the first, then 500, 900 and 1,200. They set out over 40 seconds. About half of it is light troops, by far the most numerous. The rest is divided over up to three other types, picked by the seed of the run. The files in `resources/wave_data/` have the rules for each kind of world.
-- **The large ones come step by step.** A few throwers are in every wave from the second on, and a few heavy troops from the third on, and both grow with the waves. War machines lead every fifth wave: one the first time, one more each time after that, and twice as many in the final assault. What they don't take up of the wave goes to throwers and heavy troops around them. A wave that is stronger because the locals waited keeps to these numbers too.
+- **What is in a wave** follows from rules rather than a list. Every wave has a strength, measured in Gun Towers (see "Sizes"), that grows with its number and with the danger of the world. Each local takes up what its size is worth, and fire carriers and medics twice that. In Exploration the first is small if the player found the locals early, and from the second on they are hordes that keep the towers firing: about 300 locals, then 570, then 780 and more. In the mode Waves, more light troops come on top (`resources/game_modes/waves.tres`), which makes about 120 in the first, then 500, 900 and 1,200. They set out over 40 seconds. About a third of its strength is light troops, half in the Barrens, and by far the most numerous. The rest is divided over throwers and heavy troops, who are always there, and up to three other types, picked by the seed of the run: foot soldiers, shooters, fire carriers from the third wave on, raiders, pikemen and medics. The files in `resources/wave_data/` have the rules for each kind of world.
+- **The large ones come step by step.** A few throwers are in every wave from the second on, and a few heavy troops from the third on, and both grow with the waves. War machines lead every fifth wave: one the first time, one more each time after that, and twice as many in the final assault. A giant comes with every tenth wave and with the final assault. What they don't take up of the wave goes to throwers and heavy troops around them. A wave that is stronger because the locals waited keeps to these numbers too.
+- **Nobody turtles forever in a Purge.** From the sixth wave on, each wave is 15% stronger than the one before on top of its growth, and that adds up on itself: about twice as strong in the tenth, and seven times in the twentieth. None of it is light troops: it goes to throwers, heavy troops, war machines and giants. Each settlement that is destroyed takes three waves of that away again, besides making the waves smaller. The tracker says so when it begins. Numbers are in the mission's file (`presses`).
 - **Crowds spill over.** If more of a wave comes to a gap than can get through, those who would have to wait take another way in, as long as that is quicker than waiting and at most half as long again. Small and fast locals take up less room. Who goes where depends on their lane and on how large the wave is, not on who happens to stand there, so the route preview shows it.
 
 ## The locals
@@ -448,14 +449,17 @@ A run outside the campaign gets one by its map number. How a civilization fights
 | Light troops | Runner, Skirmisher, Scout | The swarm: small and fast, spread wide, and most of every wave. One takes two shots of a Gun Tower or three of a Scatter Tower without upgrades, and falls to the next, but bites weakly alone | Very little money, stone or timber |
 | Foot soldiers | Spear Guard, Man-at-Arms, Fusilier | Tougher than light troops. Attack what closes their way | A little money, stone, timber or supplies |
 | Throwers | Discus Thrower, Quarryman, Grenadier | Twice as broad as a foot soldier, medium armor, ten to a tower. Hurl something heavy at walls, towers and units beside their way, without stopping. They get through where light troops fall, so they show which side is too weak | Stone or money |
-| Heavy troops | Bronze Automaton, Knight, Steam Walker | Medium armor, five to a tower. Best met with Piercing bullets, explosions and spears | A lot of stone or money |
+| Raiders | City Rider, Outrider, Dispatch Rider | On horses or a motorbike. As fast as light troops, ten to a tower. Out in the world they go for whoever shoots first | Money, or stone or timber |
+| Pikemen | Long Spear, Halberdier, Lance Sapper | Slow, with something very long. The end of whatever is large and comes close | Money, or stone or timber |
+| Heavy troops | Bronze Automaton, Knight, Steam Walker | Medium armor, five to a tower. Few blows, each of which throws whoever stands in front. Best met with Piercing bullets, explosions and spears | A lot of stone or money |
 | Shooters | Archer, Crossbowman, Machine Gunner | Shoot at buildings and units beside their way, without stopping | Timber or money |
 | Fire carriers | Oil Bearer, Powder Carter, Gas Carrier | Burst when they die or get to a building, and set fire to what burns | Money, or more organic material |
 | Medics | Physician, Surgeon, Field Medic | Heal those around them | Money or supplies |
+| Giants | Bronze Colossus, Procession Giant, Wrecking Crane | Worth five towers, and as tall as a house. Every blow shakes the ground, hurts everybody around where it lands and throws them. Comes in every tenth wave, and lives beside some settlements. Breakers, Impalers and Marksmen bring it down | A lot of everything |
 | War machines | Sun Mirror, Covered Ram, Steam Tank | Lead the largest armies, are a match for a tower, break a wall alone, and a crew of light troops gets out when they are destroyed | Money, and a lot of stone, timber or supplies |
 
 - None of them leaves its way for anything, so the route preview stays true for all of them.
-- **They come in all sizes**: a war machine is almost four times as large as a light local, and no two in a crowd are quite the same. That is only for the eye.
+- **They come in all sizes**: a light local comes up to the ankle of a giant, a war machine is more than five times as large as one, and no two in a crowd are quite the same. That is only for the eye.
 - The mix differs by world: heavy troops in the Highlands, even more light troops in the Barrens, fire carriers in the Fenland.
 - Up to 5000 can be on the map at once. If there are more in a wave, the rest sets out as soon as there is room.
 - When a computer can't keep up with a fight, the game runs slower for a moment instead of standing still between pictures.
@@ -505,6 +509,7 @@ The shells of a Mortar, a Martyr and a fire carrier explode. That throws everybo
 - **Weight counts.** Light troops fly furthest, heavy troops only slide a little, and war machines and Behemoths don't move. A sweep of a Behemoth or a Strider throws locals the same way.
 - **A thrown local loses time**: it flies, lies there, gets up and starts again. For two seconds after that it can't be thrown, so Mortars can't hold a swarm in place forever.
 - **A standing squad goes on closing the way** while its members are thrown, and they walk back into line.
+- **The blow of a giant feels like one**: it shakes the view, upsets the reception and throws up pools the same way.
 - The route preview doesn't show explosions, as it doesn't show fights.
 
 ## Sizes
@@ -514,10 +519,10 @@ Everybody who fights has a size, which says how much of a Gun Tower without upgr
 |---|---|---|---|
 | Small | 1/100 | | Light troops |
 | Small to medium | 1/50 | Stalker, Marksman, Warden | Foot soldiers, shooters, fire carriers, medics |
-| Medium | 1/10 | Breaker, Grinder | Throwers |
-| Medium to large | 1/5 | Juggernaut | Heavy troops |
+| Medium | 1/10 | Breaker, Grinder | Throwers, raiders, pikemen |
+| Medium to large | 1/5 | Revenant, Impaler, Juggernaut | Heavy troops |
 | Large | 1 | Strider, Juggernaut II | War machines |
-| Large to huge | 5 | Siegebreaker, Living Bastion, Ravager | |
+| Large to huge | 5 | Siegebreaker, Living Bastion, Ravager | Giants |
 | Huge | 10 | Worldbreaker, Walking Citadel, Leviathan | |
 
 This is about strength. How large their bodies are, in seven categories from Tiny to Behemoth, who is in which and what is missing: [size categories](docs/SIZE_CATEGORIES.md).
@@ -526,6 +531,22 @@ This is about strength. How large their bodies are, in seven categories from Tin
 - **Three light locals beat one Stalker or Marksman**, and two don't.
 - **Everybody can damage a wall, but few can break one alone.** A single attacker only wears it down to a tenth of its health. As soon as a second one has hit it within four seconds, it can fall. Large to huge ones, and those made for sieges, break it alone: war machines, fire carriers and the Breaker.
 - **Each size needs a step of its own**: nothing, then Grafting, the Factory with Town Hall II, Musculature, Symbiosis with Town Hall III, and Apotheosis. Of the last forms of the Juggernaut there can only be one at a time.
+
+## Who beats whom
+Units and locals are balanced against each other, and towers stand far above both. What counts most is whom the player sends against whom. Three kinds go around in a circle, and two have a job of their own:
+
+| Kind | The player's | The locals' | Good against |
+|---|---|---|---|
+| Shock: fast, hits hard | Stalker, Revenant | Raiders | Shooters |
+| Shooters: far reach, frail | Marksman, Impaler | Shooters, throwers, medics | The line |
+| The line: tough, slow about it | Warden, Strider | Foot soldiers, pikemen, heavy troops, giants | Shock |
+| Siege: made for something large | Breaker, Grinder | Fire carriers, war machines | The Breaker for war machines and giants, the Grinder for small crowds |
+| Swarm | | Light troops | Whoever shoots, in numbers |
+
+- **The table of fights** in `resources/combat/matches.csv` says for each unit and each local how a fight between equals ends, equal in Gun Towers' worth. A script fought all of them. Tooltips, the line about a selected local and the handbook show who somebody beats and loses to from there.
+- **It comes about through bonuses**: an attack does more or less damage to each kind (the `to_...` columns in `units.csv` and `natives.csv`), and to whoever is large, on top of armor. They count between units and locals only. Towers, walls and buildings neither have them nor feel them.
+- **Fights last from a few seconds to over a minute**, by who meets whom.
+- **Numbers still win.** Twice as many of the wrong kind can beat the right one, at twice the price.
 
 ## Armor and damage
 There are six physical types of damage. Every armor takes a share off each, or adds to it.
@@ -555,7 +576,7 @@ There are six physical types of damage. Every armor takes a share off each, or a
 - **Locals of a wave attack units that close the way** before they go around. Each such unit holds a few at a time (4 for a Breaker, 12 for a Strider), from up to 16 cells away. The others follow the path around it, which is what the route preview shows, and once one falls, the next comes. Units that don't close the way draw two at a time (`draws`), Workers included. Whoever touches a unit fights it.
 - **Every local can attack every unit and building.** Once its target is dead, out of reach, or behind walls or cliffs, it takes the nearest one that it can get to. If walls shut everybody in, it goes for the walls. Locals can't use elevators, so a ride shakes them off.
 - **Small units don't close the way** and are cheap enough to be sent ahead through the territories and lost. Larger ones do, and are an investment.
-- **The Barracks** trains Stalkers, Marksmen, Wardens, Breakers and Grinders and can be built from the start. **The Factory** needs Town Hall II. It trains Striders, and Juggernauts can be built once it stands.
+- **The Barracks** trains Stalkers, Marksmen, Wardens, Breakers and Grinders and can be built from the start. **The Factory** needs Town Hall II. It trains Revenants, Impalers and Striders, and Juggernauts can be built once it stands.
 - **The abominations** are people of the cult, rebuilt with the organic material, pneumatics and chrome:
 
 | Building | Unit | What it is for |
@@ -565,9 +586,11 @@ There are six physical types of damage. Every armor takes a share off each, or a
 | | Grinder | Blasts ground bones at everybody right in front of it. For small crowds of weak locals, and poor against anything large. Needs Grafting |
 | | Breaker | Holds its ground. Its maul sweeps those in front of it and wrecks the locals' buildings. Needs Grafting |
 | | Stalker | Stands alone. The cheapest and fastest, sees far, for exploring. The base unit: it costs only money, so it can be trained before any local was killed |
-| Factory | Strider | A walker that climbs cliffs. Shoots, and sweeps what comes close. Needs Musculature |
+| Factory | Revenant | Fast, for hunting whoever shoots, and heals from what it kills. Spears stop it. Needs Grafting |
+| | Impaler | Half a crossbow on a cart. Drives a spike through one strong local at a time, from further away than they can answer. Slow, and riders reach it. Needs Ballistics and a Chapel of Trajectories |
+| | Strider | A walker that climbs cliffs. Shoots, and sweeps what comes close. Needs Musculature |
 
-**Ten units are set aside** until each has a job among the sizes: Mauler, Bulwark, Spitter, Lobber, Impaler, Lure, Revenant, Mender, Martyr and Behemoth. They can't be trained and aren't in the handbook, but their files are kept, and saved games with them work. What this file says about squads, vehicles and the Behemoth is about them.
+**Eight units are set aside** until each has a job among the sizes: Mauler, Bulwark, Spitter, Lobber, Lure, Mender, Martyr and Behemoth. They can't be trained and aren't in the handbook, but their files are kept, and saved games with them work. What this file says about squads, vehicles and the Behemoth is about them.
 
 ### Upgrades of units
 Every type has three steps. The third needs Symbiosis and is a choice: only one of the two can be made in a run.

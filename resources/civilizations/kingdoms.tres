@@ -11,6 +11,9 @@
 [ext_resource type="Resource" path="res://resources/enemy_data/kingdom_heavy.tres" id="heavy"]
 [ext_resource type="Resource" path="res://resources/enemy_data/kingdom_leader.tres" id="leader"]
 [ext_resource type="Resource" path="res://resources/enemy_data/kingdom_thrower.tres" id="thrower"]
+[ext_resource type="Resource" path="res://resources/enemy_data/kingdom_raider.tres" id="raider"]
+[ext_resource type="Resource" path="res://resources/enemy_data/kingdom_pikeman.tres" id="pikeman"]
+[ext_resource type="Resource" path="res://resources/enemy_data/kingdom_giant.tres" id="giant"]
 [ext_resource type="Resource" path="res://resources/native_buildings/kingdom_hall.tres" id="hall"]
 [ext_resource type="Resource" path="res://resources/native_buildings/kingdom_tower.tres" id="tower"]
 [ext_resource type="Resource" path="res://resources/native_buildings/kingdom_healer.tres" id="healer"]
@@ -49,7 +52,7 @@ description = "Lands of castles, guilds and good roads, ruled by a crown that ke
 tactics = "Knights charge on straight ways, and a Covered Ram shields those behind it."
 answer = "a way with many turns."
 color = Color(0.62, 0.07, 0.09, 1)
-people = Array[ExtResource("enemy_data")]([ExtResource("runner"), ExtResource("soldier"), ExtResource("shooter"), ExtResource("bomber"), ExtResource("medic"), ExtResource("heavy"), ExtResource("leader"), ExtResource("thrower")])
+people = Array[ExtResource("enemy_data")]([ExtResource("runner"), ExtResource("soldier"), ExtResource("shooter"), ExtResource("bomber"), ExtResource("medic"), ExtResource("heavy"), ExtResource("leader"), ExtResource("thrower"), ExtResource("raider"), ExtResource("pikeman"), ExtResource("giant")])
 buildings = Array[ExtResource("native_building_data")]([ExtResource("hall"), ExtResource("tower"), ExtResource("healer"), ExtResource("guard"), ExtResource("house")])
 square = ExtResource("square")
 march = Array[ExtResource("crowd_layer")]([SubResource("march_few"), SubResource("march")])

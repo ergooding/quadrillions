@@ -9,8 +9,9 @@ The numbers that decide fights, side by side. Open a table in Excel or any text 
 | [armor.csv](armor.csv) | a kind of armor, with what it takes off each type of damage, and the cells it closes |
 | [units.csv](units.csv) | a unit the player trains |
 | [buildings.csv](buildings.csv) | a building of the player, or one level of it: towers, walls, Juggernauts and the rest |
-| [natives.csv](natives.csv) | a native. The three civilizations have the same eight roles |
+| [natives.csv](natives.csv) | a native. The three civilizations have the same eleven roles |
 | [native_buildings.csv](native_buildings.csv) | a building of the natives |
+| [matches.csv](matches.csv) | a native, with how a fight against each unit ends. It is measured and not set: see below |
 
 If something is wrong in a table, a run says so in red above the console when it starts, with the row and the column. That number then doesn't count.
 
@@ -40,6 +41,9 @@ Distances are in cells, times in seconds. **An empty cell means that it doesn't 
 |---|---|
 | `type` | The name of its data file. Don't change it |
 | `size`, `job` | Rows of `sizes.csv` and `jobs.csv`. Without a size, `health` and `damage` must be filled in |
+| `role` | What it does in a fight: `shock`, `line`, `shooter`, `siege` or `swarm`. Empty takes no part in that |
+| `to_swarm`, `to_shock`, `to_line`, `to_shooters`, `to_siege` | How many times its damage its attack does to those with that role, before armor. Empty is 1. Only between units and natives: never against buildings, and not for a burst, a stomp or the second attack up close |
+| `to_large` | The same for whoever is worth a tower or more, on top of its role |
 | `health` | Of the whole squad, for units with `members`. No unit gets more than 95% of a wall, whatever is set here |
 | `members` | How many a squad has. Each of them attacks |
 | `armor_type` | `light`, `medium`, `heavy` or `building`, if it isn't the one of its size |
@@ -67,6 +71,12 @@ Distances are in cells, times in seconds. **An empty cell means that it doesn't 
 | `shield_share`, `shield_radius` | The share of direct shots that it keeps off those near it, from 0 to 1 |
 | `speed` | Cells per second |
 | `fluids` | How much comes out of it when it is hurt and dies, from 1 for a small one to 10 for a huge one. For a squad, that is for each member. Empty is that of its size, and for buildings that don't walk nothing. Only a look |
+
+## Who beats whom
+
+`matches.csv` has how a fight between equals ends: 2 is a unit that wins with more than 70% of its health left, 1 one that wins clearly, 0 even, and -1 and -2 the same for the native. Equal means the same worth in Gun Towers, and at least a fifth of one on each side. Tooltips and the Handbook read it, so **whoever changes health, damage, speed or a `to_...` of a unit or native measures its row or column again**.
+
+The numbers in `to_...` were found by a script that fights every pair on flat ground and turns them until the fights end as the table of 2027-01-01 wants it. Some are large, because they also make up for armor and for the time it takes to get close. They say less than `matches.csv` does.
 
 ## Not in the tables
 

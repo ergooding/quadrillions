@@ -18,6 +18,11 @@ extends EntityData
 @export var pursuit_range: float = 16.0
 @export var pursuit_time: float = 12.0
 
+## Whom it would rather fight: those who do this in a fight seem this many times as close. NONE has
+## nobody it goes for.
+@export var hunts: EntityData.Role = EntityData.Role.NONE
+const HUNTED_SEEM: float = 0.35
+
 @export_group("Flow")
 
 ## Seconds it takes to turn. Heavy, slow-turning types swing wide around corners.
@@ -73,6 +78,7 @@ var shields: bool = false
 var weight: float = 1.0
 ## What it is made of, and whether its armor is heavy: how the elements work on it.
 var is_living: bool = false
+var armor_kind: ArmorAbility.Kind = ArmorAbility.Kind.LIGHT
 var is_heavy: bool = false
 var conducts: float = 1.0
 
@@ -85,7 +91,8 @@ func look_up_parts() -> void:
 	weight = move.weight if move != null else 1.0
 	is_living = made_of().is_poisonable
 	conducts = made_of().conducts
-	is_heavy = ArmorAbility.kind_of(self) == ArmorAbility.Kind.HEAVY
+	armor_kind = ArmorAbility.kind_of(self)
+	is_heavy = armor_kind == ArmorAbility.Kind.HEAVY
 
 
 ## How much of the room in a gap one takes up, compared to one with a radius of 0.2 and a
@@ -118,3 +125,8 @@ func _pick_choice() -> LootChoice:
 
 func _can_live() -> bool:
 	return true
+
+
+## How far away one of the player's units seems to it, which is closer if it hunts that kind.
+func seems(distance: float, whom: EntityData) -> float:
+	return distance * HUNTED_SEEM if hunts != Role.NONE and whom.role == hunts else distance

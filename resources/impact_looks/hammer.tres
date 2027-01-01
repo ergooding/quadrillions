@@ -11,3 +11,4 @@ speed = 7.0
 spread = 0.9
 dust = 5
 jolt = 0.12
+shake = 0.45

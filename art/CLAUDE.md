@@ -36,7 +36,7 @@ Without Blender, such as in the cloud, `pip install bpy` does the same: run a sc
 | `peoples.py` | People, their gear and materials, shared by the three below |
 | `city.py`, `kingdom.py`, `industry.py` | The soldiers, machines and buildings of a civilization. `ONLY="runner hall" bash art/export.sh city` makes just those |
 | `elevator.py` | The Elevator |
-| `grafted.py` | The Warden and the Grinder, newer fighting units with more metal, dark oiled wood and hardly any cloth |
+| `grafted.py` | The Warden, the Grinder, the Revenant and the Impaler, newer fighting units with more metal, dark oiled wood and hardly any cloth |
 | `abominations.py` | The player's other fighting units, vehicles included |
 
 ## Style

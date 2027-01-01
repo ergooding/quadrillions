@@ -626,7 +626,7 @@ func _build_horde_manager() -> void:
 	_horde_manager.process_mode = Node.PROCESS_MODE_PAUSABLE
 	_horde_manager.wave_plan = WavePlan.create(
 		_setup.world_type.waves, _map.civilization, _map.run_seed, _setup.danger,
-		_setup.mission.wave_count(), _setup.mission.mode
+		_setup.mission
 	)
 	_horde_manager.can_call_waves = _setup.mission.mode.can_call_waves
 	_horde_manager.map = _map
@@ -670,9 +670,19 @@ func _build_horde_manager() -> void:
 		if not _vision.sees(at):
 			return
 		Explosion.fire(self, at, push.radius, color)
-		_fluids.burst(at, push.radius)
-		_camera_rig.shake(at, push.radius)
-		Settings.feed.blast(Terrain.lift(at), push.radius, _camera_rig.get_camera()))
+		_feel_blast(at, push.radius))
+	_horde_manager.struck_hard.connect(func(at: Vector3, look: ImpactLook) -> void:
+		if look.is_like_blast:
+			_feel_blast(at, look.shake)
+		else:
+			_camera_rig.shake(at, look.shake))
+
+
+## What an explosion of that size, or a blow like one, does to the camera, its reception and pools.
+func _feel_blast(at: Vector3, radius: float) -> void:
+	_fluids.burst(at, radius)
+	_camera_rig.shake(at, radius)
+	Settings.feed.blast(Terrain.lift(at), radius, _camera_rig.get_camera())
 
 
 func _build_tower_system() -> void:
@@ -713,7 +723,6 @@ func _build_units() -> void:
 	_horde_manager.deaths.came_down.connect(_fluids.burst)
 	_unit_manager.deaths.came_down.connect(_camera_rig.shake)
 	_horde_manager.deaths.came_down.connect(_camera_rig.shake)
-	_horde_manager.struck_hard.connect(_camera_rig.shake)
 	_horde_manager.unit_manager = _unit_manager
 
 	_elevators = Elevators.new()
@@ -1006,6 +1015,7 @@ func _build_recorder() -> void:
 	_recorder.training = _training
 	_recorder.research = _research
 	_recorder.government = _government
+	_recorder.improvements = _improvements
 	_recorder.vision = _vision
 	_recorder.played = _played
 	add_child(_recorder)

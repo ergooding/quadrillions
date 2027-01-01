@@ -19,6 +19,25 @@ static func of(data: EntityData) -> Array[Array]:
 	result.append(body)
 	if attack != null:
 		result.append_array(matches_of_attack(attack))
+	if data is UnitData:
+		result.append_array(beats(data, Terrain.map.civilization if Terrain.map != null else null))
+	return result
+
+
+## Which locals a unit beats, and which beat it.
+static func beats(unit: UnitData, civilization: Civilization) -> Array[Array]:
+	var result: Array[Array] = []
+	for good: bool in [true, false]:
+		var names := Matches.of_unit(unit, good, civilization)
+		if names.is_empty():
+			continue
+		var row: Array = []
+		_add(row, "", "Beats" if good else "Loses to", UiArt.GREEN if good else UiArt.RED)
+		row.back().is_small = true
+		for i: int in range(names.size()):
+			_add(row, "", names[i] + ("," if i < names.size() - 1 else ""))
+			row.back().is_small = true
+		result.append(row)
 	return result
 
 

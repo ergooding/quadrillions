@@ -11,6 +11,9 @@
 [ext_resource type="Resource" path="res://resources/enemy_data/city_heavy.tres" id="heavy"]
 [ext_resource type="Resource" path="res://resources/enemy_data/city_leader.tres" id="leader"]
 [ext_resource type="Resource" path="res://resources/enemy_data/city_thrower.tres" id="thrower"]
+[ext_resource type="Resource" path="res://resources/enemy_data/city_raider.tres" id="raider"]
+[ext_resource type="Resource" path="res://resources/enemy_data/city_pikeman.tres" id="pikeman"]
+[ext_resource type="Resource" path="res://resources/enemy_data/city_giant.tres" id="giant"]
 [ext_resource type="Resource" path="res://resources/native_buildings/city_hall.tres" id="hall"]
 [ext_resource type="Resource" path="res://resources/native_buildings/city_tower.tres" id="tower"]
 [ext_resource type="Resource" path="res://resources/native_buildings/city_healer.tres" id="healer"]
@@ -49,7 +52,7 @@ description = "Cities of pale stone and blue tile that share one sky and argue a
 tactics = "Shields stop direct shots at tight groups, and a Sun Mirror burns buildings from afar."
 answer = "mortars, and quick units that reach the mirror."
 color = Color(0.95, 0.42, 0.1, 1)
-people = Array[ExtResource("enemy_data")]([ExtResource("runner"), ExtResource("soldier"), ExtResource("shooter"), ExtResource("bomber"), ExtResource("medic"), ExtResource("heavy"), ExtResource("leader"), ExtResource("thrower")])
+people = Array[ExtResource("enemy_data")]([ExtResource("runner"), ExtResource("soldier"), ExtResource("shooter"), ExtResource("bomber"), ExtResource("medic"), ExtResource("heavy"), ExtResource("leader"), ExtResource("thrower"), ExtResource("raider"), ExtResource("pikeman"), ExtResource("giant")])
 buildings = Array[ExtResource("native_building_data")]([ExtResource("hall"), ExtResource("tower"), ExtResource("healer"), ExtResource("guard"), ExtResource("house")])
 square = ExtResource("square")
 march = Array[ExtResource("crowd_layer")]([SubResource("march_few"), SubResource("march")])

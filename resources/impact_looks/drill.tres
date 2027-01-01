@@ -12,3 +12,4 @@ spread = 0.5
 lasts = 0.45
 dust = 4
 jolt = 0.05
+shake = 0.35

@@ -195,6 +195,10 @@ func stun(effect: HitEffect) -> void:
 	if not can_be_shaken() or data.weight < effect.stuns_from:
 		return
 	stunned_for = effect.stuns * (data.conducts if effect.is_electric else 1.0)
+	if data.armor_kind == ArmorAbility.Kind.MEDIUM:
+		stunned_for *= effect.stuns_medium
+	elif data.is_heavy:
+		stunned_for *= effect.stuns_heavy
 	steady_for = stunned_for + HitEffect.SHAKES_OFF
 	is_affected = true
 

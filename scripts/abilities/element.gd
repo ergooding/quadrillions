@@ -76,6 +76,9 @@ static func describe(effect: HitEffect, is_near: bool = false) -> PackedStringAr
 		result.append("%d%% chance%s to stun for %s s" % [
 			roundi(effect.stun_chance * 100.0), " per second" if is_near else "",
 			_short(effect.stuns)])
+		if effect.stuns_heavy < 1.0:
+			result.append("Stuns medium armor for %d%% and heavy armor for %d%% of that" % [
+				roundi(effect.stuns_medium * 100.0), roundi(effect.stuns_heavy * 100.0)])
 	if effect.jumps > 0:
 		result.append("Jumps to %d more, for %s damage" % [
 			effect.jumps,

@@ -32,7 +32,7 @@ signal scorched(position: Vector3, radius: float, seconds: float)
 ## Emitted when something has gone off, to be drawn.
 signal burst(position: Vector3, radius: float, color: Color)
 ## A blow so hard that the ground shakes.
-signal struck_hard(position: Vector3, radius: float)
+signal struck_hard(position: Vector3, look: ImpactLook)
 ## The same for an explosion that throws things.
 signal exploded(position: Vector3, push: Push, color: Color)
 
@@ -129,6 +129,8 @@ const KICKS: float = 3.0
 
 ## Live unit data array. Dead units are compacted out each frame.
 var units: Array[HordeUnit] = []
+## Those of them whose every step is heard.
+var giants: Array[HordeUnit] = []
 ## Health, when they were unhurt, of all that were killed so far.
 var felled: float = 0.0
 
@@ -396,6 +398,7 @@ func spawn(data: EnemyData, spawn_pos: Vector3, territory: Territory = null) -> 
 	u.floor_height = Terrain.height_at(spawn_pos)
 	units.append(u)
 	swarm.add(u)
+	_note_giant(u)
 	if territory != null:
 		u.territory = territory
 		u.post = spawn_pos
@@ -423,6 +426,12 @@ func _get_ready_for(data: EnemyData) -> void:
 	if data.shields:
 		_has_shields = true
 		_widest_shield = maxf(_widest_shield, ShieldAbility.of(data).radius)
+
+
+## Giants are few, and everybody hears where they walk.
+func _note_giant(u: HordeUnit) -> void:
+	if u.data.sound != null and u.data.sound.is_always_heard:
+		giants.append(u)
 
 
 ## Take all enemies off the map, without loot.
@@ -848,8 +857,8 @@ func shoot(shooter: HordeUnit) -> bool:
 			hit_player(spot, shooter.weapon.damage(), attack)
 		else:
 			unit_manager.damage(
-				target, shooter.weapon.damage(), spot, Blow.new(Blow.Cause.HIT, spot - from),
-				attack.types)
+				target, shooter.weapon.damage() * attack.force_on(target.data), spot,
+				Blow.new(Blow.Cause.HIT, spot - from), attack.types)
 	else:
 		return false
 	return true
@@ -867,9 +876,9 @@ func _hit_or_splash(building: Node3D, spot: Vector3, damage: float, attack: Atta
 func hit_player(at: Vector3, damage: float, attack: AttackAbility) -> void:
 	for building: Node3D in BuildGrid.buildings_around(at, attack.splash):
 		hit_building(building, damage, attack.types)
-	if attack.push != null:
+	if attack.push != null and attack.is_ranged():
 		explode(at, attack.push, attack.shot_color)
-	unit_manager.blast(at, attack.splash, damage, attack.types)
+	unit_manager.blast(at, attack.splash, damage, attack.types, attack)
 	if attack.ignites > 0.0:
 		ignited.emit(at, attack.splash, attack.ignites, false)
 
@@ -969,9 +978,16 @@ func _update_attacking(u: HordeUnit) -> void:
 			u.attack_target, spot,
 			u.weapon.damage() * _charge_force(u) * attack.climb_force(_climb_to(u, u.attack_target)),
 			attack)
+		_heave(u, attack)
 		# hit_building may have freed the node; guard below catches it next tick.
 		if thorns != null and not attack.is_ranged():
 			_prick(u, thorns, thorns.damage, -u.facing)
+
+
+## A blow by hand that is heavy enough throws the player's units in front of whoever struck.
+func _heave(u: HordeUnit, attack: AttackAbility) -> void:
+	if attack.push != null and not attack.is_ranged():
+		unit_manager.push(u.drawn_position(), attack.push, u.facing)
 
 
 ## One has struck something with thorns by hand.
@@ -1035,7 +1051,7 @@ func _show_impact(u: HordeUnit, spot: Vector3, what: Substance) -> void:
 	var at := Vector3(spot.x, u.floor_height + high * u.size, spot.z)
 	shots.strike(at, u.facing, look, what, u.weapon.ability.impact_size())
 	if look.shake > 0.0:
-		struck_hard.emit(spot, look.shake)
+		struck_hard.emit(spot, look)
 
 
 ## The same where one of the player's strikes a local. way is where the blow goes, and most how high
@@ -1176,10 +1192,15 @@ func _update_fighting(u: HordeUnit) -> void:
 			sounds.struck(u, u.data, u.position)
 		if attack.impact_look() != null:
 			_show_impact(u, spot, foe.data.made_of())
-		var force := _charge_force(u)
-		unit_manager.damage(
-			foe, u.weapon.damage() * force * attack.climb_force(rise), spot,
-			Blow.new(Blow.Cause.HIT, spot - u.drawn_position()), attack.types)
+		var force := _charge_force(u) * attack.force_on(foe.data)
+		if attack.splash > 0.0:
+			unit_manager.blast(
+				spot, attack.splash, u.weapon.damage() * attack.climb_force(rise), attack.types, attack)
+		else:
+			unit_manager.damage(
+				foe, u.weapon.damage() * force * attack.climb_force(rise), spot,
+				Blow.new(Blow.Cause.HIT, spot - u.drawn_position()), attack.types)
+		_heave(u, attack)
 		var thorns := ThornsAbility.of(foe.data)
 		if thorns != null and not attack.is_ranged():
 			_prick(
@@ -1207,6 +1228,7 @@ func _compact_dead_units() -> void:
 	var places := swarm.drop_dead()
 	if places.is_empty():
 		return
+	giants = giants.filter(func(u: HordeUnit) -> bool: return u.state != HordeUnit.State.DEAD)
 	for i: int in places:
 		if units[i].flight != null and not units[i].is_dying:
 			_bodies.append(units[i])
@@ -1803,6 +1825,8 @@ func damage_unit(
 	elif attack != null and (attack.against_heavy != 1.0 or attack.against_medium != 1.0):
 		amount *= attack.force_against(ArmorAbility.kind_of(unit.data))
 	if not unit.is_building():
+		if attack != null:
+			amount *= attack.force_on(unit.data)
 		amount *= _hard_ground.force_on(unit)
 	if _has_shields and ShieldAbility.stops(attack) and not unit.is_building():
 		var stopped := _covered(unit)
@@ -2061,6 +2085,7 @@ func bring_back(saved: Dictionary, links: SaveLinks) -> void:
 			u.territory.natives.append(u)
 		units.append(u)
 		swarm.add(u)
+		_note_giant(u)
 		links.set_number(u, row["link"])
 	_fields_outdated = true
 

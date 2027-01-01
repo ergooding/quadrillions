@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="HandbookPage" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/help/handbook_page.gd" id="handbook_page"]
+
+[resource]
+script = ExtResource("handbook_page")
+title = "Who beats whom"
+order = 80
+words = PackedStringArray("beats whom", "counters")
+text = "Towers are much stronger than anybody on foot. Out in the open, units and locals decide it among themselves, and what matters most is whom you send against whom.
+
+Three kinds go around in a circle:
+
+- Shock beats shooters. It is fast and hits hard, and is among them before they can do much: Stalkers and Revenants, and the riders of the locals.
+- Shooters beat the line. They wear it down before it arrives: Marksmen and Impalers, and the archers, throwers and gunners of the locals.
+- The line beats shock. It is tough, and waits with something sharp: Wardens and Striders, and foot soldiers, long spears, heavy troops and giants.
+
+Others have a job of their own. Breakers are for what is large, such as war machines and giants. Wardens and Grinders are for crowds of light locals. Long spears are for your large units, so keep a Strider away from them.
+
+Point at a unit, or select a local, to see who it beats and who beats it. That is for a fight between equals: as many Gun Towers' worth on one side as on the other. Twice as many of the wrong kind can still win, and it costs you twice as many.
+
+Bonuses of this kind only count between units and locals. Towers and walls don't care who somebody is."

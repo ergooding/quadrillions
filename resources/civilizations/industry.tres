@@ -11,6 +11,9 @@
 [ext_resource type="Resource" path="res://resources/enemy_data/industry_heavy.tres" id="heavy"]
 [ext_resource type="Resource" path="res://resources/enemy_data/industry_leader.tres" id="leader"]
 [ext_resource type="Resource" path="res://resources/enemy_data/industry_thrower.tres" id="thrower"]
+[ext_resource type="Resource" path="res://resources/enemy_data/industry_raider.tres" id="raider"]
+[ext_resource type="Resource" path="res://resources/enemy_data/industry_pikeman.tres" id="pikeman"]
+[ext_resource type="Resource" path="res://resources/enemy_data/industry_giant.tres" id="giant"]
 [ext_resource type="Resource" path="res://resources/native_buildings/industry_hall.tres" id="hall"]
 [ext_resource type="Resource" path="res://resources/native_buildings/industry_tower.tres" id="tower"]
 [ext_resource type="Resource" path="res://resources/native_buildings/industry_healer.tres" id="healer"]
@@ -50,7 +53,7 @@ tactics = "Smaller armies that shoot from afar, shell your buildings and set the
 answer = "mortars, and armies that go out to meet them."
 numbers = 0.9
 color = Color(0.5, 0.42, 0.16, 1)
-people = Array[ExtResource("enemy_data")]([ExtResource("runner"), ExtResource("soldier"), ExtResource("shooter"), ExtResource("bomber"), ExtResource("medic"), ExtResource("heavy"), ExtResource("leader"), ExtResource("thrower")])
+people = Array[ExtResource("enemy_data")]([ExtResource("runner"), ExtResource("soldier"), ExtResource("shooter"), ExtResource("bomber"), ExtResource("medic"), ExtResource("heavy"), ExtResource("leader"), ExtResource("thrower"), ExtResource("raider"), ExtResource("pikeman"), ExtResource("giant")])
 buildings = Array[ExtResource("native_building_data")]([ExtResource("hall"), ExtResource("tower"), ExtResource("healer"), ExtResource("guard"), ExtResource("house")])
 square = ExtResource("square")
 march = Array[ExtResource("crowd_layer")]([SubResource("march_few"), SubResource("march")])

@@ -62,6 +62,11 @@ func sender_count() -> int:
 		return SendAbility.of(building.data) != null).size()
 
 
+func settlements_destroyed() -> int:
+	return horde_manager.map.settlements.filter(
+		func(settlement: Settlement) -> bool: return settlement.is_destroyed).size()
+
+
 ## The share of the senders of the start that still stand, from 0 to 1.
 func strength() -> float:
 	return float(sender_count()) / maxi(senders_at_start, 1)

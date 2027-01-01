@@ -23,5 +23,8 @@ extends Resource
 ## How far a building is pushed, in world units, and how large an explosion the camera feels.
 @export var jolt: float = 0.08
 @export var shake: float = 0.0
+## It does all else that an explosion of that size does as well: it upsets the reception and throws
+## up pools.
+@export var is_like_blast: bool = false
 ## Many strike like this at once, so a few are left out where they come too densely. See Shots.strike.
 @export var is_common: bool = false

@@ -139,6 +139,11 @@ const USUAL_REACH: float = 1.2
 ## share of damage. For enemies fighting hand to hand only.
 @export var climb_loss: float = 0.12
 
+## How many times its damage it does to each EntityData.Role, and last to whoever is large, which
+## comes on top. Empty is the same to everybody. Only units and natives have it, and only
+## against each other. From the tables.
+@export_storage var against_roles: PackedFloat32Array = []
+
 # What only the doctrines of the faction give, see TypeChange. 0 or 1 does nothing.
 @export_group("From doctrines")
 ## Against native buildings that shoot, it does so many times its damage.
@@ -289,6 +294,14 @@ func force_against(kind: ArmorAbility.Kind) -> float:
 		ArmorAbility.Kind.HEAVY:
 			return against_heavy
 	return 1.0
+
+
+## What it multiplies its damage with against what somebody does in a fight.
+func force_on(data: EntityData) -> float:
+	if against_roles.is_empty() or data.role == EntityData.Role.NONE:
+		return 1.0
+	return against_roles[data.role] * (
+		against_roles[-1] if data.worth >= EntityData.LARGE_FROM else 1.0)
 
 
 ## What it multiplies its damage with against this kind of armor within full_reach, on top of that.

@@ -1,0 +1,69 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=18 format=3]
+
+[ext_resource type="PackedScene" path="res://resources/models/kingdom_giant.glb" id="model"]
+[ext_resource type="Script" path="res://scripts/hordes/enemy_data.gd" id="enemy_data"]
+[ext_resource type="Script" path="res://scripts/abilities/move_ability.gd" id="move_ability"]
+[ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack_ability"]
+[ext_resource type="Script" path="res://scripts/hordes/loot_choice.gd" id="loot_choice"]
+[ext_resource type="Resource" path="res://resources/materials/wood.tres" id="wood"]
+[ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+[ext_resource type="Script" path="res://scripts/abilities/push.gd" id="push"]
+[ext_resource type="Resource" path="res://resources/sound_data/sets/kingdom_giant.tres" id="sound_set"]
+[ext_resource type="Resource" path="res://resources/death_looks/kingdom_giant.tres" id="death"]
+[ext_resource type="Resource" path="res://resources/impact_looks/giant.tres" id="impact"]
+
+[sub_resource type="Resource" id="MoveAbility"]
+script = ExtResource("move_ability")
+variation = 0.05
+weight = 60.0
+
+[sub_resource type="Resource" id="Blow"]
+script = ExtResource("push")
+speed = 11.0
+lift = 9.0
+radius = 4.5
+arc = 200.0
+
+[sub_resource type="Resource" id="AttackAbility"]
+script = ExtResource("attack_ability")
+push = SubResource("Blow")
+impact = ExtResource("impact")
+
+[sub_resource type="Resource" id="LootChoice"]
+script = ExtResource("loot_choice")
+amounts = {"stone": 200}
+weight = 5.0
+
+[sub_resource type="Resource" id="LootChoice2"]
+script = ExtResource("loot_choice")
+amounts = {"timber": 200}
+weight = 2.0
+
+[resource]
+script = ExtResource("enemy_data")
+id = "kingdom_giant"
+display_name = "Procession Giant"
+description = "The town giant of oak and iron, with forty people inside. Each blow throws whoever stands there, and shakes the ground. Breaks walls alone."
+story = "Every spring it is carried through the streets to visit its wife, who lives by the other gate. She has had a wheel off since we came, and they have told it why. Forty of the guild of coopers walk inside, and take turns at the arms. Brother Lunt got in through a knee to reason with them. They gave him soup, and a handle."
+material = ExtResource("wood")
+unit_reach = 2.8
+momentum = 1.2
+spread = 2.0
+terrain_sensitivity = 0.4
+wander = 0.3
+radius = 1.6
+front = 2.9
+arm_length = 4.2
+arm_height = 1.1
+model = ExtResource("model")
+death = ExtResource("death")
+height = 6.4
+size = 2.8
+variety = 0.05
+stride = 2.036
+route_color = Color(0.75, 0.15, 0.35, 1)
+loot = {"organic": 300, "money": 160}
+loot_choices = Array[ExtResource("loot_choice")]([SubResource("LootChoice"), SubResource("LootChoice2")])
+color = Color(0.62, 0.07, 0.09, 1)
+abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("AttackAbility")])
+sound = ExtResource("sound_set")

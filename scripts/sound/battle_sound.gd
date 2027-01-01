@@ -8,6 +8,9 @@
 class_name BattleSound
 extends Node
 
+## How long the sound of something lasts that is drawn for its next shot, in seconds.
+const DRAWS_FOR: float = 0.9
+
 # Set by main.gd before add_child.
 var recipe: SoundRecipe = null
 var horde_manager: HordeManager = null
@@ -101,6 +104,12 @@ func shot(at: Vector3, look: ShotLook) -> void:
 ## A blast begins to build up, and is let go of after its wind_up.
 func builds_up(at: Vector3, look: ShotLook) -> void:
 	voices.hear(look.build_up, at)
+
+
+## Something that is drawn or wound up between two shots has shot, and does that so that the next one
+## comes when it is done. seconds is how long until then.
+func draws(at: Vector3, look: ShotLook, seconds: float) -> void:
+	voices.hear_later(look.build_up, at, maxf(seconds - DRAWS_FOR, 0.0))
 
 
 ## Something has fired all of its rounds, and loads.
@@ -197,6 +206,9 @@ func _hear_steps() -> void:
 			if member.flight == null:
 				_walk(
 					member, member.position, set, length, is_selected, unit.data.radius, is_in_water, before)
+	for u: HordeUnit in horde_manager.giants:
+		if u.is_seen:
+			_walk(u, u.drawn_position(), u.data.sound, u.data.sound.step_length, false, u.data.radius, false, before)
 	for building: Node3D in BuildGrid.walking_buildings():
 		var data: BuildingData = building.get_meta("building_data")
 		var set := data.sound

@@ -8,14 +8,14 @@
 [ext_resource type="Resource" path="res://resources/parts/dig_in.tres" id="dig_in"]
 [ext_resource type="Script" path="res://scripts/abilities/sight_ability.gd" id="sight_ability"]
 [ext_resource type="Resource" path="res://resources/travel/foot.tres" id="travel"]
-[ext_resource type="Resource" path="res://resources/tech_data/symbiosis.tres" id="symbiosis"]
+[ext_resource type="Resource" path="res://resources/tech_data/grafting.tres" id="grafting"]
 [ext_resource type="Script" path="res://scripts/abilities/leech_ability.gd" id="leech"]
 [ext_resource type="Resource" path="res://resources/unit_upgrades/revenant_hunger.tres" id="revenant_hunger"]
 [ext_resource type="Resource" path="res://resources/unit_upgrades/revenant_sinew.tres" id="revenant_sinew"]
 [ext_resource type="Resource" path="res://resources/unit_upgrades/revenant_undying.tres" id="revenant_undying"]
 [ext_resource type="Resource" path="res://resources/unit_upgrades/revenant_terror.tres" id="revenant_terror"]
 [ext_resource type="Script" path="res://scripts/progress/unit_upgrade_data.gd" id="unit_upgrade_data"]
-[ext_resource type="Resource" path="res://resources/sound_data/sets/beast.tres" id="sound_set"]
+[ext_resource type="Resource" path="res://resources/sound_data/sets/revenant.tres" id="sound_set"]
 
 [sub_resource type="Resource" id="Move"]
 script = ExtResource("move_ability")
@@ -41,13 +41,12 @@ radius = 13.0
 script = ExtResource("unit_data")
 id = "revenant"
 display_name = "Revenant"
-description = "Stands alone, and hunts whatever is strongest. It heals from everything that it kills."
+description = "Fast, and best against whoever shoots. It heals from everything that it kills. A line of spears stops it."
 story = "Lay-Brother Moss has died four times in the service, and is entitled to a pension for each. We replace what is missing with whatever lies closest, so the left hand is a stranger, and the two of them are still being polite. When he feeds he grows back, though not always the thing that he lost. This office accepts no further claims for ribs."
 hotkey = "V"
-needs_tech = ExtResource("symbiosis")
-cost = {"money": 140, "organic": 70}
-is_retired = true
-train_time = 24.0
+needs_tech = ExtResource("grafting")
+cost = {"money": 80, "organic": 25}
+train_time = 20.0
 population = 3
 guard_range = 10.0
 draws = 4

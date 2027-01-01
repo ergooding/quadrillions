@@ -44,6 +44,9 @@ This needs no code if the parts exist: armor, shields, charges, shooting, mendin
 - **Without contact there are no waves** in a mode that `waits_for_contact`.
 - **Who lives in a territory has a `territory`** and is no raider: don't count it for waves, wins or crowds (`HordeManager.raider_count`).
 - **A native building** is a `NativeBuilding`, a `HordeUnit` that stands still, so everything can hit it. Targets are picked among natives first and buildings last. A new type is a file in `resources/native_buildings/` with a model and a place in a `Civilization`.
+- **Strong ones hit rarely and hard.** Heavy troops, war machines and giants have a long `interval`, a `Push` that throws whoever stands in front, and an `impact` that shakes the ground. Evan wants to see how strong somebody is before the fight.
+- **Whom one goes for out in the world** can be set with `hunts`: others seem further away to it. A wave never leaves its way for that.
+- **Who beats whom** is checked against `matches.csv`, see [the combat tables](../../resources/combat/README.md#who-beats-whom). A new native or unit needs a role there and its fights measured.
 - **Groups that hold a post** are files in `resources/native_groups/`. One with heavy troops or a war machine needs a `home_distance`, so that it isn't near the start.
 - **Natives of a territory chase** the player beyond it (`pursuit_range` and `pursuit_time` in `EnemyData`), so that they can be pulled towards defenses. Don't hold them back at its edge.
 - Look up enemies near a spot with `HordeManager`'s buckets.

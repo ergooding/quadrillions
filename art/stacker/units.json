@@ -42,6 +42,47 @@
   "kind": "unit"
  },
  {
+  "id": "revenant",
+  "name": "Revenant",
+  "who": "Yours, put together four times",
+  "size": 1.2,
+  "parts": {
+   "bone": 95,
+   "maw": 75,
+   "clay": 60,
+   "metal": {
+    "amount": 40,
+    "pitch": 2
+   },
+   "hose": 25
+  },
+  "game": {
+   "step": "revenant_step",
+   "strike": "revenant_strike_close",
+   "hit": "squish_close",
+   "death": "revenant_death"
+  },
+  "kind": "unit"
+ },
+ {
+  "id": "impaler",
+  "name": "Impaler",
+  "who": "Yours, half a crossbow on wheels",
+  "size": 1.7,
+  "parts": {
+   "wood": 85,
+   "metal": 45,
+   "clay": 40,
+   "gears": 55,
+   "hose": 20
+  },
+  "game": {
+   "step": "impaler_step",
+   "death": "impaler_death"
+  },
+  "kind": "unit"
+ },
+ {
   "id": "mauler",
   "name": "Mauler",
   "who": "Yours, as in the new material examples",
@@ -177,6 +218,83 @@
    "strike": "gears_close",
    "hit": "ping_close",
    "death": "death_clockwork"
+  },
+  "kind": "unit"
+ },
+ {
+  "id": "colossus",
+  "name": "Bronze Colossus",
+  "who": "The giant of the City-States",
+  "size": 3.4,
+  "parts": {
+   "metal": {
+    "amount": 100,
+    "pitch": -2
+   },
+   "gears": 75,
+   "servo": 0
+  },
+  "game": {
+   "step": "colossus_step",
+   "strike": "colossus_strike_close",
+   "death": "colossus_death"
+  },
+  "kind": "unit"
+ },
+ {
+  "id": "procession",
+  "name": "Procession Giant",
+  "who": "The giant of the Kingdoms",
+  "size": 3.2,
+  "parts": {
+   "wood": 100,
+   "cloth": 70,
+   "metal": 35,
+   "gears": 25
+  },
+  "game": {
+   "step": "procession_step",
+   "strike": "procession_strike_close",
+   "death": "procession_death"
+  },
+  "kind": "unit"
+ },
+ {
+  "id": "crane",
+  "name": "Wrecking Crane",
+  "who": "The giant of the Industrial Nations",
+  "size": 3.4,
+  "parts": {
+   "piston": 95,
+   "metal": 80,
+   "gears": 45,
+   "servo": 20
+  },
+  "game": {
+   "step": "crane_step",
+   "strike": "crane_strike_close",
+   "death": "crane_death"
+  },
+  "kind": "unit"
+ },
+ {
+  "id": "motor",
+  "name": "Motorcycle",
+  "who": "Dispatch Rider",
+  "size": 0.9,
+  "parts": {
+   "servo": {
+    "amount": 70,
+    "pitch": -7
+   },
+   "metal": {
+    "amount": 85,
+    "pitch": 2
+   },
+   "piston": 60
+  },
+  "game": {
+   "death": "motor_death"
   },
   "kind": "unit"
  },
@@ -402,11 +520,12 @@
  {
   "id": "gun-rail",
   "name": "Spike rail",
-  "who": "Throws a spike as long as a man",
+  "who": "Throws a spike as long as a man, once its back gives way",
   "kind": "gun",
   "size": 1.8,
   "game": {
-   "shot": "rail_close"
+   "shot": "rail_close",
+   "load": "rail_build_close"
   },
   "parts": {
    "lock": 60,
@@ -417,7 +536,8 @@
    "recoil": 85,
    "casing": 0,
    "throat": 20,
-   "echo": 55
+   "echo": 55,
+   "mill": 75
   }
  },
  {

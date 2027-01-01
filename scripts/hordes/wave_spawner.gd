@@ -62,6 +62,8 @@ func _ready() -> void:
 	_timer = plan.wave(0).delay_before
 	_state = 0   # waiting for first wave
 	native_buildings.destroyed.connect(_on_building_destroyed)
+	native_buildings.settlement_destroyed.connect(func(_settlement: Settlement) -> void:
+		plan.set_beaten(native_buildings.settlements_destroyed(), _next_to_set_out()))
 
 
 func _process(delta: float) -> void:
@@ -299,13 +301,18 @@ func _on_settlement_beaten(settlement: Settlement) -> void:
 func _on_building_destroyed(building: NativeBuilding) -> void:
 	if SendAbility.of(building.data) == null:
 		return
-	plan.set_strength(native_buildings.strength(), _wave_index + (1 if _state == 2 else 0))
+	plan.set_strength(native_buildings.strength(), _next_to_set_out())
 	if are_natives_beaten() and _state != 3:
 		_to_spawn.clear()
 		_state = 3
 		all_waves_completed.emit()
 	elif building.settlement in _met and building.settlement.senders().is_empty() and not is_done():
 		_on_settlement_beaten(building.settlement)
+
+
+## The first wave that can still become weaker.
+func _next_to_set_out() -> int:
+	return _wave_index + (1 if _state == 2 else 0)
 
 
 ## True while enemies of a wave are still setting out.

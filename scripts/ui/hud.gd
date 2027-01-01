@@ -1891,6 +1891,10 @@ func _suggest_news() -> void:
 		return
 	if _wave_spawner.waits_for_contact:
 		return
+	if _wave_spawner.plan.pressure(_wave_spawner.current_wave_index()) > 1.0:
+		suggest("Waves", "The locals bring their strongest now, and more of them each time. Destroying a settlement sets them back.", UiArt.RED)
+		if _suggestion_left > 0.0:
+			return
 	for entry: WaveEntry in _wave_spawner.current_wave().entries:
 		var native := entry.enemy.display_name
 		if not _suggested.has(native):
@@ -1922,6 +1926,11 @@ func _show_native(unit: HordeUnit) -> void:
 		doing = "Attacking."
 	elif unit.territory != null:
 		doing = "Guards its territory."
+	if not unit.is_building():
+		for good: bool in [true, false]:
+			var names := Matches.of_native(unit.data, good)
+			if not names.is_empty():
+				doing += "\n%s: %s." % ["Beats" if good else "Loses to", ", ".join(names)]
 	_description_label.text = doing
 
 

@@ -21,6 +21,9 @@ extends Resource
 ## from the next one for SHAKES_OFF seconds.
 @export var stuns: float = 0.0
 @export var stuns_from: float = 0.0
+## How long that is for those in medium and in heavy armor, as a share of it.
+@export_range(0.0, 1.0) var stuns_medium: float = 1.0
+@export_range(0.0, 1.0) var stuns_heavy: float = 1.0
 ## How likely a hit does that, from 0 to 1. For the ground beside a wall it is the chance per second.
 @export_range(0.0, 1.0) var stun_chance: float = 1.0
 ## It lasts longer for whoever is made of something that Substance.conducts.

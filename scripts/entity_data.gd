@@ -53,6 +53,13 @@ var _made_of: Substance = null
 ## one alone can break a wall. CombatTables sets both, from the size and the job.
 var worth: float = 0.0
 var breaks_walls: bool = false
+## What one does in a fight, which says who is good against whom. CombatTables sets it. NONE is for
+## whoever doesn't take part in that, such as buildings.
+enum Role { NONE, SWARM, SHOCK, LINE, SHOOTER, SIEGE }
+const ROLE_NAMES: Array[String] = ["", "swarms", "shock", "line", "shooters", "siege"]
+## From this worth on, somebody also counts as large.
+const LARGE_FROM: float = 1.0
+var role: Role = Role.NONE
 ## How many cells wide a gap between buildings must be for a local, and how wide it likes one to be.
 ## From its size too.
 var needs_gap: int = 1

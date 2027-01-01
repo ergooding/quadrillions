@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="NativeGroup" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/hordes/native_group.gd" id="native_group"]
+[ext_resource type="Script" path="res://scripts/hordes/group_member.gd" id="group_member"]
+
+[sub_resource type="Resource" id="Raider"]
+script = ExtResource("group_member")
+role = 8
+count = 3
+
+[resource]
+script = ExtResource("native_group")
+display_name = "Outriders"
+description = "Fast troops who ride down whoever shoots from afar."
+zone = 1
+members = Array[ExtResource("group_member")]([SubResource("Raider")])
+radius = 9.0
+home_distance = 40.0
+frequency = 1.0

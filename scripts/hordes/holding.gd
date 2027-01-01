@@ -88,9 +88,10 @@ func send(native: HordeUnit) -> void:
 		if _held[unit] >= unit.draws() or _shut_in.has(unit):
 			continue
 		var distance := unit.distance_to(native.position)
-		if distance <= native.data.pursuit_range * unit.noticed() and distance < nearest_distance:
+		var seems := native.data.seems(distance, unit.data)
+		if distance <= native.data.pursuit_range * unit.noticed() and seems < nearest_distance:
 			nearest = unit
-			nearest_distance = distance
+			nearest_distance = seems
 	if nearest == null:
 		return
 	if native.mover == null:

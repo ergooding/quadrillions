@@ -9,6 +9,9 @@ const ALL_SETTLEMENTS: int = 99
 ## How much of a wave its leaders can be, and how many of them.
 const LEADERS_SHARE: float = 0.25
 const MOST_LEADERS: int = 12
+## Of what a wave gets on top because the player holds out, this share goes to those who lead waves,
+## evenly, and the rest to those who are always there. See MissionData.presses.
+const PRESSING_LEADERS: float = 0.4
 
 ## Number of waves, of which the last is the final assault. 0 goes on forever.
 var count: int = 0
@@ -24,21 +27,25 @@ var _strength: float = 1.0
 ## Every wave is what the one so many after it would have been, which can lie between two. See
 ## set_wait.
 var _head_start: float = 0.0
+## For one that grows by more and more, see MissionData.presses, and how many settlements are gone.
+var _mission: MissionData = null
+var _beaten: int = 0
 var _waves: Dictionary = {}   # index -> WaveData
 var _assault_at: int = -1
 
 
 static func create(
 		schedule: WaveSchedule, civilization: Civilization, run_seed: int, danger: float,
-		wave_count: int, mode: GameMode) -> WavePlan:
+		mission: MissionData) -> WavePlan:
 	var result := WavePlan.new()
 	result._schedule = schedule
 	result._civilization = civilization
 	result._seed = run_seed
 	result._danger = danger
-	result._mode = mode
-	result.count = wave_count
-	result._assault_at = wave_count - 1
+	result._mission = mission
+	result._mode = mission.mode
+	result.count = mission.wave_count()
+	result._assault_at = result.count - 1
 	return result
 
 
@@ -59,6 +66,18 @@ func set_strength(strength: float, from: int) -> void:
 	for index: int in _waves.keys():
 		if index >= from:
 			_waves.erase(index)
+
+
+## So many settlements are destroyed now, which takes the edge off the waves from one on.
+func set_beaten(settlements: int, from: int) -> void:
+	_beaten = settlements
+	set_strength(_strength, from)
+
+
+## How many times as strong a wave is because the player has held out for so long.
+func pressure(index: int) -> float:
+	var waves := _number_of(index) - _mission.presses_from + 1 - _mission.eased_by * _beaten
+	return pow(1.0 + _mission.presses, maxi(waves, 0))
 
 
 ## The player took so many seconds to meet the natives. The first wave is stronger for it, and
@@ -129,7 +148,8 @@ func _make_wave(index: int) -> WaveData:
 		var added := _add(result, option, maxi(roundi(share / _worth_of(option)), 1))
 		left -= added
 		special -= strength * option.always_share
-	special = clampf(special, 0.0, maxf(left, 0.0))
+	# The light ones stay the swarm, also where leaders take up a part.
+	special = clampf(special, 0.0, maxf(left, 0.0) * (1.0 - _schedule.plain_share))
 	var kinds := mini(rng.randi_range(1, _schedule.most_kinds), choices.size())
 	if assault:
 		kinds = choices.size()
@@ -141,6 +161,8 @@ func _make_wave(index: int) -> WaveData:
 		_mode.more_light_troops + _mode.more_light_each_wave * index, _mode.most_light_troops)
 	_add(result, _schedule.plain,
 		maxi(roundi(left / _worth_of(_schedule.plain)), 1) + roundi(more * scale))
+
+	_press(result, strength * (pressure(index) - 1.0), steady)
 
 	result.spawn_rate = maxf(
 		_schedule.spawn_rate, result.total_count() / _schedule.longest_spawn
@@ -154,6 +176,24 @@ func _make_wave(index: int) -> WaveData:
 	elif assault:
 		result.delay_before = _schedule.assault_delay
 	return result
+
+
+## Put on top what comes because the player holds out. Never light troops, so that it wears down walls
+## and doesn't only make the wave longer.
+func _press(result: WaveData, pressing: float, steady: Array[WaveOption]) -> void:
+	if pressing <= 0.0:
+		return
+	var leaders := _schedule.options.filter(
+		func(option: WaveOption) -> bool: return option.leads_every > 0)
+	for option: WaveOption in leaders:
+		_add(result, option, floori(
+			pressing * PRESSING_LEADERS / leaders.size() / _worth_of(option)))
+	var shares := 0.0
+	for option: WaveOption in steady:
+		shares += option.always_share
+	for option: WaveOption in steady:
+		_add(result, option, roundi(
+			pressing * (1.0 - PRESSING_LEADERS) * option.always_share / shares / _worth_of(option)))
 
 
 ## Which wave it would have been without a head start, counted from 1.
@@ -181,8 +221,13 @@ func _worth_of(option: WaveOption) -> float:
 func _add(result: WaveData, option: WaveOption, how_many: int) -> float:
 	if how_many <= 0:
 		return 0.0
+	var who := _civilization.who(option.role)
+	for other: WaveEntry in result.entries:
+		if other.enemy == who:
+			other.count += how_many
+			return how_many * _worth_of(option)
 	var entry := WaveEntry.new()
-	entry.enemy = _civilization.who(option.role)
+	entry.enemy = who
 	entry.count = how_many
 	result.entries.append(entry)
 	return how_many * _worth_of(option)
@@ -212,13 +257,14 @@ func save(from: int) -> Dictionary:
 		if index >= from:
 			waves[index] = (_waves[index] as WaveData).save()
 	return {
-		"strength": _strength, "head_start": _head_start, "assault_at": _assault_at,
+		"strength": _strength, "beaten": _beaten, "head_start": _head_start, "assault_at": _assault_at,
 		"waves": waves,
 	}
 
 
 func restore(saved: Dictionary) -> void:
 	_strength = saved["strength"]
+	_beaten = saved.get("beaten", 0)
 	_head_start = saved.get("head_start", 0.0)
 	_assault_at = saved["assault_at"]
 	_waves.clear()

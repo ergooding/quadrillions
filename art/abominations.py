@@ -372,43 +372,6 @@ def lure(p):
             collar(a, (0, 1, .4), .068, .05)
 
 
-def revenant(p):
-    """Skinned, and still hungry. What it ate glows between its ribs."""
-    sniff = [(0, 0), (.10, 0), (.22, 1), (.30, .85), (.36, 1), (.42, .85), (.48, 1), (.60, 0), (.95, 0)]; look = p.do(0, None, [(0, 0), (.22, -.5), (.34, .5), (.46, -.3), (.60, 0), (.66, .8, "in"), (.86, .8), (.95, 0)])
-    turn = p.key(0, [(0, -.62), (.18, .55), (REST, 0), (.78, .55)]); bow = p.key(0, [(0, .34), (.18, .40), (REST, 0), (.78, -.32)], idle=[(a, b * .75) for a, b in sniff])
-    B = body(p, .84, .46, .34, .28, .045, .045, turn, bow, p.key(0, [(0, -.20), (.18, -.26), (REST, 0), (.78, .10)]), p.key(0, [(0, .10), (.18, .12), (REST, 0), (.78, .03)], idle=[(a, b * .16) for a, b in sniff]))
-    for s in (-1, 1):
-        leg(p, s, B.h(s * .11, .02, -.02), .18, (.18 * s if p.stands else 0) + .03, .40, .38, .098, tskin, .26, shin=True, high=True)
-    blob(tskin, B.pel, .14, (1.2, .95, .8), B.Rp, .06, 11); tube(gum, [B.pel, B.mid, B.ch], [.09, .065, .10], 8); blob(tskin, B.c(0, .07, .05), .20, (1.35, .72, .85), B.Rc, .08, 12); ball(core, *B.c(0, -.04, -.03), .13, (1, .9, 1.25), lump=.1, seg=10)
-    for i in range(4):
-        z = .10 - .09 * i; r = .21 - .018 * i; tube(bone, [B.c(-r * .9, .06, z), B.c(-r * .8, -.13, z - .03), B.c(-.045, -.20, z - .05)], [.026, .024, .014], 5); tube(bone, [B.c(r * .9, .06, z), B.c(r * .8, -.13, z - .03), B.c(.045, -.20, z - .05)], [.026, .024, .014], 5)
-    H = turned(turn * .3 + look, .10 + bow * .25); hd = B.c(0, -.16, .32); q = lambda *z: hd + H @ V(z); gape = p.key(.05, [(0, .0), (REST, .05), (.78, .14)])
-    tube(gum, [B.c(0, .02, .16), hd], [.075, .06], 7); blob(bone, q(0, 0, .02), .115, (.85, 1.25, .95), H, .04, 11); box(chrome, *q(0, .01, .085), .16, .20, .045, 0, H.to_euler(), top=.7); eyes([q(-.045, -.125, .035), q(.045, -.125, .035)], .028, red)
-    box(chrome, *q(0, -.08, -.135 - gape), .13, .14, .04, 0, H.to_euler()); maw(q(0, -.13, -.055 - gape * .4), H @ V((0, -1, -.15)), .058, 8, .7, inner=red)
-    for i in range(5):                        # hoses for hair
-        a = (i - 2) * .06; tube(gum, [q(a, .08, .09), q(a * 1.8, .22, .08 - .02 * p.c), q(a * 2.4 - .05 * p.s, .32, -.10)], [.026, .024, .010], 5)
-    arms = {}
-    for s in (-1, 1):
-        sh = B.c(s * .27, 0, .10); rest = hang(p, s, sh, .14, .24, .46, .20)
-        wr = p.key(rest, [(0, (.02, -.92, .92)), (.12, (-.22, -.80, .72)), (REST, rest), (.78, (.52, .06, 1.62)), (.9, (.44, -.52, 1.46))] if s > 0 else
-                   [(0, (-.50, -.10, 1.40)), (.18, (-.02, -.96, .90)), (.28, (.18, -.80, .76)), (REST, rest), (.78, (-.40, -.44, 1.10))])
-        e, w, ax = arms[s] = arm(tskin, sh, wr, .39, .40, (s, .7, .05), .082, fore=gum, steel=s < 0); hand(gum, wr, w, ax, .15, 3, p.key(.5, [(0, .75), (REST, .5), (.78, .1)]), .1 - .2 * p.s * s, tip=bone, long=1.6)
-    slop(B.c(-.10, .20, .06), arms[-1][0] + V((0, .06, 0)), .032, .10); greeble(B.c(0, .20, .04), B.way(0, 1, .15), .22, .30, .04, 16, 6)
-    with p.graft("1"):                        # Hunger
-        maw(B.mid + B.way(0, -.10, -.03), B.way(0, -1, -.25), .13, 11, .8, inner=core); drip(B.mid + B.way(0, -.17, -.15), .16, .022)
-    with p.graft("2"):                        # Sinew
-        for s in (-1, 1):
-            sh, (e, w, ax) = B.c(s * .27, 0, .10), arms[s]; tube(red, [B.c(s * .10, .10, .22), sh + V((0, 0, .15)), e + V((0, .03, .08))], [.03, .05, .03], 6); piston(sh + V((s * .05, .12, 0)), e + V((s * .02, .08, 0)), .034)
-    with p.graft("3a"):                       # Undying
-        for s in (-1, 1):
-            a = B.c(s * .14, .26, -.10); u = B.way(0, .1, 1).normalized(); rod(cyan, a, a + u * .32, .062, n=8); collar(a, u, .075, .05); collar(a + u * .33, u, .075, .05); slop(a + u * .36, q(s * .06, .08, .06), .024, -.05, False)
-    with p.graft("3b"):                       # Terror
-        for i in range(5):
-            t = (i - 2) * .5; o = H @ V((math.sin(t), .30, math.cos(t))); horn(bone, [hd + o * .10, hd + o * .28, hd + o * .44 + H @ V((0, .10, 0))], .038)
-        for s in (-1, 1):
-            horn(bone, [B.c(s * .24, .08, .20), B.c(s * .36, .20, .38), B.c(s * .32, .22, .60)], .05); ball(red, *B.c(s * .20, -.10, .16), .035, seg=7)
-
-
 def behemoth(p):
     """A living gate: a titan that walks behind two doors of hull, and sweeps with them."""
     turn = p.key(0, [(0, -.30), (.14, -.48), (REST, 0), (.76, .42)]); bow = p.key(0, [(0, .12), (.14, .16), (REST, 0), (.76, -.10)])
@@ -645,54 +608,6 @@ def lobber(p):
         collar(o, way, .26, .05)
 
 
-def impaler(p):
-    """An archer that is mostly bow: it draws a spike along two rails with its own back."""
-    z = wagon(p); draw = p.do(0, [(0, 0), (.34, 0), (.46, .30), (.50, .30), (.60, .65), (.64, .65), (.76, 1), (.97, 1)], [(0, 0), (.30, 0), (.40, .3), (.46, .3), (.50, 0, "in")]); kick = p.key(0, [(0, .16), (.12, .10), (REST, 0), (.80, 0)]); back = draw * -.42 + p.key(0, [(0, .10), (REST, 0), (.80, 0)])
-    B = rider(p, z, .56, .50, .50, .22, bow=back)
-    blob(tskin, B.mid, .16, (1.05, .9, 1.1), B.Rc, .06, 10); blob(tskin, B.c(0, .02, .02), .24, (1.38, .85, .90), B.Rc, .08, 12); greeble(B.c(0, .21, .04), B.way(0, 1, .2), .34, .34, .05, 35, 7)
-    for i in range(4):
-        spike(bone, B.c(0, .22, .20 - .12 * i), B.c(0, .38, .28 - .12 * i), .04)
-    a, m = V((0, .34, z + .36)), V((0, -1.0, z + .44)); w = (m - a).normalized(); K = V((0, kick, 0))
-    for s in (-1, 1):
-        rod(chrome, a + V((s * .13, 0, 0)) + K, m + V((s * .13, 0, 0)) + K, .042, n=7); rod(bright, mix(a, m, .1) + V((s * .13, 0, .042)) + K, mix(a, m, .95) + V((s * .13, 0, .042)) + K, .012, n=5)
-        for t in (.30, .55, .80):
-            greeble(mix(a, m, t) + V((s * .17, 0, 0)) + K, (s, 0, 0), .16, .15, .03, 36 + int(t * 10), 3)
-        piston((s * .30, .10, z + .02), mix(a, m, .35) + V((s * .15, 0, -.05)) + K, .05); piston((s * .26, -.62, z + .02), mix(a, m, .80) + V((s * .15, 0, -.05)) + K, .045)
-    maw(m + V((0, 0, .0)) + K + w * .02, w, .13, 9, .5)
-    # One eye, along the rail
-    hd = B.c(0, -.18, .28) + V((p.do(0, None, [(0, 0), (.56, 0), (.62, .12), (.72, .12), (.80, -.12), (.90, -.12), (.97, 0)]), 0, 0)); tube(tskin, [B.c(0, .02, .14), hd], [.095, .08], 7); ball(tskin, *hd, .12, (.95, 1.2, .95), lump=.05, seg=10); box(chrome, hd.x, hd.y + .01, hd.z + .05, .19, .22, .06, 0, top=.7)
-    rod(chrome, hd + V((.04, -.08, .01)), hd + V((.04, -.22, -.01)), .055, n=8); rod(eye, hd + V((.04, -.215, -.01)), hd + V((.04, -.23, -.012)), .042, n=7); eyes([hd + V((-.07, -.10, .02)), hd + V((-.085, -.05, .035))], .022)
-    # Both hands draw the bar that the spike sits on
-    bar = mix(a, m, .46 - .34 * draw) + V((0, 0, .06)) + K * p.key(0, [(0, 1), (REST, 0), (.8, 0)]); tip = bar + w * .80; rod(chrome, bar - V((.27, 0, 0)), bar + V((.27, 0, 0)), .030, n=6); there = p.act is None or p.act > .30
-    if there:
-        rod(bright, bar, tip, .036, n=7); spike(bright, tip, tip + w * .24, .072)
-    for s in (-1, 1):
-        sh, wr = B.c(s * .32, 0, .06), bar + V((s * .24, .05, .02)); e, f, ax = arm(tskin, sh, wr, .36, .36, (s, .7, .2), .095, fore=gum); rams(sh, e, f, wr, ax, .034, .12); hand(gum, wr, V((0, -1, -.3)), (1, 0, 0), .12, 3, .9, thumb=False)
-        sac((s * .42, .66, z + .15), .12); slop((s * .42, .66, z + .34), e + V((0, .05, 0)), .034, -.02, False)
-    with p.graft("1"):                        # Hardened Tip
-        for i in range(3):
-            c = V((-.46, -.10 + i * .06, z + .08 + i * .10)); rod(chrome, c, c + V((0, .50, 0)), .032, n=6); spike(tint, c, c - V((0, .20, 0)), .055)
-        if there:
-            rod(tint, tip - w * .06, tip + w * .04, .075, n=8)
-            for s in (-1, 1):
-                spike(tint, tip, tip - w * .18 + V((s * .14, 0, 0)), .04)
-    with p.graft("2"):                        # Long Rail
-        for s in (-1, 1):
-            rod(chrome, m + V((s * .13, 0, 0)) + K, m + w * .50 + V((s * .13, 0, 0)) + K, .046, n=7)
-        for t in (.12, .42):
-            collar(m + w * t + K, w, .20, .07); rod(cyan, m + w * (t - .05) + K, m + w * (t + .05) + K, .17, n=9)
-    with p.graft("3a"):                       # Skewer
-        for s in (-1, 1):
-            sac((s * .24, .84, z + .14), .10, cyan, (1, 1, 1.6))
-        for t in (.42, .66, .90):
-            collar(mix(a, m, t) + K, w, .205, .05); rod(cyan, mix(a, m, t) - w * .04 + K, mix(a, m, t) + w * .04 + K, .185, n=9)
-    with p.graft("3b"):                       # Harpoon
-        c = V((0, -.42, z + .20)); rod(night, c - V((.20, 0, 0)), c + V((.20, 0, 0)), .16, n=9)
-        for s in (-1, 1):
-            rod(tint, c + V((s * .20, 0, 0)), c + V((s * .25, 0, 0)), .19, n=9)
-        tube(bright, [c + V((0, -.12, .10)), c + V((0, -.40, .10)), tip if there else m], [.022] * 3, 5)
-
-
 TELLS = dict(acts=16, idles=10)
 person("mauler", mauler, (.27, .58, .13), **TELLS)
 person("spitter", spitter, (.28, .50, .12), **TELLS)
@@ -701,11 +616,9 @@ person("stalker", stalker, (.44, .46, .22), acts=12, idles=10, wears={tskin: "st
 person("bulwark", bulwark, (.21, .60, .09), acts=14, idles=10)
 person("breaker", breaker, (.28, .56, .12), **TELLS, wears={tskin: "warts", paunch: "veins", **FLESH})
 person("lure", lure, (.36, .52, .16), acts=14, idles=12)
-person("revenant", revenant, (.42, .52, .19), acts=14, idles=12)
 person("behemoth", behemoth, (.26, .66, .11), **TELLS)
 person("strider", strider, (.36, .6, .22), **TELLS, wears={tskin: "scales", paunch: "veins", **FLESH})
 person("martyr", martyr, (0, .5, 0), walk=16, acts=10, idles=10, stride=.70 * TAU)
 WHEELS = (TREAD * ROLL * .25, .5, 0)
 person("mender", mender, WHEELS, "work", 8, 24, idles=10)
 person("lobber", lobber, WHEELS, walk=8, acts=20, idles=10)
-person("impaler", impaler, WHEELS, walk=8, acts=20, idles=10)

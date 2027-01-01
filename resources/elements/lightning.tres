@@ -6,6 +6,8 @@
 [sub_resource type="Resource" id="Hit"]
 script = ExtResource("hit_effect")
 stuns = 1.0
+stuns_medium = 0.5
+stuns_heavy = 0.25
 stun_chance = 0.2
 is_electric = true
 jumps = 3
@@ -15,6 +17,8 @@ jump_share = 0.2
 [sub_resource type="Resource" id="Near"]
 script = ExtResource("hit_effect")
 stuns = 1.0
+stuns_medium = 0.5
+stuns_heavy = 0.25
 stun_chance = 0.1
 is_electric = true
 jumps = 2

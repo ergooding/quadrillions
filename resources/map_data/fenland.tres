@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="MapRecipe" load_steps=20 format=3]
+[gd_resource type="Resource" script_class="MapRecipe" load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://scripts/map/map_recipe.gd" id="map_recipe"]
 [ext_resource type="Script" path="res://scripts/progress/stat_bonus.gd" id="stat_bonus"]
@@ -11,6 +11,9 @@
 [ext_resource type="Resource" path="res://resources/native_groups/heavy_guard.tres" id="heavy_guard"]
 [ext_resource type="Resource" path="res://resources/native_groups/shooting_post.tres" id="shooting_post"]
 [ext_resource type="Resource" path="res://resources/native_groups/siege_camp.tres" id="siege_camp"]
+[ext_resource type="Resource" path="res://resources/native_groups/outriders.tres" id="outriders"]
+[ext_resource type="Resource" path="res://resources/native_groups/spear_line.tres" id="spear_line"]
+[ext_resource type="Resource" path="res://resources/native_groups/giant_camp.tres" id="giant_camp"]
 [ext_resource type="Script" path="res://scripts/map/scenery_data.gd" id="scenery_data"]
 [ext_resource type="Resource" path="res://resources/scenery/supply_pod.tres" id="supply_pod"]
 [ext_resource type="Resource" path="res://resources/scenery/carcass.tres" id="carcass"]
@@ -48,6 +51,6 @@ mire_wetness = 0.18
 stone_rarity = 0.5
 timber_rarity = 0.28
 least_closed = 0.04
-native_groups = Array[ExtResource("native_group")]([ExtResource("road_guard"), ExtResource("patrol"), ExtResource("lookout_post"), ExtResource("heavy_guard"), ExtResource("shooting_post"), ExtResource("siege_camp")])
+native_groups = Array[ExtResource("native_group")]([ExtResource("road_guard"), ExtResource("patrol"), ExtResource("lookout_post"), ExtResource("heavy_guard"), ExtResource("shooting_post"), ExtResource("siege_camp"), ExtResource("outriders"), ExtResource("spear_line"), ExtResource("giant_camp")])
 loose_finds = Array[ExtResource("scenery_data")]([ExtResource("supply_pod"), ExtResource("carcass")])
 guarded_finds = Array[ExtResource("scenery_data")]([ExtResource("wreck")])

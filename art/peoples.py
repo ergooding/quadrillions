@@ -68,11 +68,12 @@ def arm(m, s, hand, b, d, r=.05):
     ball(folk, *hand, .048, seg=7)
 
 
-def hulk(p, legs, boots, coat, belt, chest, sleeve):
+def hulk(p, legs, boots, coat, belt, chest, sleeve, holds=None):
     """A native twice as broad as the others, for those between foot soldiers and heavy troops. The
     left arm holds something, the right one throws: it takes the next thing from the back. Returns
     the head, how far the body is up and leans, the throwing hand, whether there is something in it,
-    and the left hand."""
+    and the left hand. holds: where both hands are, left and right, from how far the body is up and
+    leans, for those who hold something with both."""
     b = .03 * p.sway(0, 2); d = -.12 * max(0, p.hit) + .08 * max(0, -p.hit)
     for s in (-1, 1):
         f, up = p.foot(0 if s < 0 else .5)
@@ -86,9 +87,64 @@ def hulk(p, legs, boots, coat, belt, chest, sleeve):
         head(h); ball(folk, h.x, h.y - .08, h.z - .06, .085, (1.15, .9, .8), seg=8)
     left = V((-.42, -.30 + d + .05 * p.sway(), .72 + b)); back = V((.24, .30 + d, 1.10 + b)); rest = V((.44, -.24 - .08 * p.sway(), .78 + b + .10 * p.do(0, None, TAP)))
     hand = p.do(rest, [(0, V((.16, -.66, 1.18)), "in"), (.08, V((.10, -.62, .92))), (.24, rest), (.38, back), (.46, back), (.66, V((.48, .34, 1.40))), (.88, V((.50, .40, 1.44)))], [(0, rest)])
+    if holds: left, hand = holds(b, d)
     for s, at in ((-1, left), (1, hand)):
         sh = V((s * .33, d, 1.00 + b)); ball(folk, *sh, .15, seg=9); limb(sleeve, sh, at, .31, .31, (s, .5, -.4), .115, .085, 8); ball(folk, *at, .085, seg=8)
     return h, b, d, hand, p.act is None or p.act > .42, left
+
+
+def pike(p, b, d, far=.52):
+    """How one holds a pole that is longer than oneself: over the shoulder on the way, level between
+    two blows, and both hands behind the thrust. Returns the middle of it, its way and both hands."""
+    if p.walk is not None:
+        c, w = V((.30, -.16, .92 + b)), V((.06, -.62, 1)).normalized()
+    else:
+        out = p.do(0, [(0, 1, "in"), (.07, 1), (.30, 0), (.62, -.10), (.80, -.62), (.93, -.66)], [(0, 0), (.30, 0), (.40, .16), (.52, .16), (.64, 0)])
+        c, w = V((.26, -.30 - far * out, .86 + b - .05 * out)), V((-.10 - .10 * out, -1, .16 - .14 * max(0, out) + .05 * p.do(0, None, LOOK))).normalized()
+    return c, w, c - w * .26, c + w * .20
+
+
+def horse(p, coat, mane, d=0.0):
+    """A horse that was bred to run, with a long neck and nothing on it. Returns how far it is up, the spot
+    behind its ears, and the back where somebody sits. It rears before the blow of who rides it."""
+    b = .05 * p.sway(0, 1); rear = p.do(0, [(0, -.05, "in"), (.10, -.06), (.36, 0), (.60, 0), (.80, .24), (.93, .26)], [(0, 0), (.95, 0)]); paw = p.do(0, None, [(0, 0), (.30, 0), (.38, 1), (.46, 0, "in"), (.54, 1), (.62, 0, "in")])
+    up = lambda y, z: V((0, y, z + b + rear * (.50 - y) * .8))
+    for i, (x, y) in enumerate(((-.11, -.36), (.11, -.36), (.11, .44), (-.11, .44))):
+        f, lift = p.foot((0, .14, .50, .64)[i]); front = y < 0
+        foot = V((x, y + f + (-.10 if front else .06) * (p.walk is None) - (.16 * paw if i == 0 else 0), .05 + lift + (.24 * paw if i == 0 else 0) + (max(0, rear) * 1.1 if front else 0)))
+        hip = up(y, .72) + V((x, 0, 0)); k = limb(coat, hip, foot + V((0, 0, .06)), .34, .34, (0, -1 if front else 1, 0), .095 if front else .125, .035, 6); cyl(black, *(foot - V((0, 0, .04))), .055, .09, .04, n=7, bevel=0)
+    tube(coat, [up(.56, .80), up(.36, .84), up(.02, .80), up(-.30, .82), up(-.46, .90)], [.13, .20, .18, .20, .13], 10)
+    nod = p.do(0, None, [(0, 0), (.64, 0), (.72, -.14), (.84, -.14), (.95, 0)]); n0, n1 = up(-.42, .92), up(-.78, 1.22 + nod + .04 * p.sway(.2, 1)); tube(coat, [n0, n0.lerp(n1, .5) + V((0, .05, .03)), n1], [.15, .105, .085], 8)
+    nose = n1 + V((0, -.27, -.14)); tube(coat, [n1 + V((0, .04, .01)), n1.lerp(nose, .5), nose], [.085, .075, .052], 8); ball(black, *nose, .046, seg=6)
+    for s in (-1, 1): spike(coat, n1 + V((s * .045, .03, .06)), n1 + V((s * .065, .05, .18)), .028); ball(black, s * .070, n1.y - .08, n1.z + .015, .020, seg=6)
+    for i in range(5): q = n0.lerp(n1, .12 + .2 * i) + V((0, .07, .08)); spike(mane, q, q + V((.02 * p.sway(i * .2), .15, .04 + .03 * p.sway(i * .15))), .055, 4)
+    t = up(.60, .88); tube(mane, [t, t + V((0, .20, .04 + .04 * p.sway(.1))), t + V((.05 * p.sway(), .42, -.06 + .05 * p.sway(.3)))], [.045, .075, .012], 6)
+    return b, n1, up(.06, 1.00)
+
+
+def rides(p, o, legs, boots, coat, belt, lean=.10, low=.42):
+    """Somebody who sits at o, bent forward. Returns the head, the shoulders, and how far he leans into a blow."""
+    d = -.10 * max(0, p.hit) + .06 * max(0, -p.hit) - lean
+    for s in (-1, 1): limb(legs, o + V((s * .09, 0, .02)), o + V((s * .24, .02, -low)), .25, .25, (s * .5, -1, .1), .075, .048, 7); ball(boots, *(o + V((s * .24, -.03, -low - .01))), .062, (.8, 1.5, .7), seg=7)
+    cyl(belt, o.x, o.y, o.z - .02, .135, .07, n=9, bevel=0, smooth=False); tube(coat, [o + V((0, 0, .03)), o + V((0, d * .5, .22)), o + V((0, d, .36))], [.135, .165, .095], 9)
+    h = o + V((0, d - .05, .50)); p.head = h, turned(p.do(0, None, LOOK))
+    with p.breaks(-1): ball(coat, *(o + V((0, d, .38))), .08, seg=7)
+    with p.on(*p.head):
+        head(h); ball(folk, h.x, h.y - .09, h.z - .045, .07, (1, .9, .8), seg=8)
+    return h, o + V((0, d, .30)), d
+
+
+def holds(m, s, sh, hand, r=.05):
+    """An arm of somebody who sits, from the spot between the shoulders."""
+    limb(m, sh + V((s * .155, 0, 0)), hand, .22, .22, (s, .5, -.4), r, .035, 6); ball(folk, *hand, .046, seg=7)
+
+
+def sabre(m, grip, hand, way, length, w=.05):
+    """A long curved blade that is swung from a saddle."""
+    way = V(way).normalized(); up = V((0, 0, 1)) - way * way.z; up = up.normalized() if up.length > .1 else V((0, -1, 0)); o = way.cross(up) * .012
+    rod(grip, hand - way * .08, hand + way * .06, .024, n=5); rod(grip, hand + way * .06 - up * .07, hand + way * .06 + up * .07, .018, n=5)
+    edge = [hand + way * length * t + up * (.20 * t * t * length + k * w) for t, k in ((.08, -1), (.5, -1.3), (.85, -1.1), (1, 0), (.8, .7), (.45, .8), (.08, .8))]; n = len(edge)
+    mesh("sabre", [q + o for q in edge] + [q - o for q in edge], [tuple(range(n)), tuple(range(2 * n - 1, n - 1, -1))] + [(i, n + i, n + (i + 1) % n, (i + 1) % n) for i in range(n)], m)
 
 
 def ring(m, c, out, r, h, n=12, r2=None):
@@ -148,6 +204,8 @@ def wheel(x, y, z, r, m, turn, w=.09):
 # How far a foot reaches, the share of a stride it is down, and its height
 WALK_GAIT, RUN_GAIT = (.30, .45, .11), (.34, .36, .14)
 HULK_GAIT = (.30, .50, .12)
+HORSE_GAIT = (.42, .34, .20)
+GIANT_GAIT = (.24, .66, .14)
 ROLL = (.1, .9, 0)                            # wheels say themselves how far they roll
 
 

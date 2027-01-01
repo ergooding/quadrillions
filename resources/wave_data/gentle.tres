@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="WaveSchedule" load_steps=11 format=3]
+[gd_resource type="Resource" script_class="WaveSchedule" load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/hordes/wave_schedule.gd" id="wave_schedule"]
 [ext_resource type="Script" path="res://scripts/hordes/wave_option.gd" id="wave_option"]
@@ -58,10 +58,22 @@ weight = 0.0
 always_share = 0.12
 always_from = 2
 
+[sub_resource type="Resource" id="Raider"]
+script = ExtResource("wave_option")
+role = 8
+from_wave = 5
+weight = 0.7
+
+[sub_resource type="Resource" id="Pikeman"]
+script = ExtResource("wave_option")
+role = 9
+from_wave = 6
+weight = 0.7
+
 [resource]
 script = ExtResource("wave_schedule")
 plain = SubResource("Runner")
 more_each_wave = 1.35
 delay = 300.0
 wait_per_wave = 0.0
-options = Array[ExtResource("wave_option")]([SubResource("Soldier"), SubResource("Heavy"), SubResource("Shooter"), SubResource("Bomber"), SubResource("Medic"), SubResource("Thrower"), SubResource("Leader")])
+options = Array[ExtResource("wave_option")]([SubResource("Soldier"), SubResource("Heavy"), SubResource("Shooter"), SubResource("Bomber"), SubResource("Medic"), SubResource("Thrower"), SubResource("Leader"), SubResource("Raider"), SubResource("Pikeman")])

@@ -8,6 +8,34 @@ What was decided, when and why, newest first.
 
 Add an entry when a choice is made. If a later choice replaces it, add a new entry and note that on the old one, rather than rewriting it. Entries are Evan's decisions, or suggestions Evan agreed to. Details Claude picked that Evan hasn't confirmed are marked **Unconfirmed**.
 
+## 2027-01-01
+
+### Units and locals beat each other like rock, paper and scissors
+- **Decided by Evan:** towers stay as strong as they are, so that units can be balanced against each other in small numbers. The ideal is "the starcraft 2 rock paper scissors balance with a wide range of engagement durations". The weakest locals felt too tough beside the Warden, and there weren't enough kinds of locals. Evan agreed to the plan and to the table of who should beat whom ([#102](https://github.com/ergooding/quadrillions/issues/102)), and a fight that ends one step off what the table wants is fine.
+- **Result:** in `main`. Shock beats shooters, shooters beat the line, and the line beats shock, through bonuses in `resources/combat/`. A script fought every unit against every local of all three civilizations at equal worth, and `matches.csv` has how it ended. Tooltips and the handbook say who somebody beats.
+- **Unconfirmed:** every cell of the table, which role somebody has, and all numbers. That bonuses never count against towers and buildings. That an Impaler loses to foot soldiers, shooters and fire carriers, because one spike kills one of them. What the script couldn't reach: a few fights end two steps off, mostly of the Grinder, the Strider and the Impaler against heavy troops and war machines.
+
+### The Revenant and the Impaler are back
+- **Decided by Evan:** both come back, up to the newer standard for looks and sound, and at their place in the tech tree, where nothing may skip a step.
+- **Result:** in `main`. Part of [#54](https://github.com/ergooding/quadrillions/issues/54). This changes "Each size of unit needs a new step, and unused units are set aside".
+- **Unconfirmed:** that both come from the Factory, so after Town Hall II, the Revenant after Grafting and the Impaler after Ballistics with a Chapel of Trajectories. Their prices and those of their upgrades. Their looks: open ribs around a furnace and a stranger's arm with hooks, and a crossbow on a cart whose winch is somebody's back.
+
+### Raiders, pikemen and giants join the locals
+- **Decided by Evan:** three new locals for every civilization: a fast one that hunts shooters, one with something long against what is large, and a giant worth five war machines.
+- **Result:** in `main`, in waves and out in the world.
+- **Unconfirmed:** who they are: riders on horses and a motorbike, a Long Spear, a Halberdier and a Lance Sapper, the Bronze Colossus, the Procession Giant and the Wrecking Crane. That raiders only hunt out in the world, because a wave never leaves its way. That a giant leads every tenth wave, and lives beside some settlements.
+
+### Strong locals look and hit like it
+- **Decided by Evan:** the strongest locals "don't project their strength very well visually". They should strike less often and much harder, throw people, shake the ground, and be larger.
+- **Result:** in `main`. Heavy troops and war machines are a fifth to a third larger. Heavy troops, the Covered Ram and giants throw whoever stands in front of them.
+- **Decided by Evan (later that day):** the blows of giants shake the view and disturb the picture like explosions do.
+- **Unconfirmed:** the sizes, the times between blows, and how far somebody flies. That a giant's blow counts as an explosion that reaches 4.5 cells, and throws up pools too.
+
+### Upgrades of towers ramp less, waves have more in them, and a Purge presses harder
+- **Decided by Evan:** upgrades made the damage ramp so fast that nothing seemed to get through. "Enough pressure should bring anything down", later waves may be really punishing, and a Purge should reward going out until turtling is untenable ([#101](https://github.com/ergooding/quadrillions/issues/101)).
+- **Result:** in `main`.
+- **Unconfirmed:** all numbers. Damage upgrades are 1.25, 1.5 and 1.75 times (were 1.5, 2 and 2.5), speed 1.15, 1.3 and 1.45 (were 1.3, 1.6 and 1.9), at the same prices. Lightning stuns medium armor for half as long and heavy armor for a quarter. Light troops are about a third of the strength of a wave (was half), throwers and heavy troops more, and fire carriers come from the third wave on. In a Purge, waves from the sixth on grow by 15% more each, which adds up on itself and only brings stronger locals, and each destroyed settlement takes three waves of that away.
+
 ## 2026-12-31
 
 ### The Mortar is sewn together from several skins and spills over its deck

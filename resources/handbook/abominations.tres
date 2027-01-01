@@ -11,6 +11,7 @@ text = "Creatures that your species builds from what is left of the locals, to g
 
 - Small: Stalkers and Wardens, from a Barracks, and Marksmen, once a Chapel of Trajectories stands. They need no research.
 - Medium: Breakers and Grinders, from a Barracks once Grafting is known.
+- Medium too, from a Factory: Revenants after Grafting, and Impalers after Ballistics with a Chapel of Trajectories.
 - Medium, and a building: the Juggernaut, once a Factory stands, which needs Town Hall II.
 - Large: Striders, and the second form of the Juggernaut. They need Musculature, and Striders a Masons' Cloister.
 - Very large: the three great forms of the Juggernaut. They need Symbiosis and Town Hall III.
@@ -20,7 +21,7 @@ Every size is about as much better as it is dearer: see Sizes. How much a unit t
 
 Units gather around the flag of the building they come from and guard that spot. Select the building and right-click to move the flag, for those it trains from then on. Selected units take orders of their own; see Controls. Those that are sent somewhere together arrange themselves: Wardens with their shields in front, then others who fight hand to hand, then Grinders, and those who shoot far behind them.
 
-Send Stalkers ahead to explore, keep Marksmen behind a line, and let Breakers go for what has armor and for the locals' buildings. A Grinder blasts everybody right in front of it, so keep it for small crowds of weak locals, and keep the heavy ones away from it.
+Send Stalkers ahead to explore and at whoever shoots, keep Marksmen behind a line, and let Breakers go for what is large and for the locals' buildings. Revenants do what Stalkers do, and last much longer. Impalers are for the few strong ones. Point at a unit to see who it beats, and read Who beats whom. A Grinder blasts everybody right in front of it, so keep it for small crowds of weak locals, and keep the heavy ones away from it.
 
 Wardens can form a shield wall (W). They line up across the way, close it, and take less damage, but they walk at half speed until you press W again. While paused, the outline and the route preview show what the wall will do. Put Grinders or Marksmen behind it.
 

@@ -6,8 +6,8 @@
 script = ExtResource("tech_data")
 id = "grafting"
 display_name = "Grafting"
-description = "Breakers and Grinders. Second upgrade of melee units."
-remarks = PackedStringArray("The Barracks can train Breakers and Grinders now.", "Canon Bartle has a steady hand now. It was the cook's.", "Label your parts if you want them back.", "Somebody has two left hands. He says he was never any good at dancing.", "Canon Bartle keeps everybody in stitches. Some have asked to be let out.", "Lend us a hand. You won't be getting it back.", "Many hands make light work. We've a crate of them, and they've started.", "It's only skin deep. The rest is somebody else's.", "He's a self-made man. He used three others.")
+description = "Breakers, Grinders and Revenants. Second upgrade of melee units."
+remarks = PackedStringArray("The Barracks can train Breakers and Grinders now, and a Factory Revenants.", "Canon Bartle has a steady hand now. It was the cook's.", "Label your parts if you want them back.", "Somebody has two left hands. He says he was never any good at dancing.", "Canon Bartle keeps everybody in stitches. Some have asked to be let out.", "Lend us a hand. You won't be getting it back.", "Many hands make light work. We've a crate of them, and they've started.", "It's only skin deep. The rest is somebody else's.", "He's a self-made man. He used three others.")
 hotkey = "G"
 cost = {"money": 60, "organic": 60}
 branch = 1

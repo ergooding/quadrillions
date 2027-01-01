@@ -48,6 +48,7 @@ var training: Training = null
 var research: Research = null
 var government: Government = null
 var vision: Vision = null
+var improvements: Improvements = null
 ## Seconds of play since the run began. A loaded run doesn't begin at 0.
 var played: float = 0.0
 
@@ -93,6 +94,10 @@ func _ready() -> void:
 	BuildGrid.building_upgraded.connect(
 		func(building: Node3D, _old: BuildingData, data: BuildingData) -> void:
 			_note_building("upgraded", building, data))
+	improvements.improved.connect(
+		func(building: Node3D, what: ImprovementData, level: int) -> void:
+			_note_building("improved", building, building.get_meta("building_data"), {
+				"improvement": what.id, "level": level}))
 	horde_manager.wave_started.connect(_on_wave_started)
 	horde_manager.native_buildings.settlement_destroyed.connect(func(settlement: Settlement) -> void:
 		_note("settlement destroyed", {"at": _cell_of(settlement.middle())}))
@@ -234,6 +239,8 @@ func _look() -> void:
 	var health := 0.0
 	if home != null:
 		health = BuildGrid.get_health(home) / BuildGrid.full_health_of(home)
+	var walls := _wall_health()
+	_round["least_wall_health"] = minf(_round["least_wall_health"], snappedf(walls, 0.01))
 	_round["least_home_health"] = minf(_round["least_home_health"], snappedf(health, 0.01))
 	if _bytes >= MOST_OF_A_RUN:
 		return
@@ -247,11 +254,23 @@ func _look() -> void:
 		units.append([
 			_number_of(unit), unit.data.id, floori(unit.position.x), floori(unit.position.z),
 			roundi(unit.hp / unit.max_health() * 100.0)])
-	var look := {"natives": packed, "units": units, "home": roundi(health * 100.0)}
+	var look := {"natives": packed, "units": units, "home": roundi(health * 100.0),
+		"walls": roundi(walls * 100.0)}
 	var text := JSON.stringify(look, "", false)
 	if text != _last_look:
 		_last_look = text
 		_line(look)
+
+
+## The share of their health that all walls have left together, those that are gone left out.
+func _wall_health() -> float:
+	var has := 0.0
+	var full := 0.0
+	for building: Node3D in BuildGrid.standing_buildings():
+		if (building.get_meta("building_data") as BuildingData).is_wall():
+			has += maxf(BuildGrid.get_health(building), 0.0)
+			full += BuildGrid.full_health_of(building)
+	return has / full if full > 0.0 else 1.0
 
 
 ## Add to the sums of the round.
@@ -286,11 +305,13 @@ func _note(what: String, more: Dictionary) -> void:
 	_line(line)
 
 
-func _note_building(what: String, building: Node3D, data: BuildingData) -> void:
+func _note_building(
+		what: String, building: Node3D, data: BuildingData, more: Dictionary = {}) -> void:
 	# Its footprint is the same when it is gone, but the grid no longer knows it then.
 	var area := BuildGrid.footprint_at(building.position, BuildGrid.size_of(building))
-	_note(what, {
-		"what": data.id, "at": [area.position.x, area.position.y, area.size.x, area.size.y]})
+	var line := {"what": data.id, "at": [area.position.x, area.position.y, area.size.x, area.size.y]}
+	line.merge(more)
+	_note(what, line)
 
 
 func _on_building_destroyed(building: Node3D, data: BuildingData) -> void:
@@ -345,7 +366,7 @@ func _begin_round(number: int, size: int) -> void:
 	_round = {
 		"wave": number, "natives": size, "clock": Time.get_time_string_from_system().left(5),
 		"from": roundi(played), "to": roundi(played), "most_natives": 0, "most_units": 0,
-		"killed": 0, "least_home_health": 1.0, "dealt": {}, "took": {}, "lost": {},
+		"killed": 0, "least_home_health": 1.0, "least_wall_health": 1.0, "dealt": {}, "took": {}, "lost": {},
 	}
 	_summary["rounds"].append(_round)
 
@@ -391,7 +412,12 @@ func _open() -> void:
 	_line(first)
 	_line({"map": _describe_map()})
 	for building: Node3D in BuildGrid.standing_buildings():
-		_note_building("stands", building, building.get_meta("building_data"))
+		var levels: Dictionary = {}
+		var has := Improvements.levels_of(building)
+		for one: ImprovementData in has:
+			levels[one.id] = has[one]
+		_note_building("stands", building, building.get_meta("building_data"),
+			{} if levels.is_empty() else {"levels": levels})
 	for building: Node3D in BuildGrid.sites():
 		_note_building("ordered", building, building.get_meta("building_data"))
 	_look()

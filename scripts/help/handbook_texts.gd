@@ -137,6 +137,7 @@ static func _add_building(result: HandbookArticle, data: BuildingData, types: Di
 
 static func _add_unit(result: HandbookArticle, data: UnitData, types: Dictionary) -> void:
 	result.add("Numbers", _numbers(data))
+	_add_matches(result, data, Matches.of_unit(data, true), Matches.of_unit(data, false))
 	var trainers: Array[BuildingData] = []
 	for building: BuildingData in types.building_data:
 		var train := TrainAbility.of(building)
@@ -163,8 +164,19 @@ static func _add_unit(result: HandbookArticle, data: UnitData, types: Dictionary
 			"\n".join(steps)])
 
 
+## Who it beats in a fight between equals, and who beats it.
+static func _add_matches(
+		result: HandbookArticle, data: EntityData, beats: PackedStringArray, loses: PackedStringArray
+) -> void:
+	if data.role != EntityData.Role.NONE:
+		result.add("In a fight", "Counts as %s. See Who beats whom." % EntityData.ROLE_NAMES[data.role])
+	result.add("Beats", ", ".join(beats))
+	result.add("Loses to", ", ".join(loses))
+
+
 static func _add_enemy(result: HandbookArticle, data: EnemyData, types: Dictionary) -> void:
 	result.add("Numbers", _numbers(data))
+	_add_matches(result, data, Matches.of_native(data, true), Matches.of_native(data, false))
 	for civilization: Civilization in types.civilizations:
 		if data in civilization.people:
 			result.add("Fights for", "%s. %s." % [

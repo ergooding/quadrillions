@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SoundSet" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/sound/sound_set.gd" id="script"]
+[ext_resource type="Resource" path="res://resources/sound_data/procession_strike.tres" id="strike"]
+[ext_resource type="Resource" path="res://resources/sound_data/procession_step.tres" id="step"]
+[ext_resource type="Resource" path="res://resources/sound_data/procession_death.tres" id="death"]
+
+[resource]
+script = ExtResource("script")
+strike = ExtResource("strike")
+step = ExtResource("step")
+death = ExtResource("death")
+step_length = 1.018
+is_always_heard = true

@@ -10,9 +10,9 @@ words = PackedStringArray("size", "sizes")
 text = "Everybody who fights has a size, and the size says how much they are worth against a Gun Tower without any help.
 
 - Small: a hundred light locals bring down one Gun Tower, or fifty Stalkers, Marksmen, Wardens or foot soldiers.
-- Medium: ten throwers, Breakers or Grinders, or five heavy troops or Juggernauts.
+- Medium: ten throwers, riders, long spears, Breakers or Grinders, or five heavy troops, Revenants, Impalers or Juggernauts.
 - Large: one Strider or one war machine is a match for one tower.
-- Very large: worth five towers. Colossal: worth ten.
+- Very large: worth five towers, such as a giant. Colossal: worth ten.
 
 What a unit is made for changes how it does that. One that is made to take hits is tougher and slower about it, and one that is made to strike is over sooner, for better or worse. Three light locals beat a single Stalker or Marksman, and two don't.
 

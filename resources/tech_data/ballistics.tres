@@ -6,7 +6,7 @@
 script = ExtResource("tech_data")
 id = "ballistics"
 display_name = "Ballistics"
-description = "Tower upgrades to level III. Second upgrade of units that shoot."
+description = "Impalers. Tower upgrades to level III. Second upgrade of units that shoot."
 remarks = PackedStringArray("The towers can go up to level III now. So can the noise.", "Units that shoot have their next upgrade open. Tell them gently.", "There's a word for the way shells fall. The gunners used to have another.", "Level III. It's a grave improvement.", "What goes up comes down on somebody. We've picked out the somebody.", "The gunners have found their calling. It's calling back from the crater.", "They've drawn the curve. It ends six feet under.", "Units that shoot can aim higher now. The undertaker has asked for lower.", "Every shell has a name on it. I do wish they'd stop using ours.")
 hotkey = "B"
 cost = {"money": 80, "stone": 40}

@@ -148,7 +148,7 @@ func _enemies_of(unit: HordeUnit) -> Array[PlayerUnit]:
 			spot.distance_to(territory.center) <= territory.radius + NOTICES * other.noticed()
 			or (unit.chase_left > 0.0 and distance <= sees)
 		):
-			away[other] = distance
+			away[other] = unit.data.seems(distance, other.data)
 	var result: Array[PlayerUnit] = []
 	result.assign(_nearest_of(away))
 	return result

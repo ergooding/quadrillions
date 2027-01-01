@@ -469,9 +469,13 @@ func _assailant_of(unit: PlayerUnit) -> HordeUnit:
 	return unit.assailant
 
 
-## Hurt every unit around a spot, and everybody of a squad that is in it.
-func blast(at: Vector3, radius: float, amount: float, types: PackedInt32Array) -> void:
+## Hurt every unit around a spot, and everybody of a squad that is in it. attack is what did it, if
+## that is better against some.
+func blast(
+		at: Vector3, radius: float, full: float, types: PackedInt32Array,
+		attack: AttackAbility = null) -> void:
 	for unit: PlayerUnit in units:
+		var amount := full if attack == null else full * attack.force_on(unit.data)
 		if unit.squad == null:
 			var spot := unit.nearest_spot(at)
 			if spot.distance_to(at) <= radius:
@@ -1201,6 +1205,9 @@ func _attack(unit: PlayerUnit) -> void:
 		weapon.attack(
 			unit.target, at, horde_manager, shots, _muzzle_of(unit.data, unit.position, at))
 		_sound_strike(unit, weapon)
+		var look := weapon.ability.look
+		if look != null and look.build_up != null and horde_manager.sounds != null:
+			horde_manager.sounds.draws(unit.position, look, weapon.interval)
 		_traits.feed(unit, horde_manager.felled - before)
 
 

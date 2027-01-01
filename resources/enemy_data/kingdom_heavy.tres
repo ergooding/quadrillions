@@ -18,8 +18,16 @@ script = ExtResource("move_ability")
 variation = 0.2
 weight = 4.0
 
+[sub_resource type="Resource" id="Blow"]
+script = ExtResource("push")
+speed = 6.0
+lift = 5.0
+radius = 2.6
+arc = 110.0
+
 [sub_resource type="Resource" id="AttackAbility"]
 script = ExtResource("attack_ability")
+push = SubResource("Blow")
 impact = ExtResource("impact")
 
 [sub_resource type="Resource" id="LootChoice"]
@@ -59,15 +67,15 @@ spread = 2.0
 terrain_sensitivity = 0.4
 wander = 0.3
 radius = 0.676
-front = 1.7
-arm_length = 2.46
-arm_height = 1.28
+front = 2.052
+arm_length = 2.969
+arm_height = 1.545
 model = ExtResource("model")
 death = ExtResource("death")
-height = 2.79
-size = 1.45
+height = 3.367
+size = 1.75
 variety = 0.1
-stride = 1.16
+stride = 1.4
 route_color = Color(0.75, 0.15, 0.35, 1)
 loot = {"organic": 18}
 loot_choices = Array[ExtResource("loot_choice")]([SubResource("LootChoice"), SubResource("LootChoice2")])

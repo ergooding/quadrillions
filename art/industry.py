@@ -183,6 +183,105 @@ def heavy(p):
                 with p.breaks({-1: .70, 0: 0, 1: .84}[a]): tube(iron, [hand, hand + V((a * .13, -.16, .06)), hand + V((a * .05, -.32, 0))], [.05, .045, .015], 5)
 
 
+def raider(p):
+    """A motorcycle with a tank of brass, whose rider lies flat over it with a scarf and a cavalry blade."""
+    t = (p.walk or 0) * T * 2 / 6 * 2; b = .018 * p.sway(0, 3) + (.012 * math.sin((p.idle or 0) * T * 4) if p.stands else 0); up = p.do(0, [(0, 0), (.58, 0), (.80, .20), (.93, .22)], [(0, 0), (.95, 0)])
+    at = lambda x, y, z: V((x, y, z + b + up * (.50 - y) * .9))
+    for y, r in ((-.66, .27), (.56, .27)):
+        c = at(0, y, r - b); rod(black, c - V((.055, 0, 0)), c + V((.055, 0, 0)), r, n=16); rod(iron, c - V((.065, 0, 0)), c + V((.065, 0, 0)), r * .62, n=12); rod(brass, c - V((.10, 0, 0)), c + V((.10, 0, 0)), .05, n=7)
+        for i in range(6): a = t + i * T / 6; q = V((0, math.cos(a), math.sin(a))); rod(iron2, c + q * .08 - V((.07, 0, 0)), c + q * r * 1.04 - V((.0, 0, 0)), .020, n=4); rod(iron2, c + q * .08 + V((.07, 0, 0)), c + q * r * 1.04, .020, n=4)
+        tube(painted, [at(0, y + .30 * math.cos(a), r + .31 * math.sin(a) - b) for a in (.1, .8, 1.57, 2.3, 3.0)], [.045, .07, .075, .07, .045], 6)
+    for s in (-1, 1): rod(iron, at(s * .08, -.66, .27), at(s * .07, -.44, .86), .026, n=6); rod(iron2, at(s * .07, .56, .27), at(s * .06, .10, .36), .026, n=6)
+    box(iron2, *at(0, .02, .20), .22, .40, .14, .01); rod(iron, at(0, -.06, .34), at(0, -.18, .58), .10, n=9); rod(iron, at(0, .06, .34), at(0, .16, .56), .10, n=9)                # a motor with two cylinders
+    for a_, c_ in ((( -.06, .34), (-.18, .58)), ((.06, .34), (.16, .56))):
+        for u in (.35, .6, .85): q = at(0, *a_).lerp(at(0, *c_), u); w = (at(0, *c_) - at(0, *a_)).normalized(); rod(brass, q - w * .012, q + w * .012, .125, n=9)
+    tube(painted, [at(0, -.40, .74), at(0, -.24, .78), at(0, .02, .72)], [.09, .135, .08], 9); rod(brass, at(0, -.20, .88), at(0, -.20, .94), .045, n=7); box(leather, *at(0, .22, .66), .20, .40, .08, .02)
+    tube(brass, [at(.14, -.10, .36), at(.17, .20, .24), at(.18, .80, .30)], [.035, .045, .055], 7); rod(hole, at(.18, .80, .30), at(.18, .815, .302), .045, n=7)
+    if p.walk is not None: ball(linen, *at(.18, .92 + .05 * p.sway(0, 2), .34), .07, seg=6); ball(linen, *at(.20, 1.06, .40 + .03 * p.sway(0, 2)), .05, seg=6)
+    rod(iron, at(-.26, -.40, .92), at(.26, -.40, .92), .020, n=5); rod(brass, at(0, -.50, .76), at(0, -.60, .75), .09, n=9); rod(window, at(0, -.60, .75), at(0, -.612, .75), .075, n=9)
+    o = at(0, .18, .78); h, sh, d = rides(p, o, cloth2, leather, leather, iron2, .24, .36)
+    with p.on(*p.head):
+        ball(leather, h.x, h.y + .015, h.z + .03, .155, (1, 1.05, 1.05), seg=10, cut=-.05)
+        for s in (-1, 1): ring(brass, (s * .065, h.y - .13, h.z + .03), (s * .2, -1, 0), .052, .035, 8); ring(eye, (s * .070, h.y - .16, h.z + .03), (s * .2, -1, 0), .038, .012, 8)
+    tube(cloth, [h + V((0, .06, -.14)), h + V((.05, .30, -.08 + .06 * p.sway(0, 2))), h + V((.02, .58, -.06 - .07 * p.sway(0, 2))), h + V((.08, .84, -.10 + .08 * p.sway(0, 2)))], [.07, .065, .055, .02], 6); cyl(cloth, h.x, h.y + .03, h.z - .18, .11, .08, n=8, bevel=0)
+    hand = p.reach(o + V((.36, .18, .66)), o + V((.34, -.20, .22)), o + V((.36, -.46, -.06))); holds(leather, 1, sh, hand, .055); sabre(iron, brass, hand, p.aim((.15, -.55, .9), (.38, -1, -.20)), .76, .04)
+    holds(leather, -1, sh, at(-.24, -.38, .93), .055)
+
+
+def pikeman(p):
+    """A sapper behind an apron of iron, with a charge at the end of a long pole and more on his back."""
+    at = {}
+    def both(b, d):
+        at["c"], at["w"], rear, front = pike(p, b, d, .44); return front, rear
+    h, b, d, hand, full, left = hulk(p, cloth2, iron2, cloth, leather, cloth, cloth, both)
+    c, w = at["c"], at["w"]
+    for i, z in enumerate((.96, .76, .56, .36)): box(iron, 0, -.335 + d * (.7 - .15 * i), z + b, .46 - .03 * i, .05, .19, .01, (-.06 + .05 * i, 0, 0))
+    for s in (-1, 1): box(painted, s * .36, d, 1.06 + b, .25, .36, .12, .02, (0, s * .35, 0)); rod(leather, (s * .16, d - .28, 1.10 + b), (s * .16, d + .24, 1.12 + b), .028, n=5)
+    with p.on(*p.head):
+        ball(iron, h.x, h.y + .015, h.z + .035, .175, (1, 1.1, 1), seg=10, cut=.1); cyl(iron, h.x, h.y - .01, h.z + .05, .24, .03, .185, n=12, bevel=0, smooth=False)
+        box(iron2, h.x, h.y - .17, h.z - .02, .25, .03, .22, 0, (-.15, 0, 0), top=1.1); box(eye, h.x, h.y - .19, h.z + .045, .17, .02, .035, 0)      # a visor against what flies about
+    for x in (-.11, .11): rod(warn, (x, .38 + d * .5, .62 + b), (x, .38 + d * .5, 1.02 + b), .095, n=9); rod(iron2, (x, .38 + d * .5, .98 + b), (x, .38 + d * .5, 1.06 + b), .07, n=8)
+    box(wood, 0, .38 + d * .5, .54 + b, .46, .22, .08, 0)
+    rod(wood, c - w * .85, c + w * 1.40, .034, n=6); rod(iron2, c + w * 1.16, c + w * 1.40, .046, n=6)
+    gone = p.act is not None and p.act < .46; e = c + w * 1.40
+    if gone: spike(fire, e, e + w * .16, .05) if p.act < .2 else None
+    else:                                     # the charge, until it goes off
+        rod(warn, e, e + w * .30, .135, n=10); rod(iron2, e + w * .04, e + w * .08, .145, n=10); rod(iron2, e + w * .22, e + w * .26, .145, n=10); rod(brass, e + w * .30, e + w * .40, .05, .02, n=7)
+    u = V((1, 0, 0)); tube(black, [c + w * 1.34 + u * .05, c + w * .8 + u * .05 - V((0, 0, .05)), c + w * .2 + u * .05], [.012] * 3, 4)
+
+
+def giant(p):
+    """A crane on two legs that takes down town halls: a boiler at the back, a driver behind glass,
+    and an iron ball on a chain."""
+    b = .03 * p.sway(0, 2); rock = p.do(0, [(0, -.16, "in"), (.10, -.20), (.24, .05), (.40, 0), (.58, 0), (.80, .14), (.93, .16)], [(0, 0), (.95, 0)])
+    for s in (-1, 1):
+        f, up = p.foot(0 if s < 0 else .5); foot = V((s * .33, f + .04, .12 + up)); hip = V((s * .28, .08, .94 + b)); k = bend(hip, foot, .48, .48, (0, 1, .1))
+        for x in (-.05, .05): rod(iron2, hip + V((x, 0, 0)), k + V((x, 0, 0)), .055, n=6); rod(iron2, k + V((x, 0, 0)), foot + V((x, 0, 0)), .055, n=6)
+        rod(brass, k - V((.13, 0, 0)), k + V((.13, 0, 0)), .11, n=9); rod(brass, hip - V((.14, 0, 0)), hip + V((.14, 0, 0)), .14, n=10); rod(iron, hip.lerp(k, .2) + V((0, -.16, 0)), k.lerp(foot, .55) + V((0, -.10, 0)), .045, n=6)
+        with p.breaks(.34 if s > 0 else .70): box(painted, *(hip.lerp(k, .5) + V((s * .11, 0, -.14))), .05, .22, .30, .01)
+        box(iron, foot.x, foot.y - .02, foot.z - .12, .34, .58, .11, .02, top=.85)
+        for y in (-.22, .18): box(iron2, foot.x, foot.y + y, foot.z - .12, .37, .07, .14, 0)
+    cyl(iron2, 0, .08, .90 + b, .34, .12, n=14, bevel=0, smooth=False); ring(brass, (0, .08, 1.03 + b), (0, 0, 1), .30, .03, 14)
+    R = Matrix.Rotation(-rock, 3, "X"); at = lambda x, y, z: V((0, .08, 1.02 + b)) + R @ V((x, y, z - 1.02)); rot = R.to_euler()
+    def slab(m, x, y, z, w_, d_, h_, **k): o = at(x, y, z); return box(m, *o, w_, d_, h_, k.pop("bevel", .01), rot, **k)
+    slab(iron2, 0, .04, 1.04, .80, 1.06, .12)
+    # The cabin, at its left so that the driver sees the ball
+    slab(painted, -.22, -.26, 1.16, .36, .42, .26); slab(window, -.22, -.26, 1.42, .33, .39, .24)
+    for x in (-.39, -.05):
+        for y in (-.46, -.06): rod(iron2, at(x, y, 1.40), at(x, y, 1.68), .020, n=4)
+    with p.breaks(.44): slab(painted, -.22, -.26, 1.66, .44, .50, .07, top=.8)
+    with p.breaks(-.44): p_ = at(-.22, -.26, 1.68); head(p_)
+    bell = at(-.22, -.52, 1.74); ring_ = p.do(0, [(0, 0), (.58, 0), (.64, .5), (.70, -.5), (.76, .5), (.82, 0)], [(0, 0), (.95, 0)])
+    with p.breaks(.18): rod(iron2, bell + V((0, .10, .04)), bell + V((0, 0, .06)), .014, n=4); cyl(gold, bell.x + ring_ * .05, bell.y, bell.z - .07, .075, .11, .03, n=9, bevel=0, rot=(0, ring_, 0))
+    # The boiler and its chimney
+    with p.breaks(.58): rod(painted, at(.22, .0, 1.34), at(.22, .52, 1.34), .23, n=12)
+    rod(iron2, at(.22, .02, 1.34), at(.22, .50, 1.34), .20, n=10); rod(fire, at(.22, .05, 1.35), at(.22, .48, 1.35), .205, n=9)
+    for y in (.04, .46): rod(brass, at(.22, y, 1.34), at(.22, y + .05, 1.34), .25, n=12)
+    for x, off, r in ((.14, .26, .07), (.31, .62, .055)):
+        with p.breaks(off): rod(iron2, at(x, .34, 1.52), at(x, .36, 2.16), r, n=8); rod(iron, at(x, .36, 2.10), at(x, .36, 2.20), r * 1.35, n=8); rod(fire, at(x, .36, 2.19), at(x, .36, 2.21), r * .95, n=7)
+    with p.breaks(.84): slab(iron, -.14, .46, 1.12, .44, .20, .40, bevel=.02)                                       # a counterweight
+    drum = at(0, .12, 1.30); rod(iron2, drum - V((.12, 0, 0)), drum + V((.12, 0, 0)), .12, n=9); rod(brass, drum + V((.02, 0, 0)), drum + V((.06, 0, 0)), .17, n=12)
+    # The jib of riveted lattice
+    a0, a1 = at(0, -.16, 1.18), at(.0, -1.02, 2.20); w = (a1 - a0).normalized(); n_ = V((1, 0, 0)).cross(w).normalized(); side = V((1, 0, 0))
+    for x in (-1, 1):
+        for y in (-1, 1): rod(painted, a0 + side * x * .13 + n_ * y * .12, a1 + side * x * .05 + n_ * y * .05, .026, n=5)
+    N = 6
+    for i in range(N):
+        u, v = i / N, (i + 1) / N; k0, k1 = .13 - .08 * u, .13 - .08 * v; z = 1 if i % 2 else -1
+        for y in (-1, 1): rod(iron, a0.lerp(a1, u) + side * z * k0 + n_ * y * k0, a0.lerp(a1, v) - side * z * k1 + n_ * y * k1, .015, n=4)
+        for x in (-1, 1): rod(iron, a0.lerp(a1, u) + side * x * k0 + n_ * z * k0, a0.lerp(a1, v) + side * x * k1 - n_ * z * k1, .015, n=4)
+    mast = at(0, .22, 1.98)
+    for x in (-1, 1): rod(iron2, at(x * .12, .30, 1.10), mast, .030, n=5); rod(black, mast, a1 + side * x * .04, .014, n=4)
+    rod(brass, a1 - side * .07, a1 + side * .07, .10, n=10)
+    # The ball is wound up to the end of the jib, and then let go
+    far = .98; swing = p.do(.10 * p.sway(0, 1), [(0, -.14, "in"), (.12, -.12), (.26, -.30), (.38, .12), (.48, -.05), (.58, .0), (.95, -.04)], [(0, 0), (.25, .10), (.50, 0), (.75, -.10)]); drop = p.do(0, [(0, .98, "in"), (.12, .96), (.28, .40), (.44, 0), (.58, 0), (.82, -.46), (.95, -.46)], [(0, 0), (.95, 0)])
+    way = V((0, math.sin(swing), -math.cos(swing))); ball_ = a1 + way * (far + drop)
+    ball_.z = max(ball_.z, .30); way = (ball_ - a1); long = way.length; way.normalize()
+    for i in range(9): q = a1 + way * (.10 + (long - .36) * i / 9); q2 = a1 + way * (.10 + (long - .36) * (i + 1) / 9); rod(iron2 if i % 2 else iron, q, q2 + way * .02, .040 if i % 2 else .028, n=5)
+    ball(iron2, *ball_, .285, seg=14); rod(iron, ball_ - way * .36, ball_ - way * .22, .09, n=8); rod(warn, ball_ - V((0, 0, .03)), ball_ + V((0, 0, .03)), .290, n=14)
+    with p.breaks(.12): q = at(-.34, .46, 1.5); rod(wood, q, q + V((0, 0, .72)), .020, n=5); flag(cloth, q.x, q.y, q.z + .70, -.38, .27)
+
+
 # --- buildings ---------------------------------------------------------------------
 
 def tower():
@@ -254,4 +353,5 @@ civilization("industry", {
     "runner": (runner, RUN_GAIT), "soldier": (soldier, WALK_GAIT), "shooter": (shooter, WALK_GAIT),
     "bomber": (bomber, WALK_GAIT), "medic": (medic, WALK_GAIT), "heavy": (heavy, (.26, .62, .12)),
     "leader": (leader, ROLL), "thrower": (thrower, HULK_GAIT),
+    "raider": (raider, (.42, .55, 0)), "pikeman": (pikeman, HULK_GAIT), "giant": (giant, GIANT_GAIT),
 }, [hall, tower, healer, guard, house, square])

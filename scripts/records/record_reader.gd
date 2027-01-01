@@ -61,10 +61,11 @@ func _print_summary(run: String, wave: int) -> void:
 	for part: Dictionary in summary["rounds"]:
 		if wave >= 0 and part["wave"] != wave:
 			continue
-		print("  Wave %d at %s (%s to %s): %d natives, %d at once, %d killed. Units %d at most, Town Hall at least %d%%" % [
+		print("  Wave %d at %s (%s to %s): %d natives, %d at once, %d killed. Units %d at most, Town Hall at least %d%%, walls %s" % [
 			part["wave"], part["clock"], _clock(part["from"]), _clock(part["to"]), part["natives"],
 			part["most_natives"], part["killed"], part["most_units"],
-			roundi(part["least_home_health"] * 100.0)])
+			roundi(part["least_home_health"] * 100.0),
+			"%d%%" % roundi(part["least_wall_health"] * 100.0) if part.has("least_wall_health") else "?"])
 		if not part["lost"].is_empty():
 			print("    lost: ", _counts(part["lost"]))
 		if wave >= 0 or not (part["dealt"].is_empty() and part["took"].is_empty()):

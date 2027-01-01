@@ -24,6 +24,8 @@ A size is **the longest side of the body, in cells**: its height, width or lengt
 
 ## Who is where today
 
+**Since 2027-01-01** the locals' strong ones are larger than in this table: heavy troops by a fifth and war machines by a third, and a giant in every civilization, about 6 cells tall, fills Gargantuan. Raiders and pikemen are Medium. The Revenant and the Impaler are back, with new models.
+
 Measured from the models at rest, times the `size` in their data files, on `main` at 55ccafc. The number is the longest side in cells. Those in brackets are set aside ([#54](https://github.com/ergooding/quadrillions/issues/54)).
 
 | Category | The player's | The locals' |

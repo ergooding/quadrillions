@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=13 format=3]
+
+[ext_resource type="PackedScene" path="res://resources/models/industry_raider.glb" id="model"]
+[ext_resource type="Script" path="res://scripts/hordes/enemy_data.gd" id="enemy_data"]
+[ext_resource type="Script" path="res://scripts/abilities/move_ability.gd" id="move_ability"]
+[ext_resource type="Script" path="res://scripts/abilities/attack_ability.gd" id="attack_ability"]
+[ext_resource type="Script" path="res://scripts/hordes/loot_choice.gd" id="loot_choice"]
+[ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
+[ext_resource type="Resource" path="res://resources/sound_data/sets/industry_rider.tres" id="sound_set"]
+
+[sub_resource type="Resource" id="MoveAbility"]
+script = ExtResource("move_ability")
+variation = 0.25
+weight = 2.0
+
+[sub_resource type="Resource" id="AttackAbility"]
+script = ExtResource("attack_ability")
+
+[sub_resource type="Resource" id="LootChoice"]
+script = ExtResource("loot_choice")
+amounts = {"stone": 10}
+weight = 5.0
+
+[sub_resource type="Resource" id="LootChoice2"]
+script = ExtResource("loot_choice")
+amounts = {"money": 8}
+weight = 2.0
+
+[resource]
+script = ExtResource("enemy_data")
+id = "industry_raider"
+display_name = "Dispatch Rider"
+description = "On a motorcycle and fast. Drives past your line, and goes for whoever shoots."
+story = "The machine is oiled every evening, and has a name, which is Dorothea. He wears goggles and a scarf that his aunt made, and indicates before he turns. Brother Osk tried to graft himself to one that was parked. He goes very well now, but only as far as the next hill, and we have to start him with a foot."
+unit_reach = 1.3
+hunts = 4
+pursuit_range = 20.0
+momentum = 0.5
+spread = 2.5
+terrain_sensitivity = 1.0
+wander = 0.6
+radius = 0.33
+model = ExtResource("model")
+height = 1.5
+size = 0.9
+variety = 0.14
+stride = 1.017
+route_color = Color(0.95, 0.7, 0.3, 1)
+loot = {"organic": 11}
+loot_choices = Array[ExtResource("loot_choice")]([SubResource("LootChoice"), SubResource("LootChoice2")])
+color = Color(0.5, 0.42, 0.16, 1)
+abilities = Array[ExtResource("ability")]([SubResource("MoveAbility"), SubResource("AttackAbility")])
+sound = ExtResource("sound_set")

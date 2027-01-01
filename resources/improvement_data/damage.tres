@@ -10,21 +10,21 @@ script = ExtResource("improvement_step")
 cost = {"money": 25, "stone": 10}
 time = 6.0
 needs_tech = ExtResource("heavy_loads")
-damage_factor = 1.5
+damage_factor = 1.25
 
 [sub_resource type="Resource" id="Step2"]
 script = ExtResource("improvement_step")
 cost = {"money": 45, "stone": 20}
 time = 10.0
 needs_tech = ExtResource("heavy_loads")
-damage_factor = 2.0
+damage_factor = 1.5
 
 [sub_resource type="Resource" id="Step3"]
 script = ExtResource("improvement_step")
 cost = {"money": 80, "stone": 35}
 time = 16.0
 needs_tech = ExtResource("ballistics")
-damage_factor = 2.5
+damage_factor = 1.75
 
 [resource]
 script = ExtResource("improvement_data")

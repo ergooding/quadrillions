@@ -24,9 +24,11 @@ It can be read while the game runs. All until the last 30 seconds of play, or th
 | `map` | the ground as rows of letters: `ground` and `things` are places in `kinds` and `scenery` from "a", `heights` quarters of a level |
 | `dealt`, `took`, `where` | hits since the last such line: attacker, victim, `[damage, killed]`. `where` repeats x, y, natives killed, damage to the player |
 | `natives`, `units`, `home` | who is where. Natives by type, repeating x, y, how many. Units as number, type, x, y, health in percent. `home` is the health of the Town Hall |
+| `walls` | in the same lines as `home`: the health of all walls that stand, in percent |
 | `stock` | resources, every 15 seconds |
 | `event` | what was built, trained, lost, learned and so on, with the cells |
 
+- The event `improved` has the `improvement` of a tower and its `level`. Buildings that stood at the start have their `levels`.
 - `t` is seconds of play since the run began, without pauses. Coordinates are cells, but those of `natives` and `where` are squares of `square` cells.
 - Fire has no owner, so `fire` is in both `dealt` and `took`, whoever lit it.
 - Natives at home in a territory aren't in `natives`, only those who chase or come in a wave.

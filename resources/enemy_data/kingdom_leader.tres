@@ -13,13 +13,22 @@
 [ext_resource type="Resource" path="res://resources/sound_data/sets/kingdom_ram.tres" id="sound_set"]
 [ext_resource type="Resource" path="res://resources/death_looks/local_ram.tres" id="death"]
 [ext_resource type="Resource" path="res://resources/impact_looks/ram.tres" id="impact"]
+[ext_resource type="Script" path="res://scripts/abilities/push.gd" id="push"]
 
 [sub_resource type="Resource" id="MoveAbility"]
 script = ExtResource("move_ability")
 weight = 20.0
 
+[sub_resource type="Resource" id="Blow"]
+script = ExtResource("push")
+speed = 9.0
+lift = 7.0
+radius = 3.6
+arc = 90.0
+
 [sub_resource type="Resource" id="AttackAbility"]
 script = ExtResource("attack_ability")
+push = SubResource("Blow")
 impact = ExtResource("impact")
 
 [sub_resource type="Resource" id="CrewAbility"]
@@ -59,15 +68,15 @@ spread = 1.0
 terrain_sensitivity = 0.3
 wander = 0.3
 radius = 1.445
-front = 2.81
-arm_length = 3.46
-arm_height = 1.25
+front = 3.697
+arm_length = 4.553
+arm_height = 1.645
 model = ExtResource("model")
 death = ExtResource("death")
-height = 3.58
-size = 1.9
+height = 4.711
+size = 2.5
 variety = 0.05
-stride = 1.194
+stride = 1.571
 route_color = Color(1.0, 0.2, 0.7, 1)
 loot = {"organic": 80, "money": 40}
 loot_choices = Array[ExtResource("loot_choice")]([SubResource("LootChoice"), SubResource("LootChoice2"), SubResource("LootChoice3")])
