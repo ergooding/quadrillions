@@ -1,9 +1,14 @@
-## MenuMusic — the music of the main menu and the campaign map. It stands beside the scenes, so
-## that it goes on from one of them to the other, and fades out when a run begins.
+## MenuMusic — the music of the main menu and the campaign map, whose pieces take turns. It stands
+## beside the scenes, so that it goes on from one of them to the other, and fades out when a run
+## begins.
 class_name MenuMusic
-extends AudioStreamPlayer
+extends Node
 
-const PIECE: AudioStreamOggVorbis = preload("res://resources/music/far_from_home.ogg")
+const PIECES: Array[MusicPiece] = [
+	preload("res://resources/sound_data/music/far_from_home.tres"),
+	preload("res://resources/sound_data/music/empty_channel.tres"),
+	preload("res://resources/sound_data/music/lamplight.tres"),
+]
 const LOUDNESS: float = -4.0
 const SILENT: float = -60.0
 ## Seconds to come in and to go.
@@ -12,6 +17,7 @@ const FADE_OUT: float = 2.5
 
 static var _current: MenuMusic = null
 
+var _turns := MusicTurns.new()
 var _fade: float = SILENT
 var _tween: Tween = null
 
@@ -34,26 +40,21 @@ static func end() -> void:
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	var piece := PIECE
-	piece.loop = true
-	stream = piece
-	Settings.changed.connect(_apply)
-	_apply()
-	play()
+	_turns.pieces = PIECES
+	add_child(_turns)
 	_go(0.0, FADE_IN)
+
+
+## There are no buses outside of a run, so it asks for the volume itself.
+func _process(delta: float) -> void:
+	var share := Settings.amount(&"sound_volume") * Settings.amount(&"sound_music")
+	_turns.loudness = LOUDNESS + _fade + linear_to_db(maxf(share, 0.0001))
+	_turns.update(delta, BattleMusic.Mood.CALM, true)
 
 
 func _go(loudness: float, time: float) -> Tween:
 	if _tween != null:
 		_tween.kill()
 	_tween = create_tween()
-	_tween.tween_method(func(value: float) -> void:
-		_fade = value
-		_apply(), _fade, loudness, time)
+	_tween.tween_property(self, "_fade", loudness, time)
 	return _tween
-
-
-## There are no buses outside of a run, so it asks for the volume itself.
-func _apply() -> void:
-	var share := Settings.amount(&"sound_volume") * Settings.amount(&"sound_music")
-	volume_db = LOUDNESS + _fade + linear_to_db(maxf(share, 0.0001))

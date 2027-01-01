@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="SoundRecipe" load_steps=47 format=3]
+[gd_resource type="Resource" script_class="SoundRecipe" load_steps=50 format=3]
 
 [ext_resource type="Script" path="res://scripts/sound/sound_recipe.gd" id="sound_recipe"]
 [ext_resource type="Script" path="res://scripts/sound/crowd_layer.gd" id="crowd_layer"]
@@ -36,7 +36,10 @@
 [ext_resource type="AudioStream" path="res://resources/sounds/alert_lost.wav" id="alert_lost"]
 [ext_resource type="AudioStream" path="res://resources/sounds/alert_wave.wav" id="alert_wave"]
 [ext_resource type="AudioStream" path="res://resources/sounds/alert_fire.wav" id="alert_fire"]
-[ext_resource type="Resource" path="res://resources/sound_data/music/standing_watch.tres" id="music"]
+[ext_resource type="Script" path="res://scripts/sound/music_piece.gd" id="music_piece"]
+[ext_resource type="Resource" path="res://resources/sound_data/music/standing_watch.tres" id="standing_watch"]
+[ext_resource type="Resource" path="res://resources/sound_data/music/iron_tide.tres" id="iron_tide"]
+[ext_resource type="Resource" path="res://resources/sound_data/music/thin_soil.tres" id="thin_soil"]
 
 [sub_resource type="Resource" id="layer_swarm"]
 script = ExtResource("crowd_layer")
@@ -121,4 +124,4 @@ fire = SubResource("alert_fire_signal")
 radio = ExtResource("radio")
 crackle = Array[AudioStream]([ExtResource("crackle_1"), ExtResource("crackle_2"), ExtResource("crackle_3"), ExtResource("crackle_4"), ExtResource("crackle_5"), ExtResource("crackle_6"), ExtResource("crackle_7"), ExtResource("crackle_8"), ExtResource("crackle_9"), ExtResource("crackle_10"), ExtResource("crackle_11"), ExtResource("crackle_12")])
 building = ExtResource("machine")
-music = ExtResource("music")
+music = Array[ExtResource("music_piece")]([ExtResource("standing_watch"), ExtResource("iron_tide"), ExtResource("thin_soil")])

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="MusicPiece" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/sound/music_piece.gd" id="music_piece"]
+[ext_resource type="Script" path="res://scripts/sound/music_layer.gd" id="music_layer"]
+[ext_resource type="AudioStream" path="res://resources/music/empty_channel.ogg" id="all"]
+
+[sub_resource type="Resource" id="layer_all"]
+script = ExtResource("music_layer")
+sound = ExtResource("all")
+calm = 1.0
+watchful = 1.0
+battle = 1.0
+
+[resource]
+script = ExtResource("music_piece")
+title = "Empty channel"
+layers = Array[ExtResource("music_layer")]([SubResource("layer_all")])

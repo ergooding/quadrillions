@@ -1,6 +1,7 @@
-## BattleMusic — plays a MusicPiece and brings its layers in and out with what is going on: calm,
-## watchful while a wave is on its way, and battle. It isn't heard through the drone's microphone.
-## BattleSound owns it and tells it about every blow.
+## BattleMusic — the music of a run. It brings the layers of a MusicPiece in and out with what is
+## going on: calm, watchful while a wave is on its way, and battle. MusicTurns plays the pieces, and
+## never changes them in a battle. It isn't heard through the drone's microphone. BattleSound owns
+## it and tells it about every blow.
 class_name BattleMusic
 extends RefCounted
 
@@ -14,28 +15,18 @@ var horde_manager: HordeManager = null
 var mood: Mood = Mood.CALM
 var heat: float = 0.0
 
-var _stream := AudioStreamSynchronized.new()
-var _shares: Array[float] = []
+var _turns := MusicTurns.new()
 var _look_left: float = 0.0
 var _stays: float = 0.0
 
 
 func fill(mixer: SoundMixer) -> void:
-	if recipe.music == null:
-		return
-	_stream.stream_count = recipe.music.layers.size()
-	for i: int in range(recipe.music.layers.size()):
-		var layer := recipe.music.layers[i]
-		layer.sound.loop = true
-		_stream.set_sync_stream(i, layer.sound)
-		_shares.append(layer.share_in(mood))
-		_set_volume(i)
-	var player := AudioStreamPlayer.new()
-	player.stream = _stream
-	player.bus = SoundMixer.MUSIC
-	player.volume_db = recipe.music_loudness
-	mixer.add_child(player)
-	player.play()
+	_turns.pieces = recipe.music
+	_turns.bus = SoundMixer.MUSIC
+	_turns.loudness = recipe.music_loudness
+	_turns.layer_in = recipe.layer_in
+	_turns.layer_out = recipe.layer_out
+	mixer.add_child(_turns)
 
 
 ## Somebody is hit or dies. Called for every one, so it only counts.
@@ -45,8 +36,6 @@ func stir() -> void:
 
 ## is_paused is true while time stands still. The music goes on, in the same mood.
 func update(delta: float, is_paused: bool) -> void:
-	if recipe.music == null:
-		return
 	if not is_paused:
 		heat *= exp(-delta / recipe.heat_lasts)
 		_stays -= delta
@@ -54,13 +43,7 @@ func update(delta: float, is_paused: bool) -> void:
 		if _look_left <= 0.0:
 			_look_left = LOOKING
 			_choose()
-	for i: int in range(_shares.size()):
-		var wanted := recipe.music.layers[i].share_in(mood)
-		if _shares[i] == wanted:
-			continue
-		var time := recipe.layer_in if wanted > _shares[i] else recipe.layer_out
-		_shares[i] = move_toward(_shares[i], wanted, delta / time)
-		_set_volume(i)
+	_turns.update(delta, mood, mood != Mood.BATTLE)
 
 
 func _choose() -> void:
@@ -75,8 +58,3 @@ func _choose() -> void:
 		return
 	mood = next
 	_stays = recipe.mood_lasts
-
-
-func _set_volume(layer: int) -> void:
-	# The square root keeps it as loud while one takes over from another.
-	_stream.set_sync_stream_volume(layer, linear_to_db(maxf(sqrt(_shares[layer]), 0.0001)))
