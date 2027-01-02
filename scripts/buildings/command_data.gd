@@ -13,6 +13,7 @@ enum Kind {
 	RAISE,    ## come up again
 	LOWER_JOINED,   ## go down with all that are joined to it
 	RAISE_JOINED,   ## come up with all that are joined to it
+	CLEAR_ELEMENT,  ## lose its element, which makes room for another; see Improvements
 }
 
 @export var kind: Kind = Kind.REPAIR

@@ -87,6 +87,15 @@ func rule_text() -> String:
 	return rule.format(_amounts_now())
 
 
+## What a rule about two elements asks for, or "". See GovernAbility.element_slots.
+func needs_text() -> String:
+	if elements.size() < 2:
+		return ""
+	return "Needs %s: Town Hall III, a Citadel or a Governor's Palace if both are on towers." % (
+		" and ".join(elements.map(
+			func(element: Element) -> String: return element.display_name.to_lower())))
+
+
 ## Only its first amount, such as "16%".
 func amount_text() -> String:
 	if amounts.is_empty():

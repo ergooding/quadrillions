@@ -123,6 +123,7 @@ const PICTURES: Dictionary = {
 	"frost_cartridges": "12 2 2 18 sky!; 4 10 18 2 sky!; 6 4 3 3 white!; 17 4 3 3 white!; 6 15 3 3 white!; 17 15 3 3 white!; 9 7 2 2 sky!; 15 7 2 2 sky!; 9 13 2 2 sky!; 15 13 2 2 sky!; 11 9 4 4 white!",
 	"leyden_jars": "14 1 6 3 yellow!; 12 4 6 3 yellow!; 9 7 7 3 yellow!; 7 10 11 2 white!; 13 12 5 3 yellow!; 11 15 5 3 yellow!; 9 18 4 3 yellow!; 3 6 2 2 violet!; 21 13 2 2 violet!; 5 16 2 2 violet!",
 	"tainted_loads": "10 2 6 2 wood; 11 4 4 4 white; 8 8 10 3 green; 6 11 14 8 green; 8 12 10 5 lime!; 10 13 3 2 black!; 14 13 3 2 black!; 12 16 3 2 black!; 19 3 2 2 lime!; 21 6 2 2 lime!; 4 5 2 2 lime!",
+	"no_element": "4 3 16 2 stone; 4 17 16 2 stone; 4 5 2 12 stone; 18 5 2 12 stone; 6 15 2 2 red!; 8 13 2 2 red!; 10 11 2 2 red!; 12 9 2 2 red!; 14 7 2 2 red!; 16 5 2 2 red!",
 	"elements": "3 3 9 8 orange!; 5 5 5 5 yellow!; 14 3 9 8 blue; 17 4 3 6 white!; 15 6 7 2 white!; 3 12 9 8 violet; 7 12 3 4 yellow!; 5 15 3 4 yellow!; 14 12 9 8 leaf; 16 14 5 4 lime!",
 	"rangefinding": "3 8 13 6 dark; 16 6 6 10 steel; 1 9 2 4 steel; 18 8 3 6 sky!; 8 14 2 6 wood; 5 18 8 1 wood!; 7 5 5 3 gold",
 	"grafting": "3 8 9 7 flesh; 14 8 9 7 violet; 12 7 2 9 pink; 10 8 6 1 black!; 10 11 6 1 black!; 10 14 6 1 black!; 18 1 2 7 steel!",

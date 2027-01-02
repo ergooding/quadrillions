@@ -44,6 +44,7 @@ units = Array[ExtResource("unit_data")]([ExtResource("worker")])
 [sub_resource type="Resource" id="GovernAbility"]
 script = ExtResource("govern_ability")
 policy_slots = 2
+element_slots = 2
 level = 3
 decrees = Array[ExtResource("decree_data")]([ExtResource("rationing"), ExtResource("martial_law"), ExtResource("forced_labor"), ExtResource("flesh_tithe"), ExtResource("levy"), ExtResource("militia")])
 

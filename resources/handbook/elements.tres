@@ -9,6 +9,8 @@ order = 106
 words = PackedStringArray("Element", "element", "elements", "Cold", "Lightning", "Poison", "poison", "poisoned", "Upgrade: Fire", "Upgrade: Cold", "Upgrade: Lightning", "Upgrade: Poison")
 text = "Every tower can be imbued with one element (E). Each has to be researched first, at a Chapel of Trajectories, and then you pay for it at each tower. Another one takes the place of the first, and nothing is given back.
 
+The Town Hall decides how many different elements all your towers can have at a time: none at first, one from Town Hall II on, and two with Town Hall III, the Citadel or the Governor's Palace. However many towers share an element, it counts once. To make room, take the element out of every tower that has it, with No element (N). Spikes on walls don't count.
+
 - Fire can set those it hits alight, and forests as well. Metal doesn't burn, and rain puts it out.
 - Cold slows whoever it hits, on foot and with their weapons. Those in heavy armor feel half of it. It doesn't add up: the strongest counts.
 - Lightning jumps from whoever was hit to others close by and hurts each a little, whatever armor they wear. It may stun everybody it touches, and those made of metal for twice as long. Medium armor halves that, and heavy armor leaves a quarter. Whoever was stunned is safe from it for a while.
@@ -20,4 +22,4 @@ Elements change how fast locals go, but never which way. The route preview stays
 
 Some doctrines give walls spikes with an element. They work on whoever strikes the wall or is right beside it.
 
-Four doctrines make elements work together. With Spark and Tallow, a burning local explodes when lightning stuns it. With Foul Incense, a poisoned one that catches fire bursts into a poisonous cloud. With The Long Handshake, lightning runs on through slowed crowds. With Breaking Bread, a slowed local killed by an explosion shatters over the others. Mix your towers, so that both elements reach the same crowd."
+Four doctrines make elements work together. With Spark and Tallow, a burning local explodes when lightning stuns it. With Foul Incense, a poisoned one that catches fire bursts into a poisonous cloud. With The Long Handshake, lightning runs on through slowed crowds. With Breaking Bread, a slowed local killed by an explosion shatters over the others. A pair of two elements on towers needs the third level of the Town Hall. Mix your towers, so that both elements reach the same crowd."

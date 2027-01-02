@@ -350,6 +350,7 @@ Four kinds, each bad at what another is good at. All are on the Defensive page a
   - **Cold** (Frost Cartridges): 25% slower for 2 seconds, on foot and in a fight. Those in heavy armor feel half. It doesn't add up.
   - **Lightning** (Leyden Jars): each shot sends one bolt from whom it hit to up to three others, each within 2.5 cells of the last. They take 20% of its damage, past armor. Everybody it touches has a chance of 20% to be stunned for 1 second, or 2 if made of metal, and is then safe for 6. Medium armor feels half of that, and heavy armor a quarter.
   - **Poison** (Tainted Loads): half of the damage of the hit once more over 4 seconds, past armor. Every hit adds to it. It doesn't work on machines.
+- **A base uses one element with Town Hall II, and two with any of the three ways to level 3.** What towers have or are getting counts, not what is researched, and not the spikes of walls. Any number of towers can share one. If there is no room for another kind, its button is locked and says which are in use. "No element" (N, pressed twice) takes it out of the selected towers, and gives nothing back. Towers keep what they have if the Town Hall is lost.
 - **Elements work together**, because each only knows its own effect. Locals show it: blue for cold, green for poison, flickering while stunned. None changes the way they take.
 - **A Scatter Tower is for close up.** It does all of its damage up to 2 cells away, and less and less beyond, down to a fifth at 5 cells, where its range ends. That is just past the least range of a Mortar. A second, fainter line on the ground shows where it does all of it. The range upgrade moves both lines out. Inside that line it also breaks armor: four times its damage to medium and five times to heavy armor, before the armor takes off its share. Its pellets run out in a crowd: whom it was aimed at takes all of the damage, and everybody else around them 15% less for each one hit before.
 - More range doesn't change a Mortar's least range.
@@ -364,7 +365,7 @@ Four kinds, each bad at what another is good at. All are on the Defensive page a
 
 ## Upgrades
 - A building's data file can name its next levels, which are building types of their own with the same `id` and footprint. **If there are several, the player picks one of them**, and the others are out for that building. An upgrade costs resources and time but no workers, and the building keeps working meanwhile. Stopping it gives the full cost back.
-- **The Town Hall** goes to II, which the Factory and Musculature need, and from there one of three ways:
+- **The Town Hall** goes to II, which the Factory, Musculature and the first element of towers need, and from there one of three ways, each with room for a second element:
   - **Town Hall III** brings in the most money, gets a second policy, and is needed for the great forms of the Juggernaut.
   - **The Citadel** has by far the most health, and shoots.
   - **The Governor's Palace** has room for the largest population and three policies.
@@ -748,7 +749,7 @@ Between runs the player looks at a sector of thirteen worlds: four rings of thre
   - Flesh: whoever a Stalker hits takes more damage from everything. A Breaker grows with every building it brings down.
   - Ledger: locals stop at Markets. The money one holds pays interest.
 - **Spikes with an element** come from three of them, stack, and grow on all walls by themselves: Frost on the Nails (15% slower beside a wall, and for 2 seconds after), The Live Fence (whoever strikes the wall is stunned for a second, whoever is beside it has a chance of 10% per second, and it jumps on to two others for 5 damage) and Bitter Thorns (1.5 damage a second to the living beside it, and for 3 seconds after, past armor).
-- **Synergies of elements** are four more. They need towers or spikes with those elements, and make a local that suffers from one react to the other:
+- **Synergies of elements** are four more. They need towers or spikes with those elements, so level 3 of the Town Hall if both are on towers, and make a local that suffers from one react to the other:
   - Spark and Tallow (fire and lightning): a burning local that lightning stuns explodes, for 60 damage to itself and all locals within 1.6 cells. Its fire is out, and nobody else is set alight. It doesn't hurt the player's own.
   - Foul Incense (poison and fire): a poisoned local that catches fire gives its poison off as a cloud. The living within 2 cells lose 8 health a second for 4 seconds, past armor. Clouds don't add up.
   - The Long Handshake (cold and lightning): a bolt jumps on to slowed locals without using up its jumps, up to 6 times.

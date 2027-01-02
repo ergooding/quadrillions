@@ -10,6 +10,18 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2027-01-01
 
+### A base uses at most two elements, by the level of the Town Hall
+This adds a limit to "Towers and spikes can be imbued with elements".
+- **Decided by Evan:** "only be allowed two elemental damage types at a time, with them being gated by town hall levels". Level 2 allows one, and any level 3 allows two.
+- **Result:** in `main` ([#112](https://github.com/ergooding/quadrillions/issues/112)). At the first level there are none.
+- **Unconfirmed:**
+  - The limit is for all towers together, and each still has one element. What towers have or are getting counts, not what is researched.
+  - Spikes on walls don't count, because they come from doctrines.
+  - Whoever has more than there is room for, in an old save or after losing the Town Hall, keeps it. Only another kind is refused.
+  - Several selected towers can change together when there is only room once the last of them has changed, but only if all can be paid.
+  - A button "No element" (N) takes the element out of a tower. It is pressed twice, and nothing is given back.
+  - Doctrines that need two elements are still offered as before, and now say what they need.
+
 ### Intelligence limits the towers, and Habitats feed fewer units
 - **Decided by Evan:** Intelligence is a finite resource that drives how many towers the player can have, and for now a second thing that Habitats provide. Habitats provide significantly fewer supplies.
 - **Why:** it was very cheap to create a huge army after a couple of waves.
@@ -386,6 +398,7 @@ This changes the looks under "Towers and spikes can be imbued with elements".
   - A shock of a wall's spikes is a bolt too, from the wall.
 
 ### Towers and spikes can be imbued with elements
+(Since 2027-01-01 a base has a limit. See "A base uses at most two elements, by the level of the Town Hall".)
 - **Decided by Evan:** besides fire, towers can be imbued with cold, which slows, lightning, which may stun, bounces around and does a small amount of damage, and poison, which hurts over time. The same comes on wall spikes as rewards from doctrines. All of it in the parametric, composable way that everything else is built. Cold slows by 25%.
 - **Agreed by Evan** ("yes to all recommendations"), from [the design](https://claude.ai/artifact/TLV4gWzHYebGKPqgx6npZF):
   - One element per tower, on all three towers, and another one takes its place at full price. Fire used to be only for the Scatter Tower.

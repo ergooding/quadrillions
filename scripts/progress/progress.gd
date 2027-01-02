@@ -128,6 +128,13 @@ func level_problem(level: int) -> String:
 	return ""
 
 
+## How many different elements towers can have at once.
+func element_slots() -> int:
+	var hall := BuildGrid.get_unique("town_hall")
+	var govern := null if hall == null else GovernAbility.of(hall.get_meta("building_data"))
+	return 0 if govern == null else govern.element_slots
+
+
 static func hall_level(hall: Node3D) -> int:
 	var govern := GovernAbility.of(hall.get_meta("building_data"))
 	return 0 if govern == null else govern.level

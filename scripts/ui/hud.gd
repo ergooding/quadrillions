@@ -645,6 +645,8 @@ func _explain_improvement(tip: Tip, what: ImprovementData) -> void:
 	if level < what.steps.size():
 		Facts.add_needs(tip, what.steps[level].needs_level, null, what.steps[level].needs_tech)
 		_add_step(tip, what.steps[level])
+		if what.steps[level].element != null and not Progress.is_open:
+			_explain_room(tip, what)
 		var count := _improvements.next_in(_selection.leading_buildings(), what).size()
 		if count > 1:
 			tip.add("", "For each of %d" % count, UiArt.TEXT_DIM)
@@ -653,6 +655,22 @@ func _explain_improvement(tip: Tip, what: ImprovementData) -> void:
 			tip.add("", "Takes the place of %s" % other, UiArt.RED)
 	if level > 0:
 		tip.add("", "Now %s" % what.steps[level - 1].describe(), UiArt.TEXT_DIM)
+
+
+## How many elements the towers use, of those that the Town Hall has room for.
+func _explain_room(tip: Tip, what: ImprovementData) -> void:
+	var used := _improvements.elements_in_use()
+	var room := Progress.element_slots()
+	if room > 0:
+		tip.add("elements", "%d of %d in use%s" % [used.size(), room, "" if used.is_empty() else ": " + ", ".join(
+			used.map(func(other: ImprovementData) -> String: return other.display_name))], UiArt.TEXT_DIM)
+	if _room_problem(what) != "":
+		tip.add_problem(_room_problem(what))
+
+
+func _room_problem(what: ImprovementData) -> String:
+	return _improvements.room_problem(
+		_improvements.next_in(_selection.leading_buildings(), what), what)
 
 
 ## The names of what the selected buildings have now and lose for an improvement.
@@ -2632,7 +2650,7 @@ func _is_locked(action: EntityData) -> bool:
 	if action is ImprovementData:
 		var steps := (action as ImprovementData).steps
 		var level := _level_of(action)
-		return level < steps.size() and steps[level].problem() != ""
+		return level < steps.size() and (steps[level].problem() != "" or _room_problem(action) != "")
 	if action is TechData:
 		var tech := action as TechData
 		return not Progress.knows(tech.id) and (
@@ -2661,6 +2679,9 @@ func _is_dimmed(action: EntityData) -> bool:
 			Progress.problem(action) != "" or _lowering.rest_left() > 0.0
 			or _lowering.raisable(_selection.buildings).is_empty())
 	if action is CommandData:
+		if action == BuildingActions.NO_ELEMENT:
+			return _selection.leading_buildings().all(func(building: Node3D) -> bool:
+				return _improvements.elements_of(building).is_empty())
 		return (
 			(action as CommandData).kind == CommandData.Kind.REPAIR
 			and not _selection.buildings.any(_repairs.is_damaged)
@@ -2671,7 +2692,7 @@ func _is_dimmed(action: EntityData) -> bool:
 		return level == what.steps.size() or _selection.leading_buildings().all(
 			_improvements.is_slot_busy.bind(what)) or (
 			not Economy.can_afford(what.steps[level].cost)
-			or what.steps[level].problem() != ""
+			or what.steps[level].problem() != "" or _room_problem(what) != ""
 		)
 	if action is TechData and _research.problem(action) != "":
 		return true

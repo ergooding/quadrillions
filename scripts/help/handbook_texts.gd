@@ -64,6 +64,8 @@ static func create(data: Resource, types: Dictionary) -> HandbookArticle:
 	elif data is FactionAsset:
 		var asset := data as FactionAsset
 		result.add("Effect", asset.effect_text() + ".")
+		if asset.needs_text() != "":
+			result.add("Elements", asset.needs_text())
 		if not asset.cost.is_empty():
 			result.add("Costs", "%s, out of the stockpile in orbit." % _amounts(asset.cost))
 		elif asset.school != FactionAsset.School.NONE:
@@ -116,6 +118,9 @@ static func _add_building(result: HandbookArticle, data: BuildingData, types: Di
 		result.add("Government", "Policies in force at once: %d. All decrees: %s" % [
 			govern.policy_slots, _names(govern.decrees)
 		])
+		result.add("Elements", "Towers can have %s" % (
+			"none yet" if govern.element_slots == 0 else "%d different one%s at a time" % [
+				govern.element_slots, "" if govern.element_slots == 1 else "s"]))
 	var improvements := PackedStringArray()
 	for what: ImprovementData in data.improvements:
 		var steps := PackedStringArray()

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CommandData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/buildings/command_data.gd" id="command_data"]
+
+[resource]
+script = ExtResource("command_data")
+id = "no_element"
+display_name = "No element"
+description = "Takes the element out, which makes room for another once no tower has it. Nothing is given back."
+hotkey = "N"
+kind = 9

@@ -417,6 +417,8 @@ func _show_offer() -> void:
 			_choose(_first_choice()))
 		if has_doctrines:
 			_add_text(main.rule_text() + ".", UiArt.GREEN)
+			if main.needs_text() != "":
+				_add_text(main.needs_text(), UiArt.TEXT)
 			_add_text(main.description, UiArt.TEXT_DIM)
 		for modifier: FactionAsset in offer.modifiers:
 			var held := _campaign.modifiers.count(modifier)

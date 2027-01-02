@@ -210,6 +210,63 @@ func order(building: Node3D, what: ImprovementData) -> String:
 	return ""
 
 
+## Why these buildings together can't have an improvement because of what others have, or "". Only a
+## few different elements can be in use at once; the Town Hall says how many. What buildings have
+## already stays, also if there is less room later.
+func room_problem(buildings: Array[Node3D], what: ImprovementData) -> String:
+	if Progress.is_open or what.steps[0].element == null:
+		return ""
+	var room := Progress.element_slots()
+	if room == 0:
+		return "Elements need Town Hall II."
+	if _with(elements_in_use(buildings), what).size() > room:
+		return "No room. Take %s out of all towers first." % " or ".join(elements_in_use().map(
+			func(other: ImprovementData) -> String: return other.display_name))
+	# If there is only room once all of these have it, they can't stop halfway.
+	if buildings.size() > 1 and _with(elements_in_use([buildings[0]]), what).size() > room:
+		var cost: Dictionary = {}
+		for building: Node3D in buildings:
+			cost = Economy.sum(cost, what.steps[0].cost)
+		if not Economy.can_afford(cost):
+			return "All %d have to change together, for %s." % [buildings.size(), Economy.describe(cost)]
+	return ""
+
+
+## The elements that buildings have or are getting, apart from some of the buildings.
+func elements_in_use(without: Array = []) -> Array[ImprovementData]:
+	var result: Array[ImprovementData] = []
+	for building: Node3D in BuildGrid.buildings_by_age():
+		if building not in without:
+			for what: ImprovementData in elements_of(building):
+				result = _with(result, what)
+	return result
+
+
+## The same for one building. It can be two while one takes the place of another.
+func elements_of(building: Node3D) -> Array[ImprovementData]:
+	var result: Array[ImprovementData] = []
+	for what: ImprovementData in levels_of(building).keys() + jobs_of(building).keys():
+		if what.steps[0].element != null:
+			result = _with(result, what)
+	return result
+
+
+static func _with(all: Array[ImprovementData], what: ImprovementData) -> Array[ImprovementData]:
+	return all if what in all else all + ([what] as Array[ImprovementData])
+
+
+## Take the element out of a building. Nothing is given back, except for one that is being put in.
+## Returns that.
+func clear_element(building: Node3D) -> Dictionary:
+	var refund: Dictionary = {}
+	var levels := levels_of(building)
+	for what: ImprovementData in elements_of(building):
+		refund = Economy.sum(refund, cancel(building, what))
+		levels.erase(what)
+	set_levels(building, levels)
+	return refund
+
+
 ## Stop working on an improvement and give back what the step cost. Returns those amounts.
 func cancel(building: Node3D, what: ImprovementData) -> Dictionary:
 	if not is_improving(building, what):

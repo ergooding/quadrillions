@@ -7,6 +7,8 @@ const QUARTERMASTER: Speaker = preload("res://resources/speakers/quartermaster.t
 const MAP_SIZE: int = BuildGrid.GRID_SIZE
 ## Pressing a group's number again within this many milliseconds looks at it.
 const DOUBLE_PRESS_TIME: int = 400
+## Milliseconds in which taking out an element has to be asked for again.
+const CLEARING_TIME: int = 3000
 ## Seconds of play between two games that save themselves.
 const AUTOSAVE_TIME: float = 300.0
 ## A game that was saved this many seconds of play ago is as good as the one that is running.
@@ -50,6 +52,9 @@ var _forestry: Forestry = null
 var _gathering: Gathering = null
 var _upgrades: Upgrades = null
 var _improvements: Improvements = null
+## The buildings that are about to lose their element, and until when that can be said again.
+var _clearing: Array = []
+var _clearing_until: int = 0
 var _repairs: Repairs = null
 var _powers: BuildingPowers = null
 var _elevators: Elevators = null
@@ -1238,6 +1243,8 @@ func _on_action_requested(action: EntityData) -> void:
 				_lower(_lowering.lowerable_joined(_selection.buildings))
 			CommandData.Kind.RAISE_JOINED:
 				_raise(_lowering.raisable_joined(_selection.buildings))
+			CommandData.Kind.CLEAR_ELEMENT:
+				_clear_element()
 			CommandData.Kind.GOVERN:
 				_open_government()
 			CommandData.Kind.RALLY:
@@ -1407,6 +1414,10 @@ func _improve(what: ImprovementData) -> void:
 			refund = Economy.sum(refund, _improvements.cancel(building, what))
 		_hud.show_message("Upgrade stopped. Returned %s." % Economy.describe(refund))
 		return
+	var room := _improvements.room_problem(waiting, what)
+	if waiting.size() > 0 and what.steps[0].problem() == "" and room != "":
+		_hud.show_message(room, UiArt.RED)
+		return
 	var started := 0
 	for building: Node3D in waiting:
 		var refusal := _improvements.order(building, what)
@@ -1416,6 +1427,26 @@ func _improve(what: ImprovementData) -> void:
 			_hud.show_message(refusal, UiArt.RED)
 			return
 		started += 1
+
+
+## Take the element out of the selected buildings. It has to be asked for twice, because nothing is
+## given back.
+func _clear_element() -> void:
+	var having := _selection.leading_buildings().filter(func(building: Node3D) -> bool:
+		return not _improvements.elements_of(building).is_empty())
+	if having.is_empty():
+		_hud.show_message("There is no element in it.")
+		return
+	if having != _clearing or Time.get_ticks_msec() > _clearing_until:
+		_clearing = having
+		_clearing_until = Time.get_ticks_msec() + CLEARING_TIME
+		_hud.show_message("Click or press [N] again to take the element out of %s. Nothing is given back." % (
+			"it" if having.size() == 1 else "%d towers" % having.size()), UiArt.RED)
+		return
+	_clearing = []
+	for building: Node3D in having:
+		_improvements.clear_element(building)
+	_hud.show_message("The element is taken out.")
 
 
 func _on_improved(building: Node3D, what: ImprovementData, level: int) -> void:

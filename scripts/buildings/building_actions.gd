@@ -6,7 +6,7 @@
 ##   TechData        research it, upgrades of units (UnitUpgradeData) too
 ##   ShipmentData    launch it, or keep launching it
 ##   CommandData     repair, choose what to shoot at, or point where to gather or walk,
-##                   open the government, or lower and raise it
+##                   open the government, lower and raise it, or take its element out
 ##   ActionPage      open a page with more of these
 ## A page has room for eight (HUD.BUILD_SLOTS), and every letter on it must be different.
 class_name BuildingActions
@@ -20,6 +20,7 @@ const GOVERN: CommandData = preload("res://resources/command_data/govern.tres")
 const LOWER: CommandData = preload("res://resources/command_data/lower.tres")
 const RAISE: CommandData = preload("res://resources/command_data/raise.tres")
 const LOWER_JOINED: CommandData = preload("res://resources/command_data/lower_joined.tres")
+const NO_ELEMENT: CommandData = preload("res://resources/command_data/no_element.tres")
 const RAISE_JOINED: CommandData = preload("res://resources/command_data/raise_joined.tres")
 
 ## Names of the branches of the tech tree, with their icon and letter.
@@ -32,7 +33,8 @@ const BRANCHES: Dictionary = {
 }
 
 ## The same for improvements that share a slot (ImprovementData.slot), which are on a page together.
-const SLOTS: Dictionary = {"element": ["elements", "Element", "E"]}
+## What else is on that page comes last.
+const SLOTS: Dictionary = {"element": ["elements", "Element", "E", [NO_ELEMENT]]}
 
 ## What can go to and from orbit. Supplies can't: they are a limit rather than a stock.
 const CARGO: Array[String] = [Economy.MONEY, Economy.STONE, Economy.TIMBER, Economy.ORGANIC]
@@ -85,7 +87,7 @@ static func _improvements_of(data: BuildingData) -> Array[EntityData]:
 			slots[what.slot] = slots.get(what.slot, []) + [what]
 	for slot: String in slots:
 		var about: Array = SLOTS[slot]
-		result.append(ActionPage.create(about[0], about[1], about[2], slots[slot]))
+		result.append(ActionPage.create(about[0], about[1], about[2], slots[slot] + about[3]))
 	return result
 
 

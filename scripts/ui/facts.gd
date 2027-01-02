@@ -58,6 +58,8 @@ static func numbers_of(data: EntityData) -> Array:
 	var govern := GovernAbility.of(data)
 	if govern != null:
 		_add(result, "government", str(govern.policy_slots))
+		if govern.element_slots > 0:
+			_add(result, "elements", str(govern.element_slots))
 	return result
 
 
