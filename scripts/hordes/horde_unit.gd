@@ -16,11 +16,12 @@ const SAVED: Array[StringName] = [
 	&"stunned_for", &"afraid_for", &"afraid_of", &"steady_for", &"corroded", &"floor_height",
 	&"poison_left", &"poison_rate", &"stung_for", &"stung_by",
 	&"mend_left", &"walked", &"size", &"facing", &"backed",
-	&"trodden", &"trod_at", &"loot_share",
+	&"trodden", &"trod_at", &"loot_strength",
 ]
 
-## How much of its loot it gives. Less for one of a large wave, see WavePlan.loot_share.
-var loot_share: float = 1.0
+## How strong the wave is that it came with, which says how much of its loot it gives, see
+## HordeManager.loot_share. 0 for one that didn't come with a wave.
+var loot_strength: float = 0.0
 
 ## Stats shared by every unit of this type.
 var data: EnemyData = null:

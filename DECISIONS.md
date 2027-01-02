@@ -10,6 +10,11 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2027-01-01
 
+### More money and less organic material from kills
+- **Decided by Evan:** after playing, the cut in "Kills give less, most of all in huge waves" was a little too aggressive on money, and not enough on organic material. The other values feel good.
+- **Result:** in `main` ([#117](https://github.com/ergooding/quadrillions/issues/117)).
+- **Unconfirmed:** the numbers: natives give all their money up to waves of 8 Gun Towers, and all their organic material up to 2 (both were 4). So large waves give about two thirds more money and two fifths less organic material than before. Stone and timber stay, and so does all loot outside of waves.
+
 ### The Pilgrim's Waystation needs Town Hall II
 - **Decided by Evan:** "pilgrim's waystation should require town hall level 2".
 - **Result:** in `main`. Until then, a base stays within the 28 cells around the Town Hall. Waystations that already stand in a saved game stay and keep working.

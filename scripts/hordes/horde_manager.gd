@@ -354,7 +354,7 @@ func _build_spawner() -> void:
 	add_child(_spawner)
 	_spawner.spawn_unit.connect(func(data: EnemyData, at: Vector3) -> void:
 		if spawn(data, at):
-			units.back().loot_share = _spawner.plan.loot_share(_spawner.current_wave_index()))
+			units.back().loot_strength = _spawner.current_wave().strength())
 	_spawner.wave_started.connect(_on_wave_started)
 	_spawner.all_waves_completed.connect(_on_all_waves_completed)
 
@@ -1953,11 +1953,16 @@ func _tear_down(building: NativeBuilding) -> void:
 	native_buildings.remove(building)
 
 
+## The share of a resource in its loot that a native gives. All of it if it didn't come with a wave.
+func loot_share(unit: HordeUnit, type: String) -> float:
+	return _spawner.plan.loot_share(type, unit.loot_strength) if unit.loot_strength > 0.0 else 1.0
+
+
 ## Give the player the loot of one that was killed.
 func _yield(unit: HordeUnit) -> void:
 	var loot := unit.data.roll_loot()
 	for type: String in loot:
-		loot[type] *= unit.loot_share
+		loot[type] *= loot_share(unit, type)
 	if not unit.is_building():
 		_add_tithe(unit, loot)
 	for type: String in loot.keys():
@@ -2024,7 +2029,7 @@ func _die(unit: HordeUnit, looted: bool, blow: Blow = null, lost: float = 0.0) -
 	if crew != null:
 		for i: int in range(crew.count):
 			if spawn(crew.enemy, unit.position, unit.territory):
-				units.back().loot_share = unit.loot_share
+				units.back().loot_strength = unit.loot_strength
 	var ability := BurstAbility.of(unit.data)
 	if ability != null:
 		var torn := Blow.new(Blow.Cause.BLAST)

@@ -1965,12 +1965,12 @@ func _show_native(unit: HordeUnit) -> void:
 		_facts.add("boots", _number(unit.speed))
 	# What killing it yields.
 	for type: String in unit.data.loot:
-		_facts.add(type, "+" + _number(unit.data.loot[type] * unit.loot_share), UiArt.GREEN)
+		_facts.add(type, "+" + _number(unit.data.loot[type] * _horde_manager.loot_share(unit, type)), UiArt.GREEN)
 	for i: int in range(unit.data.loot_choices.size()):
 		var amounts: Dictionary = unit.data.loot_choices[i].amounts
 		for type: String in amounts:
 			_facts.add(type, "+%s%s" % [
-				_number(amounts[type] * unit.loot_share), " or" if i < unit.data.loot_choices.size() - 1 else ""], UiArt.GREEN)
+				_number(amounts[type] * _horde_manager.loot_share(unit, type)), " or" if i < unit.data.loot_choices.size() - 1 else ""], UiArt.GREEN)
 	_show_stats("On fire!" if _burning.is_burning(unit) else "")
 	var doing := "Heading for the Town Hall."
 	if unit.is_building():
