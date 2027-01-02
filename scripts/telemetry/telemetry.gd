@@ -162,6 +162,23 @@ func watch(scene: Node, facts: Dictionary, count: Callable) -> void:
 	_notes.clear()
 
 
+## The run is about to be left. Writes down at once what has gone, because the game once froze there
+## without a trace (#116): the last line says how far it got.
+func leave() -> void:
+	if _file == null or _scene == null:
+		return
+	_note_leaving("begins")
+	for node: Node in _scene.get_children():
+		if not node is TelemetryMark:
+			node.tree_exiting.connect(_note_leaving.bind(String(node.name)), CONNECT_ONE_SHOT)
+
+
+func _note_leaving(what: String) -> void:
+	if _file != null:
+		_note({"leaving": what})
+		_file.flush()
+
+
 ## Start to add up what the Benchmark wants to know.
 func begin_sample() -> void:
 	_sample = Sum.new()

@@ -17,3 +17,4 @@ One line of JSON per second, after one with the computer and the map. Times are 
 - `parts` has every system, and "System/part" is contained in "System".
 - `worst_parts` is there when a frame took more than 40 ms. If they don't add up to `worst`, the time went into the engine, drawing or a script that isn't a system.
 - Lines with a `job` are work in the background, which takes no time from a frame but decides how old the ways of the natives are. The threads do hold up the scripts a little.
+- Lines with `leaving` are written when a run is left: `begins`, then every system once its `_exit_tree` is done, the last one first. If the game froze there, the next system in that order is the one to look at (#116).

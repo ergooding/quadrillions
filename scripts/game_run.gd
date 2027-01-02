@@ -91,6 +91,7 @@ static func open_menu(tree: SceneTree) -> void:
 
 
 static func _change_scene(tree: SceneTree, path: String) -> void:
+	Telemetry.leave()
 	# This clears stale occupancy, health, resources, income and the nav_region
 	# reference before a new scene fills them again.
 	Progress.reset()
