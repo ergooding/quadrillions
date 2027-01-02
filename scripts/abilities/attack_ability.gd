@@ -30,6 +30,15 @@ const USUAL_REACH: float = 1.2
 @export var full_reach: float = 0.0
 @export_range(0.0, 1.0) var far_share: float = 1.0
 
+## The chance that a shot hits, as close as full_reach and at the end of its reach. Of a splash,
+## everybody in it has that chance by themselves. Native buildings are never missed. See
+## Weapon.whom_it_hits. For towers only, as is the next one.
+@export_range(0.0, 1.0) var accuracy: float = 1.0
+@export_range(0.0, 1.0) var far_accuracy: float = 1.0
+
+## What flies in a high arc lands anywhere within so much of its target, at any distance.
+@export var strays: float = 0.0
+
 ## How much further shots reach for every unit of height the target is lower, as a
 ## share of reach. One level of the map is 2.5 high.
 @export var height_bonus: float = 0.1
@@ -179,6 +188,8 @@ const CLIFF_RISE: float = 1.5
 const THROUGH_WIDTH: float = 0.4
 ## Such a shot ends when less than this share of its damage is left.
 const LEAST_THROUGH: float = 0.1
+## A shot that misses hits somebody else this close to its target, if anybody is there.
+const MISS_WIDTH: float = 1.0
 ## A splash ends when less than this share of its force is left.
 const LEAST_SPLASH: float = 0.001
 ## The least that is left of a hit after climbing.
@@ -233,15 +244,37 @@ func share_at(from: Vector3, spot: Vector3, whom: EntityData = null) -> float:
 			Terrain.ground_height(from) - Terrain.ground_height(spot), 0.0)
 	if not weakens():
 		return force
+	var far := _how_far(from, spot)
+	if far <= 0.0:
+		return force * (1.0 if whom == null or not is_better_close()
+			else close_force_against(ArmorAbility.kind_of(whom)))
+	return force * lerpf(1.0, far_share, far)
+
+
+## True if a shot of it can miss.
+func may_miss() -> bool:
+	return accuracy < 1.0 or far_accuracy < 1.0
+
+
+## The chance that it hits somebody at a spot, which falls off over the same ground as its damage.
+func chance_at(from: Vector3, spot: Vector3) -> float:
+	return lerpf(accuracy, far_accuracy, _how_far(from, spot)) if may_miss() else 1.0
+
+
+## How far a spot is on the way from full_reach, which is 0, to the end of its reach, which is 1.
+func _how_far(from: Vector3, spot: Vector3) -> float:
 	var way := spot - from
 	way.y = 0.0
 	var stretch := reach_down(Terrain.ground_height(from) - Terrain.ground_height(spot)) / reach
-	var distance := way.length() / stretch
-	if distance <= full_reach:
-		return force * (1.0 if whom == null or not is_better_close()
-			else close_force_against(ArmorAbility.kind_of(whom)))
-	return force * lerpf(1.0, far_share, clampf(
-		(distance - full_reach) / (reach - full_reach), 0.0, 1.0))
+	return clampf(
+		(way.length() / stretch - full_reach) / maxf(reach - full_reach, 0.001), 0.0, 1.0)
+
+
+## How far from its target what flies in a high arc comes down this time.
+func stray() -> Vector3:
+	if strays <= 0.0:
+		return Vector3.ZERO
+	return Vector3.RIGHT.rotated(Vector3.UP, randf() * TAU) * strays * sqrt(randf())
 
 
 ## The furthest it reaches from a height. No ground is lower than 0.

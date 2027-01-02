@@ -278,11 +278,25 @@ static func _stats_of_attack(
 			"note": "full %s" % UiArt.number(attack.full_reach) if attack.weakens()
 			else "" if attack.least_reach == 0.0 else "from %s" % UiArt.number(attack.least_reach),
 			"gain": _gain(attack.reach, plain.reach),
-			"rows": [[Tip.Fact.new("heavy_shot", "%d%% at full range" % roundi(attack.far_share * 100.0),
-				UiArt.RED)]] if attack.weakens() else [],
+			"rows": _range_rows(attack),
 			"help": "Further from high ground.",
 		},
 	]
+
+
+## What is left of the damage at the end of the range, and how well it aims.
+static func _range_rows(attack: AttackAbility) -> Array:
+	var rows: Array = []
+	if attack.weakens():
+		rows.append([Tip.Fact.new("heavy_shot", "%d%% at full range" % roundi(
+			attack.far_share * 100.0), UiArt.RED)])
+	if attack.may_miss():
+		rows.append([Tip.Fact.new("aim", "%d%% hit, %d%% at full range" % [
+			roundi(attack.accuracy * 100.0), roundi(attack.far_accuracy * 100.0)], UiArt.INK)])
+	if attack.strays > 0.0:
+		rows.append([Tip.Fact.new("aim", "lands up to %s off" % UiArt.number(attack.strays),
+			UiArt.RED)])
+	return rows
 
 
 ## What the damage is good and bad against, and what is counted in.

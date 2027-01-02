@@ -344,6 +344,17 @@ static func _numbers(data: EntityData) -> String:
 		if attack.weakens():
 			lines.append("Does all of its damage up to %s cells away, and less and less beyond, down to %d%% at the end of its range" % [
 				_number(attack.full_reach), roundi(attack.far_share * 100.0)])
+		if attack.may_miss():
+			lines.append("%s with a chance of %d%%%s, and less and less beyond, down to %d%% at the end of its range" % [
+				"Hits" if attack.splash <= 0.0 else "Hits each local in its blast",
+				roundi(attack.accuracy * 100.0),
+				" up to %s cells away" % _number(attack.full_reach) if attack.full_reach > 0.0
+				else " right in front of it", roundi(attack.far_accuracy * 100.0)])
+			if attack.splash <= 0.0:
+				lines.append("A miss hits somebody else close to the target, if anybody is there")
+		if attack.strays > 0.0:
+			lines.append("Comes down anywhere within %s cells of its target, however close that is" % _number(
+				attack.strays))
 		if attack.is_better_close():
 			lines.append("Within those %s cells it does %s times its damage to medium and %s times to heavy armor, before the armor counts" % [
 				_number(attack.full_reach), _number(attack.close_against_medium),

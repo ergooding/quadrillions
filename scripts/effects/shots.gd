@@ -51,6 +51,8 @@ class Shell:
 	var from: Vector3
 	var to: Vector3   # flat
 	var enemy: HordeUnit = null
+	## How far beside its target it comes down.
+	var beside: Vector3
 	var ability: AttackAbility = null
 	var damage: float = 0.0
 	## Of whoever shot it, or null.
@@ -163,7 +165,7 @@ func _physics_process(delta: float) -> void:
 			if shell.enemy.state == HordeUnit.State.DEAD:
 				shell.enemy = null   # it goes on to where that was
 			else:
-				shell.to = shell.enemy.drawn_position()
+				shell.to = shell.enemy.drawn_position() + shell.beside
 	var landed := _shells.filter(func(shell: Shell) -> bool: return shell.age >= shell.ability.air_time)
 	if landed.is_empty():
 		return
@@ -174,6 +176,9 @@ func _physics_process(delta: float) -> void:
 			horde_manager.attacker_id = shell.by_id
 			horde_manager.hit_player(shell.to, shell.damage, shell.ability)
 		else:
+			# Only whoever it comes down on is hit by all of it.
+			if shell.enemy != null and shell.beside.length() > shell.enemy.data.radius:
+				shell.enemy = null
 			horde_manager.strike(
 				shell.enemy, shell.to, shell.damage, shell.ability, shell.to - shell.from,
 				shell.count)
@@ -432,13 +437,14 @@ func launch_at(
 
 
 ## Send off a shell in a high arc. It lands on the enemy after the air_time of the attack, or
-## if that one has died, where it was. Only then does it hurt anybody.
+## if that one has died, where it was. Only then does it hurt anybody. beside is how far it misses by.
 func launch(
 		enemy: HordeUnit, muzzle: Vector3, at: Vector3, damage: float, attack: AttackAbility,
-		count: KillCount = null) -> void:
+		count: KillCount = null, beside: Vector3 = Vector3.ZERO) -> void:
 	var shell := Shell.new()
 	shell.from = muzzle
-	shell.to = at
+	shell.to = at + beside
+	shell.beside = beside
 	shell.enemy = enemy
 	shell.damage = damage
 	shell.count = count

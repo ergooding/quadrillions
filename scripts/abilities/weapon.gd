@@ -174,25 +174,33 @@ func attack(
 			using = _plain
 		shots_fired += 1
 	if using.is_lobbed:
-		shots.launch(enemy, muzzle, at, damage(), using, count)
+		shots.launch(enemy, muzzle, at, damage(), using, count, using.stray())
 		shots_fired += 1
 		if ability.brings_every > 0 and shots_fired % ability.brings_every == 0:
 			var turn := randf() * TAU
 			for i: int in range(ability.brings):
 				var out := Vector3.RIGHT.rotated(Vector3.UP, turn + i * TAU / ability.brings)
 				shots.launch(
-					null, muzzle, at + out * ability.brings_apart, damage(), using, count)
+					null, muzzle, at + out * ability.brings_apart, damage(), using, count,
+					using.stray())
 		return
 	if ability.line > 0.0:
 		var end := horde.pierce(muzzle, at, damage(), using, count)
 		shots.fire(muzzle, end, using, side)
 		return
+	var eye := muzzle if from == Vector3.INF else from
 	var others := (horde.others_in_reach(muzzle, enemy, using) if using.cone <= 0.0
-		else horde.others_in_cone(muzzle if from == Vector3.INF else from, enemy, using))
-	horde.strike(enemy, at, damage(), using, at - muzzle, count, from)
-	if using.goes_through > 0.0:
-		var end := horde.go_through(
-			enemy, muzzle if from == Vector3.INF else from, at, damage(), using, count)
+		else horde.others_in_cone(eye, enemy, using))
+	var aimed_at := enemy
+	enemy = whom_it_hits(aimed_at, at, horde, using, eye)
+	if enemy == null:
+		at = _beside(at)
+	else:
+		if enemy != aimed_at:
+			at = enemy.spot_towards(muzzle)
+		horde.strike(enemy, at, damage(), using, at - muzzle, count, from)
+	if using.goes_through > 0.0 and enemy != null:
+		var end := horde.go_through(enemy, eye, at, damage(), using, count)
 		if end != at:   # it is drawn as far as it flies
 			at = end
 			enemy = null
@@ -208,13 +216,43 @@ func attack(
 		var other := others[i]
 		var spot := other.spot_towards(muzzle)
 		if other.state != HordeUnit.State.DEAD:   # hit before by the same salvo
-			horde.strike(other, spot, damage(), using, spot - muzzle, count, from)
+			var hits := whom_it_hits(other, spot, horde, using, eye)
+			if hits == null:
+				spot = _beside(spot)
+			else:
+				if hits != other:
+					spot = hits.spot_towards(muzzle)
+				horde.strike(hits, spot, damage(), using, spot - muzzle, count, from)
 		if using.is_ranged():
 			shots.fire(
 				muzzle if muzzles.is_empty() else muzzles[(i + 1) % muzzles.size()], spot, using,
 				side, Shots.HIT_HEIGHT, is_heard and muzzles.is_empty())
 	if is_reloading():
 		shots.reload(muzzle, ability)
+
+
+## Whom a shot at somebody hits: them, or if it misses, anybody else close to them, or null. from is
+## where whoever shoots stands. A splash always comes down where it was aimed, and HordeManager
+## decides for everybody in it.
+static func whom_it_hits(
+		enemy: HordeUnit, at: Vector3, horde: HordeManager, attack: AttackAbility,
+		from: Vector3) -> HordeUnit:
+	if not attack.may_miss() or attack.splash > 0.0 or enemy.is_building() or (
+		randf() < attack.chance_at(from, at)
+	):
+		return enemy
+	var height := Terrain.ground_height(from)
+	var near := horde.index.within(at, AttackAbility.MISS_WIDTH).filter(
+		func(other: HordeUnit) -> bool: return (
+			other != enemy and other.state != HordeUnit.State.DEAD and not other.is_building()
+			and attack.can_reach(from, height, other.spot_towards(from))))
+	return null if near.is_empty() else near.pick_random()
+
+
+## Where a shot goes that hits nobody.
+static func _beside(at: Vector3) -> Vector3:
+	return at + Vector3.RIGHT.rotated(Vector3.UP, randf() * TAU) * randf_range(
+		0.5, AttackAbility.MISS_WIDTH)
 
 
 func save(links: SaveLinks) -> Dictionary:

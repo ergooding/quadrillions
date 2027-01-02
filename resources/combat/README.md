@@ -52,6 +52,8 @@ Distances are in cells, times in seconds. **An empty cell means that it doesn't 
 | `damage`, `interval`, `range` | Damage of one hit, time between two, and how far it reaches. For a squad, that is for each member |
 | `full_range` | It does all of its damage up to this close, and less and less beyond. Empty is the same everywhere |
 | `far_share` | The share of its damage that is left at the end of its range, from 0 to 1 |
+| `accuracy`, `far_accuracy` | The chance that a shot hits, from 0 to 1: up to `full_range`, and at the end of its range. In between it falls off evenly, like the damage. With a `blast_radius`, everybody in the blast has that chance by themselves. Otherwise a miss hits somebody else within a cell of the target, if anybody is there. Only in `buildings.csv`, for towers, as is the next one. Empty is 1 |
+| `strays` | For shells in a high arc: they come down anywhere within so many cells of the target. Empty is right on it |
 | `least_range` | It can't hit anything closer than this |
 | `goes_through` | Its shot goes on through those in line behind its target, and this share of its damage is left each time, from 0 to 1. With 0.5 the second takes 50% and the third 25%. Empty stops at the target. Only for towers |
 | `targets` | How many it hits at once, each with its whole damage. Only in `buildings.csv`, as are the next seven, and `goes_through`. Empty is 1 |

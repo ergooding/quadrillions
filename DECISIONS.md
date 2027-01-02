@@ -10,6 +10,17 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2027-01-01
 
+### Towers can miss
+This changes "Towers get the roles Evan gave them" in how well each of them hits.
+- **Decided by Evan:** all towers need miss chances, nothing fancy, tied to the damage falloff if that takes little effort. The Gun Tower and the Scatter Tower miss very rarely overall. The Gun Tower is "accurate over a long range with little accuracy falloff". The Scatter Tower is "incredibly accurate in its close range circle but the accuracy should fall off dramatically". The Mortar is "wildly inaccurate all the time". The Gazer is "relatively inaccurate with a small distance falloff". If it is trivial, there is a chance to hit everything in the area of the target.
+- **Result:** in `main` ([#114](https://github.com/ergooding/quadrillions/issues/114)). `accuracy`, `far_accuracy` and `strays` in the combat tables. The chance falls off over the same ground as the damage.
+- **Unconfirmed:**
+  - The numbers, up close and at the end of the range: Gun Tower 97% and 92%, Scatter Tower 98% and 40%, Gazer 75% and 65%. A Mortar's shell lands anywhere within 2.5 cells of its target, which leaves about 60% of its damage against a small single one.
+  - The Scatter Tower keeps half of its damage at the end of its range (was a fifth), so that damage and accuracy together come to the same fifth.
+  - The Scatter Tower has its chance for everybody in the blast. A miss of a Gun Tower or Gazer hits somebody else within a cell of the target, if anybody is there.
+  - Buildings of the locals are only missed by Mortars. Walking buildings, the Citadel, units and locals don't miss.
+  - Measured in the scripted lane of #104 with a mixed wave of 300, how many got through before and now, without upgrades: 14 mixed towers 140 and 150 (two runs each), 22 Gun Towers 210 and 223, 19 Scatter Towers 261 and 264, 8 Gazers 89 and 92, 6 Mortars 165 and 184. With everything at level III: 14 mixed towers 2 and 8. Against a single tough local, Mortars do about half to two thirds of the damage they did, and Gazers about two thirds.
+
 ### A base uses at most two elements, by the level of the Town Hall
 This adds a limit to "Towers and spikes can be imbued with elements".
 - **Decided by Evan:** "only be allowed two elemental damage types at a time, with them being gated by town hall levels". Level 2 allows one, and any level 3 allows two.

@@ -1413,8 +1413,12 @@ func strike(
 	# Before anybody is hurt, so that the dead fly too.
 	if attack.push != null:
 		explode(at, attack.push, attack.shot_color)
-	if attack.fades():
-		_strike_fading(unit, at, damage, attack, way, count, from)
+	if attack.fades() or attack.splash > 0.0 and attack.may_miss():
+		var first := _strike_fading(unit, at, damage, attack, way, count, from)
+		if attack.may_miss():
+			if first == null:
+				return
+			aimed_at = first
 		unit = null
 	elif attack.splash > 0.0:
 		for other: HordeUnit in index.within(at, attack.splash):
@@ -1547,27 +1551,43 @@ func _middle_of(unit: HordeUnit) -> Vector3:
 
 
 ## The splash of an attack that gets weaker outwards and with everybody it hits. Whom it was aimed
-## at comes first, and then whoever is closest to the middle.
+## at comes first, and then whoever is closest to the middle. Whoever it misses takes nothing of its
+## force. Returns the first one it hits, or null.
 func _strike_fading(
 		unit: HordeUnit, at: Vector3, damage: float, attack: AttackAbility, way: Vector3,
-		count: KillCount, from: Vector3) -> void:
+		count: KillCount, from: Vector3) -> HordeUnit:
 	var hit: Array = []   # [distance, native]
 	var most := attack.most_hit()
-	for other: HordeUnit in index.closest(at, attack.splash, most):
+	# With some to spare for those it misses.
+	var looked_at := most if not attack.may_miss() else mini(
+		ceili(most / maxf(minf(attack.accuracy, attack.far_accuracy), 0.1)), MAX_UNITS)
+	for other: HordeUnit in index.closest(at, attack.splash, looked_at):
 		var distance := other.spot_towards(at).distance_to(at)
 		if other != unit and distance <= attack.splash:
 			hit.append([distance, other])
 	hit.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
 	if unit != null:
 		hit.push_front([0.0, unit])
-	for i: int in mini(hit.size(), most):
-		var other: HordeUnit = hit[i][1]
+	var first: HordeUnit = null
+	var closer := 0
+	for one: Array in hit:
+		if closer >= most:
+			break
+		var other: HordeUnit = one[1]
+		var spot := other.spot_towards(from)
+		if attack.may_miss() and not other.is_building() and (
+			randf() >= attack.chance_at(from, spot)
+		):
+			continue
+		if first == null:
+			first = other
+		var share := attack.splash_share(one[0], closer)
+		closer += 1
 		damage_unit(
-			other,
-			damage * attack.splash_share(hit[i][0], i) * attack.share_at(
-				from, other.spot_towards(from), other.data),
+			other, damage * share * attack.share_at(from, spot, other.data),
 			way if other == unit or attack.push == null else other.drawn_position() - at, attack,
 			count)
+	return first
 
 
 ## A shot from a muzzle past a spot hits everybody along its line. Returns where it ends.
