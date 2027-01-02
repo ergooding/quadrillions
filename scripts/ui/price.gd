@@ -8,6 +8,8 @@ extends RefCounted
 var cost: Dictionary = {}
 ## Supplies it takes up while it lives.
 var population: int = 0
+## Intelligence it takes up while it stands.
+var intelligence: int = 0
 ## Seconds until it is there, or 0 if that isn't known.
 var time: float = 0.0
 ## What it costs to keep, as resource id -> amount per minute.
@@ -27,6 +29,8 @@ static func of(data: EntityData) -> Price:
 	if data is UnitData:
 		result.population = (data as UnitData).population
 		result.time = (data as UnitData).train_time
+	elif data is BuildingData:
+		result.intelligence = (data as BuildingData).intelligence
 	elif data is TechData:
 		result.time = (data as TechData).research_time
 	var keeping := UpkeepAbility.of(data)
@@ -36,7 +40,7 @@ static func of(data: EntityData) -> Price:
 
 
 func is_empty() -> bool:
-	return cost.is_empty() and population == 0 and time <= 0.0 and upkeep.is_empty()
+	return cost.is_empty() and population == 0 and intelligence == 0 and time <= 0.0 and upkeep.is_empty()
 
 
 ## The resources to pay, in the order in which they are always shown.
@@ -52,12 +56,14 @@ func resources() -> Array[String]:
 func is_short_of(type: String) -> bool:
 	if type == Economy.SUPPLIES:
 		return population > 0 and not Economy.can_support(population)
+	if type == Economy.INTELLIGENCE:
+		return not Economy.can_think_for(intelligence)
 	return not Economy.can_afford({type: cost.get(type, 0)})
 
 
 ## Changes whenever it should be drawn differently.
 func signature() -> String:
-	var parts := PackedStringArray([str(cost), str(population), str(time), str(upkeep)])
+	var parts := PackedStringArray([str(cost), str(population), str(intelligence), str(time), str(upkeep)])
 	for type: String in Economy.NAMES:
 		parts.append("1" if is_short_of(type) else "0")
 	return "|".join(parts)

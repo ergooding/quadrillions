@@ -25,6 +25,14 @@ func total_count() -> int:
 	return total
 
 
+## How strong it is, in Gun Towers.
+func strength() -> float:
+	var total: float = 0.0
+	for entry: WaveEntry in entries:
+		total += entry.count * entry.enemy.worth
+	return total
+
+
 ## How crowded the wave makes a gap, see EnemyData.room_taken.
 func room_taken() -> float:
 	var total: float = 0.0

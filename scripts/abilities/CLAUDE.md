@@ -49,7 +49,7 @@ A building, unit, enemy or scattered thing (rocks, trees) is what its parts make
 | `ChargeAbility` | – | – | `FlowCore::step` runs, `HordeManager` strikes; waves only | – |
 | `CrewAbility` | – | – | `HordeManager` | – |
 | `MoveAbility` | `WalkingBuildings` | `UnitManager` | `HordeManager` | – |
-| `IncomeAbility`, `SuppliesAbility` | `Economy` | – | – | – |
+| `IncomeAbility`, `SuppliesAbility`, `IntelligenceAbility` | `Economy` | – | – | – |
 | `ExtractAbility` | `Gathering` | – | – | – |
 | `GatherAbility` | – | `Gathering` | – | – |
 | `UpkeepAbility` | `Economy` | `Economy`, added up by `Training` | – | – |

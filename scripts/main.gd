@@ -787,6 +787,7 @@ func _build_units() -> void:
 	_upgrades.placer = _placer
 	add_child(_upgrades)
 	_placer.upgrades = _upgrades
+	_upgrades.orders_changed.connect(_placer.count_intelligence)
 
 	_lowering = Lowering.new()
 	_lowering.name = "Lowering"

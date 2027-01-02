@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HandbookPage" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/help/handbook_page.gd" id="handbook_page"]
+
+[resource]
+script = ExtResource("handbook_page")
+title = "Intelligence"
+order = 61
+words = PackedStringArray("intelligence")
+text = "Intelligence thinks for your towers. It is not spent: every tower takes up one for as long as it stands, whatever its kind and its upgrades. Walls take up none.
+
+The Town Hall thinks for six towers, and each Habitat for three more. Without room, no more towers can be built. Build Habitats, or demolish a tower that stands in the wrong place, which gives back all it cost.
+
+If a Habitat is lost, the towers stay. But they have to share what is left, so each does less damage, and all of them together do no more than as many as there is Intelligence for. So keep your Habitats behind the towers."

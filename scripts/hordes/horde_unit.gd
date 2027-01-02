@@ -16,8 +16,11 @@ const SAVED: Array[StringName] = [
 	&"stunned_for", &"afraid_for", &"afraid_of", &"steady_for", &"corroded", &"floor_height",
 	&"poison_left", &"poison_rate", &"stung_for", &"stung_by",
 	&"mend_left", &"walked", &"size", &"facing", &"backed",
-	&"trodden", &"trod_at",
+	&"trodden", &"trod_at", &"loot_share",
 ]
+
+## How much of its loot it gives. Less for one of a large wave, see WavePlan.loot_share.
+var loot_share: float = 1.0
 
 ## Stats shared by every unit of this type.
 var data: EnemyData = null:

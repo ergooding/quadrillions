@@ -10,6 +10,22 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2027-01-01
 
+### Intelligence limits the towers, and Habitats feed fewer units
+- **Decided by Evan:** Intelligence is a finite resource that drives how many towers the player can have, and for now a second thing that Habitats provide. Habitats provide significantly fewer supplies.
+- **Why:** it was very cheap to create a huge army after a couple of waves.
+- **Result:** in `main`. It replaces Brain Vats as the source for now ([#65](https://github.com/ergooding/quadrillions/issues/65)). The Town Hall provides enough for six towers, as Evan asked there.
+- **Unconfirmed:** the numbers: 3 Intelligence and 3 supplies per Habitat (was 8 supplies). By Evan's recorded runs, 22 towers stood at wave 3 and 44 at wave 10, with up to 13 Habitats, which now allow 45. A wave of the strength of 20 Gun Towers, about the sixth, takes 5 Habitats. That every tower takes up one, whatever its kind, upgrades none, and walking buildings none. That more levels of the Town Hall add none. That towers stay when it falls short, and do less damage in proportion. That the tutorial asks for two Habitats at first, and 8 Marksmen instead of 12.
+
+### Killed locals don't raise the supplies any more
+- **Decided by Evan:** only buildings give supplies. This changes "There are five resources, and enemies can drop all of them".
+- **Why:** kills raised the limit for good. In one run Habitats gave 72 of 516 supplies, and nearly all the rest came from kills.
+- **Result:** in `main`. Foot soldiers, medics and war machines give one of their other resources instead.
+
+### Kills give less, most of all in huge waves
+- **Decided by Evan:** rein in what kills give in general, because once waves become huge it is hard to spend it all.
+- **Result:** in `main`.
+- **Unconfirmed:** how: waves stronger than 4 Gun Towers give less per native, so that ten times the strength gives about twice as much. By a script, the eighth wave of a Purge gives about 1,900 resources instead of 9,500, and the tenth about 1,500 instead of 12,600. Foot soldiers give 3 organic material and 2 of something else (were 5 and 3). That those outside of waves give as much as before, so that going out pays. That what doctrines add isn't cut.
+
 ### The first wave comes with "HOSTILES INCOMING"
 This replaces the words in "A warning when the first wave starts".
 - **Decided by Evan:** the words, in a font that fits the style of the game. Of three mock-ups, "closer to B but more like the opening title and without a background". B was a hazard sign with heavy red letters. "It must be impacted by the vhs effect".
@@ -2116,6 +2132,8 @@ A right click without dragging is kept for ordering units to move (#3).
 The settlers use organic parts from the native populations to build grotesque abominations that protect the new settlements. This idea guides later units, enemies and names.
 
 ### There are five resources, and enemies can drop all of them
+- **Status:** supplies no longer drop since 2027-01-01, see "Killed locals don't raise the supplies any more". Intelligence is a sixth resource.
+
 Money, stone, timber, supplies and organic material. Drops scale with the enemy type. Base enemies always give organic material and a little of one other resource.
 - **Why:** the player should not easily run out.
 - **Unconfirmed:** supplies are a limit on population, not something that is spent (#4). Deposits never run out. Evan decided on 2026-12-28 that they will (#39).

@@ -140,7 +140,7 @@ var deaths := Deaths.new()
 ## only drawn.
 var _bodies: Array[HordeUnit] = []
 ## Organic material from bonuses that wasn't paid out yet, less than one.
-var _organic_rest: float = 0.0
+var _loot_rest: Dictionary = {}   # resource id -> less than one whole, which waits for the next kill
 ## How many natives have died since the last tithe. See Creed.
 var _since_tithe: int = 0
 ## True for those that a shot through several hits after the first.
@@ -352,7 +352,9 @@ func _build_spawner() -> void:
 	_spawner.native_buildings = native_buildings
 	_spawner.has_room = func() -> bool: return units.size() < MAX_UNITS
 	add_child(_spawner)
-	_spawner.spawn_unit.connect(spawn.bind(null))
+	_spawner.spawn_unit.connect(func(data: EnemyData, at: Vector3) -> void:
+		if spawn(data, at):
+			units.back().loot_share = _spawner.plan.loot_share(_spawner.current_wave_index()))
 	_spawner.wave_started.connect(_on_wave_started)
 	_spawner.all_waves_completed.connect(_on_all_waves_completed)
 
@@ -1934,15 +1936,20 @@ func _tear_down(building: NativeBuilding) -> void:
 ## Give the player the loot of one that was killed.
 func _yield(unit: HordeUnit) -> void:
 	var loot := unit.data.roll_loot()
+	for type: String in loot:
+		loot[type] *= unit.loot_share
 	if not unit.is_building():
 		_add_tithe(unit, loot)
-	if loot.has(Economy.ORGANIC):
-		# A few percent of one kill is less than one whole, so the rest waits for the next.
-		var due: float = (
-			loot[Economy.ORGANIC] * Progress.factor(StatBonus.Stat.ORGANIC_LOOT) + _organic_rest
-		)
-		loot[Economy.ORGANIC] = floori(due + 0.0001)
-		_organic_rest = due - loot[Economy.ORGANIC]
+	for type: String in loot.keys():
+		# Many give less than one whole, so the rest waits for the next.
+		var factor := Progress.factor(StatBonus.Stat.ORGANIC_LOOT) if type == Economy.ORGANIC else 1.0
+		var due: float = loot[type] * factor + _loot_rest.get(type, 0.0)
+		loot[type] = floori(due + 0.0001)
+		_loot_rest[type] = due - loot[type]
+		if loot[type] == 0:
+			loot.erase(type)
+	if loot.is_empty():
+		return
 	Economy.add(loot)
 	unit_looted.emit(unit.drawn_position(), loot)
 
@@ -1996,7 +2003,8 @@ func _die(unit: HordeUnit, looted: bool, blow: Blow = null, lost: float = 0.0) -
 	var crew := CrewAbility.of(unit.data)
 	if crew != null:
 		for i: int in range(crew.count):
-			spawn(crew.enemy, unit.position, unit.territory)
+			if spawn(crew.enemy, unit.position, unit.territory):
+				units.back().loot_share = unit.loot_share
 	var ability := BurstAbility.of(unit.data)
 	if ability != null:
 		var torn := Blow.new(Blow.Cause.BLAST)

@@ -38,6 +38,9 @@ var stat: int = -1
 ## What its owner costs to keep, or null. Unpaid, it does less damage.
 var upkeep: UpkeepAbility = null
 
+## True for a tower, which does less damage while there is too little intelligence. See Economy.wits.
+var thinks: bool = false
+
 ## Counts what it kills, or null. Set by its owner.
 var count: KillCount = null
 
@@ -90,6 +93,8 @@ func damage() -> float:
 	result *= (1.0 + tally()) * (1.0 + stored)
 	if count != null and count.is_tower and Progress.creed.is_offering():
 		result *= 1.0 + Progress.creed.offering_damage
+	if thinks:
+		result *= Economy.wits()
 	return result * upkeep.unpaid_damage if upkeep != null and Economy.is_unpaid else result
 
 

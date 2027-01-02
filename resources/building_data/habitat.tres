@@ -1,14 +1,19 @@
-[gd_resource type="Resource" script_class="BuildingData" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="BuildingData" load_steps=9 format=3]
 
+[ext_resource type="Script" path="res://scripts/abilities/intelligence_ability.gd" id="intelligence_ability"]
 [ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="building_data"]
 [ext_resource type="Script" path="res://scripts/abilities/supplies_ability.gd" id="supplies_ability"]
 [ext_resource type="Script" path="res://scripts/abilities/ability.gd" id="ability"]
 [ext_resource type="Script" path="res://scripts/abilities/sight_ability.gd" id="sight_ability"]
 [ext_resource type="PackedScene" path="res://resources/models/habitat.glb" id="model"]
 
+[sub_resource type="Resource" id="IntelligenceAbility"]
+script = ExtResource("intelligence_ability")
+amount = 3
+
 [sub_resource type="Resource" id="SuppliesAbility"]
 script = ExtResource("supplies_ability")
-amount = 8
+amount = 3
 
 [sub_resource type="Resource" id="SightAbility"]
 script = ExtResource("sight_ability")
@@ -18,7 +23,7 @@ radius = 10.0
 script = ExtResource("building_data")
 id = "habitat"
 display_name = "Habitat"
-description = "Feeds more units."
+description = "Feeds more units, and thinks for more towers."
 category = 0
 hotkey = "F"
 cost = {"money": 60, "timber": 40}
@@ -27,4 +32,4 @@ build_time = 12.0
 color = Color(0.35, 0.7, 0.45, 1)
 model = ExtResource("model")
 height = 1.3
-abilities = Array[ExtResource("ability")]([SubResource("SuppliesAbility"), SubResource("SightAbility")])
+abilities = Array[ExtResource("ability")]([SubResource("SuppliesAbility"), SubResource("IntelligenceAbility"), SubResource("SightAbility")])

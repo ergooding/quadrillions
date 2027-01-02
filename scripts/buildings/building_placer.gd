@@ -50,6 +50,8 @@ enum Step {
 	GOING_AROUND,
 }
 
+const NO_INTELLIGENCE: String = "Not enough Intelligence for another tower. Build a Habitat."
+
 ## How far the cursor must be dragged to turn a building, in cells. A click that slips a little
 ## leaves it as it is.
 const TURN_DISTANCE: float = 1.5
@@ -122,6 +124,13 @@ func _ready() -> void:
 	# Clean up placer state when a building is destroyed by the horde.
 	BuildGrid.building_destroyed.connect(_on_building_destroyed)
 	BuildGrid.site_removed.connect(_on_site_removed)
+	# However a tower comes or goes.
+	BuildGrid.building_registered.connect(count_intelligence.unbind(3))
+	BuildGrid.building_unregistered.connect(count_intelligence.unbind(2))
+	BuildGrid.building_upgraded.connect(count_intelligence.unbind(3))
+	BuildGrid.site_added.connect(count_intelligence.unbind(3))
+	BuildGrid.site_removed.connect(count_intelligence.unbind(1))
+	BuildGrid.site_changed.connect(count_intelligence.unbind(2))
 
 
 ## Begin placement mode for a building type.
@@ -452,7 +461,10 @@ func _make_plan() -> Array[PlannedBuilding]:
 			status = PlannedBuilding.Status.ALREADY_BUILT
 		elif _site_problem(_active_data, cell, faces) != "":
 			status = PlannedBuilding.Status.BLOCKED
-		elif not Economy.can_afford(Economy.multiply(_active_data.cost, count + 1)):
+		elif (
+			not Economy.can_afford(Economy.multiply(_active_data.cost, count + 1))
+			or not Economy.can_think_for(_active_data.intelligence * (count + 1))
+		):
 			status = PlannedBuilding.Status.TOO_EXPENSIVE
 		else:
 			count += 1
@@ -504,6 +516,8 @@ func _refusal(data: BuildingData, cell: Vector2i, faces: int) -> String:
 		return "Not enough %s. A %s costs %s." % [
 			" or ".join(missing), data.display_name, Economy.describe(data.cost)
 		]
+	if not Economy.can_think_for(data.intelligence):
+		return NO_INTELLIGENCE
 	return _site_problem(data, cell, faces)
 
 
@@ -644,6 +658,8 @@ func mount(below: Node3D, data: BuildingData, faces: int = 0) -> String:
 	if BuildGrid.is_site(below):
 		if Progress.problem(data) != "":
 			return Progress.problem(data)
+		if not Economy.can_think_for(data.intelligence - old.intelligence):
+			return NO_INTELLIGENCE
 		if not Economy.try_spend(data.cost):
 			return "Not enough %s." % " or ".join(Economy.missing(data.cost))
 		below.set_meta("facing", faces)
@@ -675,6 +691,14 @@ func unmount(node: Node3D, below: BuildingData, data: BuildingData) -> Dictionar
 		BuildGrid.upgrade_building(node, below)
 		dress(node, below)
 	return Economy.sum(refund, paid)
+
+
+## Tell Economy how much of the intelligence all towers take up, sites and those on order included.
+func count_intelligence() -> void:
+	var total := upgrades.intelligence_to_come() if upgrades != null else 0
+	for building: Node3D in BuildGrid.buildings_by_age() + BuildGrid.sites().keys():
+		total += (building.get_meta("building_data") as BuildingData).intelligence
+	Economy.set_intelligence_used(total)
 
 
 func _change_site(node: Node3D, data: BuildingData) -> void:

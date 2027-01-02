@@ -34,6 +34,7 @@ category = 2
 is_repeated = true
 hotkey = "A"
 cost = {"money": 40, "stone": 20, "timber": 10}
+intelligence = 1
 footprint = Vector2i(1, 1)
 build_time = 5.0
 improvements = Array[ExtResource("improvement_data")]([ExtResource("damage"), ExtResource("speed"), ExtResource("range"), ExtResource("fire"), ExtResource("cold"), ExtResource("lightning"), ExtResource("poison")])

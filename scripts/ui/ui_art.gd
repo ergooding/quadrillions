@@ -729,6 +729,17 @@ static func _paint_icon(image: Image, id: String, color: Color) -> void:
 			fill(image, Rect2i(8, 12, 6, 1), flesh.darkened(0.45))
 			fill(image, Rect2i(11, 18, 2, 3), Color(0.55, 0.85, 0.25))
 			fill(image, Rect2i(18, 16, 2, 2), Color(0.55, 0.85, 0.25))
+		"intelligence":   # a brain in a jar
+			var brain := Color(0.93, 0.56, 0.66)
+			block(image, Rect2i(5, 2, 17, 3), Color(0.55, 0.57, 0.60))
+			block(image, Rect2i(6, 5, 15, 13), Color(0.26, 0.52, 0.50))
+			block(image, Rect2i(8, 7, 11, 8), brain)
+			fill(image, Rect2i(13, 7, 1, 8), brain.darkened(0.5))
+			for y: int in [9, 12]:
+				fill(image, Rect2i(9, y, 3, 1), brain.darkened(0.35))
+				fill(image, Rect2i(15, y, 3, 1), brain.darkened(0.35))
+			fill(image, Rect2i(12, 15, 3, 2), brain.darkened(0.2))
+			block(image, Rect2i(5, 18, 17, 2), Color(0.55, 0.57, 0.60))
 		"supplies":
 			block(image, Rect2i(7, 7, 13, 12), Color(0.70, 0.50, 0.25))
 			fill(image, Rect2i(7, 12, 13, 2), Color(0.38, 0.25, 0.11))

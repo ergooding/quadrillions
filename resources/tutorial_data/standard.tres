@@ -106,13 +106,14 @@ points_to = ExtResource("forestry_station")
 [sub_resource type="Resource" id="supplies_check"]
 script = ExtResource("building_check")
 building = ExtResource("habitat")
+amount = 2
 
 [sub_resource type="Resource" id="supplies"]
 script = ExtResource("step_script")
 id = "supplies"
-title = "Build a Habitat"
-detail = "Open Civic [I] and pick the Habitat [F]. It makes room for more units."
-lines = PackedStringArray("Every unit eats. That's the number with the slash, at the top.", "A Habitat grows dinner in trays. It's leaves, mostly.")
+title = "Build 2 Habitats"
+detail = "Open Civic [I] and pick the Habitat [F]. Each makes room for 3 more units and 3 more towers."
+lines = PackedStringArray("Every unit eats. That's the number with the slash, at the top.", "A Habitat grows dinner in trays. It's leaves, mostly.", "It also does the thinking for the towers. Nobody has told them that we eat the leaves.")
 check = SubResource("supplies_check")
 points_to = ExtResource("habitat")
 
@@ -274,13 +275,13 @@ points_to = ExtResource("damage")
 [sub_resource type="Resource" id="marksmen_check"]
 script = ExtResource("unit_check")
 unit = ExtResource("marksman")
-amount = 12
+amount = 8
 
 [sub_resource type="Resource" id="marksmen"]
 script = ExtResource("step_script")
 id = "marksmen"
-title = "Train 12 Marksmen"
-detail = "Build a second Habitat for more supplies. Then click the Barracks and train 12 Marksmen [M]. Up close they are lost against blades."
+title = "Train 8 Marksmen"
+detail = "Build 2 more Habitats for supplies. Then click the Barracks and train 8 Marksmen [M]. Up close they are lost against blades."
 lines = PackedStringArray("Marksmen shoot from behind the Breakers. Keep them there.", "They can't blink, so somebody does it for them.")
 check = SubResource("marksmen_check")
 points_to = ExtResource("marksman")

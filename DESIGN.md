@@ -19,14 +19,18 @@ The locals are civilizations at different levels of technology, none of which tr
 | Stone | Building, research | Gathered from rocks for a Stone Cutter |
 | Timber | Building, training, research | Gathered from trees for a Forestry Station; clearing dense forest |
 | Supplies | Supporting population (a limit, not spent) | Town Hall and Habitats |
+| Intelligence | Supporting towers (a limit, not spent) | Town Hall and Habitats |
 | Organic material | Training everything but the base unit and workers, research | Killed enemies |
 
-- **The player should not easily run dry.** Any resource can drop from enemies, scaled by enemy type. Base enemies always yield organic material plus a small amount of one other resource. Extraction buildings and their workers cost only money, which always comes in, and a map holds far more than one base gathers. Still, every deposit runs out, so a base has to reach out in time.
+- **The player should not easily run dry.** Any resource that is spent can drop from enemies, scaled by enemy type. The two limits only come from buildings. Base enemies always yield organic material plus a small amount of one other resource. Extraction buildings and their workers cost only money, which always comes in, and a map holds far more than one base gathers. Still, every deposit runs out, so a base has to reach out in time.
 - Stone and timber are gathered by workers of the extraction buildings; see "Gathering". Building over a deposit covers it.
 - Every unit takes up supplies from the moment it is ordered until it dies; large ones take up more. Without room, no more can be trained.
+- **Every tower takes up one Intelligence**, whatever its kind and upgrades, from when it is ordered until it is gone. The Town Hall has 6 at every level, and each Habitat adds 3 Intelligence and 3 supplies. Without room, no more towers can be built.
+- **When Intelligence falls short**, because a Habitat was lost or demolished, towers stay, but each does less damage, so that all of them together do as much as those that there is Intelligence for. So nothing is won by demolishing Habitats. It turns red, and its tooltip says so.
 - **When supplies fall short**, for example because a Habitat was lost or a policy ended, nobody dies. Units hit less hard, and training, building and extraction slow down, by more the more people go short, up to a floor that is reached when half go without. The supplies turn red, and their tooltip says so. `shortage` in the map data has the numbers.
 - **Every gain shows where it comes from**, such as "+6" with the icon of the resource. It floats up over the building or the spot: over the node when a gatherer brings a batch, over the Town Hall and Markets when they pay, over felled trees and finds, and over what is demolished or cancelled when its cost comes back. New supplies show over the Habitat.
 - **What kills yield** adds up in a faint counter over the fight instead, one line per resource, which fades once nothing more comes in.
+- **A large wave gives little more than a small one.** Up to a strength of 4 Gun Towers, about the second wave, its natives give all their loot. Beyond that each gives less, so that a wave ten times as strong gives about twice as much. `full_loot_to` and `loot_falls` in `resources/wave_data/` say how. Natives who aren't part of a wave, such as the guards of settlements and finds, always give all of it, so going out pays.
 - **Prices** stand on the buttons and large in their tooltips, with an icon per resource, and red for what is short. While the player points at something or places it, the top bar shows what it would take under each amount. Otherwise it shows the upkeep per minute there.
 - **Upkeep**: the Strider and the Juggernaut take money every minute for as long as they live, so an army is weighed against walls, which cost nothing to keep. It is collected every 5 seconds. If there isn't enough money, nobody dies and nothing stays owed, but they do half of their damage until it is paid again. The money turns red then, and its tooltip says what upkeep takes. Units that stand alone and workers have none.
 - **Markets** bring in money, but every further one brings in a fifth less than the one before, so that income doesn't snowball.
@@ -450,16 +454,16 @@ A run outside the campaign gets one by its map number. How a civilization fights
 | Role | City-states, kingdoms, industrial nations | What it does | Also drops |
 |---|---|---|---|
 | Light troops | Runner, Skirmisher, Scout | The swarm: small and fast, spread wide, and most of every wave. One takes two shots of a Gun Tower or three of a Scatter Tower without upgrades, and falls to the next, but bites weakly alone | Very little money, stone or timber |
-| Foot soldiers | Spear Guard, Man-at-Arms, Fusilier | Tougher than light troops. Attack what closes their way | A little money, stone, timber or supplies |
+| Foot soldiers | Spear Guard, Man-at-Arms, Fusilier | Tougher than light troops. Attack what closes their way | A little money, stone or timber |
 | Throwers | Discus Thrower, Quarryman, Grenadier | Twice as broad as a foot soldier, medium armor, ten to a tower. Hurl something heavy at walls, towers and units beside their way, without stopping. They get through where light troops fall, so they show which side is too weak | Stone or money |
 | Raiders | City Rider, Outrider, Dispatch Rider | On horses or a motorbike. As fast as light troops, ten to a tower. Out in the world they go for whoever shoots first | Money, or stone or timber |
 | Pikemen | Long Spear, Halberdier, Lance Sapper | Slow, with something very long. The end of whatever is large and comes close | Money, or stone or timber |
 | Heavy troops | Bronze Automaton, Knight, Steam Walker | Medium armor, five to a tower. Few blows, each of which throws whoever stands in front. Best met with Piercing bullets, explosions and spears | A lot of stone or money |
 | Shooters | Archer, Crossbowman, Machine Gunner | Shoot at buildings and units beside their way, without stopping | Timber or money |
 | Fire carriers | Oil Bearer, Powder Carter, Gas Carrier | Burst when they die or get to a building, and set fire to what burns | Money, or more organic material |
-| Medics | Physician, Surgeon, Field Medic | Heal those around them | Money or supplies |
+| Medics | Physician, Surgeon, Field Medic | Heal those around them | Money |
 | Giants | Bronze Colossus, Procession Giant, Wrecking Crane | Worth five towers, and as tall as a house. Every blow shakes the ground, hurts everybody around where it lands and throws them. Comes in every tenth wave, and lives beside some settlements. Breakers, Impalers and Marksmen bring it down | A lot of everything |
-| War machines | Sun Mirror, Covered Ram, Steam Tank | Lead the largest armies, are a match for a tower, break a wall alone, and a crew of light troops gets out when they are destroyed | Money, and a lot of stone, timber or supplies |
+| War machines | Sun Mirror, Covered Ram, Steam Tank | Lead the largest armies, are a match for a tower, break a wall alone, and a crew of light troops gets out when they are destroyed | Money, and a lot of stone or timber |
 
 - None of them leaves its way for anything, so the route preview stays true for all of them.
 - **They come in all sizes**: a light local comes up to the ankle of a giant, a war machine is more than five times as large as one, and no two in a crowd are quite the same. That is only for the eye.

@@ -37,6 +37,7 @@ is_repeated = true
 hotkey = "Z"
 needs_tech = ExtResource("rotary_barrels")
 cost = {"money": 90, "stone": 40, "timber": 40}
+intelligence = 1
 footprint = Vector2i(1, 1)
 build_time = 8.0
 improvements = Array[ExtResource("improvement_data")]([ExtResource("damage"), ExtResource("speed"), ExtResource("range"), ExtResource("fire"), ExtResource("cold"), ExtResource("lightning"), ExtResource("poison")])

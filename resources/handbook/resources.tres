@@ -7,7 +7,7 @@ script = ExtResource("handbook_page")
 title = "Resources"
 order = 50
 words = PackedStringArray("money", "stone", "timber", "resource")
-text = "Four resources are spent, and supplies are a limit. Whatever you gain floats up over the place it comes from.
+text = "Four resources are spent. Supplies and Intelligence are limits, on your units and your towers. Whatever you gain floats up over the place it comes from.
 
 - Money comes in from the Town Hall and Markets. Upgrade a Market to bring in more: to level 2 once the Town Hall has level 2, and to level 3 once it has level 3. The first Market brings in the most, so upgrade that one first.
 - Quarriers bring stone from rocks to a Stone Cutter, and Woodcutters bring timber from trees to a Forestry Station. Each building comes with one and trains more. They go to the nearest deposit first, so build close to it.
@@ -17,4 +17,4 @@ text = "Four resources are spent, and supplies are a limit. Whatever you gain fl
 - Organic material is taken from dead locals.
 - Supply Pods, Fresh Carcasses and Wrecked Haulers lie around on the map. Send any unit beside one, and it takes what is inside after a few seconds. Wrecked Haulers hold the most, and locals guard them.
 
-Locals can drop any of them, and larger ones drop more. Demolishing a building gives its full cost back."
+Locals drop any of the four, and larger ones drop more. In a large wave each of them carries less: a wave ten times as strong gives about twice as much. Those who guard settlements and finds always give all they have. Demolishing a building gives its full cost back."

@@ -87,8 +87,8 @@ const CARD_WIDTH: float = INNER_WIDTH + MARGIN * 2.0
 ## What is selected fills the space between the two in the narrowest window, and no more.
 const INFO_WIDTH: float = 1280.0 - EDGE * 2.0 - SIDE_HEIGHT - CARD_WIDTH
 const PORTRAIT_SIZE := Vector2(100.0, INNER_HEIGHT)
-const RESOURCE_WIDTH: float = 84.0
-const SUPPLIES_WIDTH: float = 106.0
+const RESOURCE_WIDTH: float = 78.0
+const LIMIT_WIDTH: float = 96.0
 const COUNT_WIDTH: float = 59.0
 const BAR_BUTTON: float = 30.0
 const CALL_WIDTH: float = 34.0
@@ -97,7 +97,7 @@ const CALL_WIDTH: float = 34.0
 const PAUSE_SIZE := Vector2(84.0, 46.0)
 ## How wide what tells about the next wave is, and where it and the pause key begin, from the middle.
 const CLOCK_WIDTH: float = 210.0
-const CLOCK_LEFT: float = -66.0
+const CLOCK_LEFT: float = -10.0
 const PAUSE_LEFT: float = CLOCK_LEFT - 8.0 - PAUSE_SIZE.x
 ## Buttons for the units a building is training.
 ## Narrow enough for twelve in a row.
@@ -167,6 +167,7 @@ const RESOURCE_HELP: Dictionary = {
 	Economy.STONE: "From Stone Cutters.",
 	Economy.TIMBER: "From Forestry Stations.",
 	Economy.SUPPLIES: "From the Town Hall and Habitats.",
+	Economy.INTELLIGENCE: "From the Town Hall and Habitats. Every tower takes up some for as long as it stands.",
 	Economy.ORGANIC: "From dead locals.",
 }
 
@@ -1183,9 +1184,10 @@ func _build_top_bar() -> void:
 	var x := 12.0
 	resources.position = Vector2(5.0, 0.0)
 	resources.size = Vector2(
-		RESOURCE_WIDTH * (Economy.NAMES.size() - 1) + SUPPLIES_WIDTH + 5.0, BAR_BUTTON)
+		RESOURCE_WIDTH * (Economy.NAMES.size() - Economy.LIMITS.size())
+		+ LIMIT_WIDTH * Economy.LIMITS.size() + 5.0, BAR_BUTTON)
 	for type: String in Economy.NAMES:
-		var width := SUPPLIES_WIDTH if type == Economy.SUPPLIES else RESOURCE_WIDTH
+		var width := LIMIT_WIDTH if type in Economy.LIMITS else RESOURCE_WIDTH
 		_add_resource(row, type, Rect2(x, 0.0, width, BAR_BUTTON))
 		x += width
 	_build_wave_clock(bar, row)
@@ -1379,6 +1381,11 @@ func _explain_resource(type: String) -> Tip:
 		tip.add("", "%d used of %d" % [Economy.supplies_used, Economy.amount(type)],
 			UiArt.RED if is_short else UiArt.TEXT)
 		return tip.add("", "Everybody is weaker", UiArt.RED) if is_short else tip
+	if type == Economy.INTELLIGENCE:
+		var is_short := Economy.wits() < 1.0
+		tip.add("", "%d used of %d" % [Economy.intelligence_used, Economy.amount(type)],
+			UiArt.RED if is_short else UiArt.TEXT)
+		return tip.add("", "Towers do %s damage" % StatBonus.percent(Economy.wits()), UiArt.RED) if is_short else tip
 	var income := 0.0
 	for building: Node3D in BuildGrid.standing_buildings():
 		if not BuildGrid.is_site(building):
@@ -1891,6 +1898,9 @@ func _refresh_drains() -> void:
 		elif type == Economy.SUPPLIES and price != null and price.population > 0:
 			text = "+%d" % price.population
 			color = UiArt.RED if price.is_short_of(type) else UiArt.TEXT
+		elif type == Economy.INTELLIGENCE and price != null and price.intelligence > 0:
+			text = "+%d" % price.intelligence
+			color = UiArt.RED if price.is_short_of(type) else UiArt.TEXT
 		elif price == null and cost.is_empty() and upkeep.get(type, 0) > 0:
 			text = "-%d/min" % upkeep[type]
 			color = UiArt.RED if Economy.is_unpaid else UiArt.YELLOW
@@ -1908,6 +1918,8 @@ func _suggest_news() -> void:
 		return
 	if Economy.shortage() > 0.0:
 		suggest("Supplies", "There are not enough supplies for everybody.", UiArt.RED)
+	elif Economy.wits() < 1.0:
+		suggest("Intelligence", "There is not enough Intelligence for all towers, so each does less damage. Build a Habitat.", UiArt.RED)
 	elif Economy.is_unpaid:
 		suggest("Upkeep", "There is not enough money for upkeep. Your mobile obstacles hit less hard.", UiArt.RED)
 	if _suggestion_left > 0.0 or not _wave_spawner.enabled or _wave_spawner.is_done():
@@ -1935,12 +1947,12 @@ func _show_native(unit: HordeUnit) -> void:
 		_facts.add("boots", _number(unit.speed))
 	# What killing it yields.
 	for type: String in unit.data.loot:
-		_facts.add(type, "+%d" % unit.data.loot[type], UiArt.GREEN)
+		_facts.add(type, "+" + _number(unit.data.loot[type] * unit.loot_share), UiArt.GREEN)
 	for i: int in range(unit.data.loot_choices.size()):
 		var amounts: Dictionary = unit.data.loot_choices[i].amounts
 		for type: String in amounts:
-			_facts.add(type, "+%d%s" % [
-				amounts[type], " or" if i < unit.data.loot_choices.size() - 1 else ""], UiArt.GREEN)
+			_facts.add(type, "+%s%s" % [
+				_number(amounts[type] * unit.loot_share), " or" if i < unit.data.loot_choices.size() - 1 else ""], UiArt.GREEN)
 	_show_stats("On fire!" if _burning.is_burning(unit) else "")
 	var doing := "Heading for the Town Hall."
 	if unit.is_building():
@@ -2461,6 +2473,9 @@ func _show_building_type(
 	var supplies := SuppliesAbility.of(data)
 	if supplies != null:
 		_facts.add(Economy.SUPPLIES, "+%d" % supplies.amount, UiArt.GREEN)
+	var intelligence := IntelligenceAbility.of(data)
+	if intelligence != null:
+		_facts.add(Economy.INTELLIGENCE, "+%d" % intelligence.amount, UiArt.GREEN)
 	var upkeep := UpkeepAbility.of(data)
 	if upkeep != null:
 		for type: String in upkeep.per_minute:
@@ -2705,11 +2720,17 @@ func _refresh_orders() -> void:
 func _refresh_resources() -> void:
 	_amounts_differ = false
 	for type: String in _resource_labels:
-		var text := str(Economy.amount(type))
+		var amount := Economy.amount(type)
+		# Five digits don't fit.
+		var text := str(amount) if amount < 10000 else "%.1fk" % (floori(amount / 100.0) / 10.0)
 		if type == Economy.SUPPLIES:
 			text = "%d/%s" % [Economy.supplies_used, text]
 			_resource_labels[type].add_theme_color_override(
 				"font_color", UiArt.RED if Economy.shortage() > 0.0 else UiArt.TEXT)
+		elif type == Economy.INTELLIGENCE:
+			text = "%d/%s" % [Economy.intelligence_used, text]
+			_resource_labels[type].add_theme_color_override(
+				"font_color", UiArt.RED if Economy.wits() < 1.0 else UiArt.TEXT)
 		elif type == Economy.MONEY:
 			_resource_labels[type].add_theme_color_override(
 				"font_color", UiArt.RED if Economy.is_unpaid else UiArt.TEXT)
@@ -2719,7 +2740,9 @@ func _refresh_resources() -> void:
 
 func _refresh_affordability() -> void:
 	for data: BuildingData in _build_buttons:
-		var dimmed := not Economy.can_afford(data.cost) or Progress.problem(data) != ""
+		var dimmed := (
+			not Economy.can_afford(data.cost) or not Economy.can_think_for(data.intelligence)
+			or Progress.problem(data) != "")
 		_build_buttons[data].price = Price.of(data)
 		_build_buttons[data].is_locked = Progress.problem(data) != ""
 		if _build_buttons[data].dimmed != dimmed:

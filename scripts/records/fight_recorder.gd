@@ -201,6 +201,7 @@ func _physics_process(delta: float) -> void:
 			"money": Economy.amount(Economy.MONEY), "stone": Economy.amount(Economy.STONE),
 			"timber": Economy.amount(Economy.TIMBER), "organic": Economy.amount(Economy.ORGANIC),
 			"supplies": Economy.amount(Economy.SUPPLIES), "used": Economy.supplies_used,
+			"intelligence": Economy.amount(Economy.INTELLIGENCE), "thinking": Economy.intelligence_used,
 		}})
 	if _write_left <= 0.0 or _letters >= WRITE_SIZE:
 		_write()

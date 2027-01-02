@@ -80,6 +80,8 @@ static func _add_price(result: HandbookArticle, data: EntityData) -> void:
 		parts.append(_amounts(data.cost))
 	if data is UnitData:
 		parts.append("supplies for %d" % (data as UnitData).population)
+	if data is BuildingData and (data as BuildingData).intelligence > 0:
+		parts.append("%d Intelligence" % (data as BuildingData).intelligence)
 	if data is BuildingData and not data.cost.is_empty():
 		parts.append("%s seconds" % _number((data as BuildingData).build_time))
 	elif data is UnitData:
@@ -466,6 +468,9 @@ static func _numbers(data: EntityData) -> String:
 	var supplies := SuppliesAbility.of(data)
 	if supplies != null:
 		lines.append("Provides %d supplies" % supplies.amount)
+	var intelligence := IntelligenceAbility.of(data)
+	if intelligence != null:
+		lines.append("Provides %d Intelligence, for as many towers" % intelligence.amount)
 	var territory := TerritoryAbility.of(data)
 	if territory != null:
 		lines.append("Lets you build within %s cells" % _number(territory.radius))

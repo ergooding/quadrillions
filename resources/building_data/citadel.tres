@@ -1,5 +1,6 @@
-[gd_resource type="Resource" script_class="BuildingData" load_steps=29 format=3]
+[gd_resource type="Resource" script_class="BuildingData" load_steps=31 format=3]
 
+[ext_resource type="Script" path="res://scripts/abilities/intelligence_ability.gd" id="intelligence_ability"]
 [ext_resource type="Script" path="res://scripts/buildings/building_data.gd" id="building_data"]
 [ext_resource type="Script" path="res://scripts/abilities/income_ability.gd" id="income_ability"]
 [ext_resource type="Script" path="res://scripts/abilities/supplies_ability.gd" id="supplies_ability"]
@@ -30,6 +31,10 @@ radius = 28.0
 script = ExtResource("income_ability")
 amounts = {"money": 12}
 interval = 5.0
+
+[sub_resource type="Resource" id="IntelligenceAbility"]
+script = ExtResource("intelligence_ability")
+amount = 6
 
 [sub_resource type="Resource" id="SuppliesAbility"]
 script = ExtResource("supplies_ability")
@@ -72,5 +77,5 @@ color = Color(0.72, 0.72, 0.8, 1)
 has_slab = false
 model = ExtResource("model")
 height = 4.4
-abilities = Array[ExtResource("ability")]([SubResource("IncomeAbility"), SubResource("SuppliesAbility"), SubResource("TrainAbility"), SubResource("GovernAbility"), SubResource("AttackAbility"), SubResource("TerritoryAbility"), SubResource("SightAbility")])
+abilities = Array[ExtResource("ability")]([SubResource("IncomeAbility"), SubResource("SuppliesAbility"), SubResource("IntelligenceAbility"), SubResource("TrainAbility"), SubResource("GovernAbility"), SubResource("AttackAbility"), SubResource("TerritoryAbility"), SubResource("SightAbility")])
 sound = ExtResource("sound_set")

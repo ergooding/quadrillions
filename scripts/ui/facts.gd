@@ -52,6 +52,9 @@ static func numbers_of(data: EntityData) -> Array:
 	var supplies := SuppliesAbility.of(data)
 	if supplies != null:
 		_add(result, Economy.SUPPLIES, "+%d" % supplies.amount, UiArt.GREEN)
+	var intelligence := IntelligenceAbility.of(data)
+	if intelligence != null:
+		_add(result, Economy.INTELLIGENCE, "+%d" % intelligence.amount, UiArt.GREEN)
 	var govern := GovernAbility.of(data)
 	if govern != null:
 		_add(result, "government", str(govern.policy_slots))

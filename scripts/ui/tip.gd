@@ -70,7 +70,7 @@ func add_refund() -> Tip:
 func signature() -> String:
 	var parts := PackedStringArray([title, key, text])
 	if price != null:
-		parts.append(str([price.cost, price.population, price.time, price.upkeep]))
+		parts.append(str([price.cost, price.population, price.intelligence, price.time, price.upkeep]))
 	for row: Array in rows:
 		parts.append("-")
 		for fact: Fact in row:

@@ -9,6 +9,6 @@ order = 60
 words = PackedStringArray("supplies", "population")
 text = "Supplies feed your units. They are not spent: every unit takes up some for as long as it lives, and large abominations take up more.
 
-The Town Hall and Habitats provide them. Without room, nothing more can be trained.
+The Town Hall and Habitats provide them, and nothing else does. A Habitat feeds three, so a large army needs many. Without room, nothing more can be trained.
 
 If there are too few, for example because a Habitat was lost, nobody dies. But units hit less hard, and training, building and extraction slow down, by more the more go short."

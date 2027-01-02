@@ -27,6 +27,13 @@ extends Resource
 @export var free_wait: float = 300.0
 @export var wait_per_wave: float = 480.0
 
+@export_group("Loot")
+## Waves up to this strength, in Gun Towers, give all the loot of their natives. Beyond it each gives
+## less: a wave twice as strong gives 2 to the power of 1 - loot_falls times as much altogether. So
+## with 0 nothing changes, and with 1 no wave gives more than one of this strength.
+@export var full_loot_to: float = 4.0
+@export_range(0.0, 1.0) var loot_falls: float = 0.75
+
 @export_group("Time")
 ## Seconds before the first wave, the others and the final assault. They count from when the
 ## last enemy of the wave before has set out.

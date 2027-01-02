@@ -14,6 +14,9 @@ enum Category { CIVIC, MILITARY, DEFENSIVE }
 ## for one that faces another way. What walks must be as wide as it is deep.
 @export var footprint: Vector2i = Vector2i(1, 1)
 
+## How much of the intelligence it takes up from when it is ordered for as long as it stands (towers).
+@export var intelligence: int = 0
+
 ## Seconds of work it takes one worker to put it up. For the next level of a
 ## building, how long the upgrade takes; that needs no workers.
 @export var build_time: float = 15.0

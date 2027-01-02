@@ -54,7 +54,7 @@ func _process(_delta: float) -> void:
 
 
 func _has_second_line() -> bool:
-	return _price.population > 0 or _price.time > 0.0 or not _price.upkeep.is_empty()
+	return _price.population > 0 or _price.intelligence > 0 or _price.time > 0.0 or not _price.upkeep.is_empty()
 
 
 func _draw() -> void:
@@ -71,6 +71,9 @@ func _draw() -> void:
 	if _price.population > 0:
 		x = _draw_entry(Vector2(x, y), Economy.SUPPLIES, str(_price.population), SMALL,
 			UiArt.RED if _price.is_short_of(Economy.SUPPLIES) else UiArt.TEXT)
+	if _price.intelligence > 0:
+		x = _draw_entry(Vector2(x, y), Economy.INTELLIGENCE, str(_price.intelligence), SMALL,
+			UiArt.RED if _price.is_short_of(Economy.INTELLIGENCE) else UiArt.TEXT)
 	if _price.time > 0.0:
 		x = _draw_entry(Vector2(x, y), "time", "%ss" % UiArt.number(_price.time), SMALL, UiArt.TEXT)
 	for type: String in _price.upkeep:

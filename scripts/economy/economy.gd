@@ -2,8 +2,9 @@
 ## Keeps the player's resources, and pays out what buildings bring in.
 ## Amounts are passed around as dictionaries of resource id -> amount.
 ##
-## Supplies work differently from the rest: they are not spent but set a limit
-## on the population. Training keeps count of the population.
+## Supplies and intelligence work differently from the rest: they are not spent but set a limit,
+## on the population and on the towers. Training keeps count of the population, and BuildingPlacer
+## of the towers.
 extends Node
 
 ## Emitted whenever anything shown about the resources may have changed.
@@ -17,6 +18,10 @@ const STONE := "stone"
 const TIMBER := "timber"
 const SUPPLIES := "supplies"
 const ORGANIC := "organic"
+const INTELLIGENCE := "intelligence"
+
+## Limits, which are never spent or paid for anything.
+const LIMITS: Array[String] = [SUPPLIES, INTELLIGENCE]
 
 ## Seconds between payments of upkeep.
 const UPKEEP_INTERVAL: float = 5.0
@@ -27,6 +32,7 @@ const NAMES: Dictionary = {
 	STONE: "Stone",
 	TIMBER: "Timber",
 	SUPPLIES: "Supplies",
+	INTELLIGENCE: "Intelligence",
 	ORGANIC: "Organic material",
 }
 
@@ -45,10 +51,13 @@ class Producer:
 ## How much of the supplies the population takes up.
 var supplies_used: int = 0
 
+## How much of the intelligence the towers take up, those included that are only ordered.
+var intelligence_used: int = 0
+
 ## True if there wasn't enough for the last upkeep. Weapon makes those who need it hit less hard.
 var is_unpaid: bool = false
 
-## True if nothing costs anything, there is no upkeep and supplies are no limit. For DebugMode.
+## True if nothing costs anything, there is no upkeep and nothing has a limit. For DebugMode.
 var is_free: bool = false:
 	set(value):
 		is_free = value
@@ -58,6 +67,7 @@ var is_free: bool = false:
 var _map: MapData = null
 var _amounts: Dictionary = {}
 var _supplies_total: int = 0
+var _intelligence_total: int = 0
 var _felt_shortage: float = 0.0
 var _unit_upkeep: Dictionary = {}      # resource id -> amount per minute
 var _building_upkeep: Dictionary = {}
@@ -90,8 +100,10 @@ func reset() -> void:
 	_map = null
 	is_free = false
 	supplies_used = 0
+	intelligence_used = 0
 	_amounts.clear()
 	_supplies_total = 0
+	_intelligence_total = 0
 	_felt_shortage = 0.0
 	is_unpaid = false
 	_unit_upkeep = {}
@@ -128,10 +140,13 @@ func _process(delta: float) -> void:
 # Amounts
 # ---------------------------------------------------------------------------
 
-## How much is in store. For supplies, how much population can be supported.
+## How much is in store. For supplies, how much population can be supported, and for intelligence,
+## how many towers.
 func amount(type: String) -> int:
 	if type == SUPPLIES:
 		return supplies_with(Progress.factor(StatBonus.Stat.SUPPLIES))
+	if type == INTELLIGENCE:
+		return _intelligence_total
 	return _amounts.get(type, 0)
 
 
@@ -145,8 +160,8 @@ func add(amounts: Dictionary) -> void:
 	for type: String in amounts:
 		if not NAMES.has(type):
 			push_error("Economy: there is no resource called \"%s\"" % type)
-		elif type == SUPPLIES:
-			_supplies_total += amounts[type]
+		elif type in LIMITS:
+			push_error("Economy: only buildings give %s" % type)
 		else:
 			_amounts[type] = _amounts.get(type, 0) + amounts[type]
 	changed.emit()
@@ -173,6 +188,27 @@ func set_supplies_used(used: int) -> void:
 	if used != supplies_used:
 		supplies_used = used
 		changed.emit()
+
+
+## Say how much of the intelligence the towers take up.
+func set_intelligence_used(used: int) -> void:
+	if used != intelligence_used:
+		intelligence_used = used
+		changed.emit()
+
+
+## True if there is intelligence for this much more.
+func can_think_for(more: int) -> bool:
+	return more <= 0 or is_free or intelligence_used + more <= _intelligence_total
+
+
+## The share of their damage that towers do. All of it, unless there is too little intelligence for
+## them, such as after a Habitat was lost. Then they do as much together as those would that there
+## is enough for.
+func wits() -> float:
+	if intelligence_used <= _intelligence_total or is_free:
+		return 1.0
+	return float(_intelligence_total) / intelligence_used
 
 
 ## How much of the population goes without supplies, from 0 to 1.
@@ -365,6 +401,18 @@ func _change_upkeep(data: BuildingData, count: int) -> void:
 		_building_upkeep = sum(_building_upkeep, multiply(ability.per_minute, count))
 
 
+## A building thinks for more or fewer towers than before.
+func _change_intelligence(building: Node3D, by: int) -> void:
+	_intelligence_total += by
+	if by > 0:
+		gained.emit({INTELLIGENCE: by}, building.position, building)
+
+
+static func _intelligence_of(data: BuildingData) -> int:
+	var ability := IntelligenceAbility.of(data)
+	return ability.amount if ability != null else 0
+
+
 ## A building supports more or fewer supplies than before.
 func _change_supplies(building: Node3D, by: int) -> void:
 	var before := amount(SUPPLIES)
@@ -378,6 +426,7 @@ func _on_building_registered(building: Node3D, data: BuildingData, _cell: Vector
 	var supplies := SuppliesAbility.of(data)
 	if supplies != null:
 		_change_supplies(building, supplies.amount)
+	_change_intelligence(building, _intelligence_of(data))
 	var income := IncomeAbility.of(data)
 	if income != null:
 		var producer := Producer.new()
@@ -398,6 +447,7 @@ func _on_building_upgraded(building: Node3D, old_data: BuildingData, data: Build
 		(supplies.amount if supplies != null else 0)
 		- (old_supplies.amount if old_supplies != null else 0)
 	))
+	_change_intelligence(building, _intelligence_of(data) - _intelligence_of(old_data))
 	# The next delivery comes when it would have, with the new amounts.
 	if _producers.has(building):
 		var producer: Producer = _producers[building]
@@ -411,6 +461,7 @@ func _on_building_unregistered(building: Node3D, data: BuildingData) -> void:
 	var supplies := SuppliesAbility.of(data)
 	if supplies != null:
 		_supplies_total -= supplies.amount
+	_intelligence_total -= _intelligence_of(data)
 	_producers.erase(building)
 	changed.emit()
 

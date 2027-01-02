@@ -12,7 +12,7 @@ The game can be played from the menu to the end of a campaign. Most of it was bu
 | **Swarms**: up to 5000 at once, three civilizations with eleven roles each, from runners to giants | In. A siege by 3000 ran at full speed on a gaming PC in a test without a window, and one by 5000 now costs less than that did; Evan hasn't played one that large yet |
 | **The player's side**: eight kinds of units for armies in sizes up to a tower's worth, the Juggernaut up to ten towers', armies, upgrades for everything | In. Eight more kinds are set aside until each has a job. Who beats whom is a table that a script has fought through, and nobody has played it yet |
 | **Damage and armor**: six physical types of damage, three kinds of armor | In, only tested by scripts. Towers and wall spikes can have fire, cold, lightning or poison since 2026-12-31. Units can't yet. The Gazer, a fourth tower against crowds in light armor, is in since the same day |
-| **Economy**: five resources, gathering, deposits that run out, upkeep | In. Income still needs balancing ([#48](https://github.com/ergooding/quadrillions/issues/48)) |
+| **Economy**: six resources, two of them limits on units and towers, gathering, deposits that run out, upkeep | In. Income still needs balancing ([#48](https://github.com/ergooding/quadrillions/issues/48)) |
 | **Research and government** | In |
 | **Maps**: generated from layers, with height, weather and fire | In. A larger map is wanted ([#44](https://github.com/ergooding/quadrillions/issues/44)) |
 | **Game modes**: Waves, Exploration with fog of war, a campaign of thirteen worlds, debug mode | In. The length and difficulty of a campaign are untested ([#48](https://github.com/ergooding/quadrillions/issues/48)) |

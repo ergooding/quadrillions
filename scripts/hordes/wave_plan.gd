@@ -56,6 +56,12 @@ func wave(index: int) -> WaveData:
 	return _waves[index]
 
 
+## The share of their loot that the natives of a wave give, see WaveSchedule.full_loot_to.
+func loot_share(index: int) -> float:
+	var times := wave(index).strength() / _schedule.full_loot_to
+	return 1.0 if times <= 1.0 else pow(times, -_schedule.loot_falls)
+
+
 func is_assault(index: int) -> bool:
 	return index == _assault_at
 

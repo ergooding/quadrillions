@@ -187,6 +187,11 @@ func _problem(step: Step) -> String:
 	var missing := Economy.missing(_cost_of(step))
 	if not missing.is_empty():
 		return "Not enough %s to put back %s." % [" or ".join(missing), _describe(step)]
+	var towers := 0
+	for entry: Entry in step.entries:
+		towers += entry.data.intelligence
+	if not Economy.can_think_for(towers):
+		return BuildingPlacer.NO_INTELLIGENCE
 	return ""
 
 

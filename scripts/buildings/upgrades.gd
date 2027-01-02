@@ -9,6 +9,8 @@ extends Node
 
 ## Emitted when a building has reached its next level.
 signal upgraded(building: Node3D, data: BuildingData)
+## Emitted when one was ordered, called off or finished.
+signal orders_changed
 
 # Injected by main.gd before add_child.
 var placer: BuildingPlacer = null
@@ -59,6 +61,8 @@ func order(building: Node3D, next: BuildingData) -> String:
 		return Progress.problem(next)
 	if next.is_only_one and _has_the_only_one():
 		return "There can only be one of these at a time."
+	if not Economy.can_think_for(next.intelligence - data.intelligence):
+		return BuildingPlacer.NO_INTELLIGENCE
 	var missing := Economy.missing(next.cost)
 	if not Economy.try_spend(next.cost):
 		return "Not enough %s. The upgrade costs %s." % [
@@ -66,6 +70,7 @@ func order(building: Node3D, next: BuildingData) -> String:
 		]
 	_time_left[building] = next.build_time
 	_next[building] = next
+	orders_changed.emit()
 	return ""
 
 
@@ -103,7 +108,17 @@ func next_of(building: Node3D) -> BuildingData:
 
 func _forget(building: Node3D) -> void:
 	_time_left.erase(building)
-	_next.erase(building)
+	if _next.erase(building):
+		orders_changed.emit()
+
+
+## What all buildings that are being upgraded will take up of the intelligence on top.
+func intelligence_to_come() -> int:
+	var result := 0
+	for building: Node3D in _next:
+		result += _next[building].intelligence - (
+			building.get_meta("building_data") as BuildingData).intelligence
+	return result
 
 
 # ---------------------------------------------------------------------------
@@ -124,3 +139,4 @@ func restore(saved: Dictionary, links: SaveLinks) -> void:
 		_next[building] = next
 		_time_left[building] = saved[number][1]
 		BuildingLook.of(building).show_change(next, 1.0 - _time_left[building] / next.build_time)
+	orders_changed.emit()
