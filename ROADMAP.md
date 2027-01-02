@@ -1,6 +1,6 @@
 # Roadmap
 
-Where the game stands and what is left, as of 2027-01-01. What is planned in detail is in the [issues](https://github.com/ergooding/quadrillions/issues), what it looked like along the way in the [video record](docs/progress/README.md), and how it plays in [DESIGN.md](DESIGN.md).
+Where the game stands and what is left, as of 2027-01-02. What is planned in detail is in the [issues](https://github.com/ergooding/quadrillions/issues), what it looked like along the way in the [video record](docs/progress/README.md), and how it plays in [DESIGN.md](DESIGN.md).
 
 The game can be played from the menu to the end of a campaign. Most of it was built within a week, much of it by agents without anybody to ask, and most of the testing was scripted. So what is missing most is play: whether it is balanced, readable and fun.
 
@@ -15,7 +15,7 @@ The game can be played from the menu to the end of a campaign. Most of it was bu
 | **Economy**: six resources, two of them limits on units and towers, gathering, deposits that run out, upkeep | In. Income still needs balancing ([#48](https://github.com/ergooding/quadrillions/issues/48)) |
 | **Research and government** | In |
 | **Maps**: generated from layers, with height, weather and fire | In. A larger map is wanted ([#44](https://github.com/ergooding/quadrillions/issues/44)) |
-| **Game modes**: Waves, Exploration with fog of war, a campaign of thirteen worlds, debug mode | In. The length and difficulty of a campaign are untested ([#48](https://github.com/ergooding/quadrillions/issues/48)) |
+| **Game modes**: Waves, Exploration with fog of war, a campaign of thirteen worlds on three difficulties, debug mode | In. The length and difficulty of a campaign are untested ([#48](https://github.com/ergooding/quadrillions/issues/48)) |
 | **Doctrines**: 28 strange rules, four of them synergies of elements, and 24 small modifiers that make every campaign a build of its own | In since 2026-12-31, each only tested by scripts. How strong they are together needs playing |
 | **Tutorial**: a first world with the quartermaster explaining the game | In. Only played by a script so far |
 | **Saved games, settings, handbook** | In |

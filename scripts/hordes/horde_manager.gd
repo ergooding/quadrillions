@@ -210,6 +210,8 @@ var _holding := Holding.new()
 var wave_plan: WavePlan = null
 ## Whether the player can call waves early. Set by main.gd before add_child.
 var can_call_waves: bool = false
+## See RunSetup.guards.
+var guards: float = 1.0
 
 ## Set by main.gd. Knows the player's units, for enemies that hurt several at once.
 var unit_manager: UnitManager = null
@@ -275,6 +277,7 @@ func _ready() -> void:
 	native_buildings.name = "NativeBuildings"
 	native_buildings.horde_manager = self
 	native_buildings.map = map
+	native_buildings.guards = guards
 	add_child(native_buildings)
 	_build_spawner()
 	deaths.fluids = fluids

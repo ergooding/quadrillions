@@ -29,6 +29,9 @@ extends Resource
 @export var uprisings: Array[MissionData] = []
 
 @export_group("Danger")
+## What the player picks from for a new campaign, the easiest first, and what is picked at first.
+@export var difficulties: Array[Difficulty] = []
+@export var default_difficulty: Difficulty = null
 ## Strength of the natives in the first ring, and how much each further ring and each cycle
 ## adds.
 @export var first_danger: float = 0.8
@@ -62,6 +65,14 @@ func asset(id: String) -> FactionAsset:
 		if candidate.id == id:
 			return candidate
 	return null
+
+
+## The one with an id, or the hardest: campaigns from before there was a choice were like that.
+func difficulty(id: String) -> Difficulty:
+	for candidate: Difficulty in difficulties:
+		if candidate.id == id:
+			return candidate
+	return difficulties.back()
 
 
 func uprising(id: String) -> MissionData:

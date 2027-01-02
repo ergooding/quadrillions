@@ -17,6 +17,8 @@ const LOOK_INTERVAL: float = 0.25
 # Set by HordeManager before add_child.
 var horde_manager: HordeManager = null
 var map: MapData = null
+## See RunSetup.guards.
+var guards: float = 1.0
 
 ## Every one that stands.
 var standing: Array[NativeBuilding] = []
@@ -82,7 +84,8 @@ func on_hurt(building: NativeBuilding) -> void:
 		other.guard_left = guard.interval
 		var territory := building.settlement.territory()
 		var alive := territory.alive().size()
-		for i: int in range(mini(guard.count, guard.most - alive)):
+		var coming := maxi(roundi(guard.count * guards), 1)
+		for i: int in range(mini(coming, maxi(roundi(guard.most * guards), 1) - alive)):
 			var out := Vector3.RIGHT.rotated(Vector3.UP, randf() * TAU) * (other.data.radius + 0.4)
 			horde_manager.spawn(guard.enemy, other.position + out, territory)
 

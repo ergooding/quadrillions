@@ -1,5 +1,6 @@
-[gd_resource type="Resource" script_class="CampaignRecipe" load_steps=69 format=3]
+[gd_resource type="Resource" script_class="CampaignRecipe" load_steps=73 format=3]
 
+[ext_resource type="Script" path="res://scripts/campaign/difficulty.gd" id="difficulty"]
 [ext_resource type="Script" path="res://scripts/campaign/campaign_recipe.gd" id="campaign_recipe"]
 [ext_resource type="Resource" path="res://resources/world_types/verdant.tres" id="verdant"]
 [ext_resource type="Resource" path="res://resources/world_types/highlands.tres" id="highlands"]
@@ -72,6 +73,9 @@
 [ext_resource type="Resource" path="res://resources/modifiers/longer_arms.tres" id="longer_arms"]
 [ext_resource type="Resource" path="res://resources/modifiers/third_bunks.tres" id="third_bunks"]
 [ext_resource type="Resource" path="res://resources/modifiers/careful_butchery.tres" id="careful_butchery"]
+[ext_resource type="Resource" path="res://resources/difficulties/easy.tres" id="easy"]
+[ext_resource type="Resource" path="res://resources/difficulties/normal.tres" id="normal"]
+[ext_resource type="Resource" path="res://resources/difficulties/hard.tres" id="hard"]
 
 [resource]
 script = ExtResource("campaign_recipe")
@@ -83,6 +87,8 @@ last_civilization = ExtResource("industry")
 civilizations = Array[ExtResource("civilization")]([ExtResource("city_states"), ExtResource("kingdoms"), ExtResource("industry")])
 uprisings = Array[ExtResource("mission_data")]([ExtResource("uprising"), ExtResource("siege")])
 settlements = Array[Vector2i]([Vector2i(1, 2), Vector2i(2, 3), Vector2i(3, 4), Vector2i(4, 5), Vector2i(5, 5)])
+difficulties = Array[ExtResource("difficulty")]([ExtResource("easy"), ExtResource("normal"), ExtResource("hard")])
+default_difficulty = ExtResource("normal")
 first_danger = 0.64
 danger_per_ring = 0.3
 shipping_by_ring = PackedFloat32Array(0.25, 0.5, 0.75, 1)

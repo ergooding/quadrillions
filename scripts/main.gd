@@ -634,6 +634,7 @@ func _build_horde_manager() -> void:
 		_setup.mission
 	)
 	_horde_manager.can_call_waves = _setup.mission.mode.can_call_waves
+	_horde_manager.guards = _setup.guards
 	_horde_manager.map = _map
 	_horde_manager.build_area = _build_area
 	_horde_manager.camera_rig = _camera_rig

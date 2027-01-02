@@ -28,6 +28,8 @@ var recipe: CampaignRecipe = null
 var campaign_seed: int = 0
 ## True if the first world is a tutorial. See lesson.
 var has_tutorial: bool = false
+## How many locals there are everywhere. It stays the same for the whole campaign.
+var difficulty: Difficulty = null
 var cycle: int = 1
 var charters: int = 0
 var stock: Dictionary = {}
@@ -62,10 +64,13 @@ var path: String = PATH
 # Making, saving and loading
 # ---------------------------------------------------------------------------
 
-static func create(new_seed: int, with_tutorial: bool = false) -> Campaign:
+## Without a difficulty it is the one that is picked at first.
+static func create(
+		new_seed: int, with_tutorial: bool = false, p_difficulty: Difficulty = null) -> Campaign:
 	var result := Campaign.new()
 	result.recipe = load(RECIPE) as CampaignRecipe
 	result.campaign_seed = new_seed
+	result.difficulty = p_difficulty if p_difficulty != null else result.recipe.default_difficulty
 	result.has_tutorial = with_tutorial
 	result.charters = result.recipe.charters
 	result.stock = result.recipe.starting_stock.duplicate()
@@ -75,8 +80,8 @@ static func create(new_seed: int, with_tutorial: bool = false) -> Campaign:
 
 ## Make a new campaign the current one. It takes the place of the saved one for good, so ask
 ## the player first if that one has_progress.
-static func begin_new(with_tutorial: bool = false) -> void:
-	current = create(randi_range(1, 999999), with_tutorial)
+static func begin_new(with_tutorial: bool = false, p_difficulty: Difficulty = null) -> void:
+	current = create(randi_range(1, 999999), with_tutorial, p_difficulty)
 	current.save()
 
 
@@ -100,6 +105,7 @@ static func from_data(data: Dictionary, at: String = PATH) -> Campaign:
 	# The seed gives the sector, and the file only what has happened since.
 	var result := create(int(data["seed"]), data.get("has_tutorial", false))
 	result.path = at
+	result.difficulty = result.recipe.difficulty(data.get("difficulty", ""))
 	result.cycle = int(data["cycle"])
 	result.charters = int(data["charters"])
 	result.stock = _whole(data["stock"])
@@ -141,6 +147,7 @@ func to_data() -> Dictionary:
 		"version": VERSION,
 		"seed": campaign_seed,
 		"has_tutorial": has_tutorial,
+		"difficulty": difficulty.id,
 		"cycle": cycle,
 		"charters": charters,
 		"stock": stock,
@@ -316,8 +323,8 @@ func has_progress() -> bool:
 ## How far it is, in a sentence.
 func summary() -> String:
 	var held := worlds.filter(func(world: World) -> bool: return world.is_held()).size()
-	var text := "Your campaign is in cycle %d, with %d %s held and %d %s left" % [
-		cycle, held, "world" if held == 1 else "worlds",
+	var text := "Your campaign on %s is in cycle %d, with %d %s held and %d %s left" % [
+		difficulty.display_name, cycle, held, "world" if held == 1 else "worlds",
 		charters, "charter" if charters == 1 else "charters",
 	]
 	if expedition >= 0:
@@ -363,13 +370,13 @@ func settlements_of(world: World) -> int:
 	return rng.randi_range(amount.x, amount.y)
 
 
-## How strong the natives of a world are now. 1 is like a skirmish.
+## How strong the natives of a world are now, all together. 1 is like a skirmish.
 func danger_of(world: World) -> float:
 	var danger := (
 		recipe.first_danger + recipe.danger_per_ring * world.ring
 		+ recipe.danger_per_cycle * (cycle - 1)
 	)
-	danger *= world.type.danger_factor
+	danger *= world.type.danger_factor * difficulty.locals
 	for asset: FactionAsset in assets():
 		danger *= asset.danger_factor
 	return danger
@@ -466,6 +473,7 @@ func launch(world: World, cargo: Dictionary) -> RunSetup:
 	setup.is_lesson = is_lesson(world)
 	setup.run_seed = world.run_seed
 	setup.danger = danger_of(world)
+	setup.guards = difficulty.locals
 	setup.shipping = shipping_of(world)
 	setup.settlements = settlements_of(world)
 	setup.cargo = expedition_cargo.duplicate()

@@ -12,6 +12,7 @@
 - **A technology is kept only after everything it requires** (`can_keep`), and only by winning. Nothing else may hand one out.
 - **A kind of world** is a file in `resources/world_types/` with a map recipe, weather, waves and missions, and a place in `resources/campaign_data/standard.tres`. Try many seeds of its map, see [the map](../map/CLAUDE.md).
 - **A new world is explored, and a held one defended.** Missions of a kind of world must use a mode that `waits_for_contact`, and the `uprisings` of the recipe one that doesn't.
+- **A difficulty only changes how many locals there are**, by Evan's decision: never their health, damage, timing or what things cost. Whatever puts locals on the map goes by `RunSetup.danger` or `RunSetup.guards`.
 - **Dice have their own seeds.** Don't draw from those of `_make_sector` for something new, or saved sectors change.
 - **The tutorial takes the place of one world** after all dice are rolled (`Campaign.lesson`), so the rest of a sector is the same with and without it.
 - **Held worlds only trickle**, by Evan's decision: the first harvest is what brings in a lot. Don't raise `yields` to match what missions ship.

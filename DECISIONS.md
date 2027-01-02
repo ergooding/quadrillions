@@ -10,6 +10,17 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2027-01-02
 
+### A campaign is easy, normal or hard
+- **Decided by Evan:** a campaign gets simple difficulty settings. The waves as they are now are "hard", with "normal" and "easy" as two steps down. "the lever we should use is entirely quantity-based".
+- **Result:** in `main`. Picked in the New campaign window, as a file in `resources/difficulties/`.
+- **Unconfirmed:**
+  - Normal has 70% of the locals of Hard, and Easy 45%.
+  - It counts for waves, uprisings, groups out in the world and the guards of settlements. The number of settlements, the time between waves, prices and what each local can do stay the same. So do the rules for loot, by which a smaller wave gives a little more per local.
+  - Waves get smaller as on a less dangerous world: fewer of everybody, but a kind that comes at all still comes with at least one. So the first war machine and a lone giant are there on Easy too.
+  - Normal is picked at first. Whoever starts over gets the one they had.
+  - It can't be changed during a campaign. Campaigns from before are on Hard, which is what they were.
+  - Single runs of Waves and Exploration have no choice and stay as they were.
+
 ### Every wave comes with "HOSTILES INCOMING"
 This replaces "once in a run" in "The first wave comes with "HOSTILES INCOMING"" and "A warning when the first wave starts".
 - **Decided by Evan:** each wave gets the alert, not only the first.

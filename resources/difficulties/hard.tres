@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Difficulty" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/difficulty.gd" id="difficulty"]
+
+[resource]
+script = ExtResource("difficulty")
+id = "hard"
+display_name = "Hard"
+description = "The full swarm."
+locals = 1.0

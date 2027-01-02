@@ -8,7 +8,7 @@ const SKIRMISH_MISSION: String = "res://resources/mission_data/skirmish.tres"
 const EXPLORATION_MISSION: String = "res://resources/mission_data/exploration.tres"
 
 const SAVED: Array[StringName] = [
-	&"title", &"run_seed", &"danger", &"shipping", &"settlements", &"cargo", &"stockpile", &"is_expedition", &"is_defense",
+	&"title", &"run_seed", &"danger", &"guards", &"shipping", &"settlements", &"cargo", &"stockpile", &"is_expedition", &"is_defense",
 	&"is_lesson",
 ]
 
@@ -21,6 +21,9 @@ var mission: MissionData = null
 var run_seed: int = 0
 ## The strength of the natives. 1 is normal.
 var danger: float = 1.0
+## How many guards settlements let out, as a share of what their buildings say. Everybody else goes
+## by the danger.
+var guards: float = 1.0
 ## How much of what the mission wants in orbit is asked for. 1 is all of it.
 var shipping: float = 1.0
 ## How many settlements they have, or 0 for as many as the map has good spots for.

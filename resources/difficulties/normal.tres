@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Difficulty" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/campaign/difficulty.gd" id="difficulty"]
+
+[resource]
+script = ExtResource("difficulty")
+id = "normal"
+display_name = "Normal"
+description = "About two thirds as many locals as on Hard."
+locals = 0.7
