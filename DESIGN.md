@@ -158,7 +158,7 @@ Clouds, rain and wind move across the map. They decide how fire spreads (see "Fi
 Building relative to other buildings only works if the player can see the rules, so what is shown must come from the same code that decides what happens.
 
 - **What closes a gap**: most locals fit through any gap of one cell, and large ones need more (see "Room for the large ones" under "How enemies move"). Buildings that touch only at a corner are closed. Walls and towers close up there with a piece of wall, and between other buildings a thin wall post is drawn to show it.
-- **The building area**: everything must be placed within 28 cells of the Town Hall, or within 18 cells of a finished **Pilgrim's Waystation**. That is measured from the middle of the building, and all of what is placed must be inside. A Pilgrim's Waystation must be inside too, so the area grows outward step by step.
+- **The building area**: everything must be placed within 28 cells of the Town Hall, or within 18 cells of a finished **Pilgrim's Waystation**. That is measured from the middle of the building, and all of what is placed must be inside. A Pilgrim's Waystation needs Town Hall II and must be inside too, so the area grows outward step by step.
   - While planning, a blue line runs around the area. While placing, the ground outside is dark, on the minimap too, and what a Pilgrim's Waystation would add, or an unfinished one will, is tinted blue.
   - Locals go for a Pilgrim's Waystation like for other buildings. If it is lost, what was built around it stays and keeps working, but nothing new can be placed there.
   - Units and buildings that walk can go anywhere. An extraction building must stand inside, but its workers go to deposits outside.
@@ -375,7 +375,7 @@ Four kinds, each bad at what another is good at. All are on the Defensive page a
 
 ## Upgrades
 - A building's data file can name its next levels, which are building types of their own with the same `id` and footprint. **If there are several, the player picks one of them**, and the others are out for that building. An upgrade costs resources and time but no workers, and the building keeps working meanwhile. Stopping it gives the full cost back.
-- **The Town Hall** goes to II, which the Factory, Musculature and the first element of towers need, and from there one of three ways, each with room for a second element:
+- **The Town Hall** goes to II, which the Factory, the Pilgrim's Waystation, Musculature and the first element of towers need, and from there one of three ways, each with room for a second element:
   - **Town Hall III** brings in the most money, gets a second policy, and is needed for the great forms of the Juggernaut.
   - **The Citadel** has by far the most health, and shoots.
   - **The Governor's Palace** has room for the largest population and three policies.

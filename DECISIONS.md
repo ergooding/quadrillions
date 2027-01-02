@@ -10,6 +10,10 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2027-01-01
 
+### The Pilgrim's Waystation needs Town Hall II
+- **Decided by Evan:** "pilgrim's waystation should require town hall level 2".
+- **Result:** in `main`. Until then, a base stays within the 28 cells around the Town Hall. Waystations that already stand in a saved game stay and keep working.
+
 ### Towers can miss
 This changes "Towers get the roles Evan gave them" in how well each of them hits.
 - **Decided by Evan:** all towers need miss chances, nothing fancy, tied to the damage falloff if that takes little effort. The Gun Tower and the Scatter Tower miss very rarely overall. The Gun Tower is "accurate over a long range with little accuracy falloff". The Scatter Tower is "incredibly accurate in its close range circle but the accuracy should fall off dramatically". The Mortar is "wildly inaccurate all the time". The Gazer is "relatively inaccurate with a small distance falloff". If it is trivial, there is a chance to hit everything in the area of the target.

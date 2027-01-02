@@ -20,6 +20,7 @@ id = "forward_base"
 display_name = "Pilgrim's Waystation"
 description = "Extends the area you can build in."
 category = 0
+needs_level = 2
 hotkey = "K"
 cost = {"money": 120, "stone": 40, "timber": 40}
 footprint = Vector2i(2, 2)
