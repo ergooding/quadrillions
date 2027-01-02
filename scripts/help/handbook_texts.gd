@@ -467,8 +467,11 @@ static func _numbers(data: EntityData) -> String:
 			guard.count, guard.enemy.display_name, _number(guard.interval), guard.most])
 	var income := IncomeAbility.of(data)
 	if income != null:
-		lines.append("Brings in %s every %s seconds%s" % [
-			_amounts(income.amounts), _number(income.interval),
+		var per_minute: Dictionary = {}   # one delivery can be a fraction
+		for type: String in income.amounts:
+			per_minute[type] = roundi(income.amounts[type] * 60.0 / income.interval)
+		lines.append("Brings in %s a minute%s" % [
+			_amounts(per_minute),
 			", and less for every further one" if income.falloff < 1.0 else ""
 		])
 	var extract := ExtractAbility.of(data)

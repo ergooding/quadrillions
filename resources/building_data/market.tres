@@ -10,7 +10,7 @@
 
 [sub_resource type="Resource" id="IncomeAbility"]
 script = ExtResource("income_ability")
-amounts = {"money": 3}
+amounts = {"money": 4.5}
 interval = 5.0
 falloff = 0.8
 

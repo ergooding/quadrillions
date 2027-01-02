@@ -26,7 +26,7 @@ radius = 28.0
 
 [sub_resource type="Resource" id="IncomeAbility"]
 script = ExtResource("income_ability")
-amounts = {"money": 20}
+amounts = {"money": 30}
 interval = 5.0
 
 [sub_resource type="Resource" id="IntelligenceAbility"]

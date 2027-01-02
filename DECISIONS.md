@@ -10,6 +10,12 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2027-01-02
 
+### The Town Hall and Markets bring in 50% more money
+This takes back part of the cut in "Everybody who fights has a size, measured in Gun Towers", and replaces the amounts in "Markets can be upgraded to bring in more".
+- **Decided by Evan:** both bring in 50% more.
+- **Result:** in `main` ([#118](https://github.com/ergooding/quadrillions/issues/118)). Money a minute, before bonuses: the Town Hall 144, 216 and 360 at its three levels, the Governor's Palace 270, the Citadel 216, and the first Market 54, 81 and 108 at its three levels.
+- **Unconfirmed:** that all levels and both other ways to level 3 rise by the same half. That costs, the steps between the levels of a Market and the fifth less for every further one stay. That the handbook says what they bring in a minute, not in each payment, which can be a fraction now.
+
 ### A campaign is easy, normal or hard
 - **Decided by Evan:** a campaign gets simple difficulty settings. The waves as they are now are "hard", with "normal" and "easy" as two steps down. "the lever we should use is entirely quantity-based".
 - **Result:** in `main`. Picked in the New campaign window, as a file in `resources/difficulties/`.
