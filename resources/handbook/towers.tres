@@ -14,6 +14,8 @@ text = "There are four kinds, and each is bad at what another is good at.
 - The Mortar drops shells from far away, but can't hit anything close. Its explosions throw everybody around them, yours too, but never over a wall or a cliff. That breaks up a crowd and costs it time. The shells do terrible damage to whom they land on, armor or not, but are much weaker with each one hit and further out, so they kill few of a crowd. Put it behind towers that do the killing.
 - The Gazer is an eye with miniguns in its pupil. It mows down light armor, three locals at a time, and hardly scratches the rest. When its rounds are used up it shuts its lid to reload, and whoever is still alive keeps coming. Put something beside it that doesn't blink. It needs Rotary Barrels.
 
+All of them are weaker than a wall, so protect them. The Scatter Tower holds out the longest, because it stands closest. The Gun Tower has half the health of a wall, the Gazer a little less, and the Mortar a quarter. In a wall a tower keeps its own health: if you close every way, they break in there first.
+
 No tower hits every time. The Gun Tower rarely misses, even far away. The Scatter Tower rarely misses right in front of it, and often beyond that. The Gazer misses quite a lot. A miss often hits somebody else in a crowd, so it costs the most against a few large ones. The Mortar's shells come down somewhere around the target, never just where you want them.
 
 Every upgrade has to be researched first, at a Chapel of Trajectories, and then you pay for it at each tower. Heavy Loads opens Damage, Quick Loaders Speed and Long Barrels Range, each up to level II. Ballistics opens level III of all three.

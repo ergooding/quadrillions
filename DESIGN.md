@@ -364,6 +364,7 @@ Four kinds, each bad at what another is good at. All are on the Defensive page a
 
   The Scatter Tower has that chance for everybody in its blast. A bullet of a Gun Tower or Gazer that misses hits somebody else within a cell of the target, if anybody is there. So misses count most against a few, and little in a crowd. Buildings of the locals are only missed by Mortars.
 - More range doesn't change a Mortar's least range.
+- **Every tower is weaker than a wall**, by where its role puts it, so towers need protection. Without research a wall has 4,000 health, a Scatter Tower 3,000, a Gun Tower 2,000, a Gazer 1,600 and a Mortar 1,000. A tower in a wall keeps its own health. On a damaged wall it starts with the same share of it.
 - **A Gazer blinks when it has fired all of its rounds.** Several of them that see the same crowd at once also blink at once, so don't rely on them alone. If nobody was there for as long as it takes to reload, it is full again. Its bullets do only 20% of their damage to medium armor and 10% to heavy armor, and then the armor takes off its share. Each speed upgrade adds a minigun and fits more rounds into the same time. The blink stays as long.
 - **A Gazer fires a narrow stream.** All bullets of a volley stay within a cone of 5 degrees around its target. If fewer than three locals are in it, the other bullets hit the same ones again. It chooses its target anew with each salvo, as the player set. During a salvo it goes on to whoever is closest to where it is aiming, so the stream swings through the crowd.
 - **The eye of a Gazer shows what it does**: it turns to its target at once, and the steel housing follows late. The pupil gets wider with each minigun.
@@ -430,7 +431,7 @@ Enemies flow to the Town Hall like water down a drain. Every cell has a height, 
 
 - **There are no dead ends.** The flow goes around buildings and through gaps, and always leads on. Walls are only attacked where every way is closed, or too narrow for a large local.
 - **Other buildings are targets too**, at a lower priority than the Town Hall. Locals go for one if the way to it is at least 30 cells shorter than the way to the Town Hall (`target_distance` in a building's data file), and go on once it is gone. So buildings outside a long maze, or along it, need protection. The route preview outlines what they attack first. Walls are never targets, and neither are towers that are part of a wall.
-- **Weakest point**: in a closed base, the way in is the one that costs the least time, counting the full health of what stands in it. Damage doesn't change it, so the preview stays true during an attack. **Walls are stronger than any unit**, and than most buildings, so a gap closed by a unit gives way first unless it is a long way around. Towers are as strong as walls.
+- **Weakest point**: in a closed base, the way in is the one that costs the least time, counting the full health of what stands in it. Damage doesn't change it, so the preview stays true during an attack. **Walls are stronger than any unit**, and than most buildings, so a gap closed by a unit gives way first unless it is a long way around. Towers are weaker than walls, so a tower in the wall of a closed base is where they break in.
 - **Room for the large ones**: the size of a local says how wide a gap between buildings it needs. Everybody follows the quickest way that is wide enough, so one maze can lead the swarm and the war machines different ways.
 
   | Size | Gap |
@@ -545,7 +546,7 @@ Everybody who fights has a size, which says how much of a Gun Tower without upgr
 
 This is about strength. How large their bodies are, in seven categories from Tiny to Behemoth, who is in which and what is missing: [size categories](docs/SIZE_CATEGORIES.md).
 
-- **A job goes on top.** It says how long a group that is worth one tower takes to bring one down: from one minute, for those made to strike, to five, for those made to take hits, who are tougher for it. Those who hit many at once do half the damage.
+- **A job goes on top.** It says how long a group that is worth one tower takes to bring down a wall: from one minute, for those made to strike, to five, for those made to take hits, who are tougher for it. Those who hit many at once do half the damage.
 - **Three light locals beat one Stalker or Marksman**, and two don't.
 - **Everybody can damage a wall, but few can break one alone.** A single attacker only wears it down to a tenth of its health. As soon as a second one has hit it within four seconds, it can fall. Large to huge ones, and those made for sieges, break it alone: war machines, fire carriers and the Breaker.
 - **Each size needs a step of its own**: nothing, then Grafting, the Factory with Town Hall II, Musculature, Symbiosis with Town Hall III, and Apotheosis. Of the last forms of the Juggernaut there can only be one at a time.

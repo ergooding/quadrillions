@@ -17,7 +17,7 @@ A building is a data file made of parts. Read [the building blocks](../abilities
 
 Those that share a `slot`, such as the elements of a tower, take each other's place and get a page of buttons. How many different elements a base can use depends on the Town Hall: ask `Improvements.room_problem` before putting one in.
 
-**What can go on top of a building**, such as a tower on a wall, is listed in its `can_carry`. It must have the same footprint, and be as strong as what carries it.
+**What can go on top of a building**, such as a tower on a wall, is listed in its `can_carry`. It must have the same footprint. It keeps the share of its health when it goes up or comes off, because towers are weaker than walls.
 
 **Actions** follow from the parts of a building, in `BuildingActions.of`. `CommandData` is for what isn't training, upgrading and so on, such as repairing.
 

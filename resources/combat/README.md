@@ -17,16 +17,16 @@ If something is wrong in a table, a run says so in red above the console when it
 
 ## How health and damage are worked out
 
-The Gun Tower without upgrades is the measure: its health and its damage per second are in `buildings.csv`. For a type with a `size` and a `job`, an empty `health` or `damage` is worked out:
+The Gun Tower without upgrades is the measure for damage per second, and a wall for how long something stands. Both are in `buildings.csv`. For a type with a `size` and a `job`, an empty `health` or `damage` is worked out:
 
 - **Health** is its worth × the damage per second of a tower × `siege_time`. So a tower takes that long to kill as many as are worth one tower.
-- **Damage** is such that they take `siege_time` seconds to bring the tower down, with what the armor of buildings does to their type of damage counted in, times the `damage_share` of the job.
+- **Damage** is such that as many as are worth one tower take `siege_time` seconds to bring a wall down, with what the armor of buildings does to their type of damage counted in, times the `damage_share` of the job.
 
 So `siege_time` is the dial between tough and slow (300) and frail and quick (60). To give one type its own number, fill in the cell. A whole size or job is changed in its own table.
 
 | Column of `jobs.csv` | Meaning |
 |---|---|
-| `siege_time` | Seconds that a group worth one tower takes to bring one down |
+| `siege_time` | Seconds that a group worth one tower takes to bring down a wall |
 | `damage_share` | 0.5 for those who hit many at once |
 | `breaks_walls` | `yes` if one alone can break a wall |
 | `heavier` | So many kinds of armor heavier than its size says |

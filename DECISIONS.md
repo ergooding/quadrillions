@@ -14,6 +14,18 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 - **Decided by Evan:** "pilgrim's waystation should require town hall level 2".
 - **Result:** in `main`. Until then, a base stays within the 28 cells around the Town Hall. Waystations that already stand in a saved game stay and keep working.
 
+### Towers are weaker than walls, each by its role
+This replaces "Towers are as strong as walls" in "Towers can be parts of walls, like turrets". Towers still go on walls.
+- **Decided by Evan:** "towers should have lower health than walls to incentivize protecting them. they should also have health aligned with their role and the position that role lends to".
+- **Result:** in `main` ([#115](https://github.com/ergooding/quadrillions/issues/115)).
+- **Unconfirmed:**
+  - The numbers, where a wall has 4,000: Scatter Tower 3,000, because it has to stand right at the gap. Gun Tower 2,000, because it reaches 8 cells and can stand a little behind. Gazer 1,600, because it covers the way from the side and something should stand beside it. Mortar 1,000, because it can't hit what is close and belongs behind everything.
+  - A tower in a wall keeps its own health, so it is the weak point of a closed base. As before, locals leave it alone as long as there is another way that is wide enough, except for those who shoot at buildings on their way.
+  - Dressed Stone, Buttresses and Steel Core strengthen towers and walls alike, so no tower gets ahead of a wall with the same research.
+  - A tower that is put on a damaged wall starts with the same share of its health, and the wall gets that share back when the tower comes off.
+  - "How long a group takes to bring down a tower", by which the damage of everybody is set, now means a wall. So nobody's damage changed, and towers fall faster.
+  - Measured in a scripted lane with 20 towers without upgrades, before and now. Closed at both ends: the seventh wave got through after 60 to 65 seconds, now 27 to 28, with a Mortar in the wall as the first to fall. The fourth wave didn't get through in 130 seconds, now after 36. Open: about as many got through, but 8 towers fell to the seventh wave, where it was none.
+
 ### Towers can miss
 This changes "Towers get the roles Evan gave them" in how well each of them hits.
 - **Decided by Evan:** all towers need miss chances, nothing fancy, tied to the damage falloff if that takes little effort. The Gun Tower and the Scatter Tower miss very rarely overall. The Gun Tower is "accurate over a long range with little accuracy falloff". The Scatter Tower is "incredibly accurate in its close range circle but the accuracy should fall off dramatically". The Mortar is "wildly inaccurate all the time". The Gazer is "relatively inaccurate with a small distance falloff". If it is trivial, there is a chance to hit everything in the area of the target.
@@ -1743,7 +1755,7 @@ They are targets like the Town Hall, but at a lower priority.
 
 ### Towers can be parts of walls, like turrets
 - **Why:** Evan's request, after hearing that towers in a line of walls had become its weak points. It fits the mazing below.
-- **Result:** in `main`. Towers are as strong as walls, and can be placed on a wall, finished or not. The wall closes up around them.
+- **Result:** in `main`. Towers are as strong as walls (replaced since: see "Towers are weaker than walls, each by its role"), and can be placed on a wall, finished or not. The wall closes up around them.
 - **Unconfirmed:** that all three types can, that a tower next to a wall closes up with it in the same way, and that it costs its full price on top of the wall's. That a wall that stands keeps closing the way while the tower goes up, and that this needs no workers, like an upgrade. That lines of walls pass over towers, and that undo takes the tower off and leaves the wall.
 
 ### Policies have a window of their own

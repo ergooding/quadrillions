@@ -100,8 +100,8 @@ static var _data: Dictionary = {}   # EntityData -> true
 static var _sizes: Dictionary = {}
 static var _jobs: Dictionary = {}
 static var _armors: Dictionary = {}
-## The Gun Tower that everything is measured by.
-static var _tower_health: float = 1.0
+## What everything is measured by: how long a wall stands, and what a Gun Tower does.
+static var _wall_health: float = 1.0
 static var _tower_per_second: float = 1.0
 
 
@@ -122,8 +122,9 @@ static func apply() -> void:
 		if not _armors.has(kind):
 			problems.append("armor.csv: \"%s\" has no row" % kind)
 			_armors[kind] = {}
-	var tower: Dictionary = _rows_of("buildings.csv", []).get("tower", {})
-	_tower_health = maxf(float(tower.get("health", "1")), 1.0)
+	var buildings := _rows_of("buildings.csv", [])
+	var tower: Dictionary = buildings.get("tower", {})
+	_wall_health = maxf(float(buildings.get("wall", {}).get("health", "1")), 1.0)
 	_tower_per_second = maxf(float(tower.get("damage", "1")), 0.1) / maxf(
 		float(tower.get("interval", "1")), 0.1)
 	for table: String in TABLES:
@@ -219,8 +220,8 @@ static func _apply_table(table: String, folder: String) -> void:
 		problems.append("%s: \"%s\" has no row" % [table, name])
 
 
-## Health and damage from the size and the job. A group that is worth one Gun Tower takes the
-## tower down in the siege time of the job, and the tower would need as long for the group. What
+## Health and damage from the size and the job. A group that is worth one Gun Tower takes a
+## wall down in the siege time of the job, and the tower would need as long for the group. What
 ## the armor of buildings takes off its type of damage is made up for. Returns what is wrong.
 static func _measure(data: EntityData, row: Dictionary) -> PackedStringArray:
 	data.worth = 0.0
@@ -252,7 +253,7 @@ static func _measure(data: EntityData, row: Dictionary) -> PackedStringArray:
 		for type: int in attack.types:
 			let_through += 1.0 - float(_armors["building"].get(DAMAGE_TYPES[type], "0")) * 0.01
 		attack.damage = snappedf(
-			one * _tower_health / siege_time * float(job["damage_share"]) * attack.interval
+			one * _wall_health / siege_time * float(job["damage_share"]) * attack.interval
 			/ (let_through / attack.types.size()), 0.01)
 	return []
 

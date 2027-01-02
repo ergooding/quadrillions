@@ -447,13 +447,17 @@ func _feel_neighbors(area: Rect2i) -> void:
 
 
 ## Make a building its next level, with the same footprint. It keeps the damage it
-## has taken.
+## has taken. What goes on top of another, or comes off it, can be much weaker, so it keeps the
+## share of its health instead.
 func upgrade_building(building: Node3D, data: BuildingData) -> void:
 	var old_data: BuildingData = building.get_meta("building_data")
 	building.set_meta("building_data", data)
 	var before: float = _full[building]
 	_full[building] = _full_health_now(building)
-	_health[building] += _full[building] - before
+	if old_data.can_carry.has(data) or data.can_carry.has(old_data):
+		_health[building] *= _full[building] / before
+	else:
+		_health[building] += _full[building] - before
 	if not is_walking(building):
 		_feel_neighbors(footprint_of(building))
 	building_upgraded.emit(building, old_data, data)
