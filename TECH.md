@@ -95,7 +95,7 @@ Rationale:
 
 ### Horde rendering/perf
 - Horde units are data (position, health, state) driving `MultiMeshInstance3D` transforms — not one scene-tree node per unit — to keep hundreds/thousands of units cheap.
-- `HordeManager.MAX_UNITS` is 5000. Above `MOVED_AT_ONCE` (600), enemies take turns and move by a longer step. All attackers find enemies through a grid of buckets, never by going through the list.
+- `HordeManager.MAX_UNITS` is 5000. Above `MOVED_AT_ONCE` (600), enemies take turns and move by a longer step. Whoever waited so long that this is more than `LONGEST_STEP` (0.75 cells, in `flow_core.cpp`) goes in several, or they would land in rocks or behind walls. All attackers find enemies through a grid of buckets, never by going through the list.
 - Moving enemies in threads was tried and was no faster, because GDScript threads wait for each other. So what all of them do in every tick is in C++. `Swarm` holds the numbers of every native (`SwarmBody`, which `HordeUnit` extends by way of `FlowBody`), and `FlowCore.move_swarm` moves all of a type in one call. `Swarm` also runs the clocks of the weapons, finds targets for natives and towers, moves the thrown and the dead (`FlightCore`), and writes the pictures for the graphics card. GDScript goes through those that something happens to: who strikes, shoots, mends, bursts or dies.
 - **A native that attacks a building** looks for a better target every 8th tick, or when it can strike, not in every tick.
 - **`max_physics_steps_per_frame` is 2** (was 8). Once a tick takes longer than 16 ms, Godot makes up for lost time with more ticks per picture, which makes the next picture later still. With 8 that ended at 3 to 6 pictures per second. With 2 the game slows down instead.

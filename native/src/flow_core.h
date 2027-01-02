@@ -94,6 +94,7 @@ private:
 	const float *cost = nullptr, *drag = nullptr, *slide = nullptr;
 	const uint8_t *ground_tight = nullptr;
 	double climb = 0.0, momentum = 0.0, spread = 0.0, run_up = 0.0, faster = 1.0;
+	double least_drag = 1.0;
 	bool charges = false;
 	int needs_gap = 1, likes_gap = 1; // in cells
 
@@ -133,6 +134,7 @@ private:
 	int clearing_at(int i, const Surface &surface) const;
 
 	int index_of(double x, double y) const;
+	bool is_inside(int i) const;
 	bool is_free(int x, int y) const;
 	bool may_enter(int x, int y, bool squeezes) const;
 	bool is_wall(const Vector2 &at, bool squeezes = true) const;

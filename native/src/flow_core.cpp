@@ -15,6 +15,9 @@ namespace quadrillions {
 constexpr int LINE_LENGTH = 80;
 // And how many cells from it at most they press on.
 constexpr int PRESSES_WITHIN = 12;
+// Nobody goes further than this many cells in one step. What is in the way is only looked at where a
+// step ends and in the cells beside where it starts, so it has to stay below 1.
+constexpr double LONGEST_STEP = 0.75;
 
 namespace {
 
@@ -102,6 +105,10 @@ void FlowCore::set_ground(
 	cost_array = p_cost;
 	drag_array = p_drag;
 	slide_array = p_slide;
+	least_drag = 1.0;
+	for (int i = 0; i < cells; i++) {
+		least_drag = std::min(least_drag, double(p_drag[i]));
+	}
 	ground_tight_array = p_tight;
 	cost = cost_array.ptr();
 	drag = drag_array.ptr();
@@ -211,7 +218,7 @@ int FlowCore::building_ahead(const Vector3 &at) {
 }
 
 int FlowCore::building_ahead_of(int i) {
-	if ((tight[i] == 0 && !is_near_narrow(i)) || walls[i] > 0.0f) {
+	if ((tight[i] == 0 && !is_near_narrow(i)) || is_inside(i)) {
 		return -1;
 	}
 	const Surface &surface = surface_at(i);
@@ -263,6 +270,11 @@ int FlowCore::clearing_at(int i, const Surface &surface) const {
 
 int FlowCore::index_of(double x, double y) const {
 	return std::clamp(int(std::floor(y)), 0, size - 1) * size + std::clamp(int(std::floor(x)), 0, size - 1);
+}
+
+// True for cells that nobody can be in: buildings, and ground that is closed.
+bool FlowCore::is_inside(int i) const {
+	return walls[i] > 0.0f || cost[i] == 0.0f;
 }
 
 bool FlowCore::is_free(int x, int y) const {
@@ -410,7 +422,12 @@ void FlowCore::carry(SwarmBody &native, const float *heights, double spread_spee
 	body.speed = native.speed;
 	body.run = native.run;
 	body.heading = native.heading;
-	step(body, time);
+	// In a large swarm it can be long until somebody's turn comes.
+	const double fastest = std::max(body.speed * (charges ? std::max(faster, 1.0) : 1.0) / least_drag, double(body.velocity.length()));
+	const int steps = std::max(int(std::ceil(fastest * time / LONGEST_STEP)), 1);
+	for (int i = 0; i < steps; i++) {
+		step(body, time / steps);
+	}
 	const double pace = body.velocity.length();
 	native.position = Vector3(body.at.x, 0.0f, body.at.y);
 	native.velocity = Vector3(body.velocity.x, 0.0f, body.velocity.y);
@@ -471,7 +488,7 @@ Array FlowCore::follow(
 
 void FlowCore::step(Body &body, double delta) {
 	const int i = index_of(body.at.x, body.at.y);
-	if (walls[i] > 0.0f) {
+	if (is_inside(i)) {
 		step_out(body, delta);
 		return;
 	}
@@ -613,7 +630,7 @@ void FlowCore::round_corner(Body &body, int own, double distance, bool squeezes)
 	body.velocity = (target - from).normalized() * float(std::min(body.speed, double(body.velocity.length())));
 }
 
-// A building was put on top of the body. Go to the nearest free cell.
+// A building was put on top of the body, or it got into closed ground. Go to the nearest free cell.
 void FlowCore::step_out(Body &body, double delta) const {
 	const int cell_x = int(std::floor(body.at.x)), cell_y = int(std::floor(body.at.y));
 	Vector2 best = body.at;
