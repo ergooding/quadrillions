@@ -10,6 +10,12 @@ Add an entry when a choice is made. If a later choice replaces it, add a new ent
 
 ## 2027-01-01
 
+### The first wave comes with "HOSTILES INCOMING"
+This replaces the words in "A warning when the first wave starts".
+- **Decided by Evan:** the words, in a font that fits the style of the game. Of three mock-ups, "closer to B but more like the opening title and without a background". B was a hazard sign with heavy red letters. "It must be impacted by the vhs effect".
+- **Result:** in `main` ([#111](https://github.com/ergooding/quadrillions/issues/111)). The letters are those of the title in the main menu, just as large, in red with a dark edge, and they are on the drone feed like it.
+- **Unconfirmed:** that F3 turns the effect off there too, like for the title. That it still comes only once in a run, flashes as before, and is a little further down.
+
 ### Giants pass each other on the way, and only go where they can drive
 This changes "Giants are hard barriers for each other", which made groups hold themselves up.
 - **Decided by Evan:** "the wheeled units seem to end up blocking their own way more than successfully moving". Evan agreed to let giants overlap briefly while driving, but not while fighting, holding or dug in, and to send units only where they can drive.
@@ -1371,6 +1377,8 @@ All natives can attack all of the player's units and buildings, and look for ano
 - **Unconfirmed:** that a unit that doesn't close the way draws only two natives of a wave at a time, from up to 16 cells, so that the rest stay on the route that the preview shows. That building sites aren't targets, and nobody is while riding an elevator.
 
 ### A warning when the first wave starts
+The words were replaced on 2027-01-01, see the entry about "HOSTILES INCOMING".
+
 "The locals have been alerted to your presence" flashes across the view when the first wave sets out, and never again in that run.
 - **Decided by Evan:** the words, roughly, and that it comes only once.
 - **Result:** in `main`.

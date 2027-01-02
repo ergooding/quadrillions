@@ -174,6 +174,10 @@ const RESOURCE_HELP: Dictionary = {
 const MESSAGE_TIME: float = 5.0
 ## Large words flash this often, take this many seconds to come or go, and then stay for a while.
 const FLASHES: int = 3
+## As large as the title in the main menu. There is room for about 20 letters in the narrowest window.
+const FLASH_SCALE: float = 8.0
+## How far down the window it is, as a share of its height.
+const FLASH_HEIGHT: float = 0.25
 const FLASH_TIME: float = 0.35
 const FLASH_STAYS: float = 3.0
 ## Seconds in which a second press of Demolish does it.
@@ -1598,17 +1602,18 @@ func _build_messages() -> void:
 	_paused_label.visible = false
 	_root.add_child(_paused_label)
 
-	_flash_label = UiArt.label("", UiArt.RED, 4.0)
+	# Like the title of the game, with a dark edge, as it has no background. It is on the
+	# drone feed too, so the panels lie over it.
+	_flash_label = UiArt.label("", UiArt.RED, FLASH_SCALE)
+	_flash_label.add_theme_font_override("font", UiArt.edged_font(FLASH_SCALE))
 	_flash_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_flash_label.autowrap_mode = TextServer.AUTOWRAP_WORD
 	_flash_label.anchor_right = 1.0
-	_flash_label.offset_left = TRACKER_WIDTH + MARGIN   # as much on both sides
-	_flash_label.offset_right = -TRACKER_WIDTH - MARGIN
-	_flash_label.anchor_top = 0.22
-	_flash_label.anchor_bottom = 0.22
-	_flash_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_flash_label.anchor_top = FLASH_HEIGHT
+	_flash_label.anchor_bottom = FLASH_HEIGHT
 	_flash_label.visible = false
-	_root.add_child(_flash_label)
+	var feed := DroneFeed.make_picture_layer()
+	add_child(feed)
+	feed.add_child(_flash_label)
 
 	_message_label = UiArt.label("", UiArt.TEXT)
 	_message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
