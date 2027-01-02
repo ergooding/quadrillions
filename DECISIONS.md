@@ -8,6 +8,14 @@ What was decided, when and why, newest first.
 
 Add an entry when a choice is made. If a later choice replaces it, add a new entry and note that on the old one, rather than rewriting it. Entries are Evan's decisions, or suggestions Evan agreed to. Details Claude picked that Evan hasn't confirmed are marked **Unconfirmed**.
 
+## 2027-01-02
+
+### Every wave comes with "HOSTILES INCOMING"
+This replaces "once in a run" in "The first wave comes with "HOSTILES INCOMING"" and "A warning when the first wave starts".
+- **Decided by Evan:** each wave gets the alert, not only the first.
+- **Result:** in `main`. It looks and flashes as before.
+- **Unconfirmed:** that the final assault and the waves of the tutorial have it too. That it starts over when a wave is called while it still shows.
+
 ## 2027-01-01
 
 ### More money and less organic material from kills
@@ -74,7 +82,7 @@ This adds a limit to "Towers and spikes can be imbued with elements".
 This replaces the words in "A warning when the first wave starts".
 - **Decided by Evan:** the words, in a font that fits the style of the game. Of three mock-ups, "closer to B but more like the opening title and without a background". B was a hazard sign with heavy red letters. "It must be impacted by the vhs effect".
 - **Result:** in `main` ([#111](https://github.com/ergooding/quadrillions/issues/111)). The letters are those of the title in the main menu, just as large, in red with a dark edge, and they are on the drone feed like it.
-- **Unconfirmed:** that F3 turns the effect off there too, like for the title. That it still comes only once in a run, flashes as before, and is a little further down.
+- **Unconfirmed:** that F3 turns the effect off there too, like for the title. That it still comes only once in a run (**replaced** by "Every wave comes with "HOSTILES INCOMING""), flashes as before, and is a little further down.
 
 ### Giants pass each other on the way, and only go where they can drive
 This changes "Giants are hard barriers for each other", which made groups hold themselves up.
@@ -1441,7 +1449,7 @@ All natives can attack all of the player's units and buildings, and look for ano
 The words were replaced on 2027-01-01, see the entry about "HOSTILES INCOMING".
 
 "The locals have been alerted to your presence" flashes across the view when the first wave sets out, and never again in that run.
-- **Decided by Evan:** the words, roughly, and that it comes only once.
+- **Decided by Evan:** the words, roughly, and that it comes only once (**replaced** by "Every wave comes with "HOSTILES INCOMING"").
 - **Result:** in `main`.
 - **Unconfirmed:** how it looks. That in Exploration it comes with the first wave too, and not at first contact, which has a message of its own.
 

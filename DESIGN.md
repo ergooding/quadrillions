@@ -195,7 +195,7 @@ The map gets as much of the window as possible. It also shows in a narrow strip 
 - **Cancel and Back** are two buttons in two places that nothing else uses. Cancel, the red cross at the bottom right, calls off what is being placed or ordered, or takes back the last thing the selected building is making. It never leaves a menu. Back, the small arrow above the commands, goes to the previous menu, or lets go of the selection. It never calls anything off: what is being placed stays in hand, and training goes on.
 - **Tooltips** are facts with icons: the price, what is still missing, health, damage, attacks per second, range, armor and speed, and in green and red which armor an attack is good or bad against. At most one short line comes below. The [handbook](#the-handbook) explains the rest, and F1 opens it at what the cursor is on.
 - **On an ultrawide screen**, more than twice as wide as high, what is selected is in the middle instead, the commands stay on the right, and the minimap in its corner is larger. Panels and letters are only as large as on a screen with 1080 lines, so the rest goes to the map.
-- **"HOSTILES INCOMING"** flashes across the view when the first wave sets out, in red letters like those of the title, once in a run.
+- **"HOSTILES INCOMING"** flashes across the view whenever a wave sets out, in red letters like those of the title.
 - **The mission** is a small sheet at the top right, which F9 hides, together with the task over the map if there is one.
 - **The menu** stops time and has saved games, settings, the handbook, another map or the way out, and a list of keys. Pausing with Space opens nothing, so that it doesn't get in the way of planning.
 

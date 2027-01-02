@@ -1679,8 +1679,7 @@ func _on_next_wave_requested() -> void:
 
 
 func _on_wave_started(index: int, size: int) -> void:
-	if index == 0:
-		_hud.flash("HOSTILES INCOMING")
+	_hud.flash("HOSTILES INCOMING")
 	if not _placer.is_placing():
 		_hud.show_message("%s %d locals approaching!" % [
 			"The final assault!" if _horde_manager.get_wave_spawner().is_assault()

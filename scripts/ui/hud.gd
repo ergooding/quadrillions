@@ -235,6 +235,7 @@ var _town_hall_bar: Control = null
 var _paused_label: Label = null
 var _message_label: Label = null
 var _flash_label: Label = null
+var _flash_fade: Tween = null
 
 ## Everything about what is selected.
 var _info_panel: FramedPanel = null
@@ -1150,13 +1151,17 @@ func handbook_topic() -> String:
 	return Handbook.START
 
 
-## Flash large words across the view, for what happens once in a run. They let clicks through.
+## Flash large words across the view, for what matters as much as a new wave. They let clicks
+## through. Flashing again starts over, because waves can be called soon after each other.
 func flash(text: String, color: Color = UiArt.RED) -> void:
+	if _flash_fade != null:
+		_flash_fade.kill()
 	_flash_label.text = text
 	_flash_label.add_theme_color_override("font_color", color)
 	_flash_label.modulate.a = 0.0
 	_flash_label.visible = true
 	var fade := _flash_label.create_tween()
+	_flash_fade = fade
 	for i: int in range(FLASHES):
 		fade.tween_property(_flash_label, "modulate:a", 1.0, FLASH_TIME)
 		if i < FLASHES - 1:
